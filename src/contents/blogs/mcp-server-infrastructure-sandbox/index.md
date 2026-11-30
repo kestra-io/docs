@@ -7,7 +7,7 @@ author:
   name: Martin-Pierre Roset
   linkedin: https://www.linkedin.com/in/martin-pierre-roset/
   image: "mproset"
-image: ./claude-execute-flow.webp
+image: ./main.webp
 ---
 
 AI agents have been part of Kestra since the beginning, and each release gives them more to work with, from AI Agent tasks inside flows to [MCP Flows](/blogs/2026-09-04-kestra-2-0-flows-as-agent-tools) that turn any flow into a tool. [Kestra 2.1](/blogs/release-2-1) builds the [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server) into Kestra itself: Claude Code, Codex, Cursor, or any MCP client gets Kestra's own operations as tools, and the [Approval](/docs/workflow-components/approvals) task gives a flow a real yes or no from a person. Together, an agent starts the work and a person makes the decision.
@@ -50,6 +50,12 @@ Connecting Claude Code is one command:
 ```bash
 claude mcp add --transport http kestra https://kestra.example.com/api/v1/mcp --header "Authorization: Basic <credentials>"
 ```
+
+Here is the MCP Server in a short video:
+
+<div class="video-container">
+    <iframe src="https://www.youtube.com/embed/lNTckHk74nA" title="Let Any Coding Assistant Run Your Workflows (MCP Server)" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
 
 ## What the Approval task adds
 
