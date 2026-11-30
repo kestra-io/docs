@@ -24,9 +24,9 @@ DRAFT NOTES (remove before publishing)
 
 Kestra 2.1 is about who gets to act on your flows, and how you keep control when they do. AI agents can now work with your instance through the Kestra MCP Server, with your permissions and in your audit log. And when a decision belongs to a person, the new Approval task waits for a real yes or no.
 
-In 2.1, additionally, you can see the SQL, tables, and sync stats behind a data task, find an execution by the order ID it processed, and pick up a long script where it left off after a failure.
+You can also see the SQL, tables, and sync stats behind a data task, find an execution by the order ID it processed, and pick up a long script where it left off after a failure.
 
-This release also follows Kestra Hacktober, and our community made October a month to remember.
+This release also follows Kestra Hacktober, and October was a busy month for our community:
 
 :::stats
 - **471** first-time contributors
@@ -63,7 +63,7 @@ Thank you to everyone who spent their free time with us; we're proud to build Ke
 
 ## Kestra MCP Server
 
-The new Kestra MCP Server gives Claude, Cursor, or any other MCP client the same tools as the AI Copilot, and there are a lot of them. An agent can read and edit flows, start, restart, replay, or kill executions, search logs, and manage namespace files and KV entries. It can also draft a new flow for you to review before anything is saved. In the Enterprise Edition, agents can work with apps, test suites, groups, and announcement banners too, for 79 tools in all.
+The new Kestra MCP Server gives Claude, Cursor, or any other MCP client the same tools as the AI Copilot. An agent can read and edit flows, start, restart, replay, or kill executions, search logs, and manage namespace files and KV entries. It can also draft a new flow for you to review before anything is saved. In the Enterprise Edition, agents can work with apps, test suites, groups, and announcement banners too, for 79 tools in all.
 
 Here's what that looks like. Asked why a nightly sync failed, Claude Code finds the execution, reads the logs, and checks the KV store: the key the flow needs doesn't exist. Give it the value, and it creates the key and restarts the run from the failed task.
 
@@ -100,12 +100,12 @@ The 2.0 feature that turns your own flows into tools for agents is now called [M
 
 ## Execution Artifacts
 
-A green JDBC or Airbyte task tells you the query or the sync ran. Finding out which tables it touched, or how many rows each stream moved, meant reading through outputs and logs. Data plugins now attach an artifact to every run that lays this out for you. You'll find them in two places. Every execution has a new **Artifacts** tab that lists the artifacts of all its tasks. And in the topology view, a task node shows an **Artifacts** button whenever it has artifacts, so you can open its details without leaving the graph.
+A green JDBC or Airbyte task tells you the query or the sync ran. Finding out which tables it touched, or how many rows each stream moved, meant reading through outputs and logs. Data plugins now attach an artifact to every run that lays this out for you. Open it from the execution's new **Artifacts** tab, or from the **Artifacts** button on the task's node in the topology.
 
-- **JDBC**, for every database the plugin supports: the SQL that ran, the rows it affected or fetched, its duration and warnings, and each table the statements read, wrote, or created.
-- **Airbyte**: the job's attempts and duration, the records each stream emitted and committed, the connection's source and destination, and why an attempt failed, with a link to the job in Airbyte.
-- **Fivetran**: the connector's sync state and freshness, its alerts, and a breakdown per table.
-- **dbt** (CLI and Cloud): a model graph colored by run status, and the compiled SQL of each model, which is off by default and turned on with `outputCompiledSql: true`. In the Enterprise Edition and Cloud, each dbt model, seed, snapshot, test, and exposure is recorded as its own asset type, and asset cards show the test status of a model.
+- JDBC, for every database the plugin supports: the SQL that ran, the rows it affected or fetched, its duration and warnings, and each table the statements read, wrote, or created.
+- Airbyte: the job's attempts and duration, the records each stream emitted and committed, the connection's source and destination, and why an attempt failed, with a link to the job in Airbyte.
+- Fivetran: the connector's sync state and freshness, its alerts, and a breakdown per table.
+- dbt (CLI and Cloud): a model graph colored by run status, and the compiled SQL of each model, which is off by default and turned on with `outputCompiledSql: true`. In the Enterprise Edition and Cloud, each dbt model, seed, snapshot, test, and exposure is recorded as its own asset type, and asset cards show the test status of a model.
 
 <!-- VERIFY: dbt needs plugin-dbt#350, #351, #362, and #364 (all open, kind/do-not-merge, need core 2.1 GA) released before publishing. #362 is breaking (dbt asset types replace Table), so add it to Upgrade and Migration with a migration guide, or drop the asset sentence. -->
 
@@ -199,7 +199,7 @@ It can also verify signed requests, such as the ones GitHub sends, and turn away
 
 Nobody likes watching a long script fail at batch 300 of 400 and start over from batch 1. With checkpoints, your script saves its progress as it goes, and a retry or a restart picks up where it left off. Turn it on with `durable: true` on any script task.
 
-Checkpoints work with any script language and task runner, and with CLI tasks that run commands the same way, such as `AzCLI` and the CloudQuery tasks. You can already use them with the script tasks of the [plugin-scripts](/plugins/plugin-scripts) plugins, such as Shell and Python. They're in beta, so details may still change, and we'd love to hear how they work for you. See [Checkpoints](/docs/scripts/checkpoints).
+Checkpoints work with any script language and task runner, and with CLI tasks that run commands the same way, such as `AzCLI` and the CloudQuery tasks. They're in beta, so details may still change, and we'd love to hear how they work for you. See [Checkpoints](/docs/scripts/checkpoints).
 
 ## Following Executions
 
@@ -225,7 +225,7 @@ Flows can send notifications too. The new `Notify` task drops a message in the b
 
 ## Dashboards: Chart a Flow's Output
 
-Some numbers live outside Kestra: a weekly cost report, a list of open vulnerabilities, a count from a warehouse query. Your dashboards can now chart a file that a flow returns, read from its latest successful run. Let the flow do the heavy lifting on a schedule, and the chart always shows its latest result. See [Outputs](/docs/ui/dashboard#outputs-ee-and-cloud-only).
+Some numbers live outside Kestra: a weekly cost report, a list of open vulnerabilities, a count from a warehouse query. Your dashboards can now chart a file that a flow returns, read from its latest successful run. See [Outputs](/docs/ui/dashboard#outputs-ee-and-cloud-only).
 
 ![A dashboard chart built on the Outputs data source, showing weekly cloud cost per team stacked by service, with an Updated a few seconds ago caption next to its title](./dashboard-outputs-chart.png)
 
@@ -254,8 +254,6 @@ See [Apps](/docs/enterprise/scalability/apps).
 
 Storing cloud keys in Kestra secrets always meant one more thing to rotate. In 2.1, Kestra can act as an OpenID Connect (OIDC) issuer and vouch for your flows the way GitHub Actions does: each task gets a short-lived OIDC token that AWS, Google Cloud, or JFrog swaps for temporary credentials, so there are no keys to store. On the provider's side, you register Kestra like any other OIDC identity provider and decide which flows or namespaces get in.
 
-The tokens identify flows, namespaces, and tenants, not people. To sign users in to Kestra with OIDC, see [SSO](/docs/enterprise/auth/sso).
-
 This helps most when Kestra runs on-premises or on a different cloud from the one it needs to reach. Each tenant, or even a single namespace, can also get its own issuer, so one team's cloud account never trusts another team's flows. One thing to plan for: your Kestra URL has to be reachable over HTTPS from the internet, because that's where the provider checks each token.
 
 Keyless access is part of the Enterprise Edition. It isn't available on Kestra Cloud yet, so if you'd like it there, let your account team know. See [OIDC issuer](/docs/enterprise/auth/oidc-issuer).
@@ -282,13 +280,13 @@ If you run Kestra on a database, the queue can now live in its own database, eve
 
 Security teams can now work with their detection and response tools from a flow: pull alerts and incidents, triage and update them, and respond, without hand-written API calls. Most of these plugins also start a flow when something new shows up.
 
-- [Microsoft Defender XDR](/plugins/plugin-microsoft365): list and update alerts and incidents, run advanced hunting queries, and start flows on new alerts and incidents.
-- [Microsoft Sentinel](/plugins/plugin-azure): list, read, and update incidents, comment on them, run KQL queries, and start flows on new incidents.
-- [Aikido](/plugins/plugin-aikido): list and export open security issues, snooze or unsnooze them, scan repositories and containers and export their SBOMs, get compliance reports, and start flows on new issues.
-- [Snyk](/plugins/plugin-snyk): list security issues, and start a flow when new ones appear.
-- [GitGuardian](/plugins/plugin-gitguardian): list and manage secret incidents (assign, resolve, ignore, add notes), scan content for leaked secrets, manage honeytokens, and start flows on new incidents.
-- [Proofpoint TAP](/plugins/plugin-ee-proofpoint) (EE): pull the clicks and messages that reached your users, look up a threat's summary and forensic evidence, list your Very Attacked People, and start flows on new SIEM events.
-- [Torq](/plugins/plugin-ee-torq) (EE): run a Torq workflow through its webhook, read workflows and their executions, query, update, and comment on cases, and start flows on new or updated cases.
+- [Microsoft Defender XDR](/plugins/plugin-microsoft365): list and update alerts and incidents, and run advanced hunting queries.
+- [Microsoft Sentinel](/plugins/plugin-azure): list, read, and update incidents, comment on them, and run KQL queries.
+- [Aikido](/plugins/plugin-aikido): list and export open security issues, snooze or unsnooze them, scan repositories and containers and export their SBOMs, and get compliance reports.
+- [Snyk](/plugins/plugin-snyk): list security issues.
+- [GitGuardian](/plugins/plugin-gitguardian): list and manage secret incidents (assign, resolve, ignore, add notes), scan content for leaked secrets, and manage honeytokens.
+- [Proofpoint TAP](/plugins/plugin-ee-proofpoint) (EE): pull the clicks and messages that reached your users, look up a threat's summary and forensic evidence, and list your Very Attacked People.
+- [Torq](/plugins/plugin-ee-torq) (EE): run a Torq workflow through its webhook, read workflows and their executions, and query, update, and comment on cases.
 
 <!-- VERIFY: add GuardDuty and Okta (SOAR wave 2) once their plugin links are known. CrowdStrike and Aikido already shipped, add them if they belong in this release. -->
 
@@ -352,6 +350,8 @@ Existing plugins got improvements too:
 
 The Plugins page now lists each plugin once, as a card or a table row. In the Enterprise Edition, it also shows which versions are installed on your instance and which are available, and Instance Owners can install, update, and uninstall versions from the same page. See [Plugins page](/docs/enterprise/instance/versioned-plugins#from-the-ui).
 
+![The Plugins page in card view, with a banner saying 11 plugins have an update available, category filters, All, Bundled, Added, and Needs update tabs, and plugin cards showing their installed version, one of them with an Update to 1.4.5 button](./plugins-page.png)
+
 ## Additional Improvements
 
 - [Context panel](/docs/ui/flows#context-panel-enterprise) (EE): the flow editor's Context panel is now one searchable tree of inputs, variables, KV pairs, and secrets, with click-to-copy expressions.
@@ -387,6 +387,6 @@ The [v2.1.0 migration guide](/docs/migration-guide/v2.1.0) walks through each of
 
 ## Get Started
 
-The [quickstart](/docs/quickstart) and [Docker Compose setup](/docs/installation/docker-compose) are updated for 2.1, and the full list of changes is in the [changelog](/docs/releases/changelog/v2.1.0) and the [GitHub release notes](https://github.com/kestra-io/kestra/releases/tag/v2.1.0).
+The [quickstart](/docs/quickstart) and [Docker Compose setup](/docs/installation/docker-compose) are updated for 2.1, and the [GitHub release notes](https://github.com/kestra-io/kestra/releases/tag/v2.1.0) have the full list of changes.
 
 Thank you to everyone who tried the release candidates and told us what worked and what didn't. As always, find us on [GitHub](https://github.com/kestra-io/kestra/issues) or [Slack](https://kestra.io/slack) with questions, ideas, and what you're orchestrating.
