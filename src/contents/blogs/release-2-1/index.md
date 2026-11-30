@@ -75,6 +75,8 @@ In Kestra, it's a regular restart. The first task keeps its result, and the seco
 
 Agents don't get a back door. The server is off until you turn it on, and every request has to be authenticated. In the Enterprise Edition, each call runs as the person behind the agent, so the agent can only see and do what they can, and every change shows up in the audit log under their name. Each tool also tells the client whether it only reads, makes changes, or deletes or starts something, so your client can ask before acting.
 
+In the Enterprise Edition, a good way to start is to connect the agent with an account whose role only allows what you want it to do. An agent only sees the tools its caller can use, so with a read-only role it can investigate a failure but has no tool to restart, kill, or delete anything.
+
 ![The Audit Logs page filtered to the acme.sales namespace, showing the KV entry warehouse_bucket and the restarted execution, both created by the user whose token the agent used](./mcp-server-audit-logs.png)
 
 Turning it on takes a few lines of configuration:
@@ -90,7 +92,7 @@ kestra:
 
 You can limit the server to some tenants, choose the sign-in methods it accepts (OAuth included), and give agents standing instructions like the one above. See [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server).
 
-<!-- VERIFY: the link depends on docs#6386 (new page develop-with-ai/05.kestra-mcp-server) merging into docs/release-2-1; until then the tools are documented at /docs/ai-orchestration/mcp-server#platform-mcp-server. Also confirm with engineering that the 78 tools ship in 2.1 (no releases/v2.1.x branch yet). -->
+<!-- VERIFY: the link depends on docs#6386 (new page develop-with-ai/05.kestra-mcp-server) merging into docs/release-2-1; until then the tools are documented at /docs/ai-orchestration/mcp-server#platform-mcp-server. -->
 
 The AI Copilot in the Kestra UI got the same tools, so you can do the same work from a chat. In Edit and Plan modes, it asks you to confirm before it changes anything. It can also draft a unit test for a flow: pick **Generate a unit test** in the flow's menu, and Copilot writes the test cases with fixtures, mocks, and assertions for you to apply or review. See [Generate a unit test](/docs/develop-with-ai/ai-copilot#generate-a-unit-test).
 
@@ -109,6 +111,8 @@ A green JDBC or Airbyte task tells you the query or the sync ran. Finding out wh
 
 <!-- VERIFY: dbt needs plugin-dbt#350, #351, #362, and #364 (all open, kind/do-not-merge, need core 2.1 GA) released before publishing. #362 is breaking (dbt asset types replace Table), so add it to Upgrade and Migration with a migration guide, or drop the asset sentence. -->
 
+Each plugin draws its own artifact, so it shows what matters for that tool, and a custom plugin can add one the same way. See [Plugin UI](/docs/plugin-developer-guide/plugin-ui).
+
 To get them, update the plugins for Kestra 2.1, or any later version. In the Enterprise Edition and Cloud, JDBC tasks with `assets.enableAuto: true` also record the tables they read and write as assets, with the lineage between them. See [Artifacts](/docs/ui/executions#artifacts) and [Plugins that emit assets](/docs/enterprise/governance/assets/declare-assets#plugins-that-emit-assets).
 
 ![The Artifacts tab of an execution with two JDBC tasks, showing the SQL of a CREATE TABLE AS SELECT statement, the 14 rows it affected, and the table it created and the table it read](./execution-artifacts-jdbc.png)
@@ -117,7 +121,7 @@ To get them, update the plugins for Kestra 2.1, or any later version. In the Ent
 
 ## Approvals
 
-Until now, asking someone for a decision meant a `Pause` task, and the only way to say no was to kill the execution. The new `Approval` task gives your flow a real yes or no: it waits for a reviewer, then runs the tasks for whichever way they decided. Reviewers can leave a comment and fill in a few fields, and a request can approve itself when a condition is met or expire after a while.
+Until now, asking someone for a decision meant a `Pause` task, and the only way to say no was to kill the execution. The new `Approval` task gives your flow a real yes or no: it waits for a reviewer, then runs the tasks for whichever way they decided. Reviewers can leave a comment and fill in a few fields. Not every request needs a person: with `autoApprove: "{{ inputs.amount < 500 }}"`, small requests go straight through, and reviewers only see the ones that matter. Set a `timeout`, and a request nobody answers expires instead of waiting forever.
 
 ```yaml
 - id: approve_deploy
@@ -141,6 +145,8 @@ In the Enterprise Edition, you can assign a request to specific people or groups
 ## Ecosystem: JetBrains Plugin, Agent Skills, and Script Libraries
 
 Flows are code, so it helps to write them where you write the rest of your code. The new [JetBrains plugin](/docs/ide-extensions/jetbrains) brings Kestra to IntelliJ IDEA, PyCharm, WebStorm, and the other JetBrains IDEs. It completes flow YAML from the plugins installed on your instance, checks it as you type, previews the flow's topology, and runs the flow from the editor with live logs.
+
+![A flow open in IntelliJ IDEA, with its graph in the Kestra Topology tool window and a successful execution in the Run tool window](./jetbrains-plugin.png)
 
 If a coding agent writes your flows, Kestra's [Agent Skills](/docs/develop-with-ai/agent-skills#install-as-a-plugin) now install as a plugin in Claude Code, Codex, and Cursor, with the Docs MCP server already connected. They help the agent write, harden, and migrate flows, then deploy and run them with `kestractl`.
 
@@ -173,6 +179,8 @@ outputs:
 
 Lists work too. Each item counts on its own, so you can find an execution by any of the order IDs it handled, which labels can't do. See [Searchable outputs](/docs/workflow-components/outputs#searchable-outputs) and [Searchable inputs](/docs/workflow-components/inputs#searchable-inputs).
 
+![The Executions page with the Inputs & Outputs filter set to orderIds equals ORD-8841, listing the one process_orders execution that handled that order](./searchable-filter.png)
+
 ## TABLE Input
 
 Some forms need a list, like a set of disks, firewall rules, or users to onboard. The `TABLE` input shows it as a grid, checks every cell against its column's rules, and shows all the errors at once, so nobody has to write a JSON list by hand. You can paste rows straight from a spreadsheet, too. See [TABLE inputs](/docs/workflow-components/inputs#table-inputs).
@@ -184,6 +192,8 @@ Some forms need a list, like a set of disks, firewall rules, or users to onboard
 ## Reusable Inputs Editor
 
 Reusable Inputs, added in 2.0, let you define a set of inputs once per namespace and use it in any flow. Some of those sets have grown into real reference lists, like the bill of materials of an application, so in 2.1 each set gets its own editor. Edit it in No Code or YAML, paste rows from a spreadsheet, save a draft without affecting the flows that use it, and compare or restore earlier versions.
+
+![The editor of the vm_components set, with its YAML in the Code panel, its environment and components inputs in the No Code panel, and the components TABLE input open in a third panel with its columns and a defaults grid of four VMs](./reusable-inputs-editor.png)
 
 You can also keep a set up to date from a flow, for example by refreshing it from a CSV export every night with the new `Set` task. See [Reusable Inputs](/docs/workflow-components/reusable-inputs#edit-a-set-in-the-ui).
 
@@ -217,12 +227,6 @@ Each `Loop` iteration runs as its own execution, which used to mean opening them
 
 ![The Gantt tab with a Loop of eight iterations, two of them failed, one failed iteration expanded to its task runs, and the side panel open on the failed task with its error and buttons to move to the previous or next iteration](./gantt-loop-iterations.png)
 
-## Notifications
-
-The notifications bell is now in every edition. Long bulk actions, like killing, replaying, or restarting many executions, run in the background and report their progress there, so you can keep working while they finish.
-
-Flows can send notifications too. The new `Notify` task drops a message in the bell of the people you choose, for example to tell someone their environment is ready, with a link to open it. See [Notifications](/docs/ui#notifications).
-
 ## Dashboards: Chart a Flow's Output
 
 Some numbers live outside Kestra: a weekly cost report, a list of open vulnerabilities, a count from a warehouse query. Your dashboards can now chart a file that a flow returns, read from its latest successful run. See [Outputs](/docs/ui/dashboard#outputs-ee-and-cloud-only).
@@ -231,7 +235,7 @@ Some numbers live outside Kestra: a weekly cost report, a list of open vulnerabi
 
 ## SLA and Concurrency
 
-A new SLA catches executions that run longer than the flow's recent average, so you can spot slow runs without picking a fixed time limit for every flow. See [AVG_DURATION](/docs/workflow-components/sla#avg_duration).
+A fixed time limit is hard to pick for a flow whose runs vary: set it too low and it fires all the time, too high and it misses the slow runs. The new `AVG_DURATION` SLA compares each execution with the flow's recent average instead. Pair it with `behavior: NONE` and a label to flag slow runs without stopping them. See [AVG_DURATION](/docs/workflow-components/sla#avg_duration).
 
 Concurrency limits can now cap how many executions wait in line. The Concurrency Limits page moves into the tenant and shows how many executions are queued, and your team can reset counters themselves. In the Enterprise Edition, every reset is recorded in the audit log. See [Concurrency](/docs/workflow-components/concurrency).
 
@@ -241,12 +245,14 @@ In 2.0, Cases tracked incidents inside Kestra. In 2.1, they connect to the ticke
 
 ## Apps
 
-Apps get new building blocks that make them work well as internal dashboards and request portals:
+An app usually does two jobs: a form to ask for something, and a page to follow what happened next. 2.1 adds the building blocks for the second one:
 
 - A grid lays out blocks in columns, and stacks them on small screens.
 - Any dashboard chart can sit inside an app.
 - An assets block lists what an execution created or updated, grouped by deployment.
 - Each app can render narrow for a form, or wide for tables and charts.
+
+![A wide app for a nightly orders sync, with a grid that puts a 90% success ratio tile next to a bar chart of executions over time, a donut chart of executions by state across the full row below, and a Run the sync button](./app-charts-grid.png)
 
 See [Apps](/docs/enterprise/scalability/apps).
 
@@ -264,15 +270,9 @@ Executions and logs tend to pile up until someone writes a purge flow, usually a
 
 <!-- VERIFY: Cloud behavior of the default retention flow. -->
 
-## SAML 2.0 and Password Policies
-
-SAML 2.0 joins OIDC and LDAP as a way to sign in to the Enterprise Edition, for organizations whose identity provider only speaks SAML. Users are created the first time they sign in, their groups stay in sync, and Single Logout works too. See [SAML](/docs/enterprise/auth/sso/saml).
-
-For Basic Auth, passwords can now expire after a set time, with a heads-up before they do, and recent passwords can be blocked from reuse. Both are off by default, so nobody gets locked out on the day you upgrade. See [Password expiration and reuse](/docs/enterprise/auth/rbac#password-expiration-and-reuse).
-
 ## Queue Backends
 
-2.0 made the queue independent of the database, and 2.1 adds four more brokers to the Enterprise Edition: Google Cloud Pub/Sub, NATS JetStream, Amazon SQS/SNS, and Azure Event Hubs, alongside Kafka, Redis, and AMQP. If your team already runs one of them, you don't need to run Kafka just for Kestra. See [Message broker queue backends](/docs/configuration/enterprise-and-advanced#message-broker-queue-backends).
+2.0 made the queue independent of the database, and 2.1 adds four more brokers to the Enterprise Edition: Google Cloud Pub/Sub, NATS JetStream, Amazon SQS/SNS, and Azure Event Hubs, alongside Kafka, Redis, and AMQP. If your team already runs one of them, you don't need to run Kafka just for Kestra. Switching is a configuration change: set `kestra.queue.type`, with no change to your flows. These brokers need a PostgreSQL or MySQL repository, unless you also run Elasticsearch. See [Message broker queue backends](/docs/configuration/enterprise-and-advanced#message-broker-queue-backends).
 
 If you run Kestra on a database, the queue can now live in its own database, even on a different engine, to spread the load across two servers. See [Dedicated queue database](/docs/configuration/runtime-and-storage#dedicated-queue-database).
 
@@ -346,13 +346,14 @@ Existing plugins got improvements too:
 - [Task runner monitoring](/docs/task-runners/types/kubernetes-task-runner#monitoring) (EE): the Kubernetes, AWS, Azure, Google Cloud, and Huawei Cloud task runners can report CPU, memory, and network usage, and forward traces from the task.
 - [Private Service Connect for Cloud Run](/docs/task-runners/types/google-cloudrun-task-runner#private-service-connect-endpoints) (EE): the Cloud Run task runner and `cloudrun.Run` task can reach Google APIs through Private Service Connect endpoints, for Kestra running on-premises or in a locked-down network.
 
-## Plugin Screens Merge
-
-The Plugins page now lists each plugin once, as a card or a table row. In the Enterprise Edition, it also shows which versions are installed on your instance and which are available, and Instance Owners can install, update, and uninstall versions from the same page. See [Plugins page](/docs/enterprise/instance/versioned-plugins#from-the-ui).
-
-![The Plugins page in card view, with a banner saying 11 plugins have an update available, category filters, All, Bundled, Added, and Needs update tabs, and plugin cards showing their installed version, one of them with an Update to 1.4.5 button](./plugins-page.png)
-
 ## Additional Improvements
+
+- [Notifications](/docs/ui#notifications): the notifications bell is now in every edition. Long bulk actions, like killing or restarting many executions, run in the background and report their progress there, and the new `Notify` task drops a message in the bell of the people you choose.
+- [SAML 2.0](/docs/enterprise/auth/sso/saml) (EE): sign in with an identity provider that only speaks SAML. Users are created the first time they sign in, their groups stay in sync, and Single Logout works too.
+- [Password expiration and reuse](/docs/enterprise/auth/rbac#password-expiration-and-reuse) (EE): Basic Auth passwords can expire after a set time, with a heads-up first, and recent passwords can be blocked from reuse. Both are off by default, so nobody gets locked out on the day you upgrade.
+- [Plugins page](/docs/enterprise/instance/versioned-plugins#from-the-ui): each plugin is listed once, as a card or a table row. In the Enterprise Edition, the page also shows which versions are installed and which are available, and Instance Owners can install, update, and uninstall them from there.
+
+  ![The Plugins page in card view, with a banner saying 11 plugins have an update available, category filters, All, Bundled, Added, and Needs update tabs, and plugin cards showing their installed version, one of them with an Update to 1.4.5 button](./plugins-page.png)
 
 - [Context panel](/docs/ui/flows#context-panel-enterprise) (EE): the flow editor's Context panel is now one searchable tree of inputs, variables, KV pairs, and secrets, with click-to-copy expressions.
 - [Expired sessions](/docs/ui#expired-sessions): when your session ends, sign in again and pick up where you were, without losing unsaved changes.
