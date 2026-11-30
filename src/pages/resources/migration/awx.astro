@@ -15,8 +15,8 @@ import AfHeroVisual from "~/components/airflow-migration-guide/AfHeroVisual.astr
 import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
-import awxMark from "~/components/awx-migration-guide/assets/awx-placeholder.svg"
 import {
+    AAP,
     COMPARE_MORE,
     COMPARE_ROWS,
     HERO,
@@ -28,6 +28,7 @@ import {
     PATTERNS,
     PITFALLS,
     PLAN_DOMAINS,
+    PLAN_TITLE,
     STARTS,
     STATUS,
     STEPS,
@@ -59,13 +60,25 @@ const REFERENCE = [
     },
 ]
 
+const AAP_TABS = [AAP.components, AAP.plan].map((table, i) => ({
+    id: `awx-aap-${i}`,
+    label: table.label,
+    columns: table.columns,
+    widths: ["34%"],
+    groups: [{ title: "", icon: "", rows: table.rows }],
+}))
+
 const jsonLinkedData = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
     headline: page.title,
     image: [`${Astro.url.origin}/og-image.png`],
-    author: { "@id": "https://kestra.io/#organization" },
+    author: {
+        "@type": "Person",
+        name: "Fernando Mattos",
+        url: "https://github.com/fbmattos",
+    },
     ...(page.date ? { datePublished: page.date } : {}),
     ...(page.lastUpdated ? { dateModified: page.lastUpdated } : {}),
     publisher: {
@@ -77,19 +90,28 @@ const jsonLinkedData = {
     description,
     proficiencyLevel: "Expert",
     dependencies: "AWX, Ansible Automation Platform, Kestra",
+    about: [
+        { "@type": "SoftwareApplication", name: "AWX", url: "https://github.com/ansible/awx" },
+        {
+            "@type": "SoftwareApplication",
+            name: "Red Hat Ansible Automation Platform",
+            url: "https://www.redhat.com/en/technologies/management/ansible",
+        },
+    ],
+    mentions: [{ "@type": "SoftwareApplication", name: "Kestra", url: "https://kestra.io" }],
 }
 
 const howToData = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: "Migrate from AWX and AAP to Kestra",
+    name: HERO.title,
     description: HERO.lead,
     step: STEPS.map((step, index) => ({
         "@type": "HowToStep",
         position: index + 1,
         name: step.title,
         text: step.text,
-        url: `${pageUrl}#awx-plan-title`,
+        url: `${pageUrl}#domain-tab-${PLAN_DOMAINS[index].id}`,
     })),
 }
 ---
@@ -132,11 +154,13 @@ const howToData = {
         <MigrationHero
             id="awx-hero-title"
             title={HERO.title}
+            byline={HERO.byline}
+            subhead={HERO.subhead}
             lead={HERO.lead}
             ctas={HERO.ctas}
         >
             <AfHeroVisual
-                source={{ mark: awxMark.src, label: "AWX", file: "awx.awx" }}
+                source={{ icon: "mdi:ansible", label: "AWX", file: "awx.awx" }}
                 target="infra.linux.linux_patching"
                 rows={HERO_ROWS}
             />
@@ -164,10 +188,9 @@ const howToData = {
                         d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"
                     ></path>
                 </svg>
-                <!-- Placeholder: the published quote from vs AAP, until a field quote is cleared. -->
                 <blockquote>
-                    Ansible output parsing was a massive win, it's deterministic
-                    and made our life so much easier.
+                    We use Ansible for the heavy lifting, and we're developing
+                    a lot more API integrations in Python.
                 </blockquote>
                 <figcaption>
                     Principal Hosting,{" "}
@@ -194,6 +217,18 @@ const howToData = {
             <Fragment slot="lead">{STARTS.lead}</Fragment>
             <p slot="after" class="note">{STARTS.after}</p>
         </ReplaceLegacy>
+        <Fragment
+            set:html="<!-- TO CHECK with Fernando: Lightspeed row, durations, renewal wording -->"
+        />
+        <MigrationTable
+            id="awx-aap-title"
+            title={AAP.title}
+            lead={AAP.lead}
+            tabs={AAP_TABS}
+        >
+            <p>{AAP.after}</p>
+            <a href={COMPARE_MORE.href}>{COMPARE_MORE.label} →</a>
+        </MigrationTable>
         <HowItWorks
             headingId={HOW.headingId}
             title={HOW.title}
@@ -202,13 +237,13 @@ const howToData = {
             foot={HOW.foot}
         >
             <AwxScene slot="scene-0" kind="translate" />
-            <AwxScene slot="scene-1" kind="check" />
-            <AwxScene slot="scene-2" kind="switch" />
+            <AwxScene slot="scene-1" kind="translate" />
+            <AwxScene slot="scene-2" kind="result" />
         </HowItWorks>
         <AwxCompare />
         <ControlPlane
             headingId="awx-plan-title"
-            title="Migration Plan"
+            title={PLAN_TITLE}
             lead=""
             domains={PLAN_DOMAINS}
             bridge={false}
@@ -221,7 +256,7 @@ const howToData = {
             id="awx-after-title"
             items={PATTERNS.items}
             ctas={[]}
-            columns={3}
+            columns={5}
         >
             <Fragment slot="title">{PATTERNS.title}</Fragment>
             <Fragment slot="lead" set:html={PATTERNS.lead} />

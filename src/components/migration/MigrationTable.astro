@@ -208,6 +208,11 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
                     </div>
                 )
             })}
+            {Astro.slots.has("default") && (
+                <div class="foot">
+                    <slot />
+                </div>
+            )}
         </div>
     </div>
 </section>
@@ -367,6 +372,21 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
 
         @media (prefers-reduced-motion: reduce) {
             transition: none;
+        }
+    }
+
+    .foot {
+        padding: 2rem var(--inset) 0;
+        color: var(--ks-content-secondary);
+
+        :global(p) {
+            max-width: 46rem;
+            margin: 0 0 1rem;
+        }
+
+        :global(a) {
+            font-weight: 600;
+            color: var(--ks-content-link);
         }
     }
 

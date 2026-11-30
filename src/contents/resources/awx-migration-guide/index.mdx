@@ -1,11 +1,13 @@
 ---
-title: "Migrate from AWX and AAP to Kestra"
-description: "Keep your playbooks, replace the controller. Move AWX and AAP job templates, workflows and surveys to Kestra flows, run both side by side, then switch AWX off."
-metaTitle: "Migrate from AWX and AAP to Kestra"
-metaDescription: "Keep your playbooks, replace the controller. Move AWX and AAP job templates, workflows and surveys to Kestra flows, run both side by side, then switch AWX off."
+title: "AWX and Ansible Automation Platform Migration Guide"
+description: "Migrating off AWX, Ansible Tower or Red Hat AAP? Keep your playbooks, map job templates, surveys and workflows to Kestra flows, and run both until cutover."
+metaTitle: "AWX and Ansible Automation Platform Migration Guide"
+metaDescription: "Migrating off AWX, Ansible Tower or Red Hat AAP? Keep your playbooks, map job templates, surveys and workflows to Kestra flows, and run both until cutover."
 tag: migration
+# TODO: set date and lastUpdated to the publish day (Dec 8).
 date: 2026-11-24
 lastUpdated: 2026-11-24
+author: "Fernando Mattos"
 href: /resources/migration/awx
 resourceCta: false
 faq:
@@ -21,6 +23,8 @@ faq:
     answer: 'Stay on the AWX model if your team only runs Ansible, wants vendor support for ansible-core, and is happy with the controller. Move to Kestra if you need supported releases without per-node pricing, jobs routed by region or network zone, self-service for people outside the team, or events and AI agents in the same workflow. <a href="/resources/infrastructure/awx-alternatives">AWX alternatives</a> and <a href="/resources/infrastructure/awx-release-status">AWX release status</a> go through the options.'
   - question: "What about Red Hat's automation orchestrator?"
     answer: 'It adds a workflow layer above the AAP controller, sold as an add-on and run on OpenShift. <a href="/vs/ansible-automation-platform">Kestra vs AAP</a> compares the two before your next renewal.'
+  - question: "We're still on AAP 2.4. Do we have to migrate anyway?"
+    answer: 'AAP 2.4 left maintenance support on June 30, 2026, and Red Hat doesn''t support a direct upgrade from 2.4 to 2.7 or later: the path goes through 2.6, sometimes with a migration first. If you''re re-platforming anyway, compare that project with moving your job templates to Kestra. Your playbooks stay the same either way. See <a href="https://www.redhat.com/en/blog/end-of-maintenance-support-for-ansible-automation-platform-2.4" target="_blank" rel="nofollow noopener">Red Hat''s announcement</a>.'
   - question: "Can people outside the team launch jobs?"
     answer: 'Yes. A Kestra App puts a form in front of any flow for people who never see the YAML (Enterprise), and Jira, ServiceNow or a Slack bot start the same flow through the executions API. Every run lands in one execution history.'
   - question: "What replaces Event-Driven Ansible?"
@@ -38,5 +42,5 @@ faq:
   - question: "Is Kestra priced per managed node like AAP?"
     answer: 'No. Kestra Enterprise isn''t priced per managed node. See <a href="/vs/ansible-automation-platform">Kestra vs AAP</a>.'
   - question: "How does Kestra compare with other AWX alternatives?"
-    answer: '<a href="/resources/infrastructure/awx-alternatives">AWX alternatives</a> and Tower alternatives compare the options side by side, and <a href="/vs/ansible-automation-platform">Kestra vs AAP</a> covers AAP.'
+    answer: '<a href="/resources/infrastructure/awx-alternatives">AWX alternatives</a> and <a href="/resources/infrastructure/ansible-tower-alternatives">Tower alternatives</a> compare the options side by side, and <a href="/vs/ansible-automation-platform">Kestra vs AAP</a> covers AAP.'
 ---

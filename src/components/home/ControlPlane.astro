@@ -15,8 +15,8 @@ interface Domain {
     title: string
     description: string
     solutionHref?: string
-    cta?: { label: string; href: string; external?: boolean }
-    moreCtas?: { label: string; href: string; external?: boolean }[]
+    cta?: { label: string; href: string; external?: boolean; rel?: string }
+    moreCtas?: { label: string; href: string; external?: boolean; rel?: string }[]
     topology?: TopologyProps
     terminal?: TerminalProps
 }
@@ -390,7 +390,7 @@ const VISUALS = Object.fromEntries(
                                         }
                                         class="btn-ghost compact solution"
                                         target={domain.cta?.external ? "_blank" : undefined}
-                                        rel={domain.cta?.external ? "noopener" : undefined}
+                                        rel={domain.cta?.rel ?? (domain.cta?.external ? "noopener" : undefined)}
                                     >
                                         {domain.cta?.label ??
                                             (domain.solutionHref
@@ -402,7 +402,7 @@ const VISUALS = Object.fromEntries(
                                             href={more.href}
                                             class="btn-ghost compact solution"
                                             target={more.external ? "_blank" : undefined}
-                                            rel={more.external ? "noopener" : undefined}
+                                            rel={more.rel ?? (more.external ? "noopener" : undefined)}
                                         >
                                             {more.label}
                                         </a>

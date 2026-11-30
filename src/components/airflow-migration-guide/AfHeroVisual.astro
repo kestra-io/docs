@@ -10,14 +10,16 @@ export interface HeroRow {
         id: string
         type: string
         fallback: string
-        time: string
+        // Run time shown once the node succeeds; omit it to show the check alone.
+        time?: string
         // Plugin class fetched for the icon; "" skips the fetch.
         plugin?: string
     }
 }
 
 export interface Props {
-    source?: { mark: string; label: string; file: string }
+    // `icon` (an Iconify name) replaces the `mark` image when set.
+    source?: { mark?: string; icon?: string; label: string; file: string }
     target?: string
     rows?: HeroRow[]
 }
@@ -73,7 +75,11 @@ const icons = await Promise.all(
     <div class="panel">
         <div class="heads">
             <span class="head">
-                <img src={source.mark} alt="" />
+                {source.icon ? (
+                    <Icon name={source.icon} class="src-icon" />
+                ) : (
+                    <img src={source.mark} alt="" />
+                )}
                 {source.label}
                 <code>{source.file}</code>
             </span>
@@ -170,7 +176,8 @@ const icons = await Promise.all(
         font-weight: 600;
         color: #ffffff;
 
-        img {
+        img,
+        :global(.src-icon) {
             width: 1rem;
             height: 1rem;
         }

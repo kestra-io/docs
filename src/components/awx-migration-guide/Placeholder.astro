@@ -1,0 +1,43 @@
+---
+// Stand-in for a screenshot, code sample or terminal output still to come
+// from the lab. Replace each one with the real material before launch.
+interface Props {
+    label: string
+    tall?: boolean
+}
+
+const { label, tall = false } = Astro.props
+---
+
+<div class:list={["awx-placeholder", { tall }]} role="note">
+    <span>{label}</span>
+</div>
+
+<style lang="scss">
+    .awx-placeholder {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        min-height: 9rem;
+        padding: 1.5rem;
+        border: 2px dashed #9a9aa8;
+        border-radius: 10px;
+        background: #ececf1;
+        font-family: var(--font-family-jetbrains-mono, monospace);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #4a4a57;
+        text-align: center;
+
+        &.tall {
+            min-height: 18rem;
+        }
+
+        :global(html.dark) & {
+            border-color: #5c5c6b;
+            background: #26262f;
+            color: #d6d6e0;
+        }
+    }
+</style>

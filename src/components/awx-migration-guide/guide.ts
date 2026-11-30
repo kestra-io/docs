@@ -1,54 +1,61 @@
 import { escapeHtml } from "~/components/migration/highlight"
 import type { HeroRow } from "~/components/airflow-migration-guide/AfHeroVisual.astro"
 
-// Placeholder until the AWX CLI export docs URL is settled.
-const TODO = "#"
-
 const inline = (text: string) =>
     escapeHtml(text)
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
 
+// Links to Red Hat and the AWX repository are competitor sites.
+const NOFOLLOW = "nofollow noopener"
+const external = (href: string, label: string) =>
+    `<a href="${href}" target="_blank" rel="${NOFOLLOW}">${label}</a>`
+
 const RELEASE_STATUS = "/resources/infrastructure/awx-release-status"
 const VS_AAP = "/vs/ansible-automation-platform"
 const ANSIBLE = "/orchestration/ansible"
+const AAP_24_EOM =
+    "https://www.redhat.com/en/blog/end-of-maintenance-support-for-ansible-automation-platform-2.4"
 
 export const HERO = {
-    title: "Migrate from AWX and AAP to Kestra",
-    lead: "Keep your playbooks. Replace the controller. Move AWX and AAP job templates, workflows and surveys to Kestra flows, run both until the last one moves, then switch AWX off.",
+    title: "AWX and Ansible Automation Platform Migration Guide",
+    byline: "By Fernando Mattos, Solutions Marketing Lead",
+    subhead: "Keep your playbooks. Replace the controller.",
+    lead: "Moving off AWX, Ansible Tower or Red Hat Ansible Automation Platform? Your playbooks, roles and collections stay as they are. What moves is the controller configuration around them: job templates, surveys, credentials, schedules and workflow templates.",
     ctas: [
         { label: "Try Kestra OSS", href: "/docs/quickstart", solid: true },
         { label: "Talk to a migration engineer", href: "/demo" },
     ],
 }
 
+// TODO(lab, Dec 2): update the line numbers and code from the real awx export.
 export const HERO_ROWS: HeroRow[] = [
     {
         code: [
             [9, "    survey_enabled: <c>true</c>"],
             [10, "    survey_spec:"],
         ],
-        kestra: { id: "inputs", type: "flow inputs", plugin: "", fallback: "mdi:form-textbox", time: "0.1s" },
+        kestra: { id: "inputs", type: "flow inputs", plugin: "", fallback: "mdi:form-textbox" },
     },
     {
         code: [
             [5, "    project: <s>linux-playbooks</s>"],
             [6, "    playbook: <s>patch.yml</s>"],
         ],
-        kestra: { id: "patch", type: "ansible.cli.AnsibleCLI", fallback: "mdi:ansible", time: "2m 41s" },
+        kestra: { id: "patch", type: "ansible.cli.AnsibleCLI", fallback: "mdi:ansible" },
     },
     {
         code: [
             [27, "  <c>awx.awx.schedule</c>:"],
             [30, '    rrule: <s>"DTSTART:20260103T020000Z RRULE:FREQ=WEEKLY;BYDAY=SA"</s>'],
         ],
-        kestra: { id: "weekly", type: "core.trigger.Schedule", fallback: "mdi:clock-outline", time: "0.2s" },
+        kestra: { id: "weekly", type: "core.trigger.Schedule", fallback: "mdi:clock-outline" },
     },
 ]
 
 export const STATUS = {
-    title: "Where AWX Stands",
+    title: "Where AWX and AAP Stand",
     items: [
         {
             icon: "mdi:tag-outline",
@@ -63,7 +70,12 @@ export const STATUS = {
         {
             icon: "mdi:pipe-disconnected",
             title: "November 16, 2026",
-            text: "The maintainers remove the release pipeline, noting that AWX releases are no longer published.",
+            text: `The maintainers remove the release pipeline (${external("https://github.com/ansible/awx/pull/16803", "ansible/awx#16803")}), noting that AWX releases are no longer published.`,
+        },
+        {
+            icon: "mdi:calendar-alert",
+            title: "June 30, 2026",
+            text: `AAP 2.4 leaves maintenance support. Moving off it is a project of its own: RHEL 9, a containerized install, and an upgrade through 2.6 before 2.7 (${external(AAP_24_EOM, "Red Hat's announcement")}).`,
         },
     ],
     after: "Your AWX keeps running as installed, and so do your playbooks. AAP keeps shipping as Red Hat's supported product.",
@@ -96,17 +108,17 @@ export const LEAVE = [
 ]
 
 export const COMPARE_ROWS = [
-    { label: "Releases and support", values: ["AWX: no published releases. AAP: Red Hat support, per managed node", "Weekly releases, open source; Enterprise support with an SLA"] },
+    { label: "Releases and support", values: ["AWX: no published releases. AAP: Red Hat support, per managed node", "Weekly patch releases, open source; Enterprise support with an SLA"] },
     { label: "Job definitions", values: ["Objects in the controller database, or a custom Git sync", "YAML in your Git repository, synced per team"] },
     { label: "Self-service", values: ["Surveys, for people with controller access", "Apps and webhooks in front of any flow (Enterprise)"] },
     { label: "Where jobs run", values: ["Instance groups, execution nodes, automation mesh", "Worker groups that connect outbound from each site (Enterprise)"] },
-    { label: "Beyond Ansible", values: ["Workflow templates chain Ansible jobs", "Terraform, ITSM, approvals, events and AI agents in the same flow"] },
+    { label: "Beyond Ansible", values: ["Workflow templates chain job templates and approval nodes. Steps beyond Ansible need the paid automation orchestrator add-on (AAP 2.7+, on OpenShift).", "Terraform, ITSM, approvals, events and AI agents in the same flow"] },
 ]
 
 export const COMPARE_MORE = { label: "Full comparison: Kestra vs AAP", href: VS_AAP }
 
 export const STARTS = {
-    title: "Two Starting Points",
+    title: "Converting Your AWX Configuration: Two Starting Points",
     lead: "How you convert depends on where your AWX configuration lives today.",
     items: [
         {
@@ -127,49 +139,78 @@ export const STARTS = {
     after: "Either way, the playbooks, roles and collections don't change. What you rewrite is the controller's configuration around them.",
 }
 
+const row = (cells: string[]) => ({ cells })
+
+export const AAP = {
+    title: "Coming From AAP",
+    lead: "AAP's automation controller uses the same objects as AWX, so everything on this page applies. The other AAP components map like this:",
+    components: {
+        label: "AAP components",
+        columns: ["AAP", "In Kestra"],
+        rows: [
+            row(["Private automation hub", "Keep it. The AnsibleCLI task installs collections from it before the playbook runs, or you build them into the image."]),
+            row(["Event-Driven Ansible controller", "Triggers on the flow: webhook, Kafka or realtime."]),
+            row(["Platform gateway (SSO, RBAC)", "SSO, RBAC and tenants (Enterprise)."]),
+            row(["Automation mesh", "Worker groups (Enterprise)."]),
+            row(["Lightspeed", "Keep using it for playbook code. Kestra's AI Copilot writes the flows around them."]),
+        ],
+    },
+    plan: {
+        label: "An example plan",
+        columns: ["When", "Step"],
+        rows: [
+            row(["6 months before the notice date", "Inventory: templates, last run, hosts still automated"]),
+            row(["5 to 3 months before", "Convert the first wave and deploy it next to AAP"]),
+            row(["3 months before, until the notice date", "Run both; Kestra launches the remaining templates through the controller's API"]),
+            row(["Notice date", "Size the renewal to the hosts still in AAP, or don't renew"]),
+        ],
+    },
+    after: "Hosts you've moved stop counting as managed nodes, so you can size the renewal to what's left.",
+}
+
 export const HOW = {
     headingId: "awx-how-title",
-    title: "One Job Template, Before and After",
+    title: "What Moves and What Stays",
     steps: [
         {
-            title: "Convert",
-            text: "The job template, survey, project, credential and schedule become one flow file. The playbook doesn't change.",
+            title: "Keep the playbook",
+            text: "It stays in Git, unchanged.",
         },
         {
-            title: "Check",
-            text: "Run the flow in check mode with diff against the same hosts, and compare each host's recap with the last AWX run.",
+            title: "Rewrite the controller config",
+            text: "The job template, survey, credential and schedule become one flow file.",
         },
         {
-            title: "Switch",
-            text: "When every host matches, disable the AWX schedule as the Kestra one goes live, and keep the job template as a rollback.",
+            title: "Run it and compare",
+            text: "Same hosts, same recap.",
         },
     ],
     foot: { label: "AnsibleCLI task", href: "/plugins/plugin-ansible" },
-}
-
-// Line numbers point into PATCH_AWX and PATCH_KESTRA (code.ts).
-export const CALLOUTS = [
-    { at: 700, awx: [2, 3], kestra: [1, 2], label: "job template → flow `id`" },
-    { at: 1600, awx: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], kestra: [4, 5, 6, 7, 8, 9, 10], label: "survey → `inputs`" },
-    { at: 2500, awx: [5, 6], kestra: [22, 23, 24, 25, 26], label: "project → `git.Clone`" },
-    { at: 3400, awx: [8], kestra: [33, 34], label: "credential → `secret()`" },
-    { at: 4300, awx: [], kestra: [30, 31, 32], label: "collections → `beforeCommands`" },
-    { at: 5200, awx: [26, 27, 28, 29, 30], kestra: [12, 13, 14, 15, 16], label: "schedule → Schedule trigger" },
-]
-
-export const RESULT = {
-    columns: ["Host", "AWX job, Nov 21", "Kestra check run", ""],
-    rows: [
-        { host: "web-01", awx: "ok=14 changed=0", kestra: "ok=14 changed=0", at: 900 },
-        { host: "web-02", awx: "ok=14 changed=0", kestra: "ok=14 changed=0", at: 2100 },
-        { host: "db-01", awx: "ok=11 changed=0", kestra: "ok=11 changed=0", at: 3300 },
+    awxCode: "CODE: real awx export of the job template (from lab, Dec 2)",
+    kestraCode: "CODE: the Kestra flow actually run, with containerImage = the AWX EE (from lab, Dec 2)",
+    callouts: [
+        "job template → flow id",
+        "survey → inputs",
+        "project → git.Clone",
+        "credential → secret()",
+        "execution environment → containerImage",
+        "schedule → Schedule trigger",
     ],
-    verdict: { name: "linux-patching", text: "schedule disabled in AWX, job template kept as rollback" },
+    results: [
+        "SCREENSHOT B: AWX job output with recap",
+        "SCREENSHOT D: Kestra execution with the same recap",
+    ],
+    versions: "Versions: AWX x, Kestra x, plugin-ansible x, EE x (from lab)",
 }
 
 export const SURVEY = {
     title: "A Survey Next to a Kestra App",
     lead: "In AWX, a survey is a form inside the controller, so everyone who fills it in needs an AWX login and an execute role on the job template. In Kestra the same flow takes requests three ways: an App for people outside the team, the executions API for Jira or ServiceNow, and the UI for the team itself. The playbook is the same in all three.",
+    screenshots: [
+        "SCREENSHOT A: AWX survey launch dialog",
+        "SCREENSHOT C: Kestra App form for the same flow",
+    ],
+    code: "CODE: the flow and App YAML actually used (from lab)",
     callouts: [
         "The App gives app owners a form, with no access to the flow or the playbook",
         "Jira and ServiceNow start the same flow through the executions API, with the ticket attached",
@@ -178,94 +219,56 @@ export const SURVEY = {
     link: { label: "Apps", href: "/docs/enterprise/scalability/apps" },
 }
 
-export interface TemplateRow {
-    name: string
-    type: string
-    scheduled?: boolean
-    at?: number
-}
-
-export interface StatusRow {
-    name: string
-    before: string
-    after: string
-    at?: number
-}
-
-export interface FlowRow {
-    id: string
-    namespace: string
-    note?: string
-    at?: number
-}
-
-export interface VerdictRow {
-    template: string
-    type: string
-    last: string
-    verdict: string
-    tone?: "move" | "redesign" | "retire"
-    at: number
-}
-
 export interface TerminalSide {
     kind: "terminal"
     label: string
     lines: { cmd?: string; out?: string[]; note?: string }[]
 }
 
-export type AwxSide =
-    | TerminalSide
-    | { kind: "templates"; rows: TemplateRow[] }
-    | { kind: "status"; rows: StatusRow[] }
+export interface PlaceholderSide {
+    kind: "placeholder"
+    label: string
+}
 
-export type KestraSide =
-    | TerminalSide
-    | { kind: "flows"; rows: FlowRow[] }
-    | { kind: "kv"; rows: VerdictRow[] }
+export type StepSide = TerminalSide | PlaceholderSide
 
 export interface StepVisual {
     label: string
-    awx?: AwxSide
-    kestra?: KestraSide
+    side?: StepSide
     checks: string[]
 }
 
-const LINK = (label: string, href: string) => ({ label, href })
+interface StepLink {
+    label: string
+    href: string
+    rel?: string
+}
+
+export const PLAN_TITLE = "AWX Migration Plan in 4 Steps"
 
 export const STEPS: {
     label: string
     title: string
     text: string
-    ctas: { label: string; href: string }[]
+    ctas: StepLink[]
     visual: StepVisual
 }[] = [
     {
         label: "Inventory",
         title: "List What You Run",
         text: "If your config is in Git, the repositories are your inventory. Otherwise, export with awx export and read what it leaves out from the API: instance groups, credential lookups and each template's last run. Retire what hasn't run in 12 months and mark workflow templates for redesign.",
-        ctas: [LINK("AWX CLI export", TODO)],
-        visual: {
-            label: "The AWX CLI export and API calls on the left, the migration inventory stored in the Kestra KV Store on the right",
-            awx: {
-                kind: "terminal",
-                label: "Terminal: AWX CLI export",
-                lines: [
-                    { cmd: "awx export --job_templates --workflow_job_templates --schedules > export.json" },
-                    { cmd: 'curl -s -H "Authorization: Bearer $TOKEN" "$AWX/api/v2/job_templates/?page_size=200" \\\n    | jq -r \'.results[] | [.name, .last_job_run] | @tsv\'' },
-                    { out: ["linux-patching    2026-11-21T02:00:14Z", "legacy-backup     2025-06-02T01:00:09Z"] },
-                    { cmd: 'curl -s -H "Authorization: Bearer $TOKEN" "$AWX/api/v2/instance_groups/" | jq -r \'.results[].name\'' },
-                    { out: ["default", "emea-dc1"] },
-                ],
+        ctas: [
+            {
+                label: "AWX CLI export",
+                href: "https://github.com/ansible/awx/blob/devel/awxkit/awxkit/cli/docs/source/examples.rst",
+                rel: NOFOLLOW,
             },
-            kestra: {
-                kind: "kv",
-                rows: [
-                    { template: "linux-patching", type: "Job template", last: "2026-11-21", verdict: "convert · wave 1", at: 0 },
-                    { template: "restart-service", type: "Job template", last: "2026-11-24", verdict: "convert · wave 1", at: 0 },
-                    { template: "network-change", type: "Workflow template", last: "2026-11-20", verdict: "redesign · wave 2", tone: "redesign", at: 1 },
-                    { template: "legacy-backup", type: "Job template", last: "2025-06-02", verdict: "retire", tone: "retire", at: 2 },
-                ],
+        ],
+        visual: {
+            label: "The AWX CLI export, last run per template and instance groups",
+            side: {
+                kind: "placeholder",
+                label: "TERMINAL: real awx export, last_job_run and instance-groups output (from lab)",
             },
             checks: [
                 "Every template listed with its last run",
@@ -279,12 +282,12 @@ export const STEPS: {
         title: "Convert, One Repository per Team",
         text: "Write the flows with your coding agent, using the Kestra flow skill, or start from a blueprint. Each team keeps its own repository, synced to its own namespace on every merge to main, so Git stays the source of truth.",
         ctas: [
-            LINK("Kestra agent skills on GitHub", "https://github.com/kestra-io/agent-skills"),
-            LINK("Blueprints for Ansible", ANSIBLE),
+            { label: "Kestra agent skills on GitHub", href: "https://github.com/kestra-io/agent-skills" },
+            { label: "Blueprints for Ansible", href: ANSIBLE },
         ],
         visual: {
             label: "The converted flows in one team repository, pushed to main and synced to its namespace",
-            kestra: {
+            side: {
                 kind: "terminal",
                 label: "Terminal: convert, one repository per team",
                 lines: [
@@ -305,24 +308,12 @@ export const STEPS: {
         label: "Run both",
         title: "Run Both Until the Last Template Moves",
         text: "Disable each moved schedule in AWX and keep the job template as a rollback. Templates that haven't moved stay in AWX, and Kestra launches them through the controller's API, so their schedules and forms can move first and the job templates later.",
-        ctas: [LINK("HTTP Request task", "/plugins/core/http/io.kestra.plugin.core.http.request")],
+        ctas: [{ label: "HTTP Request task", href: "/plugins/core/http/io.kestra.plugin.core.http.request" }],
         visual: {
-            label: "Moved templates switch their AWX schedule off while their flows succeed in Kestra",
-            awx: {
-                kind: "templates",
-                rows: [
-                    { name: "linux-patching", type: "Job template", scheduled: true, at: 0 },
-                    { name: "restart-service", type: "Job template", scheduled: true, at: 1 },
-                    { name: "network-change", type: "Workflow template", scheduled: true },
-                ],
-            },
-            kestra: {
-                kind: "flows",
-                rows: [
-                    { id: "linux_patching", namespace: "infra.linux", at: 0 },
-                    { id: "restart_service", namespace: "infra.apps", at: 1 },
-                    { id: "launch_network_change", namespace: "infra.network", note: "POST /api/v2/workflow_job_templates/12/launch/", at: 2 },
-                ],
+            label: "The flow that launches an AWX job template through the controller's API",
+            side: {
+                kind: "placeholder",
+                label: "CODE: the flow that launches an AWX job template through the API (from lab)",
             },
             checks: [
                 "linux-patching runs in Kestra, AWX schedule off",
@@ -334,29 +325,14 @@ export const STEPS: {
     {
         label: "Switch off",
         title: "Switch AWX Off",
-        text: "When no schedule or trigger is left in AWX, export the job history you need for audit, revoke the controller's tokens, rotate the credentials it held and uninstall it. On AAP, finish before the renewal notice date.",
-        ctas: [LINK("Kestra API reference", "/docs/api-reference")],
+        text: "When no schedule or trigger is left in AWX, export the job history you need for audit, revoke the controller's tokens, rotate the credentials it held and uninstall it.",
+        ctas: [{ label: "Kestra API reference", href: "/docs/api-reference" }],
         visual: {
-            label: "The AWX controller goes from running to stopped while every flow runs in Kestra",
-            awx: {
-                kind: "status",
-                rows: [
-                    { name: "Controller", before: "running", after: "stopped", at: 2 },
-                    { name: "Job history", before: "—", after: "exported", at: 1 },
-                    { name: "Credentials", before: "—", after: "rotated", at: 2 },
-                ],
-            },
-            kestra: {
-                kind: "flows",
-                rows: [
-                    { id: "linux_patching", namespace: "infra.linux", at: 0 },
-                    { id: "restart_service", namespace: "infra.apps", at: 0 },
-                    { id: "network_change", namespace: "infra.network", at: 0 },
-                ],
-            },
+            label: "Switch-off checklist",
             checks: [
-                "Every template runs in Kestra",
-                "Job history exported for audit",
+                "Job history exported",
+                "Tokens revoked",
+                "Credentials rotated",
                 "AWX uninstalled",
             ],
         },
@@ -365,17 +341,20 @@ export const STEPS: {
 
 const TINTS = ["#E6C359", "#59E659", "#59BCE6", "#E67FA2"]
 
-const external = (href: string) => href.startsWith("http")
+const isExternal = (href: string) => href.startsWith("http")
 
-export const PLAN_DOMAINS = STEPS.map((step, i) => ({
-    id: `awx-${step.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-    label: step.label,
-    tint: TINTS[i],
-    title: step.title,
-    description: step.text,
-    cta: { ...step.ctas[0], external: external(step.ctas[0].href) },
-    moreCtas: step.ctas.slice(1).map((cta) => ({ ...cta, external: external(cta.href) })),
-}))
+export const PLAN_DOMAINS = STEPS.map((step, i) => {
+    const [cta, ...more] = step.ctas.map((link) => ({ ...link, external: isExternal(link.href) }))
+    return {
+        id: `awx-${step.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        label: step.label,
+        tint: TINTS[i],
+        title: step.title,
+        description: step.text,
+        cta,
+        moreCtas: more,
+    }
+})
 
 export const PATTERNS = {
     title: "After the Move",
@@ -410,8 +389,6 @@ export const PATTERNS = {
         },
     ],
 }
-
-const row = (cells: string[]) => ({ cells })
 
 export const MAPPING = [
     {
@@ -517,7 +494,8 @@ export function runEditions(cloudHref = "/cloud") {
         {
             id: "cloud" as const,
             title: "Kestra Cloud",
-            text: "The same flows, hosted, for teams whose hosts are reachable from the internet. SSO, RBAC and a managed secret manager, with no servers to operate.",
+            // Wording follows /cloud (src/pages/cloud.astro, platform cards).
+            text: "The same flows, fully managed: upgrades, scaling, backups and uptime handled by our team. SSO, audit logs, fine-grained RBAC and a secret manager scoped by namespace, for teams whose hosts are reachable from the internet.",
             cta: { label: "Start your Cloud trial", href: cloudHref },
             featured: true,
         },
