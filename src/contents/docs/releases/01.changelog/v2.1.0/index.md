@@ -118,14 +118,14 @@ Since 2.0, 60 new plugin repositories have been released. [Plugins](/plugins)
 - **Torq (EE)**: runs Torq workflows through their webhook, lists and reads workflows and their executions, queries, reads, updates, and comments on cases, and triggers flows on new or updated cases. [Docs](/plugins/plugin-ee-torq)
 - **Network automation (EE)**: plugins with `GetConfig`, `DiffConfig`, and `ApplyConfig` tasks, and `Check` tasks that verify a device before and after a change, for Arista EOS and CloudVision, Cisco IOS-XE, IOS, NX-OS, and ISE, Palo Alto PAN-OS and Panorama, Fortinet FortiGate and FortiManager, Aruba Central On-Premises and InstantOS, NetBox, Infoblox, IP Fabric, Tufin, AKIPS, Zabbix, and F5 APM. Arista EOS, Aruba InstantOS, and Fortinet FortiGate can also connect over SSH. [Plugins](/plugins)
 - **AI**: [Cerebras](/plugins/plugin-cerebras) for LLM inference, [TypeSafe](/plugins/plugin-typesafe) to evaluate content with the Jev decision model, and [Sonilo](/plugins/plugin-sonilo) to generate music and sound effects.
-- **Vector databases**: [Qdrant](/plugins/plugin-qdrant), [Chroma](/plugins/plugin-chroma), [LanceDB](/plugins/plugin-lancedb), and [Milvus](/plugins/plugin-milvus).
+- **Vector databases**: [Qdrant](/plugins/plugin-qdrant), [Chroma](/plugins/plugin-chroma), [LanceDB](/plugins/plugin-lancedb), [Milvus](/plugins/plugin-milvus), and [Vespa](/plugins/plugin-vespa).
 - **Web data and browser automation**: [Firecrawl](/plugins/plugin-firecrawl), [Browser Use](/plugins/plugin-browseruse), [Playwright](/plugins/plugin-playwright), and [Selenium](/plugins/plugin-selenium).
 - **Business**: [Pylon](/plugins/plugin-pylon), [Figma](/plugins/plugin-figma), [Clay](/plugins/plugin-clay), [Box](/plugins/plugin-box), [Mailchimp](/plugins/plugin-mailchimp), [Ashby](/plugins/plugin-ashby), [Matrix](/plugins/plugin-matrix), [Camunda](/plugins/plugin-camunda), and [Sent](/plugins/plugin-sent).
 - **Finance and HR**: [Deel](/plugins/plugin-deel), [Payfit](/plugins/plugin-payfit), [Pennylane](/plugins/plugin-pennylane), [Mercury](/plugins/plugin-mercury), [QuickBooks](/plugins/plugin-quickbooks), and [SEC EDGAR](/plugins/plugin-edgar).
-- **Cloud**: [Alibaba Cloud](/plugins/plugin-alibaba).
+- **Cloud**: [Alibaba Cloud](/plugins/plugin-alibaba) and [OpenStack](/plugins/plugin-openstack).
 - **Data storage and streams**: [Apache Iceberg](/plugins/plugin-iceberg), [Apache Hudi](/plugins/plugin-hudi), [ScyllaDB](/plugins/plugin-scylladb), [Quickwit](/plugins/plugin-quickwit), [Apache Iggy](/plugins/plugin-iggy), [S2](/plugins/plugin-s2), and DataHub (EE).
 - **Pipelines and documents**: [Apache NiFi](/plugins/plugin-nifi) and [Apache PDFBox](/plugins/plugin-pdfbox) for PDF files.
-- **BI and analytics**: [Looker](/plugins/plugin-looker), [Apache Superset](/plugins/plugin-superset), [Metabase](/plugins/plugin-metabase), [GoodData](/plugins/plugin-gooddata), [Qlik Cloud](/plugins/plugin-qlikcloud), [Google Data Studio](/plugins/plugin-data-studio), and [PostHog](/plugins/plugin-posthog).
+- **BI and analytics**: [Looker](/plugins/plugin-looker), [Apache Superset](/plugins/plugin-superset), [Metabase](/plugins/plugin-metabase), [GoodData](/plugins/plugin-gooddata), [Qlik Cloud](/plugins/plugin-qlikcloud), [Google Data Studio](/plugins/plugin-data-studio), [Lightdash](/plugins/plugin-lightdash), and [PostHog](/plugins/plugin-posthog).
 - **Infrastructure**: [Helm](/plugins/plugin-helm), [Tekton](/plugins/plugin-tekton), and [Datadog](/plugins/plugin-datadog).
 
 ### Plugin improvements
