@@ -99,17 +99,29 @@ Set `case.enabled: false` to skip the approval case. The request then doesn't ap
 
 ## The Approvals page
 
-**Approvals** in the left menu lists every approval request you can see, with a **Resolution** column that shows how each request ended. Switch the scope to **Mine** to see only the requests assigned to you or to one of your groups. Open a request to see its details and timeline, and click **Review** to approve or deny it.
+**Approvals** in the left menu lists every approval request you can see, with a **Resolution** column that shows how each request ended. Use the **List** and **Board** switch to show the requests as a list or as a board grouped by status: **Pending**, **Resolved**, or **Cancelled**. Switch the scope to **Mine** to see only the requests assigned to you or to one of your groups.
 
-To cancel pending requests in bulk, select them and click **Cancel**. Each request ends without a decision: no decision branch runs, and its execution ends in `CANCELLED`. Requests you aren't allowed to review are left untouched and listed in the result.
+Click a request's title to open its approval page, with its details and timeline. Once the request is decided, the page shows the decision, the reviewer, their comment, and the values they entered in the review inputs. The input values are shown only to users who can read the execution.
 
-The Approvals page requires the `LIST` action on the `CASE` permission, and opening a request requires `VIEW`.
+Click **Review**, on a list row or a board card, to open the execution with the review dialog. After the decision, **Back to Approvals** returns to the list. On the execution page, the banner of a paused execution offers **Open approval** and **Review**.
 
-From the API, cancel requests and check which ones you may review by approval case ID, up to 100 IDs per call:
+To cancel pending requests in bulk, select them and click **Cancel request**. Each request ends without a decision: no decision branch runs, and its execution ends in `CANCELLED`. The cancellations run in the background and report their progress in the notifications bell. Requests that can't be cancelled, for example because they're already closed or you aren't allowed to cancel them, are left untouched and listed with the reason.
+
+To delete resolved or cancelled requests, select them and click **Delete**, or delete a request from its approval page. A pending request can't be deleted: cancel it first. **Delete** is unavailable while the selection includes a pending request, and the API refuses a delete call that includes one.
+
+The Approvals page requires the `LIST` action on the `CASE` permission, opening a request requires `VIEW`, and deleting one requires `DELETE`.
+
+From the API, cancel requests and check which ones you may review by approval case ID, up to 100 IDs per call. The cancel response lists each refused request with the reason in `refusals`, and returns the `operationId` of the background operation. Delete closed requests with the cases endpoint:
 
 ```bash
 # Cancel pending requests without a decision
 curl -X POST "https://{host}/api/v1/{tenant}/cases/approvals/cancel/by-ids" \
+  -H "Authorization: Bearer {token}" \
+  -H "Content-Type: application/json" \
+  -d '["{caseId1}", "{caseId2}"]'
+
+# Delete resolved or cancelled requests
+curl -X POST "https://{host}/api/v1/{tenant}/cases/by-ids/delete" \
   -H "Authorization: Bearer {token}" \
   -H "Content-Type: application/json" \
   -d '["{caseId1}", "{caseId2}"]'

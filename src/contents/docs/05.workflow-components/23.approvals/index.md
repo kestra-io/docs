@@ -85,7 +85,11 @@ When the flow runs:
 
 ## Review a request
 
-Open the execution and click **Review**. The review dialog shows the task's review inputs, a comment field, and one button for each decision. The **Resume** action isn't available for an execution that waits on an `Approval` task, because resuming would end the request without a decision.
+Open the execution and click **Review**, in the banner of the paused execution or in the top bar. The review dialog shows the task's review inputs, a comment field, and one button for each decision. The **Resume** action isn't available for an execution that waits on an `Approval` task, because resuming would end the request without a decision.
+
+:::alert{type="info"}
+In Kestra Enterprise, the banner also links to the request's approval page, and the **Approvals** page lists every request. See [Approvals in Kestra Enterprise](../../07.enterprise/02.governance/approvals/index.md#the-approvals-page).
+:::
 
 To review from a script, call the review endpoint with the decision and the ID of the paused task run. Send the comment as the `kestra_review_comment` multipart part and each review input as its own part:
 
