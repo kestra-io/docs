@@ -61,7 +61,7 @@ Here is the MCP Server in a short video:
 
 Before 2.1, asking a person for a decision meant a `Pause` task, and the only way to say no was to kill the execution. The Approval task waits for a reviewer, then runs `onApprove` or `onDeny`. Reviewers can leave a comment and fill in fields, a request can approve itself when a condition is met, and it can expire after a timeout. An `onWait` branch runs before the pause, which is where you notify the approver.
 
-The MCP server has no tool to approve a request, and `resume_execution` refuses an execution that waits on an Approval task. An agent can start a flow that needs approval, but it cannot approve it.
+The MCP server has no tool to approve a request, and `resume_execution` refuses an execution that waits on an Approval task. An agent can start a flow that needs approval, but it cannot approve it through the MCP Server. Whether it can approve at all depends on the credentials it holds: a token from someone allowed to review the request can still call the Kestra API. Give the agent the requester's identity, and assign the request to someone else.
 
 ## Why a flow instead of a skill
 
@@ -89,7 +89,7 @@ Claude reported what it had started and that it could not approve the request it
 
 ![The Kestra execution paused on approve_sandbox with the label system.from mcp and the message This execution is waiting for a review](./kestra-waiting-for-review.webp)
 
-In this run I was both the developer and the approver, so I approved from the Claude session, and Claude recorded my decision through the Kestra API. In a team, the approver is someone else, deciding in Kestra or from the Slack link.
+In this run I was both the developer and the approver, so I approved from the Claude session, and Claude recorded my decision through the Kestra API, which worked because I was also the approver. In a team, the approver is someone else, deciding in Kestra or from the Slack link.
 
 After approval, Kestra cloned a container from a template on Proxmox VE, configured and started it, and ran an Ansible playbook that deployed the branch and ran the smoke tests. Each Ansible task shows up as its own task run.
 
