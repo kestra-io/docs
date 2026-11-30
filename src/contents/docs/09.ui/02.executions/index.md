@@ -41,7 +41,7 @@ Each [`Loop`](../../05.workflow-components/01.tasks/00.flowable-tasks/index.md#l
 - To show a single iteration in the diagram, open the **All iterations** picker on the Loop lane. It lists failed iterations first, and you can search by index. Use the arrows next to the picker to move to the previous or next iteration. The tasks of the iteration then show their state and duration. A Loop nested in another one is scoped inside the outer iteration, so its picker reads **Pick <outer loop> first** until you pick one.
 - Click the failure count of a Loop lane to show the iteration that failed, down to the innermost failed Loop.
 
-The **Scope** bar above the diagram lists the iterations shown, or **Whole execution**. **Jump to first failure** shows the first failed iteration, **Loops with failures** collapses the Loop lanes that have none, and **Clear scopes** returns to the whole execution.
+The **Scope** bar above the diagram lists the iterations shown, or **All iterations**. **Jump to first failure** shows the first failed iteration, **Loops with failures** collapses the Loop lanes that have none, and **Show all iterations** returns to the counts of every iteration.
 
 ![Topology of a nested Loop scoped to the failed Q3 iteration of the APAC region, with the Scope bar, failure chips, and iteration pickers](./loop-topology-scoped.png)
 

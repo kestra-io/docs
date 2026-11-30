@@ -68,9 +68,9 @@ Compared with the revision the execution ran on, Kestra refuses the replay when:
 - an input was removed, changed type, or lost its default value.
 - a variable was removed or changed.
 
-You can still edit the task you replay from, any task after it, and any task that never ran. Replaying on the original revision, or replaying a whole execution without selecting a task run, needs no check because nothing is reused.
+You can still edit the task you replay from, any task after it, and any task that never ran. Replaying on the original revision, or replaying from the start without selecting a task run, needs no check because nothing is reused.
 
-The replay dialog runs the check as soon as you pick a revision and shows the result before you confirm. When the check fails, the confirm button is disabled and the dialog shows the reason. Select **Replay the whole execution instead** to keep the chosen revision and run every task again. Kestra keeps and links the original execution, as with any replay.
+The replay dialog runs the check as soon as you pick a revision and shows the result before you confirm. When the check fails, the confirm button is disabled and the dialog shows the reason. Select **Replay from start instead** to keep the chosen revision and run every task again. Kestra keeps and links the original execution, as with any replay.
 
 The API exposes the same check. `POST /api/v1/{tenant}/executions/{executionId}/actions/replay/validate` takes the `taskRunId` and `revision` query parameters and returns `200` when the replay is possible, or `409` with the reason when it is not.
 
@@ -84,7 +84,7 @@ Kestra compares flow definitions. A passing check does not make a replay on anot
 
 ## Replay with modified inputs
 
-When you replay a whole execution of a flow that has inputs, the replay dialog lets you choose the inputs of the new execution:
+When you replay from the start and the flow has inputs, the replay dialog lets you choose the inputs of the new execution:
 
 - **Reuse original inputs** runs the replay with the inputs of the original execution.
 - **Modify inputs** opens the input form, filled in with the original values. Change the values you need, then select **Replay**.
