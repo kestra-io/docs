@@ -325,26 +325,16 @@ Since 2.0, 60 new plugin repositories have been released, which brings the catal
 
 <!-- VERIFY: plugin pages are generated from the releases, so check each link resolves. Category placement is a first pass. -->
 
-Existing plugins got improvements too:
+Existing plugins got improvements too. The highlights:
 
 - JDBC `Queries`: run several SQL statements in one task, with parameters, transactions, and an output for each statement.
 - Cloud cost and billing: new `billing` packages in the [AWS](/plugins/plugin-aws) (cost and usage, forecasts, budgets, anomalies), [Azure](/plugins/plugin-azure) (cost queries, forecasts, budgets), and [Google Cloud](/plugins/plugin-gcp) (billing export queries, budgets, billing accounts) plugins, with triggers on budget thresholds and anomalies.
 - CI/CD pipelines: run, cancel, and retry pipelines from [GitLab](/plugins/plugin-gitlab), [Azure DevOps](/plugins/plugin-azure), and [GitHub Actions](/plugins/plugin-github) runs, with triggers on new pipelines or runs.
-- [Azure Machine Learning](/plugins/plugin-azure): submit command and pipeline jobs, create data assets, and start, stop, or scale compute.
-- [Databricks](/plugins/plugin-databricks): manage Unity Catalog catalogs, schemas, tables, volumes, and grants, query Lakebase, and ask questions with Genie.
-- [DigitalOcean](/plugins/plugin-digitalocean): new tasks for reserved IPs, CDN, security scans, monitoring alert policies, snapshots, and billing.
-- [Redis](/plugins/plugin-redis) streams: consumer groups with `ReadGroup`, `Ack`, and `Claim`, plus a trigger.
-- [Power BI](/plugins/plugin-microsoft-fabric) dataset refreshes, [Cloudflare AI](/plugins/plugin-cloudflare), and [Langdock](/plugins/plugin-ai) as an LLM provider.
 - [ServiceNow](/plugins/plugin-servicenow): create incidents and changes, transition a change, upsert configuration items, load import sets, and wait for an approval.
 - [Anthropic](/plugins/plugin-anthropic): run Claude Code CLI, open managed agent sessions, count tokens, and submit message batches.
 - [AI](/plugins/plugin-ai): new Cohere, ONNX, and fallback providers (fail over to another model), plus a token budget guard and Firecrawl web search as an agent tool.
-- [Jenkins](/plugins/plugin-jenkins) `ListBuilds` and a trigger, and [Argo CD](/plugins/plugin-argocd) application `Create`, `Patch`, and `Delete`.
-- Messaging and data: [AMQP 1.0](/plugins/plugin-amqp) consume, publish, and trigger, [Neo4j](/plugins/plugin-neo4j) transactions and a trigger, JSON Schema validation against a schema registry in [Serdes](/plugins/plugin-serdes), [Soda](/plugins/plugin-soda) `VerifyContract`, and Kafka `ConnectorStop`.
-- Git (EE): `PushDashboards` and `SyncDashboards` version your dashboards in Git. The AWS task runner also gets a Lambda MicroVM mode (EE).
-- [Slack](/plugins/plugin-slack) app views (`Open` for modals, `Publish` for the App Home tab), [Jira](/plugins/plugin-jira) `comments.Get` and `issues.Get`, and [Twilio](/plugins/plugin-twilio) RCS messages.
-- Smaller additions: DynamoDB `BatchWriteItem`, S3 and Azure Blob `CopyList`, SQS `Purge`, BigQuery `CreateSnapshot`, Vertex AI `Embeddings`, and GitHub `DownloadArchive`.
-- [Task runner monitoring](/docs/task-runners/types/kubernetes-task-runner#monitoring) (EE): the Kubernetes, AWS, Azure, Google Cloud, and Huawei Cloud task runners can report CPU, memory, and network usage, and forward traces from the task.
-- [Private Service Connect for Cloud Run](/docs/task-runners/types/google-cloudrun-task-runner#private-service-connect-endpoints) (EE): the Cloud Run task runner and `cloudrun.Run` task can reach Google APIs through Private Service Connect endpoints, for Kestra running on-premises or in a locked-down network.
+
+The [2.1 changelog](/docs/releases/changelog/v2.1.0) lists every other plugin improvement, from Databricks and DigitalOcean to Redis, Slack, and the task runners.
 
 ## Additional Improvements
 
