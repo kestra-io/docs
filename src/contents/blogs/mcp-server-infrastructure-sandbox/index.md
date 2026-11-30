@@ -54,7 +54,7 @@ claude mcp add --transport http kestra https://kestra.example.com/api/v1/mcp --h
 Here is the MCP Server in a short video:
 
 <div class="video-container">
-    <iframe src="https://www.youtube.com/embed/lNTckHk74nA" title="Let Any Coding Assistant Run Your Workflows (MCP Server)" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <iframe src="https://www.youtube.com/embed/PXLSAf034j8" title="Let Any Coding Assistant Run Your Workflows (MCP Server)" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
 ## What the Approval task adds
