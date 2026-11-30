@@ -334,7 +334,7 @@ Existing plugins got improvements too. The highlights:
 - [Anthropic](/plugins/plugin-anthropic): run Claude Code CLI, open managed agent sessions, count tokens, and submit message batches.
 - [AI](/plugins/plugin-ai): new Cohere, ONNX, and fallback providers (fail over to another model), plus a token budget guard and Firecrawl web search as an agent tool.
 
-The [2.1 changelog](/docs/releases/changelog/v2.1.0) lists every other plugin improvement, from Databricks and DigitalOcean to Redis, Slack, and the task runners.
+The [2.1 changelog](/docs/releases/changelog/v2.1.0) lists every other plugin improvement, including Databricks, DigitalOcean, Redis, Slack, and the task runners.
 
 ## Additional Improvements
 
