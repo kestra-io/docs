@@ -1,7 +1,7 @@
 ---
 title: "dbt Artifacts in Kestra 2.1: The Model Graph and Compiled SQL of Every Run"
 description: "Kestra 2.1 brings execution artifacts to the dbt and JDBC plugins. The dbt plugin shows a model graph colored by run status and the compiled SQL of each model, and the JDBC plugins show the SQL, rows, and tables behind each query. Here they are in a usage-based billing run on DuckDB and PostgreSQL."
-date: 2026-12-08T10:00:00
+date: 2026-12-01T10:00:00
 category: Solutions
 author:
   name: Martin-Pierre Roset
