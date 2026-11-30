@@ -107,11 +107,49 @@ Approvals, asset leases and the ASSET input, searchable execution values, custom
 
 ## Plugins
 
+Since 2.0, 60 new plugin repositories have been released. [Plugins](/plugins)
+
+<!-- VERIFY: plugin pages are generated from the releases, so check each link resolves. Network automation ship status per vendor: Arista 1.0.0 (2026-10-27), Cisco 1.0.0 (2026-10-27, IOS-XE only) then 1.1.0 (2026-11-25), plugin-ee-paloalto, fortinet, aruba, akips, tufin, zabbix 1.0.0 (2026-11-24), ipfabric 1.0.0 (2026-11-25). Confirm NX-OS, IOS, ISE, F5 APM (ee-f5 1.2.0), and Infoblox (ee-infoblox 1.3.0 and 1.4.0), and drop what is not shipped. Add GuardDuty and Okta if they ship. -->
+
+### New plugins
+
+- **Security**: [Aikido](/plugins/plugin-aikido) lists and exports open security issues, snoozes them, scans repositories and containers, exports SBOMs, and gets compliance reports. [Snyk](/plugins/plugin-snyk) lists security issues. [GitGuardian](/plugins/plugin-gitguardian) manages secret incidents, scans content for leaked secrets, and manages honeytokens. Each one triggers flows on new findings.
+- **Proofpoint TAP (EE)**: fetches URL clicks, threat messages, and the events that reached users from the TAP SIEM API, gets threat summaries and forensic evidence, lists Very Attacked People, and triggers flows on new SIEM events. [Docs](/plugins/plugin-ee-proofpoint)
+- **Torq (EE)**: runs Torq workflows through their webhook, lists and reads workflows and their executions, queries, reads, updates, and comments on cases, and triggers flows on new or updated cases. [Docs](/plugins/plugin-ee-torq)
+- **Network automation (EE)**: plugins with `GetConfig`, `DiffConfig`, and `ApplyConfig` tasks, and `Check` tasks that verify a device before and after a change, for Arista EOS and CloudVision, Cisco IOS-XE, IOS, NX-OS, and ISE, Palo Alto PAN-OS and Panorama, Fortinet FortiGate and FortiManager, Aruba Central On-Premises and InstantOS, NetBox, Infoblox, IP Fabric, Tufin, AKIPS, Zabbix, and F5 APM. Arista EOS, Aruba InstantOS, and Fortinet FortiGate can also connect over SSH. [Plugins](/plugins)
+- **AI**: [Cerebras](/plugins/plugin-cerebras) for LLM inference, [TypeSafe](/plugins/plugin-typesafe) to evaluate content with the Jev decision model, and [Sonilo](/plugins/plugin-sonilo) to generate music and sound effects.
+- **Vector databases**: [Qdrant](/plugins/plugin-qdrant), [Chroma](/plugins/plugin-chroma), [LanceDB](/plugins/plugin-lancedb), and [Milvus](/plugins/plugin-milvus).
+- **Web data and browser automation**: [Firecrawl](/plugins/plugin-firecrawl), [Browser Use](/plugins/plugin-browseruse), [Playwright](/plugins/plugin-playwright), and [Selenium](/plugins/plugin-selenium).
+- **Business**: [Pylon](/plugins/plugin-pylon), [Figma](/plugins/plugin-figma), [Clay](/plugins/plugin-clay), [Box](/plugins/plugin-box), [Mailchimp](/plugins/plugin-mailchimp), [Ashby](/plugins/plugin-ashby), [Matrix](/plugins/plugin-matrix), [Camunda](/plugins/plugin-camunda), and [Sent](/plugins/plugin-sent).
+- **Finance and HR**: [Deel](/plugins/plugin-deel), [Payfit](/plugins/plugin-payfit), [Pennylane](/plugins/plugin-pennylane), [Mercury](/plugins/plugin-mercury), [QuickBooks](/plugins/plugin-quickbooks), and [SEC EDGAR](/plugins/plugin-edgar).
+- **Cloud**: [Alibaba Cloud](/plugins/plugin-alibaba).
+- **Data storage and streams**: [Apache Iceberg](/plugins/plugin-iceberg), [Apache Hudi](/plugins/plugin-hudi), [ScyllaDB](/plugins/plugin-scylladb), [Quickwit](/plugins/plugin-quickwit), [Apache Iggy](/plugins/plugin-iggy), [S2](/plugins/plugin-s2), and DataHub (EE).
+- **Pipelines and documents**: [Apache NiFi](/plugins/plugin-nifi) and [Apache PDFBox](/plugins/plugin-pdfbox) for PDF files.
+- **BI and analytics**: [Looker](/plugins/plugin-looker), [Apache Superset](/plugins/plugin-superset), [Metabase](/plugins/plugin-metabase), [GoodData](/plugins/plugin-gooddata), [Qlik Cloud](/plugins/plugin-qlikcloud), [Google Data Studio](/plugins/plugin-data-studio), and [PostHog](/plugins/plugin-posthog).
+- **Infrastructure**: [Helm](/plugins/plugin-helm), [Tekton](/plugins/plugin-tekton), and [Datadog](/plugins/plugin-datadog).
+
+### Plugin improvements
+
 - **Microsoft Defender XDR**: list, get, and update alerts and incidents, run advanced hunting queries, and trigger flows on new or updated alerts and incidents, in the Microsoft 365 plugin from version 1.11.0. [Docs](/plugins/plugin-microsoft365)
-- **Proofpoint TAP (EE)**: a new plugin that fetches URL clicks, threat messages, and the events that reached users from the TAP SIEM API, gets threat summaries and forensic evidence, lists Very Attacked People, and triggers flows on new SIEM events. [Docs](/plugins/plugin-ee-proofpoint)
-- **Torq (EE)**: a new plugin that runs Torq workflows through their webhook, lists and reads workflows and their executions, queries, reads, updates, and comments on cases, and triggers flows on new or updated cases. [Docs](/plugins/plugin-ee-torq)
-- **Network automation (EE)**: plugins for Arista, Cisco, Palo Alto Networks, Fortinet, Aruba, NetBox, Infoblox, and other network vendors, to read, diff, and apply device configuration from flows. [Plugins](/plugins)
-- **Vector databases**: new plugins for Qdrant, Chroma, LanceDB, and Milvus. [Plugins](/plugins)
+- **Microsoft Sentinel**: list, read, and update incidents, comment on them, run KQL queries, and trigger flows on new incidents, in the Azure plugin. [Docs](/plugins/plugin-azure)
+- **JDBC `Queries`**: run several SQL statements in one task, with parameters, transactions, and an output for each statement.
+- **Cloud cost and billing**: new `billing` packages in the [AWS](/plugins/plugin-aws) (cost and usage, forecasts, budgets, anomalies), [Azure](/plugins/plugin-azure) (cost queries, forecasts, budgets), and [Google Cloud](/plugins/plugin-gcp) (billing export queries, budgets, billing accounts) plugins, with triggers on budget thresholds and anomalies.
+- **CI/CD pipelines**: run, cancel, and retry [GitLab](/plugins/plugin-gitlab) pipelines, [Azure DevOps](/plugins/plugin-azure) pipelines, and [GitHub Actions](/plugins/plugin-github) runs, with triggers on new pipelines or runs.
+- **Azure Machine Learning**: submit command and pipeline jobs, create data assets, and start, stop, or scale compute. [Docs](/plugins/plugin-azure)
+- **Databricks**: manage Unity Catalog catalogs, schemas, tables, volumes, and grants, query Lakebase, and ask questions with Genie. [Docs](/plugins/plugin-databricks)
+- **DigitalOcean**: tasks for reserved IPs, CDN, security scans, monitoring alert policies, snapshots, and billing. [Docs](/plugins/plugin-digitalocean)
+- **Redis streams**: consumer groups with `ReadGroup`, `Ack`, and `Claim`, and a trigger. [Docs](/plugins/plugin-redis)
+- **ServiceNow**: create incidents and changes, transition a change, upsert configuration items, load import sets, and wait for an approval. [Docs](/plugins/plugin-servicenow)
+- **Anthropic**: run the Claude Code CLI, open managed agent sessions, count tokens, and submit message batches. [Docs](/plugins/plugin-anthropic)
+- **AI**: Cohere, ONNX, and fallback providers that fail over to another model, a token budget guard, Firecrawl web search as an agent tool, and Langdock as an LLM provider. [Docs](/plugins/plugin-ai)
+- **Power BI and Cloudflare AI**: [Power BI](/plugins/plugin-microsoft-fabric) dataset refreshes and [Cloudflare AI](/plugins/plugin-cloudflare) tasks.
+- **Jenkins and Argo CD**: [Jenkins](/plugins/plugin-jenkins) `ListBuilds` and a trigger, and [Argo CD](/plugins/plugin-argocd) application `Create`, `Patch`, and `Delete`.
+- **Messaging and data**: [AMQP 1.0](/plugins/plugin-amqp) consume, publish, and trigger, [Neo4j](/plugins/plugin-neo4j) transactions and a trigger, JSON Schema validation against a schema registry in [Serdes](/plugins/plugin-serdes), [Soda](/plugins/plugin-soda) `VerifyContract`, and Kafka `ConnectorStop`.
+- **Slack, Jira, and Twilio**: [Slack](/plugins/plugin-slack) app views (`Open` for modals, `Publish` for the App Home tab), [Jira](/plugins/plugin-jira) `comments.Get` and `issues.Get`, and [Twilio](/plugins/plugin-twilio) RCS messages.
+- **Reachability checks**: in the [File System plugin](/plugins/plugin-fs), `icmp.Ping` pings a list of hosts and `tcp.Check` tests whether a TCP port is open. Either task can fail when the host isn't in the expected state.
+- **Git dashboards (EE)**: `PushDashboards` and `SyncDashboards` version dashboards in Git.
+- **Smaller additions**: DynamoDB `BatchWriteItem`, S3 and Azure Blob `CopyList`, SQS `Purge`, BigQuery `CreateSnapshot`, Vertex AI `Embeddings`, and GitHub `DownloadArchive`.
+- **AWS Lambda MicroVM task runner (EE)**: runs tasks on ARM64 Lambda MicroVMs, without a container runtime, with S3-based file staging. [Docs](../../../task-runners/04.types/06.aws-lambdamicrovm-task-runner/index.md)
 - **Task runner monitoring (EE)**: the Kubernetes, AWS, Azure, Google Cloud, and Huawei Cloud task runners can report CPU, memory, and network usage, and forward traces from the task. [Docs](../../../task-runners/04.types/03.kubernetes-task-runner/index.md#monitoring)
 - **Private Service Connect for Cloud Run (EE)**: the Cloud Run task runner and `cloudrun.Run` task can reach Google APIs through Private Service Connect endpoints. [Docs](../../../task-runners/04.types/11.google-cloudrun-task-runner/index.md)
 
