@@ -149,7 +149,7 @@ Since 2.0, 60 new plugin repositories have been released. [Plugins](/plugins)
 - **Reachability checks**: in the [File System plugin](/plugins/plugin-fs), `icmp.Ping` pings a list of hosts and `tcp.Check` tests whether a TCP port is open. Either task can fail when the host isn't in the expected state.
 - **Git dashboards (EE)**: `PushDashboards` and `SyncDashboards` version dashboards in Git.
 - **Smaller additions**: DynamoDB `BatchWriteItem`, S3 and Azure Blob `CopyList`, SQS `Purge`, BigQuery `CreateSnapshot`, Vertex AI `Embeddings`, and GitHub `DownloadArchive`.
-- **AWS Lambda MicroVM task runner (EE)**: runs tasks on ARM64 Lambda MicroVMs, without a container runtime, with S3-based file staging. [Docs](../../../task-runners/04.types/06.aws-lambdamicrovm-task-runner/index.md)
+- **AWS Lambda MicroVM task runner (EE)**: runs tasks on ARM64 Lambda MicroVMs, without a container runtime, with S3-based file staging. Also in 2.0.x. [Docs](../../../task-runners/04.types/06.aws-lambdamicrovm-task-runner/index.md)
 - **Task runner monitoring (EE)**: the Kubernetes, AWS, Azure, Google Cloud, and Huawei Cloud task runners can report CPU, memory, and network usage, and forward traces from the task. [Docs](../../../task-runners/04.types/03.kubernetes-task-runner/index.md#monitoring)
 - **Private Service Connect for Cloud Run (EE)**: the Cloud Run task runner and `cloudrun.Run` task can reach Google APIs through Private Service Connect endpoints. [Docs](../../../task-runners/04.types/11.google-cloudrun-task-runner/index.md)
 
