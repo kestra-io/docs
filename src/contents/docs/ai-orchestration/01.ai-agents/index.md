@@ -476,21 +476,33 @@ For all properties and outputs, see the [Docker Agent plugin reference](/plugins
 
 ## Execution details
 
-When you open an execution in the topology view, the details panel for `AIAgent`, `ChatCompletion`, and `rag.ChatCompletion` tasks shows the LLM configuration and post-execution context for each call.
+The `AIAgent`, `ChatCompletion`, `Classification`, `JSONStructuredExtraction`, `ImageGeneration`, `rag.ChatCompletion`, `rag.IngestDocument`, and `rag.Search` tasks add an **Execution details** artifact to the execution. It shows the LLM configuration and the result of the call. Open it from the execution's **Artifacts** tab, or from the artifact button on the task's node.
 
-**Pre-execution:**
-- Model name and provider
-- System prompt (collapsible)
+**Configuration:**
+- Provider and model
+- System message and prompt
 - Tools available to the agent
-- RAG retriever and embedding store configuration (when applicable)
+- **Chat Configuration**: temperature, top K, top P, seed, max tokens, thinking settings, request and response logging, and the maximum number of tool calls, when set
+- **Content Retrievers**, **Memory**, and **Observability**, when the task uses them
+- **Guardrails**: each input and output rule, labeled with its `message`, or with its `expression` when it has no message
 
-**Post-execution:**
+**Result:**
 
-| Signal | Description |
+| Section | Description |
 |---|---|
-| LLM response | The final text or JSON output rendered inline |
-| Tool call timeline | Each tool invocation in order: name, arguments, and result |
-| Token usage | Input tokens, output tokens, total, and an estimated cost by provider and model |
-| Reasoning chain | Intermediate responses and extended thinking steps when present |
-| RAG sources | Retrieved chunks ranked by similarity score, showing which context grounded the answer |
-| Finish reason | Why the model stopped: natural stop, max tokens reached, or a guardrail trigger |
+| Answer | The task's result, labeled with the finish reason, such as `STOP` |
+| Token usage | Input and output tokens, the total, and an estimated cost by provider and model |
+| Tool calls | Each tool invocation in order: name, arguments, and result |
+| Reasoning chain | Intermediate responses and thinking steps, when present |
+| RAG Sources | The retrieved content that grounded the answer, with its metadata |
+
+The Answer depends on the task:
+
+| Task | Answer |
+|---|---|
+| `AIAgent`, `ChatCompletion`, `rag.ChatCompletion` | The text or JSON output |
+| `Classification` | The chosen class |
+| `JSONStructuredExtraction` | The extracted JSON |
+| `ImageGeneration` | The generated image, when its URL uses `http` or `https` |
+| `rag.IngestDocument` | The number of ingested documents |
+| `rag.Search` | The number of results and the results |
