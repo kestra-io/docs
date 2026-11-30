@@ -878,6 +878,8 @@ The whole `WorkingDirectory` reruns from `<id>_open`, because its directory is d
 - A restart or replay of the execution.
 - The loss of the worker during the run.
 
+After a rerun, the `outputFiles` output holds only the files the rerun matched. If the rerun matches none, the `WorkingDirectory` has no `outputFiles` output, even if an earlier run produced some.
+
 See the [WorkingDirectory task reference](/plugins/core/flow/io.kestra.plugin.core.flow.workingdirectory) for all properties.
 
 ### Pause
