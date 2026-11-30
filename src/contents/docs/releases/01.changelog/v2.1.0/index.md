@@ -135,6 +135,7 @@ Smaller changes to existing behavior that don't need a migration guide.
 - **Killing an ended execution**: `DELETE /executions/{executionId}/actions/kill` returns `409` when the execution has ended and has no running task or subflow execution left, instead of `200` with nothing done.
 - **`system` label key reserved**: a label with the bare key `system` is refused like other system labels, with `System labels can only be set by Kestra itself`. Rename any such label before you save the flow again. [Docs](../../../06.concepts/system-labels/index.md#system-labels)
 - **Replay on another revision**: replaying from a task run on another flow revision is refused when a task before it, an input, or a variable changed, since Kestra would reuse results the original revision produced. [Docs](../../../15.how-to-guides/replay/index.md#replay-on-another-flow-revision)
+- **Git tasks and `trustedCaPemPath`**: the CA in `trustedCaPemPath` applies only to the task that sets it, and `NamespaceSync` and `TenantSync` now use it for the Git remote too. Before, the first task to set it made every later task on the same worker trust the CA. Set `trustedCaPemPath` on each task that needs the CA, or add the CA to the JVM truststore. [Docs](../../../10.administrator-guide/custom-ca/index.md)
 - **Versioned Plugins screen (EE)**: the Instance Owner menu no longer has a Versioned Plugins entry. Plugin versions are managed from the **Plugins** page, and links to the former screen redirect there.
 
 ## Breaking changes
