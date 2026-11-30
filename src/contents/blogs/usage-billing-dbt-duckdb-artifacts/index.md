@@ -7,7 +7,7 @@ author:
   name: Martin-Pierre Roset
   linkedin: https://www.linkedin.com/in/martin-pierre-roset/
   image: "mproset"
-image: ./dbt-model-graph-skipped.webp
+image: ./main.webp
 ---
 
 Since [Kestra 2.0](/blogs/kestra-2-0-plugins#artifacts-plugins-can-ship-their-own-ui), a plugin can ship its own view of what a task did in a run, and Kestra shows it next to the execution. The first ones covered the BigQuery `Query` task, the AI plugin tasks, and every task runner. [Kestra 2.1](/blogs/release-2-1) adds an **Artifacts** tab to each execution and brings artifacts to the data plugins. The dbt plugin ships two: a graph of the models dbt ran and the compiled SQL of each one. The JDBC plugins ship one for every query, with the SQL, the row counts, and the tables it read or wrote. There's nothing to add to your flows. Once you're on a plugin version that has them, every run gets them.
