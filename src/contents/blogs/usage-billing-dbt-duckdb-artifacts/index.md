@@ -1,6 +1,6 @@
 ---
 title: "dbt Artifacts in Kestra 2.1: The Model Graph and Compiled SQL of Every Run"
-description: "Kestra 2.1 adds execution artifacts. The dbt plugin shows a model graph colored by run status and the compiled SQL of each model, and the JDBC plugins show the SQL, rows, and tables behind each query. Here they are in a usage-based billing run on DuckDB and PostgreSQL."
+description: "Kestra 2.1 brings execution artifacts to the dbt and JDBC plugins. The dbt plugin shows a model graph colored by run status and the compiled SQL of each model, and the JDBC plugins show the SQL, rows, and tables behind each query. Here they are in a usage-based billing run on DuckDB and PostgreSQL."
 date: 2026-12-08T10:00:00
 category: Solutions
 author:
@@ -10,7 +10,7 @@ author:
 image: ./dbt-model-graph-skipped.webp
 ---
 
-[Kestra 2.1](/blogs/release-2-1) adds execution artifacts. A plugin can now ship its own view of what a task did in a run, and Kestra shows it next to the execution. The dbt plugin ships two: a graph of the models dbt ran and the compiled SQL of each one. The JDBC plugins ship one for every query, with the SQL, the row counts, and the tables it read or wrote. There's nothing to add to your flows. Once you're on a plugin version that has them, every run gets them.
+Since [Kestra 2.0](/blogs/kestra-2-0-plugins#artifacts-plugins-can-ship-their-own-ui), a plugin can ship its own view of what a task did in a run, and Kestra shows it next to the execution. The first ones covered the BigQuery `Query` task, the AI plugin tasks, and every task runner. [Kestra 2.1](/blogs/release-2-1) adds an **Artifacts** tab to each execution and brings artifacts to the data plugins. The dbt plugin ships two: a graph of the models dbt ran and the compiled SQL of each one. The JDBC plugins ship one for every query, with the SQL, the row counts, and the tables it read or wrote. There's nothing to add to your flows. Once you're on a plugin version that has them, every run gets them.
 
 To show what each one looks like on a real run, I built a monthly billing flow for a usage-based product. It loads metering events and a price book into DuckDB, rates the usage with dbt, and publishes invoices to PostgreSQL.
 
@@ -110,12 +110,17 @@ Month-end close works the same way, with ledger and bank exports in, and a publi
 
 ## Which plugins have artifacts
 
-| Plugin | Tasks | Artifact |
-|---|---|---|
-| dbt | `DbtCLI`, dbt Cloud jobs | Model graph, Compiled SQL |
-| JDBC (DuckDB, PostgreSQL, MySQL, Snowflake, and the other JDBC databases) | `Query`, `Queries`, `Batch` | Execution details |
-| Airbyte | `connections.Sync`, `connections.CheckStatus`, Airbyte Cloud `jobs.Sync` and `jobs.Reset` | Airbyte details |
-| Fivetran | `connectors.Sync`, `connectors.Status` | Fivetran details |
+| Plugin | Tasks | Artifact | Since |
+|---|---|---|---|
+| Google Cloud BigQuery | `Query` | Query details | 2.0 |
+| AI | `AIAgent`, `ChatCompletion`, `Classification`, `JSONStructuredExtraction`, `ImageGeneration`, and the RAG tasks | Execution details | 2.0 |
+| Task runners | Every task runner, including Kubernetes and the AWS, Azure, and Google Cloud batch runners | Runner details | 2.0 |
+| dbt | `DbtCLI`, dbt Cloud jobs | Model graph, Compiled SQL | 2.1 |
+| JDBC (DuckDB, PostgreSQL, MySQL, Snowflake, and the other JDBC databases) | `Query`, `Queries`, `Batch` | Execution details | 2.1 |
+| Airbyte | `connections.Sync`, `connections.CheckStatus`, Airbyte Cloud `jobs.Sync` and `jobs.Reset` | Airbyte details | 2.1 |
+| Fivetran | `connectors.Sync`, `connectors.Status` | Fivetran details | 2.1 |
+
+How artifacts work and why plugins got them in 2.0 is covered in [Plugins Aren't Just Integrations Anymore](/blogs/kestra-2-0-plugins#artifacts-plugins-can-ship-their-own-ui).
 
 <!-- VERIFY: dbt artifacts need plugin-dbt#350 (DbtCLI) and #351 (dbt Cloud) released for Kestra 2.1. Add the dbt plugin version, and the JDBC 3.0, Airbyte 1.8, Fivetran 2.1 minimums. Drop the asset-type sentence below if #362 or #364 are not out. -->
 
