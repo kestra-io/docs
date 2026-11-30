@@ -6,7 +6,8 @@
         aria-label="Menu"
         :class="{
             open: isOpen,
-            scrolled: isScrolled || props.scrolled,
+            // Keep the background state tied to the actual window scroll only.
+            scrolled: isScrolled,
         }"
     >
         <div class="container-xl">
@@ -30,7 +31,6 @@
                         width="24px"
                         height="24px"
                         loading="lazy"
-                        format="webp"
                         class="close-icon"
                         src="/landing/header-menu/window-close.svg"
                         alt="close"
@@ -41,7 +41,6 @@
                         width="236px"
                         height="123px"
                         loading="lazy"
-                        format="webp"
                         class="img-fluid"
                         src="/landing/header-menu/download-logo.svg"
                         alt="Looking for our logo"
@@ -66,13 +65,11 @@
                     class="d-none d-lg-inline-flex align-items-center slack-link me-2"
                     aria-label="Slack"
                 >
-                    <span
+                    <Slack
                         class="slack-icon"
                         :class="{
-                            'slack-icon--dark':
-                                isScrolled || props.scrolled || isOpen,
+                            'slack-icon--dark': isScrolled || isOpen,
                         }"
-                        v-html="SlackIcon"
                     />
                 </a>
                 <GithubButton
@@ -98,8 +95,7 @@
                     @click="globalClick(true)"
                     id="header-search-button"
                     class="btn btn-sm icon-button p-0 ms-2"
-                    data-bs-toggle="modal"
-                    data-bs-target="#search-modal"
+                    data-modal-target="#search-modal"
                     title="Search"
                     aria-label="Search"
                 >
@@ -116,12 +112,13 @@
                     <span class="menu-text">{{
                         isOpen ? "Close" : "Menu"
                     }}</span>
-                    <Segment v-if="!isOpen" />
+                    <Segment v-if="!isOpen" class="icon-segment" />
+                    <MenuIcon v-if="!isOpen" class="icon-even" />
                     <Close v-if="isOpen" />
                 </button>
             </div>
 
-            <div class="collapse navbar-collapse" id="main-header">
+            <div class="navbar-collapse" :class="{ show: isOpen }" id="main-header">
                 <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
                     <li
                         class="nav-item dropdown"
@@ -135,7 +132,6 @@
                             :class="{
                                 show: showMenuId === 'product' && showMenu,
                             }"
-                            :data-bs-toggle="isMobile ? 'dropdown' : undefined"
                             :aria-expanded="
                                 (showMenuId === 'product' && showMenu) || false
                             "
@@ -148,7 +144,10 @@
                                 class="d-inline-block dropdown-chevron"
                             />
                         </button>
-                        <div class="dropdown-menu d-xl-none">
+                        <div
+                            class="dropdown-menu d-xl-none"
+                            :class="{ show: showMenuId === 'product' && showMenu }"
+                        >
                             <ul class="dropdown-column">
                                 <li
                                     v-for="item in menuItems.product.items"
@@ -189,7 +188,6 @@
                             :class="{
                                 show: showMenuId === 'solutions' && showMenu,
                             }"
-                            :data-bs-toggle="isMobile ? 'dropdown' : undefined"
                             :aria-expanded="
                                 (showMenuId === 'solutions' && showMenu) ||
                                 false
@@ -203,7 +201,10 @@
                                 class="d-inline-block dropdown-chevron"
                             />
                         </button>
-                        <div class="dropdown-menu d-xl-none">
+                        <div
+                            class="dropdown-menu d-xl-none"
+                            :class="{ show: showMenuId === 'solutions' && showMenu }"
+                        >
                             <ul class="dropdown-column">
                                 <p class="column-caption">Use-cases</p>
                                 <li
@@ -282,7 +283,6 @@
                             :class="{
                                 show: showMenuId === 'resources' && showMenu,
                             }"
-                            :data-bs-toggle="isMobile ? 'dropdown' : undefined"
                             :aria-expanded="
                                 (showMenuId === 'resources' && showMenu) ||
                                 false
@@ -296,7 +296,10 @@
                                 class="d-inline-block dropdown-chevron"
                             />
                         </button>
-                        <div class="dropdown-menu d-xl-none">
+                        <div
+                            class="dropdown-menu d-xl-none"
+                            :class="{ show: showMenuId === 'resources' && showMenu }"
+                        >
                             <ul class="dropdown-column">
                                 <li
                                     v-for="item in menuItems.resources.items"
@@ -305,11 +308,18 @@
                                     <a
                                         class="dropdown-item"
                                         :href="item.link"
+                                        :target="item.target"
+                                        :rel="
+                                            item.target === '_blank'
+                                                ? 'noopener'
+                                                : undefined
+                                        "
                                         @click="globalClick(true)"
                                     >
                                         <div class="item-row">
                                             <component :is="item.icon" />
                                             <span>{{ item.title }}</span>
+                                            <OpenInNew v-if="item.target === '_blank'" class="external-link-icon" />
                                         </div>
                                     </a>
                                 </li>
@@ -328,7 +338,6 @@
                             :class="{
                                 show: showMenuId === 'company' && showMenu,
                             }"
-                            :data-bs-toggle="isMobile ? 'dropdown' : undefined"
                             :aria-expanded="
                                 (showMenuId === 'company' && showMenu) || false
                             "
@@ -341,7 +350,10 @@
                                 class="d-inline-block dropdown-chevron"
                             />
                         </button>
-                        <div class="dropdown-menu d-xl-none">
+                        <div
+                            class="dropdown-menu d-xl-none"
+                            :class="{ show: showMenuId === 'company' && showMenu }"
+                        >
                             <ul class="dropdown-column">
                                 <li
                                     v-for="item in menuItems.company.items"
@@ -402,6 +414,7 @@
                             />
                             <span>Join us on Slack</span>
                         </a>
+                        <GithubButton class="d-lg-none" />
                         <a
                             @click="globalClick(true)"
                             class="d-block d-sm-inline-block mb-1 btn btn-secondary btn-md"
@@ -426,6 +439,7 @@
                         height: headerMenuSize.height,
                         pointerEvents: headerMenuPointerEvents,
                     }"
+                    ref="headerMenu"
                     class="header-menu"
                     @mouseover="mouseOverMenu"
                     @mouseleave="mouseLeaveMenu"
@@ -483,7 +497,7 @@
                             <div class="header-menu-content">
                                 <div
                                     class="row w-100 h-100 flex-nowrap"
-                                    style="--bs-gutter-x: 10px"
+                                    style="--ks-gutter-x: 10px"
                                 >
                                     <div class="col-xl-4">
                                         <p class="solutions-col-heading">
@@ -607,6 +621,12 @@
                                             <a
                                                 class="dropdown-item"
                                                 :href="item.link"
+                                                :target="item.target"
+                                                :rel="
+                                                    item.target === '_blank'
+                                                        ? 'noopener'
+                                                        : undefined
+                                                "
                                                 @click="globalClick(true)"
                                                 @keydown="
                                                     onMenuKeydown(
@@ -623,6 +643,7 @@
                                                         <span>{{
                                                             item.title
                                                         }}</span>
+                                                        <OpenInNew v-if="item.target === '_blank'" class="external-link-icon" />
                                                         <strong
                                                             v-if="item.tag"
                                                             class="tag"
@@ -700,13 +721,18 @@
 
 <script setup lang="ts">
     import { ref, onMounted, watch, nextTick } from "vue"
+    import { useEventListener } from "@vueuse/core"
     import ChevronDown from "vue-material-design-icons/ChevronDown.vue"
     import GithubButton from "~/components/layout/GithubButton.vue"
     import Magnify from "vue-material-design-icons/Magnify.vue"
     import Close from "vue-material-design-icons/Close.vue"
+    import OpenInNew from "vue-material-design-icons/OpenInNew.vue"
     import Segment from "vue-material-design-icons/Segment.vue"
-    import { menuSize } from "~/utils/menu-sizes"
+    import MenuIcon from "vue-material-design-icons/Menu.vue"
+    import Slack from "vue-material-design-icons/Slack.vue"
+    import { menuWidths } from "~/utils/menu-sizes"
     import { menuItems } from "~/utils/menu-items"
+    import { openModal } from "~/utils/modal"
     import LogoBlack from "~/assets/logo-black.svg?raw"
     import LogoWhite from "~/assets/logo-white.svg?raw"
     import SlackIcon from "~/assets/socials/slack.svg?raw"
@@ -727,52 +753,54 @@
         height: "0px",
     })
     const headerMenuPointerEvents = ref<"none" | "auto">("none")
+    const headerMenu = ref<HTMLElement | null>(null)
+    const menuHeights = ref<Record<string, string>>({})
     const navbar = ref<HTMLElement | null>(null)
     const isMobile = ref(false)
     const isScrolled = ref(false)
     const closeMenuTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 
-    interface Collapse {
-        hide: () => void
-        show: () => void
-        toggle: () => void
+    function isEditable(target: EventTarget | null): boolean {
+        const el = target instanceof HTMLElement ? target : null
+        if (!el) return false
+        return (
+            el.tagName === "INPUT" ||
+            el.tagName === "TEXTAREA" ||
+            el.tagName === "SELECT" ||
+            el.isContentEditable
+        )
     }
 
-    let collapse: Collapse | undefined = undefined
-
-    function getCollapseInstance(): Collapse | undefined {
-        if (!collapse) {
-            const BootstrapCollapse = window.$bootstrap?.Collapse
-            if (BootstrapCollapse) {
-                const el = document.getElementById("main-header")
-                if (el) {
-                    collapse = BootstrapCollapse.getOrCreateInstance(el, {
-                        toggle: false,
-                    })
-                }
-            }
+    function handleShortcut(e: KeyboardEvent) {
+        if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+        if (isEditable(e.target)) return
+        if (e.key.toLowerCase() === "a") {
+            e.preventDefault()
+            openModal("#search-ai-modal")
         }
-        return collapse
     }
 
     onMounted(() => {
         nextTick(() => {
-            getCollapseInstance()
+            measureAllMenuHeights()
         })
 
-        isMobile.value = window.innerWidth <= 1199
-        window.addEventListener("resize", () => {
+        document.fonts?.ready.then(() => measureAllMenuHeights())
+
+        const syncMobileState = () => {
             isMobile.value = window.innerWidth <= 1199
-        })
+        }
 
-        isScrolled.value = window.scrollY > 0
-        window.addEventListener("scroll", () => {
+        const syncScrollState = () => {
             isScrolled.value = window.scrollY > 0
-            const header = navbar.value
-            if (header) {
-                header.classList.toggle("scrolled", isScrolled.value)
-            }
-        })
+        }
+
+        syncMobileState()
+        syncScrollState()
+
+        useEventListener(window, "resize", syncMobileState)
+        useEventListener(window, "scroll", syncScrollState, { passive: true })
+        useEventListener(window, "keydown", handleShortcut)
 
         document.documentElement.style.setProperty(
             "--top-bar-height",
@@ -806,6 +834,51 @@
         }, 100)
     }
 
+    function measureMenuHeight(id: string, width: string): string | null {
+        const menu = headerMenu.value
+        const card = menu?.querySelector<HTMLElement>(".header-menu-card")
+        const section = document.getElementById(id)
+        if (!menu || !card || !section) return null
+
+        const fill = [
+            section.querySelector<HTMLElement>(".header-menu-content"),
+            ...section.querySelectorAll<HTMLElement>(".h-100"),
+        ].filter((el): el is HTMLElement => el !== null)
+
+        const touched = [menu, card, section, ...fill]
+        const saved = touched.map((el) => el.style.cssText)
+
+        menu.style.transition = "none"
+        menu.style.width = width
+        menu.style.height = card.style.height = "auto"
+        section.style.position = "static"
+        section.style.height = "auto"
+        fill.forEach((el) => (el.style.height = "auto"))
+
+        const height = `${menu.offsetHeight}px`
+
+        touched.forEach((el, i) => (el.style.cssText = saved[i]))
+        void menu.offsetHeight
+
+        return height
+    }
+
+    function measureAllMenuHeights() {
+        if (window.innerWidth <= 1199) return
+        for (const id in menuWidths) {
+            const height = measureMenuHeight(id, menuWidths[id])
+            if (height) menuHeights.value[id] = height
+        }
+    }
+
+    function menuHeight(id: string): string {
+        if (!menuHeights.value[id]) {
+            const measured = measureMenuHeight(id, menuWidths[id])
+            if (measured) menuHeights.value[id] = measured
+        }
+        return menuHeights.value[id] ?? "0px"
+    }
+
     function mouseOver(id: string, event: MouseEvent) {
         if (window.innerWidth <= 1199) return
 
@@ -823,16 +896,19 @@
         }
 
         document.querySelectorAll(".header-menu-card-section").forEach((el) => {
-            el.classList.remove("opacity-100", "z-1")
+            el.classList.remove("opacity-100")
         })
 
         showMenu.value = true
         showMenuId.value = id
         mouseoverMenu.value = false
         headerMenuPointerEvents.value = "auto"
-        headerMenuSize.value = menuSize(id)
+        headerMenuSize.value = {
+            width: menuWidths[id],
+            height: menuHeight(id),
+        }
 
-        const { left, width } = (
+        const { left } = (
             event.currentTarget as HTMLElement
         ).getBoundingClientRect()
         const menuWidth = parseInt(headerMenuSize.value.width)
@@ -840,7 +916,7 @@
         const maxLeft = window.innerWidth - menuWidth - 16
         headerMenuTranslateX.value = `${Math.max(16, Math.min(left - offset, maxLeft))}px`
 
-        menu.classList.add("z-1", "opacity-100")
+        menu.classList.add("opacity-100")
     }
 
     function mouseOut(id: string) {
@@ -858,17 +934,8 @@
 
     function globalClick(close?: boolean) {
         if (window.innerWidth < 1200) {
-            const collapseInstance = getCollapseInstance()
-            if (close === true) {
-                collapseInstance?.hide()
-                isOpen.value = false
-            } else if (close === false) {
-                collapseInstance?.show()
-                isOpen.value = true
-            } else {
-                collapseInstance?.toggle()
-                isOpen.value = !isOpen.value
-            }
+            isOpen.value = close === undefined ? !isOpen.value : !close
+            if (!isOpen.value) closeMobileMenu()
             return
         }
         if (close) {
@@ -881,13 +948,6 @@
                 document.body.style.overflow = "unset"
                 document.body.style.position = "unset"
                 document.body.style.width = "unset"
-            }
-            const element = document.querySelector(".nav-link.show")
-            if (element) {
-                element.classList.remove("show")
-                ;(element.nextElementSibling as HTMLElement)?.classList.remove(
-                    "show",
-                )
             }
         } else {
             document.body.style.overflow = "hidden"
@@ -928,10 +988,20 @@
         headerMenuPointerEvents.value = "none"
     }
 
+    function closeMobileMenu() {
+        showMenu.value = false
+        showMenuId.value = null
+    }
+
     function onTriggerClick(id: string, event: MouseEvent) {
-        if (isMobile.value) return
         event.preventDefault()
-        if (showMenuId.value === id && showMenu.value) {
+        const isExpanded = showMenuId.value === id && showMenu.value
+        if (isMobile.value) {
+            showMenu.value = !isExpanded
+            showMenuId.value = isExpanded ? null : id
+            return
+        }
+        if (isExpanded) {
             closeDesktopMenu()
         } else {
             openDesktopMenu(id)
@@ -993,6 +1063,8 @@
 </script>
 
 <style lang="scss" scoped>
+    @use "/src/assets/styles/buttons" as *;
+
     @mixin dark-nav-content($color: $white) {
         a.nav-link:not(.btn),
         button.nav-link:not(.btn),
@@ -1051,8 +1123,8 @@
         &.open {
             @supports (backdrop-filter: none) {
                 background-color: var(--ks-background-header);
-                backdrop-filter: $menu-backdrop-filter;
                 -webkit-backdrop-filter: $menu-backdrop-filter;
+                backdrop-filter: $menu-backdrop-filter;
                 transition: background-color 250ms ease-in-out;
             }
 
@@ -1246,7 +1318,7 @@
                 padding: 0.25rem;
             }
 
-            @include media-breakpoint-between(xl, xxl) {
+@include media-breakpoint-between(xl, xxl) {
                 .btn:not(.icon-button) {
                     padding-inline: 0.5rem;
                     font-size: $font-size-sm;
@@ -1278,20 +1350,37 @@
         .navbar-collapse {
             max-width: 100%;
 
+            // Closed with `display: none`, and `allow-discrete` keeps the fade
+            // that a bare `display` toggle would lose. The obvious
+            // `visibility: hidden` instead costs layout for this panel's ~270
+            // descendants on every mobile page load, which lighthouse reads as
+            // TBT; `display: none` skips the subtree the way bootstrap's
+            // `.collapse` did.
             @include media-breakpoint-down(xl) {
-                max-height: calc(100vh - 4rem);
-                min-height: calc(100vh - 4rem);
+                display: none;
+                opacity: 0;
                 overflow-y: auto;
                 overflow-x: hidden;
-                height: auto;
-                transition: all 0.25s ease-in-out;
                 background: var(--ks-background-body);
                 margin-top: -0.25rem;
+                transition:
+                    opacity 0.1s ease-in-out,
+                    display 0.1s allow-discrete;
 
-                &.collapsing {
-                    height: 0;
-                    opacity: 0;
-                    transition: all 0.1s ease-in-out;
+                &.show {
+                    display: block;
+                    max-height: calc(100vh - 4rem);
+                    min-height: calc(100vh - 4rem);
+                    opacity: 1;
+                    transition:
+                        opacity 0.25s ease-in-out,
+                        display 0.25s allow-discrete;
+                }
+
+                @starting-style {
+                    &.show {
+                        opacity: 0;
+                    }
                 }
             }
 
@@ -1397,14 +1486,14 @@
                         }
 
                         .dropdown-item {
-                            --bs-dropdown-link-hover-color: var(--ks-icon-colr);
-                            --bs-dropdown-link-hover-bg: var(
+                            --ks-dropdown-link-hover-color: var(--ks-icon-colr);
+                            --ks-dropdown-link-hover-bg: var(
                                 --ks-background-purple-light
                             );
-                            --bs-dropdown-link-active-color: var(
+                            --ks-dropdown-link-active-color: var(
                                 --ks-content-color-highlight
                             );
-                            --bs-dropdown-link-active-bg: var(
+                            --ks-dropdown-link-active-bg: var(
                                 --ks-background-purple-light
                             );
 
@@ -1531,6 +1620,10 @@
 
                 @include dark-nav-content;
 
+                .btn-secondary {
+                    @include btn-secondary-dark-surface;
+                }
+
                 .slack-link .slack-icon :deep(svg) {
                     filter: brightness(0) invert(1);
                 }
@@ -1550,6 +1643,10 @@
                 }
 
                 @include dark-nav-content($black);
+
+                .btn-secondary {
+                    @include btn-secondary-light-surface;
+                }
             }
 
             body[data-header-theme="darkBg"] &:not(.scrolled):not(.open) {
@@ -1567,16 +1664,309 @@
 
                 @include dark-nav-content;
 
+                .btn-secondary {
+                    @include btn-secondary-dark-surface;
+                }
+
                 .slack-link .slack-icon :deep(svg) {
                     filter: brightness(0) invert(1);
+                }
+            }
+
+            // Pages that set body[data-header-clean] (the homepage) get a
+            // quieter menu: a plain opaque bar, with a hairline once scrolled
+            // instead of the blur, a smaller logo, flat buttons and a bare
+            // GitHub star count.
+            // The even menu icon is the clean menu's only.
+            .navbar-toggler .icon-even {
+                display: none;
+            }
+
+            body[data-header-clean] & {
+                // The menu button, on a phone or tablet: a tile like the
+                // search one beside it, in the site's typeface, with an even
+                // three-line icon.
+                .navbar-toggler {
+                    gap: 0.375rem !important;
+                    // The buttons' height, as the search tile.
+                    height: 38px;
+                    padding: 0 0.75rem;
+                    border-radius: 0.5rem;
+                    background: #2a2a30;
+                    font-family: inherit;
+                    font-size: 0.9375rem;
+                    font-weight: 500;
+                    line-height: 1.461;
+                    color: #ffffff;
+
+                    &:hover {
+                        background: #36363d;
+                    }
+
+                    span.menu-text {
+                        margin-top: 0;
+                        color: inherit !important;
+                    }
+
+                    .icon-segment {
+                        display: none;
+                    }
+
+                    .icon-even {
+                        display: inline-flex;
+                    }
+
+                    :deep(.material-design-icon),
+                    :deep(.material-design-icon__svg) {
+                        width: 1.125rem;
+                        height: 1.125rem;
+                    }
+                }
+
+                // Opaque from the top, so nothing shows through while the
+                // background would otherwise fade in on the first scroll.
+                &,
+                &.scrolled:not(.open) {
+                    background-color: var(--ks-background-body);
+                    -webkit-backdrop-filter: none;
+                    backdrop-filter: none;
+                }
+
+                &.scrolled:not(.open) {
+                    box-shadow: 0 1px 0 var(--ks-border-primary);
+                }
+
+                .navbar-brand :deep(svg) {
+                    width: 132px;
+                }
+
+                .header-actions {
+                    .btn {
+                        padding: 0.5rem 0.875rem;
+                        border: 0;
+                        border-radius: 0.5rem;
+                        // A step up from the default, closer to the links.
+                        font-size: 0.9375rem;
+                        font-weight: 500;
+                        line-height: 1.461;
+                        box-shadow: none;
+                    }
+
+                    .btn-secondary {
+                        --ks-background-button-secondary: #eeeef1;
+                        --ks-background-button-secondary-hover: #e2e2e7;
+                        --ks-content-btn-secondary-hover: var(--ks-content-primary);
+                        color: var(--ks-content-primary) !important;
+                    }
+
+                    .btn-primary,
+                    .btn-primary:hover {
+                        background: var(--ks-background-button-primary);
+                    }
+
+                    .btn-primary:hover {
+                        filter: brightness(1.1);
+                    }
+
+                    // Slack and search as square grey buttons, as tall as
+                    // Contact Sales.
+                    .slack-link,
+                    .btn.icon-button {
+                        align-items: center;
+                        justify-content: center;
+                        width: 2.375rem;
+                        height: 2.375rem;
+                        padding: 0 !important;
+                        border-radius: 0.5rem;
+                        background: #eeeef1;
+                        color: var(--ks-content-primary);
+                        transition: background-color 0.2s ease;
+
+                        &:hover {
+                            background: #e2e2e7;
+                            color: var(--ks-content-primary);
+                        }
+                    }
+
+                    .btn.icon-button {
+                        display: inline-flex;
+                    }
+
+                    // GitHub, Slack and search all come from Material Design
+                    // Icons, drawn in the same 18px box and centered.
+                    .btn.icon-button :deep(.material-design-icon),
+                    .slack-icon {
+                        display: flex;
+                        width: 18px;
+                        height: 18px;
+                    }
+
+                    .btn.icon-button :deep(svg),
+                    .slack-icon :deep(svg) {
+                        position: static;
+                        display: block;
+                        width: 18px;
+                        height: 18px;
+                    }
+
+                    // GitHub first, then Slack.
+                    :deep(.github-button-wrapper) {
+                        order: -1;
+                        margin: 0 0.75rem 0 0 !important;
+                    }
+
+                    :deep(.github-button) {
+                        align-items: center;
+                        width: auto;
+                        min-height: 0;
+                        border: 0;
+                        color: var(--ks-content-primary);
+                        font-size: 0.8125rem;
+                        font-weight: 500;
+
+                        .left-part,
+                        .right-part {
+                            min-width: 0;
+                            background: none;
+                            color: inherit !important;
+                        }
+
+                        .left-part {
+                            flex: none;
+                            margin-right: 0.375rem;
+
+                            .material-design-icon {
+                                display: flex;
+                                width: 18px;
+                                height: 18px;
+                            }
+
+                            svg {
+                                position: static;
+                                display: block;
+                                width: 18px;
+                                height: 18px;
+                            }
+                        }
+
+                        .star-text {
+                            display: none;
+                        }
+                    }
+                }
+
+                @at-root html.dark & .header-actions {
+                    .btn-secondary {
+                        --ks-background-button-secondary: #2a2a30;
+                        --ks-background-button-secondary-hover: #36363d;
+                    }
+
+                    .slack-link,
+                    .btn.icon-button {
+                        background: #2a2a30;
+
+                        &:hover {
+                            background: #36363d;
+                        }
+                    }
+                }
+            }
+
+            // At the very top of a dark hero that runs up under it (the
+            // homepage's, which sets data-header-clear), the menu is clear:
+            // no fill, no hairline, the hero shows through. It fills in and
+            // draws its hairline as soon as the page scrolls.
+            body[data-header-clear][data-header-over-dark]
+                &:not(.open):not(.scrolled) {
+                background-color: transparent !important;
+                box-shadow: none !important;
+            }
+
+            // A page section marked [data-header-dark] is under the menu: the
+            // menu turns dark with it, scrolled or not.
+            body[data-header-over-dark] &:not(.open),
+            body[data-header-over-dark] &.scrolled:not(.open) {
+                background-color: #111114;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+                box-shadow: 0 1px 0 #2c2b31;
+
+                .navbar-brand {
+                    .logo-dark {
+                        display: block !important;
+                    }
+
+                    .logo-light {
+                        display: none !important;
+                    }
+                }
+
+                @include dark-nav-content;
+
+                .btn-secondary {
+                    @include btn-secondary-dark-surface;
+                }
+
+                .slack-link .slack-icon :deep(svg) {
+                    filter: brightness(0) invert(1);
+                }
+
+                .header-actions {
+                    .btn-secondary {
+                        --ks-background-button-secondary: #2a2a30;
+                        --ks-background-button-secondary-hover: #36363d;
+                        --ks-content-btn-secondary-hover: #ffffff;
+                        color: #ffffff !important;
+                    }
+
+                    :deep(.github-button) {
+                        color: #ffffff;
+                    }
+
+                    .slack-link,
+                    .btn.icon-button {
+                        background: #2a2a30;
+                        color: #ffffff;
+
+                        &:hover {
+                            background: #36363d;
+                        }
+                    }
                 }
             }
 
             html.dark & {
                 @include dark-nav-content;
 
+                .btn-secondary {
+                    @include btn-secondary-dark-surface;
+                }
+
                 .slack-link .slack-icon :deep(svg) {
                     filter: brightness(0) invert(1);
+                }
+
+                .nav-footer .btn-outline-dark {
+                    color: $white;
+                    border-color: $white;
+
+                    &:hover,
+                    &:focus,
+                    &:active {
+                        color: $black;
+                        background-color: $white;
+                        border-color: $white;
+                    }
+
+                    .slack-icon :deep(svg) {
+                        filter: brightness(0) invert(1);
+                    }
+
+                    &:hover .slack-icon :deep(svg),
+                    &:focus .slack-icon :deep(svg),
+                    &:active .slack-icon :deep(svg) {
+                        filter: brightness(0);
+                    }
                 }
             }
         }
@@ -1627,10 +2017,15 @@
                             position: absolute;
                             top: 0;
                             bottom: 0;
-                            padding: $rem-1;
+                            padding: 20px $rem-1;
+                            // Sections are stacked: only the open one takes
+                            // the cursor, the rest stay behind and inert.
+                            pointer-events: none;
 
                             &.opacity-100 {
                                 transition: opacity 700ms ease;
+                                z-index: 1;
+                                pointer-events: inherit;
                             }
 
                             .header-menu-content {
@@ -1707,6 +2102,10 @@
                                         align-self: unset;
                                         color: var(--ks-icon-color);
                                         transition: color 0.2s ease;
+
+                                        &.external-link-icon {
+                                            margin: 0;
+                                        }
                                     }
 
                                     &:hover {
@@ -1741,6 +2140,15 @@
             width: 16px;
             height: 16px;
             filter: brightness(0);
+        }
+    }
+
+    .external-link-icon.material-design-icon {
+        margin: 0;
+
+        :deep(svg) {
+            width: 14px;
+            height: 14px;
         }
     }
 </style>

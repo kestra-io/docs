@@ -1,5 +1,5 @@
 ---
-title: Bouygues Immobilier Platform, Orchestrate its Marketing Data with Kestra
+title: Bouygues Immobilier
 rank: 2
 description: " This is the story of Valorissimo's partnership with Hanalytics to
   modernize their data infrastructure with Kestra, enhancing their marketing and
@@ -10,8 +10,7 @@ metaDescription: This is the story of Valorissimo's partnership with Hanalytics
   and sales efficiency in the real estate investment sector.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
-logo: ./logo.svg
-logoDark: ./logo-dark.svg
+logo: ./logo.webp
 tasks:
   - io.kestra.plugin.gcp.bigquery.Load
   - io.kestra.plugin.hightouch.Sync
@@ -20,22 +19,28 @@ tasks:
   - io.kestra.plugin.dbt.cli.Build
 kpi1: |-
   ##### Plug&Play
-  Integrations 
+  integrations
 kpi2: |-
   ##### 2x
-  Increased Conversion Rates
+  increased conversion rates
 kpi3: |-
   ##### Automated
-  Marketing Campaigns
+  marketing campaigns
 quote: When we discovered Kestra, it was instant love at first sight! It's the
   perfect solution to streamline all our projects, and it's now become our go-to
   orchestration platform
 quotePerson: Hamis Badarou
 quotePersonTitle: ""
-industry: Investment and Banking
+industry: Investment
+industry2: Banking
 headquarter: Paris, France
+region: Europe
+companySize: "51–500"
 solution: "Solution for real-esrate investment "
-companyName: ""
+tagline: Leading French real estate developer and property investor
+companyName: Bouygues Immobilier
+useCase: Orchestrating a modern data stack with dbt, BigQuery, and Hightouch to double conversion rates for a real estate investment platform
+useCaseShort: Data Orchestration
 cta: "What would change if your marketing data pipelines ran automatically—keeping every campaign fed with fresh, accurate data?"
 ---
 

@@ -1,4 +1,10 @@
+- id: 3
+  tag: "🎉 30k stars"
+  linkText: "Kestra just crossed 30,000 GitHub stars, thank you."
+  tail: "Star us on GitHub"
+  href: "https://github.com/kestra-io/kestra"
 - id: 1
-  text: "Introducing Kestra Fundamentals: take the free course and earn your certification."
-  href: "https://academy.kestra.io/kestra-fundamentals"
-  linkText: "Start learning"
+  tag: "Kestra Academy"
+  linkText: "Become Kestra Certified:"
+  tail: "Infrastructure Automation, AI Workflows and Data Pipelines courses"
+  href: "https://academy.kestra.io/"

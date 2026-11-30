@@ -2,11 +2,12 @@
 import { Icon } from "astro-icon/components"
 
 interface Item {
-    icon?: string;
+    icon?: string | ((props: { class?: string; size?: number }) => unknown);
     number?: string;
     title: string;
     subtitle?: string;
     description?: string;
+    badge?: string;
     link?: {
         href: string;
         text: string;
@@ -41,8 +42,14 @@ const { title, subtitle, items, align = "center" } = Astro.props;
                         class:list={["card", { "even-bg": item.evenBg }]}
                         data-usal={`${index % 2 === 0 ? "fade" : "zoomin"} delay-0 duration-400 ease-out`}
                     >
-                        {item.icon && <Icon name={item.icon} class="icon" />}
-                        {item.number && <h3 class="number">{item.number}</h3>}
+                        {item.badge && (
+                            <span class="card-badge">
+                                <Icon name="mdi:check-bold" class="badge-check" />
+                                {item.badge}
+                            </span>
+                        )}
+                        {typeof item.icon === "string" ? <Icon name={item.icon} class="icon" /> : item.icon && <item.icon class="icon" size={24} />}
+                        {item.number && <p class="number">{item.number}</p>}
                         <h6
                             class="title"
                             set:html={item.title}
@@ -161,6 +168,7 @@ const { title, subtitle, items, align = "center" } = Astro.props;
                 width: 100%;
 
                 .card {
+                    position: relative;
                     border-radius: 12px;
                     background: var(--ks-background-primary);
                     padding: 2rem;
@@ -169,8 +177,29 @@ const { title, subtitle, items, align = "center" } = Astro.props;
                     justify-content: flex-start;
                     align-items: flex-start;
                     gap: 8px;
+                    min-width: 0;
                     border: 1px solid var(--ks-border-secondary);
                     box-shadow: 2px 3px 16px 0px var(--ks-shadows-light);
+
+                    .card-badge {
+                        position: absolute;
+                        top: 1rem;
+                        right: 1rem;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 0.25rem;
+                        padding: 2px 8px;
+                        border-radius: 40px;
+                        font-size: $font-size-xs;
+                        font-weight: 600;
+                        background: var(--ks-background-alert-info);
+                        color: var(--ks-content-alert-info);
+                        white-space: nowrap;
+
+                        .badge-check {
+                            font-size: 0.75rem;
+                        }
+                    }
 
                     @include media-breakpoint-up(lg) {
                         flex: 0 0 calc(33.333% - 1rem);
@@ -197,6 +226,17 @@ const { title, subtitle, items, align = "center" } = Astro.props;
                         margin: 0;
                         color: var(--ks-icon-color);
                         align-self: flex-start;
+                        font-size: calc(1.3rem + 0.6vw);
+                        font-weight: 600;
+                        line-height: 1.2;
+
+                        @include media-breakpoint-down(lg) {
+                            font-size: $h4-font-size;
+                        }
+
+                        @include media-breakpoint-up(xl) {
+                            font-size: $h3-font-size;
+                        }
                     }
 
                     .title {
@@ -212,9 +252,19 @@ const { title, subtitle, items, align = "center" } = Astro.props;
                         margin: 0;
                         color: var(--ks-content-primary);
                         text-align: left;
+                        overflow-wrap: anywhere;
 
                         :global(a) {
                             color: var(--ks-content-link) !important;
+                        }
+
+                        :global(code:not(pre code)) {
+                            border: none;
+                            border-radius: var(--ks-border-radius);
+                            color: var(--ks-content-secondary);
+                            padding: 0 0.25rem;
+                            background-color: var(--ks-background-function);
+                            overflow-wrap: anywhere;
                         }
                     }
 

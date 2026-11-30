@@ -1,6 +1,28 @@
 import { defineMiddleware } from "astro:middleware"
 import { sequence } from "astro/middleware"
 import YAML from "yaml"
+import { resolveRedirect } from "~/utils/redirects"
+import { $fetchApiRawCached } from "~/utils/fetch"
+import { API_URL } from "astro:env/client"
+import {
+    apiDocPath,
+    decideVersionedRoute,
+    docLinkBaseDir,
+    isAssetShapedDocPath,
+    missingDocFallbackHref,
+    stripFrontmatter,
+    VERSIONED_DOCS_PATH,
+    versionedDocLinkResolver,
+    versionHomeHref,
+} from "~/utils/versionedDocs"
+import { buildDocMarkdown, parseDocFrontmatter } from "~/utils/docMarkdown"
+import { KESTRA_SITE_ORIGIN } from "~/utils/markdown-actions/resolveMarkdownUrl"
+import {
+    getDocsLatestVersion,
+    getKnownDocVersions,
+    getLatestDocVersion,
+} from "~/utils/docVersionsFetch"
+import { getDocChildren } from "~/utils/docChildrenFetch"
 
 const redirectFileCollection = import.meta.glob("./contents/redirects/*.yml", {
     eager: true,
@@ -17,33 +39,33 @@ const redirectCollection: {
 }))
 
 const legacyCustomerStoryIdToSlug: Record<string, string> = {
-    "2": "ntico-manage-geospatial-data-operations-with-kestra",
-    "3": "cleverconnect-enhances-hr-integration-platform-with-kestra",
-    "4": "quadis-drives-innovation-transforming-car-retail-operations-with-kestra",
-    "5": "airpaz-optimizes-travel-data-workflows-with-kestra",
-    "6": "clever-cloud-offloading-terabytes-of-data-with-kestra-every-month",
-    "8": "copines-de-voyage-enhancing-travel-experiences-through-advanced-data-orchestration-with-kestra",
-    "9": "displayce-optimized-workflow-orchestration-and-enhanced-data-management",
-    "10": "reglo-automating-etl-process-with-a-simple-slack-command",
-    "11": "htch-building-the-best-architect-collaborative-web-tool-with-kestra",
-    "12": "bouygues-immobilier-platform-orchestrate-its-marketing-data-with-kestra",
-    "13": "gorgias-using-declarative-data-engineering-orchestration-with-kestra",
-    "14": "datamesh-at-scale-increased-its-data-production-by-900percent",
-    "15": "a-solopreneurs-journey-how-networklessons-leverage-kestra-to-automate-his-business",
-    "17": "erp-transformation-smarter-faster-fully-automated",
-    "18": "sopht-scales-its-green-itops-platform-with-kestra",
-    "19": "scaling-secure-infrastructure-at-credit-agricole-with-kestra",
-    "22": "scaling-big-data-operations",
-    "23": "boosted-productivity-slashed-costs-and-accelerated-delivery",
-    "25": "when-your-api-writes-its-own-docs-with-kestra",
-    "26": "orchestrating-cybersecurity-for-100-users-and-billions-of-rows",
-    "27": "securing-hybrid-cloud-automation-across-it-and-ot-with-kestra",
-    "28": "governed-self-service-cloud-automation-in-regulated-environments-with-kestra",
-    "29": "modernizing-mission-critical-workflows-in-a-highly-regulated-environment",
-    "30": "building-a-government-grade-orchestration-control-plane-with-kestra",
-    "31": "modernizing-mission-critical-e-commerce-integrations-with-kestra",
-    "32": "apple-ml-team-orchestrates-large-scale-data-pipelines-with-kestra",
-    "33": "amdocs-delivers-integration-environments-as-a-service-with-kestra",
+    "2": "ntico",
+    "3": "cleverconnect",
+    "4": "quadis",
+    "5": "airpaz",
+    "6": "clever-cloud",
+    "8": "copines-de-voyage",
+    "9": "displayce",
+    "10": "reglo",
+    "11": "htch",
+    "12": "bouygues-immobilier",
+    "13": "gorgias",
+    "14": "leroy-merlin-france",
+    "15": "networklessons",
+    "17": "fila",
+    "18": "sopht",
+    "19": "credit-agricole",
+    "22": "acxiom",
+    "23": "foundation-data",
+    "25": "gravitee",
+    "26": "jpmorgan-chase",
+    "27": "fortune-500-company",
+    "28": "software-provider",
+    "29": "pharmacy-retailer",
+    "30": "dataport",
+    "31": "vissimo-group",
+    "32": "apple",
+    "33": "amdocs",
 }
 
 const sendRedirect = (redirectUrl: string) => {
@@ -158,6 +180,135 @@ const incomingRedirect = defineMiddleware(async (context, next) => {
     return next()
 })
 
+// Serve /docs/{major.minor}/... from api.kestra.io, rendered inline. Latest docs
+// don't match the version regex and fall through to Astro's static handling.
+const versionedDocs = defineMiddleware(async (context, next) => {
+    // Mirrors the latest docs' "append .md to any /docs/* URL" convention
+    // (DocsLayout's llms-directive: "/docs/x" -> "/docs/x.md", the version
+    // itself included, e.g. "/docs/1.2" -> "/docs/1.2.md"), so
+    // MarkdownActionsMenu's "View as Markdown" works unmodified for versioned
+    // pages too. Stripped from the pathname BEFORE matching the version/path
+    // regex, so it doesn't have to account for ".md" landing inside either
+    // capture group.
+    const isMarkdownRequest = context.url.pathname.endsWith(".md")
+    const testPathname = isMarkdownRequest
+        ? context.url.pathname.slice(0, -3)
+        : context.url.pathname
+    const match = VERSIONED_DOCS_PATH.exec(testPathname)
+    if (!match) {
+        return next()
+    }
+
+    const version = match[1]
+    const path = (match[2] ?? "").replace(/^\/+|\/+$/g, "")
+
+    const unavailable = () =>
+        new Response("Documentation temporarily unavailable", {
+            status: 503,
+            headers: {
+                "content-type": "text/plain;charset=utf-8",
+                "cache-control": "no-store",
+                "retry-after": "30",
+            },
+        })
+
+    // Routing policy lives in the pure, tested decideVersionedRoute.
+    const [latest, productLatest, { versions: known, ok: knownOk }] = await Promise.all([
+        getDocsLatestVersion(),
+        getLatestDocVersion(),
+        getKnownDocVersions(),
+    ])
+    const decision = decideVersionedRoute({
+        version,
+        path,
+        isMarkdownRequest,
+        search: context.url.search,
+        latest,
+        known,
+        knownOk,
+        productLatest,
+    })
+    if (decision.kind === "pass") return next()
+    if (decision.kind === "unavailable") return unavailable()
+    if (decision.kind === "redirect") {
+        return new Response("", {
+            status: 302,
+            headers: { Location: decision.location },
+        })
+    }
+
+    let markdown: string | null = null
+    // Asset-shaped paths deterministically 500 at the origin (see
+    // isAssetShapedDocPath) — skip the fetch and treat them as missing, so
+    // they don't turn the transient-failure 503 below into a permanent one.
+    if (!isAssetShapedDocPath(path)) {
+        try {
+            const docRes = await $fetchApiRawCached(apiDocPath(version, path))
+            markdown = (await docRes.text()) || null
+        } catch (error) {
+            // A 404 just means this page doesn't exist for this version (the
+            // expected case the fallback below handles). Anything else is a
+            // transient origin failure — surface it instead of letting an API
+            // blip masquerade as the missing-page redirect below.
+            const status = (error as { response?: { status?: number } })?.response?.status
+            if (status !== 404) {
+                console.error(`Failed to fetch versioned doc ${version}/${path}:`, error)
+                return unavailable()
+            }
+            markdown = null
+        }
+    }
+
+    if (markdown === null) {
+        // The version's own home page is missing: a real 404 rather than
+        // silently switching the reader to the latest docs.
+        if (!path) {
+            return next()
+        }
+        return new Response("", {
+            status: 302,
+            headers: {
+                Location: missingDocFallbackHref(version, isMarkdownRequest, context.url.search),
+            },
+        })
+    }
+
+    if (isMarkdownRequest) {
+        // Matches [...docsPath].md.ts's format for the latest docs: frontmatter,
+        // the page's real H1, then the body with its relative links resolved
+        // for this version. The children map tells a directory page from a
+        // leaf, which decides what "./" resolves against.
+        const children = await getDocChildren(version)
+        const home = versionHomeHref(version)
+        const { title, h1, description } = parseDocFrontmatter(markdown)
+        const body = buildDocMarkdown(
+            {
+                title: title ?? "Documentation",
+                h1,
+                description,
+                url: `${KESTRA_SITE_ORIGIN}${path ? `${home}/${path}` : home}`,
+            },
+            stripFrontmatter(markdown),
+            versionedDocLinkResolver(version, docLinkBaseDir(path, children), API_URL),
+        )
+        return new Response(body, {
+            headers: {
+                "content-type": "text/markdown;charset=utf-8",
+                "X-Robots-Tag": "noindex",
+            },
+        })
+    }
+
+    // Children feed the nav sidebar; memoized, not fetched per request. The
+    // latest version is fetched independently by DocsLayout via getDocsLatestVersion().
+    const children = await getDocChildren(version)
+
+    context.locals.versionedDoc = { version, path, markdown, children }
+    const response = await next("/docs-versioned")
+    response.headers.set("X-Robots-Tag", "noindex")
+    return response
+})
+
 const notFoundRedirect = defineMiddleware(async (context, next) => {
     // disable for tracking
     if (context.url.pathname.startsWith("/t/")) {
@@ -170,33 +321,32 @@ const notFoundRedirect = defineMiddleware(async (context, next) => {
         return response
     }
 
-    const storyIdMatch = context.url.pathname.match(/^\/use-cases\/stories\/(\d+)(?:-|$)/)
+    // A versioned plugin URL (/plugins/<name>/vX.Y.Z/...) only 404s when the version was never
+    // released. Let that 404 surface instead of letting the /plugins/plugin-*.* catch-all rewrite
+    // it to the plugin root (a soft-404). Real-but-unavailable versions render latest, not a 404.
+    if (/^\/plugins\/[^/]+\/v\d+\.\d+\.\d+(\/|$)/.test(context.url.pathname)) {
+        return response
+    }
+
+    const storyIdMatch = context.url.pathname.match(/^\/(?:use-cases\/stories|customers)\/(\d+)(?:-|$)/)
     if (storyIdMatch) {
         const slug = legacyCustomerStoryIdToSlug[storyIdMatch[1]]
         if (slug) {
-            return sendRedirect(`/use-cases/stories/${slug}`)
+            return sendRedirect(`/stories/${slug}`)
         }
     }
 
     const originalUrl = new URL(context.url)
     const split = originalUrl.pathname.split("/")
 
-    const allEntries = redirectCollection
+    const rules = redirectCollection
         .filter((item) => item.id === (split.length > 2 ? split[1] : "index"))
         .flatMap((item) => item.data)
-        .map((item) => {
-            const regexp = new RegExp(item.regexp)
-            const match = originalUrl.pathname.match(regexp)
-            if (match) {
-                return originalUrl.pathname.replace(regexp, item.to)
-            }
 
-            return null
-        })
-        .filter((item) => item !== null)
+    const target = resolveRedirect(originalUrl.pathname, rules)
 
-    if (allEntries.length > 0) {
-        return sendRedirect(allEntries[0])
+    if (target !== null) {
+        return sendRedirect(target)
     }
 
     return response
@@ -205,5 +355,6 @@ const notFoundRedirect = defineMiddleware(async (context, next) => {
 export const onRequest = sequence(
     logger,
     incomingRedirect,
+    versionedDocs,
     notFoundRedirect,
 )

@@ -1,34 +1,17 @@
 ---
 export const prerender = false
-import { $fetchApiCached } from "~/utils/fetch"
-import type { Plugin } from "@kestra-io/ui-libs"
-import { filterPluginsWithoutDeprecated } from "@kestra-io/ui-libs"
-import { prunePluginsForCards, calculateTotalPluginCount } from "~/utils/plugins/pruneForClient"
+import { calculateTotalPlugins, formatPluginCount } from "~/utils/plugins/pluginCount"
+import { fetchCardPlugins } from "~/utils/plugins/cardPlugins"
 
 import Layout from "~/components/layout.astro"
 import Faq from "~/components/common/Faq.vue"
 import PluginsLists from "~/components/plugins/PluginsLists.vue"
 
-const rawPlugins = await $fetchApiCached<Plugin[]>(`/plugins/subgroups`)
-const rawPluginsData = await $fetchApiCached(`/plugins/pluginsInformation`)
+const { rawPlugins, cardPlugins } = await fetchCardPlugins()
 
-const nonDeprecatedPlugins = filterPluginsWithoutDeprecated(rawPlugins)
-const pluginsByName = nonDeprecatedPlugins.reduce(
-    (acc, p) => ((acc[p.name] ??= []).push(p), acc),
-    {} as Record<string, Plugin[]>,
-)
-
-const filteredPlugins = Object.values(pluginsByName).flatMap((group) => {
-    const subgroups = group.filter((p) => p.subGroup)
-    const parent = group.find((p) => !p.subGroup)
-    return subgroups.length === 1 && parent ? subgroups : group
-})
-
-const totalPluginCount = calculateTotalPluginCount(rawPlugins)
-const cardPlugins = prunePluginsForCards(
-    filteredPlugins,
-    rawPluginsData.byPlugin,
-)
+// Rendered per request, so the count is derived from the groups fetched above
+// rather than the build-time memo in fetchTotalPluginsCount.
+const totalPluginCount = `${formatPluginCount(calculateTotalPlugins(rawPlugins))}+`
 const categories = [
     ...new Set(cardPlugins.flatMap((p) => p.categories ?? [])),
 ].sort()
@@ -44,7 +27,6 @@ const pluginsIndexSchema = {
     description: description,
     url: "https://kestra.io/plugins",
     about: {
-        "@type": "SoftwareApplication",
         "@id": "https://kestra.io/#software",
     },
     hasPart: cardPlugins.slice(0, 50).map((p) => ({
@@ -90,6 +72,7 @@ const ITEMS = [
 <Layout {title} {description}>
     <Fragment slot="head">
         <script
+            is:inline
             type="application/ld+json"
             set:html={JSON.stringify(pluginsIndexSchema)}
         />

@@ -9,8 +9,6 @@ Run Kestra on Windows using the standalone executable JAR — no Docker required
 
 One use case for this setup is running a Windows remote worker as part of a [worker group](../../07.enterprise/04.scalability/worker-group/index.md), allowing Windows-native scripts such as PowerShell or batch commands to be executed within a broader Kestra deployment.
 
-For a production-grade setup on Windows, consider running Kestra through [Docker Compose with WSL 2](../03.docker-compose/index.md) instead.
-
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/Pyr0AKLFfBc?si=sdgYcOftlDoq5_Cs" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
@@ -28,24 +26,32 @@ The standalone JAR ships without plugins. You must install them before starting 
 
 ### Install specific plugins
 
-Install only the plugins you need by listing them explicitly:
+[Install `kestractl`](../../kestra-cli/kestractl/index.md#installation) and download only the plugins you need with [`kestractl plugins download`](../../kestra-cli/kestractl/index.md#plugin-management). Windows binaries are on the [kestractl releases page](https://github.com/kestra-io/kestractl/releases).
+
+```bat
+kestractl plugins download --compatible-for <version> --plugins io.kestra.plugin:plugin-script-powershell --plugins io.kestra.plugin:plugin-script-python --plugins-dir C:\kestra\plugins
+```
+
+Replace `<version>` with your Kestra version. Run `kestractl plugins list <version>` to find plugin identifiers. Then point Kestra to the directory as described in [Use a plugins directory](#use-a-plugins-directory).
+
+You can also install plugins with the bundled server CLI:
 
 ```bat
 .\kestra.bat plugins install io.kestra.plugin:plugin-script-powershell:LATEST io.kestra.plugin:plugin-script-python:LATEST
 ```
 
-Find plugin identifiers in the [full plugins list](https://github.com/kestra-io/kestra/blob/develop/.plugins).
-
 ### Install all plugins
 
-To install every available plugin at once, use the `--all` flag:
+To download every plugin compatible with your Kestra version, pass the version without `--plugins`:
 
 ```bat
-.\kestra.bat plugins install --all
+kestractl plugins download <version> --plugins-dir C:\kestra\plugins
 ```
 
+With the bundled server CLI, use `.\kestra.bat plugins install --all` instead.
+
 :::alert{type="info"}
-Installing all plugins downloads approximately 3 GB of files sequentially and can take a significant amount of time. Prefer installing specific plugins when possible.
+Installing all plugins downloads approximately 3 GB of files and can take a significant amount of time. Prefer installing specific plugins when possible, or add `--concurrency` to `kestractl plugins download` to run downloads in parallel.
 :::
 
 ### Use a plugins directory
@@ -129,9 +135,9 @@ The JDBC secret backend stores secrets in the same PostgreSQL database as Kestra
 
 For the full list of configuration options, see the [Configuration guide](../../configuration/index.mdx).
 
-## Alternative: Docker Compose with WSL 2
+## Local development: Docker Compose with WSL 2
 
-For a production-ready setup on Windows, Docker Compose running inside WSL 2 is the recommended approach. It pairs Kestra with a PostgreSQL container and avoids the limitations of the H2 embedded database.
+For local evaluation or development on Windows, you can run Kestra via Docker Compose inside WSL 2. This pairs Kestra with a PostgreSQL container and avoids the limitations of the H2 embedded database, but WSL 2 is not recommended for production Windows Server workloads — use the standalone JAR with an external PostgreSQL database for those deployments.
 
 **Prerequisites:**
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) with the **WSL 2 backend** enabled. In Docker Desktop, go to **Settings → Resources → WSL Integration** and confirm you are using WSL 2 rather than the Windows backend. Docker runs significantly better for Kestra under WSL 2.

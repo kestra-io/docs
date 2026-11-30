@@ -160,6 +160,20 @@ For example, with `country` and `environment` configured, an execution that has 
 kestra_executions_total{flow_id="my-flow",namespace_id="default",state="SUCCESS",label_country="Germany",label_environment="__none__"} 1
 ```
 
+To collect metrics from other service instances and re-expose them on the webserver's monitoring endpoint, use `sharedServiceInstanceMetrics`. Each key is a service type (`EXECUTOR`, `INDEXER`, `SCHEDULER`, `WEBSERVER`, `WORKER`, `SYSTEM_WORKER`, `CONTROLLER`) and each value is a list of fully-qualified metric names that the service publishes in its heartbeat:
+
+```yaml
+kestra:
+  metrics:
+    sharedServiceInstanceMetrics:
+      WORKER:
+        - kestra.worker.job.thread
+        - kestra.worker.max.concurrency
+        - kestra.worker.running.count
+```
+
+See [Service Instance Metrics](../../10.administrator-guide/service-instance-metrics/index.md) for details.
+
 For traces, metrics, and logs exported through OpenTelemetry, use the dedicated [OpenTelemetry guide](../../10.administrator-guide/open-telemetry/index.md).
 
 ## Network and HTTP settings
@@ -191,7 +205,7 @@ micronaut:
     max-request-size: 10GB
     multipart:
       max-file-size: 10GB
-      disk: true
+      mixed: true
     read-idle-timeout: 60m
     write-idle-timeout: 60m
     idle-timeout: 60m
@@ -258,26 +272,185 @@ These settings are lighter-weight than the Micronaut server settings above. Use 
 
 The webserver-related configuration also includes:
 
+- disabling the UI to run the webserver API-only
 - Google Analytics ID
-- additional HTML tags
-- mail server settings
+- a custom HTML title and additional HTML tags
+- security response headers
 
 Examples:
 
 ```yaml
 kestra:
   webserver:
-    google-analytics-id: G-XXXXXXXXXX
+    google-analytics: G-XXXXXXXXXX
 ```
+
+`html-title` sets the browser tab title, and `html-head` is a single string of HTML inserted into the page head:
 
 ```yaml
 kestra:
   webserver:
-    html-head:
-      - "<script>/* custom tag */</script>"
+    html-title: Kestra Production
+    html-head: "<script>/* custom tag */</script>"
 ```
 
-Mail server settings are useful when you need platform emails for invitations and notifications.
+Platform emails for invitations and notifications use the Enterprise Edition [mail service](../06.enterprise-and-advanced/index.md#mail-service), configured under `kestra.ee.mail-service`.
+
+### Default time range for charts
+
+`kestra.ui.charts.default-duration` sets the time range the UI applies when you haven't selected one: on dashboards, on the flow and namespace overview charts, and on lists that filter by date. It takes an ISO 8601 duration and defaults to `PT24H`. For example, to show the last 7 days by default:
+
+```yaml
+kestra:
+  ui:
+    charts:
+      default-duration: P7D
+```
+
+### Security response headers
+
+Kestra adds browser security response headers to every HTTP response, including error responses (401, 403) and static file responses.
+
+Three headers are enabled by default:
+
+| Header | Default value |
+|---|---|
+| `X-Frame-Options` | `SAMEORIGIN` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+
+Two additional headers are disabled by default:
+
+| Header | When emitted |
+|---|---|
+| `Content-Security-Policy` | When `content-security-policy` is set to a non-blank value |
+| `Strict-Transport-Security` | When `strict-transport-security` is set and the request arrives at Kestra over HTTPS directly |
+
+Each header is added only if not already present in the response.
+
+Configuration reference:
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `kestra.webserver.security-headers.enabled` | boolean | `true` | Master toggle. When `false`, the filter is not created and no headers are added. |
+| `kestra.webserver.security-headers.frame-options` | string | `SAMEORIGIN` | Value for `X-Frame-Options`. Set to `""` to disable this header only. |
+| `kestra.webserver.security-headers.content-type-options` | string | `nosniff` | Value for `X-Content-Type-Options`. Set to `""` to disable this header only. |
+| `kestra.webserver.security-headers.referrer-policy` | string | `strict-origin-when-cross-origin` | Value for `Referrer-Policy`. Set to `""` to disable this header only. |
+| `kestra.webserver.security-headers.content-security-policy` | string | (absent) | Value for `Content-Security-Policy`. Not set unless configured. |
+| `kestra.webserver.security-headers.content-security-policy-report-only` | boolean | `false` | When `true`, the CSP value is sent under `Content-Security-Policy-Report-Only` instead of `Content-Security-Policy`. Use this to test a policy before enforcing it. |
+| `kestra.webserver.security-headers.strict-transport-security` | string | (absent) | Value for `Strict-Transport-Security`. Not set unless configured, and only emitted when Kestra is serving the request over HTTPS directly (see note below). |
+
+Enable CSP in report-only mode — report-only sends the policy without blocking any resources, so you can test that your CSP does not break any Kestra UI functionality before switching to enforcement:
+
+```yaml
+kestra:
+  webserver:
+    security-headers:
+      content-security-policy: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' wss:; frame-ancestors 'none'"
+      content-security-policy-report-only: true
+```
+
+Remove `content-security-policy-report-only` or set it to `false` to switch from reporting to enforcement.
+
+Disable an individual header by setting its value to an empty string:
+
+```yaml
+kestra:
+  webserver:
+    security-headers:
+      frame-options: ""
+```
+
+Disable all security headers:
+
+```yaml
+kestra:
+  webserver:
+    security-headers:
+      enabled: false
+```
+
+:::alert{type="warning"}
+**HSTS and reverse proxies**: `Strict-Transport-Security` is only emitted when Kestra itself receives the request over HTTPS (i.e., TLS is terminated on the Kestra server). In the common deployment pattern where a reverse proxy (nginx, Traefik, AWS ALB, Cloudflare) terminates TLS and forwards plain HTTP to Kestra, the request arrives at Kestra as plain HTTP and HSTS is never sent — even if `strict-transport-security` is configured. In this case, configure HSTS at the reverse proxy instead.
+:::
+
+### Disabling the UI (API-only mode)
+
+The bundled web UI is enabled by default. Set `kestra.webserver.ui.enabled` to `false` to run the webserver as an API-only service — useful when Kestra is driven entirely through the REST API or fronted by your own application, and you don't want the UI exposed.
+
+```yaml
+kestra:
+  webserver:
+    ui:
+      enabled: false
+```
+
+When the UI is disabled:
+
+- requests to `/ui/**` return `404`, and `/` no longer redirects to the UI;
+- the REST API (`/api/v1/**`) and health endpoints keep working as usual.
+
+The setting can also be provided through the `KESTRA_WEBSERVER_UI_ENABLED` environment variable.
+
+### Default flow template
+
+`kestra.flowTemplate` sets the YAML that opens in the editor when someone creates a flow from scratch. Use it to give every team the same starting point, such as standard labels or error handling. Kestra adds `id` and `namespace` when the template leaves them out, and keeps them when it sets them.
+
+```yaml
+kestra:
+  flowTemplate: |
+    labels:
+      team: data
+    tasks:
+      - id: hello
+        type: io.kestra.plugin.core.log.Log
+        message: Hello World!
+```
+
+The template doesn't apply to flows created from a blueprint. Users can replace it with their own template in the **Default Flow Template** preference, described on the [Settings](../../09.ui/06.settings/index.md#preferences) page. When neither template is set, the editor opens a built-in Hello World flow.
+
+### File preview rows
+
+`kestra.server.preview.initial-rows` sets how many rows a file preview shows when it opens, and defaults to `100`. `kestra.server.preview.max-rows` caps how many rows a user can request in the preview or through the API's `maxRows` parameter, and defaults to `5000`.
+
+```yaml
+kestra:
+  server:
+    preview:
+      initial-rows: 200
+      max-rows: 10000
+```
+
+### Hidden label prefixes
+
+`kestra.hidden-labels.prefixes` lists the label prefixes that the UI hides by default. The default list is `system.` and `internal.`. Setting the property replaces that list, so include both prefixes if you still want those labels hidden:
+
+```yaml
+kestra:
+  hidden-labels:
+    prefixes:
+      - system.
+      - internal.
+      - admin.
+```
+
+See [Hidden labels](../../06.concepts/system-labels/index.md#hidden-labels) for how hidden labels appear in the UI.
+
+### Query filter limits
+
+`kestra.webserver.query-filter.max-depth` and `kestra.webserver.query-filter.max-width` cap how deeply API filter groups can nest and how many filters or groups each one holds. They default to `3` and `20`, and lower values are raised to the defaults. To set different limits for one resource, add them under `resources`, keyed by the resource name in lowercase, such as `execution` or `flow`. This example allows 30 filters per group on every endpoint and 50 on execution endpoints:
+
+```yaml
+kestra:
+  webserver:
+    query-filter:
+      max-width: 30
+      resources:
+        execution:
+          max-width: 50
+```
+
+A request over the limit is rejected with an `invalid-query-filters` error. See [Query filters](../../api-reference/04.query-filters.md#limits).
 
 ## Typical use cases
 
@@ -288,3 +461,4 @@ Use this section when you need to:
 - adjust access log format for GCP or ECS
 - configure Prometheus-style metrics ingestion
 - change management endpoint behavior
+- configure security response headers (CSP, HSTS, framing)

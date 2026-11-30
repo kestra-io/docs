@@ -1,19 +1,50 @@
 <template>
-    <div class="icon-wrapper" :data-tooltip="generateTagName()">
-        <div class="icon" :style="styles" />
+    <div class="icon-wrapper" :data-tooltip="onlyIcon ? undefined : generateTagName()">
+        <img
+            :src="src"
+            :alt="generateTagName() + ' icon'"
+            width="32"
+            height="32"
+            loading="lazy"
+            decoding="async"
+            :style="hidden ? 'visibility: hidden' : undefined"
+            @error="hidden = true"
+        />
     </div>
 </template>
 
 <script lang="ts" setup>
-    import { computed } from "vue"
+    import { computed, onMounted, onUnmounted, ref, watch, type PropType } from "vue"
 
     const props = defineProps({
-        cls: { type: String, default: "" }
+        cls: { type: String, default: "" },
+        theme: { type: String as PropType<"light" | "dark">, default: undefined },
+        onlyIcon: { type: Boolean, default: undefined },
     })
 
-    const styles = computed(() => ({
-        background: `url("/icons/${props.cls}.svg")`
-    }))
+    const isDark = ref(false)
+    const hidden = ref(false)
+    let observer: MutationObserver | undefined
+
+    onMounted(() => {
+        const update = () => {
+            isDark.value = document.documentElement.classList.contains("dark")
+        }
+        update()
+        observer = new MutationObserver(update)
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    })
+
+    onUnmounted(() => observer?.disconnect())
+
+    const src = computed(() => {
+        const dark = props.theme ? props.theme === "dark" : isDark.value
+        return `/icons/${props.cls}${dark ? "-white" : "-black"}.svg`
+    })
+
+    watch(src, () => {
+        hidden.value = false
+    })
 
     const generateTagName = () => props.cls.split(".").pop()
 </script>
@@ -28,14 +59,12 @@
         position: relative;
         aspect-ratio: 1 / 1;
 
-        .icon {
+        img {
+            display: block;
             width: 100%;
             height: 100%;
-            display: block;
+            object-fit: contain;
             aspect-ratio: 1 / 1;
-            background-size: contain !important;
-            background-repeat: no-repeat !important;
-            background-position: center center !important;
         }
 
         &[data-tooltip]:hover::after {

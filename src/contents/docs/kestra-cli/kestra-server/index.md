@@ -1,7 +1,7 @@
 ---
 title: "Server CLI in Kestra: Commands and Options"
 h1: "Kestra Server CLI Reference: All Commands and Options"
-sidebarTitle: Kestra Server Commmands
+sidebarTitle: Kestra Server Commands
 icon: /src/contents/docs/icons/admin.svg
 editions: ["OSS", "EE"]
 description: Reference guide for Kestra CLI commands to manage servers, flows, plugins, and configurations.
@@ -19,7 +19,7 @@ The Kestra Server CLI (`kestra`) is not a separate tool to install. It is the sa
 
 - **Docker / Docker Compose / Kubernetes**: the CLI is already included in the `kestra/kestra` image.
 - **Standalone JAR**: the downloaded executable (`./kestra-VERSION`) is the CLI.
-- **Managed environments (e.g. Kestra Cloud)**: host-level server commands are typically not available. Use [`kestractl`](../kestractl/index.md) for API-level operations.
+- **Managed environments (e.g. Kestra Cloud)**: host-level server commands are typically not available. Use [`kestractl`](../kestractl/index.md#installation) for API-level operations.
 
 To install Kestra first, follow one of these guides:
 
@@ -43,11 +43,11 @@ docker exec -it kestra /app/kestra plugins list
 
 These options can be used with **any** Kestra CLI command.
 
-- `-v, --verbose` — Increase log verbosity (use `-vv` for more).
-- `-l, --log-level` — Set a specific level: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`.
-- `--internal-log` — Also change the level for internal logs.
-- `-c, --config` — Path to a configuration file (default: `~/.kestra/config.yml`).
-- `-p, --plugins` — Path to the plugins directory.
+- `-v, --verbose`: Increase log verbosity (use `-vv` for more).
+- `-l, --log-level`: Set a specific level: `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`.
+- `--internal-log`: Also change the level for internal logs.
+- `-c, --config`: Path to a configuration file (default: `~/.kestra/config.yml`).
+- `-p, --plugins`: Path to the plugins directory.
 
 **Examples**
 
@@ -58,19 +58,19 @@ kestra plugins install --log-level DEBUG
 
 ## API options
 
-Available for commands that talk to the server API.
+Available for the server commands that call the Kestra API, such as `kestra flow export` and `kestra namespace kv update`. For API operations from CI/CD or your workstation, use [`kestractl`](../kestractl/index.md) instead; it covers these commands and many more.
 
-- `--server` — Kestra server URL (default: `http://localhost:8080`).
-- `--headers` — Add custom headers (`<name=value>`).
-- `--user` — Basic auth (`user:password`).
-- `--tenant` — Tenant identifier (**EE only**).
-- `--api-token` — API token (**EE only**).
+- `--server`: Kestra server URL (default: `http://localhost:8080`).
+- `--headers`: Add custom headers (`<name=value>`).
+- `--user`: Basic auth (`user:password`).
+- `--tenant`: Tenant identifier (**EE and Cloud only**).
+- `--api-token`: API token (**EE and Cloud only**).
 
 **Examples**
 
 ```bash
-kestra flow list --server http://my-kestra:8080
-kestra flow list --user admin:secret
+kestra flow export --namespace company.team /tmp/export --server http://my-kestra:8080
+kestra flow export --namespace company.team /tmp/export --user admin:secret
 ```
 
 ---
@@ -88,16 +88,13 @@ Commands:
   plugins    handle plugins
   server     handle servers
   flow       handle flows
-  template   handle templates
   sys        handle systems maintenance
   configs    handle configs
   namespace  handle namespaces
   auths      handle auths
-  sys-ee     handle kestra ee systems maintenance
   tenants    handle tenants
   migrate    handle migrations
   backups    (EE) handle metadata backups and restore
-  server     start Kestra servers (see `--flow-path` below for preloading flows)
 ```
 
 ### Preload flows at startup
@@ -126,15 +123,7 @@ kestra configs properties
 
 ## Flow commands
 
-### `kestra flow validate`
-
-Validate a flow file.
-
-**Input**: `file` (path)
-
-```bash
-kestra flow validate /path/to/my-flow.yml
-```
+To validate, create, or update flows on a Kestra instance, use [`kestractl`](../kestractl/index.md). The server commands for those tasks were removed in 2.0; see [Server CLI flow commands removed](../../11.migration-guide/v2.0.0/server-cli-flow-commands-removed/index.md).
 
 ### `kestra flow test`
 
@@ -156,55 +145,19 @@ kestra flow dot /path/to/my-flow.yml
 
 ### `kestra flow export`
 
+To export flows through the API, you can also use [`kestractl flows export`](../kestractl/index.md#flow-management).
+
 Export flows to a ZIP file.
 
-**Inputs**: `--namespace` (optional), `directory` (path to export into)
+**Inputs**: `--namespace` (required), `directory` (path to export into)
 
 ```bash
 kestra flow export --namespace my-namespace /path/to/export-directory
 ```
 
-### `kestra flow update`
-
-Update a single flow on the server from a local file. You must specify the flow's namespace and its unique ID.
-
-**Inputs**: `flowFile` (path), `namespace` (string), `id` (string)
-
-```bash
-kestra flow update /path/to/my-updated-flow.yml my-namespace my-flow-id
-```
-
-### `kestra flow updates`
-
-Bulk update flows from a directory. Point the command to a directory, and Kestra will create or update all the flows it finds. The `--delete` flag removes any flows on the server that are no longer in the specified directory.
-
-**Inputs**: `directory` (path), `--delete` (optional), `--namespace` (optional)
-
-```bash
-kestra flow updates /path/to/my-flows --delete --namespace my-namespace
-```
-
-### `kestra flow namespace update`
-
-Update **all** flows within a namespace from a directory.
-
-**Option**: `--override-namespaces` (optional)
-
-```bash
-kestra flow namespace update --override-namespaces /path/to/flows
-```
-
-### `kestra flow create`
-
-Create a new flow from a YAML file.
-
-```bash
-kestra flow create /path/to/new-flow.yml
-```
-
 ### `kestra flow delete`
 
-Delete a flow.
+Delete a flow. [`kestractl flows delete`](../kestractl/index.md#flow-management) does the same through the API.
 
 **Inputs**: `namespace`, `id`
 
@@ -216,31 +169,66 @@ kestra flow delete my-namespace my-flow-id
 
 ## Migration commands
 
-### `kestra migrate default-tenant`
+### `kestra migrate plan`
 
-Migrate all resources without tenant to a new tenant (multi-tenant setups).
+Lists all pending database migrations without applying them. Read-only: acquires no lock, writes nothing.
 
-**Options**: `--tenant-id`, `--tenant-name`, `--dry-run`
+**Options**: `--sql` (print the raw SQL for each SQL-based migration)
 
 ```bash
-kestra migrate default-tenant --tenant-id my-tenant --tenant-name "My Tenant" --dry-run
+kestra migrate plan
+kestra migrate plan --sql
 ```
+
+---
+
+### `kestra migrate run`
+
+Applies all pending migrations in lexicographic order. Acquires a distributed lock so only one process migrates at a time. Makes a single non-blocking lock attempt; if the lock is already held, exits immediately with code `1`.
+
+```bash
+kestra migrate run
+```
+
+:::alert{type="info"}
+Enterprise Edition users must run this command manually before starting Kestra 2.0 for the first time. By default (`kestra.migration.auto=false`), Kestra EE refuses to start if any pending migrations exist. Open-source Kestra runs migrations automatically on startup.
+:::
+
+---
+
+### `kestra migrate unlock`
+
+Force-releases the migration lock. Use only when `kestra migrate run` exited abnormally and left the lock held.
+
+```bash
+kestra migrate unlock
+```
+
+:::alert{type="warning"}
+On **PostgreSQL, MySQL, and H2**, the lock is session-scoped. `kestra migrate unlock` always exits `0` but does nothing on these backends. The lock releases when the holding process terminates. Kill the hung process instead. On **Elasticsearch**, the command works as expected.
+:::
+
+---
+
+### `kestra migrate repair`
+
+Updates the stored checksum of an already-applied migration script to match the script shipped with the current version. Use it when Kestra stops with `Checksum mismatch for migration [<script-id>]` after an intentional change to that script. Pass the script ID as the only argument.
+
+```bash
+kestra migrate repair 2.0.01-schema
+```
+
+The command exits with code `1` if another process holds the migration lock, the script ID is unknown, or the script hasn't been applied yet.
 
 ---
 
 ## Namespace commands
 
-### `kestra namespace files update`
-
-Sync namespace files from a local directory.
-
-**Inputs**: `namespace`, `from` (local path), `to` (remote path, default `/`), `--delete` (optional)
-
-```bash
-kestra namespace files update my-namespace /path/to/local/files / --delete
-```
+To upload namespace files, use [`kestractl nsfiles upload`](../kestractl/index.md).
 
 ### `kestra namespace kv update`
+
+To set a key from CI/CD or your workstation, use [`kestractl kv set`](../kestractl/index.md) instead.
 
 Set/update a key in the namespace KV store. Set an expiration time, specify the data type, and even read the value from a file.
 
@@ -264,6 +252,8 @@ Install one or more plugins by Maven coordinates.
 ```bash
 kestra plugins install io.kestra.plugin.jdbc:mysql:1.2.3
 ```
+
+To download plugins outside a Kestra installation, for example before building a custom Docker image, use [`kestractl plugins`](../kestractl/index.md#plugin-management) instead.
 
 ### `kestra plugins uninstall`
 
@@ -306,11 +296,23 @@ kestra plugins search jdbc
 
 ## Server commands
 
+Every server command accepts `--port` to set the port to bind.
+
+### `kestra server controller`
+
+Start a Worker Controller, the gRPC endpoint that Workers connect to (port `50051` by default). The webserver and standalone server start an embedded Worker Controller unless you pass `--no-controller`.
+
+**Options**: `--ignore-queue-records` (list)
+
+```bash
+kestra server controller
+```
+
 ### `kestra server executor`
 
 Start the executor.
 
-**Options**: `--ignore-executions` (list)
+**Options**: `-f, --flow-path` and `--tenant` to load flows from a path, and the troubleshooting lists `--ignore-executions`, `--ignore-flows`, `--ignore-namespaces`, `--ignore-tenants`, and `--ignore-queue-records`. Each list is comma-separated.
 
 ```bash
 kestra server executor
@@ -318,7 +320,9 @@ kestra server executor
 
 ### `kestra server indexer`
 
-Start the indexer.
+Start the indexer. The webserver and standalone server start an embedded indexer unless you pass `--no-indexer`.
+
+**Options**: `--ignore-indexer-records` and `--ignore-queue-records` (lists)
 
 ```bash
 kestra server indexer
@@ -328,23 +332,37 @@ kestra server indexer
 
 Start the scheduler.
 
+**Options**: `-t, --max-threads` (maximum threads used to evaluate triggers; defaults to the number of allocated CPU cores, with a minimum of 4)
+
 ```bash
-kestra server scheduler
+kestra server scheduler --max-threads 8
 ```
 
 ### `kestra server standalone`
 
 Start a standalone server (all core services).
 
+**Options**:
+
+- `--worker-thread`: number of worker threads. Defaults to eight times the number of available processors. Set it to `0` to start no worker.
+- `--no-tutorials`, `--no-indexer`, `--no-controller`: don't load tutorial flows, start the embedded indexer, or start the embedded Worker Controller.
+- `-f, --flow-path` and `--tenant`: load flows from a path.
+- `--ignore-executions`, `--ignore-flows`, `--ignore-namespaces`, `--ignore-tenants`, `--ignore-indexer-records`, `--ignore-queue-records`: comma-separated lists to ignore, for troubleshooting only.
+
 ```bash
-kestra server standalone
+kestra server standalone --worker-thread 16
 ```
 
 ### `kestra server webserver`
 
-Start the webserver.
+Start the webserver. By default, it also starts an embedded indexer and an embedded Worker Controller.
 
-**Option**: `--no-tutorials` to disable auto-loading tutorials
+**Options**:
+
+- `--no-tutorials`: don't load tutorial flows.
+- `--no-indexer`: don't start the embedded indexer.
+- `--no-controller`: don't start the embedded Worker Controller.
+- `--ignore-indexer-records`, `--ignore-queue-records`: comma-separated lists to ignore, for troubleshooting only.
 
 ```bash
 kestra server webserver --no-tutorials
@@ -354,7 +372,7 @@ kestra server webserver --no-tutorials
 
 Start a worker.
 
-**Options**: `-t, --thread` (max threads), `-g, --worker-group` (EE only)
+**Options**: `-t, --thread` (maximum worker threads; defaults to eight times the number of available processors)
 
 ```bash
 kestra server worker --thread 16
@@ -370,7 +388,7 @@ kestra server local
 
 ## Kestra with server components in different services
 
-Server components can run independently from each other. Each of them communicate through the database.
+Server components run independently from each other. Most communicate through the queue layer; Workers communicate with the Worker Controller over a bidirectional gRPC stream and never connect to the database directly. In the example below, the webserver runs the embedded Worker Controller, so the workers point to it on port `50051`.
 
 Below is an example Docker Compose configuration file running Kestra services with replicas on the PostgreSQL database backend.
 
@@ -422,7 +440,7 @@ services:
             basic-auth:
               enabled: false
               username: "admin@kestra.io"
-              password: kestra
+              password: Admin1234!
           repository:
             type: postgres
           storage:
@@ -434,6 +452,13 @@ services:
           tasks:
             tmp-dir:
               path: /tmp/kestra-wd/tmp
+          worker:
+            controllers:
+              static:
+                endpoints:
+                  # Workers connect to the Worker Controller embedded in the webserver
+                  - host: kestra-webserver
+                    port: 50051
     ports:
       - "8082-8083:8081"
     depends_on:
@@ -527,22 +552,6 @@ Submit all queued executions to the executor.
 kestra sys submit-queued-execution
 ```
 
-### `kestra sys database migrate`
-
-Force database schema migration (Flyway).
-
-```bash
-kestra sys database migrate
-```
-
-### `kestra sys state-store migrate`
-
-Migrate old state store files to the Key-Value (KV) Store.
-
-```bash
-kestra sys state-store migrate
-```
-
 ---
 
 ## Auths (EE)
@@ -552,10 +561,14 @@ kestra sys state-store migrate
 Create a user.
 
 **Inputs**: `username` (required), `password` (optional)
-**Options**: `--groups`, `--tenant`, `--admin`, `--superadmin`, `--if-not-exists`
+**Options**: `--groups`, `--tenant`, `--admin`, `--instance-owner`, `--if-not-exists`
+
+:::alert{type="info"}
+`--superadmin` is a deprecated alias for `--instance-owner` and still works.
+:::
 
 ```bash
-kestra auths users create --superadmin --tenant=default admin Admin_password@123
+kestra auths users create --instance-owner --tenant=default admin Admin_password@123
 ```
 
 ### `kestra auths users create-basic-auth`
@@ -574,15 +587,19 @@ Refresh users to update their properties.
 kestra auths users refresh
 ```
 
-### `kestra auths users set-superadmin`
+### `kestra auths users set-instance-owner`
 
-Set or remove Superadmin status.
+Set or remove Instance Owner status.
 
-**Inputs**: `user`, `isSuperAdmin` (true|false)
+**Inputs**: `user`, `instanceOwner` (true|false)
 
 ```bash
-kestra auths users set-superadmin alice true
+kestra auths users set-instance-owner alice true
 ```
+
+:::alert{type="info"}
+`set-superadmin` is a deprecated alias for `set-instance-owner` and still works.
+:::
 
 ### `kestra auths users email-replace-username`
 
@@ -609,7 +626,7 @@ kestra auths users sync-access
 Create a metadata backup.
 
 **Inputs**: `type` (`FULL` | `TENANT`)
-**Options**: `--tenant`, `--encryption-key`, `--no-encryption`, `--include-data`
+**Options**: `--tenant`, `--encryption-key`, `--no-encryption`, `--include-data`, `--resources`
 
 ```bash
 kestra backups create FULL --no-encryption
@@ -620,61 +637,10 @@ kestra backups create FULL --no-encryption
 Restore a metadata backup.
 
 **Input**: `uri` (Kestra internal storage URI)
-**Options**: `--encryption-key`, `--to-tenant`
+**Options**: `--encryption-key`, `--to-tenant`, `--resources`
 
 ```bash
 kestra backups restore kestra:///backups/full/backup-20240917163312.kestra
-```
-
----
-
-## Systems (EE)
-
-### kestra sys-ee restore-flow-listeners
-
-Restores the state-store for FlowListeners. Useful after restoring a flow queue.
-
-**Inputs**
-
-- `--timeout` (option): Timeout in seconds before quitting (default: 60).
-
-**Example Usage**
-
-```bash
-kestra-ee sys-ee restore-flow-listeners --timeout 120
-```
-
----
-
-### kestra sys-ee restore-queue
-
-Sends all data from a repository to Kafka. Useful for restoring all resources after a backup.
-
-**Inputs**
-
-- `--no-recreate` (option): Don't drop and recreate the Kafka topic.
-- `--no-flows` (option): Don't send flows.
-- `--no-templates` (option): Don't send templates.
-
-**Example Usage**
-
-```bash
-kestra-ee sys-ee restore-queue --no-flows
-```
-
----
-
-### kestra sys-ee reset-concurrency-limit
-
-Resets the concurrency limit stored on the Kafka runner.
-
-**Inputs**
-None
-
-**Example Usage**
-
-```bash
-kestra-ee sys-ee reset-concurrency-limit
 ```
 
 ## Tenants (EE)

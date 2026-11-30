@@ -6,7 +6,7 @@ stage: Intermediate
 description: Use Ansible playbooks orchestrated by Kestra to audit machine resources, check tool versions, and automate infrastructure updates.
 ---
 
-Run Ansible playbooks from Kestra and coordinate downstream infrastructure tasks.
+Run Ansible playbooks from Kestra and coordinate downstream infrastructure tasks. For an overview of how Kestra orchestrates Ansible (scheduling, retries, chaining with Terraform), see [Orchestrate Ansible with Kestra](/orchestration/ansible).
 
 Ansible is an agentless automation tool that uses YAML playbooks to describe desired state and apply it over SSH or APIs. Teams rely on it to install software, manage configs, update systems, and provision cloud infrastructure.
 
@@ -361,7 +361,7 @@ ok: [localhost] => {
 
 ### Run it from Kestra
 
-Embed the playbook in your flow's YAML inline, and collect the report with a single [Ansible CLI task](/plugins/plugin-ansible/cli/io.kestra.plugin.ansible.cli.ansiblecli):
+Embed the playbook in your flow's YAML inline, and collect the report with a single [Ansible CLI task](/plugins/plugin-ansible/io.kestra.plugin.ansible.cli.ansiblecli):
 
 ```yaml
 id: system_report
@@ -382,7 +382,7 @@ tasks:
       - ansible-playbook -i inventory.ini playbook.yml
 ```
 
-Or, keep the playbook as a [Namespace File](../../06.concepts/02.namespace-files/index.md) and reference it directly with the same [Ansible CLI task](/plugins/plugin-ansible/cli/io.kestra.plugin.ansible.cli.ansiblecli).
+Or, keep the playbook as a [Namespace File](../../06.concepts/02.namespace-files/index.md) and reference it directly with the same [Ansible CLI task](/plugins/plugin-ansible/io.kestra.plugin.ansible.cli.ansiblecli).
 
 ![Namespace Files](./flow-namespace-files.png)
 
@@ -408,9 +408,98 @@ After the run, the `outputFiles` property allows you to preview or download `sys
 
 ![Ansible File Output](./ansible-outputs.png)
 
+To change how the playbook runs without editing `commands`, set the task's typed options: `checkMode` (`--check`), `diff` (`--diff`), `limit`, `tags`, `skipTags`, `verbosity` (`0` to `4`), and `forks`. Kestra adds the matching flags to every `ansible-playbook` command in the task, so `checkMode: true` with `diff: true` reports what the playbook would change without applying it.
+
+### Install Galaxy collections and Python packages
+
+When your playbooks use Galaxy collections or Python libraries that the image doesn't include, declare them on the task with `galaxyDependencies` and `pythonDependencies`. For example, if you extend the playbook with the `community.general.json_query` filter, it needs the `community.general` collection and the `jmespath` package:
+
+```yaml
+id: system_report
+namespace: company.team
+
+tasks:
+  - id: system_info
+    type: io.kestra.plugin.ansible.cli.AnsibleCLI
+    namespaceFiles:
+      enabled: true
+    galaxyDependencies:
+      - community.general
+    pythonDependencies:
+      - jmespath
+    outputFiles:
+      - system_info.json
+    containerImage: cytopia/ansible:latest-tools
+    commands:
+      - ansible-playbook -i inventory.ini system_info.yml
+```
+
+Kestra installs them before the commands run and caches the result in internal storage. The next execution with the same dependencies, container image, and task runner restores the cache instead of reinstalling, and logs `Restored Ansible dependencies from cache`. A `requirements.yml` or `requirements.txt` added through Namespace Files or `inputFiles` is installed and cached the same way.
+
+The cache expires after `dependencyCacheTtl` (default `P7D`). Its key does not track new releases of unpinned dependencies or a new image behind a floating tag such as `latest`, so pin exact versions (for example, `jmespath==1.0.1`) and image tags if you need a predictable install. Set `dependencyCacheEnabled: false` to install fresh on every run.
+
+### Run it with Ansible Runner
+
+The [Ansible Runner task](/plugins/plugin-ansible/io.kestra.plugin.ansible.runner.ansiblerunner) runs the same playbook through `ansible-runner` inside an Ansible Execution Environment image. Use it when you want typed `project` and `inventory` properties instead of hand-written commands, and structured run results as task outputs. Set `containerImage` to the Execution Environment you want. This example uses `ghcr.io/ansible/community-ansible-dev-tools:latest`, a Fedora-based image with a current Python. The default `quay.io/ansible/ansible-runner:stable-2.12-latest` image is based on CentOS 8 with Python 3.8, so this playbook tries a `yum` upgrade there and fails against the retired CentOS 8 package mirrors.
+
+With the same Namespace Files, point `project.playbook` and `inventory.file` at the playbook and inventory. Extra variables can come from files as well as inline values. Add a `vars/audit.yml` Namespace File that raises the minimum Python version:
+
+```yaml
+python3_min_version: "3.12.0"
+```
+
+Then load it with `env.extraVarsFiles`:
+
+```yaml
+id: system_report_runner
+namespace: company.team
+
+tasks:
+  - id: system_info
+    type: io.kestra.plugin.ansible.runner.AnsibleRunner
+    containerImage: ghcr.io/ansible/community-ansible-dev-tools:latest
+    namespaceFiles:
+      enabled: true
+    project:
+      playbook: system_info.yml
+    inventory:
+      file: inventory.ini
+    env:
+      extraVarsFiles:
+        - vars/audit.yml
+    outputFiles:
+      - system_info.json
+    logsMode: SUMMARY
+```
+
+Ansible extra variables take precedence over the `vars` block in the playbook, so this run checks Python against `3.12.0` instead of `3.11.0`. Files listed in `extraVarsFiles` accept JSON or YAML from the working directory, Namespace Files (`nsfile://company.team/vars/audit.yml`), or internal storage (`kestra:///...`). Kestra merges them in order, and inline `env.extraVars` values override keys from the files. Values under sensitive key names such as `token`, `secret`, or `vault` are masked in logs.
+
+`inventory.file` also accepts a Namespace File URI, so the task can read the inventory without `namespaceFiles`, including an inventory shared from another namespace:
+
+```yaml
+    inventory:
+      file: nsfile://company.shared/inventories/production.ini
+```
+
+Use `nsfile:///inventory.ini` for a file in the flow's own namespace. A file in another namespace must be allowed for the flow's namespace. See [file access](../../06.concepts/file-access/index.md) for the URI forms.
+
+`logsMode: SUMMARY` streams plays, tasks, failures, and the recap instead of every output line. After the run, the task outputs include:
+
+- `status` and `rc`: the final run status (`successful`, `failed`, or `timeout`) and return code.
+- `failures`, `failedHosts`, and `stats`: failure counts and per-host statistics.
+- `resultsUri`: a `results.json` report in internal storage with the status, summary, and failed hosts and tasks.
+- `artifactsUri`: a ZIP archive of the raw `ansible-runner` job events.
+- `outputFiles`: the captured `system_info.json`.
+
+`ansible-runner` runs the playbook from its `runner/project` directory, so the report is keyed by that path. Reference it downstream with `{{ outputs.system_info.outputFiles['runner/project/system_info.json'] }}`, for example as the `from` value in the S3 upload below.
+
+By default, the task fails when the run status is not `successful`. Set `failOnErrors: false` to let downstream tasks inspect `failedHosts` instead.
+
+As with the Ansible CLI task, each playbook task appears as its own task run in the execution's **Gantt** and **Logs** tabs, with its duration, its status, and the results of each host.
+
 ### Upload the report to S3
 
-Extend the Namespace File flow with an [S3 Upload task](/plugins/plugin-aws/s3/io.kestra.plugin.aws.s3.upload) and store credentials in [secrets](../../06.concepts/04.secret/index.md):
+Extend the Namespace File flow with an [S3 Upload task](/plugins/plugin-aws/aws-s3/io.kestra.plugin.aws.s3.upload) and store credentials in [secrets](../../06.concepts/04.secret/index.md):
 
 ```yaml
 id: system_report_to_s3
@@ -474,3 +563,5 @@ A trigger allows you to build a historical log of machine health in S3 and Slack
 ### Wrap up
 
 Ansible handles host-level automation — collecting facts, checking software package versions, remediating with the right package manager, and so much more. Kestra now orchestrates the run, stores secrets, uploads the JSON report to S3, and notifies Slack (or your preferred channel) so teams see when upgrades occur. Together they scale this cross-platform playbook from one laptop to a fleet, with repeatable runs and downstream integrations ready to consume the results.
+
+If your playbooks handle sensitive data such as credentials or connection strings, see [Declare Explicit Outputs in Ansible Playbooks](../ansible-explicit-outputs/index.md) to control exactly what appears in `vars.outputs`.

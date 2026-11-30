@@ -15,7 +15,7 @@ Data teams use dbt to transform data in warehouses. While dbt simplifies SQL tra
 Orchestration platforms like Kestra automate the execution of dbt models while managing dependencies, environments, and deployments. With Kestra, you can:
 - **Version control models** – Store dbt projects in Git and sync with Kestra's namespace files
 - **Test changes safely** – Run modified models in isolated containers before production
-- **Scale transformations** – Execute dbt builds on dynamically provisioned containers in the cloud using [task runners](../../07.enterprise/04.scalability/task-runners/index.md) (AWS/GCP/Azure Batch)
+- **Scale transformations** – Execute dbt builds on dynamically provisioned containers in the cloud using [task runners](../../task-runners/index.mdx) (AWS/GCP/Azure Batch)
 - **Integrate with your data stack** – Chain dbt runs with ingestion tools, quality checks, and alerts.
 
 ---
@@ -180,7 +180,7 @@ When you now run the flow using the second dropdown value for the `dbt_command` 
 
 ### Push changes to Git
 
-Once you are satisfied with the changes, you can push them to the same Git repository to your desired Git branch using the [PushNamespaceFiles](../../15.how-to-guides/pushnamespacefiles/index.md).
+Once you are satisfied with the changes, you can push them to the same Git repository to your desired Git branch using the [PushNamespaceFiles](../../version-control-cicd/04.git/01.push-to-git/index.md#push-namespace-files).
 
 ```yaml
 id: push_dbt_to_git
@@ -246,7 +246,7 @@ tasks:
 
 ### Custom Quality Checks
 
-Add quality checks validating dbt models using various plugins such as [Soda](/plugins/plugin-soda):
+Add quality checks validating dbt models using various plugins such as [Soda](/plugins/plugin-soda). The `Scan` task below runs Soda Core 3 (SodaCL) checks and is deprecated — for new flows on Soda Core 4, use the [`VerifyContract`](/plugins/plugin-soda/io.kestra.plugin.soda.verifycontract) task with data contracts instead:
 ```yaml
   - id: scan
     type: io.kestra.plugin.soda.Scan
@@ -264,7 +264,7 @@ Add quality checks validating dbt models using various plugins such as [Soda](/p
             name: Failed rows query test
             fail condition: regionId = 4
     requirements:
-      - soda-core-bigquery
+      - soda-core-bigquery==3.5.6
 ```
 
 ### Multi-Project Coordination
@@ -283,25 +283,25 @@ If needed, you can orchestrate multiple dbt projects from a single flow:
 
 ### Scale dbt Workflows in the Cloud
 
-Adding the following `pluginDefaults` to that flow (or your namespace) will scale the dbt task so that the (_computationally heavy_) dbt parsing process runs on AWS ECS Fargate, Google Batch, Azure Batch, or Kubernetes job by leveraging [Kestra's task runners](../../07.enterprise/04.scalability/task-runners/index.md):
+Add a `taskRunner` property to the dbt task to run it on AWS Batch, Google Batch, Azure Batch, or Kubernetes, leveraging [Kestra's task runners](../../task-runners/index.mdx):
 
 ```yaml
-pluginDefaults:
-  - type: io.kestra.plugin.dbt.cli.DbtCLI
-    values:
-       taskRunner:
-         type: io.kestra.plugin.ee.aws.runner.Batch
-         region: us-east-1
-         accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
-         secretKeyId: "{{ secret('AWS_SECRET_KEY_ID') }}"
-         computeEnvironmentArn: "arn:aws:batch:us-east-1:123456789:compute-environment/kestra"
-         jobQueueArn: "arn:aws:batch:us-east-1:123456789:job-queue/kestra"
-         executionRoleArn: "arn:aws:iam::123456789:role/ecsTaskExecutionRole"
-         taskRoleArn: "arn:aws:iam::123456789:role/ecsTaskRole"
-         bucket: kestra-us
+- id: dbt
+  type: io.kestra.plugin.dbt.cli.DbtCLI
+  projectDir: dbt-marts
+  taskRunner:
+    type: io.kestra.plugin.ee.aws.runner.Batch
+    region: us-east-1
+    accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
+    secretKeyId: "{{ secret('AWS_SECRET_KEY_ID') }}"
+    computeEnvironmentArn: "arn:aws:batch:us-east-1:123456789:compute-environment/kestra"
+    jobQueueArn: "arn:aws:batch:us-east-1:123456789:job-queue/kestra"
+    executionRoleArn: "arn:aws:iam::123456789:role/ecsTaskExecutionRole"
+    taskRoleArn: "arn:aws:iam::123456789:role/ecsTaskRole"
+    bucket: kestra-us
 ```
 
-You can set plugin defaults at the flow, namespace, or global level to apply to all tasks of that type, ensuring that all dbt tasks run on AWS ECS Fargate in a given environment.
+In Enterprise Edition, use a namespace-scoped [Policy](../../07.enterprise/02.governance/policies/index.md) to apply the task runner to all dbt tasks in a namespace without modifying each flow.
 
 ---
 

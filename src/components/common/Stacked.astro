@@ -101,14 +101,14 @@ const CARDS = [
                     <h3 set:html={card.title} />
                     <p>{card.description}</p>
 
-                    <div class="cards-row">
+                    <dl class="cards-row">
                         {card.features.map((feature) => (
                             <div class="feature-card">
-                                <h2 class="color">{feature.value}</h2>
-                                <p class="color">{feature.label}</p>
+                                <dt class="value color">{feature.value}</dt>
+                                <dd class="label color">{feature.label}</dd>
                             </div>
                         ))}
-                    </div>
+                    </dl>
 
                     <Link href={card.cta.href} class="card-link">
                         {card.cta.text}
@@ -124,39 +124,55 @@ const CARDS = [
 </section>
 
 <script>
-    const cards = document.querySelectorAll<HTMLElement>(".stacked-card")
-    const visibilityMap = new Map<HTMLElement, boolean>()
+    let observer: IntersectionObserver | null = null
+    let graceTimer: ReturnType<typeof setTimeout> | undefined
 
     function sendStateToAnim(card: HTMLElement, pauseAnimation?: boolean) {
         card.classList.toggle("animation-paused", pauseAnimation)
     }
 
-    const observer = new IntersectionObserver(
-        (entries) => {
-            for (const entry of entries) {
-                const card = entry.target as HTMLElement
-                visibilityMap.set(card, entry.isIntersecting)
-                sendStateToAnim(card, !visibilityMap.get(card))
-            }
-        },
-        { threshold: 0.1 },
-    )
+    // re-wired on every page load: the ClientRouter swaps the DOM without
+    // re-running this module, leaving the observer on discarded cards
+    function wireStackedCards() {
+        observer?.disconnect()
+        clearTimeout(graceTimer)
 
-    // let the first 3 seconds of the animation play
-    // before pausing
-    setTimeout(() => {
-        cards.forEach((card) => {
-            // if the observer hasn't kicked in yet,
-            // use the pauseAnimation flag to control the animation state
-            // it means we are in the initial 3 seconds grace period where we want the animation to play
-            if (!visibilityMap.has(card)) {
-                sendStateToAnim(card, false)
-            }
-        })
-    }, 3000)
+        const cards = document.querySelectorAll<HTMLElement>(".stacked-card")
+        if (!cards.length) return
 
-    for (const card of cards) {
-        observer.observe(card)
+        const visibilityMap = new Map<HTMLElement, boolean>()
+
+        observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    const card = entry.target as HTMLElement
+                    visibilityMap.set(card, entry.isIntersecting)
+                    sendStateToAnim(card, !visibilityMap.get(card))
+                }
+            },
+            { threshold: 0.1 },
+        )
+
+        // let the first 3 seconds of the animation play before pausing
+        graceTimer = setTimeout(() => {
+            cards.forEach((card) => {
+                // no entry yet means the observer has not kicked in
+                if (!visibilityMap.has(card)) {
+                    sendStateToAnim(card, false)
+                }
+            })
+        }, 3000)
+
+        for (const card of cards) {
+            observer.observe(card)
+        }
+    }
+
+    document.addEventListener("astro:page-load", wireStackedCards)
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", wireStackedCards)
+    } else {
+        wireStackedCards()
     }
 </script>
 
@@ -340,6 +356,7 @@ const CARDS = [
                     display: flex;
                     flex-direction: column;
                     gap: 1rem;
+                    margin: 0;
 
                     @include media-breakpoint-up(md) {
                         flex-direction: row;
@@ -363,6 +380,25 @@ const CARDS = [
 
                         @include media-breakpoint-up(xxl) {
                             padding: 1rem 2rem;
+                        }
+
+                        .value {
+                            margin: 0 0 0.5rem;
+                            font-size: calc(1.3375rem + 1.05vw);
+                            font-weight: 600;
+                            line-height: 1.2;
+
+                            @include media-breakpoint-down(lg) {
+                                font-size: $h3-font-size;
+                            }
+
+                            @include media-breakpoint-up(xl) {
+                                font-size: $h2-font-size;
+                            }
+                        }
+
+                        .label {
+                            margin: 0 0 1rem;
                         }
                     }
                 }

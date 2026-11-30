@@ -1,6 +1,6 @@
 ---
 title: "Airflow 2 End of Life: What It Means for Your Team"
-description: "Apache Airflow 2 reaches end of life in April 2026. For teams still running it, this is a forced decision point, and a rare window to evaluate options before committing for another decade."
+description: "Apache Airflow 2 reached end of life in April 2026. For teams still running it, this is a forced decision point, and a rare window to evaluate options before committing for another decade."
 date: 2026-04-06T09:00:00
 category: Solutions
 author:
@@ -13,10 +13,10 @@ schema:
   "@type": "FAQPage"
   mainEntity:
     - "@type": "Question"
-      name: "When does Airflow 2 reach end of life?"
+      name: "When did Airflow 2 reach end of life?"
       acceptedAnswer:
         "@type": "Answer"
-        text: "Apache Airflow 2 reaches end of life on April 22, 2026. After this date, no security patches, bug fixes, or provider updates will be released for the 2.x line."
+        text: "Apache Airflow 2 reached end of life on April 22, 2026. Since then, no security patches, bug fixes, or provider updates are released for the 2.x line."
     - "@type": "Question"
       name: "Is it safe to keep running Airflow 2 after EOL?"
       acceptedAnswer:
@@ -39,11 +39,11 @@ schema:
         text: "Both upgrading to Airflow 3 and migrating to an alternative typically take 4 to 8 weeks for a mid-size deployment (50-200 DAGs), depending on the number of custom operators, undocumented workarounds, and integration complexity."
 ---
 
-Apache Airflow 2 reaches end of life in April 2026. For most teams, the default response is to upgrade to Airflow 3 and move on. Airflow's own [open issue tracker](https://github.com/apache/airflow/issues?q=is%3Aissue+is%3Aopen+airflow+3+upgrade) hints at a different outcome: DAGs not deactivating after migration, auth failures on fresh installs, broken task dependencies from changed behavior. The upgrade that looks straightforward on paper has already produced real friction in practice.
+Apache Airflow 2 reached end of life on April 22, 2026. For most teams, the default response is to upgrade to Airflow 3 and move on. Airflow's own [open issue tracker](https://github.com/apache/airflow/issues?q=is%3Aissue+is%3Aopen+airflow+3+upgrade) hints at a different outcome: DAGs not deactivating after migration, auth failures on fresh installs, broken task dependencies from changed behavior. The upgrade that looks straightforward on paper has already produced real friction in practice.
 
 That challenge gets amplified for teams with years of accumulated DAGs that have their own workarounds and undocumented assumptions. No official migration guide will account for any of that. 
 
-That's the situation EOL will drop you into. I'll cover what it actually means, then explain why the upgrade-by-default is worth pausing on before you commit several engineering weeks, or more likely months, to it.
+That's the situation EOL drops you into. I'll cover what it actually means, then explain why the upgrade-by-default is worth pausing on before you commit several engineering weeks, or more likely months, to it.
 
 ## End of life after April 22, 2026
 
@@ -58,7 +58,7 @@ Running unsupported software in a production data environment isn't a risk most 
 
 ## What the Airflow 3 upgrade actually costs
 
-[Airflow 3](../2026-01-27-airflow-3-vs-airflow-2/index.md) is not a drop-in upgrade. The official migration guide lists several breaking changes:
+[Airflow 3](../airflow-3-vs-airflow-2/index.md) is not a drop-in upgrade. The official migration guide lists several breaking changes:
 
 - **SubDAGs are gone.** If you used SubDAGs for modular pipeline logic, you need to replace them with Task Groups or dynamic task mapping. SubDAGs were already deprecated in Airflow 2.x, but if you never got around to removing them, now you have to.
 - **Deprecated context variables are removed.** Several execution context variables that still worked in Airflow 2.x are gone in Airflow 3. Any DAG that references them will break.
@@ -75,7 +75,7 @@ EOL is an opportunity to reconsider that decision. Switching costs are lower rig
 
 Many teams will upgrade without seriously evaluating alternatives because that could genuinely be the right call for some of them. But it's worth asking the question before committing several engineering weeks to Airflow-specific work that won't transfer anywhere else.
 
-If you want a broader view of what's available at this crossroads, we've covered [enterprise Airflow alternatives](../2026-01-18-enterprise-airflow-alternatives/index.md) in a separate post.
+If you want a broader view of what's available at this crossroads, we've covered [enterprise Airflow alternatives](../enterprise-airflow-alternatives/index.md) in a separate post.
 
 ## The alternative lift is comparable, not smaller
 
@@ -114,8 +114,8 @@ If your data engineering manager needs to see the architectural tradeoffs and a 
 
 ## Frequently asked questions
 
-### When does Airflow 2 reach end of life?
-Apache Airflow 2 reaches end of life on **April 22, 2026**. After this date, no security patches, bug fixes, or provider updates will be released for the 2.x line.
+### When did Airflow 2 reach end of life?
+Apache Airflow 2 reached end of life on **April 22, 2026**. Since then, no security patches, bug fixes, or provider updates are released for the 2.x line.
 
 ### Is it safe to keep running Airflow 2 after EOL?
 Running unsupported software in production introduces security and compliance risks. Any CVEs discovered in Airflow 2 or its dependencies after EOL won't receive patches. Organizations with compliance requirements — SOC 2, HIPAA, PCI-DSS — will likely need to migrate to a supported version or platform to maintain their certification.
@@ -130,3 +130,5 @@ It depends on your team and workloads. If you're a Python-native data engineerin
 Both upgrading to Airflow 3 and migrating to an alternative typically take **4 to 8 weeks** for a mid-size deployment (50-200 DAGs), depending on the number of custom operators, undocumented workarounds, and integration complexity. The [airflow-to-kestra-migration](https://github.com/kestra-io/airflow-to-kestra-migration) repository provides a concrete reference for what a DAG-to-YAML conversion looks like.
 
 EOL is a rare moment when the status quo actually costs you something. Use this opportunity to make the decision deliberately.
+
+If the decision is to leave Airflow, the [Airflow to Kestra migration guide](/resources/migration/airflow) maps every Airflow concept to Kestra 2.0, converts three DAGs side by side, and lays out the playbook for running both platforms in parallel until the last DAG is cut over.

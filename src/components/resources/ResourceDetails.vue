@@ -17,20 +17,27 @@
 
 <script setup lang="ts">
     import { computed } from "vue"
-    import type { CollectionEntry } from "astro:content"
     import dayjs from "dayjs"
-    import { tagLabel, tagStyle } from "./tags"
+    import { tagLabel, tagStyle, type ResourceTag } from "./tags"
 
     const props = defineProps<{
-        resource: CollectionEntry<"resources">
+        resource: {
+            data: {
+                tag: ResourceTag
+                date?: string | Date
+                lastUpdated?: string | Date
+            }
+        }
     }>()
 
     const tagName = computed(() => tagLabel[props.resource.data.tag])
     const tagStyleVars = computed(() => tagStyle(props.resource.data.tag))
 
     const date = computed(() => {
-        if (!props.resource.data.date) return ""
-        return dayjs(props.resource.data.date).format("MMMM D YYYY")
+        const { lastUpdated, date } = props.resource.data
+        const value = lastUpdated ?? date
+        if (!value) return ""
+        return dayjs(value).format("MMMM D YYYY")
     })
 </script>
 

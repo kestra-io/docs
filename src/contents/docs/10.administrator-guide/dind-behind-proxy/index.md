@@ -5,21 +5,9 @@ sidebarTitle: MITM Proxy for DinD
 icon: /src/contents/docs/icons/padlock.svg
 description: Configure Docker-in-Docker (DinD) to run securely behind a corporate or MITM proxy within your Kestra deployment.
 ---
-Configure Docker-in-Docker (DinD) to run behind a Proxy in a Kubernetes-based Kestra deployment.
+Configure Docker-in-Docker (DinD) to work behind a corporate or MITM proxy in a rootless Kubernetes deployment.
 
-This guide describes how to configure Docker-in-Docker (DinD) to work **behind a corporate or MITM (Man-in-the-Middle) proxy** in a **rootless** setup, within a Kestra deployment.
-
-## Why configure CA certs and proxies for DinD?
-
-Docker-in-Docker (DinD) runs a Docker daemon inside a container, allowing it to build and run other containers. Kestra relies on DinD for certain task types that require Docker runtime isolation.
-
-If your environment uses a proxy that intercepts HTTPS traffic (such as an MITM proxy), Docker must **trust the proxy’s CA certificate** when pulling images from remote registries (like Docker Hub or private registries).
-
-Without this, you'll see errors like:
-
-```plaintext
-x509: certificate signed by unknown authority
-```
+In environments that use a proxy intercepting HTTPS traffic, Docker must trust the proxy’s CA certificate when pulling images from remote registries. Without this, image pulls fail with `x509: certificate signed by unknown authority`.
 
 ## Prerequisites
 1. Create a ConfigMap for the Docker daemon configuration.
@@ -33,7 +21,7 @@ Create a file `daemon.json`:
     "proxies": {
         "http-proxy": "http://mitmproxy.default.svc.cluster.local:8000",
         "https-proxy": "http://mitmproxy.default.svc.cluster.local:8000",
-        "no-proxy": "localhost,127.0.0.1,.svc,.cluster.local,your.nexus.domain.com,kestra-minio"
+        "no-proxy": "localhost,127.0.0.1,.svc,.cluster.local,your.nexus.domain.com,your.object-storage.domain.com"
     }
 }
 ```
@@ -115,8 +103,8 @@ Here, `volume-enabled: true` ensures that the CA certificate is mounted from the
 
 This configuration will help the DinD pod pull the required container images successfully through the MITM proxy.
 
-For Kestra tasks that run in Docker containers (e.g., `io.kestra.plugin.scripts.shell.Script`), you also need to set the `HTTPS_PROXY` environment variable and trust the certificate using `beforeCommands` as shown below.
-For consistency across tasks, consider configuring these settings as plugin defaults.
+For Kestra tasks that run in Docker containers (e.g., [io.kestra.plugin.scripts.shell.Script](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.script)), you also need to set the `HTTPS_PROXY` environment variable and trust the certificate using `beforeCommands` as shown below.
+In Enterprise Edition, a [Policy](../../07.enterprise/02.governance/policies/index.md) can add these settings to every script task in a namespace or tenant.
 
 ```yaml
 id: mitm_proxy
@@ -138,7 +126,7 @@ tasks:
       curl https://httpbin.org/get
 ```
 
-##  How it Works
+## How it works
 - `daemon.json`: tells Docker which proxy settings to use.
 - `certs.d`: directory where Docker looks for custom CA certificates to trust registries.
 - `SSL_CERT_FILE`: overrides the TLS stack used by the Docker daemon to trust the MITM CA.

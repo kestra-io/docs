@@ -1,7 +1,7 @@
 ---
 title: Kubernetes Task Runner – Run Tasks as K8s Pods
 h1: Run Kestra Tasks as Kubernetes Pods
-description: Run Kestra tasks as Kubernetes pods with the K8s Task Runner. Configure pod templates, namespaces, and resource limits for scalable container-based execution.
+description: Run tasks as Kubernetes pods. Configure pod templates, namespaces, and resource limits for container-based execution.
 sidebarTitle: Kubernetes Task Runner
 icon: /src/contents/docs/icons/concepts.svg
 version: ">= 0.18.0"
@@ -9,6 +9,10 @@ editions: ["EE", "Cloud"]
 ---
 
 Run tasks as Kubernetes pods.
+
+:::tip
+This page covers running Kestra **tasks** as Kubernetes pods. To deploy applications **to** a Kubernetes or OpenShift cluster from a flow, see the [Deploy to OpenShift how-to guide](../../../15.how-to-guides/openshift/index.md).
+:::
 
 ## Overview
 
@@ -24,7 +28,8 @@ If your cluster is configured with [RBAC](https://kubernetes.io/docs/reference/a
 
 - `pods`: get, create, delete, watch, list
 - `pods/log`: get, watch
-- `pods/exec`: get, watch
+- `pods/exec`: create, get, watch
+- `secrets`: create, delete (required only when `credentials` is set for private registry access)
 
 The following role grants these authorizations:
 
@@ -39,10 +44,27 @@ rules:
   verbs: ["get", "create", "delete", "watch", "list"]
 - apiGroups: [""]
   resources: ["pods/exec"]
-  verbs: ["get", "watch"]
+  verbs: ["create", "get", "watch"]
 - apiGroups: [""]
   resources: ["pods/log"]
   verbs: ["get", "watch"]
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["create", "delete"]
+```
+
+When `job.enabled: true` (see [Job mode](#job-mode) below), the service account additionally needs:
+
+- `jobs`: get, create, delete, list
+- `jobs/status`: get
+
+```yaml
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["get", "create", "delete", "list"]
+- apiGroups: ["batch"]
+  resources: ["jobs/status"]
+  verbs: ["get"]
 ```
 
 Use the `serviceAccountName` property to assign a custom service account to the pod. When omitted, the namespace default service account is used, which must carry the required RBAC permissions above.
@@ -76,7 +98,7 @@ tasks:
       data.txt: "{{ inputs.file }}"
     outputFiles:
       - "*.txt"
-    containerImage: centos
+    containerImage: ubuntu
     taskRunner:
       type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
       config:
@@ -126,7 +148,7 @@ If a task is resubmitted (for example, due to a retry or a Worker crash), the ne
 
 Set `resume: false` to force a new pod to be created on every execution attempt rather than reattaching to an existing pod.
 
-By default, pods are deleted after the task completes. Set `delete: false` to keep the pod alive after completion, which is useful when debugging failures — you can then inspect the pod with `kubectl exec` or `kubectl logs`:
+By default, pods are deleted after the task completes. Set `delete: false` to keep the pod alive after completion for debugging: you can then inspect the pod with `kubectl exec` or `kubectl logs`:
 
 ```yaml
 taskRunner:
@@ -178,7 +200,7 @@ sequenceDiagram
 ```
 
 
-The task is already marked `FAILED` at step 4. The `java.io.InterruptedIOException: executor rejected` and `ERROR Stop retry` log lines emitted at step 7 are residual — they confirm the cleanup path ran correctly and can be safely ignored. If the `waitUntilRunning` timeout fires before the pod is ready (for example, due to slow image pulls or kubelet initialization on a cold node), increase the value to give the cluster more time:
+The task is already marked `FAILED` at step 4. The `java.io.InterruptedIOException: executor rejected` and `ERROR Stop retry` log lines emitted at step 7 are residual. They confirm the cleanup path ran correctly and can be safely ignored. If the `waitUntilRunning` timeout fires before the pod is ready (for example, due to slow image pulls or kubelet initialization on a cold node), increase the value to give the cluster more time:
 
 ```yaml
 taskRunner:
@@ -187,6 +209,50 @@ taskRunner:
   config:
     masterUrl: https://docker-for-desktop:6443
     caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+```
+
+## Private registry credentials
+
+Use the `credentials` block to pull the task image from a private container registry. The runner creates an ephemeral `kubernetes.io/dockerconfigjson` imagePullSecret in the pod namespace, references it from the task pod, and deletes it when the pod is deleted.
+
+| Property | Required | Description |
+|---|---|---|
+| `registry` | No | Registry URL. If omitted, extracted from the `containerImage` name. |
+| `username` | No | Registry username. |
+| `password` | No | Registry password. |
+| `auth` | No | Base64-encoded `username:password` string. When set, used as-is; otherwise computed from `username` and `password`. |
+
+:::alert{type="warning"}
+Ensure the runner service account has `create` and `delete` permissions on `secrets` in the pod namespace. Without this, the runner cannot create the imagePullSecret and the pod will fail to start. See the [RBAC role](#overview) above.
+:::
+
+:::alert{type="info"}
+The `credentials` field names mirror those of the Docker task runner, so a flow switching from the Docker runner to the Kubernetes runner can reuse its credentials block unchanged.
+:::
+
+The following example pulls from a private Amazon ECR registry:
+
+```yaml
+id: private_registry_task
+namespace: company.team
+
+tasks:
+  - id: run
+    type: io.kestra.plugin.scripts.python.Script
+    containerImage: 123456789.dkr.ecr.eu-west-1.amazonaws.com/my-image:latest
+    taskRunner:
+      type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+      namespace: default
+      config:
+        masterUrl: https://eks-cluster.eu-west-1.eks.amazonaws.com
+        caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+        oauthToken: "{{ secret('K8S_OAUTH_TOKEN') }}"
+      credentials:
+        registry: 123456789.dkr.ecr.eu-west-1.amazonaws.com
+        username: AWS
+        password: "{{ secret('ECR_PASSWORD') }}"
+    script: |
+      print("Running from a private registry image")
 ```
 
 ## Specifying resource requests
@@ -275,10 +341,10 @@ Three properties control how long the runner waits at different stages of pod ex
 | Property | Default | Description |
 |---|---|---|
 | `waitUntilRunning` | `PT10M` | Maximum time to wait for the pod to be scheduled, the image to be pulled, and containers to start. |
-| `waitUntilCompletion` | `PT1H` | Wall-clock timeout for task execution when the task itself has no `timeout` set. |
-| `waitForLogs` | `PT30S` | Extra time after containers exit to allow the log stream to flush completely. |
+| `waitUntilCompletion` | `PT1H` | Wall-clock timeout for task execution when the task itself has no `timeout` set. In Job mode, this budget is shared across all pod attempts. Size it relative to `job.backoffLimit` so per-attempt eviction-detection overhead does not exhaust it before the task completes. |
+| `waitForLogs` | `PT30S` | Maximum extra time after containers exit to wait for the log stream to flush. The task returns as soon as the log stream goes quiet, so this is a ceiling, not a fixed delay. It only comes into play for a container that keeps writing logs right up to the limit. |
 
-Increase `waitUntilRunning` for clusters that pull large images or have slow scheduling. Increase `waitUntilCompletion` for long-running tasks. Decrease `waitForLogs` when you know logs are always flushed quickly and want to reduce idle time at the end of each task.
+Increase `waitUntilRunning` for clusters that pull large images or have slow scheduling. Increase `waitUntilCompletion` for long-running tasks. Increase `waitForLogs` only if a container's logs keep flushing late enough that the default ceiling is not enough to capture them.
 
 ```yaml
 taskRunner:
@@ -291,13 +357,194 @@ taskRunner:
     caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
 ```
 
+### Pod-side deadline (`activeDeadlineSeconds`)
+
+From `waitUntilRunning` and `waitUntilCompletion` (or the task `timeout`, if set), the runner also derives a pod-side `activeDeadlineSeconds` — a native Kubernetes deadline the kubelet enforces on its own, with no dependency on the Worker still being alive. This protects against a pod outliving the Worker that launched it (for example, if the Worker crashes before the pod finishes its input-file handshake): instead of the pod running forever and holding its CPU/memory reservation, the kubelet terminates it once `waitUntilRunning + waitUntilCompletion (or timeout) + a grace period` has elapsed.
+
+Under normal operation this deadline is strictly looser than the Worker's own timeouts, so it never fires before them — a task that succeeds today keeps succeeding. If it does fire, the task fails with an error naming the deadline and pointing at which property to raise:
+
+```text
+Pod '...' was terminated by Kubernetes for exceeding its active deadline of <N>s. This deadline is derived from
+'waitUntilRunning' + 'waitUntilCompletion' (or the task 'timeout') plus a grace period; increase whichever of
+those is too short for this task, or set 'podSpec.activeDeadlineSeconds' explicitly to override the computed value.
+```
+
+To set an explicit deadline instead of the derived one, use `podSpec.activeDeadlineSeconds`; see [Pod and container customization](#podspec---overlay-the-full-pod-spec) below. In Job mode, each pod attempt gets its own fresh deadline.
+
+## Connection and concurrency settings
+
+At high concurrency, each task opens multiple WebSocket connections against the API server: one for the pod watch, one for the log stream, and one or two for file upload and sidecar signaling. On clusters that enforce API rate limits (such as GKE), this can cause transient failures and slow API server responses, compounding timeout issues.
+
+Three properties on the `config:` block let you cap concurrent connections and tune reconnect backoff:
+
+| Property | Default | Description |
+|---|---|---|
+| `maxConcurrentRequests` | `64` | Maximum total concurrent HTTP requests per client. |
+| `maxConcurrentRequestsPerHost` | `5` | Maximum concurrent HTTP requests to the API server host. |
+| `watchReconnectInterval` | `PT1S` | Backoff between watch reconnects. Increase to prevent reconnect storms under API pressure. |
+
+```yaml
+taskRunner:
+  type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+  config:
+    masterUrl: https://docker-for-desktop:6443
+    caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+    maxConcurrentRequests: 32
+    maxConcurrentRequestsPerHost: 3
+    watchReconnectInterval: PT5S
+```
+
+## Job mode
+
+By default, the runner submits a raw pod. When a pod is evicted (for example, because of node pressure on a spot or preemptible instance), the task fails immediately, even though the task itself did nothing wrong.
+
+Set `job.enabled: true` to wrap the pod in a `batch/v1` Kubernetes Job instead. The Job controller then restarts a failed or evicted pod, up to `job.backoffLimit` times, before failing the task. Log streaming and file transfer automatically reattach to whichever pod attempt is currently running.
+
+```yaml
+tasks:
+  - id: shell
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ubuntu
+    taskRunner:
+      type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+      config:
+        masterUrl: https://docker-for-desktop:6443
+        caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+      job:
+        enabled: true
+        backoffLimit: 3
+    commands:
+      - echo "Hello from a Kubernetes Job"
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `job.enabled` | `false` | When true, the pod runs inside a `batch/v1` Job. |
+| `job.backoffLimit` | `6` | Maximum pod restarts before the Job (and task) is marked failed. Must be 0 or greater. |
+| `job.podFailurePolicy` | — | A [Kubernetes PodFailurePolicy](https://kubernetes.io/docs/concepts/workloads/controllers/job/#pod-failure-policy) spec passed directly to the Job. See below. |
+
+:::alert{type="warning"}
+**`waitUntilCompletion` is a shared budget across all pod attempts.** Detecting a force-deleted or evicted pod can take several minutes per attempt. Set `waitUntilCompletion` generously relative to `job.backoffLimit`. For example, if each attempt can take up to 30 minutes and `backoffLimit` is 3, set `waitUntilCompletion` to at least `PT2H`.
+:::
+
+### Distinguishing infrastructure failures from application failures
+
+Without `podFailurePolicy`, the Job controller retries on **any** pod failure, including a task script exiting with a non-zero code. A Python script that raises an exception is retried the same number of times as an evicted pod.
+
+Use `podFailurePolicy` to tell the Job controller which exit codes or pod conditions indicate an infrastructure event (and should be retried) versus an application error (and should fail immediately):
+
+```yaml
+taskRunner:
+  type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+  config:
+    masterUrl: https://docker-for-desktop:6443
+    caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+  job:
+    enabled: true
+    backoffLimit: 6
+    podFailurePolicy:
+      rules:
+        - action: Ignore
+          onPodConditions:
+            - type: DisruptionTarget
+        - action: FailJob
+          onExitCodes:
+            containerName: main
+            operator: NotIn
+            values: [0]
+```
+
+Rules are evaluated top to bottom and stop at the first match. This example puts the `Ignore` rule for pod disruptions (evictions, preemptions) first, so an evicted pod — which also has a non-zero exit code — is retried rather than failing the Job. The `FailJob` rule then catches any remaining non-zero exit codes from the main container (genuine script failures) and fails the Job immediately. `containerName: main` scopes the exit-code rule to the Kestra task container, which is always named `main`.
+
+:::alert{type="info"}
+`job.podFailurePolicy` requires the `JobPodFailurePolicy` feature gate, which is enabled by default since Kubernetes 1.31. On older clusters, the Job is rejected at creation time with a clear error.
+:::
+
+### Resume and delete behavior in Job mode
+
+`resume: true` (the default) reattaches to an existing Job for the current task run rather than creating a new one, with the same semantics as pod mode applied at the Job level.
+
+`delete: true` (the default) deletes the Job after the task completes. Job deletion cascades to its pods automatically. Set `delete: false` to keep the Job and its pods after completion for debugging: you can then inspect pods with `kubectl exec` or `kubectl logs`.
+
+
+## Monitoring
+
+Set `monitoring.enabled: true` to run the task command under [kotlp](https://github.com/kestra-io/kotlp), a portable observability wrapper Kestra stages into the pod's working directory. No image change is needed.
+
+kotlp reports the container's resource usage as `process.*` task metrics, sampled every `monitoring.metricsInterval` (default `PT1S`):
+
+| Metric | Type | Unit | Attribute |
+|---|---|---|---|
+| `process.cpu.time` | sum | `s` | `cpu.mode`: `user` or `system` |
+| `process.cpu.utilization` | gauge | `1` | `cpu.mode`: `user` or `system` |
+| `process.memory.usage` | gauge | `By` | — |
+| `process.memory.virtual` | gauge | `By` | — |
+| `process.disk.io` | sum | `By` | `disk.io.direction`: `read` or `write` |
+| `process.network.io` | sum | `By` | `network.io.direction`: `receive` or `transmit` |
+| `process.thread.count` | gauge | `{thread}` | — |
+| `process.open_file_descriptor.count` | gauge | `{count}` | — |
+
+The three sum metrics (`process.cpu.time`, `process.disk.io`, `process.network.io`) are cumulative and reflect totals for the entire run. `process.network.io` counts all traffic in the network namespace the command runs in, including loopback, not only the command's own. The gauge metrics reflect the last sample taken before the command exits, not a peak. A task that spikes memory early and frees it before finishing reports the figure at exit, not the high-water mark.
+
+kotlp also runs an embedded OTLP receiver, so traces the command exports itself are captured as task traces.
+
+Monitoring fixes a long-standing Kubernetes limitation: the pod log stream cannot distinguish stdout from stderr. kotlp tags each line with the stream it came from, so lines the command wrote to stderr are logged at ERROR instead of INFO.
+
+```yaml
+tasks:
+  - id: shell
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ubuntu
+    taskRunner:
+      type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+      monitoring:
+        enabled: true
+      config:
+        masterUrl: https://docker-for-desktop:6443
+        caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+    commands:
+      - echo "Hello World"
+      - echo "something went wrong" >&2
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `monitoring.enabled` | `false` | When true, wraps the task command with kotlp. |
+| `monitoring.metricsInterval` | `PT1S` | How often kotlp samples the container's resource usage. Accepts values between `PT0.001S` and `PT1H`. |
+
+### Constraints and known limitations
+
+Two requirements apply when monitoring is enabled:
+
+- The image must provide a POSIX `/bin/sh`. `scratch` and distroless images do not work.
+- An explicit `commands` list is required. kotlp wraps the command you supply; it cannot wrap an image entrypoint.
+
+kotlp is an [Actually Portable Executable](https://justine.lol/ape.html) that unpacks itself on first run into `$TMPDIR`, falling back to `$HOME`. A hardened pod triggers two different failures:
+
+- `readOnlyRootFilesystem: true` without `TMPDIR` set: fails with `cannot create /home/<user>/.ape-<version>: Read-only file system` (exit code 2) because both `/tmp` and `$HOME` are on the read-only root filesystem.
+- `readOnlyRootFilesystem: true` with `TMPDIR=/kestra/working-dir` but without `fsGroup`: fails with `cannot create /kestra/working-dir/.ape-<version>: Permission denied` (exit code 2) because the init container creates the working directory as root and user 1000 cannot write there.
+
+Both fixes are required together: `fsGroup` makes the working-directory volume group-writable by user 1000, and `TMPDIR` redirects the APE unpacking to that volume:
+
+```yaml
+podSpec:
+  securityContext:
+    fsGroup: 1000
+containerSpec:
+  env:
+    - name: TMPDIR
+      value: /kestra/working-dir
+```
+
+Because kotlp is staged as a working-directory file, a task with no `inputFiles` or `outputFiles` gets the file-transfer init container it would otherwise skip.
+
 ## Pod and container customization
 
 The Kubernetes task runner exposes several properties for customizing the pod spec beyond standard options like `resources` and `namespace`. These are advanced properties intended for cases such as security hardening, shared volumes, custom sidecars, or node scheduling constraints.
 
 ### `podSpec` — overlay the full pod spec
 
-`podSpec` accepts a freeform YAML map that is merged into the generated pod's spec. Use it for anything not covered by a first-class property: tolerations, affinity, priority classes, additional volumes, or user-defined sidecar containers.
+`podSpec` accepts a freeform YAML map that is merged into the generated pod's spec. Use it for anything not covered by a first-class property: tolerations, affinity, priority classes, additional volumes, or user-defined sidecar containers. It is also where you set `podSpec.activeDeadlineSeconds` to override the deadline the runner otherwise derives from `waitUntilRunning`/`waitUntilCompletion`; see [Timeout configuration](#timeout-configuration) above.
 
 Any container listed under `podSpec.containers` whose name is **not** `"main"` is added as a user-defined sidecar alongside the Kestra main container. A container named `"main"` has its fields (such as `ports` and `env`) merged as defaults into the Kestra-built main container, with Kestra-injected values taking precedence on collision.
 
@@ -420,6 +667,8 @@ taskRunner:
         memory: "64Mi"
 ```
 
+A custom `fileSidecar.image` must provide, on its `PATH`, a POSIX shell (`sh`), `test`/`[`, and `sleep`, which are required by the polling script that waits for the file transfer to complete before the container exits. `find` and `wc` are also used, on a best-effort basis, to verify that uploaded files were fully transferred; if they're missing, verification is skipped rather than failing the task.
+
 `fileSidecar.defaultSpec` applies additional container spec fields to the file transfer containers only, and takes precedence over `containerDefaultSpec` for those containers:
 
 ```yaml
@@ -459,9 +708,35 @@ taskRunner:
 | `output` | — | A Pebble expression evaluated against the task's output map to extract the token string. |
 | `cache` | `PT5M` | How long the fetched token is reused before the provider runs the task again. Set to `PT0S` to disable caching. |
 
-## Using plugin defaults to avoid repetition
+## Centralizing runner configuration with Policies
 
-You can use `pluginDefaults` to avoid repeating configuration across multiple tasks. For example, you can set the `pullPolicy` to `ALWAYS` for all tasks in a namespace:
+In Enterprise Edition, use a [Policy](../../../07.enterprise/02.governance/policies/index.md) to apply the Kubernetes runner to all Python script tasks in a namespace without repeating the configuration in each flow:
+
+```yaml
+id: k8s-runner-defaults
+description: "Kubernetes task runner for all Python script tasks."
+enforcement: ACTIVE
+rules:
+  - type: io.kestra.plugin.ee.rules.Add
+    on: PLUGIN
+    override: true
+    where:
+      - field: type
+        operator: STARTS_WITH
+        value: io.kestra.plugin.scripts.python
+    values:
+      taskRunner:
+        type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+        namespace: default
+        pullPolicy: ALWAYS
+        config:
+          masterUrl: https://docker-for-desktop:6443
+          caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+          clientCertData: "{{ secret('K8S_CLIENT_CERT_DATA') }}"
+          clientKeyData: "{{ secret('K8S_CLIENT_KEY_DATA') }}"
+```
+
+With this Policy applied to the namespace, individual flows need only declare their tasks:
 
 ```yaml
 id: k8s_taskrunner
@@ -486,20 +761,6 @@ tasks:
           ip_address = socket.gethostbyname(socket.gethostname())
           print("Hello from Kubernetes and Kestra!")
           print(f"Host IP Address: {ip_address}")
-
-pluginDefaults:
-  - type: io.kestra.plugin.scripts.python
-    forced: true
-    values:
-      taskRunner:
-        type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
-        namespace: default
-        pullPolicy: ALWAYS
-        config:
-          masterUrl: https://docker-for-desktop:6443
-          caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
-          clientCertData: "{{ secret('K8S_CLIENT_CERT_DATA') }}"
-          clientKeyData: "{{ secret('K8S_CLIENT_KEY_DATA') }}"
 ```
 
 ## Guides
@@ -591,7 +852,7 @@ namespace: company.team
 tasks:
   - id: shell
     type: io.kestra.plugin.scripts.shell.Commands
-    containerImage: centos
+    containerImage: ubuntu
     taskRunner:
       type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
       config:
@@ -602,3 +863,31 @@ tasks:
     commands:
       - echo "Hello from a Kubernetes task runner!"
 ```
+
+## Execution details
+
+When you open an execution in the topology view, each Kubernetes task runner task shows a visual step tracker that displays progress through the pod lifecycle in real time. Each step shows its status and elapsed duration as it completes.
+
+| Step | Completes when |
+|---|---|
+| `pod.created` | Always |
+| `pod.scheduled` | Always |
+| `files.uploaded` | `inputFiles` or `namespaceFiles` are set, or `monitoring.enabled: true` |
+| `task.running` | Always |
+| `files.retrieved` | `outputFiles` or `outputDir` are set |
+| `pod.deleted` | Always |
+
+All six steps are always shown in the tracker; steps that do not apply (no input or output files configured) remain in a waiting state. A long `files.uploaded` step suggests large or numerous input files; a long `files.retrieved` step suggests large outputs.
+
+**Show Details modal — Configuration:**
+- Namespace
+- Pull policy (when set)
+- Service account name (when set)
+- CPU and memory requests and limits (when set)
+- Node selector labels (when set)
+
+**Show Details modal — Pod details (post-execution):**
+- Pod name and node it ran on, useful for `kubectl logs` and `kubectl exec` debugging
+- Pod phase badge (Succeeded / Failed)
+- Scheduling wait: time between pod creation and the pod entering `Running` state. A long value indicates cluster pressure, a slow image pull, or insufficient node capacity.
+- Per-container exit codes
