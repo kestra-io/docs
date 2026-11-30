@@ -480,17 +480,16 @@ When you open an execution in the topology view, the details panel for `AIAgent`
 
 **Pre-execution:**
 - Model name and provider
-- System prompt (collapsible)
+- System message and prompt
 - Tools available to the agent
-- RAG retriever and embedding store configuration (when applicable)
+- **Chat Configuration**, **Content Retrievers**, **Memory**, **Observability**, and **Guardrails**, when the task sets them
 
 **Post-execution:**
 
 | Signal | Description |
 |---|---|
-| LLM response | The final text or JSON output rendered inline |
-| Tool call timeline | Each tool invocation in order: name, arguments, and result |
+| Answer | The final text or JSON output rendered inline, labeled with the finish reason, such as `STOP` |
+| Tool calls | Each tool invocation in order: name, arguments, and result |
 | Token usage | Input tokens, output tokens, total, and an estimated cost by provider and model |
-| Reasoning chain | Intermediate responses and extended thinking steps when present |
-| RAG sources | Retrieved chunks ranked by similarity score, showing which context grounded the answer |
-| Finish reason | Why the model stopped: natural stop, max tokens reached, or a guardrail trigger |
+| Reasoning chain | Intermediate responses and thinking steps, when present |
+| RAG Sources | The retrieved content that grounded the answer, with its metadata |

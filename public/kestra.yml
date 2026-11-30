@@ -4,7 +4,7 @@ info:
   license:
     name: Apache 2.0
     url: https://raw.githubusercontent.com/kestra-io/kestra/master/LICENSE
-  version: 2.0.12
+  version: 2.0.14
 tags:
 - name: Flows
   description: Flows API
@@ -15883,17 +15883,25 @@ components:
     TriggerController.ApiCreateBackfillRequest:
       required:
       - backfill
+      - flowId
+      - namespace
+      - triggerId
       type: object
       properties:
         namespace:
+          minLength: 1
           type: string
         flowId:
+          minLength: 1
           type: string
         triggerId:
+          minLength: 1
           type: string
         backfill:
           $ref: '#/components/schemas/TriggerController.ApiCreateBackfillRequest.Backfill'
     TriggerController.ApiCreateBackfillRequest.Backfill:
+      required:
+      - start
       type: object
       properties:
         start:
