@@ -187,7 +187,7 @@ For a complete walkthrough, see [Detect and refresh stale data](../../../../15.h
 
 ## Set
 
-[`io.kestra.plugin.kestra.ee.assets.Set`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.set) creates an asset.
+[`io.kestra.plugin.kestra.ee.assets.Set`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.set) creates an asset, or updates it when it already exists.
 
 | Property | Required | Description |
 | --- | --- | --- |
@@ -197,8 +197,11 @@ For a complete walkthrough, see [Detect and refresh stale data](../../../../15.h
 | `displayName` | No | Human-readable name |
 | `assetDescription` | No | Markdown description |
 | `metadata` | No | Map of metadata key-value pairs |
+| `failIfExists` | No | Defaults to `true`: the task fails when an asset with the same ID already exists. Set it to `false` to update the existing asset instead. |
 
-`Set` fails if an asset with the same ID already exists. To create or update an asset as part of the work that produces it, declare it in the producing task's [`assets.outputs`](../01.declare-assets/index.md#declare-inputs-and-outputs) instead. That path updates existing assets and records lineage, which `Set` doesn't.
+With `failIfExists: false`, `Set` creates the asset when it's missing and updates it otherwise, so the flow can run more than once. On an update, the fields you set replace the stored ones, the fields you omit keep their stored values, and metadata is merged key by key. A warning lists the metadata keys whose stored value changed. A [locked](../03.manage-assets/index.md#lock-an-asset) asset can't be updated, and the task fails until the lock is released.
+
+To create or update an asset as part of the work that produces it, declare it in the producing task's [`assets.outputs`](../01.declare-assets/index.md#declare-inputs-and-outputs) instead. That path also records lineage, which `Set` doesn't.
 
 ```yaml
 id: register_customers_table
@@ -207,6 +210,7 @@ namespace: company.data
 tasks:
   - id: register
     type: io.kestra.plugin.kestra.ee.assets.Set
+    failIfExists: false
     namespace: company.data
     assetId: analytics.customers_by_country
     assetType: io.kestra.plugin.ee.assets.Table
@@ -257,10 +261,13 @@ tasks:
 
 [`io.kestra.plugin.kestra.ee.assets.Delete`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.delete) deletes one asset by its required `assetId`. Deleting an asset emits a `DELETED` event and removes the asset from the dependencies graph.
 
+By default, `Delete` fails when the asset doesn't exist. Set `failIfNotExists: false` to accept a missing asset: the task logs a warning and succeeds. Use it in cleanup flows that can run more than once.
+
 ```yaml
 - id: delete_asset
   type: io.kestra.plugin.kestra.ee.assets.Delete
   assetId: analytics.customers_by_country
+  failIfNotExists: false
 ```
 
 ## PurgeAssets
