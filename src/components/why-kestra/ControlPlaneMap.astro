@@ -1,0 +1,544 @@
+---
+import { Icon } from "astro-icon/components"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
+
+const SILOS = [
+    {
+        tool: "Infra tool",
+        domain: "Infrastructure",
+        icon: "mdi:server-network",
+    },
+    { tool: "Scheduler", domain: "IT operations", icon: "mdi:calendar-clock" },
+    { tool: "Data tool", domain: "Data", icon: "mdi:database-outline" },
+    { tool: "BPM tool", domain: "Business", icon: "mdi:briefcase-outline" },
+]
+
+const COSTS = [
+    "4 licenses · 4 sets of permissions",
+    "4 audit trails to stitch after an incident",
+    "AI agents governed only at their own runtime",
+]
+
+const FEATURES = [
+    "Flows in YAML and Git",
+    "Scheduling and events",
+    "RBAC and SSO",
+    "Approvals",
+    "One audit trail for people and agents",
+]
+
+const WORKERS = [
+    "Workers in your DC",
+    "Workers in your cloud",
+    "Air-gapped workers",
+]
+---
+
+<div class="map">
+    <div class="before">
+        <p class="label">
+            <Icon name="mdi:link-variant-off" />
+            One orchestrator per team
+        </p>
+        <ul class="silos">
+            {SILOS.map((silo, index) => (
+                <li>
+                    {index > 0 && (
+                        <span class="break" aria-hidden="true">
+                            <Icon name="mdi:link-variant-off" />
+                        </span>
+                    )}
+                    <div class="tool">
+                        <strong>
+                            <Icon name={silo.icon} />
+                            {silo.tool}
+                        </strong>
+                        <code>own audit log</code>
+                    </div>
+                    <p>{silo.domain}</p>
+                </li>
+            ))}
+        </ul>
+        <div class="verdict">
+            <p class="gap">Handoffs nobody owns</p>
+            <ul>
+                {COSTS.map((cost) => (
+                    <li>{cost}</li>
+                ))}
+            </ul>
+        </div>
+    </div>
+
+    <div class="after">
+        <div class="plane">
+            <p class="title">
+                <img src={kestraMark.src} alt="" width="22" height="22" />
+                Kestra, one control plane
+            </p>
+            <div class="band">
+                <p class="label">
+                    <Icon name="mdi:shield-check-outline" />
+                    Control plane
+                </p>
+                <ul>
+                    {FEATURES.map((feature) => (
+                        <li>{feature}</li>
+                    ))}
+                </ul>
+            </div>
+        </div>
+        <ul class="domains">
+            {SILOS.map((silo, index) => (
+                <li style={`--i: ${index}`}>
+                    <span class="wire" aria-hidden="true"></span>
+                    <div class="domain">
+                        <Icon name={silo.icon} />
+                        {silo.domain}
+                    </div>
+                </li>
+            ))}
+        </ul>
+        <div class="workers">
+            <p class="outbound">
+                <strong>outbound only</strong>
+                Workers connect outbound, so no inbound port opens into your
+                network.
+            </p>
+            <ul>
+                {WORKERS.map((worker) => (
+                    <li>
+                        <Icon name="mdi:server-outline" />
+                        {worker}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </div>
+
+    <p class="caption">
+        <strong>One orchestrator per team leaves the handoffs unowned.</strong>
+        Kestra runs every domain from one control plane, with workers where the
+        work happens.
+    </p>
+</div>
+
+<style lang="scss">
+    .map {
+        --rule: rgba(255, 255, 255, 0.11);
+        --violet: #b48cff;
+        --wire: rgba(180, 140, 255, 0.55);
+        --danger: #ff5c7a;
+        --soft: #c3c0e4;
+        --muted: #a3a3b1;
+        --panel: rgba(26, 25, 34, 0.88);
+        --mono: var(--bs-font-monospace);
+
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+        align-items: start;
+        gap: clamp(1.5rem, 3vw, 2.5rem);
+        color: #ffffff;
+
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-inline: 0;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        p {
+            margin: 0;
+        }
+
+        code {
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+    }
+
+    .label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-family: var(--mono);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--soft);
+
+        :global(svg) {
+            width: 0.875rem;
+            height: 0.875rem;
+            color: var(--violet);
+        }
+    }
+
+    .before {
+        display: flex;
+        flex-direction: column;
+        padding: 1.25rem 1.25rem 1.5rem;
+        border: 1px dashed rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.22);
+
+        > .label {
+            padding-bottom: 1.25rem;
+
+            :global(svg) {
+                color: var(--danger);
+            }
+        }
+    }
+
+    .silos {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem;
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        > li {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 0.625rem;
+            text-align: center;
+
+            > p {
+                font-size: 0.8125rem;
+                color: var(--muted);
+            }
+        }
+    }
+
+    .tool {
+        display: grid;
+        gap: 0.25rem;
+        padding: 0.875rem 0.375rem;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        background: var(--panel);
+
+        strong {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            white-space: nowrap;
+
+            :global(svg) {
+                width: 1.125rem;
+                height: 1.125rem;
+                color: var(--muted);
+            }
+        }
+    }
+
+    .break {
+        position: absolute;
+        z-index: 1;
+        top: 2.25rem;
+        right: 100%;
+        display: grid;
+        place-items: center;
+        width: 1.5rem;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 50% -0.25rem auto;
+            border-top: 1px dashed rgba(255, 92, 122, 0.7);
+        }
+
+        :global(svg) {
+            position: relative;
+            width: 1.125rem;
+            height: 1.125rem;
+            padding: 0.1875rem;
+            border: 1px solid rgba(255, 92, 122, 0.7);
+            border-radius: 50%;
+            background: #1b1118;
+            color: var(--danger);
+            box-shadow: 0 0 0.75rem rgba(255, 92, 122, 0.35);
+        }
+
+        @include media-breakpoint-down(sm) {
+            display: none;
+        }
+    }
+
+    .verdict {
+        display: grid;
+        gap: 1rem;
+        padding-top: 1.5rem;
+
+        .gap {
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+            color: var(--danger);
+        }
+
+        ul {
+            display: grid;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--rule);
+        }
+
+        li {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--soft);
+
+            &::before {
+                content: "";
+                flex: none;
+                width: 0.375rem;
+                height: 0.375rem;
+                margin-top: 0.45rem;
+                border-radius: 50%;
+                background: var(--danger);
+            }
+        }
+    }
+
+    .plane {
+        overflow: hidden;
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        background: var(--panel);
+    }
+
+    .title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        padding: 1.25rem 1rem;
+        font-family: var(--mono);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+
+        img {
+            width: 1.75rem;
+            height: 1.75rem;
+            padding: 0.1875rem;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 6px;
+            background: #17161d;
+        }
+    }
+
+    .band {
+        margin: 0 0.75rem 0.75rem;
+        padding: 1.125rem 1rem 1.25rem;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.26);
+
+        .label {
+            padding-bottom: 0.875rem;
+        }
+
+        ul {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        li {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid var(--rule);
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    }
+
+    .domains {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        li {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+
+    .wire {
+        position: relative;
+        width: 1px;
+        height: 2.25rem;
+        background: repeating-linear-gradient(
+            var(--wire) 0 3px,
+            transparent 3px 7px
+        );
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 0.375rem;
+            height: 0.375rem;
+            margin-left: -0.1875rem;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 0.625rem 0.125rem rgba(180, 140, 255, 0.8);
+            opacity: 0;
+            animation: map-pulse 2.4s ease-in infinite;
+            animation-delay: calc(var(--i) * 0.6s);
+        }
+    }
+
+    .domain {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.375rem;
+        width: 100%;
+        padding: 0.875rem 0.375rem;
+        border: 1px solid rgba(180, 140, 255, 0.4);
+        border-radius: 8px;
+        background: rgba(40, 24, 72, 0.9);
+        font-size: 0.875rem;
+        font-weight: 700;
+        text-align: center;
+
+        :global(svg) {
+            width: 1.125rem;
+            height: 1.125rem;
+            color: var(--violet);
+        }
+    }
+
+    .workers {
+        margin-top: 1.25rem;
+
+        .outbound {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.25rem 0.5rem;
+            padding-bottom: 0.75rem;
+            font-family: var(--mono);
+            font-size: 0.6875rem;
+            line-height: 1.5;
+            text-align: center;
+            color: var(--muted);
+
+            strong {
+                font-weight: 600;
+                color: var(--violet);
+            }
+        }
+
+        ul {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border: 1px dashed rgba(180, 140, 255, 0.35);
+            border-radius: 8px;
+            background: var(--panel);
+
+            @include media-breakpoint-down(sm) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-align: center;
+
+            & + li {
+                border-left: 1px solid var(--rule);
+
+                @include media-breakpoint-down(sm) {
+                    border-left: 0;
+                    border-top: 1px solid var(--rule);
+                }
+            }
+
+            :global(svg) {
+                flex: none;
+                width: 1rem;
+                height: 1rem;
+                color: var(--violet);
+            }
+        }
+    }
+
+    .caption {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: 0.375rem;
+        margin-top: 2.5rem !important;
+        font-size: 0.9375rem;
+        line-height: 1.5;
+        color: var(--soft);
+        text-align: center;
+
+        strong {
+            font-size: 1rem;
+            color: #ffffff;
+        }
+    }
+
+    @keyframes map-pulse {
+        0% {
+            transform: translateY(0);
+            opacity: 0;
+        }
+
+        15% {
+            opacity: 1;
+        }
+
+        85% {
+            opacity: 1;
+        }
+
+        100% {
+            transform: translateY(2.25rem);
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wire::after {
+            display: none;
+        }
+    }
+</style>

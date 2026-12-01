@@ -1,67 +1,174 @@
 ---
+import { Image } from "astro:assets"
+import { getCollection } from "astro:content"
 import Rails from "~/components/platform/Rails.astro"
+import { toSlug } from "~/utils/stories"
+import creditAgricole from "~/assets/trusted-companies/CreditAgricole.svg"
+import jpmorgan from "~/components/home/assets/companies/jpmorgan.svg"
 
 const CASES = [
     {
         domain: "Infrastructure",
         company: "Crédit Agricole",
-        figure: "100+",
+        story: "Crédit Agricole",
+        logo: creditAgricole,
+        height: 2.75,
+        value: "100",
+        suffix: "+",
         text: "managed clusters run from one self-hosted control plane, shared by 7 teams inside a regulated bank.",
     },
     {
         domain: "IT and OT operations",
         company: "A global mining group",
-        figure: "10,000+",
+        value: "10,000",
+        suffix: "+",
         text: "servers automated with the same code across corporate IT and mine sites that each operate like a separate company.",
     },
     {
         domain: "Security operations",
         company: "JPMorgan Chase",
-        figure: "100+",
+        story: "JPMorgan Chase",
+        logo: jpmorgan,
+        height: 1.5,
+        value: "100",
+        suffix: "+",
         text: "cybersecurity analysts build their own workflows, processing billions of records to protect customers against fraud.",
     },
     {
         domain: "Data",
         company: "A Fortune Global 20 manufacturer",
-        figure: "50",
+        value: "50",
+        suffix: "",
         text: "users across several teams run business-critical data transformation under strict SLAs, with Kestra becoming their main orchestrator.",
     },
 ]
+
+const stories = await getCollection("customerStories")
+const storyHref = (company?: string) => {
+    const entry = company && stories.find((e) => e.data.companyName === company)
+    return entry ? `/stories/${toSlug(entry)}` : undefined
+}
 ---
 
 <section class="proof" aria-labelledby="why-proof">
     <Rails>
-        <h2 id="why-proof">
-            Banks, manufacturers and public administrations
-            <span>already run critical operations on Kestra.</span>
-        </h2>
-        <figure class="testimonial">
-            <blockquote>
-                “Kestra allowed us to move from fragmented automation to a
-                unified control plane.”
-            </blockquote>
-            <figcaption>
-                Julien Legrand, Data Product Owner, Crédit Agricole
-            </figcaption>
-        </figure>
+        <div class="head">
+            <h2 id="why-proof">
+                Banks, manufacturers and public administrations already run
+                <span>critical operations on Kestra.</span>
+            </h2>
+            <figure class="testimonial">
+                <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
+                    <path d="M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z"></path>
+                    <path d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"></path>
+                </svg>
+                <blockquote>
+                    “Kestra allowed us to move from fragmented automation to a
+                    unified control plane.”
+                </blockquote>
+                <figcaption>
+                    Julien Legrand, Data Product Owner, Crédit Agricole
+                </figcaption>
+            </figure>
+        </div>
         <ul class="cases">
-            {CASES.map((item) => (
-                <li>
-                    <p class="domain">{item.domain}</p>
-                    <h3>{item.company}</h3>
-                    <p class="figure">{item.figure}</p>
-                    <p class="text">{item.text}</p>
-                </li>
-            ))}
+            {CASES.map((item) => {
+                const href = storyHref(item.story)
+                return (
+                    <li>
+                        <p class="figure">
+                            <span class="value" data-count={item.value}>
+                                {item.value}
+                            </span>
+                            {item.suffix}
+                        </p>
+                        <p class="text">{item.text}</p>
+                        <p class="meta">
+                            {item.logo ? (
+                                <Image
+                                    src={item.logo}
+                                    alt={item.company}
+                                    class="logo"
+                                    style={`--h: ${item.height}rem`}
+                                />
+                            ) : (
+                                <strong>{item.company}</strong>
+                            )}
+                            <span>{item.domain}</span>
+                        </p>
+                        {href && (
+                            <a href={href}>
+                                Read story <span class="arrow">→</span>
+                            </a>
+                        )}
+                    </li>
+                )
+            })}
         </ul>
     </Rails>
 </section>
 
+<script>
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const format = new Intl.NumberFormat("en-US")
+    const io = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return
+                io.unobserve(entry.target)
+                const el = entry.target as HTMLElement
+                const final = el.dataset.count!
+                const end = Number(final.replace(/\D/g, ""))
+                const start = performance.now()
+                const step = (now: number) => {
+                    const t = Math.min(1, (now - start) / 1400)
+                    const eased = 1 - Math.pow(1 - t, 3)
+                    el.textContent = format.format(Math.round(end * eased))
+                    if (t < 1) requestAnimationFrame(step)
+                    else el.textContent = final
+                }
+                requestAnimationFrame(step)
+            })
+        },
+        { threshold: 0.6 },
+    )
+
+    function init() {
+        if (reduced) return
+        document
+            .querySelectorAll<HTMLElement>(
+                ".proof [data-count]:not([data-ready])",
+            )
+            .forEach((el) => {
+                el.dataset.ready = "true"
+                io.observe(el)
+            })
+    }
+
+    document.addEventListener("astro:page-load", init)
+    init()
+</script>
+
 <style lang="scss">
     @use "./style/why" as *;
+    @use "/src/components/platform/style/platform" as *;
 
     .proof {
         @include band;
+    }
+
+    .head {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+        align-items: end;
+        gap: 4rem;
+        margin-bottom: 3.5rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
     }
 
     h2 {
@@ -69,95 +176,113 @@ const CASES = [
     }
 
     .testimonial {
-        @include card;
+        margin: 0;
 
-        margin: 2.5rem 0 0;
-        padding: 2.5rem;
-        background: color-mix(
-            in srgb,
-            var(--ks-content-link) 5%,
-            var(--ks-background-body)
-        );
-
-        @include media-breakpoint-down(md) {
-            padding: 1.75rem 1.5rem;
+        .glyph {
+            width: 1.75rem;
+            height: 1.5rem;
+            margin-bottom: 1.25rem;
+            fill: var(--ks-content-link);
+            transform: scaleX(-1);
         }
     }
 
     blockquote {
-        max-width: 30ch;
         margin: 0;
-        font-size: clamp(1.375rem, 2.4vw, 1.75rem);
-        font-weight: 600;
-        line-height: 1.25;
+        font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+        font-weight: 500;
+        line-height: 1.35;
         text-wrap: balance;
         color: var(--ks-content-primary);
     }
 
     figcaption {
         margin-top: 1rem;
-        font-size: $font-size-sm;
-        color: var(--ks-content-secondary);
+        font-size: $font-size-md;
+        color: var(--ks-content-tertiary);
     }
 
     .cases {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
-        margin: 3rem 0 0;
-        padding: 0;
-        list-style: none;
-
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        @include media-breakpoint-down(sm) {
-            grid-template-columns: minmax(0, 1fr);
-        }
+        @include ruled-grid(4);
 
         li {
-            @include card;
-
             display: grid;
             grid-row: span 4;
             grid-template-rows: subgrid;
             row-gap: 0;
             align-content: start;
-            padding: 1.5rem;
+            padding: 2.25rem 2rem 2.5rem;
+
+            @include media-breakpoint-down(md) {
+                padding: 2rem var(--inset);
+            }
         }
     }
 
-    .domain {
-        @include label;
-
-        padding-bottom: 0.875rem;
-        margin-bottom: 0.875rem;
-        border-bottom: 1px solid var(--ks-border-primary);
-    }
-
-    h3 {
-        margin: 0;
-        font-size: 1.125rem;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        line-height: 1.25;
-        color: var(--ks-content-primary);
-    }
-
     .figure {
-        margin: 0.75rem 0 0.5rem;
-        font-size: 2.125rem;
+        display: flex;
+        margin: 0 0 1rem;
+        font-size: clamp(2.75rem, 4.4vw, 3.75rem);
         font-weight: 600;
-        letter-spacing: -0.02em;
-        line-height: 1.2;
-        color: var(--ks-content-link);
+        letter-spacing: -0.03em;
+        line-height: 1;
+        color: var(--ks-content-primary);
+        white-space: nowrap;
     }
 
     .text {
-        margin: 0;
-        font-size: $font-size-sm;
+        margin: 0 0 1.75rem;
+        font-size: $font-size-md;
         line-height: 1.6;
         color: var(--ks-content-secondary);
+    }
+
+    .meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        margin: 0;
+        padding-top: 1rem;
+        border-top: 1px solid var(--ks-border-primary);
+        font-size: $font-size-md;
+        line-height: 1.4;
+
+        strong {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        span {
+            color: var(--ks-content-tertiary);
+        }
+
+        :global(.logo) {
+            width: auto;
+            align-self: flex-start;
+            height: var(--h);
+            margin-bottom: 0.375rem;
+            filter: brightness(0);
+
+            :global(html.dark) & {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+
+    li a {
+        justify-self: start;
+        margin-top: 1rem;
+        font-size: $font-size-md;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+        text-decoration: none;
+        transition: color 0.2s ease;
+
+        @include arrow-nudge;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--ks-content-link);
+        }
     }
 </style>

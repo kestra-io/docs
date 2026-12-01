@@ -24,7 +24,7 @@ const BELIEFS = [
 ---
 
 <section class="beliefs" aria-labelledby="why-beliefs">
-    <Rails bottom="none">
+    <Rails>
         <h2 id="why-beliefs">
             Orchestration decides how fast a company moves,
             <span>so the company should own it.</span>
@@ -79,6 +79,14 @@ const BELIEFS = [
 
             @include media-breakpoint-down(md) {
                 padding-top: 3.5rem;
+            }
+        }
+
+        :global(.rails.bottom-full) {
+            padding-bottom: 4.5rem;
+
+            @include media-breakpoint-down(md) {
+                padding-bottom: 3.5rem;
             }
         }
     }
@@ -154,15 +162,23 @@ const BELIEFS = [
             --glyph: #a796ff;
         }
 
-        &::before {
+        &::before,
+        &::after {
             content: "";
             position: absolute;
             left: -100vw;
             right: -100vw;
             height: 1px;
             background: var(--ks-border-primary);
-            top: 0;
             pointer-events: none;
+        }
+
+        &::before {
+            top: 0;
+        }
+
+        &::after {
+            bottom: 0;
         }
 
         @include media-breakpoint-between(md, xl) {
