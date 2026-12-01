@@ -555,7 +555,7 @@ access:
     - Finance
 ```
 
-Group membership is checked at runtime on every request. Users who belong to at least one listed group are granted access; users outside those groups are denied even if they have `APP: EXECUTE` permission on the namespace. If `groups` is omitted, any authenticated user with `APP: EXECUTE` permission on the namespace can use the app.
+Group membership is checked at runtime on every request. Users who belong to at least one listed group are granted access; users outside those groups are denied even if they have `APP: EXECUTE` permission on the namespace. If `groups` is omitted, any authenticated user with `APP: EXECUTE` permission on the namespace can use the app. Instance Owners are never restricted by `groups`: they see the app in the catalog and can open it without belonging to a listed group.
 
 `APP: EXECUTE` is namespace-scoped. A user with `APP: EXECUTE` on `company.team` cannot dispatch an app in `company.other`, even if both apps appear in the same catalog view.
 
@@ -667,6 +667,10 @@ If a layout uses a block on a stage that isn't listed for it, saving the app fai
 
 :::alert{type="warning"}
 An `ERROR` stage only handles errors raised while the app processes a request. It does not catch a stage that fails to render, for example a Pebble expression in a block that cannot be evaluated. In that case the `ERROR` stage is not shown: the app preview reports which block failed (its type and its position in the stage), while the people using the app see a generic "This app is currently unavailable" message. Fix the block in the app definition to restore the stage.
+:::
+
+:::alert{type="info"}
+An input refused by its `validator` never reaches the `ERROR` stage. No execution exists yet, so the request is answered with a 422 carrying the validator's message, and the form stays on screen with that message shown above it. An `ERROR` stage can still run before an execution exists, for example when a blocking flow check fails, so a block there must not rely on the `execution` variable.
 :::
 
 | Block type               | Available on                                                             | Properties                                                                                  | Example                                                                                                                                                                                                                               |

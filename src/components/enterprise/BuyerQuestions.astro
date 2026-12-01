@@ -17,7 +17,9 @@ const { items, title = "Frequently asked questions" } = Astro.props
     <div class="container-xl">
         <div class="grid">
             <header class="head">
-                <h2 id="ee-faq">{title}</h2>
+                <h2 id="ee-faq">
+                    <slot name="title">{title}</slot>
+                </h2>
                 <div class="trust">
                     <div class="badges">
                         <Image src={soc2Img} alt="SOC 2" height="56" />
@@ -54,6 +56,10 @@ const { items, title = "Frequently asked questions" } = Astro.props
         grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
         border-left: var(--rule);
         border-right: var(--rule);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: minmax(0, 1fr);
