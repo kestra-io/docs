@@ -43,7 +43,6 @@ Thank you to everyone who spent their free time with us. Hacktober was a sight t
 | Ecosystem | Write flows in your JetBrains IDE, install Kestra skills in your coding agent, and send outputs from scripts in 10 more languages | OSS, EE, Cloud |
 | Security plugins | Aikido, Snyk, GitGuardian, Defender XDR, Sentinel, Proofpoint TAP, and Torq | OSS, EE |
 | New plugins | 60 new plugin repositories, including network automation for Arista, Cisco, Palo Alto, and Fortinet | OSS, EE |
-<!-- VERIFY: editions of the JetBrains plugin and Agent Skills row. -->
 
 :::alert{type="info"}
 **Upgrading from 2.0?** Most flows need no changes, but a few API and configuration changes do. See [Upgrade and Migration](#upgrade-and-migration) before you upgrade.
@@ -262,8 +261,6 @@ Security teams can now work with their detection and response tools from a flow:
 - [Proofpoint TAP](/plugins/plugin-ee-proofpoint) (EE): pull the clicks and messages that reached your users, look up a threat's summary and forensic evidence, and list your Very Attacked People.
 - [Torq](/plugins/plugin-ee-torq) (EE): run a Torq workflow through its webhook, read workflows and their executions, and query, update, and comment on cases.
 
-<!-- VERIFY: add GuardDuty and Okta (SOAR wave 2) once their plugin links are known. CrowdStrike and Aikido already shipped, add them if they belong in this release. -->
-
 ## New Plugins
 
 Since 2.0, 60 new plugin repositories have been released, which brings the catalog to over 2,900 plugins. Here is what's new by category, with the Enterprise Edition ones marked. The new security plugins are in the section above.
@@ -294,10 +291,6 @@ Since 2.0, 60 new plugin repositories have been released, which brings the catal
   - Firewalls and access: Palo Alto PAN-OS and Panorama, Fortinet FortiGate and FortiManager, Aruba Central On-Premises and InstantOS, Cisco ISE.
   - Sources of truth and monitoring: NetBox, Infoblox, IP Fabric, Tufin, AKIPS, Zabbix, and F5 APM.
   - Arista EOS, Aruba InstantOS, and Fortinet FortiGate can also connect over SSH, for devices whose API is turned off.
-
-<!-- VERIFY: ship status and plugin links per vendor. Arista 1.0.0 (2026-10-27, bundled in EE 2.0.8), Cisco 1.0.0 (2026-10-27, IOS-XE only), then 1.1.0 (2026-11-25). plugin-ee-paloalto, fortinet, aruba, akips, tufin, zabbix 1.0.0 shipped 2026-11-24, ipfabric 1.0.0 on 2026-11-25. Confirm NX-OS, IOS, ISE, F5 APM (ee-f5 1.2.0), and Infoblox (ee-infoblox 1.3.0 and 1.4.0) are in those releases, and drop what is not. Also add GuardDuty and Okta if they ship. -->
-
-<!-- VERIFY: plugin pages are generated from the releases, so check each link resolves. Category placement is a first pass. -->
 
 Existing plugins got improvements too. The highlights:
 
