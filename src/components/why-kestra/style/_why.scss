@@ -11,9 +11,14 @@
 @mixin heading {
     @include title;
 
-    max-width: 22ch;
+    max-width: 21em;
     font-size: clamp(2rem, 3.6vw, 3rem);
     color: var(--ks-content-primary);
+
+    span {
+        display: block;
+        color: var(--ks-content-tertiary);
+    }
 }
 
 @mixin intro {
@@ -35,4 +40,14 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--ks-content-link);
+}
+
+@mixin numeral {
+    display: block;
+    font-size: 2.25rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ks-content-tertiary);
+    transition: color 0.3s ease;
 }

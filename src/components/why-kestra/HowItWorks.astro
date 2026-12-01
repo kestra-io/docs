@@ -45,7 +45,9 @@ const FLOW = [
 
 <section class="how" aria-labelledby="why-how">
     <Rails>
-        <h2 id="why-how">How the Kestra platform works</h2>
+        <h2 id="why-how">
+            How the Kestra platform <span>works</span>
+        </h2>
         <p class="lead">
             The control plane decides what runs, and workers execute inside your
             network.
@@ -53,7 +55,9 @@ const FLOW = [
         <ol class="steps">
             {STEPS.map((step, index) => (
                 <li>
-                    <span class="index">{index + 1}</span>
+                    <span class="index" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                    </span>
                     <h3>{step.title}</h3>
                     <p>{step.text}</p>
                 </li>
@@ -159,9 +163,9 @@ const FLOW = [
     }
 
     .index {
-        font-family: $font-family-monospace;
-        font-size: $font-size-sm;
-        color: var(--ks-content-link);
+        @include numeral;
+
+        margin-bottom: 1rem;
     }
 
     h3 {

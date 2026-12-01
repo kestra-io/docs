@@ -26,13 +26,13 @@ const BELIEFS = [
 <section class="beliefs" aria-labelledby="why-beliefs">
     <Rails bottom="none">
         <h2 id="why-beliefs">
-            Orchestration decides how fast a company moves, so the company
-            should own it.
+            Orchestration decides how fast a company moves,
+            <span>so the company should own it.</span>
         </h2>
         <ol>
             {BELIEFS.map((belief, index) => (
                 <li>
-                    <span class="index">
+                    <span class="index" aria-hidden="true">
                         {String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
@@ -73,6 +73,14 @@ const BELIEFS = [
 
     .beliefs {
         @include band;
+
+        :global(.rails.top-full) {
+            padding-top: 4.5rem;
+
+            @include media-breakpoint-down(md) {
+                padding-top: 3.5rem;
+            }
+        }
     }
 
     h2 {
@@ -96,9 +104,11 @@ const BELIEFS = [
     }
 
     li {
-        display: grid;
-        grid-template-columns: 2.25rem minmax(0, 1fr);
         padding: 2.25rem 2rem 2.5rem;
+
+        &:hover .index {
+            color: var(--ks-content-link);
+        }
 
         @include media-breakpoint-down(md) {
             padding: 1.75rem var(--inset) 2rem;
@@ -106,10 +116,9 @@ const BELIEFS = [
     }
 
     .index {
-        padding-top: 0.2rem;
-        font-family: $font-family-monospace;
-        font-size: $font-size-sm;
-        color: var(--ks-content-link);
+        @include numeral;
+
+        margin-bottom: 1.25rem;
     }
 
     h3 {

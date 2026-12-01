@@ -9,7 +9,9 @@ import Rails from "~/components/platform/Rails.astro"
     data-header-dark
 >
     <Rails dark>
-        <h2 id="why-closing">Standardize orchestration on Kestra.</h2>
+        <h2 id="why-closing">
+            Standardize orchestration <span>on Kestra.</span>
+        </h2>
         <p class="lead">Start with one workload, or bring us your whole map.</p>
         <div class="actions">
             <a href="/demo" class="btn-solid">
@@ -52,6 +54,10 @@ import Rails from "~/components/platform/Rails.astro"
         @include heading;
 
         color: #ffffff;
+
+        span {
+            color: #a9a9b8;
+        }
     }
 
     .lead {
