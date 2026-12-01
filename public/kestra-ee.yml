@@ -4,7 +4,7 @@ info:
   description: |-
     All API operations, except for Instance-owner-only endpoints, require a tenant identifier in the HTTP path.<br/>
     Endpoints designated as Instance-owner-only are not tenant-scoped.
-  version: 2.0.13
+  version: 2.0.14
 tags:
 - name: Flows
   description: Flows api
@@ -42880,17 +42880,25 @@ components:
     TriggerController.ApiCreateBackfillRequest:
       required:
       - backfill
+      - flowId
+      - namespace
+      - triggerId
       type: object
       properties:
         namespace:
+          minLength: 1
           type: string
         flowId:
+          minLength: 1
           type: string
         triggerId:
+          minLength: 1
           type: string
         backfill:
           $ref: '#/components/schemas/TriggerController.ApiCreateBackfillRequest.Backfill'
     TriggerController.ApiCreateBackfillRequest.Backfill:
+      required:
+      - start
       type: object
       properties:
         start:
