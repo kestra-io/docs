@@ -7,6 +7,10 @@ description: Overview of every major feature, capability, and behavior change in
 version: ">= 2.0.0"
 ---
 
+:::alert{type="info"}
+Kestra 2.1 is now available. See the [2.1 release blog post](/blogs/release-2-1) for the highlights and the [2.1 changelog](./releases/01.changelog/v2.1.0/index.md) for every change.
+:::
+
 Kestra 2.0 is a major release introducing AI-native orchestration, redesigned governance, and significant infrastructure improvements.
 
 <div class="video-container">
