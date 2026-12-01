@@ -98,6 +98,7 @@ export const GET: APIRoute = async ({ site }) => {
             numbered(HOW.callouts),
             `The Kestra flow:\n\n${fence("yaml", KESTRA_FLOW)}`,
             image(awxJobOutput, "AWX job output for linux-patching, ending with the PLAY RECAP"),
+            HOW.awxResultCaption,
             image(kestraExecution, "Kestra execution logs for linux_patching, ending with the same PLAY RECAP"),
             HOW.resultCaption,
             `${HOW.versions}.`,

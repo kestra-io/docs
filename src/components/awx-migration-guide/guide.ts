@@ -200,6 +200,7 @@ export const HOW = {
         "execution environment → containerImage",
         "schedule → Schedule trigger",
     ],
+    awxResultCaption: "The AWX job for linux-patching, ending with the PLAY RECAP.",
     resultCaption: "Ansible's output streamed into the Kestra execution, ending with the same recap as the AWX job.",
     versions: "Tested with AWX 24.6.1, Kestra 2.1 Enterprise, plugin-ansible 3.0.0 and quay.io/ansible/awx-ee:24.6.1",
     versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 8, else say 2.1 (pre-release)",

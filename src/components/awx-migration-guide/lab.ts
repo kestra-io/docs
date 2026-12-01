@@ -10,10 +10,12 @@ const trim = (text: string) => text.replace(/\n+$/, "")
 
 export const AWX_EXPORT = trim(awxExport)
 
-// The lab-only Docker network is left out of the copy shown on the page.
+// The copy shown on the page leaves out the lab-only Docker network and
+// shortens the user: root comment to fit the panel.
 export const KESTRA_FLOW = trim(flow)
     .split("\n")
     .filter((line) => !line.includes("networkMode: lab-net"))
+    .map((line) => line.replace(/(user: root) # .*$/, "$1 # AWX EE has no writable home"))
     .join("\n")
 
 export const KESTRA_APP = trim(app)
