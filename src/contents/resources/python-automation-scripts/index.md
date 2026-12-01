@@ -19,7 +19,7 @@ faq:
     answer: "Only after reading them. Check what the script imports, what it deletes or writes, which URLs it calls, and whether it asks for credentials. Pin package versions, run it first on test data, and keep secrets in environment variables or a secret manager rather than in the code."
 ---
 
-> **TL;DR** — We pulled the file trees of the 13 most-starred collections of Python scripts on GitHub (about 2,400 scripts and mini projects) and grouped them by use case. This page gives you copy-paste versions of the ten automation use cases those collections write most often, from web scraping and price tracking to PDF, Excel, and email scripts. It adds five production scripts (uptime and SSL checks, backups, SQL exports, log triage) that the collections almost never include. Then it shows how to run any of them on a schedule with retries and alerts, and lists the repositories themselves, ranked by stars.
+> **TL;DR** — Fifteen Python automation scripts you can copy, schedule, and trust. Ten cover the use cases that GitHub's popular script collections include most often (price tracking, web scraping, PDF, Excel, email). Five are production scripts those collections almost never include: uptime and SSL checks, backups, SQL exports, log triage. Each one runs unattended, and the page shows how to put any of them on a schedule with retries and alerts.
 
 Most automation starts the same way: someone gets tired of doing a task by hand and writes forty lines of Python. The script works, so it gets a cron entry on a server, and a few months later nobody remembers where it runs or why it stopped.
 
@@ -27,7 +27,7 @@ Every script below is written to run unattended: it takes parameters, avoids int
 
 ## What people automate with Python, according to GitHub
 
-To pick the scripts, we downloaded the file trees of the 13 largest Python script collections on GitHub ([listed at the end of this page](#the-best-github-repositories-of-python-scripts)) and grouped their roughly 2,400 scripts and mini projects by use case, based on folder and file names. The counts are approximate, since a name does not always say what a script does, but the pattern is clear.
+To pick the scripts, we looked at what the 13 most-starred Python script collections on GitHub ([listed at the end of this page](#the-best-github-repositories-of-python-scripts)) actually contain: roughly 2,400 scripts and mini projects, sorted by use case from their folder and file names. The counts are approximate, since a name does not always say what a script does, but the pattern is clear.
 
 | Use case | Found in (of 13 repos) | Scripts |
 |---|---|---|
