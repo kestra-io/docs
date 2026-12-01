@@ -65,7 +65,7 @@ Below is a detailed list of the Appearance options you can configure:
 
 ## Language and region
 
-- **Language**: English, German, Spanish, French, Hindi, Italian, Japanese, Korean, Polish, Portuguese, Russian, or Chinese
+- **Language**: English, German, Spanish, French, Hindi, Italian, Japanese, Korean, Polish, Portuguese, Russian, Turkish, or Chinese
 - **Time Zone**: e.g., Europe/Berlin (`UTC+02:00`)
 - **Date Format**: choose one of the following formats:
   - `2024-09-30T12:44:34+02:00`
