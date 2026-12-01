@@ -4,7 +4,7 @@ description: "A guide to ETRM and CTRM software: the difference between them, wh
 metaTitle: "ETRM & CTRM Software: Guide and Comparison (2026)"
 metaDescription: "ETRM and CTRM software explained: the real difference, core functions, the vendor landscape by commodity and deployment, and what orchestrates them."
 tag: business
-date: 2026-10-14
+date: 2026-12-01
 faq:
   - question: "What does ETRM stand for?"
     answer: "ETRM stands for Energy Trading and Risk Management. It describes software that manages the full lifecycle of an energy trade: capturing the deal, tracking the position, valuing the portfolio, measuring risk exposure, and handling scheduling, settlement and regulatory reporting. The term covers power, gas, LNG, oil and increasingly renewables and environmental products."
@@ -62,7 +62,7 @@ Across vendors, the same functional spine recurs.
 
 The market splits into four recognisable groups.
 
-**Established enterprise suites.** ION Group consolidated a large share of the category, including Allegro, Openlink and Aspect. Hitachi Energy, Eka and Brady also sit here. These platforms cover broad commodity scope and deep functionality, run in large multi-desk organisations, and carry correspondingly long implementations.
+**Established enterprise suites.** ION Group consolidated a large share of the category, including Allegro, Openlink and Aspect. Hitachi Energy, Quor (which absorbed Eka in 2024) and Brady also sit here. These platforms cover broad commodity scope and deep functionality, run in large multi-desk organisations, and carry correspondingly long implementations.
 
 **Cloud-native challengers.** Molecule is the most visible, positioning on multi-tenant SaaS, near-real-time position and P&L, and faster implementation. The pitch is explicitly against the implementation timelines of the established suites.
 
