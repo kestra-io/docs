@@ -207,9 +207,7 @@ The libraries aren't published to the language package registries, so a task dow
 
 The task types are in the `io.kestra.plugin.scripts` package, for example `io.kestra.plugin.scripts.ruby.Script`.
 
-In production flows, replace `main` with a release tag so a change in the repository can't change what your flow runs. A task that installs the library downloads it on every execution, so for frequent flows, build an image with the library installed and set it as the task's `containerImage`.
-
-<!-- TODO(eng): libs v2.0.0 (2026-09-07) is the latest release and predates these libraries (libs#41-51, merged 2026-11-17 to 11-20). Confirm a release tag that includes them before 2.1 GA, since the docs tell users to pin one. -->
+In production flows, replace `main` with a release tag, such as `v2.1.0`, so a change in the repository can't change what your flow runs. A task that installs the library downloads it on every execution, so for frequent flows, build an image with the library installed and set it as the task's `containerImage`.
 
 This Ruby task sends outputs, a counter, a gauge, a timer, and a warning:
 

@@ -107,8 +107,6 @@ Approvals, asset leases and the ASSET input, searchable execution values, custom
 
 Since 2.0, 60 new plugin repositories have been released. [Plugins](/plugins)
 
-<!-- VERIFY: plugin pages are generated from the releases, so check each link resolves. Network automation ship status per vendor: Arista 1.0.0 (2026-10-27), Cisco 1.0.0 (2026-10-27, IOS-XE only) then 1.1.0 (2026-11-25), plugin-ee-paloalto, fortinet, aruba, akips, tufin, zabbix 1.0.0 (2026-11-24), ipfabric 1.0.0 (2026-11-25). Confirm NX-OS, IOS, ISE, F5 APM (ee-f5 1.2.0), and Infoblox (ee-infoblox 1.3.0 and 1.4.0), and drop what is not shipped. Add GuardDuty and Okta if they ship. -->
-
 ### New plugins
 
 - **Security**: [Aikido](/plugins/plugin-aikido) lists and exports open security issues, snoozes them, scans repositories and containers, exports SBOMs, and gets compliance reports. [Snyk](/plugins/plugin-snyk) lists security issues. [GitGuardian](/plugins/plugin-gitguardian) manages secret incidents, scans content for leaked secrets, and manages honeytokens. Each one triggers flows on new findings.

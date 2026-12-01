@@ -409,9 +409,9 @@ Set `kestra.plugins.management.worker-access: CONTROLLER` on the worker to pull 
 
 **Task inputs and outputs.** A worker reads and writes the files of its tasks, such as inputs, outputs, and cache, in internal storage with its own credentials. On a worker you don't want to give storage credentials to, such as one running outside your network, set `kestra.storage.worker-access: CONTROLLER`. For each file, the worker asks the controller for a presigned URL that expires after a short time, then reads or writes the file over HTTPS directly in the object store. File content never goes through the controller. Other operations, such as listing, checking, moving, or deleting files, go through the controller over gRPC.
 
-This mode needs an internal storage that can presign requests. With a storage that can't, every file operation on the worker fails with an error that names the tenant. The controller serves these requests only when `kestra.controller.storage-api.enabled` is `true`.
+This mode needs an internal storage that can presign requests, such as Google Cloud Storage with the `storage-gcs` plugin 1.4.0 or later. With a storage that can't, every file operation on the worker fails with an error that names the tenant. The controller serves these requests only when `kestra.controller.storage-api.enabled` is `true`.
 
-<!-- TODO(eng): no storage plugin presigns yet on 2026-11-24: storage-gcs#237 (V4 signed URLs) and storage-s3#250 (SigV4) are open, and storage-azure has no PR. Name the supported storages once they merge. -->
+<!-- TODO(eng): storage-gcs 1.4.0 presigns (storage-gcs#237). storage-s3#250 (SigV4) is still open and storage-azure has no PR; add them once they ship. -->
 
 All four worker properties default to `STORAGE`, which keeps the existing behavior for workers that share internal storage with the webserver and Worker Controller.
 
