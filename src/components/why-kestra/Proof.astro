@@ -1,0 +1,163 @@
+---
+import Rails from "~/components/platform/Rails.astro"
+
+const CASES = [
+    {
+        domain: "Infrastructure",
+        company: "Crédit Agricole",
+        figure: "100+",
+        text: "managed clusters run from one self-hosted control plane, shared by 7 teams inside a regulated bank.",
+    },
+    {
+        domain: "IT and OT operations",
+        company: "A global mining group",
+        figure: "10,000+",
+        text: "servers automated with the same code across corporate IT and mine sites that each operate like a separate company.",
+    },
+    {
+        domain: "Security operations",
+        company: "JPMorgan Chase",
+        figure: "100+",
+        text: "cybersecurity analysts build their own workflows, processing billions of records to protect customers against fraud.",
+    },
+    {
+        domain: "Data",
+        company: "A Fortune Global 20 manufacturer",
+        figure: "50",
+        text: "users across several teams run business-critical data transformation under strict SLAs, with Kestra becoming their main orchestrator.",
+    },
+]
+---
+
+<section class="proof" aria-labelledby="why-proof">
+    <Rails>
+        <h2 id="why-proof">
+            Banks, manufacturers and public administrations already run critical
+            operations on Kestra.
+        </h2>
+        <figure class="testimonial">
+            <blockquote>
+                “Kestra allowed us to move from fragmented automation to a
+                unified control plane.”
+            </blockquote>
+            <figcaption>
+                Julien Legrand, Data Product Owner, Crédit Agricole
+            </figcaption>
+        </figure>
+        <ul class="cases">
+            {CASES.map((item) => (
+                <li>
+                    <p class="domain">{item.domain}</p>
+                    <h3>{item.company}</h3>
+                    <p class="figure">{item.figure}</p>
+                    <p class="text">{item.text}</p>
+                </li>
+            ))}
+        </ul>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+
+    .proof {
+        @include band;
+    }
+
+    h2 {
+        @include heading;
+    }
+
+    .testimonial {
+        @include card;
+
+        margin: 2.5rem 0 0;
+        padding: 2.5rem;
+        background: color-mix(
+            in srgb,
+            var(--ks-content-link) 5%,
+            var(--ks-background-body)
+        );
+
+        @include media-breakpoint-down(md) {
+            padding: 1.75rem 1.5rem;
+        }
+    }
+
+    blockquote {
+        max-width: 30ch;
+        margin: 0;
+        font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+        font-weight: 600;
+        line-height: 1.25;
+        text-wrap: balance;
+        color: var(--ks-content-primary);
+    }
+
+    figcaption {
+        margin-top: 1rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-secondary);
+    }
+
+    .cases {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin: 3rem 0 0;
+        padding: 0;
+        list-style: none;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li {
+            @include card;
+
+            display: grid;
+            grid-row: span 4;
+            grid-template-rows: subgrid;
+            row-gap: 0;
+            align-content: start;
+            padding: 1.5rem;
+        }
+    }
+
+    .domain {
+        @include label;
+
+        padding-bottom: 0.875rem;
+        margin-bottom: 0.875rem;
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        color: var(--ks-content-primary);
+    }
+
+    .figure {
+        margin: 0.75rem 0 0.5rem;
+        font-size: 2.125rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        color: var(--ks-content-link);
+    }
+
+    .text {
+        margin: 0;
+        font-size: $font-size-sm;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+</style>

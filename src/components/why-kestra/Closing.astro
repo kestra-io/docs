@@ -1,0 +1,75 @@
+---
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
+---
+
+<section
+    class="closing surface-dark"
+    aria-labelledby="why-closing"
+    data-header-dark
+>
+    <Rails dark>
+        <h2 id="why-closing">Standardize orchestration on Kestra.</h2>
+        <p class="lead">Start with one workload, or bring us your whole map.</p>
+        <div class="actions">
+            <a href="/demo" class="btn-solid">
+                Talk to our team <Icon name="mdi:chevron-right" />
+            </a>
+            <a href="/get-started" class="btn-ghost">
+                Get started
+            </a>
+        </div>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+
+    .closing {
+        @include dark-band;
+
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        border-top: 1px solid var(--ks-border-primary);
+        color: #ffffff;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: radial-gradient(
+                700px 360px at 80% 70%,
+                rgba(124, 58, 237, 0.25),
+                transparent 70%
+            );
+            pointer-events: none;
+        }
+    }
+
+    h2 {
+        @include heading;
+
+        color: #ffffff;
+    }
+
+    .lead {
+        @include intro;
+
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 2.25rem;
+
+        @include media-breakpoint-down(md) {
+            > :global(*) {
+                flex: 1 1 100%;
+            }
+        }
+    }
+</style>

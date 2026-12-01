@@ -1,0 +1,343 @@
+---
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
+
+const STEPS = [
+    {
+        title: "Declare",
+        text: "Write each flow in YAML and keep it in Git.",
+    },
+    {
+        title: "Trigger",
+        text: "Start on a schedule, an event, an API call or an agent request.",
+    },
+    {
+        title: "Run",
+        text: "Execute any language on workers in your data center, your cloud or an air-gapped site.",
+    },
+    {
+        title: "Govern",
+        text: "Apply permissions, approvals and retries to people and agents alike.",
+    },
+    {
+        title: "Observe",
+        text: "Follow one execution from start to finish and see where it failed.",
+    },
+]
+
+const FLOW = [
+    { domain: "IT operations", text: "An alert reports a machine fault" },
+    { domain: "Data", text: "Pull 24 hours of telemetry" },
+    {
+        domain: "AI agent",
+        text: "Diagnose the cause and propose a fix",
+        kind: "agent",
+    },
+    {
+        domain: "Approval",
+        text: "A supervisor approves the fix",
+        kind: "approval",
+    },
+    { domain: "Infrastructure", text: "Roll back the firmware" },
+    { domain: "Business", text: "Close the ticket and notify the team" },
+]
+---
+
+<section class="how" aria-labelledby="why-how">
+    <Rails>
+        <h2 id="why-how">How the Kestra platform works</h2>
+        <p class="lead">
+            The control plane decides what runs, and workers execute inside your
+            network.
+        </p>
+        <ol class="steps">
+            {STEPS.map((step, index) => (
+                <li>
+                    <span class="index">{index + 1}</span>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                </li>
+            ))}
+        </ol>
+
+        <figure class="diagram">
+            <p class="caption">One flow, four domains, one execution</p>
+            <ol class="flow">
+                {FLOW.map((step) => (
+                    <li class:list={[step.kind]}>
+                        <p class="domain">{step.domain}</p>
+                        {step.text}
+                    </li>
+                ))}
+            </ol>
+            <div class="rules">
+                <p class="name">
+                    Kestra applies the same rules to every step, including the
+                    agent's
+                </p>
+                <p>
+                    permissions · retries and timeouts · state · approvals · one
+                    audit trail
+                </p>
+            </div>
+            <figcaption>
+                The agent is one step in the flow. If it fails or gets the call
+                wrong, the flow decides what happens next.
+            </figcaption>
+        </figure>
+
+        <aside class="whitepaper">
+            <div>
+                <h3>Unified Orchestration and Agentic AI</h3>
+                <p>
+                    The whitepaper behind this page: why orchestration
+                    categories are converging, and how to govern agents across
+                    them.
+                </p>
+            </div>
+            <a
+                href="/unified-orchestration-whitepaper-kestra.pdf"
+                class="btn-solid"
+            >
+                Download the whitepaper <Icon name="mdi:chevron-right" />
+            </a>
+        </aside>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+
+    .how {
+        @include band;
+
+        --tile: var(--ks-background-secondary);
+
+        :global(html.dark) & {
+            --tile: #1f1f27;
+        }
+    }
+
+    h2 {
+        @include heading;
+    }
+
+    .lead {
+        @include intro;
+    }
+
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1.25rem;
+        margin-top: 2.75rem;
+        padding-top: 1.625rem;
+        border-top: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            row-gap: 2rem;
+        }
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 1.5rem;
+        }
+
+        p {
+            margin: 0;
+            font-size: $font-size-sm;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .index {
+        font-family: $font-family-monospace;
+        font-size: $font-size-sm;
+        color: var(--ks-content-link);
+    }
+
+    h3 {
+        margin: 0.375rem 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        color: var(--ks-content-primary);
+    }
+
+    .diagram {
+        @include card;
+
+        margin: 3rem 0 0;
+        padding: 1.75rem;
+
+        @include media-breakpoint-down(md) {
+            padding: 1.25rem;
+        }
+    }
+
+    .caption {
+        margin: 0 0 1.375rem;
+        font-size: $font-size-sm;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ks-content-secondary);
+    }
+
+    .flow {
+        display: flex;
+        gap: 1.5rem;
+
+        @include media-breakpoint-down(lg) {
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        li {
+            position: relative;
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 5.125rem;
+            padding: 0.875rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.5625rem;
+            background: var(--tile);
+            font-size: $font-size-sm;
+            line-height: 1.45;
+            color: var(--ks-content-primary);
+
+            @include media-breakpoint-down(lg) {
+                flex: none;
+                min-height: 0;
+            }
+
+            & + li::before {
+                content: "→";
+                position: absolute;
+                top: 50%;
+                right: 100%;
+                width: 1.5rem;
+                font-size: $font-size-sm;
+                text-align: center;
+                color: var(--ks-content-link);
+                translate: 0 -50%;
+
+                @include media-breakpoint-down(lg) {
+                    content: "↓";
+                    top: auto;
+                    right: auto;
+                    bottom: 100%;
+                    left: 50%;
+                    width: auto;
+                    line-height: 1.25rem;
+                    translate: -50% 0;
+                }
+            }
+
+            &.agent {
+                border-color: var(--ks-background-button-primary);
+                background: var(--ks-background-button-primary);
+                color: #ffffff;
+
+                .domain {
+                    color: rgba(255, 255, 255, 0.82);
+                }
+            }
+
+            &.approval {
+                border-style: dashed;
+                border-color: var(--ks-content-link);
+            }
+        }
+    }
+
+    .domain {
+        margin: 0 0 0.375rem;
+        font-size: 0.6875rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ks-content-link);
+    }
+
+    .rules {
+        margin-top: 1.75rem;
+        padding: 0.875rem 1.125rem;
+        border: 1px solid
+            color-mix(in srgb, var(--ks-content-link) 35%, transparent);
+        border-radius: 0.5625rem;
+        background: color-mix(
+            in srgb,
+            var(--ks-content-link) 6%,
+            var(--ks-background-body)
+        );
+        text-align: center;
+
+        p {
+            margin: 0.25rem 0 0;
+            font-size: $font-size-sm;
+            color: var(--ks-content-secondary);
+        }
+
+        .name {
+            margin: 0;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    figcaption {
+        margin-top: 1.25rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-tertiary);
+    }
+
+    .whitepaper {
+        @include card;
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+        margin-top: 2.5rem;
+        padding: 1.75rem 2rem;
+        background: linear-gradient(
+            90deg,
+            color-mix(
+                in srgb,
+                var(--ks-content-link) 10%,
+                var(--ks-background-body)
+            ),
+            var(--ks-background-body)
+        );
+
+        @include media-breakpoint-down(md) {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 1.5rem;
+        }
+
+        h3 {
+            margin: 0;
+        }
+
+        p {
+            max-width: 58ch;
+            margin: 0.375rem 0 0;
+            font-size: $font-size-sm;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+
+        .btn-solid {
+            flex-shrink: 0;
+        }
+    }
+</style>

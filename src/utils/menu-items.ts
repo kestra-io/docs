@@ -6,6 +6,7 @@ import BankOutline from "vue-material-design-icons/BankOutline.vue"
 import CityVariantOutline from "vue-material-design-icons/CityVariantOutline.vue"
 import ApplicationCogOutline from "vue-material-design-icons/ApplicationCogOutline.vue"
 import Looks from "vue-material-design-icons/Looks.vue"
+import CompassOutline from "vue-material-design-icons/CompassOutline.vue"
 import ChartLine from "vue-material-design-icons/ChartLine.vue"
 import CartMinus from "vue-material-design-icons/CartMinus.vue"
 import RefreshAuto from "vue-material-design-icons/RefreshAuto.vue"
@@ -72,6 +73,11 @@ export const menuItems: MenuItems = {
                 icon: Looks,
                 title: "Platform Overview",
                 link: "/overview"
+            },
+            {
+                icon: CompassOutline,
+                title: "Why Kestra",
+                link: "/why-kestra"
             },
         ],
     },

@@ -1,0 +1,369 @@
+---
+import Rails from "~/components/platform/Rails.astro"
+
+const SILOS = [
+    { tool: "Infra tool", domain: "Infrastructure" },
+    { tool: "Scheduler", domain: "IT operations" },
+    { tool: "Data tool", domain: "Data" },
+    { tool: "BPM tool", domain: "Business" },
+]
+
+const DOMAINS = ["Infrastructure", "IT operations", "Data", "Business"]
+
+const WORKERS = [
+    "Workers in your DC",
+    "Workers in your cloud",
+    "Air-gapped workers",
+]
+---
+
+<section class="fragmentation" aria-labelledby="why-fragmentation">
+    <Rails>
+        <div class="intro">
+            <h2 id="why-fragmentation">
+                Unified Orchestration will become critical.
+            </h2>
+            <div class="text">
+                <p>
+                    Every domain of a company picked its own orchestrator: one
+                    for infrastructure, one for data, one for applications, one
+                    for business processes. Each comes with its own audit trail
+                    and its own experts.
+                </p>
+                <p>
+                    Failures happen between them. A pipeline finishes and the
+                    next job never starts, and nobody owns that gap.
+                </p>
+                <p>
+                    Now it’s urgent. Broadcom licensing and aging schedulers put
+                    the automation stack up for review at every renewal;
+                    regulated companies drop tools they can’t run in their own
+                    network; and a single AI agent run now crosses several
+                    teams’ systems and rules.
+                </p>
+            </div>
+        </div>
+
+        <figure class="diagram">
+            <div class="sides">
+                <div class="before">
+                    <p class="caption">One orchestrator per team</p>
+                    <div class="silos">
+                        {SILOS.map((silo, index) => (
+                            <>
+                                {index > 0 && (
+                                    <span class="gap" aria-hidden="true" />
+                                )}
+                                <div class="silo">
+                                    <div class="box">
+                                        {silo.tool}
+                                        <span>own audit log</span>
+                                    </div>
+                                    <p>{silo.domain}</p>
+                                </div>
+                            </>
+                        ))}
+                    </div>
+                    <p class="warning">Handoffs nobody owns</p>
+                    <ul class="costs">
+                        <li>4 licenses · 4 sets of permissions</li>
+                        <li>4 audit trails to stitch after an incident</li>
+                        <li>AI agents governed only at their own runtime</li>
+                    </ul>
+                </div>
+                <div class="after">
+                    <p class="caption accent">Kestra, one control plane</p>
+                    <div class="plane">
+                        <p class="name">Control plane</p>
+                        <p>
+                            Flows in YAML and Git · scheduling and events · RBAC
+                            and SSO · approvals · one audit trail for people and
+                            agents
+                        </p>
+                    </div>
+                    <ul class="domains">
+                        {DOMAINS.map((domain) => (
+                            <li>{domain}</li>
+                        ))}
+                    </ul>
+                    <ul class="workers">
+                        {WORKERS.map((worker) => (
+                            <li>{worker}</li>
+                        ))}
+                    </ul>
+                    <p class="note">
+                        Workers connect outbound, so no inbound port opens into
+                        your network.
+                    </p>
+                </div>
+            </div>
+            <figcaption>
+                One orchestrator per team leaves the handoffs unowned. Kestra
+                runs every domain from one control plane, with workers where the
+                work happens.
+            </figcaption>
+        </figure>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+
+    .fragmentation {
+        @include band;
+
+        --danger: #e5484d;
+        --tile: var(--ks-background-secondary);
+
+        :global(html.dark) & {
+            --danger: #f87171;
+            --tile: #1f1f27;
+        }
+    }
+
+    .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 3.5rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.5rem;
+        }
+    }
+
+    h2 {
+        @include heading;
+    }
+
+    .text p {
+        margin: 0 0 1rem;
+        font-size: $font-size-md;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+
+        &:last-child {
+            margin: 0;
+        }
+    }
+
+    .diagram {
+        @include card;
+
+        margin: 3rem 0 0;
+        padding: 1.75rem;
+
+        @include media-breakpoint-down(md) {
+            padding: 1.25rem;
+        }
+    }
+
+    .sides {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .after {
+        padding-left: 1.75rem;
+        border-left: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            padding: 2.5rem 0 0;
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    .caption {
+        margin: 0 0 1.375rem;
+        font-size: $font-size-sm;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ks-content-secondary);
+
+        &.accent {
+            color: var(--ks-content-link);
+        }
+    }
+
+    .silos {
+        display: flex;
+        align-items: flex-start;
+
+        @include media-breakpoint-down(sm) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+
+            .gap {
+                display: none;
+            }
+        }
+    }
+
+    .silo {
+        flex: 1 1 0;
+        min-width: 0;
+
+        p {
+            margin: 0.875rem 0 0;
+            font-size: $font-size-sm;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .box {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 4.625rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--tile);
+        font-size: $font-size-sm;
+        text-align: center;
+        color: var(--ks-content-primary);
+
+        span {
+            font-size: $font-size-xs;
+            color: var(--ks-content-tertiary);
+        }
+    }
+
+    .gap {
+        flex: 0 0 1rem;
+        margin-top: 2.25rem;
+        border-top: 2px dashed var(--danger);
+    }
+
+    .warning {
+        margin: 1.125rem 0 0;
+        font-size: $font-size-xs;
+        text-align: center;
+        color: var(--danger);
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .costs {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        margin-top: 1.875rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-tertiary);
+    }
+
+    .plane {
+        padding: 1.125rem 1.25rem;
+        border-radius: 0.625rem;
+        background: var(--ks-background-button-primary);
+        text-align: center;
+        color: #ffffff;
+
+        p {
+            margin: 0.375rem 0 0;
+            font-size: $font-size-sm;
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .name {
+            margin: 0;
+            font-size: $font-size-md;
+            font-weight: 600;
+            color: #ffffff;
+        }
+    }
+
+    .domains {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 3.5rem;
+            margin-top: 2.625rem;
+            position: relative;
+            border: 1px solid
+                color-mix(in srgb, var(--ks-content-link) 45%, transparent);
+            border-radius: 0.5rem;
+            background: var(--tile);
+            font-size: $font-size-sm;
+            text-align: center;
+            color: var(--ks-content-primary);
+
+            &::before {
+                content: "";
+                position: absolute;
+                bottom: 100%;
+                left: 50%;
+                width: 1.5px;
+                height: 2.625rem;
+                background: var(--ks-content-link);
+                translate: -50% 0;
+            }
+
+            @include media-breakpoint-down(sm) {
+                margin-top: 1.5rem;
+
+                &::before {
+                    height: 1.5rem;
+                }
+            }
+        }
+    }
+
+    .workers {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 2.25rem;
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.75rem;
+            padding: 0.25rem 0.5rem;
+            border: 1px dashed var(--ks-border-secondary);
+            border-radius: 0.5rem;
+            font-size: $font-size-xs;
+            text-align: center;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .note {
+        margin: 1.375rem 0 0;
+        font-size: $font-size-xs;
+        text-align: center;
+        color: var(--ks-content-tertiary);
+    }
+
+    figcaption {
+        margin-top: 1.25rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-tertiary);
+    }
+</style>

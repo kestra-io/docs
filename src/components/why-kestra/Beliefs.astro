@@ -1,0 +1,218 @@
+---
+import { Image } from "astro:assets"
+import Rails from "~/components/platform/Rails.astro"
+import manu from "~/components/about/assets/leaders/manu.jpg"
+
+const BELIEFS = [
+    {
+        title: "Orchestration is shared infrastructure.",
+        text: "Like the network or the database, it is too critical to be a choice each team makes on its own. It needs one platform, one owner and one set of rules.",
+    },
+    {
+        title: "No company should be held hostage by a vendor",
+        text: "Kestra is open source under Apache 2.0 and runs wherever you run it. Kestra Enterprise is licensed per instance, so running more workflows doesn’t raise the bill.",
+    },
+    {
+        title: "Automation belongs in code.",
+        text: "Flows are declared in YAML, reviewed in Git, and deployed through CI/CD. The tools and scripts you already trust run as they are.",
+    },
+    {
+        title: "AI agents work best inside deterministic workflows.",
+        text: "The agent makes the judgment call, and the flow around it handles state, retries, permissions and approvals. That is how a company can let agents act on real systems.",
+    },
+]
+---
+
+<section class="beliefs" aria-labelledby="why-beliefs">
+    <Rails bottom="none">
+        <h2 id="why-beliefs">
+            Orchestration decides how fast a company moves, so the company
+            should own it.
+        </h2>
+        <ol>
+            {BELIEFS.map((belief, index) => (
+                <li>
+                    <span class="index">
+                        {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                        <h3>{belief.title}</h3>
+                        <p>{belief.text}</p>
+                    </div>
+                </li>
+            ))}
+        </ol>
+        <figure class="quote">
+            <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
+                <path d="M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z"></path>
+                <path d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"></path>
+            </svg>
+            <blockquote>
+                <p>
+                    The more autonomous companies become, the more they need one
+                    governed layer for everything they run. Kestra is becoming
+                    the layer the largest of them standardize on
+                </p>
+            </blockquote>
+            <figcaption>
+                <span class="avatar">
+                    <Image src={manu} alt="" width={112} densities={[1, 2]} />
+                </span>
+                <span>
+                    <strong>Emmanuel Darras</strong>
+                    CEO & Co-founder
+                </span>
+            </figcaption>
+        </figure>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+    @use "/src/components/platform/style/platform" as *;
+
+    .beliefs {
+        @include band;
+    }
+
+    h2 {
+        @include heading;
+    }
+
+    ol {
+        @include ruled-grid(2);
+
+        margin-top: 3rem;
+
+        @include media-breakpoint-up(lg) {
+            > :nth-child(3) {
+                border-left: 0;
+            }
+
+            > :nth-child(n + 3) {
+                border-top: var(--rule);
+            }
+        }
+    }
+
+    li {
+        display: grid;
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        padding: 2.25rem 2rem 2.5rem;
+
+        @include media-breakpoint-down(md) {
+            padding: 1.75rem var(--inset) 2rem;
+        }
+    }
+
+    .index {
+        padding-top: 0.2rem;
+        font-family: $font-family-monospace;
+        font-size: $font-size-sm;
+        color: var(--ks-content-link);
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        color: var(--ks-content-primary);
+    }
+
+    li p {
+        margin: 0.5rem 0 0;
+        font-size: $font-size-md;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .quote {
+        --surface: #f0f0fd;
+        --glyph: #4f6df7;
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        margin: -1px calc(-1 * var(--inset)) 0;
+        padding: 3rem var(--inset);
+        background: var(--surface);
+
+        :global(html.dark) & {
+            --surface: #1c1b2e;
+            --glyph: #a796ff;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            top: 0;
+            pointer-events: none;
+        }
+
+        @include media-breakpoint-between(md, xl) {
+            margin-top: 3rem;
+        }
+
+        .glyph {
+            width: 2.25rem;
+            height: 2rem;
+            fill: var(--glyph);
+            transform: scaleX(-1);
+        }
+    }
+
+    blockquote {
+        margin: 0;
+
+        p {
+            margin: 0;
+            font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+            font-weight: 500;
+            line-height: 1.4;
+            text-wrap: pretty;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    figcaption {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .avatar {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            overflow: hidden;
+
+            :global(img) {
+                display: block;
+                width: 100%;
+                height: auto;
+                transform: scale(1.8);
+                transform-origin: 50% 20%;
+            }
+        }
+
+        span:not(.avatar) {
+            display: flex;
+            flex-direction: column;
+            font-size: $font-size-sm;
+            line-height: 1.4;
+            color: var(--ks-content-tertiary);
+        }
+
+        strong {
+            font-size: $font-size-base;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+</style>
