@@ -160,7 +160,7 @@ const howToData = {
             ctas={HERO.ctas}
         >
             <AfHeroVisual
-                source={{ icon: "mdi:ansible", label: "AWX", file: "awx.awx" }}
+                source={{ icon: "mdi:ansible", label: "awx export", file: "linux-patching" }}
                 target="infra.linux.linux_patching"
                 rows={HERO_ROWS}
             />
@@ -235,6 +235,7 @@ const howToData = {
             lead=""
             steps={HOW.steps}
             foot={HOW.foot}
+            height="44rem"
         >
             <AwxScene slot="scene-0" kind="translate" />
             <AwxScene slot="scene-1" kind="translate" />
@@ -281,6 +282,11 @@ const howToData = {
 </Layout>
 
 <style lang="scss">
+    /* The AWX schedule's rrule is the longest hero line; fit it in the panel */
+    :global(.hero-visual .snippet) {
+        font-size: 10.5px;
+    }
+
     .note {
         max-width: 46rem;
         margin: 0;

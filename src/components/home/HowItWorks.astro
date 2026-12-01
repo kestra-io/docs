@@ -184,6 +184,8 @@ interface Props {
     lead?: string
     steps?: { title: string; text: string }[]
     foot?: { label: string; href: string } | null
+    // Height of the animated stage on wide screens.
+    height?: string
 }
 
 const {
@@ -192,6 +194,7 @@ const {
     lead = "Define workflows in YAML that teams review and version in Git, then run them on a schedule, on events, or through the API.",
     steps: STEPS = DEFAULT_STEPS,
     foot = { label: "See the platform", href: "/features" },
+    height,
 } = Astro.props
 
 const SCENES = Astro.slots.has("scene-0")
@@ -317,7 +320,11 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
                 }
             </ol>
 
-            <div class="body" data-at="0">
+            <div
+                class="body"
+                data-at="0"
+                style={height ? `--how-height: ${height}` : undefined}
+            >
                 <span
                     class="pixels"
                     aria-hidden="true"
@@ -985,7 +992,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
         --shadow: 0 12px 32px -12px rgba(43, 43, 51, 0.18);
 
         position: relative;
-        height: 36rem;
+        height: var(--how-height, 36rem);
         overflow: hidden;
         background:
             radial-gradient(

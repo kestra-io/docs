@@ -1,5 +1,6 @@
 import { escapeHtml } from "~/components/migration/highlight"
 import type { HeroRow } from "~/components/airflow-migration-guide/AfHeroVisual.astro"
+import { AWX_EXPORT, INVENTORY_TERMINAL, LAUNCH_FLOW, lineOf } from "./lab"
 
 const inline = (text: string) =>
     escapeHtml(text)
@@ -29,28 +30,33 @@ export const HERO = {
     ],
 }
 
-// TODO(lab, Dec 2): update the line numbers and code from the real awx export.
+const awxLine = (needle: string) => lineOf(AWX_EXPORT, needle)
+
+// Lines and line numbers from the lab's awx export of linux-patching.
 export const HERO_ROWS: HeroRow[] = [
     {
         code: [
-            [9, "    survey_enabled: <c>true</c>"],
-            [10, "    survey_spec:"],
+            [awxLine("survey_enabled:"), "  survey_enabled: <c>true</c>"],
+            [awxLine("survey_spec:"), "    survey_spec:"],
         ],
         kestra: { id: "inputs", type: "flow inputs", plugin: "", fallback: "mdi:form-textbox" },
     },
     {
         code: [
-            [5, "    project: <s>linux-playbooks</s>"],
-            [6, "    playbook: <s>patch.yml</s>"],
+            [awxLine("  project:"), "  project:"],
+            [awxLine("name: linux-playbooks"), "    name: <s>linux-playbooks</s>"],
+            [awxLine("playbook:"), "  playbook: <s>playbooks/patch.yml</s>"],
         ],
-        kestra: { id: "patch", type: "ansible.cli.AnsibleCLI", fallback: "mdi:ansible" },
+        kestra: { id: "ansible", type: "ansible.cli.AnsibleCLI", fallback: "mdi:ansible" },
     },
     {
         code: [
-            [27, "  <c>awx.awx.schedule</c>:"],
-            [30, '    rrule: <s>"DTSTART:20260103T020000Z RRULE:FREQ=WEEKLY;BYDAY=SA"</s>'],
+            [awxLine("- name: weekly-patch"), "- name: <s>weekly-patch</s>"],
+            // A plain YAML scalar folds onto the next line with the same value.
+            [awxLine("rrule:"), "  rrule: <s>DTSTART:20260103T020000Z</s>"],
+            ["", "   <s>RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=SA</s>"],
         ],
-        kestra: { id: "weekly", type: "core.trigger.Schedule", fallback: "mdi:clock-outline" },
+        kestra: { id: "weekly_patch", type: "core.trigger.Schedule", fallback: "mdi:clock-outline" },
     },
 ]
 
@@ -186,8 +192,6 @@ export const HOW = {
         },
     ],
     foot: { label: "AnsibleCLI task", href: "/plugins/plugin-ansible" },
-    awxCode: "CODE: real awx export of the job template (from lab, Dec 2)",
-    kestraCode: "CODE: the Kestra flow actually run, with containerImage = the AWX EE (from lab, Dec 2)",
     callouts: [
         "job template → flow id",
         "survey → inputs",
@@ -196,24 +200,18 @@ export const HOW = {
         "execution environment → containerImage",
         "schedule → Schedule trigger",
     ],
-    results: [
-        "SCREENSHOT B: AWX job output with recap",
-        "SCREENSHOT D: Kestra execution with the same recap",
-    ],
-    versions: "Versions: AWX x, Kestra x, plugin-ansible x, EE x (from lab)",
+    resultCaption: "Ansible's output streamed into the Kestra execution, ending with the same recap as the AWX job.",
+    versions: "Tested with AWX 24.6.1, Kestra 2.1 Enterprise, plugin-ansible 3.0.0 and quay.io/ansible/awx-ee:24.6.1",
+    versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 8, else say 2.1 (pre-release)",
 }
 
 export const SURVEY = {
     title: "A Survey Next to a Kestra App",
     lead: "In AWX, a survey is a form inside the controller, so everyone who fills it in needs an AWX login and an execute role on the job template. In Kestra the same flow takes requests three ways: an App for people outside the team, the executions API for Jira or ServiceNow, and the UI for the team itself. The playbook is the same in all three.",
-    screenshots: [
-        "SCREENSHOT A: AWX survey launch dialog",
-        "SCREENSHOT C: Kestra App form for the same flow",
-    ],
-    code: "CODE: the flow and App YAML actually used (from lab)",
+    flowRef: "The App starts the linux_patching flow shown in",
     callouts: [
-        "The App gives app owners a form, with no access to the flow or the playbook",
-        "Jira and ServiceNow start the same flow through the executions API, with the ticket attached",
+        "The App turns the flow's inputs (environment, packages and ticket) into a form, with no access to the flow or the playbook",
+        "Jira starts the same flow through the executions API with the same three inputs, and the ticket becomes a label on the execution",
         "Every run lands in one execution history, whoever started it",
     ],
     link: { label: "Apps", href: "/docs/enterprise/scalability/apps" },
@@ -225,12 +223,16 @@ export interface TerminalSide {
     lines: { cmd?: string; out?: string[]; note?: string }[]
 }
 
-export interface PlaceholderSide {
-    kind: "placeholder"
-    label: string
+export interface CodeSide {
+    kind: "code"
+    title: string
+    code: string
+    lang: "yaml" | "terminal"
+    // Lines shown before the reader expands the file.
+    show: number
 }
 
-export type StepSide = TerminalSide | PlaceholderSide
+export type StepSide = (TerminalSide | CodeSide) & { note?: string }
 
 export interface StepVisual {
     label: string
@@ -267,13 +269,17 @@ export const STEPS: {
         visual: {
             label: "The AWX CLI export, last run per template and instance groups",
             side: {
-                kind: "placeholder",
-                label: "TERMINAL: real awx export, last_job_run and instance-groups output (from lab)",
+                kind: "code",
+                title: "Terminal",
+                code: INVENTORY_TERMINAL,
+                lang: "terminal",
+                show: 15,
+                note: "awxkit 24.6.1 runs on Python 3.11 or older, and a read-only token leaves credentials out of the export.",
             },
             checks: [
-                "Every template listed with its last run",
-                "Workflow templates marked for redesign",
-                "Templates idle for 12 months left behind",
+                "Every job template, with its last run",
+                "Where jobs run today (instance groups)",
+                "Templates, surveys, schedules and credential references in one export",
             ],
         },
     },
@@ -292,7 +298,7 @@ export const STEPS: {
                 label: "Terminal: convert, one repository per team",
                 lines: [
                     { cmd: "ls flows/infra.linux" },
-                    { out: ["linux_patching.yaml  restart_service.yaml"] },
+                    { out: ["linux_patching.yaml  launch_awx_template.yaml"] },
                     { cmd: "git push origin main" },
                     { note: "CI syncs flows/ and namespace files to infra.linux" },
                 ],
@@ -312,13 +318,16 @@ export const STEPS: {
         visual: {
             label: "The flow that launches an AWX job template through the controller's API",
             side: {
-                kind: "placeholder",
-                label: "CODE: the flow that launches an AWX job template through the API (from lab)",
+                kind: "code",
+                title: "launch_awx_template.yaml",
+                code: LAUNCH_FLOW,
+                lang: "yaml",
+                show: 20,
             },
             checks: [
-                "linux-patching runs in Kestra, AWX schedule off",
-                "restart-service runs in Kestra, survey replaced by an App",
-                "network-change still in AWX, launched from Kestra",
+                "linux-patching runs in Kestra, with an App in front",
+                "network-change is still in AWX, launched from Kestra",
+                "Every run lands in Kestra's execution history",
             ],
         },
     },
@@ -476,7 +485,8 @@ export const PITFALLS = [
             row(["Loading tens of thousands of devices into Assets", "Load them once in bulk, keep them current from source-of-truth events such as NetBox webhooks, and size the web server for the API load."]),
             row(["A job running twice", "Disable the AWX schedule as you enable the Kestra one."]),
             row(["Counting runs per host", "A playbook across 500 hosts is one task run in Kestra. Re-count before sizing anything on run volume."]),
-            row(["An execution environment the task can't run yet", "Test your EE image with the AnsibleCLI task before converting at scale, and pin the tag."]),
+            row(["Reusing the AWX execution environment", "Use plugin-ansible 3.0.0 or later. To reuse the AWX EE, set `user: root` on the Docker task runner: the AWX EE runs as a user with no writable home."]),
+            row(["Missing Ansible's own output", "In plugin-ansible 3.0.0, set `streamLogs: true` to see PLAY and TASK lines and the PLAY RECAP in the execution log."]),
             row(["Assuming worker groups, RBAC or secrets backends in open source", "They are Enterprise. Decide the edition before the first flow ships."]),
         ],
     },

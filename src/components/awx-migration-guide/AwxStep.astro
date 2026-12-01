@@ -1,7 +1,7 @@
 ---
 import { Icon } from "astro-icon/components"
 import ControlPlaneTerminal from "~/components/home/ControlPlaneTerminal.astro"
-import Placeholder from "./Placeholder.astro"
+import AwxCode from "./AwxCode.astro"
 import type { StepVisual } from "./guide"
 
 type Props = StepVisual
@@ -13,7 +13,15 @@ const { label, side, checks } = Astro.props
     {side?.kind === "terminal" && (
         <ControlPlaneTerminal label={side.label} lines={side.lines} />
     )}
-    {side?.kind === "placeholder" && <Placeholder label={side.label} tall />}
+    {side?.kind === "code" && (
+        <AwxCode
+            title={side.title}
+            code={side.code}
+            lang={side.lang}
+            show={[[1, side.show]]}
+        />
+    )}
+    {side?.note && <p class="side-note">{side.note}</p>}
 
     <ol class:list={["checks", { list: !side }]}>
         {checks.map((check) => (
@@ -108,6 +116,13 @@ const { label, side, checks } = Astro.props
         width: 100%;
         margin: 0;
         text-align: left;
+    }
+
+    .side-note {
+        margin: -0.25rem 0 0;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--ks-content-secondary);
     }
 
     /* Without a visual, the checks read as a plain checklist */

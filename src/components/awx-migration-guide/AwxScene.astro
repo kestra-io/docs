@@ -1,7 +1,11 @@
 ---
+import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
-import Placeholder from "./Placeholder.astro"
+import AwxCode from "./AwxCode.astro"
 import { HOW } from "./guide"
+import { AWX_EXPORT, KESTRA_FLOW, lineOf } from "./lab"
+import awxJobOutput from "./assets/awx-job-output.png"
+import kestraExecution from "./assets/kestra-execution-logs.png"
 
 interface Props {
     kind: "translate" | "result"
@@ -10,11 +14,37 @@ interface Props {
 const { kind } = Astro.props
 
 const CALLOUTS = HOW.callouts.map((label, i) => ({ label, at: 700 + i * 900 }))
+
+const awx = (needle: string) => lineOf(AWX_EXPORT, needle)
+const ks = (needle: string) => lineOf(KESTRA_FLOW, needle)
+
+// Collapsed views keep every line a callout points at in sight.
+const AWX_SHOW: [number, number][] = [
+    [1, 1],
+    [awx("job_templates:"), awx("- name: linux-patching")],
+    [awx("  project:"), awx("  project:") + 1],
+    [awx("playbook:"), awx("survey_enabled:")],
+    [awx("related:"), awx("credentials:")],
+    [awx("name: lab-ssh"), awx("name: lab-ssh")],
+    [awx("schedules:"), awx("rrule:")],
+    [awx("survey_spec:"), awx("variable: target_env")],
+]
+const KESTRA_SHOW: [number, number][] = [
+    [1, ks("- id: environment")],
+    [ks("- id: patch"), ks("secret('LINUX_SSH_KEY')")],
+    [ks("triggers:"), ks("cron:")],
+]
+const KESTRA_NOTES = {
+    [ks("io.kestra.plugin.git.Clone") + 1]:
+        "TODO: confirm repo (fbmattos/awx-lab-playbooks) with the team before launch",
+}
+
+const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 600px"
 ---
 
 {kind === "translate" && (
     <div class="scene-grid translate">
-        <Placeholder label={HOW.awxCode} tall />
+        <AwxCode title="awx export · linux-patching" code={AWX_EXPORT} show={AWX_SHOW} fit />
         <ol class="pairs">
             {CALLOUTS.map((pair) => (
                 <li data-on={pair.at}>
@@ -23,18 +53,47 @@ const CALLOUTS = HOW.callouts.map((label, i) => ({ label, at: 700 + i * 900 }))
                 </li>
             ))}
         </ol>
-        <Placeholder label={HOW.kestraCode} tall />
+        <AwxCode
+            title="linux_patching.yaml"
+            code={KESTRA_FLOW}
+            show={KESTRA_SHOW}
+            notes={KESTRA_NOTES}
+            fit
+        />
     </div>
 )}
 
 {kind === "result" && (
     <div class="scene-grid result">
         <div class="shots">
-            {HOW.results.map((label) => (
-                <Placeholder label={label} tall />
-            ))}
+            <figure>
+                <Image
+                    src={awxJobOutput}
+                    alt="AWX job output for linux-patching: PLAY and TASK lines for linux-prod-01 and linux-prod-02, ending with the PLAY RECAP, ok=2 changed=1 failed=0 on each host"
+                    width={awxJobOutput.width}
+                    height={awxJobOutput.height}
+                    widths={[600, 1200, awxJobOutput.width]}
+                    sizes={SIZES}
+                    loading="lazy"
+                />
+            </figure>
+            <figure>
+                <Image
+                    src={kestraExecution}
+                    alt="Kestra execution logs for linux_patching: the same PLAY and TASK lines streamed as INFO entries, ending with the PLAY RECAP, ok=2 changed=1 failed=0 on each host"
+                    width={kestraExecution.width}
+                    height={kestraExecution.height}
+                    widths={[600, 1200, kestraExecution.width]}
+                    sizes={SIZES}
+                    loading="lazy"
+                />
+                <figcaption>{HOW.resultCaption}</figcaption>
+            </figure>
         </div>
-        <p class="versions">{HOW.versions}</p>
+        <p class="versions">
+            {HOW.versions}
+            <Fragment set:html={`<!-- ${HOW.versionsTodo} -->`} />
+        </p>
     </div>
 )}
 
@@ -54,10 +113,25 @@ const CALLOUTS = HOW.callouts.map((label, i) => ({ label, at: 700 + i * 900 }))
     }
 
     .translate {
-        grid-template-columns: minmax(0, 1fr) 12rem minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 11rem minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        align-items: stretch;
+        // Keeps the stage's height from growing with an expanded file.
+        min-height: 0;
+        overflow: hidden;
+
+        .pairs {
+            align-self: center;
+        }
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: none;
+            overflow: visible;
+
+            :global(.awx-code.fit pre) {
+                max-height: 32rem;
+            }
         }
     }
 
@@ -68,10 +142,31 @@ const CALLOUTS = HOW.callouts.map((label, i) => ({ label, at: 700 + i * 900 }))
     .shots {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
         gap: 1rem;
 
         @include media-breakpoint-down(md) {
             grid-template-columns: minmax(0, 1fr);
+        }
+
+        figure {
+            display: grid;
+            gap: 0.5rem;
+            margin: 0;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+        }
+
+        figcaption {
+            font-size: 0.8125rem;
+            line-height: 1.45;
+            color: var(--muted);
         }
     }
 

@@ -1,0 +1,124 @@
+$ awx --conf.host $AWX_HOST --conf.token $AWX_TOKEN export --job_templates -f yaml
+job_templates:
+- allow_simultaneous: false
+  ...
+  ask_variables_on_launch: false
+  ...
+  execution_environment:
+    name: AWX EE (24.6.1)
+    type: execution_environment
+  ...
+  inventory:
+    name: linux
+    ...
+  name: linux-patching
+  ...
+  playbook: playbooks/patch.yml
+  ...
+  project:
+    name: linux-playbooks
+    ...
+  related:
+    credentials:
+    - credential_type:
+        kind: ssh
+        name: Machine
+        type: credential_type
+      name: lab-ssh
+      ...
+    schedules:
+    - description: ''
+      ...
+      enabled: true
+      ...
+      extra_data:
+        packages: openssl
+        target_env: prod
+      ...
+      name: weekly-patch
+      ...
+      rrule: DTSTART:20260103T020000Z RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=SA
+      ...
+    survey_spec:
+      ...
+      spec:
+      - choices:
+        - dev
+        - prod
+        default: dev
+        ...
+        question_name: Environment
+        required: true
+        type: multiplechoice
+        variable: target_env
+      - default: openssl
+        ...
+        question_name: Packages to update
+        required: false
+        type: text
+        variable: packages
+  ...
+  survey_enabled: true
+  ...
+- allow_simultaneous: false
+  ...
+  ask_variables_on_launch: true
+  ...
+  execution_environment:
+    name: AWX EE (24.6.1)
+    type: execution_environment
+  ...
+  inventory:
+    name: lab
+    ...
+  name: network-change
+  ...
+  playbook: playbooks/banner.yml
+  ...
+  project:
+    name: awx-lab-playbooks
+    ...
+  related:
+    credentials:
+    - credential_type:
+        kind: ssh
+        name: Machine
+        type: credential_type
+      name: lab-ssh
+      ...
+    schedules: []
+    survey_spec:
+      ...
+      spec:
+      - choices:
+        - emea
+        - apac
+        - all
+        default: all
+        ...
+        question_name: Which site?
+        required: true
+        type: multiplechoice
+        variable: target_site
+      - choices: ''
+        default: Authorized access only
+        ...
+        question_name: Banner text
+        required: true
+        type: text
+        variable: banner_text
+  ...
+  survey_enabled: true
+  ...
+
+$ awx --conf.host $AWX_HOST --conf.token $AWX_TOKEN job_templates list -f human --filter name,last_job_run
+name           last_job_run
+============== ===========================
+linux-patching 2026-12-01T21:26:01.825373Z
+network-change 2026-12-01T21:42:31.895470Z
+
+$ awx --conf.host $AWX_HOST --conf.token $AWX_TOKEN instance_groups list -f human --filter name,is_container_group,capacity,instances
+name         is_container_group capacity instances
+============ ================== ======== =========
+controlplane 0                  119      1
+default      1                  0        0

@@ -1,0 +1,56 @@
+id: launch_awx_template
+namespace: infra.linux
+description: Launch an AWX job template that hasn't been migrated yet and wait for its job to finish
+
+inputs:
+  - id: template
+    type: STRING
+    displayName: AWX job template
+    defaults: network-change
+
+  - id: target_site
+    type: STRING
+    displayName: Target site
+    defaults: emea
+
+  - id: banner_text
+    type: STRING
+    displayName: Banner text
+    defaults: Change window OPS-4821
+
+variables:
+  awx: http://host.docker.internal:8043/api/v2
+
+tasks:
+  - id: find_template
+    type: io.kestra.plugin.core.http.Request
+    uri: "{{ vars.awx }}/job_templates/?name={{ inputs.template | urlencode }}"
+    headers:
+      Authorization: "Bearer {{ secret('AWX_TOKEN') }}"
+
+  - id: launch
+    type: io.kestra.plugin.core.http.Request
+    method: POST
+    uri: "{{ vars.awx }}/job_templates/{{ fromJson(outputs.find_template.body).results[0].id }}/launch/"
+    headers:
+      Authorization: "Bearer {{ secret('AWX_TOKEN') }}"
+    contentType: application/json
+    body: "{{ {'extra_vars': {'target_site': inputs.target_site, 'banner_text': inputs.banner_text}} | toJson }}"
+
+  - id: wait_for_job
+    type: io.kestra.plugin.core.flow.LoopUntil
+    condition: "{{ ['successful', 'failed', 'error', 'canceled'] contains fromJson(outputs.poll.body).status }}"
+    checkFrequency:
+      interval: PT5S
+      maxDuration: PT30M
+    tasks:
+      - id: poll
+        type: io.kestra.plugin.core.http.Request
+        uri: "{{ vars.awx }}/jobs/{{ fromJson(outputs.launch.body).job }}/"
+        headers:
+          Authorization: "Bearer {{ secret('AWX_TOKEN') }}"
+
+  - id: check_result
+    type: io.kestra.plugin.core.execution.Fail
+    condition: "{{ fromJson(outputs.poll.body).status != 'successful' }}"
+    errorMessage: "AWX job {{ fromJson(outputs.launch.body).job }} ended {{ fromJson(outputs.poll.body).status }}"

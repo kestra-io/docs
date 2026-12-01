@@ -1,0 +1,57 @@
+# awx export --job_templates linux-patching --schedules weekly-patch -f yaml
+# AWX 24.6.1, awxkit 24.6.1. Trimmed for reading: fields left at their AWX
+# defaults, natural_key blocks and the duplicate top-level schedules list are
+# removed. Credentials are exported as references only, never secrets.
+job_templates:
+- name: linux-patching
+  job_type: run
+  inventory:
+    name: linux
+    organization:
+      name: Lab
+      type: organization
+    type: inventory
+  project:
+    name: linux-playbooks
+    organization:
+      name: Lab
+      type: organization
+    type: project
+  playbook: playbooks/patch.yml
+  execution_environment:
+    name: AWX EE (24.6.1)
+    type: execution_environment
+  survey_enabled: true
+  related:
+    credentials:
+    - credential_type:
+        kind: ssh
+        name: Machine
+        type: credential_type
+      name: lab-ssh
+      organization:
+        name: Lab
+        type: organization
+      type: credential
+    schedules:
+    - name: weekly-patch
+      enabled: true
+      rrule: DTSTART:20260103T020000Z RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=SA
+      extra_data:
+        packages: openssl
+        target_env: prod
+    survey_spec:
+      spec:
+      - question_name: Environment
+        variable: target_env
+        type: multiplechoice
+        choices:
+        - dev
+        - prod
+        default: dev
+        required: true
+      - question_name: Packages to update
+        variable: packages
+        type: text
+        default: openssl
+        required: false
