@@ -93,7 +93,7 @@ A green JDBC or Airbyte task tells you the query or the sync ran. Finding out wh
 - JDBC, for every database the plugin supports: the SQL that ran, the rows it affected or fetched, its duration and warnings, and each table the statements read, wrote, or created.
 - Airbyte: the job's attempts and duration, the records each stream emitted and committed, the connection's source and destination, and why an attempt failed, with a link to the job in Airbyte.
 - Fivetran: the connector's sync state and freshness, its alerts, and a breakdown per table.
-- dbt (CLI and Cloud): a model graph colored by run status, and the compiled SQL of each model, which is off by default and turned on with `outputCompiledSql: true`. In the Enterprise Edition and Cloud, each dbt model, seed, snapshot, test, and exposure is recorded as its own asset type, and asset cards show the test status of a model.
+- dbt (CLI and Cloud): a model graph colored by run status, and the compiled SQL of each model, which is off by default and turned on with `outputCompiledSql: true`. In the Enterprise Edition and Cloud, a model's asset card also shows its test status.
 
 Each plugin draws its own artifact, so it shows what matters for that tool, and a custom plugin can add one the same way. See [Plugin UI](/docs/plugin-developer-guide/plugin-ui).
 
