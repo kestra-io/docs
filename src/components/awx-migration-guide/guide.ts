@@ -228,8 +228,8 @@ export interface CodeSide {
     title: string
     code: string
     lang: "yaml" | "terminal"
-    // Lines shown before the reader expands the file.
-    show: number
+    // Line ranges (1-based, inclusive) shown before the reader expands the file.
+    show: [number, number][]
 }
 
 export type StepSide = (TerminalSide | CodeSide) & { note?: string }
@@ -273,7 +273,11 @@ export const STEPS: {
                 title: "Terminal",
                 code: INVENTORY_TERMINAL,
                 lang: "terminal",
-                show: 15,
+                // The export's first lines, then the last runs and instance groups.
+                show: [
+                    [1, 10],
+                    [lineOf(INVENTORY_TERMINAL, "job_templates list"), INVENTORY_TERMINAL.split("\n").length],
+                ],
                 note: "awxkit 24.6.1 runs on Python 3.11 or older, and a read-only token leaves credentials out of the export.",
             },
             checks: [
@@ -322,7 +326,7 @@ export const STEPS: {
                 title: "launch_awx_template.yaml",
                 code: LAUNCH_FLOW,
                 lang: "yaml",
-                show: 20,
+                show: [[1, 20]],
             },
             checks: [
                 "linux-patching runs in Kestra, with an App in front",

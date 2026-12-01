@@ -18,7 +18,7 @@ const { label, side, checks } = Astro.props
             title={side.title}
             code={side.code}
             lang={side.lang}
-            show={[[1, side.show]]}
+            show={side.show}
         />
     )}
     {side?.note && <p class="side-note">{side.note}</p>}

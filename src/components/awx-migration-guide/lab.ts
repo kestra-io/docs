@@ -22,7 +22,7 @@ export const INVENTORY_TERMINAL = trim(inventory)
 
 export const JIRA_CURL = `$ curl -s -X POST "$KESTRA/api/v1/main/executions/infra.linux/linux_patching" \\
     -H "Authorization: Bearer $KESTRA_TOKEN" \\
-    -F environment=prod -F packages=openssl -F ticket=OPS-4821`
+    -F environment=prod -F packages=jq -F ticket=OPS-4821`
 
 // 1-based line number of the first line containing `needle`.
 export const lineOf = (code: string, needle: string) => {
