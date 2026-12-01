@@ -144,7 +144,9 @@ const DUST = [
                             title
                         )}
                     </h1>
-                    <p class="lead">{lead}</p>
+                    <p class="lead">
+                        {Astro.slots.has("lead") ? <slot name="lead" /> : lead}
+                    </p>
                     <div class="buttons">
                         {buttons.map((button) => (
                             <a
@@ -156,6 +158,7 @@ const DUST = [
                             </a>
                         ))}
                     </div>
+                    <slot name="details" />
                 </div>
 
                 {Astro.slots.has("visual") ? (
