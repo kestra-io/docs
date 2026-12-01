@@ -274,7 +274,7 @@ People run the case actions and review approvals under their own name, and the c
 
 ## How this lab runs
 
-The vCenter in this post is VMware's vCenter simulator, `vcsim` from the [govmomi](https://github.com/vmware/govmomi) project. It answers the vSphere API with a datacenter, clusters, ESXi hosts, NFS datastores, VMs, custom attributes, snapshots, power operations, vMotion, and events, so the Kestra VMware plugin, `govc`, Ansible's `vmware.vmware` collection, and the flows talk to it as they would to a real vCenter. Incidents were caused with `govc`: a powered-off VM, a disconnected host, snapshots piling up, a VM moved next to its twin, and a host left in maintenance mode. The ServiceNow side is a real ServiceNow developer instance. A Kestra Enterprise 2.1 build ran on the same laptop with PostgreSQL.
+The vCenter in this post is VMware's vCenter simulator, `vcsim` from the [govmomi](https://github.com/vmware/govmomi) project. It answers the vSphere API with a datacenter, clusters, ESXi hosts, NFS datastores, VMs, custom attributes, snapshots, power operations, vMotion, and events, so the Kestra VMware plugin, `govc`, Ansible's `vmware.vmware` collection, and the flows talk to it as they would to a real vCenter. Incidents were caused with `govc`: a powered-off VM, a disconnected host, snapshots piling up, a VM moved next to its twin, and a host left in maintenance mode.
 
 Pointing the flows at a production vCenter means changing three variables (server, port, CA certificate) and two secrets.
 
