@@ -1,5 +1,5 @@
 ---
-title: "Kestra 2.1: AI Agents in Kestra, Approvals, and Searchable Executions"
+title: "Kestra 2.1: Let AI Agents Manage Your Flows, plus Approvals and Searchable Executions"
 description: "Kestra 2.1 lets AI agents work with your instance through the Kestra MCP Server, with your permissions and in your audit log, and gives flows a real yes or no with the new Approval task. The release also adds execution artifacts for data tasks, asset leases, an ASSET input, searchable executions, and script checkpoints."
 date: 2026-12-01T10:00:00
 category: News & Product Updates
@@ -53,7 +53,7 @@ Thank you to everyone who spent their free time with us; we're proud to build Ke
 | Ecosystem | Write flows in your JetBrains IDE, install Kestra skills in your coding agent, and send outputs from scripts in 10 more languages | OSS, EE, Cloud |
 | Security plugins | Aikido, Snyk, GitGuardian, Defender XDR, Sentinel, Proofpoint TAP, and Torq | OSS, EE |
 | New plugins | 60 new plugin repositories, including network automation for Arista, Cisco, Palo Alto, and Fortinet | OSS, EE |
-| Plugin screens merge | One Plugins page for browsing and, in the Enterprise Edition, managing plugin versions | OSS, EE |
+| Plugins page | One Plugins page for browsing and, in the Enterprise Edition, managing plugin versions | OSS, EE |
 <!-- VERIFY: editions of the JetBrains plugin and Agent Skills row. -->
 
 :::alert{type="info"}
@@ -74,7 +74,7 @@ In Kestra, it's a regular restart. The first task keeps its result, and the seco
 
 Agents don't get a back door. The server is off until you turn it on, and every request has to be authenticated. In the Enterprise Edition, each call runs as the person behind the agent, so the agent can only see and do what they can, and every change shows up in the audit log under their name. Each tool also tells the client whether it only reads, makes changes, or deletes or starts something, so your client can ask before acting.
 
-In the Enterprise Edition, a good way to start is to connect the agent with an account whose role only allows what you want it to do. An agent only sees the tools its caller can use, so with a read-only role it can investigate a failure but has no tool to restart, kill, or delete anything.
+A good way to start is to connect the agent with an account whose role only allows what you want it to do. An agent only sees the tools its caller can use, so with a read-only role it can investigate a failure but has no tool to restart, kill, or delete anything.
 
 ![The Audit Logs page filtered to the acme.sales namespace, showing the KV entry warehouse_bucket and the restarted execution, both created by the user whose token the agent used](./mcp-server-audit-logs.png)
 
@@ -90,8 +90,6 @@ kestra:
 ```
 
 You can limit the server to some tenants, choose the sign-in methods it accepts (OAuth included), and give agents standing instructions like the one above. See [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server).
-
-<!-- VERIFY: the link depends on docs#6386 (new page develop-with-ai/05.kestra-mcp-server) merging into docs/release-2-1; until then the tools are documented at /docs/ai-orchestration/mcp-server#platform-mcp-server. -->
 
 The AI Copilot in the Kestra UI got the same tools, so you can do the same work from a chat. In Edit and Plan modes, it asks you to confirm before it changes anything. It can also draft a unit test for a flow: pick **Generate a unit test** in the flow's menu, and Copilot writes the test cases with fixtures, mocks, and assertions for you to apply or review. See [Generate a unit test](/docs/develop-with-ai/ai-copilot#generate-a-unit-test).
 
@@ -153,7 +151,7 @@ Scripts get the same treatment. Kestra's [script libraries](/docs/scripts/output
 
 ## Assets
 
-Assets got a lot of love in this release, especially if you use them to keep track of the infrastructure your flows create. These changes are in the Enterprise Edition and Cloud.
+These asset changes are in the Enterprise Edition and Cloud.
 
 - Every asset can now have an owner, a status, and a lease. A flow can react when a lease is about to end or has ended, for example to warn the owner a week ahead and clean up afterwards, and owners get a notification in Kestra too. See [TtlTrigger](/docs/enterprise/governance/assets/tasks-and-triggers#ttltrigger).
 - Actions show up only where they make sense. Give an action like Decommission a condition on status, namespace, or metadata, and Kestra explains why it's unavailable everywhere else. See [Asset actions](/docs/enterprise/governance/assets/declare-assets#asset-actions).
@@ -220,7 +218,7 @@ The execution topology is redesigned too. Each task node shows the task's type, 
 
 ![The execution topology of a flow with a Parallel task drawn as a lane around two child tasks, each task node showing its type, an information icon, a duration bar, and a state and duration chip such as 4.02s](./execution-topology.png)
 
-Each `Loop` iteration runs as its own execution, which used to mean opening them one by one to find the one that failed. The **Gantt** tab now shows how many iterations a Loop ran and how many failed. Expand it to see them in place, and step from one failure to the next without leaving the page. You can also find the iteration that processed a given value, such as an order ID, by filtering on its item value. See [Loop iterations](/docs/ui/executions#loop-iterations).
+A `Loop` with many iterations used to mean opening them one by one to find the one that failed. The **Gantt** tab now shows how many iterations a Loop ran and how many failed. Expand it to see them in place, and step from one failure to the next without leaving the page. You can also find the iteration that processed a given value, such as an order ID, by filtering on its item value. See [Loop iterations](/docs/ui/executions#loop-iterations).
 
 `Loop` also has a new `parseValues` property. When `values` is a list of JSON objects, it turns each one into a map, so `{{ item.value.id }}` works without `fromJson`. See [Read object fields with `parseValues`](/docs/workflow-components/tasks/flowable-tasks#read-object-fields-with-parsevalues).
 
@@ -314,7 +312,7 @@ Since 2.0, 60 new plugin repositories have been released, which brings the catal
 **Infrastructure**
 - [Helm](/plugins/plugin-helm), [Tekton](/plugins/plugin-tekton), and [Datadog](/plugins/plugin-datadog).
 - Reachability checks in the [File System plugin](/plugins/plugin-fs): `icmp.Ping` pings a list of hosts, and `tcp.Check` tests whether a TCP port is open. Either task can fail when the host isn't in the state you expect, for example when an IP address you're about to assign still answers.
-- **Network automation** (EE): built-in plugins for the vendors behind most network estates, so you no longer need Ansible or raw HTTP calls. They follow the same pattern, with `GetConfig`, `DiffConfig`, and `ApplyConfig` tasks and `Check` tasks that verify a device before and after a change, so flows look alike from one vendor to the next.
+- Network automation (EE): built-in plugins for the vendors behind most network estates, so you no longer need Ansible or raw HTTP calls. They follow the same pattern, with `GetConfig`, `DiffConfig`, and `ApplyConfig` tasks and `Check` tasks that verify a device before and after a change, so flows look alike from one vendor to the next.
   - Switches and routers: Arista EOS and CloudVision, Cisco IOS-XE, IOS, and NX-OS.
   - Firewalls and access: Palo Alto PAN-OS and Panorama, Fortinet FortiGate and FortiManager, Aruba Central On-Premises and InstantOS, Cisco ISE.
   - Sources of truth and monitoring: NetBox, Infoblox, IP Fabric, Tufin, AKIPS, Zabbix, and F5 APM.
