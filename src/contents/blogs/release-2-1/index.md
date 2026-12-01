@@ -23,7 +23,7 @@ This release also follows Kestra Hacktober, and October was a busy month for our
 - **~500** new plugin tasks
 :::
 
-Thank you to everyone who spent their free time with us; we're proud to build Kestra alongside you. Hacktober was really an epic sight to behold, and I think I speak for all of Kestra when I say that it was extremely inspiring to see the excitement around the open-source initiative. A massive thanks again to the community. Carrying on, here are the release highlights, with the edition each one is in.
+Thank you to everyone who spent their free time with us. Hacktober was a sight to behold, and I think I speak for all of Kestra when I say the energy around it was inspiring. We're proud to build Kestra alongside you. Here are the release highlights, with the edition each one is in.
 
 
 | Feature | What it does | Edition |
