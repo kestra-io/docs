@@ -20,6 +20,10 @@ This page is for administrators who enable the server and for developers who con
 
 The Kestra MCP Server exposes the tools of the [AI Copilot](../01.ai-copilot/index.md) over the [Model Context Protocol](https://modelcontextprotocol.io). It is defined in the Kestra configuration rather than in the UI, belongs to no tenant, and doesn't appear on the **MCP Flows** page or in the `/api/v1/{tenant}/mcp-servers` API.
 
+<div class="video-container">
+  <iframe src="https://www.youtube.com/embed/PXLSAf034j8" title="Let Any Coding Assistant Run Your Workflows (MCP Server)" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
 ## Enable the server
 
 The server is disabled by default. Enable it in the [configuration](../../configuration/06.enterprise-and-advanced/index.md#kestra-mcp-server):
