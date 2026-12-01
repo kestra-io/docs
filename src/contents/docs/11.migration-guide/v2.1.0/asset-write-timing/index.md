@@ -31,11 +31,9 @@ You need to act if any of these apply:
 - An API client or script reads `assetEmits` from the task runs of an execution.
 - A plugin built for Kestra 2.0 sets the assets of the dynamic task runs it creates, as the dbt plugin does for each model. Built against 2.0, those assets are dropped on 2.1.
 
-<!-- TODO(verify on merge): add the plugin-dbt version built for 2.1 once plugin-dbt#376 is released. -->
-
 ## What to do
 
 - For outputs that several flows write concurrently, either let the later task end in `WARNING`, or serialize the flows, for example with the [`Acquire` and `Release` tasks](../../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#acquire-and-release).
 - Include `pending` and `updating` in status filters that should also match assets being written, or exclude them on purpose.
 - Read an execution's assets from the [asset relations](../asset-relations/index.md) of its task runs instead of `assetEmits`.
-- Update plugins that emit assets for dynamic task runs, such as the dbt plugin, to their version built for Kestra 2.1.
+- Update plugins that emit assets for dynamic task runs to their version built for Kestra 2.1, such as the dbt plugin 2.6.0 or later.

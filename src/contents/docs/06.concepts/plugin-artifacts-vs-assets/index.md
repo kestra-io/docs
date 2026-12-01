@@ -46,6 +46,7 @@ These data plugins add an artifact to the **Artifacts** tab for each run of the 
 |---|---|---|---|
 | JDBC `Query`, `Queries`, and `Batch` (all databases) | **Execution details** | The SQL that ran, the rows it affected or fetched, the size of stored results, its duration and warnings, and the tables it read, wrote, created, or dropped | 3.0.0 and later |
 | Airbyte `connections.Sync` and `connections.CheckStatus`, and Airbyte Cloud `jobs.Sync` and `jobs.Reset` | **Airbyte details** | The job's status, duration, attempts, and rows and bytes synced, the records emitted, committed, and rejected per stream, failure reasons, and the connection's source and destination, with a link to the job in Airbyte | 1.8.0 and later |
+| dbt `DbtCLI`, and dbt Cloud `TriggerRun` and `CheckStatus` | **Model graph** and **Compiled SQL** | The run's models as a graph colored by run status, and each model's compiled SQL when `outputCompiledSql` is `true` | 2.6.0 and later |
 | Fivetran `connectors.Sync` and `connectors.Status` | **Fivetran details** | The connector's sync state, schedule, and freshness, its last success and failure, its alerts, and a breakdown per table | 2.1.0 and later |
 
 ## How assets and artifacts work together
@@ -67,9 +68,4 @@ If you develop a plugin, the two features cover different needs:
 
 An artifact displays the data Kestra passes to it, such as a task run's outputs and metrics or an asset's metadata, and doesn't call the Kestra API itself. When an artifact needs more data, the data should come from the task: as an output for a task run, or as metadata for an asset.
 
-<!-- TODO: dbt worked example. Add once these ship:
-     - plugin-dbt#350 (DbtCLI) and plugin-dbt#351 (dbt Cloud): run and test summaries in the topology
-     - plugin-dbt emitting dbt-specific asset types instead of io.kestra.plugin.ee.assets.Table
-     - kestra-ee#11726: dbt asset-card-footer artifact showing test status (dbtTestStatus, dbtTestsTotal, dbtTestsFailed)
-     Show one DbtCLI run: the topology artifact for the run, and the footer on the model's asset card.
-     Include screenshots of both. -->
+<!-- TODO: dbt worked example (plugin-dbt 2.6.0): show one DbtCLI run's Model graph artifact and the test badge in the asset-card-footer slot of the model's card, with screenshots of both. dbt-specific asset types (plugin-dbt#362) are parked for 2.2. -->

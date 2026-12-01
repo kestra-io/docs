@@ -15,8 +15,6 @@ Approvals, asset leases and the ASSET input, searchable execution values, custom
 - **Asset relations (EE, Cloud)**: `partOf` and `related` model deployments and their resources, and replace lineage events. [Migration guide](../../../11.migration-guide/v2.1.0/asset-relations/index.md)
 - **Bulk asset API (EE, Cloud)**: create or update many assets in one request, with a dry run to preview the result. [Docs](../../../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#create-or-update-assets-in-bulk)
 
-<!-- TODO(GA): dbt artifacts and asset types (plugin-dbt#350, #351, #362, #364) are held for a plugin release after core 2.1. Add dbt to the Artifacts bullet under UI once they ship. -->
-
 ## Workflow components
 
 - **Approval task**: pause an execution until a reviewer approves or denies it, with tasks for each decision, review comments and inputs, automatic approval, and expiry. In EE and Cloud, assign reviewers, track requests on the **Approvals** page, and chain sign-offs. [Docs](../../../05.workflow-components/23.approvals/index.md)
@@ -42,7 +40,7 @@ Approvals, asset leases and the ASSET input, searchable execution values, custom
 ## UI
 
 - **Restarting a subflow execution**: the restart dialog warns that restarting an execution created by a parent leaves the parent `FAILED`, and links to the parent execution to restart from there. [Docs](../../../15.how-to-guides/subflow-executions/index.md)
-- **Execution artifacts**: an execution's **Artifacts** tab, and an artifact button on the task nodes that have one, show what data tasks did: the SQL a JDBC task ran and the tables it read and wrote, an Airbyte job's per-stream sync stats, or a Fivetran connector's freshness and per-table breakdown. [Docs](../../../09.ui/02.executions/index.md#artifacts)
+- **Execution artifacts**: an execution's **Artifacts** tab, and an artifact button on the task nodes that have one, show what data tasks did: the SQL a JDBC task ran and the tables it read and wrote, an Airbyte job's per-stream sync stats, a Fivetran connector's freshness and per-table breakdown, or a dbt run's model graph and compiled SQL. [Docs](../../../09.ui/02.executions/index.md#artifacts)
 - **Execution timeline**: a time-axis view of executions grouped by namespace and flow. [Docs](../../../09.ui/02.executions/index.md#timeline)
 - **Loop iterations in the Gantt**: expand a `Loop` to its iterations in place and step between failures. [Docs](../../../09.ui/02.executions/index.md#loop-iterations)
 - **Notifications**: the notifications bell comes to the open-source edition, and bulk actions on executions, triggers, and backfills report their progress there. A new `Notify` task sends notifications to users from a flow. [Docs](../../../09.ui/index.mdx#notifications)
@@ -192,7 +190,6 @@ Each breaking change has a dedicated migration guide. See the [2.1 migration gui
 | Queue configuration keys (EE) | [Guide](../../../11.migration-guide/v2.1.0/queue-backend-configuration/index.md) |
 | POST-only logout (EE) | [Guide](../../../11.migration-guide/v2.1.0/sso-logout-post-only/index.md) |
 | Asset lineage events replaced by relations (EE) | [Guide](../../../11.migration-guide/v2.1.0/asset-relations/index.md) |
-| dbt asset types (EE) | [Guide](../../../11.migration-guide/v2.1.0/dbt-asset-types/index.md) |
 | Asset write timing (EE) | [Guide](../../../11.migration-guide/v2.1.0/asset-write-timing/index.md) |
 | Webhook responses without `wait` | [Guide](../../../11.migration-guide/v2.1.0/webhook-response-without-wait/index.md) |
 | Namespace IDs with an empty segment | [Guide](../../../11.migration-guide/v2.1.0/namespace-id-empty-segment/index.md) |
