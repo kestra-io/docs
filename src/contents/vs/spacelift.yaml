@@ -227,7 +227,7 @@ pairs:
     columns:
       - label: "Spacelift"
         brand: competitor
-        text: "Proprietary. Spacelift lists a free plan and paid tiers on its <a href='https://spacelift.io/pricing'>pricing page</a>; drift detection and private workers start on the Business tier, and the self-hosted edition is available on request."
+        text: "Proprietary. As of December 2026, Spacelift's free plan covers up to 2 users, and paid tiers are listed on its <a href='https://spacelift.io/pricing'>pricing page</a>. Drift detection and private workers start on the Business tier, and the self-hosted edition is available on request with Enterprise."
       - label: "Kestra"
         brand: kestra
         text: "Apache 2.0 and free to self-host, with no limits on flows or executions. Kestra Cloud is billed on usage, and Kestra Enterprise is licensed per instance. Both are on the <a href='/pricing'>pricing page</a>."
