@@ -28,7 +28,7 @@ philosophy:
     subCardText: '"How do we automate the whole change, from the ticket to the Terraform apply to the Ansible run to the Slack message, in one place we own?"'
   competitor:
     title: IaC Management Platform
-    description: "Spacelift manages IaC stacks: it runs plans and applies from your VCS, stores state, chains stacks with dependencies, enforces Rego policies on runs, and detects drift. Spacelift Flows, launched in October 2026, adds a visual canvas for day 2 operations. The control plane is SaaS, with private workers and a self-hosted edition on higher tiers."
+    description: "Spacelift manages IaC stacks: it runs plans and applies from your version control system (VCS), stores state, chains stacks with dependencies, enforces Rego policies on runs, and detects drift. Spacelift Flows, launched in October 2026, adds a visual canvas for day 2 operations. The control plane is SaaS, with private workers and a self-hosted edition on higher tiers."
     shadowColor: "#8B7FF5"
     subCardBg: "var(--ks-background-blue-light)"
     subCardText: '"How do we give every team a governed, GitOps workflow for Terraform and OpenTofu stacks?"'
@@ -57,7 +57,7 @@ businessValue:
 
 setupSpeed:
   title: Time to First Workflow
-  subtitle: "Spacelift is SaaS, so there is nothing to install, but each stack needs a VCS connection, a cloud integration and run settings before the first plan, and private workers need their own deployment. Kestra starts with one Docker Compose command and runs Terraform in a container with no extra setup."
+  subtitle: "Spacelift is SaaS, so there is nothing to install, but each stack needs a connection to your version control system (GitHub, GitLab, Bitbucket or Azure DevOps), a cloud integration and run settings before the first plan, and private workers need their own deployment. Kestra starts with one Docker Compose command and runs Terraform in a container with no extra setup."
   kestra:
     title:
       one: "~5"
@@ -247,7 +247,7 @@ platformStrengths:
     - title: Runs where your infrastructure lives
       description: "Kestra is open source and runs on Kubernetes, VMs or air-gapped networks, with secrets read from the vault you already use. In Kestra 2.0, workers connect to the control plane over gRPC, so they can run inside your network wherever the control plane is hosted."
     - title: One orchestrator instead of several
-      description: "Teams often run Spacelift for IaC, AWX or Rundeck for playbooks, and n8n or scripts for the rest. Kestra covers infrastructure, data, AI and business workflows in one platform with one RBAC model, one audit trail and one place to look when something fails."
+      description: "It's common to see Spacelift for IaC, AWX or Rundeck for playbooks, and n8n or scripts for the rest. Kestra covers infrastructure, data, AI and business workflows in one platform with one RBAC model, one audit trail and one place to look when something fails."
 
 decisionGuide:
   mainTitle: The Right Tool for the Right Job
