@@ -11,9 +11,9 @@ authors:
 image: ./kestra-2-1-header.jpg
 ---
 
-Kestra 2.1 is about who gets to act on your flows, and how you keep control when they do. AI agents can now work with your instance through the Kestra MCP Server, with your permissions and in your audit log. And when a decision belongs to a person, the new Approval task waits for a real yes or no.
+Kestra 2.1 is about who gets to act on your flows, and how you keep control when they do. AI agents can now work with your instance through the Kestra MCP Server, with your permissions and in your audit log to monitor. And when a decision belongs to a person, the new Approval task waits for a real yes or no.
 
-You can also see the SQL, tables, and sync stats behind a data task, find an execution by the order ID it processed, and pick up a long script where it left off after a failure.
+You can also see the SQL, tables, and sync stats behind a data task as plugin artifacts, find an execution by the order ID it processed, and pick up a long script where it left off after a failure to name a few release highlights.
 
 This release also follows Kestra Hacktober, and October was a busy month for our community:
 
@@ -23,7 +23,7 @@ This release also follows Kestra Hacktober, and October was a busy month for our
 - **~500** new plugin tasks
 :::
 
-Thank you to everyone who spent their free time with us; we're proud to build Kestra alongside you. Here are the highlights, with the edition each one is in.
+Thank you to everyone who spent their free time with us; we're proud to build Kestra alongside you. Hacktober was really an epic sight to behold, and I think I speak for all of Kestra when I say that it was extremely inspiring to see the excitement around the open-source initiative. A massive thanks again to the community. Carrying on, here are the release highlights, with the edition each one is in.
 
 
 | Feature | What it does | Edition |
@@ -43,7 +43,6 @@ Thank you to everyone who spent their free time with us; we're proud to build Ke
 | Ecosystem | Write flows in your JetBrains IDE, install Kestra skills in your coding agent, and send outputs from scripts in 10 more languages | OSS, EE, Cloud |
 | Security plugins | Aikido, Snyk, GitGuardian, Defender XDR, Sentinel, Proofpoint TAP, and Torq | OSS, EE |
 | New plugins | 60 new plugin repositories, including network automation for Arista, Cisco, Palo Alto, and Fortinet | OSS, EE |
-| Plugins page | One Plugins page for browsing and, in the Enterprise Edition, managing plugin versions | OSS, EE |
 <!-- VERIFY: editions of the JetBrains plugin and Agent Skills row. -->
 
 :::alert{type="info"}
@@ -79,13 +78,13 @@ kestra:
       instructions: "Only restart executions in the dev tenant."
 ```
 
-You can limit the server to some tenants, choose the sign-in methods it accepts (OAuth included), and give agents standing instructions like the one above. See [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server).
+You can limit the server to some tenants, choose the sign-in methods it accepts (OAuth included), and give agents standing instructions like the one above. See [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server) documentation for more.
 
 The AI Copilot in the Kestra UI got the same tools, so you can do the same work from a chat. In Edit and Plan modes, it asks you to confirm before it changes anything. It can also draft a unit test for a flow: pick **Generate a unit test** in the flow's menu, and Copilot writes the test cases with fixtures, mocks, and assertions for you to apply or review. See [Generate a unit test](/docs/develop-with-ai/ai-copilot#generate-a-unit-test).
 
 The open-source edition now gets every Copilot provider the Enterprise Edition has: OpenAI, Anthropic, Google Gemini and Vertex AI, Azure OpenAI, Amazon Bedrock, Mistral, DeepSeek, OpenRouter, and models served by Ollama. You can register several and pick a default. And if you haven't set up a provider yet, Copilot runs on a free tier hosted by Kestra, so you can try it right away. See [Configure an LLM provider](/docs/develop-with-ai/ai-copilot#configure-an-llm-provider).
 
-The 2.0 feature that turns your own flows into tools for agents is now called [MCP Flows](/docs/ai-orchestration/mcp-server).
+To avoid any confusion, the 2.0 feature that turns your own flows into tools for agents is now called [MCP Flows](/docs/ai-orchestration/mcp-server).
 
 ## Execution Artifacts
 
@@ -95,8 +94,6 @@ A green JDBC or Airbyte task tells you the query or the sync ran. Finding out wh
 - Airbyte: the job's attempts and duration, the records each stream emitted and committed, the connection's source and destination, and why an attempt failed, with a link to the job in Airbyte.
 - Fivetran: the connector's sync state and freshness, its alerts, and a breakdown per table.
 - dbt (CLI and Cloud): a model graph colored by run status, and the compiled SQL of each model, which is off by default and turned on with `outputCompiledSql: true`. In the Enterprise Edition and Cloud, each dbt model, seed, snapshot, test, and exposure is recorded as its own asset type, and asset cards show the test status of a model.
-
-<!-- VERIFY: dbt needs plugin-dbt#350, #351, #362, and #364 (all open, kind/do-not-merge, need core 2.1 GA) released before publishing. #362 is breaking (dbt asset types replace Table), so add it to Upgrade and Migration with a migration guide, or drop the asset sentence. -->
 
 Each plugin draws its own artifact, so it shows what matters for that tool, and a custom plugin can add one the same way. See [Plugin UI](/docs/plugin-developer-guide/plugin-ui).
 
@@ -125,13 +122,13 @@ Until now, asking someone for a decision meant a `Pause` task, and the only way 
       message: "Stopped by {{ outputs.approve_deploy.by }}: {{ outputs.approve_deploy.comment }}"
 ```
 
-In the Enterprise Edition, you can assign a request to specific people or groups and follow every request on the new **Approvals** page, with notifications for reviewers and requesters. You can chain several approvals into one multi-step sign-off, and reviewers can decide from an App without opening Kestra. `Pause` and `HumanTask` keep working as before. See the [Approval task](/docs/workflow-components/approvals) and [Approvals in Kestra Enterprise](/docs/enterprise/governance/approvals).
+In the Enterprise Edition, you can assign a request to specific people or groups and follow every request on the new **Approvals** page, with notifications for reviewers and requesters. You can chain several approvals into one multi-step sign-off, and reviewers can decide from an App without opening Kestra. `Pause` and `HumanTask` keep working as before. See the [Approval task](/docs/workflow-components/approvals) and [Approvals in Kestra Enterprise](/docs/enterprise/governance/approvals), as well as a recent blog I teased the feature in using the [Jev decision model to triage support ticket](../support-triage-decision-model/index.md).
 
 ![The Approvals page listing four deployment approval requests, two pending with Review buttons and two resolved, one approved and one denied, with their deadlines and assignees](./approvals-page.png)
 
 ## Ecosystem: JetBrains Plugin, Agent Skills, and Script Libraries
 
-Flows are code, so it helps to write them where you write the rest of your code. The new [JetBrains plugin](/docs/ide-extensions/jetbrains) brings Kestra to IntelliJ IDEA, PyCharm, WebStorm, and the other JetBrains IDEs. It completes flow YAML from the plugins installed on your instance, checks it as you type, previews the flow's topology, and runs the flow from the editor with live logs.
+Flows are code, so it helps to write them where you write the rest of your code. The new [JetBrains plugin](/docs/ide-extensions/jetbrains) joins our [VS Code extension](/docs/ide-extensions/01.vscode/index.md) and brings Kestra to IntelliJ IDEA, PyCharm, WebStorm, and the other JetBrains IDEs. It completes flow YAML from the plugins installed on your instance, checks it as you type, previews the flow's topology, and runs the flow from the editor with live logs.
 
 ![A flow open in IntelliJ IDEA, with its graph in the Kestra Topology tool window and a successful execution in the Run tool window](./jetbrains-plugin.png)
 
@@ -174,8 +171,6 @@ Some forms need a list, like a set of disks, firewall rules, or users to onboard
 
 ![The Execute modal with the Additional disks TABLE input as a grid with size_gb, mountpoint, and label columns, two filled rows, and a third row flagged with missing required value under its required cells](./table-input-execute-modal.png)
 
-<!-- VERIFY: TABLE input Cloud availability (TODO in source). -->
-
 ## Reusable Inputs Editor
 
 Reusable Inputs, added in 2.0, let you define a set of inputs once per namespace and use it in any flow. Some of those sets have grown into real reference lists, like the bill of materials of an application, so in 2.1 each set gets its own editor. Edit it in No Code or YAML, paste rows from a spreadsheet, save a draft without affecting the flows that use it, and compare or restore earlier versions.
@@ -183,8 +178,6 @@ Reusable Inputs, added in 2.0, let you define a set of inputs once per namespace
 ![The editor of the vm_components set, with its YAML in the Code panel, its environment and components inputs in the No Code panel, and the components TABLE input open in a third panel with its columns and a defaults grid of four VMs](./reusable-inputs-editor.png)
 
 You can also keep a set up to date from a flow, for example by refreshing it from a CSV export every night with the new `Set` task. See [Reusable Inputs](/docs/workflow-components/reusable-inputs#edit-a-set-in-the-ui).
-
-<!-- VERIFY: the Set, List, and Delete tasks ship in the plugin-kestra release for 2.1 (merged to next/v2.1 in plugin-kestra#215, not released as of 2026-11-23). Drop the sentence about the Set task if they don't make GA. -->
 
 ## Webhook Responses
 
@@ -250,12 +243,6 @@ Storing cloud keys in Kestra secrets always meant one more thing to rotate. In 2
 This helps most when Kestra runs on-premises or on a different cloud from the one it needs to reach. Each tenant, or even a single namespace, can also get its own issuer, so one team's cloud account never trusts another team's flows. One thing to plan for: your Kestra URL has to be reachable over HTTPS from the internet, because that's where the provider checks each token.
 
 Keyless access is part of the Enterprise Edition. It isn't available on Kestra Cloud yet, so if you'd like it there, let your account team know. See [OIDC issuer](/docs/enterprise/auth/oidc-issuer).
-
-## Default Retention Policy
-
-Executions and logs tend to pile up until someone writes a purge flow, usually after the database has slowed down. Now, when you set up the Enterprise Edition or create a tenant, Kestra asks how long to keep executions and logs, with an option to keep failed ones, and creates a nightly retention flow for you. To change the policy later, you edit that flow like any other. See [Default retention flow](/docs/administrator-guide/purge#default-retention-flow).
-
-<!-- VERIFY: Cloud behavior of the default retention flow. -->
 
 ## Queue Backends
 
@@ -339,12 +326,15 @@ The [2.1 changelog](/docs/releases/changelog/v2.1.0) lists every other plugin im
 - [Flow trigger `waitForAllRetries`](/docs/workflow-components/triggers/flow-trigger#suppressing-intermediate-failure-alerts-during-retries): skip the failures between retries, so your alerting flows stay quiet for runs that recover.
 - [Invitations](/docs/enterprise/auth/invitations) (EE): invite up to 25 people at once with the same groups and roles.
 - [HTTPS behind a reverse proxy](/docs/configuration/observability-and-networking#secure-cookies): HSTS and secure cookies now work when Kestra sits behind a proxy that handles HTTPS.
+- [Default retention flow](/docs/administrator-guide/purge#default-retention-flow) (EE): when you set up the Enterprise Edition or create a tenant, Kestra asks how long to keep executions and logs, with an option to keep failed ones, and creates a nightly retention flow that you edit like any other.
 - [`PurgeMetrics`](/docs/administrator-guide/purge#purge-metrics): clean up execution metrics on their own, much faster than with a full execution purge.
 - Interrupt a task run: stop one running task and set it to `FAILED` or `CANCELLED`, while the rest of the execution carries on.
 - [Change your password](/docs/administrator-guide/basic-auth-troubleshooting#change-password): open-source users can change their Basic Auth password from the user menu.
 - [Unit test revisions](/docs/enterprise/governance/unit-tests) (EE): every save of a unit test creates a revision that you can browse, restore, or delete, as with flows.
 - [`Pause` resume inputs](/docs/workflow-components/tasks/flowable-tasks#pause): the descriptions and defaults of `onResume` inputs can use expressions, such as an earlier task's output.
 - Logs chart: drag across the chart on the **Logs** page to show only the logs from that time range.
+
+<!-- VERIFY: Cloud behavior of the default retention flow. -->
 
 The [2.1 changelog](/docs/releases/changelog/v2.1.0) lists every other improvement in this release.
 
