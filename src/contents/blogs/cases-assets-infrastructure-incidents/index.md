@@ -22,6 +22,10 @@ The example uses VMware vSphere, ServiceNow, and Ansible. Swapping the inventory
 - fixes run from the case, with an approval from the owning team when the fix could undo something deliberate
 - cases that resolve themselves once the check passes again, and escalate when nobody acknowledges them
 
+:::alert{type="info"}
+Kestra doesn't replace your monitoring tool or your CMDB. Detection here comes from vCenter events and checks, ServiceNow stays the system of record for tickets, and Kestra runs the loop between them: the case, the fix, the approval, and the resolution.
+:::
+
 ![Five open cases in Kestra: snapshot sprawl, a host in maintenance mode without a planned window, a disconnected ESXi host, a production VM powered off, and both members of a tier-1 service on one host, with their severities, SLA state, and assignee groups](./cases-open.webp)
 
 ## The estate as assets
@@ -235,7 +239,9 @@ Cases record an `SLA_ACKNOWLEDGEMENT_BREACHED` event when a case passes its ackn
 
 In this run, nobody acknowledged the `public-api` placement case within its 30-minute target. The breach was recorded at 11:21 AM. A minute later the case was Critical, assigned to `platform` and `platform-oncall`, and the escalation note said why.
 
-![The public-api placement case, now Critical with its acknowledgement SLA overdue, assigned to platform and platform-oncall, followed by the timeline: acknowledgement SLA breached at 11:21 AM, severity changed from HIGH to CRITICAL, and platform-oncall assigned with the escalation note](./case-escalated.webp)
+![The public-api placement case, now Critical with its acknowledgement SLA overdue and assigned to platform and platform-oncall](./case-escalated.webp)
+
+![The case timeline: acknowledgement SLA breached at 11:21 AM, severity changed from HIGH to CRITICAL at 11:22 AM, and platform-oncall assigned with the escalation note](./case-escalated-timeline.webp)
 
 ## Before you run it in production
 
@@ -262,7 +268,6 @@ Ansible Automation Platform runs Ansible well, with inventories, credentials, jo
 
 VMware Aria Automation is built around the VMware stack, with a self-service catalog, templates, and Orchestrator workflows. The flows in this post only touch vSphere in the inventory script and the actions, so the cases, assets, and approvals carry over to Proxmox, Nutanix, OpenStack, or a public cloud.
 
-Kestra isn't a monitoring tool or a CMDB. ServiceNow stays the system of record for tickets, and Kestra runs the loop between detection, ticket, fix, and resolution.
 
 ## Permissions
 
