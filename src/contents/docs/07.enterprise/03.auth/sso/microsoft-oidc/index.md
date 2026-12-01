@@ -67,3 +67,22 @@ micronaut:
 ```
 
 With these settings, Kestra is now configured to use OIDC for SSO with your chosen providers. Ensure that all placeholders are replaced with the actual values obtained during the provider's setup process.
+
+## Allow the first login
+
+At a user's first login, Kestra creates their account only if a tenant has a default role or the user has a pending [invitation](../../invitations/index.md). Otherwise, the login is refused. A group in the user's token isn't enough, because Kestra adds the user to their groups only after it creates the account.
+
+A default role gives every new SSO user the same permissions in its tenant, so keep it minimal. This one gives read-only access to flows and executions:
+
+```yaml
+kestra:
+  security:
+    default-role:
+      name: sso_viewer
+      description: "Read-only access for new SSO users"
+      permissions:
+        FLOW: ["READ"]
+        EXECUTION: ["READ"]
+```
+
+See [Default role](../../../../configuration/05.security-and-secrets/index.md#default-role).
