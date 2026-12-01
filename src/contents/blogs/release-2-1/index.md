@@ -8,8 +8,7 @@ authors:
     linkedin: https://www.linkedin.com/in/alex-emerich/
     image: aemerich
     role: Technical Writer
-# TODO: add header image, then uncomment
-# image: ./kestra-2-1-header.jpg
+image: ./kestra-2-1-header.jpg
 ---
 
 <!--
