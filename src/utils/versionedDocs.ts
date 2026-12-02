@@ -29,7 +29,7 @@ function compareVersionLabels(a: string, b: string): number {
  * released version to a normal versioned doc. Back to undefined once the
  * release is GA and the API agrees.
  */
-export const DOCS_LATEST_OVERRIDE: string | undefined = "2.0"
+export const DOCS_LATEST_OVERRIDE: string | undefined = undefined
 
 /**
  * The version this site's own /docs content is: the pin while one is set, else
