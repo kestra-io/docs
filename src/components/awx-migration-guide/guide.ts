@@ -21,7 +21,6 @@ const AAP_24_EOM =
 
 export const HERO = {
     title: "AWX and Ansible Automation Platform Migration Guide",
-    byline: "By Fernando Mattos, Solutions Marketing Lead",
     subhead: "Keep your playbooks. Replace the controller.",
     lead: "Moving off AWX, Ansible Tower or Red Hat Ansible Automation Platform? Your playbooks, roles and collections stay as they are. What moves is the controller configuration around them: job templates, surveys, credentials, schedules and workflow templates.",
     ctas: [

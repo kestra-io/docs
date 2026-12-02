@@ -88,7 +88,6 @@ export const GET: APIRoute = async ({ site }) => {
 
     const body = [
         `# ${HERO.title}`,
-        HERO.byline,
         `**${HERO.subhead}** ${HERO.lead}`,
         `## ${STATUS.title}\n\n${cards(STATUS.items)}\n\n${STATUS.after} [${STATUS.link.label}](${STATUS.link.href})`,
         `## Why Teams Leave AWX and AAP\n\n${cards(LEAVE)}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
