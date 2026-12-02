@@ -11,6 +11,7 @@ interface Props {
         | "cloud"
         | "vm"
         | "cluster"
+        | "gears"
     // Draws the figure in its dark palette on this ground colour, whatever
     // the page's theme: for figures that sit on a dark tile.
     dark?: string
@@ -38,6 +39,7 @@ const { name, dark } = Astro.props
     import cloud from "./illustrations/cloud.js"
     import cluster from "./illustrations/cluster.js"
     import vm from "./illustrations/vm.js"
+    import gears from "./illustrations/gears.js"
 
     const FIGURES = {
         deploy,
@@ -50,6 +52,7 @@ const { name, dark } = Astro.props
         cloud,
         cluster,
         vm,
+        gears,
     }
 
     function mountAll() {

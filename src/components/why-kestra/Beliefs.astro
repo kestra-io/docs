@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets"
 import Rails from "~/components/platform/Rails.astro"
+import HairlineFigure from "~/components/partners/HairlineFigure.astro"
 import manu from "~/components/about/assets/leaders/manu.jpg"
 
 const BELIEFS = [
@@ -24,24 +25,31 @@ const BELIEFS = [
 ---
 
 <section class="beliefs" aria-labelledby="why-beliefs">
-    <Rails>
-        <h2 id="why-beliefs">
-            Orchestration decides how fast a company moves,
-            <span>so the company should own it.</span>
-        </h2>
-        <ol>
-            {BELIEFS.map((belief, index) => (
-                <li>
-                    <span class="index" aria-hidden="true">
-                        {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div>
+    <Rails top="none">
+        <div class="layout">
+            <div class="head">
+                <div class="sticky">
+                    <div class="visual">
+                        <HairlineFigure name="gears" />
+                    </div>
+                    <h2 id="why-beliefs">
+                        Orchestration decides how fast a company moves,
+                        <span>so the company should own it.</span>
+                    </h2>
+                </div>
+            </div>
+            <ol>
+                {BELIEFS.map((belief, index) => (
+                    <li>
+                        <span class="index" aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
+                        </span>
                         <h3>{belief.title}</h3>
                         <p>{belief.text}</p>
-                    </div>
-                </li>
-            ))}
-        </ol>
+                    </li>
+                ))}
+            </ol>
+        </div>
         <figure class="quote">
             <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
                 <path d="M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z"></path>
@@ -69,7 +77,6 @@ const BELIEFS = [
 
 <style lang="scss">
     @use "./style/why" as *;
-    @use "/src/components/platform/style/platform" as *;
 
     .beliefs {
         @include band;
@@ -95,38 +102,124 @@ const BELIEFS = [
         @include heading;
     }
 
-    ol {
-        @include ruled-grid(2);
+    .layout {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        margin-inline: calc(-1 * var(--inset));
 
-        margin-top: 3rem;
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
 
-        @include media-breakpoint-up(lg) {
-            > :nth-child(3) {
-                border-left: 0;
+        @include media-breakpoint-down(xl) {
+            margin-inline: 0;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+    }
+
+    .head {
+        padding: 4.5rem var(--inset);
+
+        .sticky {
+            position: sticky;
+            top: calc(67px + 1.5rem);
+        }
+
+        .visual {
+            max-width: 20rem;
+            margin: -1.5rem 0 0.5rem -1.5rem;
+        }
+
+        @include media-breakpoint-down(lg) {
+            padding: 3.5rem var(--inset) 2.5rem;
+
+            .sticky {
+                position: static;
             }
 
-            > :nth-child(n + 3) {
-                border-top: var(--rule);
+            .visual {
+                display: none;
             }
         }
     }
 
-    li {
-        padding: 2.25rem 2rem 2.5rem;
+    ol {
+        margin: 0;
+        padding: 0;
+        border-left: 1px solid var(--ks-border-primary);
+        list-style: none;
 
-        &:hover .index {
-            color: var(--ks-content-link);
+        @include media-breakpoint-down(lg) {
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    li {
+        position: relative;
+        display: grid;
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+        column-gap: 1.5rem;
+        padding: 2.5rem var(--inset);
+        transition: background-color 0.3s ease;
+
+        & + li {
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--ks-content-primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        &:hover {
+            background: var(--ks-background-secondary);
+
+            &::before {
+                transform: none;
+            }
+
+            .index {
+                color: var(--ks-content-link);
+            }
+        }
+
+        .index {
+            grid-row: span 2;
         }
 
         @include media-breakpoint-down(md) {
-            padding: 1.75rem var(--inset) 2rem;
+            grid-template-columns: minmax(0, 1fr);
+            padding: 2rem var(--inset);
+
+            .index {
+                grid-row: auto;
+                margin-bottom: 1rem;
+            }
         }
     }
 
     .index {
         @include numeral;
-
-        margin-bottom: 1.25rem;
     }
 
     h3 {
@@ -153,7 +246,11 @@ const BELIEFS = [
         display: flex;
         flex-direction: column;
         gap: 2.5rem;
-        margin: -1px calc(-1 * var(--inset)) 0;
+        margin: 4.5rem calc(-1 * var(--inset)) 0;
+
+        @include media-breakpoint-down(md) {
+            margin-top: 3.5rem;
+        }
         padding: 3rem var(--inset);
         background: var(--surface);
 
@@ -179,10 +276,6 @@ const BELIEFS = [
 
         &::after {
             bottom: 0;
-        }
-
-        @include media-breakpoint-between(md, xl) {
-            margin-top: 3rem;
         }
 
         .glyph {
