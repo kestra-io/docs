@@ -56,8 +56,7 @@
         const tab = active.getBoundingClientRect()
         const left = tab.left - box.left
         const right = tab.right - box.right
-        if (left < padding) el.scrollLeft += left - padding
-        else if (right > -padding) el.scrollLeft += right + padding
+        if (left < padding || right > -padding) el.scrollLeft += left - padding
     }
 
     onMounted(revealActive)
