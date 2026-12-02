@@ -274,7 +274,7 @@ testCases:
 
 ### Using Inline Files Fixtures
 
-Let's assume that you want to add a Unit Test for the [data-engineering-pipeline](/blueprints?page=1&size=24&tags=data) tutorial flow.
+Let's assume that you want to add a Unit Test for the [data-engineering-pipeline](/blueprints-search?page=1&size=24&tags=data) tutorial flow.
 
 This flow uses multiple **file operations**:
 - the first task **extracts** data and passes it as a file to the `transform` task

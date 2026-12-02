@@ -58,7 +58,7 @@ All of these tools work in a similar way:
 3. Finally, you can directly add a schedule or trigger from the same UI so that the process runs on a regular basis.
 
 :::alert{type="info"}
-To see how you can orchestrate Fivetran connectors with [kestra](https://github.com/kestra-io/kestra), check our [Fivetran blueprints](/blueprints?q=fivetran) and the [plugin documentation](/plugins/plugin-fivetran).
+To see how you can orchestrate Fivetran connectors with [kestra](https://github.com/kestra-io/kestra), check our [Fivetran blueprints](/blueprints-search?q=fivetran) and the [plugin documentation](/plugins/plugin-fivetran).
 :::
 
 ### Why no-code is often not enough
@@ -121,7 +121,7 @@ Airbyte's monorepo allows it to centrally govern the connectors and ensure that 
 **How does Airbyte monetize?** [Airbyte Cloud](https://airbyte.com/solutions/airbyte-cloud) is a managed ELT platform in the Cloud. Apart from that, Airbyte offers a self-managed Enterprise plan as well as [Powered by Airbyte](https://airbyte.com/solutions/powered-by-airbyte) solution.
 
 :::alert{type="info"}
-To see how you can orchestrate Airbyte connectors with [kestra](https://github.com/kestra-io/kestra), check our [Airbyte blueprints](/blueprints?q=airbyte) and [the following Airbyte documentation page](https://docs.airbyte.com/operator-guides/using-kestra-plugin/).
+To see how you can orchestrate Airbyte connectors with [kestra](https://github.com/kestra-io/kestra), check our [Airbyte blueprints](/blueprints-search?q=airbyte) and [the following Airbyte documentation page](https://docs.airbyte.com/operator-guides/using-kestra-plugin/).
 :::
 
 <video autoplay muted loop>
@@ -135,23 +135,23 @@ This brings us to [CloudQuery](https://www.cloudquery.io/) and [dltHub](https://
 
 ### CloudQuery
 
-[CloudQuery](https://github.com/cloudquery/cloudquery) is an open-source ELT framework for developers. Data ingestion syncs can be executed from the terminal independently of the platform. You can maintain source and destination configuration in individual YAML files, and run those connectors locally, on a remote server, Kubernetes, serverless function, or from [kestra](/blueprints?q=cloudquery).
+[CloudQuery](https://github.com/cloudquery/cloudquery) is an open-source ELT framework for developers. Data ingestion syncs can be executed from the terminal independently of the platform. You can maintain source and destination configuration in individual YAML files, and run those connectors locally, on a remote server, Kubernetes, serverless function, or from [kestra](/blueprints-search?q=cloudquery).
 
-We'll discuss CloudQuery in more detail in another blog post. For now, make sure to check out our [CloudQuery plugin](https://github.com/kestra-io/plugin-cloudquery) and [blueprints](/blueprints?q=cloudquery).
+We'll discuss CloudQuery in more detail in another blog post. For now, make sure to check out our [CloudQuery plugin](https://github.com/kestra-io/plugin-cloudquery) and [blueprints](/blueprints-search?q=cloudquery).
 
 **How does CloudQuery monetize?** CloudQuery offers [premium connectors](https://www.cloudquery.io/integrations) for more advanced integrations, and there's also a plan for a [managed service](https://www.cloudquery.io/register-for-cloud) for running CloudQuery connectors in the cloud.
 
 
 ### dltHub
 
-[dltHub](https://github.com/dlt-hub/dlt) is a fairly new open-source data integration library. Note that it's not a platform but a library that you can use to build your own platform. This offers an unmatched level of flexibility, but it also requires a little more work to figure out the right deployment patterns. As a Python library, you can use dlt anywhere you can use Python. You can run dlt integration jobs from your laptop, remote server, cloud function, or from [kestra](/blueprints?q=dlt). dltHub connectors are distributed as extensions to the main dlt library.
+[dltHub](https://github.com/dlt-hub/dlt) is a fairly new open-source data integration library. Note that it's not a platform but a library that you can use to build your own platform. This offers an unmatched level of flexibility, but it also requires a little more work to figure out the right deployment patterns. As a Python library, you can use dlt anywhere you can use Python. You can run dlt integration jobs from your laptop, remote server, cloud function, or from [kestra](/blueprints-search?q=dlt). dltHub connectors are distributed as extensions to the main dlt library.
 
 One of the main selling points of dlt is that it's a lightweight Python-based framework, allowing you to create new connectors with automatic schema inference and schema evolution. You can transform your data along the way e.g. add a pseudomization step before loading data to the target destination. And there are custom decorators to configure incremental and merge loads in Python.
 
 **How does dltHub monetize?** dlt plans to offer an [integration hub](https://dlthub.com/) that might resemble a connector marketplace and a managed service for data integration. The monetization model looks similar to the one of CloudQuery, but it's too early to tell how the two products will compare commercially.
 
 :::alert{type="info"}
-To see end-to-end examples of orchestrating dlt data ingestion with Kestra, check our [dltHub blueprints](/blueprints?q=dlt).
+To see end-to-end examples of orchestrating dlt data ingestion with Kestra, check our [dltHub blueprints](/blueprints-search?q=dlt).
 :::
 
 ---

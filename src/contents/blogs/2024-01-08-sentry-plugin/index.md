@@ -543,7 +543,7 @@ triggers:
 
 After you’ve tried the examples above in your own environment, you’ll see how easy it is for business or technical users to add Sentry.io monitoring and alerting. From dev to production, whatever the size of your shop, Kestra and Sentry help create issues from workflows, successes or failures, but tracking them throughout any of your issues’ lifecycle stages. Together, Kestra and Sentry are fully capable of delivering enterprise-grade workflow automation and end-to-end observability.
 
-Kestra provides dashboards and metrics directly in the UI, as well as a number of other monitoring solutions that you can read about here: [Alerting & Monitoring](../../docs/10.administrator-guide/03.monitoring/index.md) or in our [Notification Blueprints](/blueprints?page=1&size=24&tags=17).
+Kestra provides dashboards and metrics directly in the UI, as well as a number of other monitoring solutions that you can read about here: [Alerting & Monitoring](../../docs/10.administrator-guide/03.monitoring/index.md) or in our [Notification Blueprints](/blueprints-search?page=1&size=24&tags=17).
 
 If you have any questions, reach out via [Slack](/slack) or open [a GitHub issue](https://github.com/kestra-io/kestra).
 

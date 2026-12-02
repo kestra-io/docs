@@ -241,6 +241,6 @@ The CI side of this is where it gets useful for larger teams: run `dbt build --s
 
 The choice of orchestrator shapes more than deployment mechanics. It shapes whether your data team can reason about the full pipeline in one place, whether engineers outside the dbt project can understand what's running and when, and whether failure surfaces quickly or silently.
 
-dbt Core handles transformation precisely. What wraps around it determines everything else. The fastest path to seeing this in practice is a [dbt Blueprint](/blueprints?tags=dbt): a production-ready template you can deploy and modify. For profiles management, manifest caching, and multi-environment setups, our [dbt orchestration docs](../../docs/use-cases/02.dbt/index.md) cover the full picture.
+dbt Core handles transformation precisely. What wraps around it determines everything else. The fastest path to seeing this in practice is a [dbt Blueprint](/blueprints-search?tags=dbt): a production-ready template you can deploy and modify. For profiles management, manifest caching, and multi-environment setups, our [dbt orchestration docs](../../docs/use-cases/02.dbt/index.md) cover the full picture.
 
 Running dbt across multiple teams with [namespace isolation](../../docs/07.enterprise/02.governance/07.namespace-management/index.md), RBAC, and audit logging? [Book a demo](/demo) to see those features in action.

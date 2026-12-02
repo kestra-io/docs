@@ -7,7 +7,14 @@
         @update:model-value="handleTagChange"
     >
         <div class="d-flex align-items-center justify-content-between">
-            <p class="fw-bold mb-0">{{ total }} Blueprints</p>
+            <p class="results-count mb-0" aria-live="polite">
+                <template v-if="total > 0">
+                    Showing <strong>{{ rangeStart }}–{{ rangeEnd }}</strong> of
+                    <strong>{{ total }}</strong>
+                    {{ total === 1 ? "blueprint" : "blueprints" }}
+                </template>
+                <template v-else>No blueprints match</template>
+            </p>
 
             <div class="d-flex align-items-center gap-2">
                 <CustomSelect
@@ -27,7 +34,6 @@
             :total-items="total"
             @update="changePage"
             :current-url="currentUrl"
-            compact
             nofollow
         />
     </ListsLayout>
@@ -55,6 +61,13 @@
 
     const normalizedTags = computed(() =>
         visibleTags(props.tags).map((t) => ({ id: t.name, label: t.name })),
+    )
+
+    const rangeStart = computed(() =>
+        Math.min(props.total, (props.currentPage - 1) * props.itemsPerPage + 1),
+    )
+    const rangeEnd = computed(() =>
+        Math.min(props.total, props.currentPage * props.itemsPerPage),
     )
 
     const sortBy = ref(props.sortBy ?? "A-Z")
@@ -141,3 +154,21 @@
         navigate(newUrl.pathname + newUrl.search)
     }
 </script>
+<style lang="scss" scoped>
+    .results-count {
+        font-size: $font-size-sm;
+        color: var(--ks-content-secondary);
+
+        strong {
+            color: var(--ks-content-primary);
+        }
+    }
+
+    // Numbered pages don't fit on a phone: keep the arrows and the current
+    // page only. The "Showing 121–144 of 939" line above still gives context.
+    @include media-breakpoint-down(md) {
+        :deep(.pagination .page-item:not(.active):has(.page-list-item)) {
+            display: none;
+        }
+    }
+</style>

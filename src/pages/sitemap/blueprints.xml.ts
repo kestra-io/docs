@@ -22,5 +22,10 @@ export const GET: APIRoute = async () => {
         // `Blueprint.id` is declared as a number in src/type.d.ts but the API returns a slug.
         .map((r) => ({ loc: `https://kestra.io/blueprints/${r.id}`, lastmod: formatLastMod(r.updatedAt) }))
 
-    return sitemapResponse([...categoryUrls, ...urls])
+    const landingUrls = [
+        { loc: "https://kestra.io/blueprints" },
+        { loc: "https://kestra.io/blueprints-search" },
+    ]
+
+    return sitemapResponse([...landingUrls, ...categoryUrls, ...urls])
 }

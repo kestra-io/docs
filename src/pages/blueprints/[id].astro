@@ -236,7 +236,7 @@ if (isCategoryPage && category) {
                                     <div class="subcategory-row-head">
                                         <h3>{row.name}</h3>
                                         <a
-                                            href={`/blueprints?tags=${encodeURIComponent(`${category.name},${row.name}`)}`}
+                                            href={`/blueprints-search?tags=${encodeURIComponent(`${category.name},${row.name}`)}`}
                                             rel="nofollow"
                                             class="see-more"
                                         >
@@ -299,7 +299,7 @@ if (isCategoryPage && category) {
                                               : "No blueprints tagged with this category yet."}
                                     </p>
                                     <a
-                                        href="/blueprints"
+                                        href="/blueprints-search"
                                         class="btn btn-primary"
                                     >
                                         Clear all filters

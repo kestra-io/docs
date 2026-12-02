@@ -5,7 +5,7 @@
 
             <div class="chips">
                 <span
-                    v-for="tag in tagChips"
+                    v-for="tag in visibleTagChips"
                     :key="`tag-${tag}`"
                     class="chip chip-category"
                 >
@@ -51,9 +51,11 @@
                 ref="searchInput"
                 type="text"
                 :placeholder="
-                    tagChips.length || toolChips.length || qChip
+                    visibleTagChips.length || toolChips.length || qChip
                         ? ''
-                        : 'Search blueprints by keyword, plugin, or category...'
+                        : searchMode
+                          ? 'Filter by keyword or plugin (Slack, Snowflake, dbt...)'
+                          : 'Search blueprints by keyword, plugin, or category...'
                 "
                 v-model="inputText"
                 @focus="isFocused = true"
@@ -163,7 +165,15 @@
         tools?: string
         toolIndex: ToolOption[]
         coreToolIndex?: ToolOption[]
+        // "search": used on /blueprints-search, where category pills own the
+        // category filter. The box then handles only keywords and tools,
+        // keeps the selected category in the URL, and never jumps to a
+        // category landing page.
+        mode?: "default" | "search"
+        autofocus?: boolean
     }>()
+
+    const searchMode = computed(() => props.mode === "search")
 
     const inputText = ref("")
     const isFocused = ref(false)
@@ -188,15 +198,19 @@
             : [],
     )
 
+    const visibleTagChips = computed<string[]>(() =>
+        searchMode.value ? [] : tagChips.value,
+    )
+
     const qChip = computed<string>(() => props.q?.trim() ?? "")
 
     onMounted(() => {
-        searchInput.value?.focus()
+        if (props.autofocus !== false) searchInput.value?.focus()
     })
 
     const matchingCategories = computed<string[]>(() => {
         const q = inputText.value.trim().toLowerCase()
-        if (!q) return []
+        if (!q || searchMode.value) return []
         return CATEGORY_NAMES.filter(
             (name) =>
                 name.toLowerCase().includes(q) &&
@@ -293,9 +307,9 @@
             return
         }
 
-        const cat = CATEGORY_NAMES.find(
-            (name) => name.toLowerCase() === typedLower,
-        )
+        const cat = searchMode.value
+            ? undefined
+            : CATEGORY_NAMES.find((name) => name.toLowerCase() === typedLower)
         if (cat) {
             selectTagChip(cat)
             return
@@ -319,7 +333,7 @@
             removeQChip()
         } else if (toolChips.value.length > 0) {
             removeToolChip(toolChips.value[toolChips.value.length - 1])
-        } else if (tagChips.value.length > 0) {
+        } else if (visibleTagChips.value.length > 0) {
             removeTagChip(tagChips.value[tagChips.value.length - 1])
         }
     }
@@ -386,7 +400,10 @@
             .map((t) => t.trim())
             .filter(Boolean)
         const soloSlug =
-            !nextQ && nextTools.length === 0 && nextTagList.length === 1
+            !searchMode.value &&
+            !nextQ &&
+            nextTools.length === 0 &&
+            nextTagList.length === 1
                 ? CATEGORY_SLUG_BY_NAME[nextTagList[0]]
                 : undefined
         if (soloSlug) {
@@ -394,7 +411,7 @@
             return
         }
 
-        url.pathname = "/blueprints"
+        url.pathname = "/blueprints-search"
 
         if (nextQ) url.searchParams.set("q", nextQ)
         else url.searchParams.delete("q")
