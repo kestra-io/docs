@@ -128,4 +128,4 @@ In Kestra Enterprise and Kestra Cloud, the same plugins also record [assets](/do
 
 ## Try it
 
-The billing flow is available as the [Usage-Based Billing with dbt, DuckDB, and an Audit Gate](/blueprints/usage-billing-dbt-duckdb) blueprint, with the dbt project included. Run it for a closed month and open the **Artifacts** tab of the execution. To see how artifacts work, or to build one for your own plugin, read [plugin artifacts and assets](/docs/concepts/plugin-artifacts-vs-assets).
+To see how artifacts work, or to build one for your own plugin, read [plugin artifacts and assets](/docs/concepts/plugin-artifacts-vs-assets).
