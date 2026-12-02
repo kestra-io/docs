@@ -1,0 +1,175 @@
+import { describe, expect, it } from "vitest"
+import { describeCron, nextRuns, parseCron, resolveWallTime, toAws, toQuartz, toSpring } from "./cron"
+
+const parse = (expression: string) => {
+    const result = parseCron(expression)
+    if (!result.ok || !result.fields) throw new Error(result.error)
+    return result.fields
+}
+
+const iso = (dates: Date[]) => dates.map((d) => d.toISOString())
+
+describe("parseCron", () => {
+    it("accepts names, ranges, steps and lists", () => {
+        const fields = parse("*/15 9-17 1,15 JAN-MAR MON-FRI")
+        expect([...fields.minute.values]).toEqual([0, 15, 30, 45])
+        expect([...fields.hour.values]).toHaveLength(9)
+        expect([...fields.month.values]).toEqual([1, 2, 3])
+        expect([...fields.dayOfWeek.values]).toEqual([1, 2, 3, 4, 5])
+    })
+
+    it("treats day-of-week 7 as Sunday", () => {
+        expect([...parse("0 0 * * 7").dayOfWeek.values]).toEqual([0])
+    })
+
+    it("expands nicknames", () => {
+        const result = parseCron("@weekly")
+        expect(result.ok).toBe(true)
+        expect(result.expression).toBe("0 0 * * 0")
+    })
+
+    it.each([
+        ["60 * * * *", 0],
+        ["* 24 * * *", 1],
+        ["* * 0 * *", 2],
+        ["* * * 13 *", 3],
+        ["* * * * 8", 4],
+        ["5-1 * * * *", 0],
+        ["*/0 * * * *", 0],
+        ["? * * * *", 0],
+        ["0 0 L * *", 2],
+        ["0 0 * * 5#3", 4],
+    ])("rejects %s in field %i", (expression, field) => {
+        const result = parseCron(expression)
+        expect(result.ok).toBe(false)
+        expect(result.errorField).toBe(field)
+    })
+
+    it("explains a six-field expression", () => {
+        expect(parseCron("0 0 12 * * ?").error).toMatch(/seconds field/)
+    })
+})
+
+describe("describeCron", () => {
+    it.each([
+        ["* * * * *", "Every minute."],
+        ["*/5 * * * *", "Every 5 minutes."],
+        ["0 * * * *", "Every hour, on the hour."],
+        ["0 22 * * 1-5", "At 22:00, on Monday through Friday."],
+        ["30 6 * * *", "At 06:30."],
+        ["0 9,17 * * *", "At 09:00 and 17:00."],
+        ["0 0 1 * *", "At 00:00, on the 1st of the month."],
+        ["*/15 9-17 * * *", "Every 15 minutes, between 09:00 and 17:59."],
+        ["0 9-17 * * 1-5", "At minute 0 of every hour from 09:00 through 17:00, on Monday through Friday."],
+        ["0 */2 * * *", "Every 2 hours, at minute 0."],
+        ["0 0 1 */3 *", "At 00:00, on the 1st of the month, every 3 months (January, April, July and October)."],
+        ["0 0 1,15 * 1", "At 00:00, on the 1st and 15th of the month, or on Monday."],
+        ["0 8 * * SAT,SUN", "At 08:00, on Saturday and Sunday."],
+    ])("%s", (expression, text) => {
+        expect(describeCron(parse(expression))).toBe(text)
+    })
+})
+
+describe("nextRuns", () => {
+    const from = new Date("2026-12-01T10:00:00Z") // a Tuesday
+
+    it("lists weekday runs in UTC", () => {
+        expect(iso(nextRuns(parse("0 22 * * 1-5"), from, 4, "UTC"))).toEqual([
+            "2026-12-01T22:00:00.000Z",
+            "2026-12-02T22:00:00.000Z",
+            "2026-12-03T22:00:00.000Z",
+            "2026-12-04T22:00:00.000Z",
+        ])
+    })
+
+    it("evaluates the expression in the chosen time zone", () => {
+        // 09:00 in Paris is 08:00 UTC in winter.
+        expect(iso(nextRuns(parse("0 9 * * *"), from, 1, "Europe/Paris"))).toEqual(["2026-12-02T08:00:00.000Z"])
+    })
+
+    it("uses OR when both day fields are restricted", () => {
+        const runs = iso(nextRuns(parse("0 0 1 * 5"), from, 3, "UTC"))
+        // Friday 4 Dec, Friday 11 Dec, Friday 18 Dec (1 Dec 00:00 is already past).
+        expect(runs).toEqual(["2026-12-04T00:00:00.000Z", "2026-12-11T00:00:00.000Z", "2026-12-18T00:00:00.000Z"])
+    })
+
+    it("uses AND when a day field starts with *", () => {
+        // Odd days of the month that are also Mondays.
+        const runs = nextRuns(parse("0 0 */2 * 1"), from, 3, "UTC")
+        for (const run of runs) {
+            expect(run.getUTCDay()).toBe(1)
+            expect(run.getUTCDate() % 2).toBe(1)
+        }
+    })
+
+    it("finds the next 29 February", () => {
+        expect(iso(nextRuns(parse("0 0 29 2 *"), from, 1, "UTC"))).toEqual(["2028-02-29T00:00:00.000Z"])
+    })
+
+    it("returns nothing for a date that never exists", () => {
+        expect(nextRuns(parse("0 0 30 2 *"), from, 1, "UTC")).toEqual([])
+    })
+
+    it("moves a time skipped by daylight saving forward by the gap", () => {
+        // 29 March 2026: Paris clocks jump from 02:00 to 03:00, so 02:30 runs at 03:30 CEST.
+        const runs = iso(nextRuns(parse("30 2 * * *"), new Date("2026-03-28T12:00:00Z"), 2, "Europe/Paris"))
+        expect(runs).toEqual(["2026-03-29T01:30:00.000Z", "2026-03-30T00:30:00.000Z"])
+    })
+
+    it("runs once for several matches in a skipped hour", () => {
+        const runs = iso(nextRuns(parse("*/15 2 * * *"), new Date("2026-03-28T12:00:00Z"), 2, "Europe/Paris"))
+        expect(runs).toEqual(["2026-03-29T01:00:00.000Z", "2026-03-30T00:00:00.000Z"])
+    })
+
+    it("adds no run when the moved time is already a regular run", () => {
+        const runs = iso(nextRuns(parse("0 * * * *"), new Date("2026-03-29T00:30:00Z"), 2, "Europe/Paris"))
+        // 02:00 does not exist and moves to 03:00, which the schedule already has.
+        expect(runs).toEqual(["2026-03-29T01:00:00.000Z", "2026-03-29T02:00:00.000Z"])
+    })
+
+    it("runs a daily schedule once in a repeated hour", () => {
+        // 25 October 2026: Paris clocks go back from 03:00 to 02:00.
+        const runs = iso(nextRuns(parse("30 2 * * *"), new Date("2026-10-24T12:00:00Z"), 2, "Europe/Paris"))
+        expect(runs).toEqual(["2026-10-25T00:30:00.000Z", "2026-10-26T01:30:00.000Z"])
+    })
+
+    it("runs an hourly schedule at each occurrence of a repeated hour", () => {
+        const runs = iso(nextRuns(parse("0 * * * *"), new Date("2026-10-24T23:30:00Z"), 3, "Europe/Paris"))
+        // 02:00 CEST, 02:00 CET, 03:00 CET.
+        expect(runs).toEqual(["2026-10-25T00:00:00.000Z", "2026-10-25T01:00:00.000Z", "2026-10-25T02:00:00.000Z"])
+    })
+})
+
+describe("resolveWallTime", () => {
+    it("returns both instants of a repeated time", () => {
+        const resolved = resolveWallTime({ year: 2026, month: 10, day: 25, hour: 2, minute: 30 }, "Europe/Paris")
+        expect(resolved).toEqual({ kind: "repeated", epochs: [Date.parse("2026-10-25T00:30:00Z"), Date.parse("2026-10-25T01:30:00Z")] })
+    })
+
+    it("flags a skipped time", () => {
+        const resolved = resolveWallTime({ year: 2026, month: 3, day: 29, hour: 2, minute: 30 }, "Europe/Paris")
+        expect(resolved).toEqual({ kind: "gap", epoch: Date.parse("2026-03-29T01:30:00Z") })
+    })
+})
+
+describe("dialects", () => {
+    it("converts to Quartz with a ? day field and named weekdays", () => {
+        expect(toQuartz(parse("0 22 * * 1-5")).expression).toBe("0 0 22 ? * MON-FRI")
+        expect(toQuartz(parse("*/5 * * * *")).expression).toBe("0 */5 * * * ?")
+        expect(toQuartz(parse("0 0 1 * *")).expression).toBe("0 0 0 1 * ?")
+        expect(toQuartz(parse("0 8 * * 0,6")).expression).toBe("0 0 8 ? * SUN,SAT")
+    })
+
+    it("converts to AWS EventBridge", () => {
+        expect(toAws(parse("0 22 * * 1-5")).expression).toBe("cron(0 22 ? * MON-FRI *)")
+    })
+
+    it("refuses both day fields for Quartz and AWS", () => {
+        expect(toQuartz(parse("0 0 1 * 1")).ok).toBe(false)
+        expect(toAws(parse("0 0 1 * 1")).ok).toBe(false)
+    })
+
+    it("adds a seconds field for Spring", () => {
+        expect(toSpring(parse("0 22 * * 1-5")).expression).toBe("0 0 22 * * 1-5")
+    })
+})
