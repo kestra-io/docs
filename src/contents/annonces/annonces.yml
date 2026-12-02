@@ -1,3 +1,8 @@
+- id: 4
+  tag: "🎉 Kestra 2.1"
+  linkText: "Kestra 2.1 is out: Kestra itself is now an MCP server."
+  tail: "Read the release post"
+  href: "/blogs/release-2-1"
 - id: 3
   tag: "🎉 30k stars"
   linkText: "Kestra just crossed 30,000 GitHub stars, thank you."
