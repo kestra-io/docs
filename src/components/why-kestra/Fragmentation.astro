@@ -4,7 +4,7 @@ import AiGovernance from "~/components/home/AiGovernance.astro"
 import ControlPlaneMap from "./ControlPlaneMap.astro"
 ---
 
-<AiGovernance mascot={false} bridge={false} foot={false}>
+<AiGovernance mascot={false} bridge={false} foot={false} edges="tall">
     <Fragment slot="title">
         Unified Orchestration <span class="muted">will become critical.</span>
     </Fragment>
@@ -33,6 +33,32 @@ import ControlPlaneMap from "./ControlPlaneMap.astro"
 
 <style lang="scss">
     :global(section.ai-governance:has(.points)) {
+        --line: rgba(255, 255, 255, 0.11);
+
+        background: linear-gradient(
+            180deg,
+            var(--bg) 0%,
+            var(--bg) 30%,
+            #0b0b0e 70%,
+            var(--night) 100%
+        );
+
+        :global(.rails) {
+            padding-top: 6rem;
+
+            @include media-breakpoint-down(md) {
+                padding-top: 4.5rem;
+            }
+        }
+
+        :global(.head) {
+            margin-bottom: 4.5rem;
+
+            @include media-breakpoint-down(md) {
+                margin-bottom: 3rem;
+            }
+        }
+
         :global(.planet),
         :global(.horizon) {
             display: none;
@@ -71,23 +97,54 @@ import ControlPlaneMap from "./ControlPlaneMap.astro"
             padding: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
             font-size: $font-size-md;
             line-height: 1.6;
-            color: #c3c0e4;
+            color: #ffffff;
+            position: relative;
             transition: background-color 0.3s ease;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: -1px;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background: #ffffff;
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            }
 
             :global(svg) {
                 display: block;
-                width: 1.75rem;
-                height: 1.75rem;
+                width: 1.5rem;
+                height: 1.5rem;
                 margin-bottom: 1.25rem;
-                color: #a3a3b1;
-                transition: color 0.3s ease;
+                color: #ffffff;
             }
 
             &:hover {
-                background: rgba(255, 255, 255, 0.03);
+                background: rgba(255, 255, 255, 0.04);
 
-                :global(svg) {
-                    color: #b48cff;
+                &::before {
+                    transform: none;
+                }
+            }
+
+            &:nth-child(1):hover :global(svg) {
+                animation: jolt 0.5s ease;
+            }
+
+            &:nth-child(2):hover :global(svg) {
+                animation: rattle 0.5s ease;
+            }
+
+            &:nth-child(3):hover :global(svg) {
+                animation: alarm 0.9s ease;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                &:hover :global(svg) {
+                    animation: none;
                 }
             }
 
@@ -99,6 +156,39 @@ import ControlPlaneMap from "./ControlPlaneMap.astro"
                     border-top: 1px solid rgba(255, 255, 255, 0.11);
                 }
             }
+        }
+    }
+
+    @keyframes jolt {
+        30% {
+            transform: translate(-3px, 2px) rotate(-12deg);
+        }
+
+        60% {
+            transform: translate(2px, -1px) rotate(8deg);
+        }
+    }
+
+    @keyframes rattle {
+        20%,
+        60% {
+            transform: rotate(-10deg);
+        }
+
+        40%,
+        80% {
+            transform: rotate(10deg);
+        }
+    }
+
+    @keyframes alarm {
+        25%,
+        75% {
+            transform: scale(1.25);
+        }
+
+        50% {
+            transform: scale(1);
         }
     }
 </style>
