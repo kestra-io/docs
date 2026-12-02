@@ -10,22 +10,22 @@ faq:
   - question: "What type of database is MongoDB?"
     answer: "MongoDB is a document-oriented NoSQL database. It stores data in flexible, JSON-like documents called BSON (Binary JSON), which can have varying structures. This allows for rich, hierarchical data representation, unlike the flat key-value pairs of a key-value store."
   - question: "What is a key-value database?"
-    answer: "A key-value database is a simple NoSQL data store that uses a unique key to retrieve an associated value. It offers high performance for basic read/write operations (get, put, delete) but lacks complex querying capabilities, indexing, or schema enforcement. Examples include Redis, Memcached and etcd; Amazon DynamoDB supports both key-value and document data models."
-  - question: "Is MongoDB still relevant in 2026?"
-    answer: "Yes. MongoDB is still widely used for applications that store semi-structured data, and it keeps shipping new versions and its managed Atlas service. Whether it fits depends on your data model and query patterns rather than on its age."
+    answer: "A key-value database is a simple NoSQL data store that uses a unique key to retrieve an associated value. It offers high performance for basic read/write operations (get, put, delete) but lacks complex querying capabilities, indexing, or schema enforcement. Examples include Memcached and etcd. Redis goes further with typed values (hashes, lists, sorted sets), and Amazon DynamoDB supports both key-value and document data models."
+  - question: "Is MongoDB still widely used?"
+    answer: "Yes. MongoDB is widely used for applications that store semi-structured data, both self-hosted and through its managed Atlas service. Whether it fits depends on your data model and query patterns rather than on its age."
   - question: "What are the four types of NoSQL databases?"
-    answer: "The four main types of NoSQL databases are: Document databases (e.g., MongoDB, Couchbase), Key-value stores (e.g., Redis, DynamoDB), Column-family stores (e.g., Cassandra, HBase), and Graph databases (e.g., Neo4j, Amazon Neptune). Each type is optimized for different data models and use cases."
+    answer: "The four main types of NoSQL databases are: Document databases (e.g., MongoDB, Couchbase), Key-value stores (e.g., Memcached, etcd, Redis), Column-family stores (e.g., Cassandra, HBase), and Graph databases (e.g., Neo4j, Amazon Neptune). Each type is optimized for different data models and use cases."
   - question: "What are the disadvantages of MongoDB?"
     answer: "Single-document writes are atomic, and multi-document ACID transactions exist since MongoDB 4.0, but they add overhead and are not the default way to model data. A flexible schema can let inconsistent documents in unless you use schema validation, joins across collections ($lookup) are less natural than in SQL, and storing field names in every document can increase storage compared to relational tables."
   - question: "What is the most used NoSQL database?"
     answer: "MongoDB is consistently among the most popular NoSQL databases and leads the document-store category in the DB-Engines popularity ranking. Rankings change monthly, so check the current list before relying on a position."
 ---
 
-> **TL;DR** — No. MongoDB is a **document-oriented database**, not a key-value store. Its BSON documents contain field-value pairs, but MongoDB can query and index any field, run aggregations, and wrap several documents in one ACID transaction. You can use it like a key-value store by looking up only `_id`, but that ignores most of what it does.
+> **TL;DR** — No. MongoDB is a **document-oriented database**, not a key-value store. Its BSON documents contain field-value pairs, but MongoDB can query and index any field, run aggregations, and wrap several documents in one ACID (atomicity, consistency, isolation, durability) transaction. You can use it like a key-value store by looking up only `_id`, but that ignores most of what it does.
 
-Many developers encounter MongoDB's flexible, JSON-like structure and wonder if it's just a more advanced key-value store. The confusion comes from how documents look: they are made of field-value pairs. The architecture underneath is different, and it puts MongoDB in another category of NoSQL databases.
+MongoDB documents are made of field-value pairs, which is why MongoDB gets mistaken for a key-value store. The architecture underneath is different, and it puts MongoDB in another category of NoSQL databases.
 
-Getting this right matters for data modeling and for choosing the right database. This article explains why MongoDB is a document-oriented database, compare its capabilities with those of true key-value stores, and shows how Kestra orchestrates complex operations across these diverse NoSQL models.
+Getting this right matters for data modeling and for choosing the right database. This article shows where the two models differ in practice and how to run a re-runnable MongoDB load with Kestra.
 
 ## MongoDB: A Document Database, Not Just Key-Value
 
@@ -47,14 +47,16 @@ A key-value database is the simplest form of NoSQL database. It stores data as a
 
 The table below highlights the core differences:
 
-| Feature | Key-Value Database (e.g., Redis) | Document Database (MongoDB) |
+| Feature | Basic key-value store (e.g., Memcached, etcd) | Document Database (MongoDB) |
 |---|---|---|
 | **Data Model** | A unique key maps to an opaque value (string, blob, number). | A unique key (`_id`) maps to a structured BSON document. |
 | **Schema** | Schema-less; the application is responsible for interpreting the value. | Flexible schema; the database understands the document structure. |
 | **Querying** | Limited to key-based lookups. | Rich query language for filtering on any field, including nested ones. |
 | **Indexing** | Primary key index only. | Secondary indexes on any field for fast queries. |
 | **Atomic Operations** | Typically atomic at the level of a single key. | Atomic at the single-document level; [multi-document ACID transactions](https://www.mongodb.com/docs/manual/core/transactions/) since MongoDB 4.0. |
-| **Typical Use Cases** | Caching, session stores, leaderboards, real-time counters. | Content management, user profiles, product catalogs, semi-structured data. |
+| **Typical Use Cases** | Caching, session stores, counters, configuration data (etcd). | Content management, user profiles, product catalogs, semi-structured data. |
+
+Redis sits in between: values are typed structures (hashes, lists, sorted sets), and Redis Search adds secondary indexes on hash and JSON fields.
 
 NoSQL databases are not a monolith. The four main types (document, key-value, column-family, and graph) are each designed to solve different problems. Choosing the right one depends entirely on your application's data model and access patterns. For more on this, see our guides to [OLTP databases](/blogs/2024-03-19-oltp-databases-guide) and [vector databases](/blogs/2024-03-18-guide-vector-databases).
 
@@ -64,7 +66,7 @@ While MongoDB is powerful on its own, production environments require managing c
 
 *   **Data Ingestion:** Automate the process of fetching data from APIs, files, or message queues, transforming it, and loading it into MongoDB collections.
 *   **Change Data Capture (CDC):** React to real-time changes in your MongoDB database using tools like [Debezium](/plugins/plugin-debezium-mongodb) to trigger downstream workflows, such as updating a search index or a data warehouse.
-*   **Data Synchronization:** Keep MongoDB in sync with other systems, like a [PostgreSQL](/orchestration/postgres) reporting database or a CRM, by orchestrating ETL/ELT pipelines.
+*   **Data Synchronization:** Keep MongoDB in sync with other systems, like a [PostgreSQL](/orchestration/postgres) reporting database or a CRM, by orchestrating ETL or ELT (extract, transform, load, or extract, load, transform) pipelines.
 *   **Database Maintenance:** Schedule and automate routine tasks like creating backups, compacting collections, running validation rules, or purging old data to ensure optimal performance and data integrity.
 *   **Complex Workflows:** Chain multiple MongoDB operations together, handle errors with retries and alerts, and manage dependencies between tasks in a reliable and observable way.
 

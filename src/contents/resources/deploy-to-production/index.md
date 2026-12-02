@@ -37,7 +37,7 @@ A typical software delivery pipeline moves code through a sequence of environmen
 2.  **Staging:** A pre-production environment that mirrors the production setup as closely as possible. Code from multiple developers is integrated here for quality assurance (QA), integration testing, and user acceptance testing (UAT). Staging is the final gate before a change is approved for production.
 3.  **Production (Prod):** The live environment that end-users interact with. Code that reaches this stage has been thoroughly tested and verified. Deployments to production must be handled with care to avoid service disruptions.
 
-It also helps to distinguish deploying from releasing. A **deployment** installs a specific version of software into an environment. A **release** makes that software available to users. [Feature flags](https://martinfowler.com/bliki/FeatureFlag.html) and [canary releases](https://martinfowler.com/bliki/CanaryRelease.html) let teams deploy new code to production without exposing it to everyone at once, separating the technical rollout from the business decision. For more details on best practices, check the guide on moving from [development to production](/docs/best-practices/from-dev-to-prod).
+It also helps to distinguish deploying from releasing. A **deployment** installs a specific version of software into an environment. A **release** makes that software available to users. [Feature flags](https://martinfowler.com/bliki/FeatureFlag.html) and [canary releases](https://martinfowler.com/bliki/CanaryRelease.html) let teams deploy new code to production without exposing it to everyone at once, separating the technical rollout from the business decision.
 
 ## Why Production Deployment Needs Orchestration
 
@@ -55,7 +55,7 @@ The [DORA research program](https://dora.dev/research/) links frequent, reliable
 
 ## Orchestrate Your Production Deployment with Kestra: A CI/CD Pipeline Example
 
-A declarative orchestrator like Kestra lets you define the whole multi-stage pipeline in one YAML file. This example is triggered by a push webhook from the Git provider: it builds and tests the pushed commit, deploys it to staging, runs integration tests, pauses for approval, then deploys the same commit to production, with a rollback that only runs if the production step fails.
+A declarative orchestrator like Kestra lets you define the whole multi-stage pipeline in one YAML file. This example is triggered by a push webhook from the Git provider: it builds and tests the pushed commit, pushes one image tagged with the commit SHA, deploys that image to staging, runs integration tests, pauses for approval, then deploys the same image to production, with a rollback that only runs if the production step fails.
 
 ```yaml
 id: cicd-pipeline-with-approval
@@ -65,6 +65,7 @@ triggers:
   - id: github_push
     type: io.kestra.plugin.core.trigger.Webhook
     key: "{{ secret('DEPLOY_WEBHOOK_KEY') }}"
+    when: "{{ trigger.body.ref == 'refs/heads/main' }}"
 
 tasks:
   - id: build_and_stage
@@ -74,6 +75,7 @@ tasks:
         type: io.kestra.plugin.git.Clone
         url: https://github.com/your-org/my-app.git
         commit: "{{ trigger.body.after }}"
+        username: "{{ secret('GITHUB_USERNAME') }}"
         password: "{{ secret('GITHUB_TOKEN') }}"
 
       - id: build_and_test
@@ -82,11 +84,22 @@ tasks:
         commands:
           - ./gradlew build test
 
+      - id: push_image
+        type: io.kestra.plugin.docker.cli.Build
+        dockerfile: Dockerfile
+        tags:
+          - "registry.example.com/my-app:{{ trigger.body.after }}"
+        push: true
+        credentials:
+          registry: registry.example.com
+          username: "{{ secret('REGISTRY_USERNAME') }}"
+          password: "{{ secret('REGISTRY_PASSWORD') }}"
+
       - id: deploy_to_staging
         type: io.kestra.plugin.scripts.shell.Commands
         containerImage: eclipse-temurin:21
         commands:
-          - ./deploy.sh staging
+          - ./deploy.sh staging "registry.example.com/my-app:{{ trigger.body.after }}"
 
       - id: run_integration_tests
         type: io.kestra.plugin.scripts.shell.Commands
@@ -107,13 +120,14 @@ tasks:
         type: io.kestra.plugin.git.Clone
         url: https://github.com/your-org/my-app.git
         commit: "{{ trigger.body.after }}"
+        username: "{{ secret('GITHUB_USERNAME') }}"
         password: "{{ secret('GITHUB_TOKEN') }}"
 
       - id: deploy_to_production
         type: io.kestra.plugin.scripts.shell.Commands
         containerImage: eclipse-temurin:21
         commands:
-          - ./deploy.sh production
+          - ./deploy.sh production "registry.example.com/my-app:{{ trigger.body.after }}"
     errors:
       - id: rollback_production
         type: io.kestra.plugin.scripts.shell.Commands
@@ -137,8 +151,8 @@ errors:
 
 **What's worth noticing in this flow:**
 
-*   **Declarative Pipeline:** The entire deployment process is defined in one YAML file, making it easy to version, review, and understand. Both stages clone the exact commit from the push event with the [Git plugin](/plugins/plugin-git), so production gets what staging tested.
-*   **Human-in-the-Loop Approval:** The `Pause` task creates a manual approval gate. The workflow stops and waits for a team member to resume it from the UI or API. If nobody approves within four hours, the execution is cancelled and nothing reaches production.
+*   **Declarative Pipeline:** The entire deployment process is defined in one YAML file, making it easy to version, review, and understand. The `push_image` task builds the pushed commit once and tags the image with its SHA; both deploy steps deploy that tag, so production runs the exact artifact staging tested. Both stages clone the same commit with the [Git plugin](/plugins/plugin-git) only to get the deploy scripts. The `when` condition on the trigger ignores pushes to other branches and tags.
+*   **Human-in-the-Loop Approval:** The `Pause` task creates a manual approval gate. The workflow stops and waits for a team member to resume it from the UI or API. If nobody approves within four hours, the execution is cancelled and nothing reaches production. A cancellation is not a failure, so `notify_failure` does not run and no Slack message is sent; set `behavior: FAIL` if a timed-out approval should alert.
 *   **Scoped Rollback:** The rollback is attached to the production `WorkingDirectory` only, so a failed build or staging test never triggers a production rollback. The flow-level `errors` block sends the Slack alert for any failure.
 *   **Integrated Notifications:** The workflow communicates its status directly to a Slack channel, providing immediate visibility into both successful and failed deployments without requiring anyone to check a dashboard. 
 
@@ -163,8 +177,8 @@ By automating [provisioning and deployment](/use-cases/provisioning-and-deployme
 
 *   [**Pipeline as Code:** A Guide to Versioning Your Workflows](/resources/infrastructure/pipeline-as-code)
 *   [**Model Deployment:** Process, Strategies & Orchestration](/resources/ai/model-deployment)
-*   [**Kestra CI/CD Pipelines – Validate and Deploy Flows**](/docs/version-control-cicd/cicd)
-*   [**CI/CD for Kestra Flows Blueprint**](/blueprints/ci-cd-for-kestra-flows)
+*   [**Deploying Kestra flows themselves:** Kestra CI/CD Pipelines](/docs/version-control-cicd/cicd)
+*   [**Deploying Kestra flows themselves:** CI/CD for Kestra Flows Blueprint](/blueprints/ci-cd-for-kestra-flows)
 
 ---
 Ready to automate your production deployments? See the [Kestra homepage](/) or [get started with the open-source edition](/docs).

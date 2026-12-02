@@ -54,14 +54,14 @@ A simple background job might be a single script, but production systems need an
 The most common architecture for background jobs relies on a [message queue](/resources/infrastructure/message-queue). This pattern decouples the part of your application that creates the job (the producer) from the part that executes it (the consumer).
 
 1.  **Producer:** The main application receives a request (e.g., "generate a PDF report"). It serializes the job details (e.g., report ID, user ID) into a message and pushes it onto a queue. Popular queueing systems include Redis, RabbitMQ, and Apache Kafka.
-2.  **Queue:** The queue is a durable buffer, holding messages until a worker is available to process them. This ensures that even if all workers are busy, new jobs are not lost. The [architecture of Kafka](/resources/data/kafka-architecture), for example, provides high-throughput, persistent log-based queues.
+2.  **Queue:** The queue is a durable buffer, holding messages until a worker is available to process them. This ensures that even if all workers are busy, new jobs are not lost.
 3.  **Worker Pool:** A pool of one or more worker processes constantly monitors the queue for new messages. When a worker is free, it pulls a message from the queue, deserializes the job details, and executes the task. Having multiple workers allows for parallel processing, dramatically increasing throughput.
 
 ### Ensuring Reliability: Retries, Error Handling, and Monitoring
 
 What happens when a background job fails? A transient network error or a temporary database lock could cause a failure that would succeed on a second try. Production-grade systems must anticipate and handle this.
 
-- **Automatic Retries:** Instead of immediately marking a job as failed, the worker can be configured to retry it a few times, often with an exponential backoff delay (e.g., wait 10s, then 30s, then 60s). Libraries such as [Sidekiq](https://github.com/sidekiq/sidekiq/wiki/Error-Handling) and [Celery](https://docs.celeryq.dev/en/stable/getting-started/introduction.html) build this into their workers.
+- **Automatic Retries:** Instead of immediately marking a job as failed, the worker can be configured to retry it a few times, often with an exponential backoff delay (e.g., wait 30s, then 60s, then 120s, up to a maximum interval). [Sidekiq](https://github.com/sidekiq/sidekiq/wiki/Error-Handling) retries failed jobs automatically with exponential backoff; [Celery](https://docs.celeryq.dev/en/stable/userguide/tasks.html#retrying) retries only when the task calls `self.retry()` or sets `autoretry_for`.
 - **Dead-Letter Queues (DLQ):** If a job fails even after all retries, it's moved to a [dead-letter queue](/resources/infrastructure/dead-letter-queue). This prevents a single poison pill message from blocking the main queue and allows developers to inspect and manually retry or discard the failed jobs later.
 - **Observability:** Logging, metrics, and tracing are essential. You need to know how many jobs are in the queue, the average processing time, the failure rate, and why specific jobs are failing.
 
@@ -126,7 +126,7 @@ errors:
 *   **Event-Driven:** The `RealtimeTrigger` from the [Redis plugin](/plugins/plugin-redis) starts a workflow for each new job as soon as it is popped from the list. For batch-oriented work, the `io.kestra.plugin.redis.list.Trigger` could be used to process jobs in groups.
 *   **Declarative Retries:** The `retry` block on the email task tells Kestra to retry on failure with exponential backoff, without custom code.
 *   **Built-in Error Handling:** The top-level `errors` block defines a clean failure path. If the `send_welcome_email` task fails all its retries, Kestra runs the `alert_on_failure` task.
-*   **One execution per job:** each popped element becomes its own execution with its own logs and status. Because `LPOP` removes the element from the list, a job whose execution fails is not put back automatically; the [Redis job requeue guard blueprint](/blueprints/redis-list-inflight-job-requeue-guard) shows one way to handle stranded jobs.
+*   **One execution per job:** each popped element becomes its own execution with its own logs and status. `LPOP` gives at-most-once delivery: a job whose execution fails is no longer on any list, so nothing can requeue it. If you can't lose jobs, use the reliable-queue pattern instead: each worker claims a job with `LMOVE` into its own in-flight list and removes it on success, and the [Redis job requeue guard blueprint](/blueprints/redis-list-inflight-job-requeue-guard) recovers jobs a dead worker left in that list.
 
 ## Where Background Jobs Pay Off
 

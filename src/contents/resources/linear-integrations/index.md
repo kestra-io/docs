@@ -60,6 +60,10 @@ Kestra can manage this process with a single, event-driven flow. The [Linear plu
 id: linear-deployment-automation
 namespace: company.team
 
+variables:
+  # Workflow states are per team: use the Done state ID of the team that owns the issues
+  linear_done_state_id: "<done-state-id-of-your-team>"
+
 triggers:
   - id: on_deployment_webhook
     type: io.kestra.plugin.core.trigger.Webhook
@@ -68,7 +72,7 @@ triggers:
 tasks:
   - id: handle_deployment_status
     type: io.kestra.plugin.core.flow.Switch
-    value: "{{ trigger.body.status }}"
+    value: "{{ trigger.body.status ?? 'MISSING' }}"
     cases:
       SUCCESS:
         - id: update_issue_on_success
@@ -80,8 +84,13 @@ tasks:
           body: |
             {{ {
               "query": "mutation IssueUpdate($id: String!, $stateId: String!) { issueUpdate(id: $id, input: { stateId: $stateId }) { success } }",
-              "variables": {"id": trigger.body.issueId, "stateId": secret('LINEAR_DONE_STATE_ID')}
+              "variables": {"id": trigger.body.issueId, "stateId": vars.linear_done_state_id}
             } | toJson }}
+
+        - id: check_issue_update
+          type: io.kestra.plugin.core.execution.Fail
+          condition: "{{ outputs.update_issue_on_success.body | jq('.errors != null or .data.issueUpdate.success != true') | first }}"
+          errorMessage: "Linear rejected issueUpdate: {{ outputs.update_issue_on_success.body }}"
 
         - id: add_success_comment
           type: io.kestra.plugin.core.http.Request
@@ -94,17 +103,27 @@ tasks:
               "query": "mutation CommentCreate($issueId: String!, $body: String!) { commentCreate(input: { issueId: $issueId, body: $body }) { success } }",
               "variables": {"issueId": trigger.body.issueId, "body": "Deployment succeeded for version " ~ trigger.body.version}
             } | toJson }}
+
+        - id: check_comment_create
+          type: io.kestra.plugin.core.execution.Fail
+          condition: "{{ outputs.add_success_comment.body | jq('.errors != null or .data.commentCreate.success != true') | first }}"
+          errorMessage: "Linear rejected commentCreate: {{ outputs.add_success_comment.body }}"
+
+      FAILED:
+        - id: create_issue_on_failure
+          type: io.kestra.plugin.linear.issues.Create
+          token: "{{ secret('LINEAR_API_KEY') }}"
+          team: Bugs
+          title: "Deployment failed for version {{ trigger.body.version }}"
+          description: "Error reported by CI/CD: {{ trigger.body.error ?? 'no error message provided' }}"
+          labels:
+            - Bug
+            - Deployment
+          priority: 1
     defaults:
-      - id: create_issue_on_failure
-        type: io.kestra.plugin.linear.issues.Create
-        token: "{{ secret('LINEAR_API_KEY') }}"
-        team: Bugs
-        title: "Deployment failed for version {{ trigger.body.version }}"
-        description: "Error reported by CI/CD: {{ trigger.body.error ?? 'no error message provided' }}"
-        labels:
-          - Bug
-          - Deployment
-        priority: 1
+      - id: log_other_status
+        type: io.kestra.plugin.core.log.Log
+        message: "Ignoring deployment status {{ trigger.body.status ?? 'MISSING' }}."
 
 errors:
   - id: notify_on_workflow_error
@@ -114,15 +133,15 @@ errors:
       {"text": "Linear deployment sync failed. Execution {{ execution.id }}."}
 ```
 
-Linear personal API keys go in the `Authorization` header as is, without a `Bearer` prefix; OAuth tokens use `Bearer`. Building the request body with `toJson` keeps the JSON valid even when a version string or error message contains quotes.
+Linear personal API keys go in the `Authorization` header as is, without a `Bearer` prefix; OAuth tokens use `Bearer`. Building the request body with `toJson` keeps the JSON valid even when a version string or error message contains quotes. `issueUpdate` accepts either the UUID or the short identifier (`ENG-123`), so CI can send the issue key from the branch name. Workflow states are per team, so the Done state ID only works for that team's issues.
 
 **What this flow does:**
 
 *   **Listens for Deployments:** The `Webhook` trigger provides a unique URL for your CI/CD system to call upon deployment completion.
-*   **Routes Based on Status:** A `Switch` task checks the `status` field from the webhook's JSON payload. If it's `SUCCESS`, it runs the update tasks; otherwise, it proceeds to the `defaults` block to create a failure ticket.
-*   **Updates and Comments via API:** The `http.Request` tasks send GraphQL mutations to the Linear API to change the issue's state and post a comment. The API key and the target state id come from Kestra secrets.
+*   **Routes Based on Status:** A `Switch` task checks the `status` field from the webhook's JSON payload. If it's `SUCCESS`, it runs the update tasks; if it's `FAILED`, it creates a failure ticket. Any other value goes to the `defaults` block, which only logs it.
+*   **Updates and Comments via API:** The `http.Request` tasks send GraphQL mutations to the Linear API to change the issue's state and post a comment. The API key comes from a Kestra secret; the Done state ID isn't sensitive, so it's a flow variable (the KV store works too).
 *   **Creates Issues with the Plugin:** On failure, `linear.issues.Create` opens a bug in the Bugs team with labels and urgent priority, and returns the new issue's identifier and URL.
-*   **Handles Errors:** If the workflow itself fails (for example, the Linear API is down), the `errors` block sends a Slack notification.
+*   **Handles Errors:** Linear can return GraphQL errors with HTTP 200, so a `Fail` task after each request checks the `errors` array and the `success` field and fails the run, which triggers the Slack alert in the `errors` block.
 
 The whole process is one auditable YAML file; see [infrastructure automation](/infra-automation) for more patterns.
 

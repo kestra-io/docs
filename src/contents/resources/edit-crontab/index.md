@@ -86,18 +86,27 @@ Here are some common scheduling patterns:
   0 0 * * * /path/to/your/script.sh
   ```
 
-Cron expressions cover fixed intervals well. Dependencies between jobs, time zones per job, or calendars with exceptions need more than cron syntax; the [cron replacement guide](/resources/infrastructure/cron-replacement) compares the options.
+Cron expressions cover fixed intervals well. Cronie's `CRON_TZ` sets one time zone for a whole crontab, not per job; per-job time zones, dependencies between jobs, or calendars with exceptions need more than cron syntax. The [cron replacement guide](/resources/infrastructure/cron-replacement) compares the options.
+
+## Why a Cron Job Does Not Run
+
+- **Minimal environment:** cron does not load your shell profile, so a command that is not on its short default `PATH` fails. Use absolute paths or set `PATH=` at the top of the crontab.
+- **Unescaped `%`:** cron turns `%` in the command into a newline and sends the rest to the command as standard input. Escape it as `\%`, for example in `date +\%F`.
+- **Missing final newline:** each entry must end with a newline, or cron may treat the crontab as broken.
+- **Script not executable:** run `chmod +x` on the script and start it with a shebang such as `#!/bin/bash`.
+- **Where to look:** `grep CRON /var/log/syslog` on Debian and Ubuntu, `/var/log/cron` on Red Hat based systems, or `journalctl -u cron` (`-u crond` on Red Hat). Without a redirect, the job's output goes to local mail (`MAILTO`).
+- **Test before installing:** cronie's `crontab -T file` checks the syntax without installing the file.
 
 ## Why Reliable Orchestration Beyond Crontab is Essential
 
 `crontab` is enough for simple tasks, but it falls short in production, where reliability and maintainability matter.
 
 - **Lack of Dependency Management:** Cron jobs are isolated. There is no built-in way to define that `jobB` should only run after `jobA` succeeds.
-- **Poor Error Handling and Recovery:** If a cron job fails, it fails silently unless you've manually configured output redirection. There are no automatic retries or alerting mechanisms.
+- **Poor Error Handling and Recovery:** cron mails a job's output to the crontab owner (or to `MAILTO`); on servers with no mail transfer agent, that output is discarded, so failures go unnoticed unless you redirect to a log. There are no automatic retries or alerting mechanisms.
 - **Limited Observability:** Troubleshooting requires manually searching through system logs. There is no centralized dashboard to view execution history, logs, or performance metrics. This contrasts sharply with modern [workflow observability](/resources/infrastructure/workflow-observability) platforms.
 - **Version Control Challenges:** Crontab files are often edited directly on servers, making it difficult to track changes, review updates, or roll back to a previous version. This is a significant departure from GitOps best practices.
-- **Complex Permissions and Environments:** Jobs run with the environment variables of the user who owns the crontab, which can lead to "it works for me" issues. Managing paths and permissions for different users becomes a maintenance burden.
-- **Single Point of Failure:** The cron daemon itself can fail, or the machine it runs on can go down, taking all scheduled jobs with it.
+- **Complex Permissions and Environments:** cron runs jobs with a minimal environment (`SHELL=/bin/sh`, a short `PATH`, `HOME` and `LOGNAME` from `/etc/passwd`, no `~/.bashrc`), so a script that works in your shell can fail under cron. Managing paths and permissions for different users becomes a maintenance burden.
+- **Silently Skipped Runs:** If the cron host is down, the job is silently skipped. Kestra keeps the schedule off that host, so a missed run shows up as a failed execution and an alert instead of nothing.
 
 These limitations lead many teams to a dedicated [job scheduler](/resources/infrastructure/job-scheduler) or a full orchestration platform.
 
@@ -141,25 +150,15 @@ errors:
       {"text": "Daily cleanup failed after retries (flow {{ flow.id }}, execution {{ execution.id }})."}
 ```
 
-The schedule is the same cron expression, with a few differences:
+The schedule is the same cron expression, and the trigger's `timezone` property sets its time zone per flow. Other differences:
 
 - **Declarative and Version-Controlled:** The entire workflow is a YAML file that can be stored in Git, reviewed, and versioned.
 - **Built-in Retries:** The `retry` block automatically re-runs the script if it fails, preventing transient issues from causing a permanent failure.
 - **Automatic Error Handling:** The `errors` block runs only on failure and sends an alert to Slack with the execution ID.
 - **Centralized Observability:** All executions, logs, and outcomes are visible in the Kestra UI, providing a complete audit trail.
-- **Not tied to one machine's crontab:** the schedule lives in Kestra, and the target host is just a property of the task.
+- **Missed runs are visible:** the schedule lives in Kestra, not on `ops-server.internal`, so if that host is down the SSH task fails, retries, and the alert fires instead of the run being silently skipped.
 
 To learn more about scheduling in Kestra, check the [Schedule trigger documentation](/docs/workflow-components/triggers/schedule-trigger). For a detailed walkthrough, see our guide on how to [migrate from cron to Kestra](/resources/infrastructure/migrate-from-cron).
-
-## Where Crontab Management Pays Off
-
-Despite its limitations, `crontab` still has its place. It excels at:
-
-- **Simple, Isolated Tasks:** Running a script on a single machine that has no external dependencies.
-- **System-Level Maintenance:** Performing routine tasks like log rotation or temporary file cleanup on a specific server.
-- **Quick, Experimental Jobs:** Setting up a one-off scheduled command for development or testing purposes.
-
-Once a task becomes part of a larger business process, involves multiple systems, or needs to be reliable, move it to an orchestrator. The [infrastructure automation resources](/resources/infrastructure) cover the common patterns.
 
 ## Related Concepts
 

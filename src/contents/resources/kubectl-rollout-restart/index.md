@@ -1,6 +1,6 @@
 ---
 title: "Kubectl Rollout Restart: Orchestrating Kubernetes Deployments"
-description: "How kubectl rollout restart replaces pods without downtime, when to use it, how to check and undo a rollout, and how to automate restarts with verification and alerts."
+description: "How kubectl rollout restart replaces pods, when to use it, how to check and undo a rollout, and how to automate restarts with verification and alerts."
 metaTitle: "kubectl rollout restart: How It Works and How to Automate It"
 metaDescription: "What kubectl rollout restart does, how it keeps pods available, how to check or undo a rollout, and how to automate restarts with verification and alerts."
 tag: "infrastructure"
@@ -9,12 +9,12 @@ slug: "kubectl-rollout-restart"
 faq:
   - question: "What does kubectl rollout restart do?"
     answer: "`kubectl rollout restart` triggers a rolling restart of a Kubernetes resource (like a Deployment or StatefulSet). It achieves this by updating a unique annotation in the pod template, signaling to the controller that a change has occurred, which then initiates a new rollout with updated pods while maintaining application availability."
-  - question: "How does kubectl rollout restart achieve zero downtime?"
-    answer: "It works by creating a new ReplicaSet and gradually replacing old pods with new ones. Kubernetes waits for new pods to pass their readiness probes before removing old ones, so traffic moves to the new pods while the application stays available. Without readiness probes, Kubernetes cannot tell when a new pod is really ready."
+  - question: "Does kubectl rollout restart cause downtime?"
+    answer: "For Deployments, it creates a new ReplicaSet and gradually replaces old pods with new ones. Kubernetes waits for new pods to pass their readiness probes before removing old ones, so traffic moves to the new pods while the application stays available. Without readiness probes, Kubernetes cannot tell when a new pod is really ready, and a single-replica StatefulSet is unavailable while its pod is recreated."
   - question: "When should I use kubectl rollout restart?"
-    answer: "Use it to apply changes that require pods to be recreated, such as updating a ConfigMap or Secret that is mounted as a volume, or forcing a fresh start for an application experiencing issues. It's ideal for scenarios where the application code hasn't changed, but its configuration or environment needs to be refreshed."
+    answer: "Use it to apply changes that require pods to be recreated, such as a ConfigMap or Secret consumed as environment variables or through a `subPath` mount (volume-mounted files update in place, but an app that reads its config only at startup won't see them), or forcing a fresh start for an application experiencing issues. It's ideal for scenarios where the application code hasn't changed, but its configuration or environment needs to be refreshed."
   - question: "Can kubectl rollout restart be automated?"
-    answer: "Yes, `kubectl rollout restart` can be automated as part of a larger orchestration workflow. Tools like Kestra can trigger these commands based on events (e.g., a new ConfigMap version), monitor their status, and integrate with notification or rollback procedures, ensuring reliable and audited operations."
+    answer: "Yes, `kubectl rollout restart` can be automated as part of a larger orchestration workflow. Tools like Kestra can run it when triggered from a webhook, a schedule or an alert, followed by a `rollout status` check and a notification or rollback procedure."
   - question: "What is the difference between kubectl rollout restart and kubectl delete pod?"
     answer: "`kubectl rollout restart` replaces pods gradually, following the Deployment's rolling-update settings (maxUnavailable, maxSurge). `kubectl delete pod` removes a pod immediately; its controller recreates it, but nothing waits for the replacement to be ready first, so deleting several pods at once can cause downtime."
   - question: "How do I check the status of a rollout restart?"
@@ -25,13 +25,13 @@ faq:
 
 > **TL;DR** — `kubectl rollout restart` triggers a rolling restart of a Deployment, DaemonSet, or StatefulSet. It sets a `restartedAt` annotation on the pod template, so the controller replaces pods gradually while respecting readiness probes and the rollout strategy. Pair it with `kubectl rollout status` to confirm the restart actually finished.
 
-Managing applications in Kubernetes often requires updating their underlying configuration or environment without disrupting service. While changing a ConfigMap or Secret doesn't always trigger a pod recreation, a full refresh is sometimes necessary to ensure all application instances reflect the latest state. Manually orchestrating this process across multiple deployments can be error-prone and time-consuming.
+Managing applications in Kubernetes often requires updating their underlying configuration or environment without disrupting service. Changing a ConfigMap or Secret never recreates pods: environment variables keep the old value until the pod restarts, and mounted files update in place, but the app sees the change only if it rereads them. A full refresh is sometimes necessary to ensure all application instances reflect the latest state. Manually orchestrating this process across multiple deployments can be error-prone and time-consuming.
 
 This article covers [`kubectl rollout restart`](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_restart/), the command for controlled restarts in Kubernetes. It explains how it works, practical applications, and common troubleshooting steps. We'll also show how to run it as an automated workflow that verifies the rollout and alerts the team.
 
-## Understanding `kubectl rollout restart`: The Mechanics of Zero-Downtime Updates
+## How `kubectl rollout restart` replaces pods
 
-The `kubectl rollout restart` command replaces your application's pods without taking the service down. Unlike manually deleting pods, which can interrupt service, a rollout restart uses the [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) rolling-update strategy.
+The `kubectl rollout restart` command replaces your application's pods gradually instead of all at once. Unlike manually deleting pods, which can interrupt service, a rollout restart uses the [Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) rolling-update strategy.
 
 ### How Pod Template Annotations Drive Rolling Updates
 
@@ -47,7 +47,9 @@ The rolling update process is managed through ReplicaSets. Here’s how it works
 3.  **Health Checks:** Kubernetes waits for the new pods to pass their readiness probes, ensuring they are healthy and ready to serve traffic.
 4.  **Old Pod Termination:** As new pods become ready, the controller scales down the old ReplicaSet, terminating the old pods.
 
-This process respects the `maxUnavailable` and `maxSurge` parameters defined in your Deployment's strategy, ensuring that a minimum number of healthy pods are always available to handle requests. 
+This process respects the `maxUnavailable` and `maxSurge` parameters defined in your Deployment's strategy, ensuring that a minimum number of healthy pods are always available to handle requests.
+
+Availability depends on the workload. A Deployment with readiness probes keeps serving. A single-replica StatefulSet is down while its pod is recreated. In-flight requests survive only if the app handles SIGTERM within `terminationGracePeriodSeconds` or has a `preStop` hook. PodDisruptionBudgets do not limit rolling updates.
 
 ## Why Manual Kubernetes Rollouts Fall Short in Production
 
@@ -78,6 +80,10 @@ triggers:
 tasks:
   - id: restart_deployment
     type: io.kestra.plugin.kubernetes.kubectl.Restart
+    connection:
+      masterUrl: "{{ secret('MASTER_URL') }}"
+      caCertData: "{{ secret('CA_CERT_DATA') }}"
+      oauthToken: "{{ secret('OAUTH_TOKEN') }}"
     namespace: my-app-ns
     resourceType: Deployment
     resourcesNames:
@@ -87,7 +93,8 @@ tasks:
     type: io.kestra.plugin.scripts.shell.Commands
     taskRunner:
       type: io.kestra.plugin.scripts.runner.docker.Docker
-    containerImage: bitnami/kubectl:1.31
+    # Any image with a shell and kubectl; pin the tag that matches your cluster's version
+    containerImage: alpine/kubectl:latest
     inputFiles:
       kubeconfig: "{{ secret('KUBECONFIG') }}"
     env:
@@ -109,11 +116,11 @@ errors:
       {"text": "Restart of my-app-deployment in my-app-ns failed or timed out. Check execution {{ execution.id }}."}
 ```
 
-The `Restart` task uses the worker's cluster credentials (kubeconfig or in-cluster service account) unless you set its `connection` property; the status check reads a kubeconfig stored as a Kestra secret.
+Point both tasks at the same cluster: `Restart` connects with the `connection` secrets, and the status check reads a kubeconfig stored as a Kestra secret, so both must target the same API server.
 
 **What's worth noticing in this workflow:**
 *   **Declarative Restart:** The `kubectl.Restart` task names the resource to restart, so the action is explicit and recorded.
-*   **Blocking Status Check:** [`kubectl rollout status`](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_status/) runs in a separate shell task. With `--timeout`, it either succeeds when the rollout completes or fails when the timeout expires, which sends the failure alert.
+*   **Blocking Status Check:** [`kubectl rollout status`](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_status/) runs in a separate shell task. With `--timeout`, it either succeeds when the rollout completes or fails when the timeout expires, which sends the failure alert. `kubectl.Restart` returns as soon as the annotation is patched (its `waitUntilReady` is ignored), so the status check is what fails the run when pods never become ready.
 *   **Automated Notifications:** The flow automatically sends a success or failure notification to Slack, providing immediate feedback without manual intervention.
 *   **Centralized Auditing:** Every execution is logged in Kestra, providing a complete audit trail of who triggered the restart and the outcome. This is especially useful for [automating remediation from alerts](/blueprints/k8s-deployment-restart-remediation).
 
@@ -123,7 +130,7 @@ The `kubectl rollout restart` command is not limited to Deployments. It can also
 
 ### Restarting DaemonSets for Node-Level Updates
 
-For DaemonSets, `kubectl rollout restart daemonset/<name>` triggers a rolling update across all nodes where the DaemonSet's pods are running. This is useful for applying node-level configuration changes, such as updating a logging agent or a monitoring tool. Kestra's `kubectl.Restart` task supports Deployments and StatefulSets; for DaemonSets, you can use a shell task as shown in the example above.
+For DaemonSets, `kubectl rollout restart daemonset/<name>` triggers a rolling update across all nodes where the DaemonSet's pods are running. This is useful for applying node-level configuration changes, such as updating a logging agent or a monitoring tool. Kestra's `kubectl.Restart` task supports Deployments and StatefulSets; for DaemonSets, run `kubectl rollout restart daemonset/<name>` in a `Commands` task like `check_rollout_status` above.
 
 ### Managing StatefulSets with Controlled Restarts
 
@@ -143,9 +150,7 @@ If you detect a problem after a restart, you can revert to the previous revision
 kubectl rollout undo deployment/my-app-deployment
 ```
 
-This command rolls back the deployment to its previous state, effectively canceling the restart. For more complex failure scenarios, you can build automated rollback workflows, as shown in the [Kubernetes Failed Rollout Auto-Rollback blueprint](/blueprints/k8s-failed-rollout-auto-rollback).
-
-Keep in mind that a restart only changes the `restartedAt` annotation. If the rollout fails because of a bad ConfigMap value, `undo` won't fix the underlying issue. The correct approach is to revert the ConfigMap and trigger another restart.
+`undo` starts another rolling replacement using the previous pod template. After a restart, that template differs only by the `restartedAt` annotation, so `undo` restarts the pods again without changing what they run. If the restart surfaced a bad ConfigMap value, revert the ConfigMap and restart. For more complex failure scenarios, you can build automated rollback workflows, as shown in the [Kubernetes Failed Rollout Auto-Rollback blueprint](/blueprints/k8s-failed-rollout-auto-rollback).
 
 ## Where Automated Kubernetes Rollouts Pay Off
 

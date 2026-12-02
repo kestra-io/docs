@@ -10,7 +10,7 @@ faq:
   - question: "What is an RSS feed?"
     answer: "An RSS (Really Simple Syndication) feed is a web feed format used to publish frequently updated works, such as blog entries, news headlines, audio, and video, in a standardized, machine-readable format. It's typically an XML file containing a list of items with details like title, link, description, and publication date."
   - question: "Do Substack publications have RSS feeds?"
-    answer: "Yes. Substack publications expose an RSS feed at the publication URL followed by the feed path documented by Substack, so you can subscribe in a reader or poll it from an automation tool. Check Substack's help center for the exact path rather than guessing."
+    answer: "Yes. Substack publications expose an RSS feed at `/feed` on the publication's URL (for example `https://yourpublication.substack.com/feed`), so you can subscribe in a reader or poll it from an automation tool."
   - question: "Does anyone still use RSS feeds?"
     answer: "Yes, RSS feeds are still widely used, especially in automation, content curation, and data engineering. While direct consumer usage might have shifted, RSS remains a highly effective, standardized way for machines to track updates from websites, making it invaluable for programmatic content ingestion and workflow triggers."
   - question: "What has replaced RSS feeds for general use?"
@@ -21,9 +21,9 @@ faq:
     answer: "RSS itself is a free, open standard, so there's no direct cost for using RSS feeds. The costs might come from the tools you use to consume, process, or automate with RSS feeds, such as a paid RSS reader, an orchestration platform, or cloud services for storing and processing the data."
 ---
 
-> **TL;DR** — An RSS integration polls a web feed, parses its items, and acts on the new ones. RSS 2.0 and Atom are standard XML formats, so one parser covers most feeds. Orchestration adds the parts a script lacks: a schedule, deduplication between runs, retries, and routing to Slack, storage, or AI.
+> **TL;DR** — An RSS integration polls a web feed, parses its items, and acts on the new ones. Orchestration adds the parts a script lacks: a schedule, deduplication between runs, retries, and routing to Slack, storage, or AI.
 
-APIs and streaming get most of the attention, but RSS is still one of the simplest machine-readable sources of "what's new" on the web. Blogs, news sites, status pages, release notes, and government data portals publish feeds in the same standard format, so one parser can follow all of them without a custom integration per site.
+APIs and streaming get most of the attention, but RSS is still one of the simplest machine-readable sources of "what's new" on the web. Blogs, news sites, status pages, release notes, and government data portals publish feeds in one of two standard formats, RSS 2.0 or Atom, instead of a different API per site.
 
 This article covers how RSS and Atom feeds work, what a production pipeline around a feed needs, and how to build one with Kestra that polls a feed, skips items it has already seen, and acts on the new ones.
 
@@ -36,14 +36,14 @@ A typical RSS 2.0 feed structure includes:
 - Multiple `<item>` elements, where each item represents a single piece of content like a blog post, news article, or podcast episode.
 - Within each `<item>`, you'll find tags like `<title>`, `<link>`, `<description>`, `<pubDate>` (publication date), and `<guid>` (a globally unique identifier for the item).
 
-The power of RSS for automation lies in this simplicity and standardization. While modern APIs are powerful, they are also bespoke. Integrating with ten different APIs requires learning ten different authentication methods, endpoint structures, and data schemas. In contrast, a single parser can handle virtually any RSS or Atom feed on the web. This makes RSS a low-overhead way to monitor content from many sources. For systems that need to know "what's new?" on a regular basis, polling an RSS feed is often far more straightforward than web scraping or managing complex API contracts.
+The power of RSS for automation lies in this simplicity and standardization. While modern APIs are powerful, they are also bespoke. Integrating with ten different APIs requires learning ten different authentication methods, endpoint structures, and data schemas. In contrast, feeds come in two formats. RSS 2.0 and Atom differ in element names (`item`, `guid`, `pubDate` in RSS; `entry`, `id`, `updated` in Atom), so a parser either handles both or relies on a library such as feedparser. This makes RSS a low-overhead way to monitor content from many sources. For systems that need to know "what's new?" on a regular basis, polling an RSS feed is often far more straightforward than web scraping or managing complex API contracts.
 
 ## Why RSS Feeds Need Orchestration: Beyond Simple Aggregation
 
 Consuming an RSS feed is easy, but building a reliable production data pipeline around it introduces several challenges that simple scripts or aggregators don't solve. This is where [data orchestration](/resources/data/data-orchestration) becomes critical.
 
-- **Scheduled Polling:** Feeds need to be checked regularly. An orchestrator can run a workflow on a reliable cron-based schedule, ensuring you never miss an update.
-- **Deduplication:** When you poll a feed, you only want to process new items. A naive script might re-process every item in the feed on each run. An orchestrated workflow can use a key-value store to remember the last item it saw, ensuring true "once-only" processing.
+- **Scheduled Polling:** Feeds need to be checked regularly. An orchestrator can run a workflow on a reliable cron-based schedule. A feed keeps only its most recent items, so poll more often than that window turns over, or posts can drop out before you see them.
+- **Deduplication:** When you poll a feed, you only want to process new items. A naive script might re-process every item in the feed on each run. An orchestrated workflow can use a key-value store to remember which items it has processed, so each post is handled once in normal runs. Delivery is at-least-once: a failure between the action and the state write repeats the action on the next run.
 - **Error Handling and Retries:** What happens if a website is temporarily down or the feed is malformed? An orchestrator can automatically retry failed HTTP requests with backoff delays and alert you only when a problem is persistent.
 - **Parsing and Transformation:** RSS feeds contain raw data. An orchestration task can parse the XML, extract the relevant fields, clean the data (e.g., stripping HTML from descriptions), and structure it as JSON for downstream systems.
 - **Conditional Logic and Routing:** Not every new item may be important. An orchestrator can apply conditional logic (for example, acting only when an item's title contains a keyword) and route the data to different destinations.
@@ -53,7 +53,7 @@ Without orchestration, you are left to build and maintain all this complex state
 
 ## Orchestrate RSS Integrations with Kestra: Building a Content Ingestion Pipeline
 
-The following workflow checks the Kestra blog's feed (`https://kestra.io/rss.xml`) every 30 minutes, keeps the new posts since the last run in a JSON file, sends a Slack notification with their titles, and stores the newest item's GUID in the [KV store](/docs/concepts/kv-store) for the next run. Kestra has no dedicated RSS plugin; the feed is downloaded over HTTP and parsed with Python's standard library.
+The following workflow checks the Kestra blog's feed (`https://kestra.io/rss.xml`) every 30 minutes, keeps the posts it has not seen before in a JSON file, sends a Slack notification with their titles, and stores the GUIDs it has seen in the [KV store](/docs/concepts/kv-store) for the next run. Kestra has no dedicated RSS plugin; the feed is downloaded over HTTP and parsed with Python's standard library. The script reads RSS 2.0 only; an Atom feed needs `entry` and `id` instead of `item` and `guid`.
 
 ```yaml
 id: rss_content_ingestion
@@ -65,9 +65,9 @@ triggers:
     cron: "*/30 * * * *"
 
 tasks:
-  - id: get_last_guid
+  - id: get_seen_guids
     type: io.kestra.plugin.core.kv.Get
-    key: last_kestra_blog_guid
+    key: kestra_blog_seen_guids
     errorOnMissing: false
 
   - id: download_feed
@@ -86,37 +86,46 @@ tasks:
     containerImage: python:3.12-slim
     inputFiles:
       feed.xml: "{{ outputs.download_feed.uri }}"
+    env:
+      SEEN_GUIDS: "{{ outputs.get_seen_guids.value ?? '' }}"
     outputFiles:
       - new_posts.json
     script: |
       import json
+      import os
       import xml.etree.ElementTree as ET
 
-      last_guid = "{{ outputs.get_last_guid.value ?? '' }}"
-      new_items = []
-      latest_guid = None
+      MAX_SEEN = 500
+      seen = json.loads(os.environ["SEEN_GUIDS"] or "[]")
+      first_run = not seen
+      seen_set = set(seen)
 
-      for i, item in enumerate(ET.parse("feed.xml").getroot().findall(".//item")):
-          guid_el = item.find("guid")
-          guid = (guid_el.text if guid_el is not None else item.findtext("link")) or ""
-          if i == 0:
-              latest_guid = guid
-          if guid == last_guid:
-              break
-          new_items.append({
-              "title": item.findtext("title"),
-              "link": item.findtext("link"),
-              "pubDate": item.findtext("pubDate"),
-              "guid": guid,
-          })
+      items = []
+      for item in ET.parse("feed.xml").getroot().findall(".//item"):
+          guid = (item.findtext("guid") or item.findtext("link") or "").strip()
+          if guid:
+              items.append({
+                  "title": item.findtext("title"),
+                  "link": item.findtext("link"),
+                  "pubDate": item.findtext("pubDate"),
+                  "guid": guid,
+              })
 
-      new_items.reverse()
+      # RSS does not define item order, so compare against every GUID seen so far.
+      # On the first run, mark the whole feed as seen without notifying.
+      new_items = [] if first_run else [i for i in items if i["guid"] not in seen_set]
+
+      current = [i["guid"] for i in items]
+      current_set = set(current)
+      seen = current + [g for g in seen if g not in current_set]
+      seen = seen[:max(MAX_SEEN, len(current))]
+
       with open("new_posts.json", "w") as f:
           json.dump(new_items, f)
 
       outputs = {
           "new_item_count": len(new_items),
-          "latest_guid": latest_guid or last_guid,
+          "seen_guids": json.dumps(seen),
           "titles": " | ".join(i["title"] or "" for i in new_items)[:1500],
       }
       print("::" + json.dumps({"outputs": outputs}) + "::")
@@ -131,17 +140,19 @@ tasks:
         payload: |
           {{ {"text": outputs.find_new_items.vars.new_item_count ~ " new post(s) on the Kestra blog: " ~ outputs.find_new_items.vars.titles} | toJson }}
 
-      - id: update_last_guid
-        type: io.kestra.plugin.core.kv.Set
-        key: last_kestra_blog_guid
-        value: "{{ outputs.find_new_items.vars.latest_guid }}"
+  - id: update_seen_guids
+    type: io.kestra.plugin.core.kv.Set
+    key: kestra_blog_seen_guids
+    value: "{{ outputs.find_new_items.vars.seen_guids }}"
 ```
 
 ### What's worth noticing in this flow:
-- **Stateful Deduplication:** `kv.Get` and `kv.Set` keep the GUID of the newest processed item between runs, so old posts are never processed twice. The GUID is written only after the notification succeeds, so a failed run is retried on the next schedule.
+- **Stateful Deduplication:** RSS does not define item order (`kestra.io/rss.xml` lists its oldest post first), so the script compares every item with the set of GUIDs stored in the KV store instead of stopping at the last one seen. It falls back to `link` when an item has no `guid`, caps the set at 500 GUIDs plus everything still in the feed, and on the first run marks the whole feed as seen without notifying.
+- **At-Least-Once Delivery:** The GUID set is written after the notification, so a failed notification is retried on the next schedule. If the KV write fails after Slack succeeds, the same posts are sent again.
+- **State Passed Through `env`:** The stored GUIDs reach the script as an environment variable, not as an expression written into the Python source, so a GUID containing quotes cannot break the script.
 - **Decoupled Logic:** The Python script only parses and filters. Scheduling, the HTTP download with retries, state, and notification are handled by Kestra [plugins](/docs/workflow-components/plugins).
-- **Conditional Execution:** The `If` task runs the Slack notification and the KV update only when new items are found.
-- **Structured Outputs:** The script prints a `::{"outputs": ...}::` line to pass `new_item_count`, `latest_guid`, and the titles to later tasks, and `new_posts.json` is kept as an output file for storage or an AI step.
+- **Conditional Execution:** The `If` task sends the Slack notification only when new items are found; the KV update runs on every execution.
+- **Structured Outputs:** The script prints a `::{"outputs": ...}::` line to pass `new_item_count`, `seen_guids`, and the titles to later tasks, and `new_posts.json` is kept as an output file for storage or an AI step.
 
 ## Where RSS Integrations Pay Off: Practical Use Cases
 

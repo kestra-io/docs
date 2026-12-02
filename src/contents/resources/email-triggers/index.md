@@ -18,7 +18,7 @@ faq:
   - question: What are the benefits of using an orchestration platform for email triggers?
     answer: Using an orchestration platform for email triggers offers benefits like centralized management of diverse event sources, enhanced reliability through built-in error handling and retries, improved auditability for compliance, and greater flexibility to integrate with any system or email service. It allows for advanced logic that goes beyond the capabilities of standalone marketing automation tools.
   - question: Can Kestra handle real-time email triggers?
-    answer: Yes. A Webhook trigger or a realtime trigger on a message queue such as Kafka starts a flow as soon as the event arrives, so the email goes out right after the event. For inbound email, the mail triggers poll an IMAP or POP3 mailbox at an interval you set, which is near real time rather than instant.
+    answer: Yes. A Webhook trigger or a realtime trigger on a message queue such as Kafka starts a flow as soon as the event arrives, so the email goes out right after the event. For inbound email, the `RealTimeTrigger` uses IMAP IDLE to start one execution per email as it arrives, while the `MailReceivedTrigger` polls a mailbox at an interval and starts one execution with all new messages.
 ---
 
 > **TL;DR** — Email triggers send an email when something happens, such as a signup, a payment, or a failed job, or start a workflow when an email arrives in a mailbox. Running them as orchestrated workflows adds branching, retries, alerting on failure, and an audit trail that marketing automation tools rarely provide.
@@ -54,7 +54,7 @@ Marketing automation platforms handle common email triggers well. They reach the
 
 *   **Complex Logic and Data Enrichment:** A simple "if this, then that" logic is often insufficient. You might need to enrich event data with information from multiple sources, apply conditional branching based on complex business rules, or coordinate email sends with other actions, like updating a CRM or sending a push notification. Orchestration platforms excel at managing these multi-step, multi-system workflows.
 
-*   **Reliability and Error Handling:** What happens if your email service provider's API is temporarily down? For critical communications like password resets or fraud alerts, you can't afford to lose messages. An orchestration platform retries failed sends with exponential backoff, runs an error branch when retries are exhausted, and keeps the failed execution so it can be replayed once the provider is back.
+*   **Reliability and Error Handling:** What happens if your email service provider's API is temporarily down? For critical communications like password resets or fraud alerts, you can't afford to lose messages. An orchestration platform retries failed sends with exponential backoff, runs an error branch when retries are exhausted, and keeps the failed execution so it can be replayed once the provider is back. Retrying an SMTP send after a timeout can deliver the email twice, because the server may have accepted it before the connection dropped; provider tasks with an idempotency key, such as the Resend `Send` task's `idempotencyKey`, make retries safe.
 
 *   **Auditability and Compliance:** In many industries, event-driven communications must be auditable. An orchestration platform records every event, action, and outcome, which is what compliance reviews and debugging sessions need. This is a core principle of [event-driven orchestration](/resources/infrastructure/event-driven-orchestration).
 
@@ -101,36 +101,30 @@ tasks:
 
 errors:
   - id: email_failure_alert
-    type: io.kestra.plugin.email.MailSend
-    host: "{{ secret('SMTP_HOST') }}"
-    port: 587
-    transportStrategy: SMTP_TLS
-    username: "{{ secret('SMTP_USERNAME') }}"
-    password: "{{ secret('SMTP_PASSWORD') }}"
-    from: "alerts@example.com"
-    to: "ops@example.com"
-    subject: "ALERT: welcome email failed"
-    plainTextContent: "The welcome email failed after retries (execution {{ execution.id }}). Replay the execution once the SMTP server is reachable."
+    type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+    url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+    payload: |
+      {"text": "The welcome email to {{ trigger.body.email }} failed after retries (execution {{ execution.id }}). Replay the execution once the SMTP server is reachable."}
 ```
 
 What’s worth noticing in this example:
 
 *   **Real-Time Responsiveness:** The `Webhook` trigger listens for incoming HTTP requests, allowing the workflow to execute instantly upon user signup.
 *   **Declarative Definition:** The entire logic is defined in a single, easy-to-read YAML file. There's no hidden glue code or complex configuration spread across multiple systems.
-*   **Retries, then an alert:** the `retry` block absorbs short SMTP outages; only when all attempts fail does the `errors` branch alert the operations team, and the failed execution can be replayed.
+*   **Retries, then an alert:** the `retry` block absorbs short SMTP outages; only when all attempts fail does the `errors` branch alert the operations team, through Slack rather than the SMTP server that just failed, and the failed execution can be replayed.
 *   **Secret webhook key:** the webhook key and SMTP credentials come from Kestra secrets, so the URL that starts the flow is not guessable. See [webhook security best practices](/resources/infrastructure/webhook-security-best-practices).
 *   **Integration Flexibility:** This workflow uses [Kestra's Email plugin](/plugins/plugin-email), and Kestra also has tasks for SendGrid, Resend, Gmail, and Outlook, or you can call any email API with the HTTP Request task. See the [plugin documentation](/docs/workflow-components/plugins) for the full list.
 
 ### Triggering a Workflow When an Email Arrives
 
-Email triggers also work the other way: an incoming email can start a workflow, for example an invoice sent to a shared mailbox or an alert from a system that only speaks email. The `io.kestra.plugin.email.MailReceivedTrigger` polls an IMAP or POP3 mailbox at an interval you choose (one minute by default) and starts an execution with the new messages and their attachments. IMAP is defined in [RFC 9051](https://www.rfc-editor.org/rfc/rfc9051), which replaced RFC 3501. For Google Workspace and Microsoft 365 mailboxes, dedicated mail-received triggers use those platforms' APIs instead; Gmail itself can also push change notifications through [Cloud Pub/Sub](https://developers.google.com/workspace/gmail/api/guides/push).
+Email triggers also work the other way: an incoming email can start a workflow, for example an invoice sent to a shared mailbox or an alert from a system that only speaks email. The `io.kestra.plugin.email.MailReceivedTrigger` polls an IMAP or POP3 mailbox (every minute by default) and starts one execution with all new messages and their attachments; the `io.kestra.plugin.email.RealTimeTrigger` uses IMAP IDLE to start one execution per email as it arrives. IMAP is defined in [RFC 9051](https://www.rfc-editor.org/rfc/rfc9051), which replaced RFC 3501. For Google Workspace and Microsoft 365 mailboxes, dedicated mail-received triggers use those platforms' APIs instead; Gmail itself can also push change notifications through [Cloud Pub/Sub](https://developers.google.com/workspace/gmail/api/guides/push).
 
 ### Choosing the Right Event Source for Your Email Triggers
 
 Kestra offers several trigger types, so you can match the event source to your architecture.
 
 *   **Webhooks:** Ideal for real-time events from modern web applications and services that can send HTTP requests. They are simple to set up and provide instant responsiveness.
-*   **[Polling Triggers](/docs/workflow-components/triggers/polling-trigger):** Useful for integrating with legacy systems or databases that don't support webhooks. For example, the `io.kestra.plugin.jdbc.postgresql.Trigger` can periodically query a database for new rows and trigger a workflow for each one.
+*   **[Polling Triggers](/docs/workflow-components/triggers/polling-trigger):** Useful for integrating with legacy systems or databases that don't support webhooks. For example, the `io.kestra.plugin.jdbc.postgresql.Trigger` polls a query and, when it returns rows, starts one execution with all of them in `trigger.rows`; use `afterSQL` to mark them processed so they are not picked up twice.
 *   **[Realtime Triggers for streaming data](/docs/workflow-components/triggers/realtime-trigger):** For high-throughput scenarios, you can use realtime triggers to consume events from message queues like Kafka or Pulsar. Each message starts an execution as it arrives.
 
 ## Where Event-Driven Email Orchestration Pays Off

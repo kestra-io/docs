@@ -17,8 +17,6 @@ faq:
     answer: "APIs (Application Programming Interfaces) are typically request-response based, where your system actively pulls data. Webhooks are event-driven: the source system pushes data to your predefined URL when an event happens. APIs pull, webhooks push, making webhooks ideal for real-time notifications."
   - question: "When not to use webhooks?"
     answer: "Skip webhooks when the source does not offer them, when you cannot expose a public endpoint, or when you need a guaranteed complete dataset (webhooks can be missed during outages, so many teams pair them with a periodic reconciliation poll). Polling is simpler for infrequent updates."
-  - question: "What are four types of APIs?"
-    answer: "The four main types of APIs are REST (Representational State Transfer), SOAP (Simple Object Access Protocol), RPC (Remote Procedure Call), and GraphQL. REST is the most common for web services, offering flexibility and stateless communication, often used in conjunction with webhooks."
 ---
 
 > **TL;DR** — A webhook URL is an HTTP endpoint you give to another service so it can call you when an event happens, such as a push, a payment, or an alert. It replaces polling with push. Because anyone with the URL can call it, treat the URL as a secret and verify request signatures.
@@ -58,9 +56,9 @@ In Kestra, a [Webhook trigger](/docs/workflow-components/triggers/webhook-trigge
 
 `https://{your-kestra-host}/api/v1/{tenant}/executions/webhook/{namespace}/{flowId}/{key}`
 
-In the open-source edition the tenant is `main`. The `key` is part of the URL path and is the endpoint's only built-in check, so it works like a shared secret: store it in Kestra secrets, never in the flow YAML, and rotate it if the URL leaks.
+In the open-source edition the tenant is `main`. The `key` in the path gates who can call the URL, so treat it as a shared secret: store it in Kestra secrets, never in the flow YAML, and rotate it if the URL leaks. The trigger's `signature` property then verifies the provider's HMAC before any execution is created.
 
-The flow below receives GitHub webhook deliveries and verifies their HMAC signature before doing anything with the payload. The body is stored as received (`fetchType: STORE`), because the signature is computed over the raw bytes, not over re-serialized JSON.
+The flow below receives GitHub webhook deliveries, lets Kestra verify their HMAC signature, and starts an execution only for `push` events.
 
 ```yaml
 id: secure_webhook_handler
@@ -70,50 +68,33 @@ triggers:
   - id: github_webhook
     type: io.kestra.plugin.core.trigger.Webhook
     key: "{{ secret('GITHUB_WEBHOOK_KEY') }}"
-    fetchType: STORE
+    signature:
+      header: X-Hub-Signature-256
+      algorithm: HMAC_SHA256
+      secret: "{{ secret('GITHUB_WEBHOOK_SECRET') }}"
+      prefix: "sha256="
+    when: "{{ trigger.headers['X-GitHub-Event'] contains 'push' }}"
 
 tasks:
-  - id: validate_signature
-    type: io.kestra.plugin.scripts.python.Script
-    taskRunner:
-      type: io.kestra.plugin.scripts.runner.docker.Docker
-    containerImage: python:3.12-slim
-    inputFiles:
-      body.raw: "{{ trigger.uri }}"
-    env:
-      WEBHOOK_SECRET: "{{ secret('GITHUB_WEBHOOK_SECRET') }}"
-      REQUEST_HEADERS: "{{ trigger.headers | toJson }}"
-    script: |
-      import hashlib, hmac, json, os, sys
-
-      headers = {k.lower(): v for k, v in json.loads(os.environ["REQUEST_HEADERS"]).items()}
-      received = (headers.get("x-hub-signature-256") or [""])[0]
-      body = open("body.raw", "rb").read()
-      expected = "sha256=" + hmac.new(os.environ["WEBHOOK_SECRET"].encode(), body, hashlib.sha256).hexdigest()
-
-      if not hmac.compare_digest(expected, received):
-          print("Signature mismatch, rejecting delivery")
-          sys.exit(1)
-      print("Signature valid")
-
   - id: process_payload
     type: io.kestra.plugin.core.log.Log
-    message: "Valid delivery, payload stored at {{ trigger.uri }}"
+    message: "Push to {{ trigger.body.repository.full_name }} on {{ trigger.body.ref }} by {{ trigger.body.pusher.name }}"
 
 errors:
   - id: alert_on_failure
     type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
     url: "{{ secret('SLACK_WEBHOOK_URL') }}"
     payload: |
-      {"text": "Webhook delivery rejected or failed in {{ flow.id }} (execution {{ execution.id }})"}
+      {"text": "Webhook processing failed in {{ flow.id }} (execution {{ execution.id }})"}
 ```
 
 ### What This Flow Handles
 
 *   **The URL:** It is built from the namespace, the flow id, and the `key` from Kestra secrets. Copy it from the Triggers tab into the GitHub webhook settings.
-*   **Signature Check on Raw Bytes:** The script computes the HMAC-SHA256 of the stored body with the webhook secret and compares it in constant time with the `X-Hub-Signature-256` header. A mismatch fails the task and stops the flow before any processing.
-*   **Fast Acknowledgement:** By default the trigger answers `200` as soon as the execution is created, which suits providers that expect a quick response. Set `wait: true` only if the caller must receive the flow's outputs.
-*   **Audit Trail:** Every delivery, valid or rejected, is an execution with its logs, and failures reach Slack through the `errors` branch.
+*   **Signature Check Before Execution:** With the `signature` block, Kestra computes the HMAC-SHA256 of the raw request body with the webhook secret and compares it with the `X-Hub-Signature-256` header. A missing or wrong signature gets a `401` and creates no execution.
+*   **Event Filter:** The `when` condition reads the `X-GitHub-Event` header, so only `push` deliveries start an execution, which logs the repository, branch, and pusher from the body; other events get a `204`. Header names keep the sender's casing, and HTTP/2 clients and many proxies send them in lowercase, so check what arrives before writing the condition.
+*   **Fast Acknowledgement:** By default the trigger answers `200` as soon as the execution is created, which suits providers that expect a quick response. Set `wait: true` and `returnOutputs: true` only for callers that need the flow's outputs synchronously; never for GitHub, which fails any delivery not answered with a 2xx within 10 seconds.
+*   **Audit Trail:** Every accepted delivery is an execution with its logs, and processing failures reach Slack through the `errors` branch. Rejected requests create no execution; GitHub's delivery log shows their `401`.
 
 ## Where Webhook URLs Pay Off
 
@@ -122,8 +103,7 @@ Webhook-driven automation fits many domains:
 -   **CI/CD Pipeline Triggers:** Automatically start a build, test, or deployment workflow when code is pushed to a Git repository.
 -   **Real-time Alerts and Notifications:** Ingest alerts from monitoring systems like PagerDuty or Grafana to trigger automated remediation runbooks.
 -   **Data Synchronization:** Keep systems in sync by reacting to events like a new customer created in a CRM or a successful payment in Stripe.
--   **IoT Device Data Ingestion:** Provide a scalable endpoint for IoT devices to push sensor data for real-time processing and analysis.
--   **Microservice Communication:** Enable asynchronous, event-driven communication between services in a distributed architecture without tight coupling.
+-   **IoT Events:** Every webhook call creates a Kestra execution, so keep webhooks for low-rate device events. For telemetry streams, devices publish to an MQTT or Kafka broker and a Kestra [Realtime trigger](/docs/workflow-components/triggers/realtime-trigger) reacts to the messages.
 
 ## Related concepts
 
