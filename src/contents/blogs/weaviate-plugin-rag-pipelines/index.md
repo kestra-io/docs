@@ -1,5 +1,5 @@
 ---
-title: "Weaviate Plugin 2.1 for Kestra: Durable RAG Pipelines, Governance, and Vector Compression"
+title: "Durable RAG Pipelines with Kestra and Weaviate"
 description: "The Weaviate team rewrote the Kestra Weaviate plugin. Build RAG pipelines that survive failures, stay auditable, and compress vectors at scale."
 date: 2026-12-09T10:00:00
 category: Solutions
@@ -12,25 +12,15 @@ image: ./main.webp
 
 The Weaviate team rewrote the [Weaviate plugin](/plugins/plugin-weaviate) for Kestra on their Java client v6. [Plugin 2.1.0](https://github.com/kestra-io/plugin-weaviate/releases/tag/v2.1.0) replaces raw GraphQL queries with typed searches, moves queries and batch inserts to gRPC, and adds server-side batching, vector quantization, and multi-tenancy.
 
-This post covers what changed, then puts the plugin to work on three problems that come up once a RAG pipeline leaves the notebook: keeping it running when something fails, knowing what it did, and storing millions of vectors without paying for the memory.
-
 ## What the Weaviate team changed
 
-[The first pull request](https://github.com/kestra-io/plugin-weaviate/pull/144) moved the plugin from the legacy client (v5.4.0) to Weaviate's Java client v6:
+The rewrite landed in two pull requests, [#144](https://github.com/kestra-io/plugin-weaviate/pull/144) and [#145](https://github.com/kestra-io/plugin-weaviate/pull/145):
 
-- Queries and batch inserts go over gRPC. Two new connection properties, `grpcHost` and `grpcPort`, default to the HTTP host and port 50051, and Weaviate Cloud endpoints are detected automatically.
-- `Query` takes typed properties instead of a GraphQL string: `searchType` (`FETCH_OBJECTS`, `BM25`, `HYBRID`, `NEAR_TEXT`, or `NEAR_VECTOR`), `query`, `vector`, `filters`, `limit`, and `returnProperties`.
-- `BatchCreate`, `Delete`, and `SchemaCreate` moved to their v6 equivalents. `BatchCreate` now returns `insertedCount`, `failedCount`, and the `errors` for rejected objects.
+- `Query` takes a `searchType` (`FETCH_OBJECTS`, `BM25`, `HYBRID`, `NEAR_TEXT`, or `NEAR_VECTOR`) with `query`, `vector`, `filters`, and `returnProperties`, instead of a GraphQL string. Queries and batch inserts go over gRPC.
+- `BatchCreate` has five batching modes, including server-side batching, and returns `insertedCount`, `failedCount`, and the `errors` for rejected objects.
+- `SchemaCreate` adds vector quantization, multi-tenancy, per-property index options, and collections defined in Weaviate's own JSON.
 
-[The second one](https://github.com/kestra-io/plugin-weaviate/pull/145) added most of what this post uses:
-
-- five batching modes, including server-side batching on Weaviate 1.36 and later;
-- vector quantization (RQ, BQ, SQ, and PQ) and multi-tenancy in `SchemaCreate`;
-- every filter operator, including geo ranges, nested `and`/`or`/`not` groups, and `len()`;
-- collections defined in Weaviate's own JSON, so any server option is available;
-- per-property index options and the Cohere vectorizer.
-
-Each feature came with tests against a real Weaviate server, and a full example flow in the [plugin docs](/plugins/plugin-weaviate) uses every task and option. The Weaviate [blueprints](/blueprints?q=weaviate) were updated to the new `Query` as well.
+The [plugin docs](/plugins/plugin-weaviate) include a full example flow that uses every task and option.
 
 :::alert{type="warning"}
 2.1.0 has breaking changes. GraphQL queries no longer work, query rows change from `{ClassName: {...}}` to `{uuid, properties, metadata}`, and the plugin needs Weaviate 1.32 or later. See [Upgrading](#upgrading-from-the-graphql-plugin) below.
@@ -40,7 +30,9 @@ Each feature came with tests against a real Weaviate server, and a full example 
 
 A RAG pipeline is two flows: one keeps the knowledge base in Weaviate current, the other answers questions from it. The ingest flow does most of the work, so it's where failures need handling.
 
-For this example, the knowledge base is the 35 pages of the Kestra docs under "Workflow components", split into 373 chunks of about 1,500 characters. Weaviate computes the vectors itself through its `text2vec-ollama` module, with the `nomic-embed-text` model.
+For this example, the knowledge base is the 35 pages of the Kestra docs under "Workflow components", split into 373 chunks of about 1,500 characters. Weaviate computes the vectors itself through its `text2vec-ollama` module, with the `nomic-embed-text` model. The ingest flow runs every night:
+
+![The topology of the docs_ingest flow: the nightly trigger, then create_collection, chunk, to_ion, load, the stop_on_rejects check with its fail task, prune, and summary](./ingest-topology.webp)
 
 ```yaml
 id: docs_ingest
@@ -152,7 +144,7 @@ The variables, labels, task runner, and `grpcPort` of our local setup are left o
 - `mode: RATE_LIMIT` caps the load at 1,200 objects a minute, which keeps a hosted vectorizer under its quota. With a local model, the default `AUTO` mode is faster.
 - Each run stamps its chunks with its execution ID. `prune` then deletes the chunks with an older stamp, which belong to pages that no longer exist. If Weaviate rejected any chunk, `stop_on_rejects` fails the execution before `prune`, so a bad run never deletes content it failed to replace.
 
-To check the retries, we stopped Weaviate and started the flow. `create_collection` failed at 08:18:25 and again at 08:18:56. We restarted Weaviate at 08:19:16, the third attempt passed at 08:19:57, and the rest of the run finished without anyone touching it:
+To check the retries, we stopped Weaviate for 51 seconds and started the flow. `create_collection` failed twice, passed on its third attempt once Weaviate was back, and the rest of the run finished without anyone touching it:
 
 ![The logs of the docs_ingest execution: create_collection succeeded on attempt 3 of 3 once Weaviate was back, then chunk loaded the 35 pages and produced 373 chunks](./ingest-retry.webp)
 
@@ -224,13 +216,16 @@ Kestra keeps a record of every run of these flows: who or what started it, the i
 
 - What was loaded: `BatchCreate` returns `insertedCount`, `failedCount`, and an `errors` list with the reason for each rejected object, plus `mode` and `requestCount` for how the objects were sent. `Delete` returns `deletedCount` and `success`, which is false when it stopped before deleting every match.
 - What an answer was based on: `docs_ask` stores the question, the chunks it retrieved with their scores and URLs, and the answer, in the execution's outputs. When someone asks why the assistant said something, the context it saw is still there.
-- What the model did: the `ChatCompletion` task adds an artifact to the execution with the provider, the model, the answer, and the tokens it used. In our run, the answer took 1,557 input and 261 output tokens:
+- What the model did: the `ChatCompletion` task adds an artifact to the execution with the provider, the model, the answer, and the tokens it used.
+- Who can change it: API keys for Weaviate and for embedding providers are Kestra [secrets](/docs/concepts/secret), passed to Weaviate in `headers`. In Kestra Enterprise, the `ai.weaviate` namespace gets its own [RBAC](/docs/enterprise/auth/rbac) permissions, and the [audit logs](/docs/enterprise/governance/audit-logs) record every change to these flows.
+
+In our run of `docs_ask`, the answer took 1,557 input and 261 output tokens:
 
 ![The Artifacts tab of the docs_ask execution: provider Ollama, model llama3.2:3b, the answer, and 1,557 input and 261 output tokens](./ask-artifacts.webp)
 
 The small model also got a detail wrong: it said retries stop once `maxInterval` is exceeded, while the docs say it caps the wait between attempts. A larger model avoids most of these, and the stored context and answer let you find the ones it doesn't.
-- Who can change it: API keys for Weaviate and for embedding providers are Kestra [secrets](/docs/concepts/secret), passed to Weaviate in `headers`. In Kestra Enterprise, the `ai.weaviate` namespace gets its own [RBAC](/docs/enterprise/auth/rbac) permissions, and the [audit logs](/docs/enterprise/governance/audit-logs) record every change to these flows.
-- Whose data it is: with `SchemaCreate.multiTenancy`, each tenant's objects live in their own shard. `BatchCreate`, `Query`, and `Delete` then need a `tenant`, and only see that tenant's objects:
+
+Multi-tenancy keeps teams' data apart. With `SchemaCreate.multiTenancy`, each tenant's objects live in their own shard. `BatchCreate`, `Query`, and `Delete` then need a `tenant`, and only see that tenant's objects:
 
 ```yaml
 - id: create_notes
@@ -250,7 +245,7 @@ The small model also got a detail wrong: it said retries stop once `maxInterval`
   query: "{{ inputs.question }}"
 ```
 
-One collection per customer or team works for a handful of them. Tenants scale to thousands, and an inactive tenant can be offloaded until someone needs it again.
+A tenant that isn't in use can be set to inactive, which frees its memory, or offloaded to cloud storage until someone needs it again. See Weaviate's [tenant states](https://docs.weaviate.io/weaviate/starter-guides/managing-resources/tenant-states).
 
 ## Compressing vectors when volumes grow
 
