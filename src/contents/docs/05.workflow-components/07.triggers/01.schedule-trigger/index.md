@@ -20,7 +20,7 @@ Kestra can automatically handle [backfills](#using-backfill) to recover missed e
 
 Check the [Schedule trigger](/plugins/core/trigger/io.kestra.plugin.core.trigger.schedule) documentation for the list of properties and outputs.
 
-To write an expression and preview its next run times in a given time zone, use the [cron expression generator](/cron-expression-generator).
+To write an expression and preview its next run times in a given time zone, use the [cron expression generator](/resources/infrastructure/cron-expression-generator).
 
 :::alert{type="warning"}
 To avoid unexpected differences, keep your Kestra server and database timezones aligned. If this isn’t possible, account for timezone implications such as [daylight saving time](#daylight-saving-time) or regional variations.

@@ -1,6 +1,6 @@
-/** Copy for /cron-expression-generator. FAQ answers are HTML (rendered with v-html and stripped for the FAQPage schema). */
+/** Copy for /resources/infrastructure/cron-expression-generator. FAQ answers are HTML (rendered with v-html and stripped for the FAQPage schema). */
 
-export const PAGE_PATH = "/cron-expression-generator"
+export const PAGE_PATH = "/resources/infrastructure/cron-expression-generator"
 
 export const TITLE = "Free Cron Expression Generator & Crontab Builder"
 export const DESCRIPTION =

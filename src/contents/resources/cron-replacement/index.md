@@ -212,7 +212,7 @@ Four special characters cover almost every schedule:
 | `0 0 1 */3 *` | Midnight on the first day of each quarter (January, April, July, October) |
 | `0 2 * * 0` | 02:00 every Sunday, a classic backup slot and a DST trap (see below) |
 
-To check an expression against its next run times in a given time zone, paste it into the [cron expression generator](/cron-expression-generator).
+To check an expression against its next run times in a given time zone, paste it into the [cron expression generator](/resources/infrastructure/cron-expression-generator).
 
 ### Cron pitfalls that survive any migration
 
