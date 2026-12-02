@@ -72,6 +72,10 @@
         display: flex;
         justify-content: flex-start;
         margin-bottom: 1rem;
+
+        @include media-breakpoint-down(md) {
+            max-width: none;
+        }
     }
 
     .tabs {
