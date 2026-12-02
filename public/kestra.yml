@@ -4,7 +4,7 @@ info:
   license:
     name: Apache 2.0
     url: https://raw.githubusercontent.com/kestra-io/kestra/master/LICENSE
-  version: 2.0.13
+  version: 2.1.0
 tags:
 - name: Flows
   description: Flows API
@@ -196,7 +196,8 @@ paths:
     post:
       tags:
       - AI
-      summary: Generate or regenerate a flow based on a prompt
+      summary: Generate or regenerate a flow based on a prompt (deprecated)
+      description: 'Deprecated, will be removed in 2.2.0: use the AI Copilot threads API (ai/threads) instead.'
       operationId: generateFlow
       requestBody:
         description: Prompt and context required for flow generation
@@ -230,6 +231,7 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+      deprecated: true
   /api/v1/main/ai/providers:
     get:
       tags:
@@ -245,6 +247,349 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AiController.AiProviderResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/mcp:
+    get:
+      operationId: handleGetRequest
+      responses:
+        '200':
+          description: handleGetRequest 200 response
+          content:
+            text/event-stream:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    post:
+      operationId: handleRequest
+      responses:
+        '200':
+          description: handleRequest 200 response
+          content:
+            text/event-stream:
+              schema:
+                type: object
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    delete:
+      operationId: handleDeleteRequest
+      responses:
+        '200':
+          description: handleDeleteRequest 200 response
+          content:
+            text/event-stream:
+              schema:
+                type: object
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/notifications/follow:
+    get:
+      tags:
+      - Notifications
+      summary: Follow live notification updates for the authenticated user
+      description: 'Server-Sent Events stream: pushes every notification created or updated for the current user, restricted to their currently accessible tenants. The SSE event id is `created` or `updated`.'
+      operationId: listenUserNotifications
+      responses:
+        '200':
+          description: listenUserNotifications 200 response
+          content:
+            text/event-stream:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event_Notification_'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/notifications/history:
+    get:
+      tags:
+      - Notifications
+      summary: Browse notification history
+      description: 'Cursor-based (not offset-based): returns up to `limit` notifications older than `before`, most recent first, plus a `nextCursor` for the following page. Offset pagination is unsafe here because rows are purged on a rolling TTL while the user scrolls.'
+      operationId: history
+      parameters:
+      - name: before
+        in: query
+        description: Cursor of the previous page, as `<createdDate>,<id>`. Omit for the first page.
+        explode: false
+        schema:
+          type: string
+          nullable: true
+      - name: limit
+        in: query
+        description: Maximum number of notifications to return
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        '200':
+          description: history 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationController.ApiNotificationHistory'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/notifications/read-all:
+    post:
+      tags:
+      - Notifications
+      summary: Mark all of the authenticated user's notifications as read
+      description: Only affects notifications for tenants the user currently has access to.
+      operationId: markAllRead
+      responses:
+        '200':
+          description: markAllRead 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationController.ApiMarkAllRead'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/notifications/since:
+    get:
+      tags:
+      - Notifications
+      summary: Poll for notifications updated since a given instant
+      description: 'Interval-polling delta endpoint: returns notifications updated strictly after `since`, plus a fresh server timestamp to pass as `since` on the next poll.'
+      operationId: pollSince
+      parameters:
+      - name: since
+        in: query
+        description: The server timestamp returned by a previous call to this endpoint (or to /history)
+        required: true
+        explode: false
+        schema:
+          type: string
+          format: date-time
+      responses:
+        '200':
+          description: pollSince 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationController.ApiNotificationsSince'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/notifications/unread-count:
+    get:
+      tags:
+      - Notifications
+      summary: Count unread notifications for the authenticated user
+      operationId: unreadCount
+      responses:
+        '200':
+          description: unreadCount 200 response
+          content:
+            application/json:
+              schema:
+                type: integer
+                format: int64
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/notifications/{id}/read:
+    post:
+      tags:
+      - Notifications
+      summary: Mark a single notification as read
+      description: 'Idempotent: a missing/already-read/foreign id is a no-op, not an error — the frontend never needs to special-case a ''not found'' response for this action, and the global 404 handler never gets a chance to blow up the routed UI over what is functionally a success.'
+      operationId: markRead
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: markRead 200 response
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/notifications/{id}/unread:
+    post:
+      tags:
+      - Notifications
+      summary: Mark a single notification as unread
+      description: 'Idempotent: a missing/already-unread/foreign id is a no-op, not an error — same rationale as POST /{id}/read.'
+      operationId: markUnread
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: markUnread 200 response
         '401':
           description: Authentication required
           content:
@@ -916,6 +1261,38 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/plugins/ticketing-systems:
+    get:
+      tags:
+      - Plugins
+      summary: Get the list of installed ticketing systems
+      description: Feeds the ticketing-system picker on a Case. Returns one entry per installed plugin that exposes at least one task implementing TicketingTaskInterface, named after the plugin manifest's X-Kestra-Title.
+      operationId: listTicketingSystems
+      responses:
+        '200':
+          description: listTicketingSystems 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedResults_PluginController.ApiTicketingSystem_'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/plugins/triggers:
     get:
       tags:
@@ -1313,12 +1690,57 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/ai/usage:
+    get:
+      tags:
+      - AI
+      summary: Get AI usage against the configured limit
+      description: 'Where the caller stands against a provider''s ceiling. Answers `enabled: false` when the provider declares no limit, which is the default; usage is recorded either way.'
+      operationId: usage
+      parameters:
+      - name: providerId
+        in: query
+        description: the provider to report on, defaulting to the active one
+        explode: false
+        schema:
+          type: string
+          nullable: true
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: usage 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiUsageStatus'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/basicAuth:
     post:
       tags:
       - Misc
       summary: Configure basic authentication for the instance.
-      description: Sets up basic authentication credentials. Once credentials already exist, the request must also carry the current password.
+      description: Sets up basic authentication credentials. Once credentials already exist, the request must also carry the current password. Rejected when the credentials are set in the configuration file.
       operationId: createBasicAuth
       parameters:
       - name: tenant
@@ -1365,13 +1787,6 @@ paths:
       description: Community blueprints are served by an external API, so complex query filters are not supported. Only top-level `QUERY` and `TAGS` conditions are honored; logical (AND/OR) and nested filter groups are rejected with a 400.
       operationId: searchBlueprints
       parameters:
-      - name: sort
-        in: query
-        description: The sort of current page
-        explode: false
-        schema:
-          type: string
-          nullable: true
       - name: page
         in: query
         description: The current page
@@ -1390,7 +1805,16 @@ paths:
           minimum: 1
           type: integer
           format: int32
-          default: 1
+          default: 10
+      - name: sort
+        in: query
+        description: The sort of current page
+        explode: false
+        schema:
+          type: array
+          nullable: true
+          items:
+            type: string
       - name: kind
         in: path
         description: The blueprint kind
@@ -1733,7 +2157,7 @@ paths:
       - Flows
       summary: Update a flow, namespace or tenant concurrency limit
       description: Leave the namespace and the flow empty to target the tenant limit, and the flow empty to target a namespace limit.
-      operationId: updateScopedConcurrencyLimit
+      operationId: updateConcurrencyLimit
       parameters:
       - name: tenant
         in: path
@@ -1748,7 +2172,7 @@ paths:
         required: true
       responses:
         '200':
-          description: updateScopedConcurrencyLimit 200 response
+          description: updateConcurrencyLimit 200 response
           content:
             application/json:
               schema:
@@ -1775,9 +2199,28 @@ paths:
     get:
       tags:
       - Flows
-      summary: Search for flow concurrency limits
+      summary: Search for flow, namespace and tenant concurrency limits
       operationId: searchConcurrencyLimits
       parameters:
+      - name: page
+        in: query
+        description: The current page
+        explode: false
+        schema:
+          minimum: 1
+          type: integer
+          format: int32
+          default: 1
+      - name: size
+        in: query
+        description: The current page size
+        explode: false
+        schema:
+          maximum: 1000
+          minimum: 1
+          type: integer
+          format: int32
+          default: 10
       - name: tenant
         in: path
         required: true
@@ -1789,7 +2232,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PagedResults_ConcurrencyLimit_'
+                $ref: '#/components/schemas/PagedResults_ConcurrencyLimitController.ConcurrencyLimitSearchResult_'
         '401':
           description: Authentication required
           content:
@@ -1855,58 +2298,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
-    put:
-      tags:
-      - Flows
-      summary: Update a flow concurrency limit
-      operationId: updateConcurrencyLimit
-      parameters:
-      - name: namespace
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: flowId
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: tenant
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ConcurrencyLimit'
-        required: true
-      responses:
-        '200':
-          description: updateConcurrencyLimit 200 response
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ConcurrencyLimit'
-        '401':
-          description: Authentication required
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetail'
-        '403':
-          description: Access denied
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetail'
-        '500':
-          description: Internal server error
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/dashboards:
     get:
       tags:
@@ -1933,13 +2324,6 @@ paths:
           type: integer
           format: int32
           default: 10
-      - name: q
-        in: query
-        description: The filter query
-        explode: false
-        schema:
-          type: string
-          nullable: true
       - name: sort
         in: query
         description: The sort of current page
@@ -1949,6 +2333,13 @@ paths:
           nullable: true
           items:
             type: string
+      - name: q
+        in: query
+        description: The filter query
+        explode: false
+        schema:
+          type: string
+          nullable: true
       - name: tenant
         in: path
         required: true
@@ -2053,7 +2444,50 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PagedResults_Map_String.Object__'
+                $ref: '#/components/schemas/DashboardController.ChartData'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/dashboards/charts/state-counts:
+    post:
+      tags:
+      - Dashboards
+      summary: Count the executions of a chart by state
+      operationId: previewChartStateCounts
+      parameters:
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DashboardController.PreviewRequest'
+        required: true
+      responses:
+        '200':
+          description: previewChartStateCounts 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardController.ChartStateCounts'
         '401':
           description: Authentication required
           content:
@@ -2326,6 +2760,14 @@ paths:
         schema:
           type: boolean
           default: true
+      - name: async
+        in: query
+        description: Whether to delete in the background, tracked by a notification
+        required: false
+        explode: false
+        schema:
+          type: boolean
+          default: false
       - name: tenant
         in: path
         required: true
@@ -2347,6 +2789,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BulkResponse'
+        '202':
+          description: Accepted, when async is true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiAsyncOperationResponse'
         '400':
           description: Validation errors
           content:
@@ -2419,6 +2867,14 @@ paths:
         schema:
           type: boolean
           default: true
+      - name: async
+        in: query
+        description: Whether to delete in the background, tracked by a notification
+        required: false
+        explode: false
+        schema:
+          type: boolean
+          default: false
       - name: tenant
         in: path
         required: true
@@ -2431,6 +2887,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BulkResponse'
+        '202':
+          description: Accepted, when async is true
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiAsyncOperationResponse'
         '400':
           description: Validation errors
           content:
@@ -3475,7 +3937,8 @@ paths:
       parameters:
       - name: latestRevision
         in: query
-        description: If latest revision should be used
+        description: 'Deprecated, will be removed in 2.2: creates new executions on the latest revision, use replay instead.'
+        deprecated: true
         explode: false
         schema:
           type: boolean
@@ -3544,7 +4007,8 @@ paths:
             $ref: '#/components/schemas/QueryFilter'
       - name: latestRevision
         in: query
-        description: If latest revision should be used
+        description: 'Deprecated, will be removed in 2.2: creates new executions on the latest revision, use replay instead.'
+        deprecated: true
         explode: false
         schema:
           type: boolean
@@ -3590,7 +4054,8 @@ paths:
     post:
       tags:
       - Executions
-      summary: Resume a list of paused executions asynchronously
+      summary: Resume a list of paused or breakpoint-suspended executions asynchronously
+      description: Executions in the BREAKPOINT state are resumed from their breakpoints; executions in the PAUSED state are resumed normally. Any remaining breakpoints are cleared, so a bulk-resumed BREAKPOINT execution runs to the end
       operationId: resumeExecutionsByIds
       parameters:
       - name: tenant
@@ -3642,7 +4107,8 @@ paths:
     post:
       tags:
       - Executions
-      summary: Resume executions filter by query parameters asynchronously
+      summary: Resume paused or breakpoint-suspended executions filtered by query parameters asynchronously
+      description: Executions in the BREAKPOINT state are resumed from their breakpoints; executions in the PAUSED state are resumed normally. Any remaining breakpoints are cleared, so a bulk-resumed BREAKPOINT execution runs to the end
       operationId: resumeExecutionsByQuery
       parameters:
       - name: filters
@@ -3725,11 +4191,6 @@ paths:
           nullable: true
           items:
             type: string
-        examples:
-          Sort by start date in ascending order:
-            value: state.startDate:asc
-          Sort by namespace in descending order:
-            value: namespace:desc
       - name: filters
         in: query
         description: 'Filters. PHP-style nested query is used - examples: `filters[timeRange][EQUALS]=PT168H`, `filters[scope][EQUALS]=USER`, `filters[state][IN]=FAILED,CANCELLED`, `filters[labels][NOT_EQUALS][foo]=bar`, `filters[namespace][CONTAINS]=test`'
@@ -4389,6 +4850,74 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/executions/{executionId}/actions/cancel-approval:
+    post:
+      tags:
+      - Executions
+      summary: Cancel an Approval request without a decision.
+      operationId: cancelApproval
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: taskRunId
+        in: query
+        description: The Approval task run id
+        required: true
+        explode: false
+        schema:
+          type: string
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Execution'
+        '404':
+          description: if the task run does not exist in the execution
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: if the task run is not paused, it was already decided or cancelled
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '422':
+          description: if the task run is not an Approval
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/executions/{executionId}/actions/change-status:
     post:
       tags:
@@ -4600,6 +5129,64 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/executions/{executionId}/actions/interrupt:
+    post:
+      tags:
+      - Executions
+      summary: Interrupt a running task run
+      operationId: interruptTaskRun
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        description: the taskRun id and the state to apply to it
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecutionController.StateRequest'
+        required: true
+      responses:
+        '200':
+          description: On success
+        '409':
+          description: if the task run cannot be interrupted
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: if the execution or the task run is not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/executions/{executionId}/actions/kill:
     delete:
       tags:
@@ -4633,7 +5220,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Execution'
         '409':
-          description: if the executions is already finished
+          description: if the execution is already finished and has no running task or sub-execution left to kill
           content:
             application/problem+json:
               schema:
@@ -4936,11 +5523,135 @@ paths:
                 $ref: '#/components/schemas/ProblemDetail'
       x-sdk-customization:
         x-multipart: 'true'
+  /api/v1/{tenant}/executions/{executionId}/actions/replay/validate:
+    post:
+      tags:
+      - Executions
+      summary: Validate that a replay is possible. If a taskRunId and a revision are set, it validate that the modification done on the flow is compatible with a relay (no structural changes before the taskRunId)
+      operationId: validateReplayExecution
+      parameters:
+      - name: executionId
+        in: path
+        description: the original execution id to clone
+        required: true
+        schema:
+          type: string
+      - name: taskRunId
+        in: query
+        description: The taskrun id
+        explode: false
+        schema:
+          type: string
+          nullable: true
+      - name: revision
+        in: query
+        description: The flow revision to use for new execution
+        explode: false
+        schema:
+          type: integer
+          format: int32
+          nullable: true
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On success
+        '409':
+          description: if the execution cannot be replayed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/executions/{executionId}/actions/reschedule:
+    post:
+      tags:
+      - Executions
+      summary: Reschedule a scheduled execution that has not started yet
+      operationId: rescheduleExecution
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: scheduleDate
+        in: query
+        description: The new scheduled start date
+        required: true
+        explode: false
+        schema:
+          type: string
+          format: date-time
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Execution'
+        '422':
+          description: if the scheduleDate is not in the future
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: if the execution is not scheduled, has already started, or its scheduled start is being processed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/executions/{executionId}/actions/restart:
     post:
       tags:
       - Executions
-      summary: Restart a new execution from an old one
+      summary: Restart an execution
+      description: 'Restarts the execution from its failed task runs, on the revision it already ran on. Passing a revision creates a new execution instead, which is deprecated: use the replay action for that.'
       operationId: restartExecution
       parameters:
       - name: executionId
@@ -4951,7 +5662,8 @@ paths:
           type: string
       - name: revision
         in: query
-        description: The flow revision to use for new execution
+        description: 'Deprecated, will be removed in 2.2: creates a new execution on this revision, use replay instead.'
+        deprecated: true
         explode: false
         schema:
           type: integer
@@ -5109,6 +5821,55 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/executions/{executionId}/actions/resume/allowed:
+    get:
+      tags:
+      - Executions
+      summary: Tell whether the current user may resume a paused execution
+      operationId: isResumeAllowed
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionController.ApiResumeAllowed'
+        '404':
+          description: if the execution does not exist
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/executions/{executionId}/actions/resume/validate:
     post:
       tags:
@@ -5141,6 +5902,234 @@ paths:
           description: On success
         '409':
           description: if the executions is not paused
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/executions/{executionId}/actions/review:
+    post:
+      tags:
+      - Executions
+      summary: Approve or deny an Approval task run. The reviewer comment is the multipart part named `kestra_review_comment`, any other part is an input of the Approval task.
+      operationId: reviewExecution
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: taskRunId
+        in: query
+        description: The Approval task run id
+        required: true
+        explode: false
+        schema:
+          type: string
+      - name: decision
+        in: query
+        description: The decision
+        required: true
+        explode: false
+        schema:
+          $ref: '#/components/schemas/ExecutionController.ReviewDecision'
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        description: The reviewer inputs, plus the optional `kestra_review_comment` part
+        content:
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                type: string
+                format: binary
+      responses:
+        '200':
+          description: On success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Execution'
+        '404':
+          description: if the task run does not exist in the execution
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: if the task run is not paused, it was already decided or cancelled
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '422':
+          description: if the task run is not an Approval or the decision is refused
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      x-sdk-customization:
+        x-multipart: 'true'
+  /api/v1/{tenant}/executions/{executionId}/actions/review/allowed:
+    get:
+      tags:
+      - Executions
+      summary: Tell whether the current user may review or cancel an Approval task run
+      operationId: isReviewAllowed
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: taskRunId
+        in: query
+        description: The Approval task run id
+        required: true
+        explode: false
+        schema:
+          type: string
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: On success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionController.ApiReviewAllowed'
+        '404':
+          description: if the execution does not exist
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/executions/{executionId}/actions/review/validate:
+    post:
+      tags:
+      - Executions
+      summary: Validate a review of an Approval task run. The reviewer comment is the multipart part named `kestra_review_comment`, any other part is an input of the Approval task.
+      operationId: validateReviewExecution
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: taskRunId
+        in: query
+        description: The Approval task run id
+        required: true
+        explode: false
+        schema:
+          type: string
+      - name: decision
+        in: query
+        description: The decision
+        required: true
+        explode: false
+        schema:
+          $ref: '#/components/schemas/ExecutionController.ReviewDecision'
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        description: The reviewer inputs, plus the optional `kestra_review_comment` part
+        content:
+          multipart/form-data:
+            schema:
+              type: array
+              items:
+                type: string
+                format: binary
+      responses:
+        '200':
+          description: On success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExecutionController.ApiValidateExecutionInputsResponse'
+        '404':
+          description: if the task run does not exist in the execution
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '409':
+          description: if the task run is not paused, it was already decided or cancelled
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '422':
+          description: if the task run is not an Approval or the decision is refused
           content:
             application/problem+json:
               schema:
@@ -5924,6 +6913,9 @@ paths:
           application/x-yaml:
             schema:
               type: string
+          application/yaml:
+            schema:
+              type: string
         required: true
       responses:
         '200':
@@ -5990,6 +6982,10 @@ paths:
         description: A list of flows source code split with "---"
         content:
           application/x-yaml:
+            schema:
+              type: string
+              nullable: true
+          application/yaml:
             schema:
               type: string
               nullable: true
@@ -6562,6 +7558,9 @@ paths:
           application/x-yaml:
             schema:
               type: string
+          application/yaml:
+            schema:
+              type: string
         required: true
       responses:
         '200':
@@ -6615,6 +7614,9 @@ paths:
           application/x-yaml:
             schema:
               type: string
+          application/yaml:
+            schema:
+              type: string
         required: true
       responses:
         '200':
@@ -6649,6 +7651,7 @@ paths:
             Import flows as a ZIP archive of yaml sources or a multi-objects YAML file.
             When sending a Yaml that contains one or more flows, a list of index is returned.
             When sending a ZIP archive, a list of files that couldn't be imported is returned.
+            When a flow targets a namespace the user cannot import into, the allowed flows are still imported and a 403 is returned instead of the list.
       operationId: importFlows
       parameters:
       - name: failOnError
@@ -6687,14 +7690,14 @@ paths:
                 type: array
                 items:
                   type: string
-        '401':
-          description: Authentication required
+        '403':
+          description: At least one flow targets a namespace the user is not allowed to import into
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
-        '403':
-          description: Access denied
+        '401':
+          description: Authentication required
           content:
             application/problem+json:
               schema:
@@ -6740,11 +7743,6 @@ paths:
           nullable: true
           items:
             type: string
-        examples:
-          Sort by namespace in ascending order:
-            value: namespace:asc
-          Sort by flow ID in descending order:
-            value: id:desc
       - name: filters
         in: query
         description: 'Filters. PHP-style nested query is used - examples: `filters[labels][NOT_EQUALS][foo]=bar`, `filters[namespace][CONTAINS]=test`'
@@ -7099,6 +8097,9 @@ paths:
           application/x-yaml:
             schema:
               type: object
+          application/yaml:
+            schema:
+              type: object
           application/json:
             schema:
               type: object
@@ -7227,6 +8228,12 @@ paths:
         Existing flows missing from `flows` will be deleted if the query delete is `true`
       operationId: updateFlowsInNamespace
       parameters:
+      - name: namespace
+        in: path
+        description: The flow namespace
+        required: true
+        schema:
+          type: string
       - name: delete
         in: query
         description: If missing flows should be deleted
@@ -7241,12 +8248,6 @@ paths:
         schema:
           type: boolean
           default: false
-      - name: namespace
-        in: path
-        description: The flow namespace
-        required: true
-        schema:
-          type: string
       - name: tenant
         in: path
         required: true
@@ -7256,6 +8257,10 @@ paths:
         description: A list of flow files
         content:
           application/x-yaml:
+            schema:
+              type: string
+              nullable: true
+          application/yaml:
             schema:
               type: string
               nullable: true
@@ -7391,6 +8396,9 @@ paths:
         description: The flow source code
         content:
           application/x-yaml:
+            schema:
+              type: string
+          application/yaml:
             schema:
               type: string
         required: true
@@ -7779,6 +8787,7 @@ paths:
         description: The current page
         explode: false
         schema:
+          minimum: 1
           type: integer
           format: int32
           default: 1
@@ -7788,6 +8797,7 @@ paths:
         explode: false
         schema:
           maximum: 1000
+          minimum: 1
           type: integer
           format: int32
           default: 10
@@ -7800,11 +8810,6 @@ paths:
           nullable: true
           items:
             type: string
-        examples:
-          Sort by key in ascending order:
-            value: key:asc
-          Sort by description in descending order:
-            value: description:desc
       - name: filters
         in: query
         description: 'Filters. PHP-style nested query is used - example: `filters[namespace][IN]=company.team`'
@@ -7879,9 +8884,6 @@ paths:
           nullable: true
           items:
             type: string
-        examples:
-          Sort by timestamp in ascending order:
-            value: timestamp:asc
       - name: cursor
         in: query
         description: An opaque cursor token (from a previous response's nextCursor) for cursor-paginated log stores
@@ -7933,6 +8935,7 @@ paths:
       tags:
       - Logs
       summary: Get logs for a specific execution, taskrun or task
+      description: All logs are returned unless `page` or `size` is set.
       operationId: listLogsFromExecution
       parameters:
       - name: executionId
@@ -7941,6 +8944,37 @@ paths:
         required: true
         schema:
           type: string
+      - name: page
+        in: query
+        description: The current page, enables pagination when set
+        explode: false
+        schema:
+          minimum: 1
+          type: integer
+          format: int32
+          nullable: true
+      - name: size
+        in: query
+        description: The current page size, enables pagination when set (defaults to 10)
+        explode: false
+        schema:
+          maximum: 1000
+          minimum: 1
+          type: integer
+          format: int32
+          nullable: true
+      - name: sort
+        in: query
+        description: The sort of the page, defaults to `timestamp:asc`
+        explode: false
+        schema:
+          type: array
+          nullable: true
+          items:
+            type: string
+        examples:
+          Sort by timestamp in descending order:
+            value: timestamp:desc
       - name: filters
         in: query
         description: Filters
@@ -8537,7 +9571,7 @@ paths:
                 $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/mcp/{id}:
     get:
-      operationId: handleGetRequest
+      operationId: handleGetRequest_1
       parameters:
       - name: tenant
         in: path
@@ -8551,13 +9585,13 @@ paths:
           type: string
       responses:
         '200':
-          description: handleGetRequest 200 response
+          description: handleGetRequest_1 200 response
           content:
             text/event-stream:
               schema:
                 type: object
     post:
-      operationId: handleRequest
+      operationId: handleRequest_1
       parameters:
       - name: tenant
         in: path
@@ -8571,7 +9605,7 @@ paths:
           type: string
       responses:
         '200':
-          description: handleRequest 200 response
+          description: handleRequest_1 200 response
           content:
             text/event-stream:
               schema:
@@ -8580,7 +9614,7 @@ paths:
               schema:
                 type: object
     delete:
-      operationId: handleDeleteRequest
+      operationId: handleDeleteRequest_1
       parameters:
       - name: tenant
         in: path
@@ -8594,7 +9628,7 @@ paths:
           type: string
       responses:
         '200':
-          description: handleDeleteRequest 200 response
+          description: handleDeleteRequest_1 200 response
           content:
             text/event-stream:
               schema:
@@ -10178,6 +11212,184 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/plugins/{cls}/endpoints/{name}/{executionId}/{taskRunId}:
+    get:
+      operationId: get_1
+      parameters:
+      - name: cls
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: executionId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: taskRunId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: get_1 200 response
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+    post:
+      operationId: post
+      parameters:
+      - name: cls
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: executionId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: taskRunId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: object
+      responses:
+        '200':
+          description: post 200 response
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+  /api/v1/{tenant}/searchable_data/{executionId}:
+    get:
+      tags:
+      - Searchable data
+      summary: List the searchable data of an execution
+      operationId: listSearchableData
+      parameters:
+      - name: executionId
+        in: path
+        description: The execution id
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        description: The current page
+        explode: false
+        schema:
+          minimum: 1
+          type: integer
+          format: int32
+          default: 1
+      - name: size
+        in: query
+        description: The current page size
+        explode: false
+        schema:
+          maximum: 1000
+          minimum: 1
+          type: integer
+          format: int32
+          default: 10
+      - name: tenant
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: listSearchableData 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagedResults_SearchableDataController.SearchableDataInformation_'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/v1/{tenant}/secrets:
     get:
       tags:
@@ -10190,6 +11402,7 @@ paths:
         description: The current page
         explode: false
         schema:
+          minimum: 1
           type: integer
           format: int32
           default: 1
@@ -10199,6 +11412,7 @@ paths:
         explode: false
         schema:
           maximum: 1000
+          minimum: 1
           type: integer
           format: int32
           default: 10
@@ -10277,6 +11491,12 @@ paths:
                 $ref: '#/components/schemas/ApiTriggerState'
         '409':
           description: If the backfill cannot be created
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '422':
+          description: If the backfill end date is not after its start date, or if the trigger is not a schedule trigger
           content:
             application/problem+json:
               schema:
@@ -10723,7 +11943,7 @@ paths:
     delete:
       tags:
       - Triggers
-      summary: Delete triggers by query parameters asynchronously
+      summary: Delete orphan trigger state matching the query
       operationId: deleteTriggersByQuery
       parameters:
       - name: tenant
@@ -10745,7 +11965,7 @@ paths:
         required: true
       responses:
         '202':
-          description: Accepted
+          description: Accepted. Triggers the flow still declares are not deleted, and totalItems is the number of orphan deletes queued.
           content:
             application/json:
               schema:
@@ -10772,7 +11992,7 @@ paths:
     delete:
       tags:
       - Triggers
-      summary: Delete given triggers asynchronously
+      summary: Delete orphan trigger state for the given triggers
       operationId: deleteTriggersByIds
       parameters:
       - name: tenant
@@ -10790,7 +12010,7 @@ paths:
         required: true
       responses:
         '202':
-          description: Accepted
+          description: Accepted. Triggers the flow still declares are not deleted, and totalItems is the number of orphan deletes queued.
           content:
             application/json:
               schema:
@@ -10894,11 +12114,6 @@ paths:
           nullable: true
           items:
             type: string
-        examples:
-          Sort by next evaluation date in ascending order:
-            value: nextEvaluationDate:asc
-          Sort by trigger ID in descending order:
-            value: triggerId:desc
       - name: filters
         in: query
         description: 'Filters. PHP-style nested query is used - examples: `filters[flowId][EQUALS]=hello-world`, `filters[namespace][CONTAINS]=test`'
@@ -10922,12 +12137,18 @@ paths:
           - QUERY
           - SCOPE
           - NAMESPACE
+          - FLOW_NAMESPACE
+          - TARGET_NAMESPACE
+          - TARGET_ASSET_TYPE
           - KIND
+          - EXECUTION_KIND
           - POLICY_SCOPE
           - ENFORCEMENT
           - LABELS
           - TAGS
           - METADATA
+          - SEARCHABLE_DATA
+          - ASSET_EXPIRY
           - FLOW_ID
           - FLOW_REVISION
           - ID
@@ -10946,11 +12167,17 @@ paths:
           - EMAIL
           - TIME_RANGE
           - PARENT_ID
+          - ORIGIN
+          - SOURCE_ID
+          - TARGET_ID
           - TRIGGER_EXECUTION_ID
           - TRIGGER_ID
           - TRIGGER_STATE
           - EXECUTION_ID
           - TASK_ID
+          - LOOP_RUN_VALUE
+          - OPERATION_ID
+          - OPERATION_OUTCOME
           - TASK_RUN_ID
           - ATTEMPT_NUMBER
           - CHILD_FILTER
@@ -11337,7 +12564,7 @@ paths:
     delete:
       tags:
       - Triggers
-      summary: Delete a trigger
+      summary: Delete orphan trigger state
       operationId: deleteTrigger
       parameters:
       - name: namespace
@@ -11367,7 +12594,7 @@ paths:
         '204':
           description: On success
         '409':
-          description: If the trigger cannot be deleted
+          description: If the flow still declares the trigger, or the scheduler failed to delete the trigger state
           content:
             application/problem+json:
               schema:
@@ -11561,6 +12788,29 @@ paths:
                 $ref: '#/components/schemas/ProblemDetail'
 components:
   schemas:
+    AbstractFilter.FilterType:
+      title: How the field is compared to the value.
+      type: string
+      enum:
+      - CONTAINS
+      - ENDS_WITH
+      - EQUAL_TO
+      - GREATER_THAN
+      - GREATER_THAN_OR_EQUAL_TO
+      - IN
+      - IS_FALSE
+      - IS_NOT_NULL
+      - IS_NULL
+      - IS_TRUE
+      - LESS_THAN
+      - LESS_THAN_OR_EQUAL_TO
+      - NOT_CONTAINS
+      - NOT_EQUAL_TO
+      - NOT_IN
+      - OR
+      - REGEX
+      - STARTS_WITH
+      - PREFIX
     AbstractFlow:
       required:
       - deleted
@@ -11594,10 +12844,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Input_Object_'
-        outputs:
-          type: array
-          items:
-            $ref: '#/components/schemas/Output'
         disabled:
           title: Whether the flow is disabled.
           type: boolean
@@ -11701,7 +12947,7 @@ components:
           title: Specifies whether a trigger is allowed to start a new execution even if a previous run is still in progress.
           type: boolean
         assets:
-          $ref: '#/components/schemas/AssetsDeclaration'
+          $ref: '#/components/schemas/TriggerAssetsDeclaration'
     AbstractTriggerForExecution:
       required:
       - id
@@ -11821,6 +13067,63 @@ components:
         properties:
           providerId:
             type: string
+    AiUsageStatus:
+      type: object
+      properties:
+        providerId:
+          type: string
+          description: the provider these figures are for, resolved from the default when the caller named none
+          nullable: true
+        enabled:
+          type: boolean
+          description: whether this provider has limits switched on; when false every other field is empty
+        windowStart:
+          type: string
+          description: the lower bound the totals were summed from
+          format: date-time
+          nullable: true
+        availableAt:
+          type: string
+          description: when the current period ends and spend starts again, absent while nothing is exhausted
+          format: date-time
+          nullable: true
+        global:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/AiUsageStatus.Axis'
+        user:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/AiUsageStatus.Axis'
+        warningThresholdPercent:
+          type: integer
+          description: the remaining percentage below which a client should warn
+          format: int32
+        exceeded:
+          type: boolean
+        warning:
+          type: boolean
+          description: True once either axis is inside its warning threshold, so a client has one flag rather than two sums to compare.
+        remainingPercent:
+          type: integer
+          format: int32
+      description: Where a provider stands against its ceiling --- one type for both what the API answers and what the orchestrator enforces, so the figure shown and the figure enforced cannot drift apart.
+    AiUsageStatus.Axis:
+      type: object
+      properties:
+        weight:
+          type: integer
+          format: int64
+        maxWeight:
+          type: integer
+          description: the ceiling, or zero when this axis has none configured --- reported for information and never exceeded
+          format: int64
+        remainingPercent:
+          type: integer
+          format: int32
+        exceeded:
+          type: boolean
+      description: One ceiling and what has been spent against it.
     ApiAsyncOperationResponse:
       type: object
       properties:
@@ -11962,7 +13265,7 @@ components:
           items:
             $ref: '#/components/schemas/Breakpoint'
         loopRun:
-          $ref: '#/components/schemas/LoopRun'
+          $ref: '#/components/schemas/ApiLoopRun'
     ApiLightExecution:
       required:
       - flowId
@@ -12007,7 +13310,44 @@ components:
         kind:
           $ref: '#/components/schemas/ExecutionKind'
         loopRun:
-          $ref: '#/components/schemas/LoopRun'
+          $ref: '#/components/schemas/ApiLoopRun'
+    ApiLoopRun:
+      required:
+      - taskId
+      - taskRunId
+      - value
+      type: object
+      properties:
+        taskId:
+          type: string
+        taskRunId:
+          type: string
+        index:
+          type: integer
+          format: int32
+        key:
+          type: string
+          nullable: true
+        value:
+          type: string
+        parents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApiLoopRun.Parent'
+      description: Slim projection of LoopRun, without the parent `Execution` it carries for internal use. Used wherever a loop iteration's identity needs to reach the API or the UI, so a list of iterations doesn't each embed a copy of the execution that contains the loop.
+    ApiLoopRun.Parent:
+      required:
+      - value
+      type: object
+      properties:
+        index:
+          type: integer
+          format: int32
+        key:
+          type: string
+          nullable: true
+        value:
+          type: string
     ApiMcpServer:
       required:
       - id
@@ -12133,10 +13473,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TaskRunAttempt'
-        assetEmits:
-          type: array
-          items:
-            $ref: '#/components/schemas/AssetsInOut'
         state:
           $ref: '#/components/schemas/State'
         iteration:
@@ -12255,6 +13591,20 @@ components:
 
         `disabled` is the runtime disable alone; a consumer deciding whether a trigger will fire has
         to read `sourceDisabled` as well, which mirrors the flow definition's own flag.
+    Approval.CommentRequired:
+      type: string
+      enum:
+      - NEVER
+      - ALWAYS
+      - ON_DENY
+      - ON_APPROVE
+    Approval.Decisions:
+      type: object
+      properties:
+        approve:
+          $ref: '#/components/schemas/Property_String_'
+        deny:
+          $ref: '#/components/schemas/Property_String_'
     ArtefactDraft:
       type: object
       properties:
@@ -12275,12 +13625,35 @@ components:
       - FLOW
       - DASHBOARD
       - APP
+      - TEST_SUITE
     Asset:
       required:
       - id
       - type
       type: object
       properties:
+        status:
+          type: string
+        ttl:
+          pattern: (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)?
+          type: string
+          x-pattern-message: must be a UTC instant with millis (yyyy-MM-dd'T'HH:mm:ss.SSS'Z'), or empty for no expiry
+        owner:
+          type: string
+        partOf:
+          title: The asset this one is part of.
+          description: At most one parent. Parent depth is limited by the service layer, not by this model.
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/AssetRelationRef'
+        related:
+          title: Assets related to this one.
+          maxItems: 50
+          type: array
+          description: 'Declaration only: turned into RELATED relations when the asset is written, and not persisted on the asset by the platform.'
+          nullable: true
+          items:
+            $ref: '#/components/schemas/AssetRelationRef'
         namespace:
           maxLength: 150
           minLength: 1
@@ -12302,6 +13675,13 @@ components:
           type: object
           additionalProperties:
             type: object
+        assetActions:
+          title: The day-2 actions offered on this asset, each backing onto a flow.
+          maxItems: 100
+          type: array
+          description: Assets and flows are decoupled, and actions edited from the UI or the API are not written back to the flow. When `assetActions` is declared in a flow, the actions stored on the asset are replaced by the declared ones on each execution, and edits made from the UI or the API are overwritten. When it is omitted, the stored actions are kept. It's up to you to manage the actions of an asset either as code in the flow or from the UI and the API.
+          items:
+            $ref: '#/components/schemas/FlowAction'
     AssetFailureBehavior:
       type: string
       enum:
@@ -12318,6 +13698,30 @@ components:
           type: string
         type:
           type: string
+    AssetRelationRef:
+      title: A reference to another asset of the same tenant.
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          title: The id of the referenced asset.
+          maxLength: 150
+          minLength: 1
+          pattern: ^[a-zA-Z0-9][a-zA-Z0-9._:-]*
+          type: string
+        namespace:
+          title: 'The namespace of the referenced asset, informational: asset ids are unique per tenant.'
+          maxLength: 150
+          minLength: 1
+          pattern: ^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*
+          type: string
+          nullable: true
+        role:
+          title: The role this asset plays in the relation, for example primary or backup.
+          maxLength: 100
+          type: string
+          nullable: true
     AssetsDeclaration:
       type: object
       properties:
@@ -12338,17 +13742,12 @@ components:
           description: 'Behavior applied to the task state when a declared asset fails to render, emit, or be persisted (e.g. a lock conflict): FAIL escalates it to FAILED, WARN (default) warns it if it would otherwise succeed, IGNORE leaves the state untouched.'
           allOf:
           - $ref: '#/components/schemas/Property_AssetFailureBehavior_'
-    AssetsInOut:
-      type: object
-      properties:
-        inputs:
-          type: array
-          items:
-            $ref: '#/components/schemas/AssetIdentifier'
-        outputs:
-          type: array
-          items:
-            $ref: '#/components/schemas/Asset'
+    AsyncOperationType.ResourceType:
+      type: string
+      enum:
+      - EXECUTION
+      - TRIGGER
+      - PLUGIN
     Backfill:
       title: A backfill configuration.
       required:
@@ -12512,6 +13911,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/QueryFilter'
+    ChartMetadata:
+      required:
+      - date
+      - executionId
+      - state
+      type: object
+      properties:
+        executionId:
+          type: string
+        date:
+          type: string
+          format: date-time
+        state:
+          type: string
+        rowsRead:
+          type: integer
+          format: int32
+        truncated:
+          type: boolean
     Chart_ChartOption_:
       required:
       - id
@@ -12572,6 +13990,10 @@ components:
           format: int32
         behavior:
           $ref: '#/components/schemas/Concurrency.Behavior'
+        queueLimit:
+          minimum: 1
+          type: integer
+          format: int32
     Concurrency.Behavior:
       type: string
       enum:
@@ -12593,6 +14015,21 @@ components:
           type: string
         running:
           minimum: 0
+          type: integer
+          format: int32
+    ConcurrencyLimitController.ConcurrencyLimitSearchResult:
+      type: object
+      properties:
+        tenantId:
+          type: string
+        namespace:
+          type: string
+        flowId:
+          type: string
+        running:
+          type: integer
+          format: int32
+        queued:
           type: integer
           format: int32
     ConcurrencyLimitController.ConcurrencyLimitUpdateRequest:
@@ -12655,6 +14092,9 @@ components:
               type: integer
               format: int64
             RUNNING:
+              type: integer
+              format: int64
+            PAUSING:
               type: integer
               format: int64
             PAUSED:
@@ -12721,6 +14161,42 @@ components:
         count:
           type: integer
           format: int64
+    DashboardController.ChartData:
+      required:
+      - results
+      - total
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        total:
+          type: integer
+          format: int64
+        ignoredFilters:
+          type: array
+          description: the requested dashboard filters the chart's data source cannot narrow on, so its rows are not filtered by them
+          items:
+            $ref: '#/components/schemas/QueryFilter.Field'
+        metadata:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/ChartMetadata'
+      description: A page of chart rows.
+    DashboardController.ChartStateCounts:
+      required:
+      - counts
+      type: object
+      properties:
+        counts:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+          description: the number of executions per state name, without an entry for a state that has none
     DashboardController.DashboardResponse:
       required:
       - deleted
@@ -12740,6 +14216,8 @@ components:
           type: string
         timeWindow:
           $ref: '#/components/schemas/TimeWindow'
+        queryTimeout:
+          type: string
         charts:
           type: array
           items:
@@ -12777,6 +14255,11 @@ components:
         condition:
           type: string
           nullable: true
+    DescriptionDisplayMode:
+      type: string
+      enum:
+      - TEXT
+      - TOOLTIP
     DocumentationWithSchema:
       type: object
       properties:
@@ -12790,57 +14273,100 @@ components:
       - OSS
       - EE
     Event_ExecutionStatusEvent_:
+      required:
+      - data
       type: object
       properties:
         data:
           $ref: '#/components/schemas/ExecutionStatusEvent'
         id:
           type: string
+          nullable: true
         name:
           type: string
+          nullable: true
         comment:
           type: string
+          nullable: true
         retry:
           type: string
+          nullable: true
     Event_Execution_:
+      required:
+      - data
       type: object
       properties:
         data:
           $ref: '#/components/schemas/Execution'
         id:
           type: string
+          nullable: true
         name:
           type: string
+          nullable: true
         comment:
           type: string
+          nullable: true
         retry:
           type: string
+          nullable: true
     Event_FollowLogEvent_:
+      required:
+      - data
       type: object
       properties:
         data:
           $ref: '#/components/schemas/FollowLogEvent'
         id:
           type: string
+          nullable: true
         name:
           type: string
+          nullable: true
         comment:
           type: string
+          nullable: true
         retry:
           type: string
+          nullable: true
+    Event_Notification_:
+      required:
+      - data
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Notification'
+        id:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        retry:
+          type: string
+          nullable: true
     Event_Object_:
+      required:
+      - data
       type: object
       properties:
         data:
           type: object
         id:
           type: string
+          nullable: true
         name:
           type: string
+          nullable: true
         comment:
           type: string
+          nullable: true
         retry:
           type: string
+          nullable: true
     ExecutableTask.SubflowId:
       type: object
       properties:
@@ -12921,6 +14447,18 @@ components:
           nullable: true
           allOf:
           - $ref: '#/components/schemas/LoopRun'
+    ExecutionController.ApiResumeAllowed:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+          description: Whether the current user may resume the paused execution
+    ExecutionController.ApiReviewAllowed:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+          description: Whether the current user may review or cancel the Approval task run
     ExecutionController.ApiValidateExecutionInputsResponse:
       required:
       - checks
@@ -12981,6 +14519,10 @@ components:
           type: string
         renderError:
           type: boolean
+        path:
+          type: string
+        detail:
+          type: string
     ExecutionController.EvalResult:
       type: object
       properties:
@@ -13034,6 +14576,11 @@ components:
           format: date-time
         status:
           $ref: '#/components/schemas/State.Type'
+    ExecutionController.ReviewDecision:
+      type: string
+      enum:
+      - APPROVE
+      - DENY
     ExecutionController.SetLabelsByIdsRequest:
       required:
       - executionLabels
@@ -13083,6 +14630,8 @@ components:
         executionDepth:
           type: integer
           format: int32
+        taskRunStatistic:
+          $ref: '#/components/schemas/TaskRunStatistic'
     ExecutionRepositoryInterface.DateFilter:
       type: string
       enum:
@@ -13208,6 +14757,31 @@ components:
           additionalProperties:
             type: string
           description: Rendered values keyed by their raw expression
+    FieldCondition:
+      title: A condition on one field of a resource.
+      required:
+      - field
+      - operator
+      type: object
+      properties:
+        field:
+          title: The field this condition reads.
+          minLength: 1
+          type: string
+        operator:
+          title: How the field is compared to the value.
+          allOf:
+          - $ref: '#/components/schemas/AbstractFilter.FilterType'
+        value:
+          title: The value the field is compared to.
+          description: A list for `IN` and `NOT_IN`, ignored by `IS_NULL` and `IS_NOT_NULL`.
+          nullable: true
+          anyOf:
+          - type: string
+          - type: number
+            format: double
+          - type: boolean
+          - type: array
     FileAttributes:
       type: object
       properties:
@@ -13307,6 +14881,12 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/Task'
+          outputs:
+            title: Output values available and exposes to other flows.
+            type: array
+            description: Output values make information about the execution of your Flow available and expose for other Kestra flows to use. Output values are similar to return values in programming languages.
+            items:
+              $ref: '#/components/schemas/Output'
           variables:
             type: object
           tasks:
@@ -13338,12 +14918,6 @@ components:
             description: Limits the number of concurrent executions of the flow.
             allOf:
             - $ref: '#/components/schemas/Concurrency'
-          outputs:
-            title: Output values available and exposes to other flows.
-            type: array
-            description: Output values make information about the execution of your Flow available and expose for other Kestra flows to use. Output values are similar to return values in programming languages.
-            items:
-              $ref: '#/components/schemas/Output'
           retry:
             title: Retry
             type: object
@@ -13366,6 +14940,32 @@ components:
               Quotas can also be defined at the namespace and tenant level.
             items:
               $ref: '#/components/schemas/Quota'
+    FlowAction:
+      required:
+      - flowId
+      - namespace
+      type: object
+      properties:
+        namespace:
+          title: The namespace of the flow backing this action.
+          minLength: 1
+          type: string
+        flowId:
+          title: The id of the flow backing this action.
+          minLength: 1
+          type: string
+        label:
+          title: The label displayed on this action.
+          type: string
+          nullable: true
+        when:
+          title: The conditions under which this action is offered.
+          maxItems: 20
+          type: array
+          description: All conditions must hold, and an action without conditions is always offered. A field the resource does not have reads as null, so `NOT_EQUAL_TO`, `NOT_IN` and `NOT_CONTAINS` hold on it. A field is read as `status`, `namespace` or `metadata.<key>` on an asset.
+          nullable: true
+          items:
+            $ref: '#/components/schemas/FieldCondition'
     FlowController.FlowWithDeprecatedTasks:
       type: object
       properties:
@@ -13413,10 +15013,6 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/Input_Object_'
-          outputs:
-            type: array
-            items:
-              $ref: '#/components/schemas/Output'
           disabled:
             title: Whether the flow is disabled.
             type: boolean
@@ -13436,6 +15032,12 @@ components:
             - $ref: '#/components/schemas/FlowWorkerSelector'
           deleted:
             type: boolean
+          outputs:
+            title: Output values available and exposes to other flows.
+            type: array
+            description: Output values make information about the execution of your Flow available and expose for other Kestra flows to use. Output values are similar to return values in programming languages.
+            items:
+              $ref: '#/components/schemas/OutputForExecution'
           tasks:
             minItems: 1
             type: array
@@ -13809,6 +15411,12 @@ components:
             - $ref: '#/components/schemas/FlowWorkerSelector'
           deleted:
             type: boolean
+          outputs:
+            title: Output values available and exposes to other flows.
+            type: array
+            description: Output values make information about the execution of your Flow available and expose for other Kestra flows to use. Output values are similar to return values in programming languages.
+            items:
+              $ref: '#/components/schemas/Output'
           variables:
             type: object
           concurrency:
@@ -13816,12 +15424,6 @@ components:
             description: Limits the number of concurrent executions of the flow.
             allOf:
             - $ref: '#/components/schemas/Concurrency'
-          outputs:
-            title: Output values available and exposes to other flows.
-            type: array
-            description: Output values make information about the execution of your Flow available and expose for other Kestra flows to use. Output values are similar to return values in programming languages.
-            items:
-              $ref: '#/components/schemas/Output'
           sla:
             type: array
             items:
@@ -13916,6 +15518,11 @@ components:
         description:
           title: The description of the input.
           type: string
+        descriptionDisplayMode:
+          title: How the description of the input is displayed.
+          description: '`TEXT` renders the description as a text block between the label and the field, `TOOLTIP` renders it as a hoverable icon next to the label. Defaults to `TEXT`.'
+          allOf:
+          - $ref: '#/components/schemas/DescriptionDisplayMode'
         dependsOn:
           title: The dependencies of the input.
           allOf:
@@ -13927,6 +15534,12 @@ components:
           title: The default value to use if no value is specified.
           allOf:
           - $ref: '#/components/schemas/Property_Object_'
+        searchable:
+          title: Whether the input is searchable.
+          type: boolean
+          description: |
+            A searchable input will be stored in a separate table with its own index, and available for search via the **Inputs & Outputs** filter.
+            By default, an input is not searchable.
         prefill:
           title: The suggested value for the input.
           description: Optional UI hint for pre-filling the input. Cannot be used together with a default value.
@@ -14083,6 +15696,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LoopRun.Parent'
+        parseValues:
+          type: boolean
     LoopRun.Parent:
       type: object
       properties:
@@ -14094,6 +15709,8 @@ components:
           nullable: true
         value:
           type: string
+        parseValues:
+          type: boolean
     Map_Object.Object_:
       type: object
       properties:
@@ -14302,10 +15919,16 @@ components:
           type: boolean
         isBasicAuthInitialized:
           type: boolean
+        isBasicAuthManagedByConfig:
+          type: boolean
         pluginsHash:
           type: integer
           format: int64
         isPluginAutoInstallEnabled:
+          type: boolean
+        isPluginEndpointsEnabled:
+          type: boolean
+        isMcpServerEnabled:
           type: boolean
     MiscController.Environment:
       type: object
@@ -14350,6 +15973,100 @@ components:
         id:
           pattern: ^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*
           type: string
+    Notification:
+      required:
+      - createdDate
+      - title
+      - type
+      - updatedDate
+      type: object
+      properties:
+        outcome:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/NotificationOutcome'
+        ongoing:
+          type: boolean
+        id:
+          type: string
+        userId:
+          type: string
+          nullable: true
+        tenantId:
+          type: string
+          nullable: true
+        type:
+          type: string
+        asyncOperationType:
+          type: string
+          nullable: true
+        resourceType:
+          nullable: true
+          allOf:
+          - $ref: '#/components/schemas/AsyncOperationType.ResourceType'
+        title:
+          type: string
+        referenceId:
+          type: string
+          nullable: true
+        url:
+          type: string
+          nullable: true
+        succeededItems:
+          type: integer
+          format: int32
+          nullable: true
+        failedItems:
+          type: integer
+          format: int32
+          nullable: true
+        totalItems:
+          type: integer
+          format: int32
+          nullable: true
+        read:
+          type: boolean
+        createdDate:
+          type: string
+          format: date-time
+        updatedDate:
+          type: string
+          format: date-time
+    NotificationController.ApiMarkAllRead:
+      type: object
+      properties:
+        updated:
+          type: integer
+          format: int32
+    NotificationController.ApiNotificationHistory:
+      type: object
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        serverTime:
+          type: string
+          format: date-time
+        nextCursor:
+          type: string
+          nullable: true
+    NotificationController.ApiNotificationsSince:
+      type: object
+      properties:
+        notifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        serverTime:
+          type: string
+          format: date-time
+    NotificationOutcome:
+      type: string
+      enum:
+      - SUCCEEDED
+      - PARTIAL
+      - FAILED
     Output:
       required:
       - id
@@ -14368,10 +16085,12 @@ components:
           - type: object
           - type: string
         type:
-          $ref: '#/components/schemas/Type'
+          $ref: '#/components/schemas/OutputType'
         displayName:
           type: string
         required:
+          type: boolean
+        searchable:
           type: boolean
     OutputController.TaskOutputInformation:
       type: object
@@ -14387,6 +16106,44 @@ components:
           format: int32
         inline:
           type: boolean
+    OutputForExecution:
+      required:
+      - id
+      - type
+      type: object
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+        type:
+          $ref: '#/components/schemas/OutputType'
+        displayName:
+          type: string
+        required:
+          type: boolean
+        searchable:
+          type: boolean
+    OutputType:
+      type: string
+      enum:
+      - STRING
+      - INT
+      - FLOAT
+      - BOOL
+      - DATETIME
+      - DATE
+      - TIME
+      - DURATION
+      - FILE
+      - JSON
+      - ION
+      - URI
+      - SECRET
+      - ARRAY
+      - YAML
+      - ASSET
+      - UNKNOWN
     PagedResults_ApiLightExecution_:
       required:
       - results
@@ -14457,7 +16214,7 @@ components:
           type: integer
           format: int64
       description: 'Paged response for the offset-pagination endpoints (the vast majority of list APIs): a store that always knows its row count, so both `results` and `total` are always present. A store that may not know its total (e.g. an external log store) uses CursorOrOffsetPagedResults --- see that class for why the two are kept apart.'
-    PagedResults_ConcurrencyLimit_:
+    PagedResults_ConcurrencyLimitController.ConcurrencyLimitSearchResult_:
       required:
       - results
       - total
@@ -14466,7 +16223,7 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/ConcurrencyLimit'
+            $ref: '#/components/schemas/ConcurrencyLimitController.ConcurrencyLimitSearchResult'
         total:
           type: integer
           format: int64
@@ -14513,22 +16270,6 @@ components:
           type: integer
           format: int64
       description: 'Paged response for the offset-pagination endpoints (the vast majority of list APIs): a store that always knows its row count, so both `results` and `total` are always present. A store that may not know its total (e.g. an external log store) uses CursorOrOffsetPagedResults --- see that class for why the two are kept apart.'
-    PagedResults_Map_String.Object__:
-      required:
-      - results
-      - total
-      type: object
-      properties:
-        results:
-          type: array
-          items:
-            type: object
-            additionalProperties:
-              type: object
-        total:
-          type: integer
-          format: int64
-      description: 'Paged response for the offset-pagination endpoints (the vast majority of list APIs): a store that always knows its row count, so both `results` and `total` are always present. A store that may not know its total (e.g. an external log store) uses CursorOrOffsetPagedResults --- see that class for why the two are kept apart.'
     PagedResults_MetricEntry_:
       required:
       - results
@@ -14553,6 +16294,20 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/NamespaceLight'
+        total:
+          type: integer
+          format: int64
+      description: 'Paged response for the offset-pagination endpoints (the vast majority of list APIs): a store that always knows its row count, so both `results` and `total` are always present. A store that may not know its total (e.g. an external log store) uses CursorOrOffsetPagedResults --- see that class for why the two are kept apart.'
+    PagedResults_PluginController.ApiTicketingSystem_:
+      required:
+      - results
+      - total
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PluginController.ApiTicketingSystem'
         total:
           type: integer
           format: int64
@@ -14585,6 +16340,20 @@ components:
           type: integer
           format: int64
       description: 'Paged response for the offset-pagination endpoints (the vast majority of list APIs): a store that always knows its row count, so both `results` and `total` are always present. A store that may not know its total (e.g. an external log store) uses CursorOrOffsetPagedResults --- see that class for why the two are kept apart.'
+    PagedResults_SearchableDataController.SearchableDataInformation_:
+      required:
+      - results
+      - total
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchableDataController.SearchableDataInformation'
+        total:
+          type: integer
+          format: int64
+      description: 'Paged response for the offset-pagination endpoints (the vast majority of list APIs): a store that always knows its row count, so both `results` and `total` are always present. A store that may not know its total (e.g. an external log store) uses CursorOrOffsetPagedResults --- see that class for why the two are kept apart.'
     PagedResults_SourceSearchResult_:
       required:
       - results
@@ -14613,6 +16382,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PebbleFunction.Argument'
+        deprecated:
+          type: boolean
+        replacement:
+          type: string
+          nullable: true
     PebbleFunction.Argument:
       type: object
       properties:
@@ -14671,6 +16445,10 @@ components:
           items:
             $ref: '#/components/schemas/Plugin.PluginElementMetadata'
         taskRunners:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plugin.PluginElementMetadata'
+        assets:
           type: array
           items:
             $ref: '#/components/schemas/Plugin.PluginElementMetadata'
@@ -14748,6 +16526,16 @@ components:
           type: array
           items:
             type: string
+    PluginController.ApiTicketingSystem:
+      type: object
+      properties:
+        name:
+          type: string
+          description: the plugin manifest's declared title (`X-Kestra-Title`), stored verbatim on a case when a user picks it
+        icon:
+          type: string
+          description: icon key resolvable via `GET /api/v1/plugins/icons` --- the class of one task in this plugin that opens a ticket
+      description: A ticketing system offered by an installed plugin.
     PluginController.ApiTriggerPlugin:
       type: object
       properties:
@@ -14986,6 +16774,16 @@ components:
           format: uri
           example: https://kestra.io/docs/api-reference/problems/not-found
       description: A single field-level error inside a problem details document.
+    Property_Approval.CommentRequired_:
+      type: object
+      properties:
+        expression:
+          type: string
+        value:
+          $ref: '#/components/schemas/Approval.CommentRequired'
+      oneOf:
+      - type: object
+      - type: string
     Property_AssetFailureBehavior_:
       type: object
       properties:
@@ -15094,12 +16892,18 @@ components:
       - q
       - scope
       - namespace
+      - flowNamespace
+      - targetNamespace
+      - targetAssetType
       - kind
-      - POLICY_SCOPE
-      - ENFORCEMENT
+      - executionKind
+      - policyScope
+      - enforcement
       - labels
       - tags
       - metadata
+      - searchableData
+      - assetExpiry
       - flowId
       - flowRevision
       - id
@@ -15113,16 +16917,22 @@ components:
       - expirationDate
       - state
       - status
-      - SEVERITY
-      - ASSIGNEE
+      - severity
+      - assignee
       - email
       - timeRange
       - parentId
+      - origin
+      - sourceId
+      - targetId
       - triggerExecutionId
       - triggerId
       - triggerState
       - executionId
       - taskId
+      - loopRunValue
+      - operationId
+      - operationOutcome
       - taskRunId
       - attemptNumber
       - childFilter
@@ -15151,12 +16961,18 @@ components:
       - QUERY
       - SCOPE
       - NAMESPACE
+      - FLOW_NAMESPACE
+      - TARGET_NAMESPACE
+      - TARGET_ASSET_TYPE
       - KIND
+      - EXECUTION_KIND
       - POLICY_SCOPE
       - ENFORCEMENT
       - LABELS
       - TAGS
       - METADATA
+      - SEARCHABLE_DATA
+      - ASSET_EXPIRY
       - FLOW_ID
       - FLOW_REVISION
       - ID
@@ -15175,11 +16991,17 @@ components:
       - EMAIL
       - TIME_RANGE
       - PARENT_ID
+      - ORIGIN
+      - SOURCE_ID
+      - TARGET_ID
       - TRIGGER_EXECUTION_ID
       - TRIGGER_ID
       - TRIGGER_STATE
       - EXECUTION_ID
       - TASK_ID
+      - LOOP_RUN_VALUE
+      - OPERATION_ID
+      - OPERATION_OUTCOME
       - TASK_RUN_ID
       - ATTEMPT_NUMBER
       - CHILD_FILTER
@@ -15296,6 +17118,7 @@ components:
       type: string
       enum:
       - MAX_DURATION
+      - AVG_DURATION
       - EXECUTION_ASSERTION
     SchemaType:
       type: string
@@ -15308,6 +17131,13 @@ components:
       - DASHBOARD
       - REUSABLEINPUTS
       - POLICY
+    SearchableDataController.SearchableDataInformation:
+      type: object
+      properties:
+        dataId:
+          type: string
+        value:
+          type: string
     ServerInstance:
       required:
       - hostname
@@ -15355,18 +17185,14 @@ components:
     ServiceInstance:
       type: object
       properties:
-        server:
-          $ref: '#/components/schemas/ServerInstance'
-        metrics:
-          type: array
-          items:
-            $ref: '#/components/schemas/Metric'
-        state:
-          $ref: '#/components/schemas/Service.ServiceState'
         id:
           type: string
         type:
           $ref: '#/components/schemas/ServiceType'
+        state:
+          $ref: '#/components/schemas/Service.ServiceState'
+        server:
+          $ref: '#/components/schemas/ServerInstance'
         createdAt:
           type: string
           format: date-time
@@ -15381,6 +17207,10 @@ components:
           type: object
           additionalProperties:
             type: object
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Metric'
         seqId:
           type: integer
           format: int64
@@ -15613,9 +17443,6 @@ components:
     State:
       required:
       - current
-      - getDuration
-      - getEndDate
-      - getStartDate
       - histories
       type: object
       properties:
@@ -15638,17 +17465,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/State.History'
-        getDuration:
-          type: string
-          readOnly: true
-        getStartDate:
-          type: string
-          format: date-time
-          readOnly: true
-        getEndDate:
-          type: string
-          format: date-time
-          readOnly: true
     State.History:
       required:
       - date
@@ -15666,6 +17482,7 @@ components:
       - CREATED
       - SUBMITTED
       - RUNNING
+      - PAUSING
       - PAUSED
       - RESTARTED
       - KILLING
@@ -15761,6 +17578,7 @@ components:
             type: object
         assets:
           type: array
+          deprecated: true
           items:
             $ref: '#/components/schemas/Asset'
         description:
@@ -15801,6 +17619,10 @@ components:
             $ref: '#/components/schemas/Input_Object_'
         subflowId:
           $ref: '#/components/schemas/ExecutableTask.SubflowId'
+        decisions:
+          $ref: '#/components/schemas/Approval.Decisions'
+        commentRequired:
+          $ref: '#/components/schemas/Property_Approval.CommentRequired_'
     TaskRun:
       required:
       - executionId
@@ -15811,10 +17633,6 @@ components:
       - taskId
       type: object
       properties:
-        assets:
-          deprecated: true
-          allOf:
-          - $ref: '#/components/schemas/AssetsInOut'
         id:
           type: string
         executionId:
@@ -15833,11 +17651,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TaskRunAttempt'
-        assetEmits:
-          type: array
-          nullable: true
-          items:
-            $ref: '#/components/schemas/AssetsInOut'
         state:
           $ref: '#/components/schemas/State'
         iteration:
@@ -15861,6 +17674,23 @@ components:
           type: string
           format: uri
           nullable: true
+    TaskRunStatistic:
+      type: object
+      properties:
+        count:
+          type: integer
+          format: int64
+        durationSumMs:
+          type: integer
+          format: int64
+        durationMinMs:
+          type: integer
+          format: int64
+          nullable: true
+        durationMaxMs:
+          type: integer
+          format: int64
+          nullable: true
     TaskWithVersion:
       type: object
       properties:
@@ -15880,20 +17710,43 @@ components:
           type: string
         max:
           type: string
+    TriggerAssetsDeclaration:
+      type: object
+      properties:
+        enableAuto:
+          description: Whether to auto-register assets referenced dynamically at runtime that are not statically declared in inputs or outputs.
+          allOf:
+          - $ref: '#/components/schemas/Property_Boolean_'
+        inputs:
+          description: The assets consumed as inputs.
+          allOf:
+          - $ref: '#/components/schemas/Property_List_AssetIdentifier__'
+        outputs:
+          description: The assets produced as outputs.
+          allOf:
+          - $ref: '#/components/schemas/Property_List_Asset__'
     TriggerController.ApiCreateBackfillRequest:
       required:
       - backfill
+      - flowId
+      - namespace
+      - triggerId
       type: object
       properties:
         namespace:
+          minLength: 1
           type: string
         flowId:
+          minLength: 1
           type: string
         triggerId:
+          minLength: 1
           type: string
         backfill:
           $ref: '#/components/schemas/TriggerController.ApiCreateBackfillRequest.Backfill'
     TriggerController.ApiCreateBackfillRequest.Backfill:
+      required:
+      - start
       type: object
       properties:
         start:
@@ -15973,6 +17826,7 @@ components:
       - SCHEDULE
       - POLLING
       - REALTIME
+      - UNSCHEDULED
     Type:
       type: string
       enum:
@@ -15996,11 +17850,20 @@ components:
       - EMAIL
       - FORM
       - REUSABLE_INPUTS
+      - TABLE
+      - ASSET
     ValidateConstraintViolation:
       required:
       - index
       type: object
       properties:
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+        constraints:
+          type: string
+          deprecated: true
         index:
           type: integer
           format: int32
@@ -16009,8 +17872,6 @@ components:
         namespace:
           type: string
         flow:
-          type: string
-        constraints:
           type: string
         outdated:
           type: boolean
@@ -16026,6 +17887,22 @@ components:
           type: array
           items:
             type: string
+    ValidationError:
+      type: object
+      properties:
+        detail:
+          type: string
+          description: What is wrong.
+          example: must not be null
+        pointer:
+          type: string
+          description: RFC 6901 JSON Pointer locating the error in the submitted document.
+          example: /tasks/0/message
+        path:
+          type: string
+          description: Human-friendly path locating the error, naming tasks and inputs by id. Not a JSON Pointer.
+          example: tasks[my-task].message
+      description: A single validation error, located in the submitted source.
     VersionService.VersionUpgrade:
       type: object
       properties:
