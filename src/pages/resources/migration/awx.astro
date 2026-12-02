@@ -220,11 +220,17 @@ const howToData = {
             <AwxScene slot="scene-1" kind="translate" />
             <AwxScene slot="scene-2" kind="result" />
         </HowItWorks>
-        <p class="note workflows">
-            {WORKFLOWS.text}{" "}
-            <a href={WORKFLOWS.link.href}>{WORKFLOWS.link.label}</a>{" "}
-            {WORKFLOWS.after}
-        </p>
+        <section class="workflows" aria-label="Workflow templates">
+            <div class="container-xl">
+                <div class="grid">
+                    <p class="note">
+                        {WORKFLOWS.text}{" "}
+                        <a href={WORKFLOWS.link.href}>{WORKFLOWS.link.label}</a>{" "}
+                        {WORKFLOWS.after}
+                    </p>
+                </div>
+            </div>
+        </section>
         <AwxCompare />
         <ReplaceLegacy
             id="awx-starts-title"
@@ -327,8 +333,24 @@ const howToData = {
         }
     }
 
+    /* Same container and side rules as the sections around it */
     .workflows {
-        padding-bottom: 1rem;
+        background: var(--ks-background-body);
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        .grid {
+            --inset: clamp(1.5rem, 4vw, 3.5rem);
+
+            border-inline: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(xl) {
+                border-inline: 0;
+            }
+        }
+
+        .note {
+            padding-block: 2.5rem;
+        }
     }
 
     .renewal {
