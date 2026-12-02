@@ -206,7 +206,11 @@ const storyOf = (company?: string) =>
             width: 1.75rem;
             height: 1.5rem;
             margin-bottom: 1.25rem;
-            fill: var(--ks-content-link);
+            fill: #4f6df7;
+
+            :global(html.dark) & {
+                fill: #a796ff;
+            }
             transform: scaleX(-1);
         }
     }
