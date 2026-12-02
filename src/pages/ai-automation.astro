@@ -35,7 +35,12 @@ const items = [
     {
         question:
             "What are agentic workflows and how does Kestra support them?",
-        answer: "Agentic workflows involve AI systems making multi-step decisions, calling tools, and coordinating actions with minimal human intervention. Kestra orchestrates these workflows with built-in guardrails: human-in-the-loop approval steps for high-risk actions, retry logic for transient failures, timeouts to prevent runaway execution, and stateful execution for long-running processes. We support MCP (Model Context Protocol) server integration for tool discovery and execution.",
+        answer: "Agentic workflows involve AI systems making multi-step decisions, calling tools, and coordinating actions with minimal human intervention. Kestra orchestrates these workflows with built-in guardrails: human-in-the-loop approval steps for high-risk actions, retry logic for transient failures, timeouts to prevent runaway execution, and stateful execution for long-running processes.",
+    },
+    {
+        question:
+            "Can Claude, Cursor, or Codex trigger my Kestra workflows?",
+        answer: "Yes. With <a href=\"/docs/ai-orchestration/mcp-server\">MCP Flows</a>, you pick which flows an AI agent can call as MCP tools, and nothing else is exposed. The <a href=\"/docs/develop-with-ai/kestra-mcp-server\">Kestra MCP Server</a> also lets an agent read logs and restart executions, with the permissions of the person behind it in the Enterprise Edition. Add an <a href=\"/docs/workflow-components/approvals\">Approval</a> task and the agent can start the work but cannot approve it through the MCP Server. See the <a href=\"/blogs/mcp-server-infrastructure-sandbox\">end-to-end example with Claude Code and a Slack approval</a>.",
     },
     {
         question: "How do I get started with AI orchestration?",
