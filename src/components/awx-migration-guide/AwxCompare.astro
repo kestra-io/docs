@@ -1,24 +1,24 @@
 ---
 import { Image } from "astro:assets"
-import { Icon } from "astro-icon/components"
+import TabGroup from "~/components/common/TabGroup.astro"
+import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
+import AwxDetails from "./AwxDetails.astro"
+import Placeholder from "./Placeholder.astro"
 import { HOW, SURVEY } from "./guide"
-import { JIRA_CURL, KESTRA_APP, lineOf } from "./lab"
+import { KESTRA_APP, lineOf } from "./lab"
 import awxSurvey from "./assets/awx-survey-launch.png"
 import kestraApp from "./assets/kestra-app-form.png"
 
-const SHOTS = [
-    {
-        side: "AWX",
-        src: awxSurvey,
-        alt: "AWX launch dialog for the linux-patching job template, survey step: Environment set to prod and Packages to update set to jq",
-    },
-    {
-        side: "Kestra",
-        src: kestraApp,
-        alt: "Kestra App Patch Linux hosts for the linux_patching flow: a form with Environment set to prod, Packages to update set to jq and Ticket set to OPS-4821, above a Patch hosts button",
-    },
-]
+const AWX_ALT =
+    "AWX launch dialog for the linux-patching job template, survey step: Environment set to prod and Packages to update set to jq"
+const APP_ALT =
+    "Kestra App Patch Linux hosts for the linux_patching flow: a form with Environment set to prod, Packages to update set to jq and Ticket set to OPS-4821, above a Patch hosts button"
+
+// The door placeholders take the App screenshot's shape so the panel keeps
+// its height from tab to tab.
+const DOOR_RATIO = `${kestraApp.width} / ${kestraApp.height}`
+const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
 
 // The App's header and its OPEN layout first; the other states on expand.
 const APP_SHOW: [number, number][] = [
@@ -28,6 +28,7 @@ const APP_SHOW: [number, number][] = [
 ---
 
 <section class="awx-compare" aria-labelledby="awx-survey-title">
+    <Fragment set:html={`<!-- ${SURVEY.todo} -->`} />
     <div class="container-xl">
         <div class="rails">
             <header class="head">
@@ -35,57 +36,69 @@ const APP_SHOW: [number, number][] = [
                 <p>{SURVEY.lead}</p>
             </header>
             <div class="stage">
-                <div class="shots">
-                    {SHOTS.map((shot) => (
-                        <figure>
-                            <figcaption>{shot.side}</figcaption>
-                            <Image
-                                src={shot.src}
-                                alt={shot.alt}
-                                width={shot.src.width}
-                                height={shot.src.height}
-                                widths={[600, 1200, shot.src.width]}
-                                sizes="(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
-                                loading="lazy"
-                            />
-                        </figure>
-                    ))}
-                </div>
-                <AwxCode
-                    title="App · patch_linux_hosts"
-                    code={KESTRA_APP}
-                    show={APP_SHOW}
-                />
-                <p class="flow-ref">
-                    {SURVEY.flowRef}{" "}
-                    <a href={`#${HOW.headingId}`}>{HOW.title} ↑</a>
-                </p>
-                <div class="after">
-                    <figure
-                        class="term"
-                        aria-label="The same flow started from a Jira automation rule"
-                    >
-                        <figcaption>
-                            <span class="dots" aria-hidden="true">
-                                <i></i>
-                                <i></i>
-                                <i></i>
-                            </span>
-                            Terminal
-                        </figcaption>
-                        <pre>{JIRA_CURL}</pre>
+                <div class="doors">
+                    <figure class="shot">
+                        <Image
+                            src={awxSurvey}
+                            alt={AWX_ALT}
+                            width={awxSurvey.width}
+                            height={awxSurvey.height}
+                            widths={[600, 1200, awxSurvey.width]}
+                            sizes={SIZES}
+                            loading="lazy"
+                        />
+                        <figcaption>{SURVEY.awxCaption}</figcaption>
                     </figure>
-                    <div class="notes">
-                        <ol>
-                            {SURVEY.callouts.map((text) => (
-                                <li>{text}</li>
-                            ))}
-                        </ol>
-                        <a href={SURVEY.link.href} class="more">
-                            {SURVEY.link.label} <Icon name="mdi:arrow-right" />
-                        </a>
-                    </div>
+                    <TabGroup
+                        id="awx-doors"
+                        label="Kestra front doors"
+                        tabs={SURVEY.doors.map((door) => ({ label: door.label }))}
+                    >
+                        {SURVEY.doors.map((door, i) => (
+                            <TabPanel group="awx-doors" index={i + 1}>
+                                <figure class="shot">
+                                    {door.placeholder ? (
+                                        <Placeholder label={door.placeholder} ratio={DOOR_RATIO} />
+                                    ) : (
+                                        <Image
+                                            src={kestraApp}
+                                            alt={APP_ALT}
+                                            width={kestraApp.width}
+                                            height={kestraApp.height}
+                                            widths={[600, 1200, kestraApp.width]}
+                                            sizes={SIZES}
+                                            loading="lazy"
+                                        />
+                                    )}
+                                    <figcaption>
+                                        {door.caption}
+                                        {!door.placeholder && (
+                                            <>
+                                                {" "}
+                                                <a href={SURVEY.link.href}>{SURVEY.link.label} →</a>
+                                            </>
+                                        )}
+                                    </figcaption>
+                                </figure>
+                            </TabPanel>
+                        ))}
+                    </TabGroup>
                 </div>
+                <figure class="shot">
+                    <Placeholder label={SURVEY.history.placeholder} />
+                    <figcaption>{SURVEY.history.caption}</figcaption>
+                </figure>
+                <AwxDetails label={SURVEY.appLabel}>
+                    <AwxCode
+                        title="App · patch_linux_hosts"
+                        code={KESTRA_APP}
+                        show={APP_SHOW}
+                    />
+                    <p class="flow-ref">
+                        {SURVEY.flowRef}{" "}
+                        <a href={`#${HOW.headingId}`}>{HOW.title} ↑</a>
+                    </p>
+                </AwxDetails>
             </div>
         </div>
     </div>
@@ -116,7 +129,8 @@ const APP_SHOW: [number, number][] = [
         }
     }
 
-    .shots {
+    /* The AWX survey next to the Kestra front doors */
+    .doors {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
@@ -125,19 +139,32 @@ const APP_SHOW: [number, number][] = [
         @include media-breakpoint-down(md) {
             grid-template-columns: minmax(0, 1fr);
         }
-    }
 
-    .shots {
-        figure {
-            display: grid;
-            gap: 0.5rem;
-            margin: 0;
+        :global(.ks-tabs) {
+            min-width: 0;
         }
 
+        :global(.ks-tab-panel) {
+            padding: 0.75rem;
+        }
+    }
+
+    .shot {
+        display: grid;
+        gap: 0.5rem;
+        min-width: 0;
+        margin: 0;
+
         figcaption {
-            font-size: 0.8125rem;
-            font-weight: 600;
+            font-size: 0.875rem;
+            line-height: 1.45;
             color: var(--ks-content-secondary);
+
+            a {
+                font-weight: 600;
+                color: var(--ks-content-link);
+                white-space: nowrap;
+            }
         }
 
         img {
@@ -155,106 +182,6 @@ const APP_SHOW: [number, number][] = [
         color: var(--ks-content-secondary);
 
         a {
-            color: var(--ks-content-link);
-        }
-    }
-
-    /* The API launch and the three takeaways */
-    .after {
-        display: grid;
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-        align-items: start;
-        gap: 1.5rem;
-
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
-    .term {
-        margin: 0;
-        overflow: hidden;
-        border: 1px solid #2e2e3c;
-        border-radius: 10px;
-        background: #121216;
-
-        figcaption {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.5rem 0.875rem;
-            border-bottom: 1px solid #2e2e3c;
-            font-size: 0.75rem;
-            color: #adadbf;
-        }
-
-        .dots {
-            display: inline-flex;
-            gap: 0.375rem;
-
-            i {
-                width: 0.625rem;
-                height: 0.625rem;
-                border-radius: 50%;
-                background: #3a3a48;
-            }
-        }
-
-        pre {
-            margin: 0;
-            padding: 0.875rem 1rem;
-            overflow-x: auto;
-            border: 0;
-            background: transparent;
-            font-family: var(--font-family-jetbrains-mono);
-            font-size: 0.75rem;
-            line-height: 1.7;
-            color: #d6d6e0;
-            white-space: pre;
-        }
-    }
-
-    .notes {
-        display: grid;
-        gap: 1rem;
-
-        ol {
-            display: grid;
-            gap: 0.75rem;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-            counter-reset: note;
-        }
-
-        li {
-            display: grid;
-            grid-template-columns: 1.75rem minmax(0, 1fr);
-            gap: 0.5rem;
-            font-size: 0.9375rem;
-            line-height: 1.45;
-            color: var(--ks-content-secondary);
-            counter-increment: note;
-
-            &::before {
-                content: counter(note);
-                display: grid;
-                place-items: center;
-                width: 1.5rem;
-                height: 1.5rem;
-                border-radius: 50%;
-                background: var(--ks-background-secondary);
-                font-size: 0.75rem;
-                font-weight: 600;
-                color: var(--ks-content-primary);
-            }
-        }
-
-        .more {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            font-weight: 600;
             color: var(--ks-content-link);
         }
     }

@@ -3,7 +3,8 @@ import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import AwxCode from "./AwxCode.astro"
 import { HOW } from "./guide"
-import { AWX_EXPORT, KESTRA_FLOW, PLAYBOOK, lineOf } from "./lab"
+import Placeholder from "./Placeholder.astro"
+import { KESTRA_FLOW, PLAYBOOK, lineOf } from "./lab"
 import awxJobOutput from "./assets/awx-job-output.png"
 import kestraExecution from "./assets/kestra-execution-logs.png"
 
@@ -15,20 +16,9 @@ const { kind } = Astro.props
 
 const CALLOUTS = HOW.callouts.map((label, i) => ({ label, at: 700 + i * 900 }))
 
-const awx = (needle: string) => lineOf(AWX_EXPORT, needle)
 const ks = (needle: string) => lineOf(KESTRA_FLOW, needle)
 
-// Collapsed views keep every line a callout points at in sight.
-const AWX_SHOW: [number, number][] = [
-    [1, 1],
-    [awx("job_templates:"), awx("- name: linux-patching")],
-    [awx("  project:"), awx("  project:") + 1],
-    [awx("playbook:"), awx("survey_enabled:")],
-    [awx("related:"), awx("credentials:")],
-    [awx("name: lab-ssh"), awx("name: lab-ssh")],
-    [awx("schedules:"), awx("rrule:")],
-    [awx("survey_spec:"), awx("variable: target_env")],
-]
+// Collapsed view keeps every line a callout points at in sight.
 const KESTRA_SHOW: [number, number][] = [
     [1, ks("- id: environment")],
     [ks("- id: patch"), ks("secret('LINUX_SSH_KEY')")],
@@ -64,7 +54,14 @@ const RESULTS = [
 
 {kind === "translate" && (
     <div class="scene-grid translate">
-        <AwxCode title="awx export · linux-patching" code={AWX_EXPORT} show={AWX_SHOW} fit />
+        <div class="side">
+            <p class="side-title">{HOW.awxTitle}</p>
+            <div class="screens">
+                {HOW.awxScreens.map((label) => (
+                    <Placeholder label={label} ratio="4 / 3" />
+                ))}
+            </div>
+        </div>
         <ol class="pairs">
             {CALLOUTS.map((pair) => (
                 <li data-on={pair.at}>
@@ -73,13 +70,16 @@ const RESULTS = [
                 </li>
             ))}
         </ol>
-        <AwxCode
-            title="linux_patching.yaml"
-            code={KESTRA_FLOW}
-            show={KESTRA_SHOW}
-            notes={KESTRA_NOTES}
-            fit
-        />
+        <div class="side">
+            <p class="side-title">{HOW.kestraTitle}</p>
+            <AwxCode
+                title="linux_patching.yaml"
+                code={KESTRA_FLOW}
+                show={KESTRA_SHOW}
+                notes={KESTRA_NOTES}
+                fit
+            />
+        </div>
     </div>
 )}
 
@@ -102,10 +102,6 @@ const RESULTS = [
                 </figure>
             ))}
         </div>
-        <p class="versions">
-            {HOW.versions}
-            <Fragment set:html={`<!-- ${HOW.versionsTodo} -->`} />
-        </p>
     </div>
 )}
 
@@ -149,6 +145,37 @@ const RESULTS = [
 
         .pairs {
             align-self: center;
+        }
+
+        .side {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 0;
+            max-height: 100%;
+        }
+
+        .side-title {
+            flex: none;
+            margin: 0;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .screens {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+
+            :global(.awx-placeholder) {
+                padding: 0.75rem;
+                font-size: 0.6875rem;
+            }
+        }
+
+        :global(.awx-code.fit) {
+            min-height: 0;
         }
 
         @include media-breakpoint-down(lg) {
@@ -218,14 +245,6 @@ const RESULTS = [
             line-height: 1.45;
             color: var(--muted);
         }
-    }
-
-    .versions {
-        margin: 0;
-        font-family: $font-family-monospace;
-        font-size: 0.75rem;
-        color: var(--muted);
-        text-align: center;
     }
 
     .pairs {

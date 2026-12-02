@@ -83,8 +83,11 @@ export const STATUS = {
             text: `AAP 2.4 leaves maintenance support. Moving off it is a project of its own: RHEL 9, a containerized install, and an upgrade through 2.6 before 2.7 (${external(AAP_24_EOM, "Red Hat's announcement")}).`,
         },
     ],
-    after: "Your AWX keeps running as installed, and so do your playbooks. AAP keeps shipping as Red Hat's supported product.",
-    link: { label: "AWX release status", href: RELEASE_STATUS },
+    after: "If you run AWX, there's no newer release to move to. If you run AAP 2.4, staying supported means a new install on RHEL 9 and an upgrade through 2.6. Either way, the controller is changing.",
+    links: [
+        { label: "AWX release status", href: RELEASE_STATUS },
+        { label: "Red Hat's announcement", href: AAP_24_EOM, rel: NOFOLLOW },
+    ],
 }
 
 export const LEAVE = [
@@ -191,28 +194,28 @@ export const HOW = {
             text: "Same hosts, same recap.",
         },
     ],
-    foot: { label: "AnsibleCLI task", href: "/plugins/plugin-ansible" },
-    callouts: [
-        "job template → flow id",
-        "survey → inputs",
-        "project → git.Clone",
-        "credential → secret()",
-        "execution environment → containerImage",
-        "schedule → Schedule trigger",
+    // The four AWX screens a job template is spread across, as placeholders
+    // until the lab screenshots arrive.
+    awxTitle: "In AWX: four screens",
+    awxScreens: [
+        "SCREENSHOT F1: job template details",
+        "SCREENSHOT F2: survey",
+        "SCREENSHOT F3: machine credential",
+        "SCREENSHOT F4: schedule",
     ],
+    kestraTitle: "In Kestra: one flow file",
+    // Each callout starts from the screen it comes from.
+    callouts: [
+        "F1 template → flow id",
+        "F2 survey → inputs",
+        "F1 project, execution environment → git.Clone, containerImage",
+        "F3 credential → secret()",
+        "F4 schedule → Schedule trigger",
+    ],
+    exportLabel: "See the awx export of the same job template",
     playbookCaption: "The same file AWX runs. It doesn't change.",
     awxResultCaption: "The AWX job for linux-patching, ending with the PLAY RECAP.",
     resultCaption: "Ansible's output streamed into the Kestra execution, ending with the same recap as the AWX job.",
-    versions: "Tested with AWX 24.6.1, Kestra 2.1 Enterprise, plugin-ansible 3.0.0 and quay.io/ansible/awx-ee:24.6.1",
-    versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 8, else say 2.1 (pre-release)",
-}
-
-// Follows "What Moves and What Stays", pointing at the pattern for workflow
-// templates. /orchestration/ansible has no anchor on its use-case cards.
-export const WORKFLOWS = {
-    text: "This is the simple case: one job template. Workflow templates become a flow of subflows and are worth redesigning rather than copying. The",
-    link: { label: "network change pattern", href: ANSIBLE },
-    after: "shows one with a dry run, an approval and a rollback.",
 }
 
 // Quote from the story's frontmatter, src/contents/customer-stories/
@@ -226,15 +229,30 @@ export const QUOTE = {
 }
 
 export const SURVEY = {
-    title: "A Survey Next to a Kestra App",
-    lead: "In AWX, a survey is a form inside the controller, so everyone who fills it in needs an AWX login and an execute role on the job template. In Kestra the same flow takes requests three ways: an App for people outside the team, the executions API for Jira or ServiceNow, and the UI for the team itself. The playbook is the same in all three.",
-    flowRef: "The App starts the linux_patching flow shown in",
-    callouts: [
-        "The App turns the flow's inputs (environment, packages and ticket) into a form, with no access to the flow or the playbook",
-        "Jira starts the same flow through the executions API with the same three inputs, and the ticket becomes a label on the execution",
-        "Every run lands in one execution history, whoever started it",
+    title: "Beyond the AWX Survey: One Flow, Many Front Doors",
+    lead: "In AWX, a survey is a form inside the controller, so everyone who fills it in needs an AWX login and an execute role on the job template. In Kestra, the same flow can sit behind as many front doors as you need, without anyone seeing the flow or the playbook.",
+    awxCaption: "In AWX: one door, for people with an AWX login.",
+    doors: [
+        { label: "Kestra App", caption: "A form for people outside the team (Enterprise)." },
+        {
+            label: "Claude, through MCP",
+            placeholder: "SCREENSHOT M: a request in Claude that starts linux_patching through Kestra's MCP server",
+            caption: "An AI assistant starts the same flow, with the same inputs.",
+        },
+        {
+            label: "Slack",
+            placeholder: "SCREENSHOT S: a request in Slack that starts linux_patching, with the result posted back",
+            caption: "A request in a channel, and the result back in the thread.",
+        },
     ],
+    history: {
+        placeholder: "SCREENSHOT X: Kestra executions list, linux_patching runs from the App, Claude and Slack",
+        caption: "Three front doors, one flow, one execution history.",
+    },
+    appLabel: "See how the App is defined",
+    flowRef: "The App starts the linux_patching flow shown in",
     link: { label: "Apps", href: "/docs/enterprise/scalability/apps" },
+    todo: "TODO: confirm MCP server edition and the Slack setup from the lab before publishing.",
 }
 
 export interface TerminalSide {

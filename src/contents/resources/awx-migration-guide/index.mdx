@@ -7,7 +7,6 @@ tag: migration
 # TODO: set date and lastUpdated to the publish day (Dec 8).
 date: 2026-11-24
 lastUpdated: 2026-11-24
-author: "Fernando Mattos"
 href: /resources/migration/awx
 resourceCta: false
 faq:
@@ -19,6 +18,8 @@ faq:
     answer: 'Your <code>awx.awx</code> files become the specification for the conversion, and the custom sync that applied them goes away. Each team keeps its repository, now holding Kestra flows, and a merge to main syncs it to the team''s namespace.'
   - question: "Can Kestra and AWX run at the same time?"
     answer: 'Yes, and running both is the usual path. A Kestra flow can launch an existing job template or workflow template through the controller''s API, so schedules and forms move first and job templates later.'
+  - question: "What happens to our workflow templates?"
+    answer: 'Each workflow template becomes a flow that calls the converted job templates as subflows, with approvals and failure paths built in. It''s worth redesigning rather than copying: the <a href="/orchestration/ansible">network change pattern</a> shows one with a dry run, an approval and a rollback.'
   - question: "Should we stay on AWX, move to Ascender or AAP, or move to Kestra?"
     answer: 'Stay on the AWX model if your team only runs Ansible, wants vendor support for ansible-core, and is happy with the controller. Move to Kestra if you need supported releases without per-node pricing, jobs routed by region or network zone, self-service for people outside the team, or events and AI agents in the same workflow. <a href="/resources/infrastructure/awx-alternatives">AWX alternatives</a> and <a href="/resources/infrastructure/awx-release-status">AWX release status</a> go through the options.'
   - question: "What about Red Hat's automation orchestrator?"

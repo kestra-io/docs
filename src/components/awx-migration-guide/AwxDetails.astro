@@ -1,0 +1,69 @@
+---
+import { Icon } from "astro-icon/components"
+
+// A collapsed block that keeps reference code on the page without taking
+// space until the reader asks for it.
+interface Props {
+    label: string
+}
+
+const { label } = Astro.props
+---
+
+<details class="awx-details">
+    <summary>
+        <Icon name="mdi:chevron-right" class="chevron" />
+        {label}
+    </summary>
+    <div class="body">
+        <slot />
+    </div>
+</details>
+
+<style lang="scss">
+    .awx-details {
+        min-width: 0;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 10px;
+        background: var(--ks-background-body);
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ks-content-link);
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ks-content-link);
+            outline-offset: -2px;
+            border-radius: 10px;
+        }
+    }
+
+    .chevron {
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        transition: transform 0.2s ease;
+
+        [open] > summary & {
+            transform: rotate(90deg);
+        }
+    }
+
+    .body {
+        display: grid;
+        gap: 0.75rem;
+        padding: 0 1rem 1rem;
+    }
+</style>

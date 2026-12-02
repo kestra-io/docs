@@ -17,6 +17,9 @@ import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
 import Placeholder from "~/components/awx-migration-guide/Placeholder.astro"
+import AwxCode from "~/components/awx-migration-guide/AwxCode.astro"
+import AwxDetails from "~/components/awx-migration-guide/AwxDetails.astro"
+import { AWX_EXPORT } from "~/components/awx-migration-guide/lab"
 import {
     AAP,
     CLOSING,
@@ -36,7 +39,6 @@ import {
     STARTS,
     STATUS,
     STEPS,
-    WORKFLOWS,
     runEditions,
 } from "~/components/awx-migration-guide/guide"
 
@@ -79,11 +81,7 @@ const jsonLinkedData = {
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
     headline: page.title,
     image: [`${Astro.url.origin}/og-image.png`],
-    author: {
-        "@type": "Person",
-        name: "Fernando Mattos",
-        url: "https://github.com/fbmattos",
-    },
+    author: { "@id": "https://kestra.io/#organization" },
     ...(page.date ? { datePublished: page.date } : {}),
     ...(page.lastUpdated ? { dateModified: page.lastUpdated } : {}),
     publisher: {
@@ -177,8 +175,15 @@ const howToData = {
         >
             <Fragment slot="title">{STATUS.title}</Fragment>
             <p slot="after" class="note">
-                {STATUS.after}{" "}
-                <a href={STATUS.link.href}>{STATUS.link.label} →</a>
+                {STATUS.after}
+                {STATUS.links.map((link) => (
+                    <>
+                        {" "}
+                        <a href={link.href} rel={link.rel}>
+                            {link.label} →
+                        </a>
+                    </>
+                ))}
             </p>
         </ReplaceLegacy>
         <ReplaceLegacy id="awx-leave-title" items={LEAVE} ctas={[]}>
@@ -212,21 +217,19 @@ const howToData = {
             title={HOW.title}
             lead=""
             steps={HOW.steps}
-            foot={HOW.foot}
+            foot={null}
             height="52rem"
         >
             <AwxScene slot="scene-0" kind="playbook" />
             <AwxScene slot="scene-1" kind="translate" />
             <AwxScene slot="scene-2" kind="result" />
         </HowItWorks>
-        <section class="workflows" aria-label="Workflow templates">
+        <section class="export" aria-label="The awx export">
             <div class="container-xl">
                 <div class="grid">
-                    <p class="note">
-                        {WORKFLOWS.text}{" "}
-                        <a href={WORKFLOWS.link.href}>{WORKFLOWS.link.label}</a>{" "}
-                        {WORKFLOWS.after}
-                    </p>
+                    <AwxDetails label={HOW.exportLabel}>
+                        <AwxCode title="awx export · linux-patching" code={AWX_EXPORT} />
+                    </AwxDetails>
                 </div>
             </div>
         </section>
@@ -253,7 +256,7 @@ const howToData = {
             ))}
         </ControlPlane>
         <Fragment
-            set:html="<!-- TO CHECK with Fernando: Lightspeed row, durations, renewal wording -->"
+            set:html="<!-- TO CHECK: Lightspeed row, durations, renewal wording -->"
         />
         <MigrationTable
             id="awx-aap-title"
@@ -333,7 +336,7 @@ const howToData = {
     }
 
     /* Same container and side rules as the sections around it */
-    .workflows {
+    .export {
         background: var(--ks-background-body);
         border-bottom: 1px solid var(--ks-border-primary);
 
@@ -347,8 +350,12 @@ const howToData = {
             }
         }
 
-        .note {
-            padding-block: 2.5rem;
+        :global(.awx-details) {
+            margin: 0 var(--inset);
+        }
+
+        .grid {
+            padding-block: 2rem;
         }
     }
 
