@@ -18,12 +18,12 @@ import {
 import copilotPrompt from "~/components/blueprints/assets/copilot-prompt.png"
 import copilotProposedFlow from "~/components/blueprints/assets/copilot-proposed-flow.png"
 
-// The faceted catalog moved to /blueprints-search. Old links such as
+// The faceted catalog moved to /blueprints/search. Old links such as
 // /blueprints?q=dbt or /blueprints?tags=AI (blog posts, external sites,
 // bookmarks) keep working by following the query to its new home.
 const FACET_PARAMS = ["q", "tags", "tools", "page", "size", "sort"]
 if (FACET_PARAMS.some((param) => Astro.url.searchParams.has(param))) {
-    return Astro.redirect(`/blueprints-search${Astro.url.search}`, 301)
+    return Astro.redirect(`/blueprints/search${Astro.url.search}`, 301)
 }
 
 const GETTING_STARTED_IDS = [
@@ -36,7 +36,7 @@ const GETTING_STARTED_IDS = [
 ]
 
 // One row per Kestra pillar. Keep each row to three blueprints: this page
-// shows what blueprints can do, the full list lives on /blueprints-search.
+// shows what blueprints can do, the full list lives on /blueprints/search.
 const PILLARS = [
     {
         id: "infrastructure",
@@ -166,7 +166,7 @@ const description =
                     it for you.
                 </p>
                 <div class="hero-ctas">
-                    <a href="/blueprints-search" class="btn btn-lg btn-primary">
+                    <a href="/blueprints/search" class="btn btn-lg btn-primary">
                         Search all {headlineCount}+ blueprints
                     </a>
                     <a href="#copilot" class="btn btn-lg btn-secondary">
@@ -297,7 +297,7 @@ const description =
                         Terraform, or Slack, and combine categories and
                         patterns to narrow it down.
                     </p>
-                    <a href="/blueprints-search" class="btn btn-primary">
+                    <a href="/blueprints/search" class="btn btn-primary">
                         Search all blueprints
                     </a>
                 </div>

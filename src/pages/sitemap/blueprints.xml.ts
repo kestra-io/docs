@@ -24,7 +24,7 @@ export const GET: APIRoute = async () => {
 
     const landingUrls = [
         { loc: "https://kestra.io/blueprints" },
-        { loc: "https://kestra.io/blueprints-search" },
+        { loc: "https://kestra.io/blueprints/search" },
     ]
 
     return sitemapResponse([...landingUrls, ...categoryUrls, ...urls])

@@ -165,7 +165,7 @@
         tools?: string
         toolIndex: ToolOption[]
         coreToolIndex?: ToolOption[]
-        // "search": used on /blueprints-search, where category pills own the
+        // "search": used on /blueprints/search, where category pills own the
         // category filter. The box then handles only keywords and tools,
         // keeps the selected category in the URL, and never jumps to a
         // category landing page.
@@ -411,7 +411,7 @@
             return
         }
 
-        url.pathname = "/blueprints-search"
+        url.pathname = "/blueprints/search"
 
         if (nextQ) url.searchParams.set("q", nextQ)
         else url.searchParams.delete("q")

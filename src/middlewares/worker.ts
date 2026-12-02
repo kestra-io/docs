@@ -133,7 +133,6 @@ function isEdgeCacheablePage(url: URL): boolean {
         path.startsWith("/plugins/") ||
         path === "/blueprints" ||
         path.startsWith("/blueprints/") ||
-        path === "/blueprints-search" ||
         // Versioned docs, SSR-rendered from per-release markdown fetched at
         // request time — the MDC parse + Shiki pass make every miss expensive.
         // Their .md variants bypass this cache via the extension short-circuit

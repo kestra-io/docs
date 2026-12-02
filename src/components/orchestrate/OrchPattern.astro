@@ -190,7 +190,7 @@ const hasMore = toolName && allBlueprintsCount > tabs.length
             hasMore && (
                 <a
                     class="browse-all"
-                    href={`/blueprints-search?q=${encodeURIComponent(toolName)}`}
+                    href={`/blueprints/search?q=${encodeURIComponent(toolName)}`}
                 >
                     Browse all {allBlueprintsCount} {toolName} blueprints
                     <Icon name="mdi:chevron-right" width={16} height={16} />

@@ -11,14 +11,14 @@ User-agent: *
 Disallow: ${disabled ? "*" : "/slack"}
 ${disabled ? "" : `Disallow: /t/
 Disallow: /flags/
-# Block faceted /blueprints-search navigation (crawler trap: combinatorial
+# Block faceted /blueprints/search navigation (crawler trap: combinatorial
 # ?tags=/?tools=/?page=/?size=/?sort= permutations, incl. the old ?clid= bug).
-# Old /blueprints?… URLs 301 to /blueprints-search?…, so keep them blocked too.
-# The clean /blueprints overview, /blueprints-search listing and
+# Old /blueprints?… URLs 301 to /blueprints/search?…, so keep them blocked too.
+# The clean /blueprints overview, /blueprints/search listing and
 # /blueprints/<slug> detail pages have no query string, so they stay
 # crawlable and indexable.
 Disallow: /blueprints?*
-Disallow: /blueprints-search?*
+Disallow: /blueprints/search?*
 Disallow: /*?tags=
 # Page fragments the search popup fetches for its previews.
 Disallow: /docs-preview/

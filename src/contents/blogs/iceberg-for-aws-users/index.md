@@ -740,6 +740,6 @@ All Kestra workflows covered in this post are available as [Blueprints](../../do
 
 This tutorial demonstrated how to use Apache Iceberg with Amazon Athena, AWS Glue and Amazon S3, and how to manage a scheduled and event-driven data ingestion process with Kestra.
 
-If you want to go further, check the [AWS plugin docs](/plugins/plugin-aws) for the full list of Kestra tasks that integrate with S3, Athena, Glue, and other AWS services. You can also browse [DuckDB blueprints](/blueprints-search?q=duckdb) to see how Kestra handles local and cloud analytics workflows.
+If you want to go further, check the [AWS plugin docs](/plugins/plugin-aws) for the full list of Kestra tasks that integrate with S3, Athena, Glue, and other AWS services. You can also browse [DuckDB blueprints](/blueprints/search?q=duckdb) to see how Kestra handles local and cloud analytics workflows.
 
 If you have any questions, reach out via [Slack](/slack) or give us a [star on GitHub](https://github.com/kestra-io/kestra).

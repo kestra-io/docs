@@ -65,7 +65,7 @@ This partnership provides a versatile toolkit for data professionals, extending 
 
 If you want to go further with Kestra and Airbyte capabilities you can read this article about [Everything as Code for Data Infrastructure with Airbyte and Kestra Terraform Providers](https://airbyte.com/blog/everything-as-code-for-data-infrastructure-with-airbyte-and-kestra-terraform-providers) or [how to create an End-to-End Data Ingestion, Transformation and Orchestration pipeline with Airbyte, dbt and Kestra](../2023-06-26-end-to-end-data-orchestration/index.md)
 
-You can also kickstart you Airbyte & Kestra Journey with our [Community Blueprints](/blueprints-search?q=airbyte)
+You can also kickstart you Airbyte & Kestra Journey with our [Community Blueprints](/blueprints/search?q=airbyte)
 
 If you have any questions, reach out via [Kestra Community Slack](/slack) or open [a GitHub issue](https://github.com/kestra-io/kestra).
 

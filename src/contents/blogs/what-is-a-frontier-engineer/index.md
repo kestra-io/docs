@@ -166,7 +166,7 @@ Here is the shortest path.
 3. Put a gate after it. Add a `Pause` with `onResume` inputs ([how-to](/docs/how-to-guides/pause-resume)) and a deterministic task that only runs when `approved` is true.
 4. Read the execution. Open the agent task in the topology view and look at the tool-call timeline, the token count and the finish reason. That panel is what you will show your security team.
 5. Expose a flow to your coding agent. Point Claude Code or Cursor at the [MCP server](/docs/ai-orchestration/mcp-server) and add an [MCP tool trigger](/docs/workflow-components/triggers/mcp-tool-trigger) to one flow. You now have an agent outside Kestra calling a governed operation inside it.
-6. Start from a blueprint. The [AI blueprints](/blueprints-search?tags=AI) cover summarisation, classification, RAG and agent-with-tools patterns; most infra and data flows in the library can be handed to an agent as a tool without changes.
+6. Start from a blueprint. The [AI blueprints](/blueprints/search?tags=AI) cover summarisation, classification, RAG and agent-with-tools patterns; most infra and data flows in the library can be handed to an agent as a tool without changes.
 
 ## Do you need one?
 
