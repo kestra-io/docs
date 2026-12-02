@@ -5,10 +5,14 @@ import flow from "./lab/linux-patching-flow.yml?raw"
 import app from "./lab/patch-linux-hosts-app.yml?raw"
 import launchFlow from "./lab/launch-awx-template-flow.yml?raw"
 import inventory from "./lab/inventory-terminal.txt?raw"
+// playbooks/patch.yml from github.com/fbmattos/awx-lab-playbooks, the file
+// both AWX and Kestra run.
+import playbook from "./lab/patch.yml?raw"
 
 const trim = (text: string) => text.replace(/\n+$/, "")
 
 export const AWX_EXPORT = trim(awxExport)
+export const PLAYBOOK = trim(playbook)
 
 // The copy shown on the page leaves out the lab-only Docker network and
 // shortens the user: root comment to fit the panel.

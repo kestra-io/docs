@@ -1,0 +1,39 @@
+---
+// Stand-in for a screenshot still to come from the lab. Replace it with the
+// real image before launch.
+interface Props {
+    label: string
+    // Width over height, matching the screenshots it sits among.
+    ratio?: string
+}
+
+const { label, ratio = "12 / 5" } = Astro.props
+---
+
+<div class="awx-placeholder" role="note" style={`aspect-ratio: ${ratio}`}>
+    <span>{label}</span>
+</div>
+
+<style lang="scss">
+    .awx-placeholder {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        padding: 1.5rem;
+        border: 2px dashed #9a9aa8;
+        border-radius: 10px;
+        background: #ececf1;
+        font-family: var(--font-family-jetbrains-mono, monospace);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: #4a4a57;
+        text-align: center;
+
+        :global(html.dark) & {
+            border-color: #5c5c6b;
+            background: #26262f;
+            color: #d6d6e0;
+        }
+    }
+</style>

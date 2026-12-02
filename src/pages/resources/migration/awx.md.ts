@@ -3,6 +3,7 @@ import { getEntry } from "astro:content"
 import { mdxToMarkdown } from "~/components/vra-migration-guide/mdxToMarkdown"
 import {
     AAP,
+    CLOSING,
     COMPARE_MORE,
     COMPARE_ROWS,
     HERO,
@@ -13,10 +14,12 @@ import {
     PATTERNS,
     PITFALLS,
     PLAN_TITLE,
+    QUOTE,
     STARTS,
     STATUS,
     STEPS,
     SURVEY,
+    WORKFLOWS,
     runEditions,
 } from "~/components/awx-migration-guide/guide"
 import {
@@ -24,6 +27,7 @@ import {
     JIRA_CURL,
     KESTRA_APP,
     KESTRA_FLOW,
+    PLAYBOOK,
 } from "~/components/awx-migration-guide/lab"
 import awxSurvey from "~/components/awx-migration-guide/assets/awx-survey-launch.png"
 import awxJobOutput from "~/components/awx-migration-guide/assets/awx-job-output.png"
@@ -87,13 +91,13 @@ export const GET: APIRoute = async ({ site }) => {
         HERO.byline,
         `**${HERO.subhead}** ${HERO.lead}`,
         `## ${STATUS.title}\n\n${cards(STATUS.items)}\n\n${STATUS.after} [${STATUS.link.label}](${STATUS.link.href})`,
-        `## Why Teams Leave AWX and AAP\n\n${cards(LEAVE)}\n\n> We use Ansible for the heavy lifting, and we're developing a lot more API integrations in Python. (Principal Hosting, Fortune 500 industrial company: ${link("/stories/fortune-500-company")})`,
+        `## Why Teams Leave AWX and AAP\n\n${cards(LEAVE)}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
         `## AWX and AAP vs Kestra\n\n${table(["", "AWX / AAP", "Kestra"], COMPARE_ROWS.map((r) => [r.label, ...r.values]))}\n\n[${COMPARE_MORE.label}](${COMPARE_MORE.href})`,
-        `## ${STARTS.title}\n\n${STARTS.lead}\n\n${cards(STARTS.items)}\n\n${STARTS.after}`,
-        `## ${AAP.title}\n\n${AAP.lead}\n\n${table(AAP.components.columns, AAP.components.rows.map((r) => r.cells))}\n\n### ${AAP.plan.label}\n\n${table(AAP.plan.columns, AAP.plan.rows.map((r) => r.cells))}\n\n${AAP.after}\n\n[${COMPARE_MORE.label}](${COMPARE_MORE.href})`,
         [
             `## ${HOW.title}`,
             numbered(HOW.steps.map((s) => `**${s.title}.** ${s.text}`)),
+            `The playbook, playbooks/patch.yml:\n\n${fence("yaml", PLAYBOOK)}`,
+            HOW.playbookCaption,
             `The AWX export of the job template:\n\n${fence("yaml", AWX_EXPORT)}`,
             numbered(HOW.callouts),
             `The Kestra flow:\n\n${fence("yaml", KESTRA_FLOW)}`,
@@ -103,6 +107,7 @@ export const GET: APIRoute = async ({ site }) => {
             HOW.resultCaption,
             `${HOW.versions}.`,
             `[${HOW.foot.label}](${HOW.foot.href})`,
+            `${WORKFLOWS.text} [${WORKFLOWS.link.label}](${WORKFLOWS.link.href}) ${WORKFLOWS.after}`,
         ].join("\n\n"),
         [
             `## ${SURVEY.title}`,
@@ -115,13 +120,16 @@ export const GET: APIRoute = async ({ site }) => {
             numbered(SURVEY.callouts),
             `[${SURVEY.link.label}](${SURVEY.link.href})`,
         ].join("\n\n"),
+        `## ${STARTS.title}\n\n${STARTS.lead}\n\n${cards(STARTS.items)}\n\n${STARTS.after}`,
         `## ${PLAN_TITLE}\n\n${plan}`,
+        `## ${AAP.title}\n\n${AAP.lead}\n\n${table(AAP.components.columns, AAP.components.rows.map((r) => r.cells))}\n\n### ${AAP.plan.label}\n\n${table(AAP.plan.columns, AAP.plan.rows.map((r) => r.cells))}\n\n${AAP.after}\n\n[${AAP.screenshot}]\n\n[${COMPARE_MORE.label}](${COMPARE_MORE.href})`,
         `## ${PATTERNS.title}\n\n${toMd(PATTERNS.lead)}\n\n${cards(PATTERNS.items)}`,
         `## AWX to Kestra Mapping\n\n${MAPPING_LEAD}\n\n### Concepts\n\n${groupedTable(["AWX / AAP", "Kestra", "In the flow YAML"], MAPPING)}\n\n### Pitfalls\n\n${numbered(PITFALLS[0].rows.map((r) => `**${r.cells[0]}.** ${r.cells[1]}`))}`,
         `## Where to Run the Flows\n\nThe same flows run on all three editions.\n\n${runEditions()
             .map((e) => `- **${e.title}.** ${e.text} [${e.cta.label}](${e.cta.href})`)
             .join("\n")}`,
         ...(faq ? [`## Questions from AWX and AAP Teams\n\n${faq}`] : []),
+        `## ${CLOSING.title}\n\n${CLOSING.lead}\n\n[${CLOSING.primary.label}](${CLOSING.primary.href}) · [${CLOSING.secondary.label}](${CLOSING.secondary.href})`,
     ].join("\n\n")
 
     return new Response(`${body.replaceAll("](/", `](${link("/")}`)}\n`, {

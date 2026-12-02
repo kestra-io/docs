@@ -7,6 +7,7 @@ import ReplaceLegacy from "~/components/home/ReplaceLegacy.astro"
 import HowItWorks from "~/components/home/HowItWorks.astro"
 import ControlPlane from "~/components/home/ControlPlane.astro"
 import RunKestra from "~/components/home/RunKestra.astro"
+import Enterprise from "~/components/home/Enterprise.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
 import HowToChoose from "~/components/pricing/HowToChoose.astro"
 import MigrationHero from "~/components/migration/MigrationHero.astro"
@@ -15,8 +16,10 @@ import AfHeroVisual from "~/components/airflow-migration-guide/AfHeroVisual.astr
 import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
+import Placeholder from "~/components/awx-migration-guide/Placeholder.astro"
 import {
     AAP,
+    CLOSING,
     COMPARE_MORE,
     COMPARE_ROWS,
     HERO,
@@ -29,9 +32,11 @@ import {
     PITFALLS,
     PLAN_DOMAINS,
     PLAN_TITLE,
+    QUOTE,
     STARTS,
     STATUS,
     STEPS,
+    WORKFLOWS,
     runEditions,
 } from "~/components/awx-migration-guide/guide"
 
@@ -188,15 +193,11 @@ const howToData = {
                         d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"
                     ></path>
                 </svg>
-                <blockquote>
-                    We use Ansible for the heavy lifting, and we're developing
-                    a lot more API integrations in Python.
-                </blockquote>
+                <Fragment set:html={`<!-- ${QUOTE.todo} -->`} />
+                <blockquote>{QUOTE.text}</blockquote>
                 <figcaption>
-                    Principal Hosting,{" "}
-                    <a href="/stories/fortune-500-company">
-                        Fortune 500 industrial company
-                    </a>
+                    {QUOTE.person},{" "}
+                    <a href={QUOTE.href}>{QUOTE.company}</a>
                 </figcaption>
             </figure>
         </ReplaceLegacy>
@@ -207,6 +208,24 @@ const howToData = {
             rows={COMPARE_ROWS}
             more={COMPARE_MORE}
         />
+        <HowItWorks
+            headingId={HOW.headingId}
+            title={HOW.title}
+            lead=""
+            steps={HOW.steps}
+            foot={HOW.foot}
+            height="52rem"
+        >
+            <AwxScene slot="scene-0" kind="playbook" />
+            <AwxScene slot="scene-1" kind="translate" />
+            <AwxScene slot="scene-2" kind="result" />
+        </HowItWorks>
+        <p class="note workflows">
+            {WORKFLOWS.text}{" "}
+            <a href={WORKFLOWS.link.href}>{WORKFLOWS.link.label}</a>{" "}
+            {WORKFLOWS.after}
+        </p>
+        <AwxCompare />
         <ReplaceLegacy
             id="awx-starts-title"
             items={STARTS.items}
@@ -217,31 +236,6 @@ const howToData = {
             <Fragment slot="lead">{STARTS.lead}</Fragment>
             <p slot="after" class="note">{STARTS.after}</p>
         </ReplaceLegacy>
-        <Fragment
-            set:html="<!-- TO CHECK with Fernando: Lightspeed row, durations, renewal wording -->"
-        />
-        <MigrationTable
-            id="awx-aap-title"
-            title={AAP.title}
-            lead={AAP.lead}
-            tabs={AAP_TABS}
-        >
-            <p>{AAP.after}</p>
-            <a href={COMPARE_MORE.href}>{COMPARE_MORE.label} →</a>
-        </MigrationTable>
-        <HowItWorks
-            headingId={HOW.headingId}
-            title={HOW.title}
-            lead=""
-            steps={HOW.steps}
-            foot={HOW.foot}
-            height="52rem"
-        >
-            <AwxScene slot="scene-0" kind="translate" />
-            <AwxScene slot="scene-1" kind="translate" />
-            <AwxScene slot="scene-2" kind="result" />
-        </HowItWorks>
-        <AwxCompare />
         <ControlPlane
             headingId="awx-plan-title"
             title={PLAN_TITLE}
@@ -253,6 +247,23 @@ const howToData = {
                 <AwxStep slot={`visual-${domain.id}`} {...STEPS[i].visual} />
             ))}
         </ControlPlane>
+        <Fragment
+            set:html="<!-- TO CHECK with Fernando: Lightspeed row, durations, renewal wording -->"
+        />
+        <MigrationTable
+            id="awx-aap-title"
+            title={AAP.title}
+            lead={AAP.lead}
+            tabs={AAP_TABS}
+        >
+            <div class="renewal">
+                <div>
+                    <p>{AAP.after}</p>
+                    <a href={COMPARE_MORE.href}>{COMPARE_MORE.label} →</a>
+                </div>
+                <Placeholder label={AAP.screenshot} />
+            </div>
+        </MigrationTable>
         <ReplaceLegacy
             id="awx-after-title"
             items={PATTERNS.items}
@@ -278,6 +289,21 @@ const howToData = {
             title="Questions from AWX and AAP Teams"
             items={faqItems}
         />
+        <Enterprise headingId="awx-start-title" features={[]} layers={false}>
+            <Fragment slot="title">
+                <span>Start from</span> <em>a real flow</em>
+            </Fragment>
+            <Fragment slot="lead">{CLOSING.lead}</Fragment>
+            <Fragment slot="actions">
+                <Fragment set:html={`<!-- ${CLOSING.todo} -->`} />
+                <a href={CLOSING.primary.href} class="btn-solid">
+                    {CLOSING.primary.label}
+                </a>
+                <a href={CLOSING.secondary.href} class="btn-ghost">
+                    {CLOSING.secondary.label}
+                </a>
+            </Fragment>
+        </Enterprise>
     </PageShell>
 </Layout>
 
@@ -298,6 +324,21 @@ const howToData = {
         a {
             color: var(--ks-content-link);
             white-space: nowrap;
+        }
+    }
+
+    .workflows {
+        padding-bottom: 1rem;
+    }
+
+    .renewal {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+        align-items: center;
+        gap: 2rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 

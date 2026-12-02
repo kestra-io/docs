@@ -172,6 +172,7 @@ export const AAP = {
         ],
     },
     after: "Hosts you've moved stop counting as managed nodes, so you can size the renewal to what's left.",
+    screenshot: "SCREENSHOT E: AAP host metrics page showing the managed-node count (from the AAP trial)",
 }
 
 export const HOW = {
@@ -200,10 +201,29 @@ export const HOW = {
         "execution environment → containerImage",
         "schedule → Schedule trigger",
     ],
+    playbookCaption: "The same file AWX runs. It doesn't change.",
     awxResultCaption: "The AWX job for linux-patching, ending with the PLAY RECAP.",
     resultCaption: "Ansible's output streamed into the Kestra execution, ending with the same recap as the AWX job.",
     versions: "Tested with AWX 24.6.1, Kestra 2.1 Enterprise, plugin-ansible 3.0.0 and quay.io/ansible/awx-ee:24.6.1",
     versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 8, else say 2.1 (pre-release)",
+}
+
+// Follows "What Moves and What Stays", pointing at the pattern for workflow
+// templates. /orchestration/ansible has no anchor on its use-case cards.
+export const WORKFLOWS = {
+    text: "This is the simple case: one job template. Workflow templates become a flow of subflows and are worth redesigning rather than copying. The",
+    link: { label: "network change pattern", href: ANSIBLE },
+    after: "shows one with a dry run, an approval and a rollback.",
+}
+
+// Quote from the story's frontmatter, src/contents/customer-stories/
+// scaling-secure-infrastructure-at-credit-agricole-with-kestra/index.md.
+export const QUOTE = {
+    text: "Kestra allowed us to move from fragmented automation to a unified control plane—secure, scalable, and manageable by all our teams.",
+    person: "Julien Legrand, Data Product Owner",
+    company: "Crédit Agricole",
+    href: "/stories/credit-agricole",
+    todo: "TODO: replace with an AWX/AAP field quote, cleared by the account owner (urgent)",
 }
 
 export const SURVEY = {
@@ -402,6 +422,16 @@ export const PATTERNS = {
             text: "Check mode, an approval with the diff attached, the change in its window, post-checks and an automatic rollback.",
         },
     ],
+}
+
+// The blueprint is the "Rolling patch wave" entry on /orchestration/ansible
+// (src/contents/orchestration/ansible.yaml, blueprintId ansible-rolling-patch-wave).
+export const CLOSING = {
+    title: "Start from a real flow",
+    lead: "Open the rolling OS patch wave blueprint in Kestra, point it at your playbook repository and hosts, and run your first playbook outside AWX.",
+    primary: { label: "Rolling OS patch wave", href: "/blueprints/ansible-rolling-patch-wave" },
+    secondary: { label: "Talk to a migration engineer", href: "/demo" },
+    todo: "TODO: swap to a 'Patch Linux hosts with Ansible' blueprint of this page's flow once published",
 }
 
 export const MAPPING = [

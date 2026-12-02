@@ -3,12 +3,12 @@ import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import AwxCode from "./AwxCode.astro"
 import { HOW } from "./guide"
-import { AWX_EXPORT, KESTRA_FLOW, lineOf } from "./lab"
+import { AWX_EXPORT, KESTRA_FLOW, PLAYBOOK, lineOf } from "./lab"
 import awxJobOutput from "./assets/awx-job-output.png"
 import kestraExecution from "./assets/kestra-execution-logs.png"
 
 interface Props {
-    kind: "translate" | "result"
+    kind: "playbook" | "translate" | "result"
 }
 
 const { kind } = Astro.props
@@ -54,6 +54,13 @@ const RESULTS = [
     },
 ]
 ---
+
+{kind === "playbook" && (
+    <figure class="scene-grid playbook">
+        <AwxCode title="playbooks/patch.yml" code={PLAYBOOK} />
+        <figcaption>{HOW.playbookCaption}</figcaption>
+    </figure>
+)}
 
 {kind === "translate" && (
     <div class="scene-grid translate">
@@ -152,6 +159,24 @@ const RESULTS = [
             :global(.awx-code.fit pre) {
                 max-height: 32rem;
             }
+        }
+    }
+
+    .playbook {
+        align-content: center;
+        justify-items: center;
+        gap: 0.75rem;
+        margin: 0;
+
+        :global(.awx-code) {
+            width: 100%;
+            max-width: 40rem;
+        }
+
+        figcaption {
+            font-size: 0.8125rem;
+            line-height: 1.45;
+            color: var(--muted);
         }
     }
 
