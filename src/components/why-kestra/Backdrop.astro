@@ -1,9 +1,10 @@
 ---
 interface Props {
     flip?: boolean
+    rise?: boolean
 }
 
-const { flip = false } = Astro.props
+const { flip = false, rise = false } = Astro.props
 
 const BG = { w: 1900, h: 1564 }
 
@@ -13,32 +14,40 @@ const COMETS = [
 ]
 ---
 
-<div class:list={["scene", { flip }]} aria-hidden="true">
+<div class:list={["scene", { flip, rise }]} aria-hidden="true">
     <div class="backdrop">
-        <div class="frame">
-            <span class="limb"></span>
-            <span class="haze"></span>
-            <span class="umbra"></span>
-            <span class="flare"></span>
-            <div class="comets">
-                {
-                    COMETS.map((comet) => (
+        {rise ? (
+            <>
+                <div class="planet">
+                    <span class="glow" />
+                    <span class="haze" />
+                    <span class="atmosphere" />
+                    <span class="rim" />
+                    <span class="limb" />
+                </div>
+                <span class="texture" />
+            </>
+        ) : (
+            <div class="frame">
+                <span class="limb"></span>
+                <span class="haze"></span>
+                <span class="umbra"></span>
+                <span class="flare"></span>
+                <div class="comets">
+                    {COMETS.map((comet) => (
                         <i
                             style={`--k: ${comet.k}; --dur: ${comet.dur}s; --delay: ${comet.delay}s`}
                         >
                             <b></b>
                         </i>
-                    ))
-                }
+                    ))}
+                </div>
             </div>
-        </div>
+        )}
     </div>
 </div>
 
-<style
-    lang="scss"
-    define:vars={{ bgW: BG.w, bgH: BG.h }}
->
+<style lang="scss" define:vars={{ bgW: BG.w, bgH: BG.h }}>
     .scene {
         position: absolute;
         z-index: 0;
@@ -48,6 +57,11 @@ const COMETS = [
 
         &.flip {
             scale: -1 1;
+        }
+
+        &.rise .backdrop {
+            transform: none;
+            animation: none;
         }
     }
 
@@ -74,6 +88,182 @@ const COMETS = [
         container-type: size;
         overflow: clip;
         translate: -50% 0;
+    }
+
+    .texture {
+        position: absolute;
+        inset: 0;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+            opacity: 0.22;
+            mix-blend-mode: overlay;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            background: radial-gradient(
+                    circle,
+                    rgba(255, 255, 255, 0.5) 0.6px,
+                    transparent 1px
+                )
+                0 0 / 4px 4px;
+            opacity: 0.12;
+            mask: radial-gradient(
+                ellipse 70% 80% at 50% 50%,
+                rgba(0, 0, 0, 0.25),
+                #000
+            );
+            mix-blend-mode: overlay;
+        }
+    }
+
+    .planet {
+        --size: 84rem;
+        --rise: 6rem;
+        --night: #060609;
+
+        position: absolute;
+        bottom: calc(var(--rise) - var(--size));
+        left: 50%;
+        width: var(--size);
+        aspect-ratio: 1;
+        translate: -50% 0;
+        border-radius: 50%;
+        background:
+            linear-gradient(transparent 20%, var(--night) 48%),
+            radial-gradient(
+                ellipse 62% 26% at 50% 0%,
+                rgba(196, 218, 240, 0.24),
+                rgba(120, 150, 180, 0.1) 40%,
+                transparent 72%
+            ),
+            var(--night);
+
+        @include media-breakpoint-down(lg) {
+            --size: 60rem;
+            --rise: 5rem;
+        }
+
+        @include media-breakpoint-down(md) {
+            --size: 40rem;
+            --rise: 3rem;
+        }
+
+        span {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .limb {
+            inset: 0;
+            background: conic-gradient(
+                from -90deg,
+                transparent 0deg,
+                #1554c8 22deg,
+                #2188ff 52deg,
+                rgba(210, 232, 255, 0.45) 80deg,
+                rgba(255, 255, 255, 0.6) 90deg,
+                rgba(210, 232, 255, 0.45) 100deg,
+                #2188ff 128deg,
+                #1554c8 158deg,
+                transparent 180deg
+            );
+            mask:
+                radial-gradient(
+                    farthest-side,
+                    transparent calc(100% - 16px),
+                    #000 100%
+                ),
+                linear-gradient(#000 15%, transparent 46%);
+            mask-composite: intersect;
+        }
+
+        .atmosphere {
+            z-index: -1;
+            inset: -20rem;
+            background: radial-gradient(
+                circle closest-side,
+                transparent calc(100% - 20rem),
+                rgba(33, 120, 255, 0.5) calc(100% - 20rem + 1px),
+                rgba(28, 100, 235, 0.22) calc(100% - 18rem),
+                rgba(20, 80, 210, 0.08) calc(100% - 14rem),
+                transparent calc(100% - 9rem)
+            );
+            mask:
+                conic-gradient(
+                    from -90deg,
+                    #000 0deg,
+                    #000 45deg,
+                    transparent 78deg,
+                    transparent 102deg,
+                    #000 135deg,
+                    #000 360deg
+                ),
+                linear-gradient(#000 4%, transparent 46%);
+            mask-composite: intersect;
+        }
+
+        .rim {
+            inset: 0;
+            background: radial-gradient(
+                circle closest-side,
+                transparent 82%,
+                rgba(20, 80, 200, 0.16) 92%,
+                rgba(33, 120, 255, 0.5) 98.5%,
+                rgba(120, 180, 255, 0.7) 100%
+            );
+            mask:
+                conic-gradient(
+                    from -90deg,
+                    #000 0deg,
+                    #000 40deg,
+                    transparent 75deg,
+                    transparent 105deg,
+                    #000 140deg,
+                    #000 360deg
+                ),
+                linear-gradient(#000 20%, transparent 48%);
+            mask-composite: intersect;
+        }
+
+        .glow {
+            z-index: -1;
+            top: -16rem;
+            left: 50%;
+            width: 80%;
+            height: 34rem;
+            translate: -50% 0;
+            border-radius: 0;
+            background: radial-gradient(
+                closest-side,
+                rgba(40, 125, 255, 0.45),
+                rgba(30, 95, 235, 0.2) 45%,
+                transparent
+            );
+        }
+
+        .haze {
+            z-index: -1;
+            top: -7rem;
+            left: 50%;
+            width: 44rem;
+            height: 16rem;
+            translate: -50% 0;
+            border-radius: 0;
+            background: radial-gradient(
+                closest-side,
+                rgba(225, 238, 250, 0.1),
+                rgba(195, 215, 235, 0.04) 55%,
+                transparent
+            );
+        }
     }
 
     .comets {
