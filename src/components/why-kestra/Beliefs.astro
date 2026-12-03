@@ -181,13 +181,13 @@ const BELIEFS = [
         &::before {
             content: "";
             position: absolute;
-            top: -1px;
-            left: 0;
-            right: 0;
-            height: 2px;
+            top: 0;
+            bottom: 0;
+            left: -1px;
+            width: 2px;
             background: var(--ks-content-primary);
-            transform: scaleX(0);
-            transform-origin: left;
+            transform: scaleY(0);
+            transform-origin: top;
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 

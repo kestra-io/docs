@@ -175,7 +175,7 @@ const storyOf = (company?: string) =>
         :global(.cases > li:hover) {
             background: color-mix(
                 in srgb,
-                var(--ks-background-body) 55%,
+                var(--ks-background-body) 60%,
                 var(--surface)
             );
         }
@@ -233,6 +233,27 @@ const storyOf = (company?: string) =>
     .cases {
         @include ruled-grid(4);
 
+        position: relative;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            top: -1px;
+        }
+
+        &::after {
+            bottom: -1px;
+        }
+
         li {
             display: grid;
             grid-row: span 4;
@@ -240,6 +261,8 @@ const storyOf = (company?: string) =>
             row-gap: 0;
             align-content: start;
             padding: 2.25rem 2rem 2.5rem;
+            background: var(--ks-background-body);
+            transition: background-color 0.2s ease;
 
             @include media-breakpoint-down(md) {
                 padding: 2rem var(--inset);

@@ -27,21 +27,6 @@
     max-width: 62ch;
 }
 
-@mixin card {
-    border: 1px solid var(--ks-border-primary);
-    border-radius: 0.75rem;
-    background: var(--ks-background-body);
-}
-
-@mixin label {
-    margin: 0;
-    font-family: $font-family-monospace;
-    font-size: $font-size-xs;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ks-content-link);
-}
-
 @mixin numeral {
     display: block;
     font-size: 2.25rem;

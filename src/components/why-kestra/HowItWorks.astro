@@ -1,9 +1,8 @@
 ---
-import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import Rails from "~/components/platform/Rails.astro"
 import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
-import bookCover from "~/components/unified-orchestration-whitepaper/assets/book-mockup.png"
+import pixelCluster from "~/components/about/assets/patterns/cluster.svg?url"
 
 const STEPS = [
     {
@@ -78,27 +77,46 @@ const RULES = [
 ---
 
 <section class="how" aria-labelledby="why-how">
-    <Rails>
-        <h2 id="why-how">
-            How the Kestra <span>platform works</span>
-        </h2>
-        <p class="lead">
-            The control plane decides what runs, and workers execute inside your
-            network.
-        </p>
-    </Rails>
-    <Rails top="none" bottom="none">
-        <ul class="steps">
-            {STEPS.map((step) => (
+    <Rails lines={false}>
+        <span
+            class="pixels right"
+            aria-hidden="true"
+            style={`--pixels: url("${pixelCluster}")`}
+        ></span>
+        <span
+            class="pixels left"
+            aria-hidden="true"
+            style={`--pixels: url("${pixelCluster}")`}
+        ></span>
+        <div class="head">
+            <div>
+                <h2 id="why-how">
+                    How the Kestra <span>platform works</span>
+                </h2>
+                <p class="lead">
+                    The control plane decides what runs, and workers execute
+                    inside your network.
+                </p>
+            </div>
+            <a
+                href="/unified-orchestration-whitepaper-kestra.pdf"
+                class="btn-ghost"
+            >
+                Download the whitepaper <Icon name="mdi:chevron-right" />
+            </a>
+        </div>
+        <ol class="steps">
+            {STEPS.map((step, i) => (
                 <li>
-                    <Icon name={step.icon} class="step-icon" />
-                    <h3>{step.title}</h3>
+                    <span class="dot">{String(i + 1).padStart(2, "0")}</span>
+                    <h3>
+                        <Icon name={step.icon} class="step-icon" />
+                        {step.title}
+                    </h3>
                     <p>{step.text}</p>
                 </li>
             ))}
-        </ul>
-    </Rails>
-    <Rails top="none">
+        </ol>
         <figure class="flow">
             <div class="zone">
                 <div class="zone-head">
@@ -149,50 +167,91 @@ const RULES = [
             </figcaption>
         </figure>
     </Rails>
-    <div class="container-xl">
-        <aside class="whitepaper">
-            <Image
-                src={bookCover}
-                alt=""
-                class="cover"
-                width={560}
-                loading="lazy"
-            />
-            <div class="copy">
-                <h3>Unified Orchestration and Agentic AI</h3>
-                <p>
-                    The whitepaper behind this page: why orchestration
-                    categories are converging, and how to govern agents across
-                    them.
-                </p>
-            </div>
-            <a
-                href="/unified-orchestration-whitepaper-kestra.pdf"
-                class="btn-solid"
-            >
-                Download the whitepaper <Icon name="mdi:chevron-right" />
-            </a>
-        </aside>
-    </div>
 </section>
 
 <style lang="scss">
     @use "./style/why" as *;
-    @use "/src/components/platform/style/platform" as *;
 
     .how {
         @include band;
 
-        :global(.rails.top-full) {
-            padding-bottom: 3rem;
+        --tint: #8405ff;
+
+        background:
+            radial-gradient(
+                80% 90% at 100% 0%,
+                color-mix(in srgb, var(--tint) 11%, transparent),
+                transparent 70%
+            ),
+            radial-gradient(
+                60% 70% at 0% 100%,
+                color-mix(in srgb, var(--tint) 5%, transparent),
+                transparent 70%
+            ),
+            color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
+
+        :global(html.dark) & {
+            --tint: #9869f7;
+
+            background:
+                radial-gradient(
+                    80% 90% at 100% 0%,
+                    color-mix(in srgb, var(--tint) 8%, transparent),
+                    transparent 70%
+                ),
+                radial-gradient(
+                    60% 70% at 0% 100%,
+                    color-mix(in srgb, var(--tint) 4%, transparent),
+                    transparent 70%
+                ),
+                color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
         }
 
-        :global(.rails.top-none.bottom-full) {
-            padding-block: 4rem 4.5rem;
+        :global(.rails) {
+            padding-bottom: 6.5rem;
+        }
+    }
 
-            @include media-breakpoint-down(md) {
-                padding-top: 3rem;
-            }
+    .pixels {
+        position: absolute;
+        top: 2rem;
+        width: 96px;
+        aspect-ratio: 194 / 168;
+        background: var(--tint);
+        mask: var(--pixels) no-repeat center / contain;
+        opacity: 0.35;
+        pointer-events: none;
+
+        &.left {
+            top: auto;
+            bottom: 1rem;
+            left: calc(50% - 50vw + 2rem);
+            transform: rotate(180deg);
+        }
+
+        &.right {
+            right: calc(50% - 50vw + 2rem);
+        }
+
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem 3rem;
+        margin-bottom: 3.5rem;
+
+        @include media-breakpoint-down(lg) {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .btn-ghost {
+            flex-shrink: 0;
         }
     }
 
@@ -200,70 +259,130 @@ const RULES = [
         @include heading;
 
         max-width: none;
-        margin-inline: auto;
-        text-align: center;
 
         span {
             display: inline;
+            background: linear-gradient(90deg, #6c6c7a 0%, #8405ff 100%);
+            background-clip: text;
+            color: transparent;
+
+            :global(html.dark) & {
+                background-image: linear-gradient(
+                    90deg,
+                    #adadbf 0%,
+                    #b9a6ff 100%
+                );
+            }
         }
     }
 
     .lead {
         @include intro;
 
-        margin-inline: auto;
-        text-align: center;
+        margin-bottom: 0;
     }
 
     .steps {
-        @include ruled-grid(5);
+        --dot: 2.25rem;
+        --gap: 2rem;
 
-        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        column-gap: var(--gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
 
-        &::before,
-        &::after {
-            content: "";
-            position: absolute;
-            left: -100vw;
-            right: -100vw;
-            height: 1px;
-            background: var(--ks-border-primary);
-            pointer-events: none;
-        }
-
-        &::before {
-            top: -1px;
-        }
-
-        &::after {
-            bottom: -1px;
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 1.75rem;
         }
 
         li {
-            padding: 2.25rem 2rem 2.5rem;
+            position: relative;
 
-            &:hover :global(.step-icon) {
-                color: var(--ks-content-link);
+            &:not(:last-child)::before {
+                content: "";
+                position: absolute;
+                top: calc(var(--dot) / 2);
+                left: calc(var(--dot) + 0.75rem);
+                right: calc(0.75rem - var(--gap));
+                height: 1px;
+                background: var(--ks-border-primary);
+
+                @include media-breakpoint-down(lg) {
+                    top: calc(var(--dot) + 0.5rem);
+                    bottom: -1.25rem;
+                    left: calc(var(--dot) / 2);
+                    right: auto;
+                    width: 1px;
+                    height: auto;
+                }
             }
 
-            @include media-breakpoint-down(md) {
-                padding: 1.75rem var(--inset) 2rem;
+            @include media-breakpoint-down(lg) {
+                padding-left: calc(var(--dot) + 1.25rem);
+            }
+
+            &:hover {
+                .dot {
+                    border-color: var(--ks-content-link);
+                    background: var(--ks-content-link);
+                    color: #ffffff;
+                }
+
+                :global(.step-icon) {
+                    color: var(--ks-content-link);
+                }
+            }
+        }
+
+        .dot {
+            display: grid;
+            place-items: center;
+            width: var(--dot);
+            height: var(--dot);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 50%;
+            background: var(--ks-background-body);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+            transition:
+                background-color 0.3s ease,
+                border-color 0.3s ease,
+                color 0.3s ease;
+
+            @include media-breakpoint-down(lg) {
+                position: absolute;
+                top: 0;
+                left: 0;
+                margin: 0;
             }
         }
 
         :global(.step-icon) {
-            width: 1.75rem;
-            height: 1.75rem;
-            margin-bottom: 1.25rem;
+            flex: none;
+            width: 1.25rem;
+            height: 1.25rem;
             color: var(--ks-content-tertiary);
             transition: color 0.3s ease;
         }
 
         h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
             margin: 0 0 0.5rem;
             font-size: 1.125rem;
             font-weight: 600;
             color: var(--ks-content-primary);
+
+            @include media-breakpoint-down(lg) {
+                min-height: var(--dot);
+                margin-bottom: 0.25rem;
+            }
         }
 
         p {
@@ -287,12 +406,17 @@ const RULES = [
         --k: #8405ff;
         --k-on: #ffffff;
         --k-tint: #f1e9ff;
-        --k-zone: rgba(132, 5, 255, 0.04);
+        --k-zone: rgba(255, 255, 255, 0.72);
+        --zone-border: #e4e4ec;
         --k-border: rgba(132, 5, 255, 0.28);
         --q-zone: #f7f7fa;
 
-        margin: 0;
+        margin: 4rem 0 0;
         color: var(--node-text);
+
+        @include media-breakpoint-down(md) {
+            margin-top: 3rem;
+        }
 
         :global(html.dark) & {
             --node-bg: #1a1c22;
@@ -307,7 +431,8 @@ const RULES = [
             --k: #9869f7;
             --k-on: #0f1020;
             --k-tint: rgba(152, 105, 247, 0.16);
-            --k-zone: rgba(152, 105, 247, 0.06);
+            --k-zone: rgba(24, 24, 30, 0.72);
+            --zone-border: #2e2e3c;
             --k-border: rgba(152, 105, 247, 0.35);
             --q-zone: rgba(255, 255, 255, 0.03);
         }
@@ -329,7 +454,7 @@ const RULES = [
         flex-direction: column;
         gap: 1.25rem;
         padding: 0.75rem 0.75rem 1rem;
-        border: 1px solid var(--k-border);
+        border: 1px solid var(--zone-border);
         border-radius: 10px;
         background: var(--k-zone);
         box-shadow: var(--zone-shadow);
@@ -344,12 +469,10 @@ const RULES = [
     }
 
     .label {
-        padding: 1px 9px 2px;
-        border-radius: 9px;
-        background: var(--k);
-        font-size: 0.75rem;
+        padding-left: 0.25rem;
+        font-size: 0.8125rem;
         font-weight: 600;
-        color: var(--k-on);
+        color: var(--node-muted);
     }
 
     .kestra {
@@ -430,6 +553,10 @@ const RULES = [
                 background: var(--k);
                 color: var(--k-on);
             }
+
+            .domain {
+                color: var(--k);
+            }
         }
 
         &.approval {
@@ -457,8 +584,8 @@ const RULES = [
         width: 2.25rem;
         height: 2.25rem;
         border-radius: 8px;
-        background: var(--k-tint);
-        color: var(--k);
+        background: var(--ks-background-secondary);
+        color: var(--node-muted);
         font-size: 1.25rem;
     }
 
@@ -471,7 +598,7 @@ const RULES = [
     .domain {
         font-size: 0.75rem;
         font-weight: 600;
-        color: var(--k);
+        color: var(--node-muted);
     }
 
     .node strong {
@@ -509,7 +636,7 @@ const RULES = [
             padding: 0.25rem 0.625rem;
             border: 1px solid var(--node-border);
             border-radius: 6px;
-            background: var(--k-tint);
+            background: var(--ks-background-secondary);
             font-size: 0.8125rem;
             color: var(--node-muted);
         }
@@ -519,79 +646,5 @@ const RULES = [
         margin-top: 1.25rem;
         font-size: $font-size-sm;
         color: var(--ks-content-tertiary);
-    }
-
-    .whitepaper {
-        --surface: #f0f0fd;
-
-        position: relative;
-        display: grid;
-        grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 3rem;
-        padding: 3.5rem clamp(1.5rem, 4vw, 3.5rem);
-        background:
-            radial-gradient(
-                60% 120% at 0% 50%,
-                color-mix(in srgb, var(--ks-content-link) 18%, transparent),
-                transparent 70%
-            ),
-            var(--surface);
-
-        :global(html.dark) & {
-            --surface: #1c1b2e;
-        }
-
-        &::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: -100vw;
-            right: -100vw;
-            height: 1px;
-            background: var(--ks-border-primary);
-            pointer-events: none;
-        }
-
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1.75rem;
-            padding-block: 2.5rem;
-        }
-
-        :global(.cover) {
-            width: 100%;
-            height: auto;
-            margin-block: -2.5rem;
-            filter: drop-shadow(0 18px 30px rgba(43, 25, 90, 0.25));
-            transform: rotate(-4deg);
-
-            @include media-breakpoint-down(lg) {
-                width: 11rem;
-                margin-block: 0;
-            }
-        }
-
-        h3 {
-            margin: 0;
-            font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-            font-weight: 600;
-            letter-spacing: -0.02em;
-            line-height: 1.15;
-            color: var(--ks-content-primary);
-        }
-
-        p {
-            max-width: 46ch;
-            margin: 0.75rem 0 0;
-            font-size: $font-size-lg;
-            line-height: 1.6;
-            color: var(--ks-content-secondary);
-        }
-
-        .btn-solid {
-            flex-shrink: 0;
-            justify-self: start;
-        }
     }
 </style>
