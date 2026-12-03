@@ -23,7 +23,11 @@ From the main Flows page, filter flows by namespace, scope, labels, or free text
 
 ## Source search
 
-**Source search** finds a value across your flows and replaces it in bulk, for example to find every flow that uses a plugin, a property, or a secret name, and rename it everywhere. Open it from the actions menu (**⋮**) next to **Create** at the top of the Flows page, or go to `/ui/<tenant>/flows/search`.
+**Source search** finds a value across your flows and replaces it in bulk, for example to find every flow that uses a plugin, a property, or a secret name, and rename it everywhere. Open it in one of these ways:
+
+- On the Flows page, type in the search bar, then select **Search "<query>" in flow source** below it. The search keeps the namespace filter you set on the list.
+- In **Jump to** (`Ctrl`+`K` or `Cmd`+`K`), type a value and select **Search "<query>" in flow source**, or type "source" and select **Source search**.
+- Select **Source search** in the actions menu (**⋮**) next to **Create** at the top of the Flows page, or go to `/ui/<tenant>/flows/search`.
 
 Pick what to search under **Search in**:
 
