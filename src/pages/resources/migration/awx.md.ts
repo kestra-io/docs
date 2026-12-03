@@ -8,13 +8,6 @@ import {
     HERO,
     HOW,
     LEAVE,
-    MAPPING,
-    MAPPING_COLUMNS,
-    MAPPING_DOWNLOAD,
-    MAPPING_LEAD,
-    MAPPING_LEGEND,
-    MAPPING_PDF,
-    MAPPING_TITLE,
     PLAN_TITLE,
     QUOTE,
     REVIEW,
@@ -32,7 +25,7 @@ import awxSurvey from "~/components/awx-migration-guide/assets/awx-survey-launch
 import awxJobOutput from "~/components/awx-migration-guide/assets/awx-job-output.png"
 import kestraApp from "~/components/awx-migration-guide/assets/kestra-app-form.png"
 import kestraExecution from "~/components/awx-migration-guide/assets/kestra-execution-logs.png"
-import { fence, groupedTable, table } from "~/components/migration/markdown"
+import { fence, table } from "~/components/migration/markdown"
 
 const toMd = (html: string) =>
     mdxToMarkdown(html.replace(/<code>(.*?)<\/code>/g, "`$1`")).trimEnd()
@@ -68,8 +61,10 @@ export const GET: APIRoute = async ({ site }) => {
             visual.kind === "inventory" ? fence("", INVENTORY_TERMINAL) : "",
             ...(visual.kind === "results"
                 ? [
+                      `**${visual.labels[0]}**`,
                       image(awxJobOutput, "AWX job output for linux-patching, ending with the PLAY RECAP"),
                       visual.awxCaption,
+                      `**${visual.labels[1]}**`,
                       image(kestraExecution, "Kestra execution logs for linux_patching, ending with the same PLAY RECAP"),
                       visual.kestraCaption,
                   ]
@@ -134,44 +129,15 @@ export const GET: APIRoute = async ({ site }) => {
             SURVEY.history.caption,
         ].join("\n\n"),
         `## ${PLAN_TITLE}\n\n${plan}`,
-        `## ${COSTS.title}\n\n${columns(
-            COSTS.columns.map((column) => ({
-                ...column,
-                bullets: column.bullets.map((b) =>
-                    b.includes("AWS Marketplace") ? `${b} (${COSTS.priceTodo})` : b,
-                ),
-            })),
-        )}\n\n[${COSTS.screenshot}]\n\n${COSTS.after}`,
-        [
-            `## ${MAPPING_TITLE}`,
-            `${MAPPING_LEAD} [${MAPPING_DOWNLOAD}](${MAPPING_PDF})`,
-            MAPPING_LEGEND.map((entry) => `- **${entry.term}.** ${entry.text}`).join("\n"),
-            groupedTable(
-                MAPPING_COLUMNS,
-                MAPPING.map((group) => ({
-                    ...group,
-                    rows: group.rows.map((row) => ({
-                        cells: [
-                            "tag" in row ? `${row.cells[0]} (${row.tag})` : row.cells[0],
-                            ...row.cells.slice(1),
-                        ],
-                    })),
-                })),
-            ),
-        ].join("\n\n"),
+        `## ${COSTS.title}\n\n${columns(COSTS.columns)}`,
         `## ${REVIEW.title}\n\n${REVIEW.items
-            .map((item) =>
-                [
-                    `- **${item.title}.** ${item.text}`,
-                    "handout" in item ? `\n  - [${item.handout}]` : "",
-                ].join(""),
-            )
+            .map((item) => `- **${item.title}.** ${item.text} [${REVIEW.download}](${item.pdf})`)
             .join("\n")}`,
         `## ${START.title}\n\n${START.items
             .map((item) =>
                 `- **${item.title}.** ${item.text} [${item.cta.label}](${item.cta.href})`,
             )
-            .join("\n")}\n\n${START.after} [${START.afterLink.label}](${START.afterLink.href}).`,
+            .join("\n")}`,
         ...(faq ? [`## Questions from AWX and AAP Teams\n\n${faq}`] : []),
     ].join("\n\n")
 

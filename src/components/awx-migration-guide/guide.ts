@@ -31,11 +31,12 @@ const BLUEPRINT = "/blueprints/ansible-rolling-patch-wave"
 const AAP_24_EOM =
     "https://www.redhat.com/en/blog/end-of-maintenance-support-for-ansible-automation-platform-2.4"
 const AWX_RELEASE_PIPELINE = "https://github.com/ansible/awx/pull/16803"
+const AWS_LISTING = "https://aws.amazon.com/marketplace/pp/prodview-sa5doyy5jsvkm"
 
 export const HERO = {
     title: "Migrate from AWX and Ansible Automation Platform to Kestra",
     subhead: "Keep your playbooks. Replace the controller and everything built around it.",
-    lead: "Moving off AWX, Ansible Tower or Red Hat Ansible Automation Platform? Your playbooks, roles and execution environments stay as they are. Job templates, surveys and schedules become one flow file, and the portals, pipelines and scripts around the controller move into the same flow.",
+    lead: "Your playbooks, roles and execution environments stay as they are. Job templates, surveys and schedules become one flow file.",
     ctas: [
         { label: "Try Kestra OSS", href: "/docs/quickstart", solid: true },
         { label: "Talk to a migration engineer", href: "/demo" },
@@ -114,7 +115,7 @@ export const DIAGRAMS = {
     headingId: "awx-keep-title",
     title: "What You Keep, What You Replace",
     scrollHint: "Scroll sideways to see the full diagram.",
-    lead: "The controller is the only thing that changes. Your Ansible content stays where it is, and the tools around it move into the same flow.",
+    lead: "The controller is the only thing that changes. Your Ansible content stays where it is, and Terraform, Helm and your scripts now run in the same flow as your playbooks.",
     todayAlt:
         "Today, with AWX or AAP: requests from ITSM forms, chat and AI agents and a homegrown portal go to the AWX or AAP controller, which holds job templates, surveys, schedules, credentials and RBAC and runs your Ansible content (playbooks and roles, inventories, execution environments). Everything else (Terraform, Helm, scripts and cron jobs) runs in separate tools, not connected to the controller.",
     kestraAlt:
@@ -146,7 +147,7 @@ export const COMPARE = {
 export const HOW = {
     headingId: "awx-how-title",
     title: "Four Controller Screens, One Flow File",
-    lead: "The linux-patching job template lives across four controller screens. In Kestra it is one flow file.",
+    lead: "Take a job template that patches Linux hosts. In AWX or AAP, setting it up takes four screens: the template, its survey, a credential and a schedule. In Kestra, all of it lives in one flow file.",
     controllerTitle: "Four controller screens",
     // Placeholders until the lab captures arrive. The recording fills the
     // left side on desktop; the four screenshots stand in for it on small
@@ -190,7 +191,7 @@ export const HOW = {
 
 export const SURVEY = {
     title: "Beyond the Survey: One Flow, Many Front Doors",
-    lead: "A survey is the controller's request form, and it works for people who log in to the controller. In Kestra the same flow takes requests from wherever your teams already work, and every request lands in the same executions list.",
+    lead: "A survey is the request form built into AWX and AAP. Only people with a controller login can use it, and teams that outgrow it often end up building their own portal. In Kestra the same flow takes requests from wherever your teams already work, and every request is tracked the same way.",
     controllers: [
         { label: "AWX", caption: "The survey on the `linux-patching` job template." },
         {
@@ -228,7 +229,14 @@ export const PLAN_TITLE = "Migration Plan in 4 Steps"
 
 export type StepVisual =
     | { kind: "inventory"; label: string }
-    | { kind: "results"; label: string; awxCaption: string; kestraCaption: string }
+    | {
+          kind: "results"
+          label: string
+          sliderLabel: string
+          labels: [string, string]
+          awxCaption: string
+          kestraCaption: string
+      }
     | { kind: "launch"; label: string; callout: { title: string; body: string } }
     | { kind: "placeholder"; label: string; placeholder: string }
 
@@ -257,7 +265,9 @@ export const STEPS: {
         cta: { label: "Plan a Proof of Concept", href: "/demo" },
         visual: {
             kind: "results",
-            label: "The job output in AWX above the execution in Kestra",
+            label: "The job output in AWX on the left and the execution in Kestra on the right, with a slider to compare them",
+            sliderLabel: "Compare the AWX job output with the Kestra execution",
+            labels: ["AWX", "Kestra"],
             awxCaption: "The AWX job for linux-patching, ending with the PLAY RECAP.",
             kestraCaption: "The Kestra execution, ending with the same recap.",
         },
@@ -318,154 +328,58 @@ export const COSTS = {
             icon: "mdi:redhat",
             title: "If You Stay on AAP",
             bullets: [
-                "**The renewal.** A public AWS Marketplace listing for self-managed AAP is $19,250 per 100 nodes per year. At that rate 5,000 nodes is $962,500 a year, before any negotiated discount.",
+                `**The renewal.** Red Hat's own [AWS Marketplace listing](${AWS_LISTING}) prices AAP at $19,250 per 100 managed nodes per year. At that rate 5,000 nodes is $962,500 a year, before any negotiated discount.`,
                 "**The 2.4 upgrade.** Staying supported means RHEL 9, the containerized installer and a stop at 2.6 on the way to 2.7.",
                 "**The add-on.** Orchestrating anything beyond Ansible means buying the automation orchestrator.",
             ],
         },
     ],
-    // Shown on the page next to the price until the listing is confirmed.
-    priceTodo: "TODO: confirm the listing and link it, nofollow",
-    screenshot: "SCREENSHOT E: AAP host metrics page showing the managed-node count (from the AAP trial)",
-    after: "You can move job templates in waves and size the next renewal to the hosts that are still on AAP.",
 }
 
 // The blueprint is the "Rolling patch wave" entry on /orchestration/ansible
 // (src/contents/orchestration/ansible.yaml, blueprintId ansible-rolling-patch-wave).
-type StartItem = {
-    icon: string
-    title: string
-    text: string
-    cta: { label: string; href: string; solid: boolean }
-}
-
+// Each card's button repeats one of the hero's.
 export const START = {
     title: "Get Started",
-    items: <StartItem[]>[
+    items: [
         {
             icon: "mdi:file-code-outline",
-            title: "Start From This Flow",
-            text: "Open the rolling OS patch wave blueprint in Kestra, point it at your playbook repository and hosts, and run your first playbook outside the controller.",
-            cta: { label: "Start from this flow", href: BLUEPRINT, solid: true },
+            title: "Try It on Your Own",
+            text: `Install the open source edition and start from the [rolling OS patch wave blueprint](${BLUEPRINT}). Point it at your playbook repository and hosts, and run your first playbook outside the controller.`,
+            cta: HERO.ctas[0],
         },
         {
             icon: "mdi:account-hard-hat-outline",
-            title: "Plan a Proof of Concept",
-            text: "Move one job template end to end with our engineers, using your playbook, your execution environment image and your hosts.",
-            cta: { label: "Plan a proof of concept", href: "/demo", solid: false },
+            title: "Talk to Our Team",
+            text: "Talk to an engineer about your controller setup and whether Kestra fits it. If it does, we'll help you plan and run a proof of concept with your own playbooks and hosts.",
+            cta: HERO.ctas[1],
         },
     ],
-    after: "Once the job templates run in Kestra, see the patterns platform and network teams build next on",
-    afterLink: { label: "Ansible orchestration with Kestra", href: ANSIBLE },
     todo: "TODO: swap to a 'Patch Linux hosts with Ansible' blueprint of this page's flow once published",
 }
 
-// The handouts are placeholders until their files exist.
 export const REVIEW = {
-    title: "Ready for Enterprise Review",
+    headingId: "awx-enterprise-title",
+    title: "Enterprise Ready",
+    download: "Download the PDF",
     items: [
         {
             icon: "mdi:shield-check-outline",
             title: "Security and Compliance",
-            text: "SOC 2 Type 2 and GDPR, independently audited. The report is available on request.",
-            handout: "HANDOUT H3: link to the security overview",
+            text: "SOC 2 Type 2 and GDPR, independently audited. The overview covers identity, secrets, audit logs, tenant isolation and transport for your security review.",
+            pdf: "https://hs.kestra.io/hubfs/kestra-security-overview-enterprise-edition.pdf",
         },
         {
-            icon: "mdi:lan-disconnect",
-            title: "Isolated Networks and Air-Gapped Sites",
-            text: "Workers connect outbound to the control plane, so a worker group inside a restricted zone needs no inbound access. Air-gapped sites run their own instance from mirrored images.",
-            handout: "HANDOUT H2: link to the deployment options",
+            icon: "mdi:server-network",
+            title: "Deployment Options",
+            text: "Where Kestra runs, the backends it needs, restricted network zones, high availability and sizing. It also says what an air-gapped install needs before it starts.",
+            pdf: "https://hs.kestra.io/hubfs/kestra-deployment-options-enterprise-edition.pdf",
         },
         {
-            icon: "mdi:account-key-outline",
-            title: "Access and Audit",
-            text: "SSO through OIDC, SAML or LDAP, SCIM sync, RBAC per namespace, and audit logs you can ship to your own tools.",
+            icon: "mdi:lan",
+            title: "Worker Groups",
+            text: "Run each task in the network, region or host it needs to reach. Workers connect outbound to the control plane, so a restricted zone needs no inbound firewall rules.",
+            pdf: "https://hs.kestra.io/hubfs/EE%20handouts%20and%20migration%20guides/kestra-worker-groups-enterprise-edition.pdf",
         },
     ],
 }
-
-// The mapping follows the capability map handout (public/
-// kestra-awx-aap-capability-map.pdf, draft of December 2026) row for row:
-// its six groups, verdicts and edition labels. The last column is a web-only
-// extra. `aap` marks the objects that exist only in AAP.
-const row = (cells: string[], aap = false) => ({ cells, ...(aap ? { tag: "AAP" } : {}) })
-
-export const MAPPING = [
-    {
-        title: "1. Request intake",
-        icon: "mdi:form-select",
-        rows: [
-            row(["Surveys", "Replace", "Flow inputs, typed and validated at launch, or Kestra Apps for people who do not build flows", "OSS + EE", "`inputs:`"]),
-            row(["Self-service portal", "Replace or Integrate", "Kestra Apps, or your ITSM or chat tool calling Kestra through the API", "OSS + EE", ""], true),
-            row(["Approval nodes", "Replace or Integrate", "The Approval task, with approve and deny branches (OSS) and named reviewers and approval cases (EE), or your ITSM approval", "OSS + EE", "`io.kestra.plugin.core.flow.Approval`"]),
-            row(["API and CLI launches", "Replace", "Webhook trigger or the Kestra API, with inputs passed in the request", "OSS", "`POST /api/v1/main/executions/<ns>/<flow>`"]),
-        ],
-    },
-    {
-        title: "2. Triggers and events",
-        icon: "mdi:lightning-bolt-outline",
-        rows: [
-            row(["Schedules", "Replace", "Schedule triggers", "OSS", '`cron: "0 2 * * 6"`']),
-            row(["EDA rulebooks and activations", "Replace", "A trigger on the flow (webhook, Kafka or another queue) with a condition in place of the rule, and no decision environment or activation to run", "OSS", "`triggers:`"], true),
-            row(["Event sources (Alertmanager, PagerDuty, Dynatrace, Splunk, Kafka)", "Integrate", "They send to a Kestra webhook, checked by key and HMAC signature, or to a topic, and the flow writes status back", "OSS", "`io.kestra.plugin.core.trigger.Webhook`"]),
-        ],
-    },
-    {
-        title: "3. Controller",
-        icon: "mdi:server-outline",
-        rows: [
-            row(["Job templates", "Replace", "A flow with an Ansible task that runs your playbook with its inventory, limit and extra variables", "OSS", "`io.kestra.plugin.ansible.cli.AnsibleCLI`"]),
-            row(["Workflow templates", "Replace", "Flows and subflows, with conditions, retries and error branches", "OSS", "`io.kestra.plugin.core.flow.Subflow`"]),
-            row(["Automation orchestrator", "Replace", "Flows, which branch on outputs and run Terraform, ITSM and API steps next to the playbook", "OSS", "`If` or `Switch`"], true),
-            row(["Job slicing", "Replace", "Loop over host batches with a concurrency limit, each batch run with its own limit", "OSS", "`ForEach` with `concurrencyLimit:`"]),
-            row(["Instance groups, execution nodes and mesh", "Replace", "Worker groups in each network zone. Workers in restricted networks connect outbound only, with capacity reserved per queue", "EE", "`workerSelector:`"], true),
-            row(["Organizations, teams, roles and SSO", "Replace", "Tenants, namespaces and roles, with SSO through OIDC, SAML or LDAP and SCIM sync", "EE", "`namespace: infra.linux`"]),
-            row(["Policy enforcement (OPA)", "Replace or Keep", "Policies that inject, validate or block flow settings per namespace, or a flow task that checks with your OPA server first", "EE", ""], true),
-            row(["Activity stream", "Replace", "Audit logs, which can be shipped to your observability platform", "EE", ""]),
-            row(["Job output and history", "Replace", "Executions with logs and outputs, kept in your own database", "OSS", "`GET /api/v1/main/executions`"]),
-            row(["Notifications", "Replace", "Slack, Teams, email and other notification tasks, run when a flow ends", "OSS", "`afterExecution:`"]),
-            row(["Configuration as code", "Replace", "Flows are YAML files in Git, so the file is the object, with no translator to the controller. Deployed by CI, kestractl or Terraform", "OSS", "`kestractl flows deploy`"]),
-            row(["Lightspeed", "Keep", "Keep it for writing playbooks. Kestra's AI Copilot writes and edits the flows around them", "OSS", ""], true),
-        ],
-    },
-    {
-        title: "4. Content",
-        icon: "mdi:source-repository",
-        rows: [
-            row(["Projects (playbooks and roles in Git)", "Keep", "Cloned from Git at run time, or synced into namespace files. Playbooks run unchanged", "OSS", "`io.kestra.plugin.git.Clone`"]),
-            row(["Execution environments and collections", "Keep", "The same images, set as the container image on the Ansible task. Collections can also be installed at run time", "OSS", "`containerImage:`"]),
-            row(["Private automation hub", "Keep", "Collections still come from your private automation hub or Galaxy, installed by the task or built into the image", "OSS", "`beforeCommands:`"], true),
-        ],
-    },
-    {
-        title: "5. Credentials",
-        icon: "mdi:key-outline",
-        rows: [
-            row(["Machine, network and cloud credentials", "Replace", "Kestra secrets, passed to the task as an SSH key file, passwords or environment variables", "OSS + EE", "`{{ secret('LINUX_SSH_KEY') }}`"]),
-            row(["Vault, CyberArk and cloud secret stores", "Keep", "Used directly as Kestra's secrets backend, including CyberArk Central Credential Provider", "EE", "`{{ secret('...') }}`"]),
-        ],
-    },
-    {
-        title: "6. Inventory sources",
-        icon: "mdi:server-network",
-        rows: [
-            row(["Inventories and smart inventories", "Replace or Keep", "Kestra Assets (EE), which record the hosts each playbook runs against and let operators pick targets at launch, or inventory files in Git", "OSS + EE", "`-i inventory/linux.yml`"]),
-            row(["Inventory sources and sync (CMDB, NetBox, cloud, vCenter)", "Integrate", "Dynamic inventory plugins run inside the task as they do today, or a scheduled flow loads hosts into Assets through the bulk API", "OSS + EE", "`-i netbox.yml`"]),
-        ],
-    },
-]
-
-export const MAPPING_PDF = "/kestra-awx-aap-capability-map.pdf"
-export const MAPPING_DOWNLOAD = "Download the capability map (PDF)"
-export const MAPPING_TITLE = "AWX and AAP to Kestra Mapping"
-export const MAPPING_LEAD =
-    "Every AWX and AAP object, what Kestra does with it and the edition you need, as in the capability map you can take to your team."
-// The handout's legend, word for word.
-export const MAPPING_LEGEND = [
-    { term: "Replace", text: "Kestra takes it over and the incumbent goes away" },
-    { term: "Integrate", text: "The incumbent stays, and Kestra connects to it in both directions" },
-    { term: "Keep", text: "The incumbent stays and Kestra calls it" },
-    { term: "OSS", text: "Kestra Open Source" },
-    { term: "EE", text: "Kestra Enterprise Edition" },
-]
-export const MAPPING_COLUMNS = ["In AWX or AAP", "Verdict", "In Kestra", "Edition", "In the flow YAML"]

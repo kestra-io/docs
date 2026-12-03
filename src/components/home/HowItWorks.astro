@@ -188,6 +188,8 @@ interface Props {
     height?: string
     // False leaves the step list out, for a single scene.
     showSteps?: boolean
+    // Puts the lead under the heading, full width, instead of beside it.
+    stacked?: boolean
 }
 
 const {
@@ -198,6 +200,7 @@ const {
     foot = { label: "See the platform", href: "/overview" },
     height,
     showSteps = true,
+    stacked = false,
 } = Astro.props
 
 const SCENES = Astro.slots.has("scene-0")
@@ -299,7 +302,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
     <PixelEdges left="wide" right="cluster" />
     <div class="container-xl">
         <div class="grid">
-            <header class="head">
+            <header class:list={["head", { stacked }]}>
                 <h2 id={headingId}>{title}</h2>
                 <div>
                     {lead && <p>{lead}</p>}
@@ -869,6 +872,14 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
             line-height: 1.55;
             color: var(--ks-content-tertiary);
             text-wrap: pretty;
+        }
+
+        &.stacked {
+            grid-template-columns: minmax(0, 1fr);
+
+            p {
+                max-width: calc(40rem + 2 * var(--inset));
+            }
         }
     }
 
