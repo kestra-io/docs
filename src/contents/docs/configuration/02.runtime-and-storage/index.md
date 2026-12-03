@@ -627,6 +627,40 @@ kestra:
 3. `sas-token`.
 4. `DefaultAzureCredential` chain — environment variables (`AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID`), then managed identity (honoring `managed-identity-client-id` / `managed-identity-resource-id`), then workload identity (honoring `workload-identity-client-id`), then Azure CLI.
 
+#### Proxy
+
+Set `proxy` when Kestra must reach Azure through an HTTP or SOCKS proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to both Blob Storage calls and Microsoft Entra ID token calls, and Kestra sends the credentials on the first connection to the proxy.
+
+```yaml
+kestra:
+  storage:
+    type: azure
+    azure:
+      endpoint: https://myaccount.blob.core.windows.net
+      container: kestra-storage
+      proxy:
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+        non-proxy-hosts: "*.internal.example.com"
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | No | `HTTP` | `HTTP` for an HTTP proxy, `SOCKS` for a SOCKS5 proxy, `DIRECT` to disable the proxy. |
+| `proxy.address` | string | **Yes**, when `proxy` is set | — | Host name or IP address of the proxy. |
+| `proxy.port` | integer | **Yes**, when `proxy` is set | — | Port of the proxy, from `1` to `65535`. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
+| `proxy.non-proxy-hosts` | string | No | — | Hosts that bypass the proxy, separated by `\|`, with `*` wildcards, for example `*.internal.example.com\|10.0.0.1`. |
+
+When `proxy` is set:
+
+- `169.254.169.254`, `localhost`, and `127.0.0.1` always bypass the proxy, so managed identity and workload identity keep reaching their local token endpoints.
+- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Without `proxy`, the Azure SDK keeps using those settings as before.
+- Kestra fails to start with a `407 Proxy Authentication Required` error if the proxy rejects the credentials, and with a configuration error if `address` or `port` is missing or if only one of `username` and `password` is set.
+
 #### Permissions
 
 Assign the **Storage Blob Data Contributor** built-in role to the identity (service principal, managed identity, or workload identity principal) on the container or storage account. This role covers all data-plane read, write, and delete operations on blobs.
