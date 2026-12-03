@@ -94,7 +94,7 @@ The internal execution engine of each tool determines how tasks are scheduled, p
 
 Terraform operates on a Directed Acyclic Graph (DAG). When you run `terraform apply`, Terraform parses all `.tf` files in the module, extracts implicit and explicit dependencies between resources, and builds an execution graph. For instance, if resource B references `aws_vpc.main.id` from resource A, Terraform knows it must create resource A before resource B. Resources that share no dependencies are provisioned concurrently across multiple worker threads. The physical order in which blocks are written inside the `.tf` files is completely ignored.
 
-Ansible operates on an imperative, sequential execution model. Playbooks are evaluated strictly from top to bottom. While individual tasks declare an idempotent desired state, the order of tasks matters:
+Ansible operates on an imperative, sequential execution model. Playbooks are evaluated strictly from top to bottom. While individual tasks declare an idempotent desired state, the order of tasks matters.
 
 For example, if one task installs a database server and the next creates a database user, swapping their order in the YAML file breaks execution. Ansible supports parallel execution across different hosts using the `forks` parameter, but within any single host, tasks run in strict linear succession.
 
@@ -168,7 +168,9 @@ tasks:
         beforeCommands:
           - terraform init -input=false
         commands:
-          - terraform plan -input=false -no-color -var="environment={{ inputs.environment }}"
+          - terraform plan -input=false -no-color -var="environment={{ inputs.environment }}" -out=tfplan
+        outputFiles:
+          - tfplan
         env:
           AWS_ACCESS_KEY_ID: "{{ secret('AWS_ACCESS_KEY_ID') }}"
           AWS_SECRET_ACCESS_KEY: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
@@ -189,10 +191,12 @@ tasks:
 
       - id: terraform_apply
         type: io.kestra.plugin.terraform.cli.TerraformCLI
+        inputFiles:
+          tfplan: "{{ outputs.terraform_plan.outputFiles['tfplan'] }}"
         beforeCommands:
           - terraform init -input=false
         commands:
-          - terraform apply -input=false -auto-approve -var="environment={{ inputs.environment }}"
+          - terraform apply -input=false tfplan
           - printf '[web]\n%s\n' "$(terraform output -raw web_private_ip)" > inventory.ini
         env:
           AWS_ACCESS_KEY_ID: "{{ secret('AWS_ACCESS_KEY_ID') }}"
@@ -219,7 +223,7 @@ errors:
 
 What the flow shows:
 
-- **Plan before apply**: the plan is in the execution logs; nothing changes until an engineer resumes the run. With `behavior: CANCEL`, an unanswered approval cancels the run after two hours instead of applying.
+- **Apply what was reviewed**: the plan is in the execution logs and saved as `tfplan`; nothing changes until an engineer resumes the run, and the apply step runs that saved plan, not a new one. If the state changed in the meantime, Terraform rejects the stale plan instead of applying something else. With `behavior: CANCEL`, an unanswered approval cancels the run after two hours instead of applying.
 - **One handoff, no wrapper script**: Terraform writes the new host's address to `inventory.ini`, and Ansible reads it from the same working directory. State lives in the repository's remote backend, so the plan and apply steps see the same infrastructure.
 - **Tools in their own containers**: Terraform and Ansible run in their default images, so the Kestra host needs neither binary.
 - **Secrets and alerts**: cloud keys and the SSH key come from Kestra secrets, and any failure posts to Slack.

@@ -78,7 +78,7 @@ tasks:
     secretKeyId: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
     from: "{{ outputs.extract_raw_records.uri }}"
     bucket: analytics-raw
-    key: "incoming/{{ trigger.date | date('yyyy-MM-dd') }}/daily.parquet"
+    key: "incoming/{{ (trigger.date ?? execution.startDate) | date('yyyy-MM-dd') }}/daily.parquet"
 
   - id: transform
     type: io.kestra.plugin.core.flow.WorkingDirectory

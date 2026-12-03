@@ -49,7 +49,7 @@ Policy checks run at two moments. Static checks read files before anything exist
 
 Kestra is an open-source, declarative orchestration platform for data, infrastructure, and AI workflows, written in YAML. Kestra is not a policy engine: it runs the engines (OPA, Checkov, Trivy) as steps of provisioning and deployment workflows, with approvals and an audit trail around them.
 
-A typical gate plans the change with Terraform, evaluates the plan with OPA, stops the run on a violation, waits for an approval when a rule raises a warning, and only then applies. Kestra Enterprise adds controls on the orchestrator itself: RBAC, audit logs, and policies that restrict which plugins and images can run in a namespace.
+A typical gate plans the change with Terraform, evaluates the plan with OPA, stops the run on a violation, waits for an approval when a rule raises a warning, and only then applies. Kestra Enterprise adds controls on the orchestrator itself: RBAC, audit logs, and allowlists that restrict which plugins can run.
 
 - **Advantages:** one versioned [pipeline as code](/resources/infrastructure/pipeline-as-code) definition covers provisioning, scans, and approvals; the `Pause` task holds high-risk steps until someone approves; every run keeps its logs and outputs.
 - **Trade-offs:** policy checks run in containers, which adds startup time compared with an engine embedded in-process. Teams that only need to evaluate JSON inside an application should call OPA directly.
@@ -67,7 +67,7 @@ A typical gate plans the change with Terraform, evaluates the plan with OPA, sto
 
 ## 3. Kyverno
 
-[Kyverno](https://kyverno.io/docs/) is a Kubernetes-native policy engine and a CNCF incubating project. Policies are Kubernetes resources written in YAML. As an admission controller, Kyverno can validate, mutate (for example, add default labels), generate (for example, a default NetworkPolicy for each new namespace), and clean up resources.
+[Kyverno](https://kyverno.io/docs/) is a Kubernetes-native policy engine and a graduated CNCF project. Policies are Kubernetes resources written in YAML. As an admission controller, Kyverno can validate, mutate (for example, add default labels), generate (for example, a default NetworkPolicy for each new namespace), and clean up resources.
 
 - **Advantages:** no new language to learn; mutation and generation go beyond blocking; built-in verification of image signatures and attestations with Sigstore; an `Audit` mode reports violations on existing resources before a policy is switched to `Enforce`, which makes rollouts safer.
 - **Trade-offs:** admission control is Kubernetes-only. The separate [kyverno-json](https://kyverno.github.io/kyverno-json/) project applies the same policy style to other JSON, such as Terraform plans, but there is no admission hook outside Kubernetes.

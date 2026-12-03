@@ -10,7 +10,7 @@ faq:
   - question: "What causes fatal: refusing to merge unrelated histories in Git?"
     answer: "Git raises this error when the two branches being merged share no common ancestor commit. It usually happens when a repository created locally with git init is pulled against a remote repository that was initialized separately, for example with a README or license file."
   - question: "How do you fix refusing to merge unrelated histories?"
-    answer: "Pass the --allow-unrelated-histories flag to git merge or git pull, for example git pull origin main --allow-unrelated-histories. It overrides Git's safety check and creates a merge commit whose two parents are the tips of both histories."
+    answer: "Pass the --allow-unrelated-histories flag to git merge or git pull, for example git pull origin main --no-rebase --allow-unrelated-histories. It overrides Git's safety check and creates a merge commit whose two parents are the tips of both histories."
   - question: "Is it better to merge or rebase unrelated histories?"
     answer: "Merging keeps both histories unchanged and joins them with a two-parent merge commit. Rebasing replays your local commits on top of the remote branch, which gives a linear history but rewrites commit hashes. Rebase only commits that nobody else has pulled; merge when both histories are already shared."
   - question: "Why does Git block unrelated histories by default?"
@@ -26,8 +26,10 @@ faq:
 Running `git pull` or `git merge` and getting `fatal: refusing to merge unrelated histories` means Git found no common ancestor between the two branches. The quick fix is one flag:
 
 ```bash
-git pull origin main --allow-unrelated-histories
+git pull origin main --no-rebase --allow-unrelated-histories
 ```
+
+`--no-rebase` tells `git pull` to merge. Without it, a Git with no `pull.rebase` or `pull.ff` setting stops with "Need to specify how to reconcile divergent branches" before the flag applies.
 
 Before running it, check that you are pulling the project you expect. The rest of this page explains why the error exists, how to merge safely, and how to handle the same situation in an automated pipeline.
 
@@ -79,7 +81,7 @@ If the remote log shows a project you do not recognize, stop here: the error has
 git merge origin/main --allow-unrelated-histories -m "Merge remote history"
 ```
 
-`git pull origin main --allow-unrelated-histories` does the same in one step, since `git pull` passes the option to `git merge`.
+`git pull origin main --no-rebase --allow-unrelated-histories` does the same in one step, since `git pull` passes the option to `git merge`.
 
 ### Step 4: Resolve conflicts
 
@@ -130,7 +132,7 @@ For a new local repository with one or two commits, rebasing onto the remote bra
 
 The same error is more costly when Git runs unattended: a sync job, a GitOps reconciliation loop, or a script that pulls vendor templates. Nobody is at the terminal to read the log and decide whether the merge is intended. A useful automated job checks for a merge base first, merges only when it is safe, and hands conflicts to a person instead of force-pushing.
 
-The Kestra flow below does that. It clones your repository, fetches an upstream repository, and checks for a common ancestor. If the histories are related, it stops. If they are unrelated and merge cleanly, it pushes a review branch and opens a GitLab merge request. If the merge conflicts, it aborts the merge and fails the run so the team is alerted.
+The Kestra flow below does that. It clones your repository, fetches an upstream repository, and checks for a common ancestor. If the histories are related, or a reconciliation branch is already waiting for review, it logs that and ends successfully. If they are unrelated and merge cleanly, it pushes a review branch and opens a GitLab merge request. If the merge conflicts, it aborts the merge and fails the run so the team is alerted.
 
 ```yaml
 id: git-repo-reconciliation
@@ -166,6 +168,12 @@ tasks:
           exit 0
         fi
 
+        if git ls-remote --exit-code --heads origin chore/reconcile-upstream > /dev/null; then
+          echo "A reconciliation branch is already waiting for review."
+          echo '::{"outputs":{"status":"pending_review"}}::'
+          exit 0
+        fi
+
         git checkout -b chore/reconcile-upstream
         if git merge upstream/main --allow-unrelated-histories -m "Merge unrelated upstream history"; then
           git push origin chore/reconcile-upstream
@@ -192,12 +200,16 @@ tasks:
         - id: stop_for_manual_merge
           type: io.kestra.plugin.core.execution.Fail
           errorMessage: "Upstream has an unrelated history and the merge conflicts. Merge it by hand with --allow-unrelated-histories."
+    defaults:
+      - id: nothing_to_merge
+        type: io.kestra.plugin.core.log.Log
+        message: "No merge needed: {{ outputs.reconcile.vars.status }}."
 ```
 
 What this gives you over a bare `git pull` in a cron job:
 
 - **The merge base is checked first.** `git merge-base` returns an error when there is no common ancestor, so the flow decides what to do before anything is merged into `main`.
-- **Nothing reaches `main` without review.** A clean merge goes to a branch and a merge request; a conflicting one is aborted and fails the run, which triggers your usual failure alerts.
+- **Nothing reaches `main` without review.** A clean merge goes to a branch and a merge request; a conflicting one is aborted and fails the run, which triggers your usual failure alerts. While that branch is open, later runs skip the merge instead of failing on `git push`.
 - **Isolated and credential-safe.** The Git commands run in a fresh container each time, and the token comes from a Kestra secret rather than a script on a runner host.
 
 ## Related concepts
