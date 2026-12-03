@@ -312,7 +312,7 @@ const storyOf = (company?: string) =>
             align-content: start;
             padding: 3rem 2.5rem;
             background: var(--ks-background-body);
-            transition: background-color 0.2s ease;
+            transition: background-color 0.6s ease;
 
             @include media-breakpoint-down(md) {
                 padding: 2rem var(--inset);
@@ -380,6 +380,7 @@ const storyOf = (company?: string) =>
             height: var(--h);
             margin-block: calc((2.5rem - var(--h)) / 2);
             filter: brightness(0);
+            transition: filter 0.6s ease;
 
             :global(html.dark) & {
                 filter: brightness(0) invert(1);
@@ -395,7 +396,7 @@ const storyOf = (company?: string) =>
         height: 100%;
         object-fit: cover;
         opacity: 0;
-        transition: opacity 0.4s ease;
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
         pointer-events: none;
 
         @include media-breakpoint-down(md) {
@@ -417,14 +418,16 @@ const storyOf = (company?: string) =>
                 rgba(10, 10, 14, 0.75)
             );
             opacity: 0;
-            transition: opacity 0.4s ease;
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
         }
 
         > :not(.photo) {
             position: relative;
             z-index: 1;
-            transition: color 0.3s ease;
+            transition:
+                color 0.6s ease,
+                border-color 0.6s ease;
         }
 
         @media (hover: hover) and (min-width: 768px) {
