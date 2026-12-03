@@ -5,8 +5,8 @@ import Hero from "~/components/get-started/Hero.astro"
 import SetupSteps from "~/components/get-started/SetupSteps.astro"
 import RunAnywhere from "~/components/get-started/RunAnywhere.astro"
 import DemoPreview from "~/components/get-started/DemoPreview.astro"
-import Differentiators from "~/components/get-started/Differentiators.astro"
 import Blueprints from "~/components/get-started/Blueprints.astro"
+import PluginsBlock from "~/components/common/PluginsBlock.astro"
 import RunKestra from "~/components/home/RunKestra.astro"
 import Customers, { type Story } from "~/components/home/Customers.astro"
 import { flat } from "~/components/home/flatLogo"
@@ -107,42 +107,26 @@ const STORIES: Story[] = [
 
 const title = "Get Started with Kestra"
 const description =
-    "Run your first workflow in 2 minutes. Kestra is the open-source orchestration platform for data, AI, and infrastructure workflows."
+    "Run your first workflow in 2 minutes, then self-host Kestra on AWS, Google Cloud, Azure, Kubernetes, or on-prem. Open source, Enterprise Edition, or Kestra Cloud."
 ---
 
 <Layout {title} {description} headerClean headerClear headerOverDark>
     <PageShell>
         <Hero />
         <SetupSteps />
-        <DemoPreview />
         <RunAnywhere />
-        <Differentiators />
+        <DemoPreview />
+        <PluginsBlock />
         <Blueprints {blueprints} {tags} total={totalBlueprints} />
         <Customers stories={STORIES} foot={false}>
-            <Fragment slot="title">Trusted in production for critical use cases</Fragment>
+            <Fragment slot="title">
+                Trusted in production for critical use cases
+            </Fragment>
         </Customers>
         <div class="container-xl" aria-hidden="true">
             <div class="lead-in"></div>
         </div>
-        <RunKestra
-            title="Ready for Production?"
-            lead="Managed or self-hosted, your choice."
-            editions={[
-                {
-                    id: "cloud",
-                    title: "Kestra Cloud",
-                    text: "Fully managed. Zero maintenance. Deploy instantly, scale automatically, pay only for what you use.",
-                    cta: { label: "Request Access", href: "/cloud" },
-                    featured: true,
-                },
-                {
-                    id: "enterprise",
-                    title: "Enterprise Edition",
-                    text: "Self-host with enterprise governance. Critical environments, compliance requirements, air-gapped or hybrid.",
-                    cta: { label: "Contact Sales", href: "/demo" },
-                },
-            ]}
-        />
+        <RunKestra />
     </PageShell>
 </Layout>
 
