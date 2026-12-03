@@ -199,10 +199,13 @@ const faqItems = [
     <Faq items={faqItems} title="Frequently Asked Questions" client:visible />
 </Layout>
 
-<script is:inline>
+<script is:inline data-astro-rerun>
     ;(function () {
-        // Clear any previous carousel interval
-        if (window.__vsCarouselTimer) clearInterval(window.__vsCarouselTimer)
+        stop()
+        if (window.__vsVis) {
+            document.removeEventListener("visibilitychange", window.__vsVis)
+            window.__vsVis = null
+        }
 
         function init() {
             var toggle = document.getElementById("vs-toggle")
@@ -275,27 +278,44 @@ const faqItems = [
                     }
                 }
 
-                window.__vsCarouselTimer = setInterval(function () {
+                function showNext() {
+                    window.__vsSwap = null
+                    clearTimeout(window.__vsSwapTimeout)
+                    current = (current + 1) % total
+                    items[current].classList.add("active")
+                    updateHeroName(items[current])
+                    heroName.style.opacity = "1"
+                }
+
+                function tick() {
+                    if (!carousel.isConnected) return stop()
                     items[current].classList.remove("active")
                     heroName.style.opacity = "0"
                     heroName.style.transition = "opacity 0.2s ease"
-                    setTimeout(function () {
-                        current = (current + 1) % total
-                        items[current].classList.add("active")
-                        updateHeroName(items[current])
-                        heroName.style.opacity = "1"
-                    }, 200)
-                }, 2000)
+                    window.__vsSwap = showNext
+                    window.__vsSwapTimeout = setTimeout(showNext, 200)
+                }
+
+                function start() {
+                    stop()
+                    window.__vsCarouselTimer = setInterval(tick, 2000)
+                }
+
+                window.__vsVis = function () {
+                    if (document.hidden) stop()
+                    else start()
+                }
+                document.addEventListener("visibilitychange", window.__vsVis)
+                if (!document.hidden) start()
             }
         }
 
-        if (!window.__vsInitDone) {
-            window.__vsInitDone = true
-            document.addEventListener("astro:page-load", init)
-            document.addEventListener("visibilitychange", function () {
-                if (!document.hidden) init()
-            })
+        function stop() {
+            clearInterval(window.__vsCarouselTimer)
+            window.__vsCarouselTimer = null
+            if (window.__vsSwap) window.__vsSwap()
         }
+
         init()
     })()
 </script>
