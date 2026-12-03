@@ -5,14 +5,15 @@ import Rails from "~/components/platform/Rails.astro"
 import creditAgricole from "~/assets/trusted-companies/CreditAgricole.svg"
 import jpmorgan from "~/components/home/assets/companies/jpmorgan.svg"
 import apple from "~/components/home/assets/companies/apple.svg"
-import totalenergies from "~/assets/trusted-companies/TotalEnergies.svg"
+import totalenergies from "./assets/totalenergies-logo.svg"
+import totalenergiesPhoto from "./assets/totalenergies.webp"
 
 const CASES = [
     {
         company: "Crédit Agricole",
         story: "Crédit Agricole",
         logo: creditAgricole,
-        height: 2.75,
+        height: 2.25,
         title: "Runs infrastructure automation across the bank",
         value: "100",
         suffix: "+",
@@ -23,7 +24,7 @@ const CASES = [
         company: "JPMorgan Chase",
         story: "JPMorgan Chase",
         logo: jpmorgan,
-        height: 1.5,
+        height: 1.375,
         title: "Lets security analysts build their own workflows",
         value: "100",
         suffix: "+",
@@ -34,7 +35,7 @@ const CASES = [
         company: "Apple",
         story: "Apple",
         logo: apple,
-        height: 1.75,
+        height: 2.125,
         title: "Runs large-scale data pipelines for machine learning",
         value: "200",
         suffix: "",
@@ -44,7 +45,8 @@ const CASES = [
     {
         company: "TotalEnergies",
         logo: totalenergies,
-        height: 4,
+        photo: totalenergiesPhoto,
+        height: 2.5,
         title: "Runs power-trading operations on its own infrastructure",
         value: "10",
         suffix: "×",
@@ -80,12 +82,12 @@ const storyOf = (company?: string) =>
         </div>
         <ul class="cases">
             {CASES.map((item) => {
-                const story = storyOf(item.story)
+                const photo = item.photo ?? storyOf(item.story)?.data.heroImage
                 return (
-                    <li class:list={{ "has-photo": story }}>
-                        {story && (
+                    <li class:list={{ "has-photo": photo }}>
+                        {photo && (
                             <Image
-                                src={story.data.heroImage}
+                                src={photo}
                                 alt=""
                                 class="photo"
                                 width={720}
@@ -191,8 +193,9 @@ const storyOf = (company?: string) =>
     }
 
     .stories-link {
-        display: inline-block;
-        margin-top: 2.5rem;
+        display: block;
+        width: fit-content;
+        margin: 2.5rem 0 0 auto;
         font-size: $font-size-md;
         font-weight: 600;
         color: var(--ks-content-primary);
@@ -281,7 +284,7 @@ const storyOf = (company?: string) =>
             grid-template-rows: subgrid;
             row-gap: 0;
             align-content: start;
-            padding: 2.25rem 2rem 2.5rem;
+            padding: 3rem 2.5rem;
             background: var(--ks-background-body);
             transition: background-color 0.2s ease;
 
@@ -292,7 +295,7 @@ const storyOf = (company?: string) =>
     }
 
     h3 {
-        margin: 0 0 1rem;
+        margin: 0 0 1.75rem;
         font-size: 1.25rem;
         font-weight: 600;
         letter-spacing: -0.01em;
@@ -304,7 +307,7 @@ const storyOf = (company?: string) =>
         display: flex;
         align-items: baseline;
         flex-wrap: wrap;
-        margin: 0 0 0.75rem;
+        margin: 0 0 1rem;
         font-size: 2rem;
         font-weight: 600;
         letter-spacing: -0.02em;
@@ -320,7 +323,7 @@ const storyOf = (company?: string) =>
     }
 
     .text {
-        margin: 0 0 1.75rem;
+        margin: 0 0 2.5rem;
         font-size: $font-size-md;
         line-height: 1.6;
         color: var(--ks-content-secondary);
@@ -331,7 +334,7 @@ const storyOf = (company?: string) =>
         flex-direction: column;
         gap: 0.125rem;
         margin: 0;
-        padding-top: 1rem;
+        padding-top: 2rem;
         border-top: 1px solid var(--ks-border-primary);
         font-size: $font-size-md;
         line-height: 1.4;
@@ -349,7 +352,7 @@ const storyOf = (company?: string) =>
             width: auto;
             align-self: flex-start;
             height: var(--h);
-            margin-bottom: 0.375rem;
+            margin-block: calc((2.5rem - var(--h)) / 2);
             filter: brightness(0);
 
             :global(html.dark) & {
@@ -403,8 +406,7 @@ const storyOf = (company?: string) =>
 
                 h3,
                 .figure,
-                .meta strong,
-                a {
+                .meta strong {
                     color: #ffffff;
                 }
 
@@ -421,23 +423,6 @@ const storyOf = (company?: string) =>
                     filter: brightness(0) invert(1);
                 }
             }
-        }
-    }
-
-    li a {
-        justify-self: start;
-        margin-top: 1rem;
-        font-size: $font-size-md;
-        font-weight: 600;
-        color: var(--ks-content-primary);
-        text-decoration: none;
-        transition: color 0.2s ease;
-
-        @include arrow-nudge;
-
-        &:hover,
-        &:focus-visible {
-            color: var(--ks-content-link);
         }
     }
 </style>

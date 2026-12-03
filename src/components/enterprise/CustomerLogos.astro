@@ -10,21 +10,13 @@ import dataport from "./assets/logos/DATAPORT.svg"
 import itzbund from "~/components/home/assets/companies/itzbund.svg"
 import totalenergies from "~/assets/trusted-companies/TotalEnergies.svg"
 
-interface Company {
+const COMPANIES: {
     logo: ImageMetadata
     name: string
     story?: string
     scale: number
     lift?: number
-}
-
-interface Props {
-    companies?: Company[]
-    label?: string
-    spread?: boolean
-}
-
-const DEFAULT_COMPANIES: Company[] = [
+}[] = [
     { logo: fila, name: "FILA", story: "Fila", scale: 0.72 },
     { logo: bloomberg, name: "Bloomberg", scale: 0.86 },
     { logo: bundesagentur, name: "Bundesagentur für Arbeit", scale: 1 },
@@ -33,13 +25,6 @@ const DEFAULT_COMPANIES: Company[] = [
     { logo: itzbund, name: "ITZBund", scale: 1.8 },
     { logo: totalenergies, name: "TotalEnergies", scale: 1.9 },
 ]
-
-const {
-    companies = DEFAULT_COMPANIES,
-    label = "Trusted by leading companies",
-    spread = false,
-} = Astro.props
-const secondRow = companies.length - 4
 
 const stories = await getCollection("customerStories")
 const storyHref = (company?: string) => {
@@ -53,12 +38,9 @@ const height = (logo: ImageMetadata, scale: number) =>
     ).toFixed(3)
 ---
 
-<section class="ee-logos" aria-label={label}>
-    <ul
-        class:list={{ seven: companies.length === 7, spread }}
-        style={`--wrap-start: ${5 - secondRow}`}
-    >
-        {companies.map((company, idx) => {
+<section class="ee-logos" aria-label="Trusted by leading companies">
+    <ul>
+        {COMPANIES.map((company, idx) => {
             const href = storyHref(company.story)
             const image = (
                 <Image
@@ -101,10 +83,6 @@ const height = (logo: ImageMetadata, scale: number) =>
             margin: 0 auto;
             padding: 0;
             list-style: none;
-
-            &.spread {
-                column-gap: clamp(3rem, 7vw, 7.5rem);
-            }
         }
 
         li {
@@ -125,7 +103,7 @@ const height = (logo: ImageMetadata, scale: number) =>
             }
 
             li.wrap {
-                grid-column: var(--wrap-start) / span 2;
+                grid-column: 2 / span 2;
             }
         }
 
@@ -141,8 +119,8 @@ const height = (logo: ImageMetadata, scale: number) =>
                 justify-content: center;
             }
 
-            .seven li:nth-child(-n + 2),
-            .seven li:nth-child(n + 6) {
+            li:nth-child(-n + 2),
+            li:nth-child(n + 6) {
                 grid-column: span 3;
             }
         }
