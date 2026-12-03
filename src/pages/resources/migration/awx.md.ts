@@ -22,6 +22,10 @@ import {
     LAUNCH_TASK,
 } from "~/components/awx-migration-guide/lab"
 import awxSurvey from "~/components/awx-migration-guide/assets/awx-survey-launch.png"
+import aapSurvey from "~/components/awx-migration-guide/assets/aap-survey-launch.png"
+import awxSchedule from "~/components/awx-migration-guide/assets/awx-schedule.png"
+import claudeMcp from "~/components/awx-migration-guide/assets/claude-mcp-request.png"
+import kestraExecutions from "~/components/awx-migration-guide/assets/kestra-executions-list.png"
 import awxJobOutput from "~/components/awx-migration-guide/assets/awx-job-output.png"
 import kestraApp from "~/components/awx-migration-guide/assets/kestra-app-form.png"
 import kestraExecution from "~/components/awx-migration-guide/assets/kestra-execution-logs.png"
@@ -75,7 +79,12 @@ export const GET: APIRoute = async ({ site }) => {
                       fence("yaml", LAUNCH_TASK),
                   ]
                 : []),
-            visual.kind === "placeholder" ? `[${visual.placeholder}]` : "",
+            ...(visual.kind === "schedule"
+                ? [
+                      image(awxSchedule, "AWX schedule details for weekly-patch, switched off"),
+                      visual.caption,
+                  ]
+                : []),
         ]
             .filter(Boolean)
             .join("\n\n")
@@ -90,27 +99,21 @@ export const GET: APIRoute = async ({ site }) => {
         [
             `## ${HOW.title}`,
             HOW.lead.join("  \n"),
-            ...HOW.controllers.map(
-                (controller) =>
-                    `${HOW.controllerTitle}, ${controller.label}:\n\n${[
-                        ...(controller.recording ? [controller.recording] : []),
-                        ...controller.screens,
-                    ]
-                        .map((label) => `- [${label}]`)
-                        .join("\n")}`,
-            ),
+            `${HOW.controllerTitle}, in ${HOW.controllers.join(" and ")}:\n\n${HOW.screens
+                .map((label) => `- ${label}`)
+                .join("\n")}`,
             numbered(HOW.callouts),
             `${HOW.kestraTitle}:\n\n${fence("yaml", KESTRA_FLOW)}`,
         ].join("\n\n"),
         [
             `## ${SURVEY.title}`,
             SURVEY.lead.join("  \n"),
-            ...SURVEY.controllers.map((item) =>
+            ...SURVEY.controllers.map((item, i) =>
                 [
                     `### ${item.label}`,
-                    item.placeholder
-                        ? `[${item.placeholder}]`
-                        : image(awxSurvey, "AWX launch dialog for the linux-patching job template, survey step"),
+                    i === 0
+                        ? image(awxSurvey, "AWX launch dialog for the linux-patching job template, survey step")
+                        : image(aapSurvey, "AAP Prompt on Launch dialog for the linux-patching job template, survey step"),
                     item.caption,
                 ].join("\n\n"),
             ),
@@ -121,11 +124,11 @@ export const GET: APIRoute = async ({ site }) => {
                         ? image(kestraApp, "Kestra App form for the linux_patching flow")
                         : door.kind === "curl"
                           ? fence("", API_CURL)
-                          : `[${door.placeholder}]`,
+                          : image(claudeMcp, "A request in Claude that starts linux_patching through the Kestra MCP server"),
                     door.caption,
                 ].join("\n\n"),
             ),
-            `[${SURVEY.history.placeholder}]`,
+            image(kestraExecutions, "Kestra executions list with three successful linux_patching runs"),
             SURVEY.history.caption,
         ].join("\n\n"),
         `## ${PLAN_TITLE}\n\n${plan}`,

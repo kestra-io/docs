@@ -154,31 +154,11 @@ export const HOW = {
         "In Kestra, all of it lives in one flow file.",
     ],
     controllerTitle: "Four controller screens",
-    // Placeholders until the lab captures arrive. The recording fills the
-    // left side on desktop; the four screenshots stand in for it on small
-    // screens and with reduced motion. See RECORDINGS in AwxScene.astro.
-    controllers: [
-        {
-            label: "AWX",
-            recording: "RECORDING V1 (desktop only): looping screen recording of the four AWX screens, with a poster image",
-            screens: [
-                "SCREENSHOT F1 (mobile and reduced motion only): job template details",
-                "SCREENSHOT F2 (mobile and reduced motion only): survey",
-                "SCREENSHOT F3 (mobile and reduced motion only): machine credential",
-                "SCREENSHOT F4 (mobile and reduced motion only): schedule",
-            ],
-        },
-        {
-            label: "AAP",
-            recording: "RECORDING V2 (desktop only): looping screen recording of the four AAP screens, with a poster image",
-            screens: [
-                "SCREENSHOT AAP-F1 (mobile and reduced motion only): job template details",
-                "SCREENSHOT AAP-F2 (mobile and reduced motion only): survey",
-                "SCREENSHOT AAP-F3 (mobile and reduced motion only): machine credential",
-                "SCREENSHOT AAP-F4 (mobile and reduced motion only): schedule",
-            ],
-        },
-    ],
+    // A screen recording fills the left side on desktop; the four
+    // screenshots stand in for it on small screens and with reduced motion.
+    // See MEDIA in AwxScene.astro.
+    controllers: ["AWX", "AAP"],
+    screens: ["Job template details", "Survey", "Machine credential", "Schedule"],
     kestraTitle: "One flow file",
     // Each callout highlights its lines in the flow. See CALLOUTS in
     // AwxScene.astro for the line ranges.
@@ -204,8 +184,7 @@ export const SURVEY = {
         { label: "AWX", caption: "The survey on the `linux-patching` job template." },
         {
             label: "AAP",
-            placeholder: "SCREENSHOT AAP-P: the AAP survey or self-service portal for the same job template",
-            caption: "AAP has the same survey, and a self-service portal for people with an AAP login. Both live inside AAP.",
+            caption: "The same survey in AAP. AAP also offers a self-service portal for people with an AAP login, installed separately.",
         },
     ],
     doors: [
@@ -215,9 +194,8 @@ export const SURVEY = {
             caption: "A form for people who never open Kestra. Same inputs as the survey, plus an optional ticket number.",
         },
         {
-            kind: "placeholder" as const,
+            kind: "agent" as const,
             label: "AI Agent",
-            placeholder: "SCREENSHOT M: a request in Claude that starts linux_patching through the Kestra MCP server",
             caption: "Ask Claude for the patch run in plain language. It starts the same flow with the same inputs, through the Kestra MCP server.",
         },
         {
@@ -227,10 +205,8 @@ export const SURVEY = {
         },
     ],
     history: {
-        placeholder: "SCREENSHOT X: Kestra executions list, linux_patching runs from the App, the AI agent and the API",
-        caption: "Three requests from three places, one flow, one audit trail.",
+        caption: "The `linux_patching` executions: one run from the Kestra App, one from the API and one from Claude through MCP. Same flow, same history.",
     },
-    todo: "TODO: confirm MCP server edition from the lab before publishing.",
 }
 
 export const PLAN_TITLE = "Migration Plan in 4 Steps"
@@ -246,7 +222,7 @@ export type StepVisual =
           kestraCaption: string
       }
     | { kind: "launch"; label: string; callout: { title: string; body: string } }
-    | { kind: "placeholder"; label: string; placeholder: string }
+    | { kind: "schedule"; label: string; caption: string }
 
 export const STEPS: {
     label: string
@@ -257,7 +233,7 @@ export const STEPS: {
     {
         label: "Inventory",
         paragraphs: [
-            "Run `awx export` to get every job template, survey, schedule, credential and inventory in one file. If your team already keeps the controller configuration as code in Git, use those files. Rank the job templates by how often they run.",
+            "Run `awx export` to get every job template, survey, schedule, credential and inventory in one file. On AAP 2.5 and later, set `AWXKIT_API_BASE_PATH=/api/controller/` so the command goes through the platform gateway. If your team already keeps the controller configuration as code in Git, use those files. Rank the job templates by how often they run.",
         ],
         visual: {
             kind: "inventory",
@@ -301,9 +277,9 @@ export const STEPS: {
             "When a wave has run clean in Kestra, disable its schedules and templates in the controller. Keep the controller read-only for as long as you need its job history, then shut it down. On AAP, plan the last wave ahead of the renewal date.",
         ],
         visual: {
-            kind: "placeholder",
+            kind: "schedule",
             label: "The schedule, disabled in the controller",
-            placeholder: "SCREENSHOT F4: the weekly-patch schedule, disabled in the controller",
+            caption: "The weekly-patch schedule, disabled in the controller.",
         },
     },
 ]

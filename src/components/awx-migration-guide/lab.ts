@@ -14,9 +14,11 @@ const trim = (text: string) => text.replace(/\n+$/, "")
 export const AWX_EXPORT = trim(awxExport)
 export const PLAYBOOK = trim(playbook)
 
-// The copy shown on the page leaves out the lab-only Docker network and
-// shortens the user: root comment to fit the panel.
+// Revision 6 of the flow, the one that ran in the captures. The copy shown
+// on the page leaves out the lab-only Docker network, shortens the
+// user: root comment to fit the panel and closes up a doubled blank line.
 export const KESTRA_FLOW = trim(flow)
+    .replace(/\n{3,}/g, "\n\n")
     .split("\n")
     .filter((line) => !line.includes("networkMode: lab-net"))
     .map((line) => line.replace(/(user: root) # .*$/, "$1 # AWX EE has no writable home"))

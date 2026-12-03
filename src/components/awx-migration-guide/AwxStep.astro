@@ -5,10 +5,10 @@ import TabGroup from "~/components/common/TabGroup.astro"
 import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
 import type { StepVisual } from "./guide"
-import Placeholder from "./Placeholder.astro"
 import { INVENTORY_TERMINAL, LAUNCH_TASK, lineOf } from "./lab"
 import awxJobOutput from "./assets/awx-job-output.png"
 import kestraExecution from "./assets/kestra-execution-logs.png"
+import awxSchedule from "./assets/awx-schedule.png"
 
 type Props = StepVisual
 
@@ -86,8 +86,22 @@ const RESULTS = [
             <AwxCode title="launch_awx_template.yaml · launch task" code={LAUNCH_TASK} />
         </>
     )}
-    {visual.kind === "placeholder" && (
-        <Placeholder label={visual.placeholder} ratio="16 / 9" />
+    {visual.kind === "schedule" && (
+        <div class="shots">
+            <figure>
+                <Image
+                    src={awxSchedule}
+                    alt="AWX schedule details for weekly-patch on the linux-patching job template: the toggle is Off, with a first run on 1/3/2026 at 2:00 AM UTC, repeating every week on Saturday"
+                    data-awx-zoom
+                    width={awxSchedule.width}
+                    height={awxSchedule.height}
+                    widths={[720, 1440, awxSchedule.width]}
+                    sizes={SIZES}
+                    loading="lazy"
+                />
+                <figcaption>{visual.caption}</figcaption>
+            </figure>
+        </div>
     )}
 </figure>
 
@@ -117,7 +131,7 @@ const RESULTS = [
         text-align: left;
     }
 
-    /* B and D, one per tab */
+    /* B and D, one per tab, and the schedule on the last step */
     .shots {
         min-width: 0;
 

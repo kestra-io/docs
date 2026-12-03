@@ -22,7 +22,7 @@ inputs:
 tasks:
   - id: label_ticket
     type: io.kestra.plugin.core.execution.Labels
-    runIf: "{{ inputs.ticket is not empty }}"
+    runIf: "{{ (inputs.ticket ?? '') is not empty }}"
     labels:
       ticket: "{{ inputs.ticket }}"
 
@@ -55,6 +55,29 @@ tasks:
             -e target_env={{ inputs.environment }}
             -e packages={{ inputs.packages }}
 
+
+outputs:
+  - id: environment
+    type: STRING
+    value: "{{ inputs.environment }}"
+
+  - id: packages
+    type: STRING
+    value: "{{ inputs.packages }}"
+
+  - id: ticket
+    type: STRING
+    value: "{{ inputs.ticket ?? '' }}"
+
+  # per host, from the "Update packages" task: changed, ok, failed (or unreachable)
+  - id: hosts
+    type: JSON
+    value: >-
+      {{ outputs.ansible.playbooks
+         | jq('[.[].plays[].tasks[] | select(.name == "Update packages") | .hosts[]
+               | {(.host): (if .status == "ok" and .result.changed then "changed" else .status end)}] | add')
+         | first | toJson }}
+
 triggers:
   # enable when the AWX schedule is switched off
   - id: weekly_patch
@@ -64,3 +87,10 @@ triggers:
     inputs:
       environment: prod
       packages: openssl
+
+  - id: mcp
+    type: io.kestra.plugin.core.trigger.McpToolTrigger
+    mcpServer: default
+    toolName: patch_linux_hosts
+    title: Patch Linux hosts
+    toolDescription: Patch Linux hosts in an environment, one host at a time
