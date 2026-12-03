@@ -26,12 +26,12 @@ In the flow editor:
 
 With unsaved changes, **Save draft** is the main button and **Publish** is in its dropdown. On a saved draft, **Publish** is the main button. A Playground run on a changed flow and **Apply** in the [AI Copilot](../../develop-with-ai/01.ai-copilot/index.md) also save a draft.
 
-While the latest revision is a draft, a banner on every tab of the flow says so:
+While the latest revision is a draft, the flow's name in the top bar shows a **Draft** badge. Hover over the badge to see what the draft means for the flow:
 
 - **This flow is a draft**: the flow has no published revision. Triggers and other flows don't start it, and the **Execute** button is hidden. Run it from the Playground, or publish it.
 - **The latest revision is a draft**: schedules, webhooks, other flows, and **Execute** still run the published revision.
 
-Users with the `UPDATE` permission on `FLOW` see a **Publish** button in the banner. It publishes the saved draft, and Kestra confirms which revision is now live.
+When you publish, Kestra confirms which revision is now live.
 
 :::alert{type="warning"}
 Flow triggers don't fall back to the published revision. While the latest revision of a flow is a draft, its [Flow triggers](../../05.workflow-components/07.triggers/02.flow-trigger/index.md) don't start it. Publish the draft to start them again.
