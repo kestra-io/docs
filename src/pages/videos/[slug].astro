@@ -58,6 +58,8 @@ const description = `Watch the latest videos from Kestra`
             categories={categories}
             modelValue={slug || "all"}
             rootHref="/videos"
+            navigate
+            client:idle
         />
         <div class="container">
             <TutorialsGrid
