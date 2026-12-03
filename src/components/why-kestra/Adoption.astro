@@ -12,10 +12,17 @@ const PATHS = [
     },
     {
         audience: "Architects and tech leads",
-        title: "Review security and editions",
-        text: "How Kestra keeps your data in your network, and what Kestra Enterprise adds: isolation, access control, audit logs and SLA-backed support.",
+        title: "Review security",
+        text: "How Kestra keeps your data and credentials in your network, with workers that only connect outbound.",
         cta: "Read the security overview",
         href: "/security",
+    },
+    {
+        audience: "Platform and IT leads",
+        title: "Pick your edition",
+        text: "Kestra Enterprise adds isolation, access control, audit logs and SLA-backed support on your infrastructure. Kestra Cloud runs it for you.",
+        cta: "Compare editions",
+        href: "/pricing",
     },
     {
         audience: "CIOs and business leaders",
@@ -23,17 +30,6 @@ const PATHS = [
         text: "Talk through your renewals, regulated workloads and agent projects with our team.",
         cta: "Talk to our team",
         href: "/demo",
-    },
-]
-
-const ROADMAP = [
-    {
-        title: "Kestra for Infrastructure",
-        text: "Self-service provisioning and Day 2 operations for platform and IT teams, coming early 2027.",
-    },
-    {
-        title: "Kestra for Data and Kestra for AI",
-        text: "Next on the same platform, with the same governance.",
     },
 ]
 ---
@@ -68,25 +64,6 @@ const ROADMAP = [
             </ul>
         </div>
     </Rails>
-    <div class="roadmap-band">
-        <Rails top="none" bottom="none">
-            <div class="roadmap">
-                <div class="roadmap-head">
-                    <p class="audience">Where we are going</p>
-                    <h3>One platform, with a product for each team</h3>
-                </div>
-                <ol class="stops">
-                    {ROADMAP.map((item) => (
-                        <li>
-                            <span class="dot" aria-hidden="true"></span>
-                            <h3>{item.title}</h3>
-                            <p class="text">{item.text}</p>
-                        </li>
-                    ))}
-                </ol>
-            </div>
-        </Rails>
-    </div>
 </section>
 
 <style lang="scss">
@@ -197,106 +174,5 @@ const ROADMAP = [
         font-size: $font-size-md;
         line-height: 1.6;
         color: var(--ks-content-secondary);
-    }
-
-    .roadmap-band {
-        border-top: 1px solid var(--ks-border-primary);
-        background: var(--ks-background-secondary);
-
-        :global(.rails) {
-            padding-block: 3.5rem 4rem;
-        }
-    }
-
-    .roadmap {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2rem 4rem;
-
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: minmax(0, 1fr);
-        }
-
-        .audience {
-            margin-bottom: 0.375rem;
-        }
-    }
-
-    .stops {
-        --dot: 0.75rem;
-
-        position: relative;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-
-        &::before {
-            content: "";
-            position: absolute;
-            top: calc(var(--dot) / 2);
-            left: 0;
-            right: calc(-1 * var(--inset));
-            height: 1px;
-            background: linear-gradient(
-                90deg,
-                var(--ks-border-primary) 70%,
-                transparent
-            );
-        }
-
-        @include media-breakpoint-down(md) {
-            grid-template-columns: minmax(0, 1fr);
-
-            &::before {
-                top: 0.375rem;
-                bottom: 0;
-                left: calc(var(--dot) / 2);
-                right: auto;
-                width: 1px;
-                height: auto;
-                background: linear-gradient(
-                    180deg,
-                    var(--ks-border-primary) 70%,
-                    transparent
-                );
-            }
-        }
-
-        li {
-            position: relative;
-
-            @include media-breakpoint-down(md) {
-                padding-left: calc(var(--dot) + 1rem);
-            }
-        }
-
-        .dot {
-            position: relative;
-            display: block;
-            width: var(--dot);
-            height: var(--dot);
-            margin-bottom: 1.25rem;
-            border: 1px solid var(--ks-content-link);
-
-            @include media-breakpoint-down(md) {
-                position: absolute;
-                top: 0.375rem;
-                left: 0;
-                margin: 0;
-            }
-            border-radius: 50%;
-            background: var(--ks-background-secondary);
-        }
-
-        li:first-child .dot {
-            background: var(--ks-content-link);
-        }
-
-        .text {
-            margin-top: 0.375rem;
-        }
     }
 </style>
