@@ -54,6 +54,7 @@ Approvals, asset leases and the ASSET input, searchable execution values, custom
 - **Interrupt a task run**: stop one running task and set it to `FAILED` or `CANCELLED`, while the rest of the execution carries on.
 - **Logs chart time range**: drag across the chart on the **Logs** page to show only the logs from that time range.
 - **App layout blocks (EE)**: lay out an app's blocks in a grid, embed a dashboard chart, list the assets an execution created or updated, and render the app narrow or wide. [Docs](../../../07.enterprise/04.scalability/apps/index.md)
+- **`QUEUED` app stage (EE)**: an Execution App can show a layout while its execution waits under a concurrency limit with `behavior: QUEUE`, with a button to cancel the request. [Docs](../../../07.enterprise/04.scalability/apps/index.md#show-a-queued-execution)
 - **Open Docs Tab setting**: choose whether the flow editor opens the **Documentation** view next to the code. [Docs](../../../09.ui/06.settings/index.md#preferences)
 
 ## AI
