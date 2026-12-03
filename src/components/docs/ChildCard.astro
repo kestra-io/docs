@@ -2,8 +2,12 @@
 import { getCollection } from "astro:content"
 import ChevronRightIcon from "vue-material-design-icons/ChevronRight.vue"
 import MarkdownRenderer from "~/components/MarkdownRenderer.astro"
-import generateId from "~/utils/generateId"
 import { currentDocPath } from "~/utils/currentDocPath"
+import {
+    childCardDescription,
+    childCardTitle,
+    selectChildCardDocs,
+} from "~/utils/docChildCards"
 
 interface Props {
     title?: string
@@ -23,70 +27,12 @@ const contentPath = currentPage.replace("/docs/", "")
 
 const docs = await getCollection("docs")
 
-const cardDocs = items
-    ? items.map((item) => {
-          const doc = docs.find((entry) => entry.id === item.id)
-          if (!doc) {
-              throw new Error(
-                  "ChildCard could not find a documentation page with id: " +
-                      item.id,
-              )
-          }
-          return { doc, item }
-      })
-    : docs
-          .filter(
-              (doc) =>
-                  doc.id.startsWith(contentPath + "/") &&
-                  !doc.id.slice(contentPath.length + 1).includes("/"),
-          )
-          .sort((a, b) => {
-              const cmp =
-                  a.filePath && b.filePath
-                      ? a.filePath.localeCompare(b.filePath)
-                      : a.id.localeCompare(b.id)
-              return reverse ? -cmp : cmp
-          })
-          .map((doc) => ({ doc, item: undefined }))
-
-const children = await Promise.all(
-    cardDocs.map(async ({ doc, item }) => {
-        const firstLine = doc.body
-            ?.split("\n")
-            .find(
-                (line) =>
-                    line.trim().length > 0 &&
-                    !line.startsWith("#") &&
-                    !line.trim().startsWith("import "),
-            )
-        const lastSlash = doc.id.lastIndexOf("/")
-        const basePath =
-            lastSlash >= 0 ? doc.id.substring(0, lastSlash) : doc.id
-        const description =
-            doc.data.description ??
-            (firstLine
-                ? firstLine.replace(
-                      /\[([^\]]+)\]\(([^)]+)\)/g,
-                      (match, text, url) => {
-                          if (url.startsWith(".")) {
-                              const resolvedPath = basePath
-                                  ? basePath + "/" + url
-                                  : url
-                              const newUrl =
-                                  "/docs/" + generateId({ entry: resolvedPath })
-                              return "[" + text + "](" + newUrl + ")"
-                          }
-                          return match
-                      },
-                  )
-                : "")
-
-        return {
-            title: item?.title ?? doc.data.sidebarTitle ?? doc.data.title,
-            description,
-            path: "/docs/" + doc.id,
-            release: doc.data.release,
-        }
+const children = selectChildCardDocs(docs, contentPath, items, reverse).map(
+    ({ doc, item }) => ({
+        title: childCardTitle(doc, item),
+        description: childCardDescription(doc),
+        path: "/docs/" + doc.id,
+        release: doc.data.release,
     }),
 )
 ---
