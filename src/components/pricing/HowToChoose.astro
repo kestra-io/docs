@@ -34,7 +34,12 @@ interface Props {
     blockTitle?: string
     columns?: string[]
     rows?: { label: string; values: string[] }[]
-    more?: { label: string; href: string }
+    more?: { label: string; href: string } | { label: string; href: string }[]
+    // Text before the links when `more` is a list.
+    moreLead?: string
+    // "scroll" keeps the table on small screens, scrolling sideways with the
+    // row labels pinned, instead of switching to one card per column.
+    mobile?: "cards" | "scroll"
 }
 
 const {
@@ -44,11 +49,13 @@ const {
     columns = DEFAULT_COLUMNS,
     rows = DEFAULT_ROWS,
     more,
+    moreLead,
+    mobile = "cards",
 } = Astro.props
 ---
 
 <section
-    class="pricing-choose surface-dark"
+    class:list={["pricing-choose", "surface-dark", { "mobile-scroll": mobile === "scroll" }]}
     aria-labelledby={headingId}
     style={`--cols: ${columns.length}`}
 >
@@ -97,10 +104,20 @@ const {
                     </li>
                 ))}
             </ul>
-            {more && (
+            {more && !Array.isArray(more) && (
                 <a href={more.href} class="more">
                     {more.label} <Icon name="mdi:arrow-right" />
                 </a>
+            )}
+            {Array.isArray(more) && (
+                <p class="more-links">
+                    {moreLead}
+                    {more.map((link) => (
+                        <a href={link.href}>
+                            {link.label} <Icon name="mdi:arrow-right" />
+                        </a>
+                    ))}
+                </p>
             )}
         </div>
     </div>
@@ -149,6 +166,23 @@ const {
         margin: 2rem var(--inset) 0;
         font-weight: 600;
         color: var(--ks-content-link);
+    }
+
+    .more-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        margin: 2rem var(--inset) 0;
+        color: var(--ks-content-secondary);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+            color: var(--ks-content-link);
+        }
     }
 
     .scroll {
@@ -315,6 +349,38 @@ const {
             font-weight: 500;
             line-height: 1.5;
             color: var(--ks-content-primary);
+        }
+    }
+
+    .mobile-scroll {
+        @include media-breakpoint-down(md) {
+            .scroll {
+                display: block;
+            }
+
+            .cards {
+                display: none;
+            }
+
+            th,
+            td {
+                padding: 1rem;
+            }
+
+            tbody td {
+                font-size: $font-size-md;
+            }
+
+            tr > :first-child {
+                position: sticky;
+                left: 0;
+                z-index: 1;
+                width: 7.5rem;
+                padding-left: 1rem;
+                // Opaque, so the scrolling cells pass underneath.
+                background: #17161f;
+                box-shadow: 1px 0 0 var(--ks-border-primary);
+            }
         }
     }
 

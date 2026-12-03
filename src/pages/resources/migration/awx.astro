@@ -6,13 +6,12 @@ import PageShell from "~/components/home/PageShell.astro"
 import ReplaceLegacy from "~/components/home/ReplaceLegacy.astro"
 import HowItWorks from "~/components/home/HowItWorks.astro"
 import ControlPlane from "~/components/home/ControlPlane.astro"
-import RunKestra from "~/components/home/RunKestra.astro"
-import Enterprise from "~/components/home/Enterprise.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
 import HowToChoose from "~/components/pricing/HowToChoose.astro"
 import MigrationHero from "~/components/migration/MigrationHero.astro"
 import MigrationTable from "~/components/migration/MigrationTable.astro"
 import AfHeroVisual from "~/components/airflow-migration-guide/AfHeroVisual.astro"
+import AwxDiagrams from "~/components/awx-migration-guide/AwxDiagrams.astro"
 import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
@@ -21,25 +20,23 @@ import AwxCode from "~/components/awx-migration-guide/AwxCode.astro"
 import AwxDetails from "~/components/awx-migration-guide/AwxDetails.astro"
 import { AWX_EXPORT } from "~/components/awx-migration-guide/lab"
 import {
-    AAP,
-    CLOSING,
-    COMPARE_MORE,
-    COMPARE_ROWS,
+    COMPARE,
+    COSTS,
     HERO,
     HERO_ROWS,
     HOW,
     LEAVE,
     MAPPING,
+    MAPPING_COLUMNS,
     MAPPING_LEAD,
-    PATTERNS,
-    PITFALLS,
+    MAPPING_TITLE,
     PLAN_DOMAINS,
     PLAN_TITLE,
     QUOTE,
-    STARTS,
-    STATUS,
+    START,
     STEPS,
-    runEditions,
+    plain,
+    rich,
 } from "~/components/awx-migration-guide/guide"
 
 const post = await getEntry("resources", "awx-migration-guide")
@@ -50,29 +47,23 @@ const description = page.metaDescription ?? page.description
 const faqItems = page.faq ?? []
 const pageUrl = Astro.url.href.split("#")[0]
 
-const REFERENCE = [
-    {
-        id: "awx-ref-concepts",
-        label: "Concepts",
-        columns: ["AWX / AAP", "Kestra", "In the flow YAML"],
-        widths: ["30%", "36%"],
-        groups: MAPPING,
-    },
-    {
-        id: "awx-ref-pitfalls",
-        label: "Pitfalls",
-        columns: ["Pitfall", "What to do"],
-        widths: ["34%"],
-        groups: PITFALLS,
-    },
-]
+const bullets = (column: { icon: string; title: string; bullets: string[] }) => ({
+    icon: column.icon,
+    title: column.title,
+    listHtml: column.bullets.map(rich),
+})
 
-const AAP_TABS = [AAP.components, AAP.plan].map((table, i) => ({
-    id: `awx-aap-${i}`,
-    label: table.label,
-    columns: table.columns,
-    widths: ["34%"],
-    groups: [{ title: "", icon: "", rows: table.rows }],
+const LEAVE_ITEMS = LEAVE.columns.map(bullets)
+
+// The AWS Marketplace price carries its TODO on the page until the listing
+// is confirmed and linked.
+const COST_ITEMS = COSTS.columns.map(bullets).map((item) => ({
+    ...item,
+    listHtml: item.listHtml.map((entry) =>
+        entry.includes("AWS Marketplace")
+            ? `${entry} <mark class="awx-todo">${COSTS.priceTodo}</mark>`
+            : entry,
+    ),
 }))
 
 const jsonLinkedData = {
@@ -112,8 +103,8 @@ const howToData = {
     step: STEPS.map((step, index) => ({
         "@type": "HowToStep",
         position: index + 1,
-        name: step.title,
-        text: step.text,
+        name: step.label,
+        text: step.paragraphs.map(plain).join(" "),
         url: `${pageUrl}#domain-tab-${PLAN_DOMAINS[index].id}`,
     })),
 }
@@ -154,6 +145,7 @@ const howToData = {
         <SchemaFAQ items={faqItems} />
     </Fragment>
     <PageShell>
+        <Fragment set:html={`<!-- ${HERO.todo} -->`} />
         <MigrationHero
             id="awx-hero-title"
             title={HERO.title}
@@ -167,27 +159,9 @@ const howToData = {
                 rows={HERO_ROWS}
             />
         </MigrationHero>
-        <ReplaceLegacy
-            id="awx-status-title"
-            items={STATUS.items}
-            ctas={[]}
-            size="compact"
-        >
-            <Fragment slot="title">{STATUS.title}</Fragment>
-            <p slot="after" class="note">
-                {STATUS.after}
-                {STATUS.links.map((link) => (
-                    <>
-                        {" "}
-                        <a href={link.href} rel={link.rel}>
-                            {link.label} →
-                        </a>
-                    </>
-                ))}
-            </p>
-        </ReplaceLegacy>
-        <ReplaceLegacy id="awx-leave-title" items={LEAVE} ctas={[]}>
-            <Fragment slot="title">Why Teams Leave AWX and AAP</Fragment>
+        <ReplaceLegacy id="awx-leave-title" items={LEAVE_ITEMS} ctas={[]}>
+            <Fragment slot="title">{LEAVE.title}</Fragment>
+            <p slot="after" class="note">{LEAVE.after}</p>
             <figure slot="after" class="quote">
                 <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
                     <path
@@ -205,24 +179,27 @@ const howToData = {
                 </figcaption>
             </figure>
         </ReplaceLegacy>
+        <AwxDiagrams />
         <HowToChoose
             headingId="awx-compare-choose"
-            title="AWX and AAP vs Kestra"
-            columns={["AWX / AAP", "Kestra"]}
-            rows={COMPARE_ROWS}
-            more={COMPARE_MORE}
+            title={COMPARE.title}
+            columns={COMPARE.columns}
+            rows={COMPARE.rows}
+            more={COMPARE.more}
+            moreLead={COMPARE.moreLead}
+            mobile="scroll"
         />
+        <Fragment set:html={`<!-- ${HOW.versionsTodo} -->`} />
         <HowItWorks
             headingId={HOW.headingId}
             title={HOW.title}
             lead=""
-            steps={HOW.steps}
+            steps={[{ title: HOW.title, text: "" }]}
+            showSteps={false}
             foot={null}
-            height="52rem"
+            height="40rem"
         >
-            <AwxScene slot="scene-0" kind="playbook" />
-            <AwxScene slot="scene-1" kind="translate" />
-            <AwxScene slot="scene-2" kind="result" />
+            <AwxScene slot="scene-0" />
         </HowItWorks>
         <section class="export" aria-label="The awx export">
             <div class="container-xl">
@@ -234,16 +211,6 @@ const howToData = {
             </div>
         </section>
         <AwxCompare />
-        <ReplaceLegacy
-            id="awx-starts-title"
-            items={STARTS.items}
-            ctas={[]}
-            tone="muted"
-        >
-            <Fragment slot="title">{STARTS.title}</Fragment>
-            <Fragment slot="lead">{STARTS.lead}</Fragment>
-            <p slot="after" class="note">{STARTS.after}</p>
-        </ReplaceLegacy>
         <ControlPlane
             headingId="awx-plan-title"
             title={PLAN_TITLE}
@@ -255,63 +222,46 @@ const howToData = {
                 <AwxStep slot={`visual-${domain.id}`} {...STEPS[i].visual} />
             ))}
         </ControlPlane>
-        <Fragment
-            set:html="<!-- TO CHECK: Lightspeed row, durations, renewal wording -->"
-        />
-        <MigrationTable
-            id="awx-aap-title"
-            title={AAP.title}
-            lead={AAP.lead}
-            tabs={AAP_TABS}
-        >
-            <div class="renewal">
-                <div>
-                    <p>{AAP.after}</p>
-                    <a href={COMPARE_MORE.href}>{COMPARE_MORE.label} →</a>
-                </div>
-                <Placeholder label={AAP.screenshot} />
+        <ReplaceLegacy id="awx-costs-title" items={COST_ITEMS} ctas={[]} tone="muted">
+            <Fragment slot="title">{COSTS.title}</Fragment>
+            <div slot="item-1" class="card-extra">
+                <Placeholder label={COSTS.screenshot} />
             </div>
-        </MigrationTable>
-        <ReplaceLegacy
-            id="awx-after-title"
-            items={PATTERNS.items}
-            ctas={[]}
-            columns={5}
-        >
-            <Fragment slot="title">{PATTERNS.title}</Fragment>
-            <Fragment slot="lead" set:html={PATTERNS.lead} />
+            <p slot="after" class="note">{COSTS.after}</p>
         </ReplaceLegacy>
+        <Fragment set:html="<!-- TO CHECK: Lightspeed row -->" />
         <MigrationTable
             id="awx-map-title"
-            title="AWX to Kestra Mapping"
+            title={MAPPING_TITLE}
             lead={MAPPING_LEAD}
-            tabs={REFERENCE}
+            columns={MAPPING_COLUMNS}
+            widths={["30%", "36%"]}
+            groups={MAPPING}
         />
-        <RunKestra
-            title="Where to Run the Flows"
-            lead="The same flows run on all three editions."
-            editions={runEditions()}
-            compare={{ label: "Compare editions", href: "/pricing" }}
-        />
+        <ReplaceLegacy id="awx-start-title" items={START.items} ctas={[]}>
+            <Fragment slot="title">{START.title}</Fragment>
+            {START.items.map((item, i) => (
+                <div slot={`item-${i}`} class="card-extra">
+                    {i === 0 && <Fragment set:html={`<!-- ${START.todo} -->`} />}
+                    {item.cta && (
+                        <a href={item.cta.href} class={item.cta.solid ? "btn-solid" : "btn-ghost"}>
+                            {item.cta.label}
+                        </a>
+                    )}
+                    {item.handouts?.map((label) => (
+                        <Placeholder label={label} ratio="6 / 1" />
+                    ))}
+                </div>
+            ))}
+            <p slot="after" class="note">
+                {START.after}{" "}
+                <a href={START.afterLink.href}>{START.afterLink.label} →</a>
+            </p>
+        </ReplaceLegacy>
         <BuyerQuestions
             title="Questions from AWX and AAP Teams"
             items={faqItems}
         />
-        <Enterprise headingId="awx-start-title" features={[]} layers={false}>
-            <Fragment slot="title">
-                <span>Start from</span> <em>a real flow</em>
-            </Fragment>
-            <Fragment slot="lead">{CLOSING.lead}</Fragment>
-            <Fragment slot="actions">
-                <Fragment set:html={`<!-- ${CLOSING.todo} -->`} />
-                <a href={CLOSING.primary.href} class="btn-solid">
-                    {CLOSING.primary.label}
-                </a>
-                <a href={CLOSING.secondary.href} class="btn-ghost">
-                    {CLOSING.secondary.label}
-                </a>
-            </Fragment>
-        </Enterprise>
     </PageShell>
 </Layout>
 
@@ -359,15 +309,26 @@ const howToData = {
         }
     }
 
-    .renewal {
+    /* A screenshot, button or handout under a card's text */
+    .card-extra {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
-        align-items: center;
-        gap: 2rem;
+        justify-items: start;
+        gap: 0.75rem;
+        width: 100%;
+        margin-top: 0.5rem;
 
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: minmax(0, 1fr);
+        :global(.awx-placeholder) {
+            padding: 0.75rem;
         }
+    }
+
+    :global(.awx-todo) {
+        padding: 0.0625rem 0.375rem;
+        border-radius: 4px;
+        background: #ffe58f;
+        font-size: 0.8125em;
+        font-weight: 600;
+        color: #4a3b00;
     }
 
     .quote {

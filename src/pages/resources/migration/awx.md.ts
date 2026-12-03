@@ -2,30 +2,29 @@ import type { APIRoute } from "astro"
 import { getEntry } from "astro:content"
 import { mdxToMarkdown } from "~/components/vra-migration-guide/mdxToMarkdown"
 import {
-    AAP,
-    CLOSING,
-    COMPARE_MORE,
-    COMPARE_ROWS,
+    COMPARE,
+    COSTS,
+    DIAGRAMS,
     HERO,
     HOW,
     LEAVE,
     MAPPING,
+    MAPPING_COLUMNS,
     MAPPING_LEAD,
-    PATTERNS,
-    PITFALLS,
+    MAPPING_TITLE,
     PLAN_TITLE,
     QUOTE,
-    STARTS,
-    STATUS,
+    START,
     STEPS,
     SURVEY,
-    runEditions,
 } from "~/components/awx-migration-guide/guide"
 import {
+    API_CURL,
     AWX_EXPORT,
+    INVENTORY_TERMINAL,
     KESTRA_APP,
     KESTRA_FLOW,
-    PLAYBOOK,
+    LAUNCH_FLOW,
 } from "~/components/awx-migration-guide/lab"
 import awxSurvey from "~/components/awx-migration-guide/assets/awx-survey-launch.png"
 import awxJobOutput from "~/components/awx-migration-guide/assets/awx-job-output.png"
@@ -36,23 +35,17 @@ import { fence, groupedTable, table } from "~/components/migration/markdown"
 const toMd = (html: string) =>
     mdxToMarkdown(html.replace(/<code>(.*?)<\/code>/g, "`$1`")).trimEnd()
 
-const cards = (items: readonly { title: string; text: string }[]) =>
-    items.map((item) => `- **${item.title}.** ${toMd(item.text)}`).join("\n")
+// The guide's bullets and paragraphs are already inline markdown.
+const columns = (items: readonly { title: string; bullets: string[] }[]) =>
+    items
+        .map((item) => `### ${item.title}\n\n${item.bullets.map((b) => `- ${b}`).join("\n")}`)
+        .join("\n\n")
 
 const numbered = (items: readonly string[]) =>
     items.map((item, i) => `${i + 1}. ${item}`).join("\n")
 
-const terminal = (lines: { cmd?: string; out?: string[]; note?: string }[]) =>
-    fence(
-        "",
-        lines
-            .flatMap((line) =>
-                line.cmd
-                    ? [`$ ${line.cmd}`]
-                    : [...(line.out ?? []), ...(line.note ? [`# ${line.note}`] : [])],
-            )
-            .join("\n"),
-    )
+const links = (items: readonly { label: string; href: string }[]) =>
+    items.map((l) => `[${l.label}](${l.href})`).join(" · ")
 
 export const GET: APIRoute = async ({ site }) => {
     const post = await getEntry("resources", "awx-migration-guide")
@@ -62,77 +55,104 @@ export const GET: APIRoute = async ({ site }) => {
         .map(({ question, answer }) => `**${question}**\n\n${toMd(answer)}`)
         .join("\n\n")
 
-    const plan = STEPS.map((step) => {
-        const side = step.visual.side
-        const visual =
-            side?.kind === "terminal"
-                ? terminal(side.lines)
-                : side?.kind === "code"
-                  ? fence(side.lang === "yaml" ? "yaml" : "", side.code)
-                  : ""
+    const image = (img: { src: string }, alt: string) => `![${alt}](${link(img.src)})`
+
+    const plan = STEPS.map((step, i) => {
+        const visual = step.visual
         return [
-            `### ${step.title}`,
-            step.text,
-            step.ctas.map((cta) => `[${cta.label}](${cta.href})`).join(" · "),
-            visual,
-            side?.note ?? "",
-            numbered(step.visual.checks),
+            `### ${i + 1}. ${step.label}`,
+            ...step.paragraphs,
+            step.cta ? `[${step.cta.label}](${step.cta.href})` : "",
+            visual.kind === "inventory" ? fence("", INVENTORY_TERMINAL) : "",
+            ...(visual.kind === "results"
+                ? [
+                      image(awxJobOutput, "AWX job output for linux-patching, ending with the PLAY RECAP"),
+                      visual.awxCaption,
+                      image(kestraExecution, "Kestra execution logs for linux_patching, ending with the same PLAY RECAP"),
+                      visual.kestraCaption,
+                  ]
+                : []),
+            ...(visual.kind === "launch"
+                ? [
+                      `> **${visual.callout.title}.** ${visual.callout.body}`,
+                      fence("yaml", LAUNCH_FLOW),
+                  ]
+                : []),
+            visual.kind === "placeholder" ? `[${visual.placeholder}]` : "",
         ]
             .filter(Boolean)
             .join("\n\n")
     }).join("\n\n")
 
-    const image = (img: { src: string }, alt: string) => `![${alt}](${link(img.src)})`
-
     const body = [
         `# ${HERO.title}`,
         `**${HERO.subhead}** ${HERO.lead}`,
-        `## ${STATUS.title}\n\n${cards(STATUS.items)}\n\n${STATUS.after} ${STATUS.links.map((l) => `[${l.label}](${l.href})`).join(" · ")}`,
-        `## Why Teams Leave AWX and AAP\n\n${cards(LEAVE)}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
-        `## AWX and AAP vs Kestra\n\n${table(["", "AWX / AAP", "Kestra"], COMPARE_ROWS.map((r) => [r.label, ...r.values]))}\n\n[${COMPARE_MORE.label}](${COMPARE_MORE.href})`,
+        `## ${LEAVE.title}\n\n${columns(LEAVE.columns)}\n\n${LEAVE.after}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
+        `## ${DIAGRAMS.title}\n\n${DIAGRAMS.lead}\n\n${DIAGRAMS.todayAlt}\n\n${DIAGRAMS.kestraAlt}`,
+        `## ${COMPARE.title}\n\n${table(["", ...COMPARE.columns], COMPARE.rows.map((r) => [r.label, ...r.values]))}\n\n${COMPARE.moreLead}: ${links(COMPARE.more)}`,
         [
             `## ${HOW.title}`,
-            numbered(HOW.steps.map((s) => `**${s.title}.** ${s.text}`)),
-            `The playbook, playbooks/patch.yml:\n\n${fence("yaml", PLAYBOOK)}`,
-            HOW.playbookCaption,
-            `${HOW.awxTitle}:\n\n${HOW.awxScreens.map((label) => `- [${label}]`).join("\n")}`,
+            ...HOW.controllers.map(
+                (controller) =>
+                    `${HOW.controllerTitle}, ${controller.label}:\n\n${[
+                        ...(controller.recording ? [controller.recording] : []),
+                        ...controller.screens,
+                    ]
+                        .map((label) => `- [${label}]`)
+                        .join("\n")}`,
+            ),
             numbered(HOW.callouts),
             `${HOW.kestraTitle}:\n\n${fence("yaml", KESTRA_FLOW)}`,
             `${HOW.exportLabel.replace(/^See /, "The ")}:\n\n${fence("yaml", AWX_EXPORT)}`,
-            image(awxJobOutput, "AWX job output for linux-patching, ending with the PLAY RECAP"),
-            HOW.awxResultCaption,
-            image(kestraExecution, "Kestra execution logs for linux_patching, ending with the same PLAY RECAP"),
-            HOW.resultCaption,
         ].join("\n\n"),
         [
             `## ${SURVEY.title}`,
             SURVEY.lead,
-            image(awxSurvey, "AWX launch dialog for the linux-patching job template, survey step"),
-            SURVEY.awxCaption,
+            ...SURVEY.controllers.map((item) =>
+                [
+                    `### ${item.label}`,
+                    item.placeholder
+                        ? `[${item.placeholder}]`
+                        : image(awxSurvey, "AWX launch dialog for the linux-patching job template, survey step"),
+                    item.caption,
+                ].join("\n\n"),
+            ),
             ...SURVEY.doors.map((door) =>
                 [
                     `### ${door.label}`,
-                    door.placeholder
-                        ? `[${door.placeholder}]`
-                        : image(kestraApp, "Kestra App form for the linux_patching flow"),
-                    door.placeholder ? door.caption : `${door.caption} [${SURVEY.link.label}](${SURVEY.link.href})`,
+                    door.kind === "app"
+                        ? image(kestraApp, "Kestra App form for the linux_patching flow")
+                        : door.kind === "curl"
+                          ? fence("", API_CURL)
+                          : `[${door.placeholder}]`,
+                    door.caption,
                 ].join("\n\n"),
             ),
             `[${SURVEY.history.placeholder}]`,
             SURVEY.history.caption,
-            `How the App is defined:\n\n${fence("yaml", KESTRA_APP)}`,
+            `How the App is defined ([${SURVEY.link.label}](${SURVEY.link.href})):\n\n${fence("yaml", KESTRA_APP)}`,
             `${SURVEY.flowRef} "${HOW.title}" above.`,
         ].join("\n\n"),
-        `## ${STARTS.title}\n\n${STARTS.lead}\n\n${cards(STARTS.items)}\n\n${STARTS.after}`,
         `## ${PLAN_TITLE}\n\n${plan}`,
-        `## ${AAP.title}\n\n${AAP.lead}\n\n${table(AAP.components.columns, AAP.components.rows.map((r) => r.cells))}\n\n### ${AAP.plan.label}\n\n${table(AAP.plan.columns, AAP.plan.rows.map((r) => r.cells))}\n\n${AAP.after}\n\n[${AAP.screenshot}]\n\n[${COMPARE_MORE.label}](${COMPARE_MORE.href})`,
-        `## ${PATTERNS.title}\n\n${toMd(PATTERNS.lead)}\n\n${cards(PATTERNS.items)}`,
-        `## AWX to Kestra Mapping\n\n${MAPPING_LEAD}\n\n### Concepts\n\n${groupedTable(["AWX / AAP", "Kestra", "In the flow YAML"], MAPPING)}\n\n### Pitfalls\n\n${numbered(PITFALLS[0].rows.map((r) => `**${r.cells[0]}.** ${r.cells[1]}`))}`,
-        `## Where to Run the Flows\n\nThe same flows run on all three editions.\n\n${runEditions()
-            .map((e) => `- **${e.title}.** ${e.text} [${e.cta.label}](${e.cta.href})`)
-            .join("\n")}`,
+        `## ${COSTS.title}\n\n${columns(
+            COSTS.columns.map((column) => ({
+                ...column,
+                bullets: column.bullets.map((b) =>
+                    b.includes("AWS Marketplace") ? `${b} (${COSTS.priceTodo})` : b,
+                ),
+            })),
+        )}\n\n[${COSTS.screenshot}]\n\n${COSTS.after}`,
+        `## ${MAPPING_TITLE}\n\n${MAPPING_LEAD}\n\n${groupedTable(MAPPING_COLUMNS, MAPPING)}`,
+        `## ${START.title}\n\n${START.items
+            .map((item) =>
+                [
+                    `- **${item.title}.** ${item.text}`,
+                    item.cta ? ` [${item.cta.label}](${item.cta.href})` : "",
+                    ...(item.handouts ?? []).map((label) => `\n  - [${label}]`),
+                ].join(""),
+            )
+            .join("\n")}\n\n${START.after} [${START.afterLink.label}](${START.afterLink.href}).`,
         ...(faq ? [`## Questions from AWX and AAP Teams\n\n${faq}`] : []),
-        `## ${CLOSING.title}\n\n${CLOSING.lead}\n\n[${CLOSING.primary.label}](${CLOSING.primary.href}) · [${CLOSING.secondary.label}](${CLOSING.secondary.href})`,
     ].join("\n\n")
 
     return new Response(`${body.replaceAll("](/", `](${link("/")}`)}\n`, {

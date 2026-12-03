@@ -7,6 +7,8 @@ interface Item {
     title?: string
     text?: string
     list?: string[]
+    // List entries that carry inline HTML (bold, links, code).
+    listHtml?: string[]
 }
 
 interface Cta {
@@ -120,6 +122,14 @@ const {
                                 ))}
                             </ul>
                         )}
+                        {problem.listHtml && (
+                            <ul class="list">
+                                {problem.listHtml.map((entry) => (
+                                    <li set:html={entry} />
+                                ))}
+                            </ul>
+                        )}
+                        <slot name={`item-${idx}`} />
                     </li>
                 ))}
             </ul>

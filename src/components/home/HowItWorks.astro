@@ -186,6 +186,8 @@ interface Props {
     foot?: { label: string; href: string } | null
     // Height of the animated stage on wide screens.
     height?: string
+    // False leaves the step list out, for a single scene.
+    showSteps?: boolean
 }
 
 const {
@@ -195,6 +197,7 @@ const {
     steps: STEPS = DEFAULT_STEPS,
     foot = { label: "See the platform", href: "/features" },
     height,
+    showSteps = true,
 } = Astro.props
 
 const SCENES = Astro.slots.has("scene-0")
@@ -303,6 +306,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
                 </div>
             </header>
 
+            {showSteps && (
             <ol class="steps">
                 {
                     STEPS.map((step, idx) => (
@@ -319,6 +323,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
                     ))
                 }
             </ol>
+            )}
 
             <div
                 class="body"
@@ -636,7 +641,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
                 ),
             ]
             const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-            let auto = !still
+            let auto = !still && steps.length > 1
             let inView = false
             let started = false
             let waiting: number | null = null

@@ -5,8 +5,8 @@ import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
 import AwxDetails from "./AwxDetails.astro"
 import Placeholder from "./Placeholder.astro"
-import { HOW, SURVEY } from "./guide"
-import { KESTRA_APP, lineOf } from "./lab"
+import { HOW, SURVEY, rich } from "./guide"
+import { API_CURL, KESTRA_APP, lineOf } from "./lab"
 import awxSurvey from "./assets/awx-survey-launch.png"
 import kestraApp from "./assets/kestra-app-form.png"
 
@@ -15,8 +15,9 @@ const AWX_ALT =
 const APP_ALT =
     "Kestra App Patch Linux hosts for the linux_patching flow: a form with Environment set to prod, Packages to update set to jq and Ticket set to OPS-4821, above a Patch hosts button"
 
-// The door placeholders take the App screenshot's shape so the panel keeps
-// its height from tab to tab.
+// Placeholders take the shape of the screenshot they sit across from, so a
+// panel keeps its height from tab to tab.
+const AWX_RATIO = `${awxSurvey.width} / ${awxSurvey.height}`
 const DOOR_RATIO = `${kestraApp.width} / ${kestraApp.height}`
 const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
 
@@ -37,18 +38,33 @@ const APP_SHOW: [number, number][] = [
             </header>
             <div class="stage">
                 <div class="doors">
-                    <figure class="shot">
-                        <Image
-                            src={awxSurvey}
-                            alt={AWX_ALT}
-                            width={awxSurvey.width}
-                            height={awxSurvey.height}
-                            widths={[600, 1200, awxSurvey.width]}
-                            sizes={SIZES}
-                            loading="lazy"
-                        />
-                        <figcaption>{SURVEY.awxCaption}</figcaption>
-                    </figure>
+                    <TabGroup
+                        id="awx-survey"
+                        label="Controller"
+                        variant="segmented"
+                        tabs={SURVEY.controllers.map((item) => ({ label: item.label }))}
+                    >
+                        {SURVEY.controllers.map((item, i) => (
+                            <TabPanel group="awx-survey" index={i + 1}>
+                                <figure class="shot">
+                                    {item.placeholder ? (
+                                        <Placeholder label={item.placeholder} ratio={AWX_RATIO} />
+                                    ) : (
+                                        <Image
+                                            src={awxSurvey}
+                                            alt={AWX_ALT}
+                                            width={awxSurvey.width}
+                                            height={awxSurvey.height}
+                                            widths={[600, 1200, awxSurvey.width]}
+                                            sizes={SIZES}
+                                            loading="lazy"
+                                        />
+                                    )}
+                                    <figcaption set:html={rich(item.caption)} />
+                                </figure>
+                            </TabPanel>
+                        ))}
+                    </TabGroup>
                     <TabGroup
                         id="awx-doors"
                         label="Kestra front doors"
@@ -57,9 +73,7 @@ const APP_SHOW: [number, number][] = [
                         {SURVEY.doors.map((door, i) => (
                             <TabPanel group="awx-doors" index={i + 1}>
                                 <figure class="shot">
-                                    {door.placeholder ? (
-                                        <Placeholder label={door.placeholder} ratio={DOOR_RATIO} />
-                                    ) : (
+                                    {door.kind === "app" && (
                                         <Image
                                             src={kestraApp}
                                             alt={APP_ALT}
@@ -70,15 +84,13 @@ const APP_SHOW: [number, number][] = [
                                             loading="lazy"
                                         />
                                     )}
-                                    <figcaption>
-                                        {door.caption}
-                                        {!door.placeholder && (
-                                            <>
-                                                {" "}
-                                                <a href={SURVEY.link.href}>{SURVEY.link.label} →</a>
-                                            </>
-                                        )}
-                                    </figcaption>
+                                    {door.kind === "placeholder" && (
+                                        <Placeholder label={door.placeholder} ratio={DOOR_RATIO} />
+                                    )}
+                                    {door.kind === "curl" && (
+                                        <AwxCode title="Terminal" code={API_CURL} lang="terminal" />
+                                    )}
+                                    <figcaption set:html={rich(door.caption)} />
                                 </figure>
                             </TabPanel>
                         ))}
@@ -97,6 +109,8 @@ const APP_SHOW: [number, number][] = [
                     <p class="flow-ref">
                         {SURVEY.flowRef}{" "}
                         <a href={`#${HOW.headingId}`}>{HOW.title} ↑</a>
+                        {" · "}
+                        <a href={SURVEY.link.href}>{SURVEY.link.label} →</a>
                     </p>
                 </AwxDetails>
             </div>
@@ -160,10 +174,8 @@ const APP_SHOW: [number, number][] = [
             line-height: 1.45;
             color: var(--ks-content-secondary);
 
-            a {
-                font-weight: 600;
-                color: var(--ks-content-link);
-                white-space: nowrap;
+            :global(code) {
+                font-size: 0.8125rem;
             }
         }
 
