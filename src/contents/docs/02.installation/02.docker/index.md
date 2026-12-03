@@ -150,7 +150,7 @@ Two image variants are available:
 - `kestra/kestra:*`
 - `kestra/kestra:*-no-plugins`
 
-Both variants are based on the [`eclipse-temurin:21-jre`](https://hub.docker.com/_/eclipse-temurin) Docker image.
+Both variants run on Ubuntu 24.04 with the [Eclipse Temurin](https://adoptium.net/temurin/) Java 25 runtime.
 
 The `kestra/kestra:*` images include all Kestra [plugins](/plugins) in their **latest versions**. The `kestra/kestra:*-no-plugins` images do not contain any plugins. Use the `kestra/kestra:*` version to access all available plugins.
 
@@ -247,7 +247,7 @@ COPY /build/libs/*.jar /app/plugins
 If you would like to build custom plugins from a specific Git repository, you can use the following approach:
 
 ```dockerfile
-FROM openjdk:17-slim as stage-build
+FROM eclipse-temurin:25-jdk AS stage-build
 WORKDIR /
 USER root
 
