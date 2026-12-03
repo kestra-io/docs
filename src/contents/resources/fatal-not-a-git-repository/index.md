@@ -82,12 +82,24 @@ unset GIT_DIR GIT_WORK_TREE
 
 ### 4. Repair a submodule or worktree
 
-In a submodule or a linked worktree, `.git` is a small file, not a directory. It contains a line such as `gitdir: ../.git/modules/lib`. If that path is missing, because the parent repository moved or the submodules were never initialized, Git reports the error from inside the subfolder. From the parent repository root:
+In a submodule or a linked worktree, `.git` is a small file, not a directory. It contains a line such as `gitdir: ../.git/modules/lib`. If that path no longer exists, Git reports the error from inside the subfolder, with the missing path in the message.
+
+For a submodule whose folder under `.git/modules/` was deleted, reset it from the parent repository root:
 
 ```bash
-git submodule update --init --recursive   # submodules
-git worktree prune                         # stale worktrees
+git submodule deinit -f lib        # use the submodule path
+git submodule update --init lib
 ```
+
+`git submodule update --init` on its own fails in this case with `could not get a repository handle`, which is why `deinit -f` comes first. A submodule that was never initialized does not cause the error: its folder is empty, so Git commands run there use the parent repository.
+
+For a linked worktree whose main repository was moved, point Git to the worktree again from the main repository:
+
+```bash
+git worktree repair ../my-worktree   # path to the linked worktree
+```
+
+Do not run `git worktree prune` to fix this. It leaves the broken link as it is, and for a worktree whose own folder was moved, it deletes the metadata that `repair` needs.
 
 ### 5. Repair a corrupted HEAD or a deleted .git
 
@@ -107,7 +119,7 @@ If the `.git` directory itself was deleted, the local history is gone. Clone the
 |---|---|---|
 | `fatal: not a git repository (or any of the parent directories): .git` | No `.git` in the current folder or its parents | Move into the project, clone, or `git init` |
 | `fatal: not a git repository: '/path/.git'` | `GIT_DIR` or a `.git` file points to a path that does not exist | `unset GIT_DIR`, or repair the submodule/worktree |
-| `fatal: not in a git directory` | `git config --local` (or a tool calling it) ran outside a repository | Run it from inside the repository |
+| `fatal: not in a git directory` | An older Git ran `git config` with a repository-only option outside a repository; current Git prints `--local can only be used inside a git repository` | Run it from inside the repository |
 | `fatal: 'origin' does not appear to be a git repository` | The remote name or URL is wrong or missing | `git remote -v`, then `git remote add origin <url>` or `git remote set-url origin <url>` |
 | `fatal: detected dubious ownership in repository` | The repository belongs to another user than the one running Git | `git config --global --add safe.directory <path>` |
 

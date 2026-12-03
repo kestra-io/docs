@@ -80,7 +80,7 @@ Use `"$@"`, with the quotes, whenever the script loops over its arguments or pas
 
 ## Check the number of arguments
 
-Validate inputs before the script changes anything. `$#` gives the number of arguments; `-n` tests that a string is not empty:
+Validate inputs before the script changes anything. `$#` gives the number of arguments; `-z` tests that a string is empty:
 
 ```bash
 #!/usr/bin/env bash
@@ -202,7 +202,9 @@ verbose=false
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --env)      env_name="$2"; shift 2 ;;
+    --env)
+      [ "$#" -ge 2 ] || { echo "--env needs a value" >&2; exit 2; }
+      env_name="$2"; shift 2 ;;
     --env=*)    env_name="${1#*=}"; shift ;;
     -v|--verbose) verbose=true; shift ;;
     --)         shift; break ;;
@@ -214,7 +216,7 @@ done
 echo "env=$env_name verbose=$verbose remaining: $*"
 ```
 
-This accepts both `--env production` and `--env=production`, and stops at `--` or at the first argument that is not an option. The external `getopt` command (without the `s`) also parses long options, but its behavior differs between Linux and macOS, so scripts meant to run on both usually parse by hand.
+This accepts both `--env production` and `--env=production`, and stops at `--` or at the first argument that is not an option. When `--env` is the last argument, `shift 2` fails without shifting anything, so without the `[ "$#" -ge 2 ]` check the loop would match `--env` forever. The external `getopt` command (without the `s`) also parses long options, but its behavior differs between Linux and macOS, so scripts meant to run on both usually parse by hand.
 
 ## Arguments inside bash functions
 
@@ -263,8 +265,6 @@ tasks:
     taskRunner:
       type: io.kestra.plugin.scripts.runner.docker.Docker
     containerImage: ubuntu:24.04
-    env:
-      API_TOKEN: "{{ secret('CLEANUP_API_TOKEN') }}"
     inputFiles:
       cleanup.sh: |
         #!/usr/bin/env bash
@@ -305,13 +305,19 @@ tasks:
       - >-
         bash cleanup.sh -e "{{ inputs.environment }}" -d {{ inputs.retention_days }}
         {{ inputs.dry_run ? '-n' : '' }} .
+
+triggers:
+  - id: nightly
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 3 * * *"
+    inputs:
+      dry_run: false
 ```
 
 What this changes compared with a crontab line:
 
 - **Inputs are checked before the script starts.** `environment` only accepts `staging` or `production` and `retention_days` must be an integer, so a typo is rejected at launch instead of reaching `find -delete`. See [flow inputs](/docs/workflow-components/inputs).
-- **The boolean input becomes a flag.** `{{ inputs.dry_run ? '-n' : '' }}` adds `-n` only when `dry_run` is true; the script itself stays a plain bash script you can still run by hand.
-- **Secrets stay out of the arguments.** Anything passed as an argument is visible to other users of the machine in `ps` output and can end up in shell history. The API token goes in an environment variable from a [secret](/docs/concepts/secret), and Kestra masks it in the logs.
+- **The boolean input becomes a flag.** `{{ inputs.dry_run ? '-n' : '' }}` adds `-n` only when `dry_run` is true; the script itself stays a plain bash script you can still run by hand. A manual run is a dry run by default, and the nightly trigger passes `dry_run: false` so the scheduled run deletes files.
 - **The result is reusable.** The `::{"outputs": ...}::` line makes `files_matched` available to later tasks, for example to alert when nothing was cleaned up for a week. See [outputs from scripts](/docs/scripts/outputs-metrics).
 
 The [Shell Commands task](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.commands) runs the script in a container here; for scripts that must run on a specific server, see [SSH scripts](/resources/infrastructure/ssh-script).
