@@ -885,6 +885,10 @@ layout:
 When the flow uses [`FORM` inputs](../../../05.workflow-components/05.inputs/index.md#form-inputs), `CreateExecutionForm` renders a multi-step Next/Back wizard — one step per FORM group, a step for ungrouped inputs, then a recap. No additional App configuration is required; the wizard is driven entirely by the flow's input definition.
 :::
 
+### Secrets in app blocks
+
+App blocks render their expressions before Kestra sends the page to the browser, including for `PUBLIC` apps. To keep secrets out of the page, `{{ secret('...') }}` renders as `******` in every block, as it does in execution logs. This includes the URL of a `Button` or `RedirectTo` block. Other functions such as `kv()` aren't masked, so don't use them to read sensitive values in a block.
+
 ### Embedding images
 
 `Image` and `Markdown` blocks render images from a URL or a `data:` URI. To show an image stored in Kestra, such as a namespace file or a file produced by the flow, use the [`dataURL()`](../../../expressions/04.functions/02.data-access/index.mdx#dataurl) expression function to convert it into a `data:` URI.
