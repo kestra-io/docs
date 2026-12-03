@@ -2,9 +2,15 @@ import { describe, expect, it } from "vitest"
 import YAML from "yaml"
 import {
     buildDocMarkdown,
+    expandComponents,
+    parseComponentProps,
     parseDocFrontmatter,
+    parseLiteral,
     rewriteRelativeLinks,
     splitLinkTarget,
+    stripMdxScaffolding,
+    usedComponents,
+    type ComponentProps,
 } from "./docMarkdown"
 
 const frontmatterOf = (markdown: string): Record<string, unknown> => {
@@ -255,5 +261,301 @@ describe("splitLinkTarget", () => {
         expect(splitLinkTarget("../x/index.md#part")).toEqual(["../x/index.md", "#part"])
         expect(splitLinkTarget("./y.png?v=2#f")).toEqual(["./y.png", "?v=2#f"])
         expect(splitLinkTarget("./plain.md")).toEqual(["./plain.md", ""])
+    })
+})
+
+describe("stripMdxScaffolding", () => {
+    it("drops component imports through the ~/ alias, either quote style", () => {
+        const body = [
+            'import ChildCard from "~/components/docs/ChildCard.astro"',
+            "import CardLogos from '~/components/content/CardLogos.vue';",
+            "",
+            "Intro.",
+        ].join("\n")
+        expect(stripMdxScaffolding(body).body).toBe("\nIntro.")
+    })
+
+    it("keeps package imports and anything inside a code fence", () => {
+        const body = [
+            'import * as Flows from "@kestra-io/kestra-sdk/flows";',
+            "```ts",
+            'import ChildCard from "~/components/docs/ChildCard.astro"',
+            "export const releases = []",
+            "{/* note */}",
+            "```",
+        ].join("\n")
+        expect(stripMdxScaffolding(body)).toEqual({ body, scope: {} })
+    })
+
+    it("lifts exported literals into the scope and drops JSX comments", () => {
+        const body = [
+            "{/*",
+            "  Add each new minor release here.",
+            "*/}",
+            "export const releases = [",
+            '    { version: "2.1", type: "Feature", released: "2026-12-01" },',
+            '    { version: "2.0", type: "LTS", released: "2026-09-08" },',
+            "]",
+            "",
+            "Track releases.",
+        ].join("\n")
+        expect(stripMdxScaffolding(body)).toEqual({
+            body: "\nTrack releases.",
+            scope: {
+                releases: [
+                    { version: "2.1", type: "Feature", released: "2026-12-01" },
+                    { version: "2.0", type: "LTS", released: "2026-09-08" },
+                ],
+            },
+        })
+    })
+
+    it("leaves an export it cannot read as written", () => {
+        const body = "export const releases = loadReleases()\n\nText."
+        expect(stripMdxScaffolding(body)).toEqual({ body, scope: {} })
+    })
+})
+
+describe("parseLiteral", () => {
+    it("reads nested arrays and objects with unquoted keys and trailing commas", () => {
+        expect(parseLiteral(`[{ id: "a", "b-c": 1, 3: null, }, [true, -2.5,],]`)?.value).toEqual([
+            { id: "a", "b-c": 1, 3: null },
+            [true, -2.5],
+        ])
+    })
+
+    it("reads every quote style and unescapes like JavaScript", () => {
+        expect(parseLiteral(String.raw`"a\nb"`)?.value).toBe("a\nb")
+        expect(parseLiteral(String.raw`'{\n  "url": "x"\n}'`)?.value).toBe('{\n  "url": "x"\n}')
+        expect(parseLiteral(String.raw`'curl \\\n  -o "f"'`)?.value).toBe('curl \\\n  -o "f"')
+        expect(parseLiteral("`tick's`")?.value).toBe("tick's")
+        expect(parseLiteral(String.raw`"é\t\'"`)?.value).toBe("é\t'")
+    })
+
+    it("skips comments and resolves names from the scope", () => {
+        expect(parseLiteral("/* a */ [ // b\n releases ]", { releases: [1] })?.value).toEqual([[1]])
+    })
+
+    it("declines calls, unknown names, interpolation and unterminated input", () => {
+        expect(parseLiteral("load()")).toBeUndefined()
+        expect(parseLiteral("[1, missing]")).toBeUndefined()
+        expect(parseLiteral("`a ${b}`")).toBeUndefined()
+        expect(parseLiteral('{ a: "x"')).toBeUndefined()
+        expect(parseLiteral('"open')).toBeUndefined()
+    })
+
+    it("reports where the value ends", () => {
+        expect(parseLiteral('[1] + "x"')).toEqual({ value: [1], end: 3 })
+    })
+})
+
+describe("parseComponentProps", () => {
+    it("reads quoted strings, expressions and bare attributes", () => {
+        expect(
+            parseComponentProps(
+                ` client:load directory="/docs/use-cases" title='What’s possible' reverse={true} max={1} `,
+            ),
+        ).toEqual({
+            "client:load": true,
+            directory: "/docs/use-cases",
+            title: "What’s possible",
+            reverse: true,
+            max: 1,
+        })
+    })
+
+    it("reads a multi-line items literal", () => {
+        const source = `
+    items={[
+        { id: "installation/docker", title: "Docker, single: container" },
+        {
+            id: "installation/podman-compose",
+        },
+    ]}
+`
+        expect(parseComponentProps(source)).toEqual({
+            items: [
+                { id: "installation/docker", title: "Docker, single: container" },
+                { id: "installation/podman-compose" },
+            ],
+        })
+    })
+
+    it("resolves a name from the scope", () => {
+        expect(parseComponentProps(`releases={releases} show="ended"`, { releases: [1] })).toEqual({
+            releases: [1],
+            show: "ended",
+        })
+    })
+
+    it("skips an expression it cannot read and keeps the rest", () => {
+        expect(parseComponentProps(`items={load()} title="Guides"`)).toEqual({ title: "Guides" })
+    })
+})
+
+describe("usedComponents", () => {
+    it("lists the names a body uses, JSX or MDC", () => {
+        const names = ["ChildCard", "CodeTabs", "PluginCount"]
+        expect(usedComponents("<ChildCard />\n\nAll <PluginCount/> plugins", names)).toEqual([
+            "ChildCard",
+            "PluginCount",
+        ])
+        expect(usedComponents(":::ChildCard\n:::", names)).toEqual(["ChildCard"])
+        expect(usedComponents("<ChildCardGrid /> <CodeTabs-x />", names)).toEqual([])
+        expect(usedComponents(undefined, names)).toEqual([])
+    })
+})
+
+describe("expandComponents", () => {
+    const list = "- [Tasks](https://kestra.io/docs/tasks)\n- [Flow](https://kestra.io/docs/flow)"
+    const recording = () => {
+        const seen: ComponentProps[] = []
+        const render = (props: ComponentProps) => {
+            seen.push(props)
+            return list
+        }
+        return { seen, render }
+    }
+
+    it("replaces a tag on its own line with the rendered block", () => {
+        expect(
+            expandComponents("Intro.\n\n<ChildCard />\n\nOutro.", { ChildCard: () => list }),
+        ).toBe(`Intro.\n\n${list}\n\nOutro.`)
+    })
+
+    it("hands the tag's props to its renderer", () => {
+        const { seen, render } = recording()
+        expandComponents('<ChildCard directory="/docs/use-cases" reverse={true} />', {
+            ChildCard: render,
+        })
+        expect(seen).toEqual([{ directory: "/docs/use-cases", reverse: true }])
+    })
+
+    it("expands a tag written across several lines, with > inside its strings", () => {
+        const { seen, render } = recording()
+        const body = [
+            "## Step 1",
+            "",
+            '<CodeTabs client:load storageKey="cli" tabs={[',
+            String.raw`  { label: "curl", code: 'curl "http://x" \\\n  -o out.zip > log' },`,
+            "]} />",
+            "",
+            "## Step 2",
+        ].join("\n")
+        expect(expandComponents(body, { CodeTabs: render })).toBe(
+            `## Step 1\n\n${list}\n\n## Step 2`,
+        )
+        expect(seen).toEqual([
+            {
+                "client:load": true,
+                storageKey: "cli",
+                tabs: [{ label: "curl", code: 'curl "http://x" \\\n  -o out.zip > log' }],
+            },
+        ])
+    })
+
+    it("keeps an indented block nested under its list item", () => {
+        const body = "- [Resources](https://x)\n    <ChildTableOfContents pageUrl=\"/docs/t/\" />\n- Next"
+        expect(expandComponents(body, { ChildTableOfContents: () => "- [A](a)\n  - [B](b)" })).toBe(
+            "- [Resources](https://x)\n    - [A](a)\n      - [B](b)\n- Next",
+        )
+    })
+
+    it("replaces an inline tag in place", () => {
+        expect(
+            expandComponents("Thanks to <PluginCount /> plugins.", { PluginCount: () => "2,900+" }),
+        ).toBe("Thanks to 2,900+ plugins.")
+    })
+
+    it("drops a block that renders nothing, with the blank line after it", () => {
+        const body = "## Logos\n\n<CardLogos/>\n\nClick below."
+        expect(expandComponents(body, { CardLogos: () => "" })).toBe("## Logos\n\nClick below.")
+    })
+
+    it("expands the MDC directive older versions use, with or without attributes", () => {
+        const { seen, render } = recording()
+        const body = [
+            ":::ChildCard",
+            ":::",
+            "",
+            '::ChildCard{pageUrl="/docs/administrator-guide/"}',
+            "::",
+            "",
+            ':::BigChildCards{directory="/docs/use-cases" title="Use cases"}',
+            ":::",
+        ].join("\n")
+        const out = expandComponents(body, { ChildCard: render, BigChildCards: render })
+        expect(seen).toEqual([
+            {},
+            { pageUrl: "/docs/administrator-guide/" },
+            { directory: "/docs/use-cases", title: "Use cases" },
+        ])
+        expect(out).toBe(`${list}\n\n${list}\n\n${list}`)
+    })
+
+    it("reads an MDC attribute whose value holds braces", () => {
+        const { seen, render } = recording()
+        const body = `:::HomePageButtons{ :buttons='[{"label": "Why Kestra?","href": "/docs/why-kestra"}]'}\n:::`
+        expect(expandComponents(body, { HomePageButtons: render })).toBe(list)
+        expect(seen).toEqual([{ ":buttons": '[{"label": "Why Kestra?","href": "/docs/why-kestra"}]' }])
+    })
+
+    it("leaves code fences, inline code, unknown and non-self-closing tags alone", () => {
+        const body = [
+            "```mdx",
+            "<ChildCard />",
+            "```",
+            "",
+            "Use `<ChildCard />` on index pages.",
+            "",
+            "<Unknown />",
+            "",
+            "<ChildCard>",
+            "</ChildCard>",
+        ].join("\n")
+        expect(expandComponents(body, { ChildCard: () => list })).toBe(body)
+    })
+
+    it("resolves props from the scope", () => {
+        const { seen, render } = recording()
+        expandComponents('<ReleaseTable releases={releases} show="ended" />', { ReleaseTable: render }, {
+            releases: [{ version: "1.0" }],
+        })
+        expect(seen).toEqual([{ releases: [{ version: "1.0" }], show: "ended" }])
+    })
+})
+
+describe("buildDocMarkdown with components", () => {
+    it("strips the MDX scaffolding, resolves links, then expands components", () => {
+        const body = [
+            'import ReleaseTable from "~/components/docs/ReleaseTable.astro"',
+            "",
+            'export const releases = [{ version: "2.1" }]',
+            "",
+            "See [Concepts](../concepts/index.md).",
+            "",
+            "<ReleaseTable releases={releases} />",
+        ].join("\n")
+        const out = buildDocMarkdown(
+            { title: "Releases", url: "https://kestra.io/docs/releases" },
+            body,
+            (target) => `https://kestra.io/resolved?from=${target}`,
+            { ReleaseTable: (props) => `rows: ${JSON.stringify(props.releases)}` },
+        )
+        expect(out.split("---\n\n")[1]).toBe(
+            [
+                "# Releases",
+                "",
+                "See [Concepts](https://kestra.io/resolved?from=../concepts/index.md).",
+                "",
+                'rows: [{"version":"2.1"}]',
+            ].join("\n"),
+        )
+    })
+
+    it("still strips the scaffolding when no components are given", () => {
+        const body = 'import ChildCard from "~/components/docs/ChildCard.astro"\n\nIntro.'
+        const out = buildDocMarkdown({ title: "T", url: "https://kestra.io/docs/t" }, body)
+        expect(out.endsWith("# T\n\nIntro.")).toBe(true)
     })
 })
