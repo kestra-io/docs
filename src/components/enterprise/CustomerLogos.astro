@@ -21,6 +21,7 @@ interface Company {
 interface Props {
     companies?: Company[]
     label?: string
+    spread?: boolean
 }
 
 const DEFAULT_COMPANIES: Company[] = [
@@ -36,6 +37,7 @@ const DEFAULT_COMPANIES: Company[] = [
 const {
     companies = DEFAULT_COMPANIES,
     label = "Trusted by leading companies",
+    spread = false,
 } = Astro.props
 const secondRow = companies.length - 4
 
@@ -53,7 +55,7 @@ const height = (logo: ImageMetadata, scale: number) =>
 
 <section class="ee-logos" aria-label={label}>
     <ul
-        class:list={{ seven: companies.length === 7 }}
+        class:list={{ seven: companies.length === 7, spread }}
         style={`--wrap-start: ${5 - secondRow}`}
     >
         {companies.map((company, idx) => {
@@ -99,6 +101,10 @@ const height = (logo: ImageMetadata, scale: number) =>
             margin: 0 auto;
             padding: 0;
             list-style: none;
+
+            &.spread {
+                column-gap: clamp(3rem, 7vw, 7.5rem);
+            }
         }
 
         li {
