@@ -66,7 +66,7 @@ When the examples are present, the Catalog offers a guided tour of them. It walk
 
 Kestra seeds the example environment when a tenant is created as, or switched to, `INFRASTRUCTURE` and never received the examples. After that, a type switch never seeds the tenant again, whatever the version of the example bundle, and removed examples stay removed.
 
-To add the examples on purpose, open the tenant's **Settings** page and click **Add examples** next to **Example resources**. It seeds the current version of the example bundle on a tenant that doesn't have the examples. The Instance Owner can add them, and so can members who can create flows, apps, dashboards, assets, and namespaces and execute flows in `infrastructure.examples`. Through the API, call `POST /api/v1/tenants/{id}/examples`.
+To add the examples on purpose, open the tenant's **Settings** page and click **Add examples** next to **Example resources**. It seeds the current version of the example bundle on a tenant that doesn't have the examples. The Instance Owner can add them, and so can members who can create flows, apps, dashboards, assets, and namespaces and execute flows in `infrastructure.examples`, and who can create blueprints on the tenant. Through the API, call `POST /api/v1/tenants/{id}/examples`.
 
 To get a newer version of the example bundle on a tenant that has the examples, [remove them](#remove-the-example-environment), then add them again. Any change you made to the example flows is lost.
 
@@ -103,7 +103,7 @@ Removal also deletes anything you created in `infrastructure.examples`, and it c
 
 Removal is available once the `setup_demo_environment` execution ends and its assets are written. While it is queued or running, Kestra refuses it and says the example setup run is still running, with the run's id once it exists so you can kill it, and for up to two minutes after it ends with "The examples are still being set up. Try again in a moment." A second removal is refused with "The examples were already removed from this tenant.", so it never deletes what you created in `infrastructure.examples` since.
 
-The banner and the action are available to the Instance Owner, and to members who can delete flows, apps, dashboards, assets, namespaces, and executions in `infrastructure.examples`. Through the API, call `DELETE /api/v1/tenants/{id}/examples`.
+The banner and the action are available to the Instance Owner, and to members who can delete flows, apps, dashboards, assets, namespaces, and executions in `infrastructure.examples`, and who can delete blueprints on the tenant. Through the API, call `DELETE /api/v1/tenants/{id}/examples`.
 
 Removed examples stay removed: switching the tenant's type doesn't seed them again. To bring them back, click **Add examples** on the tenant's settings page, or start the product tour: it needs the examples, so it asks to add them back first. Members who can't add them can't start it: the tour entries show disabled, with a tooltip saying who can, or are hidden for members who can't see the examples.
 
