@@ -11,31 +11,10 @@ import HowItWorks from "~/components/why-kestra/HowItWorks.astro"
 import Adoption from "~/components/why-kestra/Adoption.astro"
 import Closing from "~/components/why-kestra/Closing.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
-import CustomerLogos from "~/components/enterprise/CustomerLogos.astro"
-import apple from "~/components/home/assets/companies/apple.svg"
-import jpmorgan from "~/components/home/assets/companies/jpmorgan.svg"
-import bloomberg from "~/components/home/assets/companies/bloomberg.svg"
-import fila from "~/components/home/assets/companies/fila.svg"
-import tsystems from "~/components/home/assets/companies/t-system.svg"
-import totalenergies from "~/assets/trusted-companies/TotalEnergies.svg"
 
 const title = "Why Kestra"
 const description =
     "Kestra is building the open standard for enterprise orchestration: infrastructure, IT operations, data, and business processes, with AI agents working inside the same governed workflows."
-
-const CUSTOMERS = [
-    { logo: apple, name: "Apple", scale: 0.85, story: "Apple" },
-    {
-        logo: jpmorgan,
-        name: "JPMorgan Chase",
-        scale: 1,
-        story: "JPMorgan Chase",
-    },
-    { logo: bloomberg, name: "Bloomberg", scale: 0.86 },
-    { logo: fila, name: "FILA", story: "Fila", scale: 0.72 },
-    { logo: tsystems, name: "T-Systems", scale: 1 },
-    { logo: totalenergies, name: "TotalEnergies", scale: 1.9, lift: 0.4 },
-]
 
 const FAQ = [
     {
@@ -81,13 +60,12 @@ const FAQ = [
     </Fragment>
     <PageShell>
         <Hero />
-        <CustomerLogos companies={CUSTOMERS} label="In production at" spread />
         <Beliefs />
         <Fragmentation />
-        <Proof />
         <Comparison />
         <HowItWorks />
         <Adoption />
+        <Proof />
         <BuyerQuestions items={FAQ} title="Questions we hear most" />
         <Closing />
     </PageShell>
@@ -101,11 +79,6 @@ const FAQ = [
 </script>
 
 <style lang="scss">
-    :global(.home-page > section.ee-logos) {
-        padding-block: clamp(1.75rem, 3vw, 2.5rem);
-        border-bottom: 0;
-    }
-
     :global(.home-page > section.ee-faq) {
         border-top: 1px solid var(--ks-border-primary);
     }

@@ -14,10 +14,6 @@ const CLAIM =
     <Rails dark top="none" bottom="none" lines={false}>
         <div class="content">
             <h1 id="why-hero">
-                <span class="product">
-                    Why Kestra
-                    <span class="visually-hidden">:</span>
-                </span>
                 <span class="claim" set:html={CLAIM} />
             </h1>
             <p class="intro">
@@ -28,12 +24,9 @@ const CLAIM =
                 with AI agents working inside the same governed workflows.
             </p>
             <div class="actions">
-                <a href="/stories" class="btn-solid">
-                    See customer stories <Icon name="mdi:chevron-right" />
-                </a>
                 <a
                     href="/resources/whitepapers/unified-orchestration"
-                    class="btn-ghost"
+                    class="btn-solid"
                 >
                     Read the whitepaper
                 </a>
@@ -91,46 +84,9 @@ const CLAIM =
         text-wrap: balance;
     }
 
-    .product {
-        display: block;
-        width: fit-content;
-        margin-inline: auto;
-        background: linear-gradient(
-                90deg,
-                #ffffff 0%,
-                #e4dcff 25%,
-                #a996ff 50%,
-                #e4dcff 75%,
-                #ffffff 100%
-            )
-            0 0 / 200% 100% repeat-x;
-        background-clip: text;
-        text-transform: uppercase;
-        color: transparent;
-    }
-
     .claim {
         display: block;
-        margin-top: 0.4em;
-        font-size: 0.5em;
-        font-weight: 500;
-        letter-spacing: -0.01em;
-
-        @include media-breakpoint-down(md) {
-            font-size: 0.62em;
-        }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-        .product {
-            animation: hero-sheen 8s linear infinite;
-        }
-    }
-
-    @keyframes hero-sheen {
-        to {
-            background-position-x: 200%;
-        }
+        font-size: 0.85em;
     }
 
     .claim :global(.brand-dot) {
