@@ -64,7 +64,7 @@ const {
     <PixelEdges left="tall" right="wide" />
     <div class="container-xl">
         <div class="grid">
-            <header
+            <div
                 class:list={[
                     "head",
                     { "has-visual": Astro.slots.has("visual") },
@@ -102,7 +102,7 @@ const {
                         <slot name="visual" />
                     </div>
                 )}
-            </header>
+            </div>
 
             <ul class="problems" style={`--columns: ${items.length}`}>
                 {items.map((problem, idx) => (
