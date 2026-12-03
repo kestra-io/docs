@@ -19,9 +19,6 @@ const { slug } = Astro.params
 
 const currentCategory = slug ? (categories.get(slug) ?? "") : ""
 
-const categoryFilterMap: Record<string, string> = { "Webinars": "Webinar" }
-const currentCategoryFilter = slug === "all" ? "" : (categoryFilterMap[currentCategory] ?? currentCategory)
-
 const allVideos = await getCollection("tutorialVideos")
 
 const sortedVideos = allVideos.sort(
@@ -29,12 +26,8 @@ const sortedVideos = allVideos.sort(
         b.data.publicationDate.getTime() - a.data.publicationDate.getTime(),
 )
 
-const filteredVideos = currentCategoryFilter
-    ? sortedVideos.filter((v) => v.data.category === currentCategoryFilter)
-    : sortedVideos
-
 const tutorialVideo = {
-    results: filteredVideos.map((video) => ({
+    results: sortedVideos.map((video) => ({
         ...video.data,
         publicationDate: video.data.publicationDate.toString(),
     })),

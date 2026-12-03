@@ -4,10 +4,9 @@
             <div class="rails">
                 <div class="tabs-band">
                     <Tabs
-                        :model-value="slug"
+                        v-model="activeCategory"
                         :categories="categories"
                         root-href="/videos"
-                        navigate
                     />
                 </div>
 
@@ -87,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, ref } from "vue"
+    import { computed, ref, watch } from "vue"
     import { useYoutube } from "~/utils/useYoutube"
     import Tabs from "~/components/common/Tabs.vue"
     import Modal from "~/components/common/Modal.vue"
@@ -116,6 +115,9 @@
     const videoVisible = ref(false)
     const visibleVideoData = ref<VideoData>({} as VideoData)
     const visibleCount = ref(9)
+    const activeCategory = ref(props.slug)
+
+    const categoryFilterMap: Record<string, string> = { Webinars: "Webinar" }
 
     function formatDate(date?: string): string {
         if (!date) return ""
@@ -138,14 +140,21 @@
         visibleVideoData.value = video
     }
 
-    const videos = computed(() =>
-        (props.tutorialVideo?.results ?? []).map((item) => ({
-            ...item,
-            iframeUrl: embedUrl(item.url),
-            youtubeUrl: item.url,
-            thumbnail: getThumbnailUrl(item.url) ?? "/logo.png",
-        })),
-    )
+    const videos = computed(() => {
+        const label = props.categories.get(activeCategory.value) ?? ""
+        const filter =
+            activeCategory.value === "all"
+                ? ""
+                : (categoryFilterMap[label] ?? label)
+        return (props.tutorialVideo?.results ?? [])
+            .filter((item) => !filter || item.category === filter)
+            .map((item) => ({
+                ...item,
+                iframeUrl: embedUrl(item.url),
+                youtubeUrl: item.url,
+                thumbnail: getThumbnailUrl(item.url) ?? "/logo.png",
+            }))
+    })
 
     const featured = computed(() => videos.value[0])
     const featuredImageFailed = ref(false)
@@ -163,6 +172,13 @@
     const showMore = () => {
         visibleCount.value += 9
     }
+
+    watch(activeCategory, (slug) => {
+        visibleCount.value = 9
+        featuredImageFailed.value = false
+        window.history.pushState(null, "", `/videos/${slug}`)
+        document.title = `Videos: ${props.categories.get(slug)} | Kestra`
+    })
 </script>
 
 <style lang="scss" scoped>
