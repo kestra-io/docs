@@ -66,7 +66,7 @@ When the examples are present, the Catalog offers a guided tour of them. It walk
 
 Kestra seeds the example environment when a tenant is created as, or switched to, `INFRASTRUCTURE` and never received the examples. After that, a type switch never seeds the tenant again, whatever the version of the example bundle, and removed examples stay removed.
 
-To add the examples on purpose, open the tenant's **Settings** page and click **Add examples** next to **Example resources**. It seeds the current version of the example bundle on a tenant that doesn't have the examples. The Instance Owner can add them, and so can members who can create flows, apps, dashboards, assets, and namespaces and execute flows in `infrastructure.examples`, and who can create blueprints on the tenant. Through the API, call `POST /api/v1/tenants/{id}/examples`.
+To add the examples on purpose, open the tenant's **Settings** page and click **Add examples** next to **Example resources**. It seeds the current version of the example bundle on a tenant that doesn't have the examples. The settings page is the Instance Owner's. Members who can create flows, apps, dashboards, assets, and namespaces and execute flows in `infrastructure.examples`, and who can create blueprints on the tenant, add them by starting the product tour, or through the API with `POST /api/v1/tenants/{id}/examples`.
 
 To get a newer version of the example bundle on a tenant that has the examples, [remove them](#remove-the-example-environment), then add them again. Any change you made to the example flows is lost.
 
