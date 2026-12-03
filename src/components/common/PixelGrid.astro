@@ -52,11 +52,12 @@ const { rows, cell = 13, gap = 4, mask = "none" } = Astro.props
             count = needed
         }
         fill()
-        const grow = () => {
-            if (!root.isConnected) return removeEventListener("resize", grow)
-            fill()
-        }
-        addEventListener("resize", grow, { passive: true })
+        addEventListener("resize", fill, { passive: true })
+        document.addEventListener(
+            "astro:before-swap",
+            () => removeEventListener("resize", fill),
+            { once: true },
+        )
         if (reduced()) return
 
         const section = root.closest("section") ?? root.parentElement!
