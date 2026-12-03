@@ -557,14 +557,14 @@ const VISUALS = Object.fromEntries(
                 transparent 70%
             ),
             color-mix(in srgb, var(--blue) 3%, var(--ks-background-body));
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-bottom: 0;
+        }
 
         :global(html.dark) & {
             background: var(--ks-background-body);
-            border-bottom: 1px solid var(--ks-border-primary);
-
-            @include media-breakpoint-down(xl) {
-                border-bottom: 0;
-            }
         }
     }
 
