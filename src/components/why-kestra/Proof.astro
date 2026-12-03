@@ -183,12 +183,14 @@ const storyOf = (company?: string) =>
             --surface: #1c1b2e;
         }
 
-        :global(.cases > li:hover) {
-            background: color-mix(
-                in srgb,
-                var(--ks-background-body) 60%,
-                var(--surface)
-            );
+        @media (hover: hover) and (min-width: 768px) {
+            :global(.cases > li:hover) {
+                background: color-mix(
+                    in srgb,
+                    var(--ks-background-body) 60%,
+                    var(--surface)
+                );
+            }
         }
     }
 
@@ -276,6 +278,30 @@ const storyOf = (company?: string) =>
 
         &::after {
             bottom: -1px;
+        }
+
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            margin-inline: 0;
+            border: 0;
+            border-radius: 0;
+            overflow: visible;
+
+            &::before,
+            &::after {
+                display: none;
+            }
+
+            > li {
+                overflow: hidden;
+                border: 1px solid var(--ks-border-primary);
+                border-radius: 0.75rem;
+            }
+        }
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: minmax(0, 1fr);
         }
 
         li {
@@ -371,6 +397,10 @@ const storyOf = (company?: string) =>
         opacity: 0;
         transition: opacity 0.4s ease;
         pointer-events: none;
+
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
     }
 
     .has-photo {
@@ -397,7 +427,7 @@ const storyOf = (company?: string) =>
             transition: color 0.3s ease;
         }
 
-        @media (hover: hover) {
+        @media (hover: hover) and (min-width: 768px) {
             &:hover {
                 .photo,
                 &::after {
