@@ -3,10 +3,9 @@ import { Image } from "astro:assets"
 import TabGroup from "~/components/common/TabGroup.astro"
 import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
-import AwxDetails from "./AwxDetails.astro"
 import Placeholder from "./Placeholder.astro"
-import { HOW, SURVEY, rich } from "./guide"
-import { API_CURL, KESTRA_APP, lineOf } from "./lab"
+import { SURVEY, rich } from "./guide"
+import { API_CURL } from "./lab"
 import awxSurvey from "./assets/awx-survey-launch.png"
 import kestraApp from "./assets/kestra-app-form.png"
 
@@ -20,12 +19,6 @@ const APP_ALT =
 const AWX_RATIO = `${awxSurvey.width} / ${awxSurvey.height}`
 const DOOR_RATIO = `${kestraApp.width} / ${kestraApp.height}`
 const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
-
-// The App's header and its OPEN layout first; the other states on expand.
-const APP_SHOW: [number, number][] = [
-    [1, lineOf(KESTRA_APP, "flowId:")],
-    [lineOf(KESTRA_APP, "layout:"), lineOf(KESTRA_APP, "- on: RUNNING") - 2],
-]
 ---
 
 <section class="awx-compare" aria-labelledby="awx-survey-title">
@@ -100,19 +93,6 @@ const APP_SHOW: [number, number][] = [
                     <Placeholder label={SURVEY.history.placeholder} />
                     <figcaption>{SURVEY.history.caption}</figcaption>
                 </figure>
-                <AwxDetails label={SURVEY.appLabel}>
-                    <AwxCode
-                        title="App · patch_linux_hosts"
-                        code={KESTRA_APP}
-                        show={APP_SHOW}
-                    />
-                    <p class="flow-ref">
-                        {SURVEY.flowRef}{" "}
-                        <a href={`#${HOW.headingId}`}>{HOW.title} ↑</a>
-                        {" · "}
-                        <a href={SURVEY.link.href}>{SURVEY.link.label} →</a>
-                    </p>
-                </AwxDetails>
             </div>
         </div>
     </div>
@@ -185,16 +165,6 @@ const APP_SHOW: [number, number][] = [
             height: auto;
             border: 1px solid var(--ks-border-primary);
             border-radius: 10px;
-        }
-    }
-
-    .flow-ref {
-        margin: 0;
-        font-size: 0.9375rem;
-        color: var(--ks-content-secondary);
-
-        a {
-            color: var(--ks-content-link);
         }
     }
 </style>

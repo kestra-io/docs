@@ -4,7 +4,7 @@ import { Icon } from "astro-icon/components"
 import AwxCode from "./AwxCode.astro"
 import type { StepVisual } from "./guide"
 import Placeholder from "./Placeholder.astro"
-import { INVENTORY_TERMINAL, LAUNCH_FLOW, lineOf } from "./lab"
+import { INVENTORY_TERMINAL, LAUNCH_TASK, lineOf } from "./lab"
 import awxJobOutput from "./assets/awx-job-output.png"
 import kestraExecution from "./assets/kestra-execution-logs.png"
 
@@ -17,10 +17,7 @@ const INVENTORY_SHOW: [number, number][] = [
     [1, 10],
     [lineOf(INVENTORY_TERMINAL, "job_templates list"), INVENTORY_TERMINAL.split("\n").length],
 ]
-// Up to the end of the inputs; the API calls on expand.
-const LAUNCH_SHOW: [number, number][] = [[1, lineOf(LAUNCH_FLOW, "variables:") - 2]]
-
-const SIZES = "(max-width: 991px) 100vw, 360px"
+const SIZES = "(max-width: 991px) 100vw, 640px"
 
 const RESULTS =
     visual.kind === "results"
@@ -76,11 +73,7 @@ const RESULTS =
                     <p>{visual.callout.body}</p>
                 </div>
             </aside>
-            <AwxCode
-                title="launch_awx_template.yaml"
-                code={LAUNCH_FLOW}
-                show={LAUNCH_SHOW}
-            />
+            <AwxCode title="launch_awx_template.yaml · launch task" code={LAUNCH_TASK} />
         </>
     )}
     {visual.kind === "placeholder" && (
@@ -114,16 +107,11 @@ const RESULTS =
         text-align: left;
     }
 
-    /* B next to D */
+    /* B above D */
     .shots {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        gap: 0.75rem;
-
-        @include media-breakpoint-down(sm) {
-            grid-template-columns: minmax(0, 1fr);
-        }
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
 
         figure {
             display: grid;

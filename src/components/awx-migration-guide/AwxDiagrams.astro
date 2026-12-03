@@ -29,7 +29,10 @@ const FIGURES = [
             </header>
             <div class="stage">
                 {FIGURES.map((svg) => (
-                    <div class="diagram" set:html={svg} />
+                    <figure class="diagram">
+                        <div class="scroller" set:html={svg} />
+                        <figcaption>{DIAGRAMS.scrollHint}</figcaption>
+                    </figure>
                 ))}
             </div>
         </div>
@@ -71,9 +74,36 @@ const FIGURES = [
 
     .diagram {
         min-width: 0;
-        border: 1px solid var(--ks-border-primary);
-        border-radius: 10px;
-        overflow: hidden;
+        margin: 0;
+
+        .scroller {
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        figcaption {
+            display: none;
+            margin-top: 0.5rem;
+            font-size: 0.8125rem;
+            color: var(--ks-content-tertiary);
+        }
+
+        // Too small to read at phone width, so it keeps a readable size
+        // and scrolls sideways.
+        @include media-breakpoint-down(md) {
+            .scroller {
+                overflow-x: auto;
+            }
+
+            :global(svg) {
+                min-width: 900px;
+            }
+
+            figcaption {
+                display: block;
+            }
+        }
 
         :global(svg) {
             display: block;

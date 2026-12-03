@@ -72,7 +72,7 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
         "fold" in row ? (
             <span class="fold" aria-hidden="true">⋯ {row.fold} {row.fold === 1 ? "line" : "lines"}</span>
         ) : (
-            <><span class:list={["line", { hidden: row.hidden }]}>{lang === "yaml" && <i>{row.n}</i>}<Fragment set:html={row.html} /></span>{notes[row.n] && <Fragment set:html={`<!-- ${notes[row.n]} -->`} />}</>
+            <><span class:list={["line", { hidden: row.hidden }]} data-line={row.n}>{lang === "yaml" && <i>{row.n}</i>}<Fragment set:html={row.html} /></span>{notes[row.n] && <Fragment set:html={`<!-- ${notes[row.n]} -->`} />}</>
         ),
     )}</pre>
     {collapsible && (
@@ -234,6 +234,12 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
 
         [data-open="false"] &.hidden {
             display: none;
+        }
+
+        // Set from outside, by a control that points at these lines.
+        &:global(.hl) {
+            background: color-mix(in srgb, var(--key) 14%, transparent);
+            box-shadow: inset 3px 0 0 var(--key);
         }
     }
 

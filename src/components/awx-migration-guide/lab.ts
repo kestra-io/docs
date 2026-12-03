@@ -26,6 +26,17 @@ export const KESTRA_APP = trim(app)
 export const LAUNCH_FLOW = trim(launchFlow)
 export const INVENTORY_TERMINAL = trim(inventory)
 
+// The task that calls the controller, lifted from the launch flow. The flow's
+// next task, wait_for_job, polls the job until it finishes.
+const launchLines = LAUNCH_FLOW.split("\n")
+const launchStart = launchLines.findIndex((line) => line.startsWith("  - id: launch"))
+if (launchStart < 0) throw new Error("launch task not found in the launch flow")
+const launchEnd = launchLines.findIndex((line, i) => i > launchStart && line.trim() === "")
+export const LAUNCH_TASK = [
+    "# From the launch_awx_template flow, which then polls the job until it finishes",
+    ...launchLines.slice(launchStart, launchEnd).map((line) => line.slice(2)),
+].join("\n")
+
 // The API call from the lab that starts the same flow.
 export const API_CURL = `$ curl -s -X POST "$KESTRA/api/v1/main/executions/infra.linux/linux_patching" \\
     -H "Authorization: Bearer $KESTRA_TOKEN" \\

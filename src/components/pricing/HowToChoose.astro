@@ -4,7 +4,7 @@ import BlockTitle from "~/components/enterprise/BlockTitle.astro"
 
 const DEFAULT_COLUMNS = ["Kestra Core", "Kestra Cloud", "Kestra Enterprise"]
 
-const DEFAULT_ROWS: { label: string; values: string[] }[] = [
+const DEFAULT_ROWS: { label: string; values: string[]; summary?: boolean }[] = [
     { label: "Who operates", values: ["You", "Kestra", "You"] },
     {
         label: "Where it runs",
@@ -33,7 +33,9 @@ interface Props {
     title?: string
     blockTitle?: string
     columns?: string[]
-    rows?: { label: string; values: string[] }[]
+    // `summary` sets a row apart as the table's conclusion: a rule above
+    // it, larger text and the last column accented.
+    rows?: { label: string; values: string[]; summary?: boolean }[]
     more?: { label: string; href: string } | { label: string; href: string }[]
     // Text before the links when `more` is a list.
     moreLead?: string
@@ -79,7 +81,7 @@ const {
                     </thead>
                     <tbody>
                         {rows.map((row) => (
-                            <tr>
+                            <tr class:list={{ summary: row.summary }}>
                                 <th scope="row">{row.label}</th>
                                 {row.values.map((value) => (
                                     <td>{value}</td>
@@ -285,6 +287,28 @@ const {
         padding-bottom: 2.5rem;
     }
 
+    tbody tr.summary {
+        border-top: 2px solid color-mix(in srgb, var(--ks-content-link) 55%, transparent);
+
+        > * {
+            padding-top: 2rem;
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        td {
+            font-size: 1.125rem;
+            font-weight: 600;
+
+            &:last-child {
+                color: var(--ks-content-link);
+            }
+        }
+    }
+
     .cards {
         display: none;
         margin: 0;
@@ -369,6 +393,10 @@ const {
 
             tbody td {
                 font-size: $font-size-md;
+            }
+
+            tbody tr.summary td {
+                font-size: $font-size-lg;
             }
 
             tr > :first-child {

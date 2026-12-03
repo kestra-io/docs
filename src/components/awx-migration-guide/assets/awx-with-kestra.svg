@@ -121,7 +121,7 @@
   <path d="M13 15l3 0" />
   <path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" />
 </svg>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="13" data-maxw="146.0"><tspan x="1234.0" y="314.3">Scripts and</tspan><tspan x="1234.0" y="331.3">schedules</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="13" data-maxw="146.0"><tspan x="1234.0" y="314.3">Scripts and cron</tspan><tspan x="1234.0" y="331.3">jobs</tspan></text>
 <g filter="url(#kd-shadow)"><rect x="402.0" y="64.0" width="278.0" height="312.0" rx="8" fill="#22055C"/></g>
 <svg data-icon="kestra" x="493.3" y="183.5" width="27" height="27" viewBox="0 0 513 512" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor">
 <path d="M243.988 214.886C250.931 207.942 262.189 207.942 269.133 214.886L297.675 243.428C304.619 250.372 304.619 261.63 297.675 268.573L269.133 297.116C262.189 304.06 250.931 304.06 243.988 297.116L215.445 268.573C208.501 261.63 208.501 250.372 215.445 243.428L243.988 214.886Z" fill="#A950FF"/>

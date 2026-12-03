@@ -8,9 +8,12 @@ import gdprImg from "~/components/layout/assets/gdpr.svg"
 interface Props {
     items: { question: string; answer: string }[]
     title?: string
+    // False leaves out the compliance badges and line, for a page that
+    // already covers them in a section of its own.
+    trust?: boolean
 }
 
-const { items, title = "Frequently asked questions" } = Astro.props
+const { items, title = "Frequently asked questions", trust = true } = Astro.props
 ---
 
 <section class="ee-faq" aria-labelledby="ee-faq">
@@ -18,6 +21,7 @@ const { items, title = "Frequently asked questions" } = Astro.props
         <div class="grid">
             <header class="head">
                 <h2 id="ee-faq">{title}</h2>
+                {trust && (
                 <div class="trust">
                     <div class="badges">
                         <Image src={soc2Img} alt="SOC 2" height="56" />
@@ -31,6 +35,7 @@ const { items, title = "Frequently asked questions" } = Astro.props
                         Security overview <Icon name="mdi:arrow-right" />
                     </a>
                 </div>
+                )}
             </header>
             <div class="list">
                 <Faq {items} showHeader={false} client:visible />

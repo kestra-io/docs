@@ -10,21 +10,23 @@ import {
     LEAVE,
     MAPPING,
     MAPPING_COLUMNS,
+    MAPPING_DOWNLOAD,
     MAPPING_LEAD,
+    MAPPING_LEGEND,
+    MAPPING_PDF,
     MAPPING_TITLE,
     PLAN_TITLE,
     QUOTE,
+    REVIEW,
     START,
     STEPS,
     SURVEY,
 } from "~/components/awx-migration-guide/guide"
 import {
     API_CURL,
-    AWX_EXPORT,
     INVENTORY_TERMINAL,
-    KESTRA_APP,
     KESTRA_FLOW,
-    LAUNCH_FLOW,
+    LAUNCH_TASK,
 } from "~/components/awx-migration-guide/lab"
 import awxSurvey from "~/components/awx-migration-guide/assets/awx-survey-launch.png"
 import awxJobOutput from "~/components/awx-migration-guide/assets/awx-job-output.png"
@@ -75,7 +77,7 @@ export const GET: APIRoute = async ({ site }) => {
             ...(visual.kind === "launch"
                 ? [
                       `> **${visual.callout.title}.** ${visual.callout.body}`,
-                      fence("yaml", LAUNCH_FLOW),
+                      fence("yaml", LAUNCH_TASK),
                   ]
                 : []),
             visual.kind === "placeholder" ? `[${visual.placeholder}]` : "",
@@ -92,6 +94,7 @@ export const GET: APIRoute = async ({ site }) => {
         `## ${COMPARE.title}\n\n${table(["", ...COMPARE.columns], COMPARE.rows.map((r) => [r.label, ...r.values]))}\n\n${COMPARE.moreLead}: ${links(COMPARE.more)}`,
         [
             `## ${HOW.title}`,
+            HOW.lead,
             ...HOW.controllers.map(
                 (controller) =>
                     `${HOW.controllerTitle}, ${controller.label}:\n\n${[
@@ -103,7 +106,6 @@ export const GET: APIRoute = async ({ site }) => {
             ),
             numbered(HOW.callouts),
             `${HOW.kestraTitle}:\n\n${fence("yaml", KESTRA_FLOW)}`,
-            `${HOW.exportLabel.replace(/^See /, "The ")}:\n\n${fence("yaml", AWX_EXPORT)}`,
         ].join("\n\n"),
         [
             `## ${SURVEY.title}`,
@@ -130,8 +132,6 @@ export const GET: APIRoute = async ({ site }) => {
             ),
             `[${SURVEY.history.placeholder}]`,
             SURVEY.history.caption,
-            `How the App is defined ([${SURVEY.link.label}](${SURVEY.link.href})):\n\n${fence("yaml", KESTRA_APP)}`,
-            `${SURVEY.flowRef} "${HOW.title}" above.`,
         ].join("\n\n"),
         `## ${PLAN_TITLE}\n\n${plan}`,
         `## ${COSTS.title}\n\n${columns(
@@ -142,14 +142,34 @@ export const GET: APIRoute = async ({ site }) => {
                 ),
             })),
         )}\n\n[${COSTS.screenshot}]\n\n${COSTS.after}`,
-        `## ${MAPPING_TITLE}\n\n${MAPPING_LEAD}\n\n${groupedTable(MAPPING_COLUMNS, MAPPING)}`,
-        `## ${START.title}\n\n${START.items
+        [
+            `## ${MAPPING_TITLE}`,
+            `${MAPPING_LEAD} [${MAPPING_DOWNLOAD}](${MAPPING_PDF})`,
+            MAPPING_LEGEND.map((entry) => `- **${entry.term}.** ${entry.text}`).join("\n"),
+            groupedTable(
+                MAPPING_COLUMNS,
+                MAPPING.map((group) => ({
+                    ...group,
+                    rows: group.rows.map((row) => ({
+                        cells: [
+                            "tag" in row ? `${row.cells[0]} (${row.tag})` : row.cells[0],
+                            ...row.cells.slice(1),
+                        ],
+                    })),
+                })),
+            ),
+        ].join("\n\n"),
+        `## ${REVIEW.title}\n\n${REVIEW.items
             .map((item) =>
                 [
                     `- **${item.title}.** ${item.text}`,
-                    item.cta ? ` [${item.cta.label}](${item.cta.href})` : "",
-                    ...(item.handouts ?? []).map((label) => `\n  - [${label}]`),
+                    "handout" in item ? `\n  - [${item.handout}]` : "",
                 ].join(""),
+            )
+            .join("\n")}`,
+        `## ${START.title}\n\n${START.items
+            .map((item) =>
+                `- **${item.title}.** ${item.text} [${item.cta.label}](${item.cta.href})`,
             )
             .join("\n")}\n\n${START.after} [${START.afterLink.label}](${START.afterLink.href}).`,
         ...(faq ? [`## Questions from AWX and AAP Teams\n\n${faq}`] : []),

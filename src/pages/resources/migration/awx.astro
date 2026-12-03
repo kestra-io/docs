@@ -16,9 +16,6 @@ import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
 import Placeholder from "~/components/awx-migration-guide/Placeholder.astro"
-import AwxCode from "~/components/awx-migration-guide/AwxCode.astro"
-import AwxDetails from "~/components/awx-migration-guide/AwxDetails.astro"
-import { AWX_EXPORT } from "~/components/awx-migration-guide/lab"
 import {
     COMPARE,
     COSTS,
@@ -28,11 +25,15 @@ import {
     LEAVE,
     MAPPING,
     MAPPING_COLUMNS,
+    MAPPING_DOWNLOAD,
     MAPPING_LEAD,
+    MAPPING_LEGEND,
+    MAPPING_PDF,
     MAPPING_TITLE,
     PLAN_DOMAINS,
     PLAN_TITLE,
     QUOTE,
+    REVIEW,
     START,
     STEPS,
     plain,
@@ -161,7 +162,7 @@ const howToData = {
         </MigrationHero>
         <ReplaceLegacy id="awx-leave-title" items={LEAVE_ITEMS} ctas={[]}>
             <Fragment slot="title">{LEAVE.title}</Fragment>
-            <p slot="after" class="note">{LEAVE.after}</p>
+            <p slot="after" class="conclusion">{LEAVE.after}</p>
             <figure slot="after" class="quote">
                 <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
                     <path
@@ -193,7 +194,7 @@ const howToData = {
         <HowItWorks
             headingId={HOW.headingId}
             title={HOW.title}
-            lead=""
+            lead={HOW.lead}
             steps={[{ title: HOW.title, text: "" }]}
             showSteps={false}
             foot={null}
@@ -201,15 +202,6 @@ const howToData = {
         >
             <AwxScene slot="scene-0" />
         </HowItWorks>
-        <section class="export" aria-label="The awx export">
-            <div class="container-xl">
-                <div class="grid">
-                    <AwxDetails label={HOW.exportLabel}>
-                        <AwxCode title="awx export · linux-patching" code={AWX_EXPORT} />
-                    </AwxDetails>
-                </div>
-            </div>
-        </section>
         <AwxCompare />
         <ControlPlane
             headingId="awx-plan-title"
@@ -235,22 +227,42 @@ const howToData = {
             title={MAPPING_TITLE}
             lead={MAPPING_LEAD}
             columns={MAPPING_COLUMNS}
-            widths={["30%", "36%"]}
+            widths={["20%", "11%", "31%", "9%"]}
+            badges={[1]}
             groups={MAPPING}
-        />
+        >
+            <div slot="head" class="map-head">
+                <a href={MAPPING_PDF} class="btn-solid" download>
+                    {MAPPING_DOWNLOAD}
+                </a>
+                <dl class="legend">
+                    {MAPPING_LEGEND.map((entry) => (
+                        <div>
+                            <dt>{entry.term}</dt>
+                            <dd>{entry.text}</dd>
+                        </div>
+                    ))}
+                </dl>
+            </div>
+        </MigrationTable>
+        <ReplaceLegacy id="awx-review-title" items={REVIEW.items} ctas={[]} tone="muted">
+            <Fragment slot="title">{REVIEW.title}</Fragment>
+            {REVIEW.items.map((item, i) =>
+                item.handout ? (
+                    <div slot={`item-${i}`} class="card-extra">
+                        <Placeholder label={item.handout} ratio="6 / 1" />
+                    </div>
+                ) : null,
+            )}
+        </ReplaceLegacy>
         <ReplaceLegacy id="awx-start-title" items={START.items} ctas={[]}>
             <Fragment slot="title">{START.title}</Fragment>
             {START.items.map((item, i) => (
                 <div slot={`item-${i}`} class="card-extra">
                     {i === 0 && <Fragment set:html={`<!-- ${START.todo} -->`} />}
-                    {item.cta && (
-                        <a href={item.cta.href} class={item.cta.solid ? "btn-solid" : "btn-ghost"}>
-                            {item.cta.label}
-                        </a>
-                    )}
-                    {item.handouts?.map((label) => (
-                        <Placeholder label={label} ratio="6 / 1" />
-                    ))}
+                    <a href={item.cta.href} class={item.cta.solid ? "btn-solid" : "btn-ghost"}>
+                        {item.cta.label}
+                    </a>
                 </div>
             ))}
             <p slot="after" class="note">
@@ -261,6 +273,7 @@ const howToData = {
         <BuyerQuestions
             title="Questions from AWX and AAP Teams"
             items={faqItems}
+            trust={false}
         />
     </PageShell>
 </Layout>
@@ -285,33 +298,53 @@ const howToData = {
         }
     }
 
-    /* Same container and side rules as the sections around it */
-    .export {
-        background: var(--ks-background-body);
-        border-bottom: 1px solid var(--ks-border-primary);
+    /* The section's conclusion, centered under its columns */
+    .conclusion {
+        margin: 0;
+        padding: 2.5rem var(--inset);
+        font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--ks-content-primary);
+        text-align: center;
+    }
 
-        .grid {
-            --inset: clamp(1.5rem, 4vw, 3.5rem);
+    /* The mapping's download button and legend, under its intro line */
+    .map-head {
+        display: grid;
+        justify-items: start;
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+    }
 
-            border-inline: 1px solid var(--ks-border-primary);
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem 1.5rem;
+        margin: 0;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: var(--ks-content-tertiary);
 
-            @include media-breakpoint-down(xl) {
-                border-inline: 0;
-            }
+        div {
+            display: flex;
+            gap: 0.375rem;
         }
 
-        :global(.awx-details) {
-            margin: 0 var(--inset);
+        dt {
+            font-weight: 700;
+            color: var(--ks-content-secondary);
         }
 
-        .grid {
-            padding-block: 2rem;
+        dd {
+            margin: 0;
         }
     }
 
     /* A screenshot, button or handout under a card's text */
     .card-extra {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         justify-items: start;
         gap: 0.75rem;
         width: 100%;

@@ -4,6 +4,9 @@ import { Icon } from "astro-icon/components"
 export interface TableRow {
     cells: readonly string[]
     href?: string
+    // A small label after the first cell, such as the product a row is
+    // specific to.
+    tag?: string
 }
 
 export interface TableGroup {
@@ -35,6 +38,9 @@ interface Props {
     widths?: readonly string[]
     groups?: readonly TableGroup[]
     tabs?: readonly TableTab[]
+    // Column indexes whose cells render as badges, one per value joined
+    // by " or ".
+    badges?: readonly number[]
 }
 
 const {
@@ -45,6 +51,7 @@ const {
     widths = [],
     groups = [],
     tabs,
+    badges = [],
 } = Astro.props
 
 const parts = (text: string) =>
@@ -85,6 +92,7 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
             <header>
                 <h2 {id}>{title}</h2>
                 {lead && <p set:html={lead} />}
+                <slot name="head" />
             </header>
             {tabs && (
                 <div
@@ -179,18 +187,32 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
                                                 return c === 0 ? (
                                                     <th scope="row">
                                                         {content}
+                                                        {row.tag && (
+                                                            <span class="tag">
+                                                                {row.tag}
+                                                            </span>
+                                                        )}
                                                     </th>
                                                 ) : (
                                                     <td
                                                         class:list={[
-                                                            { main: c === 1 },
+                                                            { main: c === 1, empty: !cell },
                                                         ]}
                                                         data-label={
                                                             head(panel.columns[c])
                                                                 .label
                                                         }
                                                     >
-                                                        {c === 1 && row.href ? (
+                                                        {badges.includes(c) ? (
+                                                            cell.split(" or ").map((value, v) => (
+                                                                <>
+                                                                    {v > 0 && " or "}
+                                                                    <span class={`badge ${value.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
+                                                                        {value}
+                                                                    </span>
+                                                                </>
+                                                            ))
+                                                        ) : c === 1 && row.href ? (
                                                             <a href={row.href}>
                                                                 {content}
                                                             </a>
@@ -502,6 +524,43 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
         }
     }
 
+    .tag {
+        display: inline-block;
+        margin-left: 0.375rem;
+        padding: 0.0625rem 0.375rem;
+        border-radius: 4px;
+        background: var(--ks-background-secondary);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--ks-content-tertiary);
+        vertical-align: 0.0625rem;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.0625rem 0.4375rem;
+        border: 1.5px solid var(--ks-content-link);
+        border-radius: 5px;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        line-height: 1.5;
+        color: var(--ks-content-link);
+        text-transform: uppercase;
+        white-space: nowrap;
+
+        &.replace {
+            background: var(--ks-content-link);
+            color: var(--ks-background-body);
+        }
+
+        &.keep {
+            border-color: var(--ks-content-primary);
+            color: var(--ks-content-primary);
+        }
+    }
+
     code {
         padding: 0.0625rem 0.3125rem;
         border: 0;
@@ -544,6 +603,10 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
 
             > td {
                 margin-top: 0.375rem;
+            }
+
+            > td.empty {
+                display: none;
             }
 
             > td:not(.main)::before {

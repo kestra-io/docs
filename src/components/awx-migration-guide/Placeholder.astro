@@ -3,14 +3,15 @@
 // real image before launch.
 interface Props {
     label: string
-    // Width over height, matching the screenshots it sits among.
+    // Width over height, matching the screenshots it sits among. "auto"
+    // leaves the height to the parent.
     ratio?: string
 }
 
 const { label, ratio = "12 / 5" } = Astro.props
 ---
 
-<div class="awx-placeholder" role="note" style={`aspect-ratio: ${ratio}`}>
+<div class="awx-placeholder" role="note" style={ratio === "auto" ? undefined : `aspect-ratio: ${ratio}`}>
     <span>{label}</span>
 </div>
 

@@ -7,16 +7,34 @@ import { HOW } from "./guide"
 import Placeholder from "./Placeholder.astro"
 import { KESTRA_FLOW, lineOf } from "./lab"
 
-// RECORDING V1: set to the screen recording and its poster once captured.
-// It then replaces the AWX grid on desktop; the grid stays as the fallback
-// on small screens and with reduced motion.
-const RECORDING = null as { src: string; poster: string } | null
-
-const CALLOUTS = HOW.callouts.map((label, i) => ({ label, at: 700 + i * 900 }))
+// RECORDING V1 and V2: set each to its screen recording and poster once
+// captured. A recording fills the left side on desktop; the four screenshots
+// stand in for it on small screens and with reduced motion.
+const RECORDINGS: Record<string, { src: string; poster: string } | null> = {
+    AWX: null,
+    AAP: null,
+}
 
 const ks = (needle: string) => lineOf(KESTRA_FLOW, needle)
+const LAST = KESTRA_FLOW.split("\n").length
 
-// Collapsed view keeps every line a callout points at in sight.
+// The lines of the flow each callout points at, in HOW.callouts order.
+const RANGES: [number, number][][] = [
+    [[ks("id: linux_patching"), ks("description:")]],
+    [[ks("inputs:"), ks("tasks:") - 2]],
+    [
+        [ks("- id: clone"), ks("branch: main")],
+        [ks("containerImage:"), ks("containerImage:")],
+    ],
+    [[ks("inputFiles:"), ks("secret('LINUX_SSH_KEY')")]],
+    [[ks("triggers:"), LAST]],
+]
+const CALLOUTS = HOW.callouts.map((label, i) => {
+    const [from, to] = label.split(" → ")
+    return { from, to, lines: RANGES[i].map(([a, b]) => `${a}-${b}`).join(",") }
+})
+
+// Collapsed view keeps the first line of every callout in sight.
 const KESTRA_SHOW: [number, number][] = [
     [1, ks("- id: environment")],
     [ks("- id: patch"), ks("secret('LINUX_SSH_KEY')")],
@@ -28,8 +46,8 @@ const KESTRA_NOTES = {
 }
 ---
 
-<div class="scene-grid translate">
-    <div class="side">
+<div class="scene-grid translate" data-awx-scene>
+    <div class="side controller">
         <p class="side-title">{HOW.controllerTitle}</p>
         <TabGroup
             id="awx-screens"
@@ -38,45 +56,49 @@ const KESTRA_NOTES = {
             flush
             tabs={HOW.controllers.map((controller) => ({ label: controller.label }))}
         >
-            {HOW.controllers.map((controller, i) => (
-                <TabPanel group="awx-screens" index={i + 1}>
-                    {controller.recording &&
-                        (RECORDING ? (
-                            <video
-                                class="recording"
-                                src={RECORDING.src}
-                                poster={RECORDING.poster}
-                                muted
-                                autoplay
-                                loop
-                                playsinline
-                                aria-label="Screen recording of the four AWX screens behind the linux-patching job template"
-                            />
-                        ) : (
-                            <Placeholder label={controller.recording} ratio="8 / 1" />
-                        ))}
-                    <div
-                        class:list={[
-                            "screens",
-                            { fallback: !!controller.recording && !!RECORDING },
-                        ]}
-                    >
-                        {controller.screens.map((label) => (
-                            <Placeholder label={label} ratio="16 / 10" />
-                        ))}
-                    </div>
-                </TabPanel>
-            ))}
+            {HOW.controllers.map((controller, i) => {
+                const recording = RECORDINGS[controller.label]
+                return (
+                    <TabPanel group="awx-screens" index={i + 1}>
+                        <div class="recording">
+                            {recording ? (
+                                <video
+                                    src={recording.src}
+                                    poster={recording.poster}
+                                    muted
+                                    autoplay
+                                    loop
+                                    playsinline
+                                    aria-label={`Screen recording of the four ${controller.label} screens behind the linux-patching job template`}
+                                />
+                            ) : (
+                                <Placeholder label={controller.recording} ratio="auto" />
+                            )}
+                        </div>
+                        <div class="screens">
+                            {controller.screens.map((label) => (
+                                <Placeholder label={label} ratio="16 / 10" />
+                            ))}
+                        </div>
+                    </TabPanel>
+                )
+            })}
         </TabGroup>
     </div>
-    <ol class="pairs">
-        {CALLOUTS.map((pair) => (
-            <li data-on={pair.at}>
-                <Icon name="mdi:arrow-right" />
-                {pair.label}
-            </li>
-        ))}
-    </ol>
+    <div class="middle">
+        <ol class="pairs" aria-label="What each part of the job template becomes">
+            {CALLOUTS.map((pair) => (
+                <li>
+                    <button type="button" aria-pressed="false" data-lines={pair.lines}>
+                        <span>{pair.from}</span>
+                        <Icon name="mdi:arrow-right" />
+                        <span>{pair.to}</span>
+                    </button>
+                </li>
+            ))}
+        </ol>
+        <p class="hint">{HOW.calloutHint}</p>
+    </div>
     <div class="side">
         <p class="side-title">{HOW.kestraTitle}</p>
         <AwxCode
@@ -88,6 +110,66 @@ const KESTRA_NOTES = {
         />
     </div>
 </div>
+
+<script>
+    function wire() {
+        for (const scene of document.querySelectorAll<HTMLElement>(
+            "[data-awx-scene]:not([data-wired])",
+        )) {
+            scene.dataset.wired = ""
+            const code = scene.querySelector<HTMLElement>("[data-awx-code]")
+            const pre = code?.querySelector("pre")
+            if (!code || !pre) continue
+            const buttons = [...scene.querySelectorAll<HTMLButtonElement>("[data-lines]")]
+            const calm = matchMedia("(prefers-reduced-motion: reduce)")
+
+            const linesOf = (button: HTMLButtonElement) =>
+                button.dataset.lines!.split(",").flatMap((range) => {
+                    const [from, to] = range.split("-").map(Number)
+                    const lines: HTMLElement[] = []
+                    for (let n = from; n <= to; n++) {
+                        const line = pre.querySelector<HTMLElement>(`[data-line="${n}"]`)
+                        if (line) lines.push(line)
+                    }
+                    return lines
+                })
+
+            for (const button of buttons)
+                button.addEventListener("click", () => {
+                    const on = button.getAttribute("aria-pressed") !== "true"
+                    for (const other of buttons)
+                        other.setAttribute("aria-pressed", String(on && other === button))
+                    for (const line of pre.querySelectorAll(".hl")) line.classList.remove("hl")
+                    if (!on) return
+
+                    const lines = linesOf(button)
+                    for (const line of lines) line.classList.add("hl")
+                    // Unfold the file when the lines sit in a folded part.
+                    if (
+                        code.dataset.open === "false" &&
+                        lines.some((line) => line.classList.contains("hidden"))
+                    )
+                        code.querySelector<HTMLButtonElement>(".toggle")?.click()
+
+                    const first = lines[0]
+                    if (!first) return
+                    const behavior = calm.matches ? "auto" : "smooth"
+                    const top =
+                        first.getBoundingClientRect().top -
+                        pre.getBoundingClientRect().top +
+                        pre.scrollTop
+                    pre.scrollTo({ top: Math.max(top - 32, 0), behavior })
+                    // On small screens the file sits below the callouts.
+                    const box = code.getBoundingClientRect()
+                    if (box.top < 0 || box.top > innerHeight * 0.6)
+                        code.scrollIntoView({ block: "start", behavior })
+                })
+        }
+    }
+
+    wire()
+    document.addEventListener("astro:page-load", wire)
+</script>
 
 <style lang="scss">
     @use "/src/components/enterprise/mocks/tokens" as *;
@@ -105,14 +187,14 @@ const KESTRA_NOTES = {
     }
 
     .translate {
-        grid-template-columns: minmax(0, 1fr) 15rem minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 17rem minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr);
         align-items: center;
         // Keeps the stage's height from growing with an expanded file.
         min-height: 0;
         overflow: hidden;
 
-        .pairs {
+        .middle {
             align-self: center;
         }
 
@@ -153,23 +235,52 @@ const KESTRA_NOTES = {
             font-size: 0.6875rem;
         }
 
-        // The recording plays on wide screens only, and never against a
-        // reduced-motion preference. The grid covers every other case.
+        // The recording shows on wide screens only, and never against a
+        // reduced-motion preference. The four screenshots cover the rest.
         .recording {
             display: none;
-            width: 100%;
-            height: auto;
-            border: 1px solid var(--line);
-            border-radius: 8px;
+
+            video {
+                display: block;
+                width: 100%;
+                height: 100%;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                object-fit: contain;
+            }
         }
 
         @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
             .recording {
                 display: block;
+                min-height: 0;
             }
 
-            .screens.fallback {
+            .screens {
                 display: none;
+            }
+
+            // The recording takes the whole left side of the stage.
+            .controller {
+                align-self: stretch;
+                height: 100%;
+
+                :global(.ks-tabs) {
+                    display: flex;
+                    flex: 1 1 auto;
+                    flex-direction: column;
+                    min-height: 0;
+                }
+
+                :global(.ks-tab-panel:not([hidden])) {
+                    flex: 1 1 auto;
+                    grid-template-rows: minmax(0, 1fr);
+                    min-height: 0;
+                }
+
+                :global(.awx-placeholder) {
+                    height: 100%;
+                }
             }
         }
 
@@ -192,6 +303,20 @@ const KESTRA_NOTES = {
         }
     }
 
+    .middle {
+        display: grid;
+        gap: 0.625rem;
+        min-width: 0;
+    }
+
+    .hint {
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.45;
+        color: var(--muted);
+        text-align: center;
+    }
+
     .pairs {
         display: grid;
         gap: 0.5rem;
@@ -199,10 +324,12 @@ const KESTRA_NOTES = {
         padding: 0;
         list-style: none;
 
-        li {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.5rem;
+        button {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: start;
+            gap: 0.125rem;
+            width: 100%;
             padding: 0.5625rem 0.75rem;
             border: 1px solid var(--line);
             border-radius: 8px;
@@ -210,25 +337,33 @@ const KESTRA_NOTES = {
             font-family: $font-family-monospace;
             font-size: 0.75rem;
             line-height: 1.45;
-            color: var(--muted);
-            opacity: 0.3;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
             transition:
-                opacity 0.3s ease,
-                border-color 0.3s ease,
-                color 0.3s ease;
+                border-color 0.2s ease,
+                background-color 0.2s ease;
 
             :global(svg) {
-                flex: none;
                 width: 1rem;
                 height: 1rem;
-                margin-top: 0.0625rem;
                 color: var(--ok);
+                transform: rotate(90deg);
             }
 
-            &:global(.on) {
-                border-color: var(--ok);
-                color: var(--text);
-                opacity: 1;
+            &:hover {
+                border-color: var(--ks-content-link);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--ks-content-link);
+                outline-offset: 2px;
+            }
+
+            &[aria-pressed="true"] {
+                border-color: var(--ks-content-link);
+                background: color-mix(in srgb, var(--ks-content-link) 10%, var(--panel));
+                box-shadow: inset 3px 0 0 var(--ks-content-link);
             }
         }
     }
