@@ -1,6 +1,6 @@
 <template>
     <div class="container">
-        <ul class="tabs">
+        <ul ref="list" class="tabs">
             <li
                 v-for="[slug, category] in categories"
                 :key="slug"
@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+    import { nextTick, onMounted, ref, watch } from "vue"
+
     const props = withDefaults(
         defineProps<{
             modelValue: string
@@ -42,6 +44,26 @@
         event.preventDefault()
         emit("update:modelValue", slug)
     }
+
+    const list = ref<HTMLUListElement | null>(null)
+
+    const revealActive = () => {
+        const el = list.value
+        const active = el?.querySelector<HTMLElement>(".tab.active")
+        if (!el || !active || el.scrollWidth <= el.clientWidth) return
+        const padding = parseFloat(getComputedStyle(el).paddingLeft)
+        const box = el.getBoundingClientRect()
+        const tab = active.getBoundingClientRect()
+        const left = tab.left - box.left
+        const right = tab.right - box.right
+        if (left < padding || right > -padding) el.scrollLeft += left - padding
+    }
+
+    onMounted(revealActive)
+    watch(
+        () => props.modelValue,
+        () => nextTick(revealActive),
+    )
 </script>
 
 <style lang="scss" scoped>
@@ -49,6 +71,10 @@
         display: flex;
         justify-content: flex-start;
         margin-bottom: 1rem;
+
+        @include media-breakpoint-down(md) {
+            max-width: none;
+        }
     }
 
     .tabs {
@@ -58,9 +84,34 @@
         list-style: none;
         padding: 0;
         margin: 0;
+
+        @include media-breakpoint-down(md) {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            scroll-snap-type: x proximity;
+            scroll-padding-inline: 1rem;
+            margin: -0.25rem calc(50% - 50vw) -0.75rem;
+            padding: 0.25rem 1rem 0.75rem;
+            mask-image: linear-gradient(
+                to right,
+                #000 calc(100% - 1rem),
+                transparent
+            );
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            li {
+                flex: none;
+                scroll-snap-align: start;
+            }
+        }
     }
 
     .tab {
+        display: inline-block;
         background: transparent;
         padding: 0.5rem 1.25rem;
         border-radius: 0.5rem;
