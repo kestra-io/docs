@@ -93,10 +93,17 @@ const RANGES: [number, number][][] = [
     ],
     [[ks("inputFiles:"), ks("secret('LINUX_SSH_KEY')")]],
     [[ks("triggers:"), ks("- id: mcp") - 2]],
+    // The extra callout: the MCP trigger, to the end of the file.
+    [[ks("- id: mcp"), KESTRA_FLOW.split("\n").length]],
 ]
-const CALLOUTS = HOW.callouts.map((label, i) => {
+const CALLOUTS = [...HOW.callouts, HOW.extraCallout].map((label, i) => {
     const [from, to] = label.split(" → ")
-    return { from, to, lines: RANGES[i].map(([a, b]) => `${a}-${b}`).join(",") }
+    return {
+        from,
+        to,
+        extra: label === HOW.extraCallout,
+        lines: RANGES[i].map(([a, b]) => `${a}-${b}`).join(","),
+    }
 })
 
 // Collapsed view keeps the first line of every callout in sight.
@@ -104,6 +111,7 @@ const KESTRA_SHOW: [number, number][] = [
     [1, ks("- id: environment")],
     [ks("- id: patch"), ks("secret('LINUX_SSH_KEY')")],
     [ks("triggers:"), ks("cron:")],
+    [ks("- id: mcp"), ks("McpToolTrigger")],
 ]
 const KESTRA_NOTES = {
     [ks("io.kestra.plugin.git.Clone") + 1]:
@@ -156,12 +164,20 @@ const KESTRA_NOTES = {
             ))}
         </TabGroup>
     </div>
-    <div class="middle">
+    <div class="flow-head">
+        <p class="side-title">{HOW.kestraTitle}</p>
         <p class="hint">{HOW.calloutHint}</p>
+    </div>
+    <div class="middle">
         <ol class="pairs" aria-label="What each part of the job template becomes">
             {CALLOUTS.map((pair, i) => (
                 <li>
-                    <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-lines={pair.lines}>
+                    <button
+                        type="button"
+                        class:list={{ extra: pair.extra }}
+                        aria-pressed={i === 0 ? "true" : "false"}
+                        data-lines={pair.lines}
+                    >
                         <span>{pair.from}</span>
                         <Icon name="mdi:arrow-right" />
                         <span>{pair.to}</span>
@@ -171,7 +187,6 @@ const KESTRA_NOTES = {
         </ol>
     </div>
     <div class="side">
-        <p class="side-title">{HOW.kestraTitle}</p>
         <AwxCode
             title="linux_patching.yaml"
             code={KESTRA_FLOW}
@@ -299,11 +314,19 @@ const KESTRA_NOTES = {
     .translate {
         grid-template-columns: 17rem minmax(0, 1fr);
         align-items: start;
-        gap: 1.5rem 1rem;
+        gap: 0.625rem 1rem;
 
-        // Row 1: the controller, full width. Row 2: callouts and the file.
+        // Row 1: the controller, full width. Row 2: callouts and the file,
+        // under their own label.
         .controller {
             grid-column: 1 / -1;
+            margin-bottom: 1rem;
+        }
+
+        .flow-head {
+            display: grid;
+            grid-column: 1 / -1;
+            gap: 0.125rem;
         }
 
         .side {
@@ -411,7 +434,6 @@ const KESTRA_NOTES = {
         font-size: 0.75rem;
         line-height: 1.45;
         color: var(--muted);
-        text-align: center;
     }
 
     .pairs {
@@ -461,6 +483,33 @@ const KESTRA_NOTES = {
                 border-color: var(--ks-content-link);
                 background: color-mix(in srgb, var(--ks-content-link) 10%, var(--panel));
                 box-shadow: inset 3px 0 0 var(--ks-content-link);
+            }
+
+            // An addition rather than a mapping from a controller screen.
+            &.extra {
+                --accent: #7a5cf5;
+
+                border-style: dashed;
+                border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+                background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+
+                :global(html.dark) & {
+                    --accent: #a796ff;
+                }
+
+                :global(svg) {
+                    color: var(--accent);
+                }
+
+                &:hover {
+                    border-color: var(--accent);
+                }
+
+                &[aria-pressed="true"] {
+                    border-color: var(--accent);
+                    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+                    box-shadow: inset 3px 0 0 var(--accent);
+                }
             }
         }
     }

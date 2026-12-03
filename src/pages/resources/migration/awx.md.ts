@@ -97,10 +97,10 @@ export const GET: APIRoute = async ({ site }) => {
         [
             `## ${HOW.title}`,
             HOW.lead.join("  \n"),
-            `${HOW.controllerTitle}, in ${HOW.controllers.join(" and ")}:\n\n${HOW.screens
+            `${HOW.controllerTitle}:\n\n${HOW.screens
                 .map((label) => `- ${label}`)
                 .join("\n")}`,
-            numbered(HOW.callouts),
+            numbered([...HOW.callouts, HOW.extraCallout]),
             `${HOW.kestraTitle}:\n\n${fence("yaml", KESTRA_FLOW)}`,
         ].join("\n\n"),
         [

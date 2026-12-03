@@ -153,13 +153,13 @@ export const HOW = {
         "In AWX or AAP, setting it up takes four screens: the template, its survey, a credential and a schedule.",
         "In Kestra, all of it lives in one flow file.",
     ],
-    controllerTitle: "Four controller screens",
+    controllerTitle: "In AWX or AAP, this job takes four screens",
     // A screen recording fills the left side on desktop; the four
     // screenshots stand in for it on small screens and with reduced motion.
     // See MEDIA in AwxScene.astro.
     controllers: ["AWX", "AAP"],
     screens: ["Job template details", "Survey", "Machine credential", "Schedule"],
-    kestraTitle: "One flow file",
+    kestraTitle: "In Kestra, one flow file covers all of it",
     // Each callout highlights its lines in the flow. See CALLOUTS in
     // AwxScene.astro for the line ranges.
     callouts: [
@@ -169,6 +169,8 @@ export const HOW = {
         "Credential → secret()",
         "Schedule → Schedule trigger",
     ],
+    // Not a mapping: something the flow adds, with no controller screen.
+    extraCallout: "AI agents → MCP trigger",
     calloutHint: "Select one to highlight its part of the flow.",
     // Kept from the lab versions line that used to sit under the result.
     versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 8, else say 2.1 (pre-release)",
