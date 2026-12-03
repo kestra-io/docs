@@ -2,6 +2,15 @@
 import { Icon } from "astro-icon/components"
 import PixelEdges from "~/components/about/PixelEdges.astro"
 import Rails from "~/components/platform/Rails.astro"
+import { HULL, SPRITE } from "~/components/home/rocket"
+
+const SHIP = SPRITE.filter((_, y) => y % 3 === 0).flatMap((row, y) =>
+    [...row]
+        .filter((_, x) => x % 3 === 0)
+        .flatMap((ink, x) =>
+            ink === "." ? [] : [{ x, y, fill: `rgb(${HULL[ink].join(",")})` }],
+        ),
+)
 
 const CLAIM =
     'Unify every workflow. Own your control plane<span class="brand-dot" aria-hidden="true"></span><span class="visually-hidden">.</span>'
@@ -13,6 +22,31 @@ const CLAIM =
         <span class="light lavender"></span>
         <span class="light graphite"></span>
     </div>
+    <div class="planet" aria-hidden="true">
+        <span class="haze"></span>
+        <span class="atmosphere"></span>
+        <span class="rim"></span>
+        <span class="limb"></span>
+    </div>
+    <div class="orbits" aria-hidden="true">
+        <span class="orbit" style="--gap: 12rem"></span>
+        <span class="orbit" style="--gap: 30rem"></span>
+        <span class="orbit" style="--gap: 54rem"></span>
+        <span class="orbit" style="--gap: 84rem"></span>
+    </div>
+    <div class="path" aria-hidden="true">
+        <svg class="ship" viewBox="0 0 17 17" shape-rendering="crispEdges">
+            {SHIP.map((c) => <rect x={c.x} y={c.y} width="1" height="1" fill={c.fill} />)}
+        </svg>
+        <span class="spark" style="--y: -0.3rem; --delay: 0s"></span>
+        <span class="spark" style="--y: 0.35rem; --delay: -0.3s"></span>
+        <span class="spark" style="--y: 0rem; --delay: -0.6s"></span>
+        <span class="spark" style="--y: -0.55rem; --delay: -0.9s"></span>
+        <span class="spark" style="--y: 0.6rem; --delay: -1.2s"></span>
+        <span class="spark" style="--y: 0.15rem; --delay: -0.45s"></span>
+        <span class="spark" style="--y: -0.15rem; --delay: -1.05s"></span>
+    </div>
+    <span class="horizon" aria-hidden="true"></span>
     <PixelEdges left="tall" right="wide" />
     <Rails dark top="none" bottom="none" lines={false}>
         <div class="content">
@@ -49,6 +83,10 @@ const CLAIM =
     @use "/src/assets/styles/hero" as *;
 
     .hero {
+        --night: #050506;
+        --size: 84rem;
+        --rise: 5rem;
+
         position: relative;
         isolation: isolate;
         overflow: hidden;
@@ -56,12 +94,19 @@ const CLAIM =
         flex-direction: column;
         justify-content: center;
         margin-top: -67px;
-        padding: calc(67px + 4rem) 0 4rem;
+        padding: calc(67px + 4rem) 0 8.5rem;
         color: #ffffff;
         background: #050506;
         border-bottom: 1px solid var(--ks-border-primary);
 
         @include hero-size(standard);
+
+        @include media-breakpoint-down(lg) {
+            --size: 60rem;
+            --rise: 5rem;
+
+            padding-bottom: 10.5rem;
+        }
 
         @include media-breakpoint-down(md) {
             padding: calc(67px + 3rem) 0 3.5rem;
@@ -69,6 +114,309 @@ const CLAIM =
 
         :global(.pixel-edges .edge) {
             background: rgba(190, 176, 255, 0.16);
+        }
+
+        > :global(.container-xl) {
+            position: relative;
+            z-index: 1;
+        }
+    }
+
+    .planet {
+        position: absolute;
+        z-index: 0;
+        bottom: calc(var(--rise) - var(--size));
+        left: 50%;
+        width: var(--size);
+        aspect-ratio: 1;
+        translate: -50% 0;
+        border-radius: 50%;
+        background:
+            linear-gradient(transparent 20%, var(--night) 48%),
+            radial-gradient(
+                ellipse 62% 26% at 50% 0%,
+                rgba(200, 200, 216, 0.24),
+                rgba(130, 130, 150, 0.1) 40%,
+                transparent 72%
+            ),
+            var(--night);
+        pointer-events: none;
+
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .orbits {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        mask: radial-gradient(
+            ellipse 36rem 15rem at 50% 50%,
+            rgba(0, 0, 0, 0.15) 40%,
+            #000
+        );
+        pointer-events: none;
+    }
+
+    .orbits,
+    .path {
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .orbit,
+    .path {
+        position: absolute;
+        bottom: calc(var(--rise) - var(--size) / 2);
+        left: 50%;
+        width: calc(var(--size) + var(--gap));
+        aspect-ratio: 1;
+        translate: -50% 50%;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .orbit {
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .path {
+        --gap: 6rem;
+
+        z-index: 1;
+        rotate: -46deg;
+        animation: orbit 30s linear infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            rotate: -24deg;
+            animation: none;
+        }
+    }
+
+    .spark {
+        position: absolute;
+        top: var(--y);
+        left: calc(50% - 1.25rem);
+        width: 3px;
+        height: 3px;
+        background: #b8b0ff;
+        box-shadow: 0 0 6px rgba(140, 120, 255, 0.9);
+        opacity: 0;
+        animation: spark 1.5s linear infinite var(--delay);
+
+        &:nth-of-type(even) {
+            background: #ff04fe;
+            box-shadow: 0 0 6px rgba(255, 4, 254, 0.7);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            display: none;
+        }
+    }
+
+    @keyframes spark {
+        0% {
+            opacity: 0;
+            translate: 0 -50%;
+        }
+
+        15% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+            translate: -3.5rem -50%;
+            scale: 0.5;
+        }
+    }
+
+    .ship {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 2.5rem;
+        translate: -50% -50%;
+        filter: drop-shadow(0 0 10px rgba(92, 84, 255, 0.55));
+    }
+
+    @keyframes orbit {
+        0% {
+            rotate: -46deg;
+        }
+
+        82% {
+            rotate: 46deg;
+        }
+
+        100% {
+            rotate: 314deg;
+        }
+    }
+
+    .limb {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: conic-gradient(
+            from -90deg,
+            transparent 0deg,
+            #3a26ff 22deg,
+            #5f4dff 52deg,
+            rgba(216, 214, 236, 0.45) 80deg,
+            rgba(255, 255, 255, 0.55) 90deg,
+            rgba(216, 214, 236, 0.45) 100deg,
+            #5f4dff 128deg,
+            #3a26ff 158deg,
+            transparent 180deg
+        );
+        mask:
+            radial-gradient(
+                farthest-side,
+                transparent calc(100% - 16px),
+                #000 100%
+            ),
+            linear-gradient(#000 15%, transparent 46%);
+        mask-composite: intersect;
+    }
+
+    .atmosphere {
+        position: absolute;
+        z-index: -1;
+        inset: -20rem;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle closest-side,
+            transparent calc(100% - 20rem),
+            rgba(80, 56, 255, 0.5) calc(100% - 20rem + 1px),
+            rgba(70, 44, 255, 0.22) calc(100% - 18rem),
+            rgba(60, 30, 240, 0.08) calc(100% - 14rem),
+            transparent calc(100% - 9rem)
+        );
+        mask:
+            conic-gradient(
+                from -90deg,
+                #000 0deg,
+                #000 45deg,
+                transparent 78deg,
+                transparent 102deg,
+                #000 135deg,
+                #000 360deg
+            ),
+            linear-gradient(#000 4%, transparent 46%);
+        mask-composite: intersect;
+    }
+
+    .rim {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+            circle closest-side,
+            transparent 82%,
+            rgba(50, 28, 220, 0.16) 92%,
+            rgba(72, 48, 255, 0.5) 98.5%,
+            rgba(118, 100, 255, 0.7) 100%
+        );
+        mask:
+            conic-gradient(
+                from -90deg,
+                #000 0deg,
+                #000 40deg,
+                transparent 75deg,
+                transparent 105deg,
+                #000 140deg,
+                #000 360deg
+            ),
+            linear-gradient(#000 20%, transparent 48%);
+        mask-composite: intersect;
+    }
+
+    .haze {
+        position: absolute;
+        z-index: -1;
+        top: -7rem;
+        left: 50%;
+        width: 44rem;
+        height: 16rem;
+        translate: -50% 0;
+        background: radial-gradient(
+            closest-side,
+            rgba(230, 230, 242, 0.1),
+            rgba(200, 200, 220, 0.04) 55%,
+            transparent
+        );
+    }
+
+    .horizon {
+        position: absolute;
+        z-index: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1px;
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.08) 12%,
+            rgba(95, 77, 255, 0.55) 32%,
+            rgba(224, 220, 255, 0.95) 50%,
+            rgba(95, 77, 255, 0.55) 68%,
+            rgba(255, 255, 255, 0.08) 88%,
+            transparent 100%
+        );
+        pointer-events: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 15%;
+            right: 15%;
+            bottom: 0;
+            height: 9rem;
+            background: radial-gradient(
+                ellipse 50% 100% at 50% 100%,
+                rgba(120, 100, 255, 0.4),
+                rgba(70, 44, 255, 0.14) 45%,
+                transparent 75%
+            );
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -1px;
+            width: 22rem;
+            height: 3px;
+            translate: -50% 0;
+            border-radius: 50%;
+            background: radial-gradient(
+                closest-side,
+                #ffffff,
+                rgba(190, 180, 255, 0.6) 50%,
+                transparent
+            );
+            filter: blur(1.5px);
+            animation: horizon 6s ease-in-out infinite alternate;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &::after {
+                animation: none;
+            }
+        }
+    }
+
+    @keyframes horizon {
+        from {
+            opacity: 0.7;
+        }
+
+        to {
+            opacity: 1;
         }
     }
 
@@ -115,23 +463,18 @@ const CLAIM =
         animation: glow-drift 28s ease-in-out infinite alternate;
 
         &.violet {
-            top: -30%;
-            left: 11%;
-            width: 78%;
-            height: 135%;
+            left: 10%;
+            bottom: -35%;
+            width: 80%;
+            height: 95%;
+            filter: blur(24px);
             background: radial-gradient(
-                closest-side,
-                rgba(84, 66, 255, 0.3),
-                rgba(72, 84, 255, 0.08) 55%,
-                transparent
+                ellipse 50% 60% at 50% 70%,
+                rgba(84, 66, 255, 0.22),
+                rgba(72, 56, 255, 0.07) 55%,
+                transparent 80%
             );
-
-            @include media-breakpoint-down(lg) {
-                top: 28%;
-                left: -20%;
-                width: 140%;
-                height: 85%;
-            }
+            animation: none;
         }
 
         &.lavender {
