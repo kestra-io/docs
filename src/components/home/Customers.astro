@@ -328,6 +328,10 @@ const {
     .customers {
         position: relative;
         background: var(--ks-background-body);
+
+        &:has(.foot) {
+            border-bottom: 1px solid var(--ks-border-primary);
+        }
     }
 
     .grid {
