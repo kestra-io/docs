@@ -120,7 +120,7 @@
 
             <div class="navbar-collapse" :class="{ show: isOpen }" id="main-header">
                 <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
-                    <li class="nav-item">
+                    <li class="nav-item" @mouseover="closeDesktopMenu">
                         <a
                             class="nav-link text-nowrap"
                             href="/why-kestra"
