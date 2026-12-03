@@ -62,7 +62,7 @@
                     @click="globalClick(true)"
                     href="https://kestra.io/slack"
                     target="_blank"
-                    class="d-none d-lg-inline-flex align-items-center slack-link me-2"
+                    class="d-none d-lg-inline-flex d-xl-none d-xxl-inline-flex align-items-center slack-link me-2"
                     aria-label="Slack"
                 >
                     <Slack
@@ -74,7 +74,7 @@
                 </a>
                 <GithubButton
                     :small="true"
-                    class="d-none d-lg-inline-block"
+                    class="d-none d-lg-inline-block d-xl-none d-xxl-inline-block"
                 />
                 <a
                     @click="globalClick(true)"
@@ -120,6 +120,15 @@
 
             <div class="navbar-collapse" :class="{ show: isOpen }" id="main-header">
                 <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
+                    <li class="nav-item">
+                        <a
+                            class="nav-link text-nowrap"
+                            href="/why-kestra"
+                            @click="globalClick(true)"
+                        >
+                            <span>Why Kestra</span>
+                        </a>
+                    </li>
                     <li
                         class="nav-item dropdown"
                         @mouseover="mouseOver('product', $event)"
