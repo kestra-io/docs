@@ -16,7 +16,7 @@ const { items, title = "Frequently asked questions" } = Astro.props
 <section class="ee-faq" aria-labelledby="ee-faq">
     <div class="container-xl">
         <div class="grid">
-            <header class="head">
+            <div class="head">
                 <h2 id="ee-faq">
                     <slot name="title">{title}</slot>
                 </h2>
@@ -33,7 +33,7 @@ const { items, title = "Frequently asked questions" } = Astro.props
                         Security overview <Icon name="mdi:arrow-right" />
                     </a>
                 </div>
-            </header>
+            </div>
             <div class="list">
                 <Faq {items} showHeader={false} client:visible />
             </div>
