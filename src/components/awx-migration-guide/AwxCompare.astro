@@ -1,35 +1,31 @@
 ---
-import { Image } from "astro:assets"
 import TabGroup from "~/components/common/TabGroup.astro"
 import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
+import AwxShot from "./AwxShot.astro"
+import AwxTranscript from "./AwxTranscript.astro"
 import { SURVEY, rich } from "./guide"
 import { API_CURL } from "./lab"
 import awxSurvey from "./assets/awx-survey-launch.png"
 import kestraApp from "./assets/kestra-app-form.png"
 import aapSurvey from "./assets/aap-survey-launch.png"
-import claudeMcp from "./assets/claude-mcp-request.png"
-import kestraExecutions from "./assets/kestra-executions-list.png"
 
 // In SURVEY.controllers order.
 const SURVEYS = [
     {
         src: awxSurvey,
-        alt: "AWX launch dialog for the linux-patching job template, survey step: Environment set to prod and Packages to update set to jq",
+        alt: "AWX launch dialog for the linux-patching job template, on the Survey step: Environment set to prod and Packages to update set to jq",
     },
     {
         src: aapSurvey,
-        alt: "AAP Prompt on Launch dialog for the linux-patching job template, survey step: Environment set to prod and Packages to update set to openssl",
+        alt: "AAP Prompt on Launch page for the linux-patching job template, on the Survey step: Environment set to prod and Packages to update set to jq",
     },
 ]
 const APP_ALT =
     "Kestra App Patch Linux hosts for the linux_patching flow: a form with Environment set to prod, Packages to update set to jq and Ticket set to OPS-4821, above a Patch hosts button"
-
-const AGENT_ALT =
-    "Claude Code session: the request Patch openssl on our prod Linux hosts, ticket OPS-4821, then a call to the patch_linux_hosts tool of the Kestra MCP server with environment prod, packages openssl and the ticket, and Claude's reply with a table showing ok for linux-prod-01 and linux-prod-02"
-const HISTORY_ALT =
-    "Kestra executions list for linux_patching: three runs in the Success state on Dec 3, 2026, lasting 9.73s, 11.05s and 12.46s. The earliest carries the label ticket:OPS-4821 and a trigger icon"
-const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
+// Half the stage on desktop, full width on phones.
+const DISPLAY = 618
+const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 618px"
 ---
 
 <section class="awx-compare" aria-labelledby="awx-survey-title">
@@ -50,15 +46,11 @@ const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
                         {SURVEY.controllers.map((item, i) => (
                             <TabPanel group="awx-survey" index={i + 1}>
                                 <figure class="shot">
-                                    <Image
+                                    <AwxShot
                                         src={SURVEYS[i].src}
                                         alt={SURVEYS[i].alt}
-                                        data-awx-zoom
-                                        width={SURVEYS[i].src.width}
-                                        height={SURVEYS[i].src.height}
-                                        widths={[600, 1200, SURVEYS[i].src.width]}
+                                        display={DISPLAY}
                                         sizes={SIZES}
-                                        loading="lazy"
                                     />
                                     <figcaption set:html={rich(item.caption)} />
                                 </figure>
@@ -74,28 +66,15 @@ const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
                             <TabPanel group="awx-doors" index={i + 1}>
                                 <figure class="shot">
                                     {door.kind === "app" && (
-                                        <Image
+                                        <AwxShot
                                             src={kestraApp}
                                             alt={APP_ALT}
-                                            data-awx-zoom
-                                            width={kestraApp.width}
-                                            height={kestraApp.height}
-                                            widths={[600, 1200, kestraApp.width]}
+                                            display={DISPLAY}
                                             sizes={SIZES}
-                                            loading="lazy"
                                         />
                                     )}
                                     {door.kind === "agent" && (
-                                        <Image
-                                            src={claudeMcp}
-                                            alt={AGENT_ALT}
-                                            data-awx-zoom
-                                            width={claudeMcp.width}
-                                            height={claudeMcp.height}
-                                            widths={[600, 1200, claudeMcp.width]}
-                                            sizes={SIZES}
-                                            loading="lazy"
-                                        />
+                                        <AwxTranscript {...SURVEY.agent} />
                                     )}
                                     {door.kind === "curl" && (
                                         <AwxCode title="Terminal" code={API_CURL} lang="terminal" />
@@ -106,19 +85,7 @@ const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
                         ))}
                     </TabGroup>
                 </div>
-                <figure class="shot">
-                    <Image
-                        src={kestraExecutions}
-                        alt={HISTORY_ALT}
-                        data-awx-zoom
-                        width={kestraExecutions.width}
-                        height={kestraExecutions.height}
-                        widths={[720, 1200, kestraExecutions.width]}
-                        sizes="(max-width: 1199px) 100vw, 1200px"
-                        loading="lazy"
-                    />
-                    <figcaption set:html={rich(SURVEY.history.caption)} />
-                </figure>
+                <p class="after">{SURVEY.after}</p>
             </div>
         </div>
     </div>
@@ -180,6 +147,15 @@ const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
         :global(.ks-tab-panel) {
             padding: 0.75rem;
         }
+    }
+
+    .after {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--ks-content-primary);
+        text-align: center;
     }
 
     .shot {

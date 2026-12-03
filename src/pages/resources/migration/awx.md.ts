@@ -24,8 +24,6 @@ import {
 import awxSurvey from "~/components/awx-migration-guide/assets/awx-survey-launch.png"
 import aapSurvey from "~/components/awx-migration-guide/assets/aap-survey-launch.png"
 import awxSchedule from "~/components/awx-migration-guide/assets/awx-schedule.png"
-import claudeMcp from "~/components/awx-migration-guide/assets/claude-mcp-request.png"
-import kestraExecutions from "~/components/awx-migration-guide/assets/kestra-executions-list.png"
 import awxJobOutput from "~/components/awx-migration-guide/assets/awx-job-output.png"
 import kestraApp from "~/components/awx-migration-guide/assets/kestra-app-form.png"
 import kestraExecution from "~/components/awx-migration-guide/assets/kestra-execution-logs.png"
@@ -112,8 +110,8 @@ export const GET: APIRoute = async ({ site }) => {
                 [
                     `### ${item.label}`,
                     i === 0
-                        ? image(awxSurvey, "AWX launch dialog for the linux-patching job template, survey step")
-                        : image(aapSurvey, "AAP Prompt on Launch dialog for the linux-patching job template, survey step"),
+                        ? image(awxSurvey, "AWX launch dialog for the linux-patching job template, on the Survey step")
+                        : image(aapSurvey, "AAP Prompt on Launch page for the linux-patching job template, on the Survey step"),
                     item.caption,
                 ].join("\n\n"),
             ),
@@ -124,12 +122,17 @@ export const GET: APIRoute = async ({ site }) => {
                         ? image(kestraApp, "Kestra App form for the linux_patching flow")
                         : door.kind === "curl"
                           ? fence("", API_CURL)
-                          : image(claudeMcp, "A request in Claude that starts linux_patching through the Kestra MCP server"),
+                          : [
+                                `${SURVEY.agent.title}:`,
+                                `> ${SURVEY.agent.request}`,
+                                fence("", `${SURVEY.agent.call}\n${SURVEY.agent.result}`),
+                                SURVEY.agent.reply,
+                                table(SURVEY.agent.table.head, SURVEY.agent.table.rows),
+                            ].join("\n\n"),
                     door.caption,
                 ].join("\n\n"),
             ),
-            image(kestraExecutions, "Kestra executions list with three successful linux_patching runs"),
-            SURVEY.history.caption,
+            SURVEY.after,
         ].join("\n\n"),
         `## ${PLAN_TITLE}\n\n${plan}`,
         `## ${COSTS.title}\n\n${columns(COSTS.columns)}`,

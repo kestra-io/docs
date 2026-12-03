@@ -1,9 +1,9 @@
 ---
-import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import TabGroup from "~/components/common/TabGroup.astro"
 import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
+import AwxShot from "./AwxShot.astro"
 import type { StepVisual } from "./guide"
 import { INVENTORY_TERMINAL, LAUNCH_TASK, lineOf } from "./lab"
 import awxJobOutput from "./assets/awx-job-output.png"
@@ -19,7 +19,9 @@ const INVENTORY_SHOW: [number, number][] = [
     [1, 10],
     [lineOf(INVENTORY_TERMINAL, "job_templates list"), INVENTORY_TERMINAL.split("\n").length],
 ]
-const SIZES = "(max-width: 991px) 100vw, 980px"
+// The step's visual column on desktop, full width below it.
+const DISPLAY = 896
+const SIZES = "(max-width: 991px) 100vw, 896px"
 
 // One tab each, in the order of the step's labels.
 const RESULTS = [
@@ -57,16 +59,7 @@ const RESULTS = [
                 {RESULTS.map((shot, i) => (
                     <TabPanel group="awx-results" index={i + 1}>
                         <figure>
-                            <Image
-                                src={shot.src}
-                                alt={shot.alt}
-                                data-awx-zoom
-                                width={shot.src.width}
-                                height={shot.src.height}
-                                widths={[720, 1440, shot.src.width]}
-                                sizes={SIZES}
-                                loading="lazy"
-                            />
+                            <AwxShot src={shot.src} alt={shot.alt} display={DISPLAY} sizes={SIZES} />
                             <figcaption>{shot.caption}</figcaption>
                         </figure>
                     </TabPanel>
@@ -89,15 +82,11 @@ const RESULTS = [
     {visual.kind === "schedule" && (
         <div class="shots">
             <figure>
-                <Image
+                <AwxShot
                     src={awxSchedule}
                     alt="AWX schedule details for weekly-patch on the linux-patching job template: the toggle is Off, with a first run on 1/3/2026 at 2:00 AM UTC, repeating every week on Saturday"
-                    data-awx-zoom
-                    width={awxSchedule.width}
-                    height={awxSchedule.height}
-                    widths={[720, 1440, awxSchedule.width]}
+                    display={DISPLAY}
                     sizes={SIZES}
-                    loading="lazy"
                 />
                 <figcaption>{visual.caption}</figcaption>
             </figure>

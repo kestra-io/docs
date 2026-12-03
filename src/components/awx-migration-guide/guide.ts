@@ -204,9 +204,30 @@ export const SURVEY = {
             caption: "One `curl` call starts the flow. Your ServiceNow catalog item, chat bot or developer portal starts it the same way. Add a Webhook trigger to the flow and an alert from your monitoring starts it too, with no rulebook or separate event server to set up.",
         },
     ],
-    history: {
-        caption: "The `linux_patching` executions: one run from the Kestra App, one from the API and one from Claude through MCP. Same flow, same history.",
+    // Transcribed from the lab's Claude Code session.
+    agent: {
+        title: "Claude Code, connected to Kestra's MCP server",
+        request: "Patch openssl on our prod Linux hosts. Ticket OPS-4821.",
+        call: 'kestra - patch_linux_hosts (MCP)(environment: "prod", packages: "openssl", ticket: "OPS-4821")',
+        result: `{
+  "environment": "prod",
+  "ticket": "OPS-4821",
+  "hosts": {
+    "linux-prod-01": "ok",
+    "linux-prod-02": "ok"
+  },
+  "packages": "openssl"
+}`,
+        reply: "I ran the Kestra patch flow for `openssl` on prod under ticket OPS-4821. It updated one host at a time, and it reported success on both:",
+        table: {
+            head: ["Host", "Result"],
+            rows: [
+                ["linux-prod-01", "ok"],
+                ["linux-prod-02", "ok"],
+            ],
+        },
     },
+    after: "Three requests from three places, one flow, one audit trail.",
 }
 
 export const PLAN_TITLE = "Migration Plan in 4 Steps"

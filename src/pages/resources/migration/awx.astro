@@ -182,7 +182,7 @@ const howToData = {
             showSteps={false}
             stacked
             foot={null}
-            height="40rem"
+            height="auto"
         >
             <AwxScene slot="scene-0" />
         </HowItWorks>
@@ -238,6 +238,15 @@ const howToData = {
     /* The AWX schedule's rrule is the longest hero line; fit it in the panel */
     :global(.hero-visual .snippet) {
         font-size: 10.5px;
+    }
+
+    /* The controller scene sets its own height: a recording above the flow */
+    @media (min-width: 992px) {
+        :global(.scene:has(> [data-awx-scene])) {
+            position: relative;
+            inset: auto;
+            padding: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
+        }
     }
 
     /* The section's conclusion, centered under its columns */

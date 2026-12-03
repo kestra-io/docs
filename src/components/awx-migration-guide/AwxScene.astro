@@ -1,10 +1,11 @@
 ---
-import { Image, getImage } from "astro:assets"
+import { getImage } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import TabGroup from "~/components/common/TabGroup.astro"
 import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
 import { HOW } from "./guide"
+import AwxShot from "./AwxShot.astro"
 import { KESTRA_FLOW, lineOf } from "./lab"
 import awxVideoWebm from "./assets/awx-four-screens.webm"
 import awxVideoMp4 from "./assets/awx-four-screens.mp4"
@@ -23,7 +24,7 @@ import aapSchedule from "./assets/aap-schedule.png"
 
 const poster = async (src: ImageMetadata) => (await getImage({ src, format: "webp" })).src
 
-// In HOW.controllers order. A recording fills the left side on desktop; the
+// In HOW.controllers order. A recording fills the top row on desktop; the
 // four screenshots, in HOW.screens order, stand in for it on small screens
 // and with reduced motion.
 const MEDIA = [
@@ -76,7 +77,9 @@ const MEDIA = [
         ],
     },
 ]
-const SCREEN_SIZES = "(max-width: 767px) 50vw, 480px"
+// Two per row up to the desktop breakpoint, four per row above it.
+const SCREEN_DISPLAY = 480
+const SCREEN_SIZES = "(max-width: 991px) 50vw, 320px"
 
 const ks = (needle: string) => lineOf(KESTRA_FLOW, needle)
 
@@ -139,15 +142,11 @@ const KESTRA_NOTES = {
                     <div class="screens">
                         {media.screens.map((screen, n) => (
                             <figure>
-                                <Image
+                                <AwxShot
                                     src={screen.src}
                                     alt={screen.alt}
-                                    data-awx-zoom
-                                    width={screen.src.width}
-                                    height={screen.src.height}
-                                    widths={[480, 960, screen.src.width]}
+                                    display={SCREEN_DISPLAY}
                                     sizes={SCREEN_SIZES}
-                                    loading="lazy"
                                 />
                                 <figcaption>{HOW.screens[n]}</figcaption>
                             </figure>
@@ -291,24 +290,20 @@ const KESTRA_NOTES = {
         @include tokens;
 
         display: grid;
-        align-items: center;
         gap: 1rem;
         width: 100%;
-        height: 100%;
         color: var(--text);
         font-size: 0.75rem;
     }
 
     .translate {
-        grid-template-columns: minmax(0, 1fr) 17rem minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr);
-        align-items: center;
-        // Keeps the stage's height from growing with an expanded file.
-        min-height: 0;
-        overflow: hidden;
+        grid-template-columns: 17rem minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem 1rem;
 
-        .middle {
-            align-self: center;
+        // Row 1: the controller, full width. Row 2: callouts and the file.
+        .controller {
+            grid-column: 1 / -1;
         }
 
         .side {
@@ -316,7 +311,6 @@ const KESTRA_NOTES = {
             flex-direction: column;
             gap: 0.5rem;
             min-width: 0;
-            max-height: 100%;
         }
 
         .side-title {
@@ -339,7 +333,7 @@ const KESTRA_NOTES = {
 
         .screens {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 0.5rem;
 
             figure {
@@ -372,55 +366,32 @@ const KESTRA_NOTES = {
             video {
                 display: block;
                 width: 100%;
-                height: 100%;
+                height: auto;
                 border: 1px solid var(--line);
                 border-radius: 8px;
                 background: #fff;
-                object-fit: contain;
             }
         }
 
         @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
             .recording {
                 display: block;
-                min-height: 0;
             }
 
             .screens {
                 display: none;
             }
-
-            // The recording takes the whole left side of the stage.
-            .controller {
-                align-self: stretch;
-                height: 100%;
-
-                :global(.ks-tabs) {
-                    display: flex;
-                    flex: 1 1 auto;
-                    flex-direction: column;
-                    min-height: 0;
-                }
-
-                :global(.ks-tab-panel:not([hidden])) {
-                    flex: 1 1 auto;
-                    grid-template-rows: minmax(0, 1fr);
-                    min-height: 0;
-                }
-            }
         }
 
-        :global(.awx-code.fit) {
-            min-height: 0;
+        :global(.awx-code.fit pre) {
+            max-height: 30rem;
         }
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: none;
-            overflow: visible;
 
-            .side {
-                max-height: none;
+            .screens {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             :global(.awx-code.fit pre) {
