@@ -13,15 +13,17 @@ faq:
     answer: "Run pwd and ls -a to check where you are. If the project folder is elsewhere, cd into it. If the folder has no .git directory, clone the repository with git clone, or run git init if it is a new project. If GIT_DIR is set in your environment, unset it."
   - question: "Why do I get fatal: not a git repository in Docker?"
     answer: "Most .dockerignore files exclude .git, so COPY . . copies the source code without the repository metadata. A RUN git describe or git rev-parse command in the Dockerfile then fails. Pass the version as a build argument instead, for example docker build --build-arg GIT_SHA=$(git rev-parse --short HEAD)."
+  - question: "Why does git pull say fatal: not a git repository?"
+    answer: "git pull, git status, git log and git push all need a repository, so they all print this error when run outside one. Run them from the project folder. If you are in the right folder and still get it, check that .git exists and that .git/HEAD is not empty or corrupted."
   - question: "What is the difference between not a git repository and does not appear to be a git repository?"
     answer: "fatal: not a git repository is about your local folder: Git cannot find a .git directory. fatal: 'origin' does not appear to be a git repository is about a remote: the remote name or URL in your repository is wrong or missing. Check it with git remote -v and fix it with git remote add or git remote set-url."
   - question: "What does fatal: not in a git directory mean?"
     answer: "It comes from git config when an option that only works inside a repository, such as --local, runs outside one. Recent Git versions print --local can only be used inside a git repository instead. The fix is the same: run the command from inside the repository."
 ---
 
-> **TL;DR** — `fatal: not a git repository (or any of the parent directories): .git` means Git searched the current folder and every folder above it without finding a `.git` directory. Run the command from inside the project, clone the repository if the folder was copied or downloaded as a ZIP, or unset `GIT_DIR`. In Docker and CI, the usual cause is a build step that never received the `.git` directory.
+> **TL;DR** — `fatal: not a git repository (or any of the parent directories): .git` means Git found no `.git` directory in the current folder or any folder above it. Check where you are with `pwd`, then `cd` into the project folder. If the folder has no `.git`, run `git clone <url>` for an existing project or `git init` for a new one. In Docker and CI, the usual cause is a step that never received the `.git` directory.
 
-Every Git command that reads history or branches needs a repository. When you run one, Git does not assume the current folder is the project root: it looks for `.git` in the current folder, then in its parent, and so on up to `/`. If it reaches the top without finding one, it stops with this error.
+Every Git command that reads history or branches needs a repository: `git status`, `git pull`, `git log`, `git push` all fail with this "not a git repository" error when run outside one. When you run one, Git does not assume the current folder is the project root: it looks for `.git` in the current folder, then in its parent, and so on up to `/`. If it reaches the top without finding one, it stops with this error.
 
 ```text
 $ cd /tmp && git status
@@ -29,6 +31,8 @@ fatal: not a git repository (or any of the parent directories): .git
 ```
 
 ## How to fix it, in order
+
+Most cases are solved by the first step. Work down the list until `git status` works.
 
 ### 1. Check where you are
 
@@ -84,6 +88,18 @@ In a submodule or a linked worktree, `.git` is a small file, not a directory. It
 git submodule update --init --recursive   # submodules
 git worktree prune                         # stale worktrees
 ```
+
+### 5. Repair a corrupted HEAD or a deleted .git
+
+Git only treats a folder as a repository if `.git/HEAD` is valid. After a crash or a disk-full error, `HEAD` can end up empty, and every command reports `fatal: not a git repository` even though `.git` is there:
+
+```bash
+cat .git/HEAD                          # should print: ref: refs/heads/main
+echo 'ref: refs/heads/main' > .git/HEAD   # use your branch name
+git status
+```
+
+If the `.git` directory itself was deleted, the local history is gone. Clone the repository again into a new folder and copy your uncommitted files over.
 
 ## Errors that look similar
 

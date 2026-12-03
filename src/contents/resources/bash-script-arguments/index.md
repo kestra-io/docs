@@ -1,8 +1,8 @@
 ---
-title: "Bash Script Arguments: $1, $@, $#, getopts and Named Flags"
+title: "Bash Arguments: How to Pass and Read Command Line Arguments in a Bash Script"
 description: "How a bash script reads command line arguments: positional parameters, the special parameters $#, $@ and $*, default and required values, getopts for short flags, a loop for long named options, and how to pass typed inputs to a bash script from a Kestra flow."
-metaTitle: "Bash Script Arguments: $1, $@, $#, getopts and Flags"
-metaDescription: "Pass and read bash script arguments: $1 to ${10}, $# to count them, \"$@\" to loop, defaults with ${1:-}, getopts for flags, and named --long options."
+metaTitle: "Bash Arguments: Pass and Read Command Line Arguments"
+metaDescription: "Bash script arguments: pass command line arguments, read them with $1 and \"$@\", count them with $#, add defaults, a -h help option, and getopts flags."
 tag: "infrastructure"
 date: 2026-12-01
 slug: "bash-script-arguments"
@@ -13,6 +13,8 @@ faq:
     answer: "Use $#. It holds the number of positional arguments passed to the script, not counting the script name in $0. A common guard is: if [ \"$#\" -lt 2 ]; then echo \"Usage: $0 <env> <count>\" >&2; exit 1; fi."
   - question: "What is the difference between $@ and $* in bash?"
     answer: "Unquoted, they behave the same. Quoted, \"$@\" expands to one word per argument and keeps spaces inside each argument, while \"$*\" joins all arguments into a single string. Use \"$@\" to loop over arguments or forward them to another command."
+  - question: "How do I pass all arguments to another command in bash?"
+    answer: "Use \"$@\" with the double quotes, for example exec python app.py \"$@\" or my_function \"$@\". It passes every argument unchanged, including arguments that contain spaces. Without the quotes, or with \"$*\", arguments are split or joined and the receiving command gets something different."
   - question: "How do I access the 10th argument in a bash script?"
     answer: "Use braces: ${10}. Without them, bash reads $10 as $1 followed by the character 0."
   - question: "How do I add flags like -v or -f file to a bash script?"
@@ -21,13 +23,13 @@ faq:
     answer: "Yes, with parameter expansion. ${1:-staging} returns staging when $1 is empty or unset, and ${1:?message} stops the script with that message when the argument is missing."
 ---
 
-> **TL;DR** — A bash script reads its command line arguments through positional parameters: `$1`, `$2`, and `${10}` beyond nine. `$#` holds the number of arguments and `"$@"` expands to all of them, one word each. Use `${1:-default}` for optional values, `getopts` for short flags like `-v` or `-f file`, and a `while`/`case` loop for named `--long` options.
+> **TL;DR** — To pass arguments to a bash script, list them after the script name: `./deploy.sh staging 3`. Inside the script, `$1` is the first argument, `$2` the second, `${10}` the tenth. `$#` holds the number of arguments and `"$@"` all of them. Use `${1:-default}` for optional values, `getopts` for flags like `-v` or `-f file`, and a `while`/`case` loop for named `--long` options.
 
-A script that takes arguments can run in more than one place: the same `cleanup.sh` works for staging and production, for 7 days or 30. This page covers how bash reads those arguments, how to validate them before the script does anything, and how to parse flags, with examples you can paste into a terminal.
+Bash arguments let the same script run in more than one place: one `cleanup.sh` for staging and production, for 7 days or 30. This page covers how bash reads command line arguments, how to validate them before the script does anything, how to add a help option and flags, and how arguments work inside functions, with examples you can paste into a terminal.
 
 ## How to pass arguments to a bash script
 
-Arguments go after the script name, separated by spaces:
+Bash arguments go after the script name, separated by spaces, and the script reads them as `$1`, `$2`, and so on:
 
 ```bash
 ./backup.sh production /var/data
@@ -74,7 +76,7 @@ for f in "$@"; do echo "[$f]"; done
 # [file two.txt]
 ```
 
-Use `"$@"`, with the quotes, whenever the script loops over its arguments or passes them on, for example `exec python app.py "$@"`.
+Use `"$@"`, with the quotes, whenever the script loops over its arguments or passes all arguments on to another command, for example `exec python app.py "$@"`.
 
 ## Check the number of arguments
 
@@ -173,6 +175,21 @@ How the option string `":e:d:n"` reads:
 
 After the loop, `$OPTIND` points to the first argument that is not an option, so `shift $((OPTIND - 1))` leaves only the remaining arguments in `"$@"`.
 
+### Add a -h help option
+
+A script that takes flags should explain them. Add `h` to the option string and print the usage line, to stdout and with exit code 0 since the user asked for it:
+
+```bash
+while getopts ":e:d:nh" opt; do
+  case "$opt" in
+    h) echo "Usage: $0 -e <environment> [-d <days>] [-n] <directory>..."; exit 0 ;;
+    # ... other options as above
+  esac
+done
+```
+
+Calling `usage` from the `:` and `\?` branches, as in the script above, shows the same text when someone passes a wrong option.
+
 ## Named arguments and long options
 
 `getopts` does not handle long options such as `--env production`. The portable way is a `while` loop over `"$@"` with a `case` per option:
@@ -198,6 +215,23 @@ echo "env=$env_name verbose=$verbose remaining: $*"
 ```
 
 This accepts both `--env production` and `--env=production`, and stops at `--` or at the first argument that is not an option. The external `getopt` command (without the `s`) also parses long options, but its behavior differs between Linux and macOS, so scripts meant to run on both usually parse by hand.
+
+## Arguments inside bash functions
+
+Inside a function, `$1`, `$2`, `$#` and `"$@"` refer to the arguments of the function call, not to the script's arguments. To use the script's arguments in a function, pass them explicitly:
+
+```bash
+#!/usr/bin/env bash
+
+greet() {
+  echo "Hello, $1 ($# argument(s) received)"
+}
+
+greet "$1"      # pass one script argument
+greet "$@"      # pass all script arguments
+```
+
+Calling `greet` with no arguments leaves `$1` empty inside the function, even when the script itself received arguments.
 
 ## Pass arguments to a bash script from Kestra
 
