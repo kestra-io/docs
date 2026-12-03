@@ -2,41 +2,49 @@
 import { Icon } from "astro-icon/components"
 import EnterpriseHero from "~/components/enterprise/EnterpriseHero.astro"
 import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
-import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
-import { dockerCommandUnix, highlightCommand, SHELL_SYNTAX } from "./docker"
-
-const totalPlugins = await fetchTotalPluginsCount()
+import {
+    composeCommand,
+    dockerCommandUnix,
+    helmCommand,
+    highlightCommand,
+    SHELL_SYNTAX,
+} from "./docker"
 
 const TAGS = [
-    "Declarative",
-    "Any Language",
-    `${totalPlugins}+ Plugins`,
-    "API-First",
-    "No Lock-in",
+    "Open Source",
     "Self-Hosted",
-    "Cloud",
+    "Kubernetes",
+    "AWS, GCP, Azure",
+    "Air-Gapped",
+    "Kestra Cloud",
 ]
 
-const dockerCommand =
-    dockerCommandUnix
+const animate = (command: string) =>
+    command
         .split("\n")
         .map(
             (line, idx) =>
                 `<span class="line" style="--i: ${idx}">${highlightCommand(line)}</span>`,
         )
         .join("\n") + '<span class="cursor" aria-hidden="true"></span>'
+
+const SCENES = [
+    { label: "Test locally", code: animate(dockerCommandUnix) },
+    { label: "Deploy on Kubernetes", code: animate(helmCommand) },
+    { label: "Run on a VM", code: animate(composeCommand) },
+]
 ---
 
 <div class="gs-hero">
     <EnterpriseHero
         headingId="get-started-hero"
         eyebrow="Get Started"
-        title="Stop Writing Glue Code. Start Orchestrating."
+        title="Test Locally. Run in Production Anywhere."
         size="tall"
         buttons={[
             {
-                label: "Read the docs",
-                href: "/docs/tutorial",
+                label: "Get started",
+                href: "#setup-steps-h",
                 solid: true,
                 chevron: true,
             },
@@ -44,9 +52,10 @@ const dockerCommand =
         ]}
     >
         <Fragment slot="lead">
-            One YAML file. Any language. {totalPlugins}+ integrations.
-            <br />
-            Your first workflow runs in under 2 minutes.
+            Test your first workflow locally in 2 minutes with Docker, then
+            deploy Kestra on AWS, Google Cloud, Azure, Kubernetes, or your own
+            servers. Scale with Enterprise, or skip self-hosting with Kestra
+            Cloud.
         </Fragment>
         <ul class="tags" slot="details">
             {TAGS.map((tag) => (
@@ -70,7 +79,7 @@ const dockerCommand =
                                 height="16"
                             />
                         </span>
-                        Run this. That's it.
+                        <span data-hero-label>{SCENES[0].label}</span>
                     </span>
                     <button
                         class="copy"
@@ -83,7 +92,7 @@ const dockerCommand =
                         <Icon name="mdi:check" class="icon-check" />
                     </button>
                 </figcaption>
-                <pre tabindex="0"><code set:html={dockerCommand} /></pre>
+                <pre tabindex="0">{SCENES.map((scene, idx) => <code data-hero-scene={scene.label} hidden={idx !== 0} set:html={scene.code} />)}</pre>
             </figure>
         </div>
     </EnterpriseHero>
@@ -99,10 +108,33 @@ const dockerCommand =
             if (button.dataset.wired) continue
             button.dataset.wired = "true"
 
+            const terminal = button.closest<HTMLElement>(".terminal")
+            const scenes = [
+                ...(terminal?.querySelectorAll<HTMLElement>(
+                    "[data-hero-scene]",
+                ) ?? []),
+            ]
+            const label =
+                terminal?.querySelector<HTMLElement>("[data-hero-label]")
+            let current = 0
+            if (
+                scenes.length > 1 &&
+                !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+                window.setInterval(() => {
+                    scenes[current].hidden = true
+                    current = (current + 1) % scenes.length
+                    const next = scenes[current]
+                    const fresh = next.cloneNode(true) as HTMLElement
+                    fresh.hidden = false
+                    next.replaceWith(fresh)
+                    scenes[current] = fresh
+                    if (label) label.textContent = fresh.dataset.heroScene ?? ""
+                }, 6000)
+            }
+
             button.addEventListener("click", () => {
-                const command = button
-                    .closest(".terminal")
-                    ?.querySelector("code")
+                const command = scenes[current]
                 void copyWithFeedback(
                     button,
                     command?.textContent?.trimEnd() ?? "",
@@ -434,6 +466,10 @@ const dockerCommand =
         }
     }
 
+    pre {
+        min-height: calc(7 * 1.85em + 3.25rem);
+    }
+
     code {
         display: block;
         padding: 0;
@@ -441,6 +477,10 @@ const dockerCommand =
         font: inherit;
         color: inherit;
         white-space: pre;
+
+        &[hidden] {
+            display: none;
+        }
 
         @include media-breakpoint-down(md) {
             white-space: pre-wrap;
