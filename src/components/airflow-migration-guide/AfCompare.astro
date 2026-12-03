@@ -118,27 +118,11 @@ const AF_TABS = [
     "mdi:code-tags",
     "mdi:alert-outline",
 ]
-
-interface Props {
-    // Only the slider, with no section or heading around it.
-    bare?: boolean
-    // Accessible name of the slider.
-    label?: string
-    // Corner labels for the left and right sides.
-    labels?: [string, string]
-}
-
-const { bare = false, label = "Compare the Airflow DAG with the Kestra flow", labels } = Astro.props
-
-// With both slots filled, they take the place of the Airflow and Kestra mocks.
-const custom = Astro.slots.has("before") && Astro.slots.has("after")
-const Root = bare ? "div" : "section"
 ---
 
-<Root class={bare ? undefined : "af-compare"} aria-labelledby={bare ? undefined : "af-compare-title"}>
-    <div class={bare ? undefined : "container-xl"}>
-        <div class={bare ? undefined : "rails"}>
-            {!bare && (
+<section class="af-compare" aria-labelledby="af-compare-title">
+    <div class="container-xl">
+        <div class="rails">
             <header class="head">
                 <h2 id="af-compare-title">The Airflow UI next to Kestra</h2>
                 <p>
@@ -148,16 +132,8 @@ const Root = bare ? "div" : "section"
                     and .expand() becomes a Loop.
                 </p>
             </header>
-            )}
-            <div class={bare ? undefined : "stage"}>
+            <div class="stage">
                 <div class="compare" data-af-compare>
-                    {custom ? (
-                    <>
-                        <div class="layer"><slot name="before" /></div>
-                        <div class="layer after" data-ks><slot name="after" /></div>
-                    </>
-                    ) : (
-                    <>
                     <div
                         class="layer af"
                         role="img"
@@ -357,21 +333,13 @@ const Root = bare ? "div" : "section"
                             </div>
                         </div>
                     </div>
-                    </>
-                    )}
-                    {labels && (
-                        <>
-                            <span class="side-label left" aria-hidden="true">{labels[0]}</span>
-                            <span class="side-label right" aria-hidden="true">{labels[1]}</span>
-                        </>
-                    )}
                     <input
                         type="range"
                         min="0"
                         max="100"
                         step="0.1"
                         value="50"
-                        aria-label={label}
+                        aria-label="Compare the Airflow DAG with the Kestra flow"
                     />
                     <div class="handle" aria-hidden="true">
                         <span class="knob">
@@ -383,7 +351,7 @@ const Root = bare ? "div" : "section"
             </div>
         </div>
     </div>
-</Root>
+</section>
 
 <script>
     const ORDER = ["daily", "get_astronauts", "print_astronaut_craft"]
@@ -398,8 +366,6 @@ const Root = bare ? "div" : "section"
                 input.addEventListener("input", () =>
                     root.style.setProperty("--pos", `${input.value}%`),
                 )
-                // Slotted layers have no execution feed to animate.
-                if (!ks.querySelector("[data-feed]")) return
 
                 const lines = [...ks.querySelectorAll<HTMLElement>(".line")]
                 const nodes = [
@@ -1182,32 +1148,6 @@ const Root = bare ? "div" : "section"
 
         :global(.f) {
             color: #718bfe;
-        }
-    }
-
-    .layer.after {
-        clip-path: inset(0 0 0 var(--pos));
-    }
-
-    .side-label {
-        position: absolute;
-        top: 0.5rem;
-        z-index: 1;
-        padding: 0.125rem 0.5rem;
-        border-radius: 4px;
-        background: rgba(10, 11, 13, 0.78);
-        font-size: 0.75rem;
-        font-weight: 600;
-        line-height: 1.5;
-        color: #ffffff;
-        pointer-events: none;
-
-        &.left {
-            left: 0.5rem;
-        }
-
-        &.right {
-            right: 0.5rem;
         }
     }
 

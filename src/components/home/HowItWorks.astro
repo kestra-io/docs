@@ -305,7 +305,13 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
             <header class:list={["head", { stacked }]}>
                 <h2 id={headingId}>{title}</h2>
                 <div>
-                    {lead && <p>{lead}</p>}
+                    {lead && (
+                        <p>
+                            {stacked
+                                ? lead.split("\n").map((line) => <span>{line}</span>)
+                                : lead}
+                        </p>
+                    )}
                 </div>
             </header>
 
@@ -878,7 +884,16 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
             grid-template-columns: minmax(0, 1fr);
 
             p {
-                max-width: calc(40rem + 2 * var(--inset));
+                max-width: calc(54rem + 2 * var(--inset));
+            }
+
+            // One line of the lead per row, set close together.
+            span {
+                display: block;
+
+                & + span {
+                    margin-top: 0.25rem;
+                }
             }
         }
     }

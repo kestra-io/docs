@@ -89,7 +89,7 @@ export const GET: APIRoute = async ({ site }) => {
         `## ${COMPARE.title}\n\n${table(["", ...COMPARE.columns], COMPARE.rows.map((r) => [r.label, ...r.values]))}\n\n${COMPARE.moreLead}: ${links(COMPARE.more)}`,
         [
             `## ${HOW.title}`,
-            HOW.lead,
+            HOW.lead.join("  \n"),
             ...HOW.controllers.map(
                 (controller) =>
                     `${HOW.controllerTitle}, ${controller.label}:\n\n${[
@@ -104,7 +104,7 @@ export const GET: APIRoute = async ({ site }) => {
         ].join("\n\n"),
         [
             `## ${SURVEY.title}`,
-            SURVEY.lead,
+            SURVEY.lead.join("  \n"),
             ...SURVEY.controllers.map((item) =>
                 [
                     `### ${item.label}`,

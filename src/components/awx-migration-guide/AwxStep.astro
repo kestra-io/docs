@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
-import AfCompare from "~/components/airflow-migration-guide/AfCompare.astro"
+import TabGroup from "~/components/common/TabGroup.astro"
+import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
 import type { StepVisual } from "./guide"
 import Placeholder from "./Placeholder.astro"
@@ -20,15 +21,15 @@ const INVENTORY_SHOW: [number, number][] = [
 ]
 const SIZES = "(max-width: 991px) 100vw, 980px"
 
-// Left and right sides of the slider.
+// One tab each, in the order of the step's labels.
 const RESULTS = [
     {
-        slot: "before",
+        caption: visual.kind === "results" ? visual.awxCaption : "",
         src: awxJobOutput,
         alt: "AWX job output for linux-patching: PLAY and TASK lines for linux-prod-01 and linux-prod-02, ending with the PLAY RECAP, ok=2 changed=1 failed=0 on each host",
     },
     {
-        slot: "after",
+        caption: visual.kind === "results" ? visual.kestraCaption : "",
         src: kestraExecution,
         alt: "Kestra execution logs for linux_patching: the same PLAY and TASK lines streamed as INFO entries, ending with the PLAY RECAP, ok=2 changed=1 failed=0 on each host",
     },
@@ -46,24 +47,31 @@ const RESULTS = [
     )}
     {visual.kind === "results" && (
         <div class="shots">
-            <AfCompare bare label={visual.sliderLabel} labels={visual.labels}>
-                {RESULTS.map((shot) => (
-                    <Image
-                        slot={shot.slot}
-                        src={shot.src}
-                        alt={shot.alt}
-                        width={shot.src.width}
-                        height={shot.src.height}
-                        widths={[720, 1440, shot.src.width]}
-                        sizes={SIZES}
-                        loading="lazy"
-                    />
+            <TabGroup
+                id="awx-results"
+                label={visual.tabsLabel}
+                variant="segmented"
+                flush
+                tabs={visual.labels.map((label) => ({ label }))}
+            >
+                {RESULTS.map((shot, i) => (
+                    <TabPanel group="awx-results" index={i + 1}>
+                        <figure>
+                            <Image
+                                src={shot.src}
+                                alt={shot.alt}
+                                data-awx-zoom
+                                width={shot.src.width}
+                                height={shot.src.height}
+                                widths={[720, 1440, shot.src.width]}
+                                sizes={SIZES}
+                                loading="lazy"
+                            />
+                            <figcaption>{shot.caption}</figcaption>
+                        </figure>
+                    </TabPanel>
                 ))}
-            </AfCompare>
-            <figcaption>
-                <span><strong>{visual.labels[0]}.</strong> {visual.awxCaption}</span>
-                <span><strong>{visual.labels[1]}.</strong> {visual.kestraCaption}</span>
-            </figcaption>
+            </TabGroup>
         </div>
     )}
     {visual.kind === "launch" && (
@@ -83,6 +91,21 @@ const RESULTS = [
     )}
 </figure>
 
+<script>
+    import zoom from "medium-zoom/dist/pure"
+
+    // The site's zoom script only wires docs pages, so attach it here.
+    function wire() {
+        const images = document.querySelectorAll<HTMLImageElement>(
+            "img[data-awx-zoom]:not(.medium-zoom-image)",
+        )
+        if (images.length) zoom(images, { background: "#0A0B0D" })
+    }
+
+    wire()
+    document.addEventListener("astro:page-load", wire)
+</script>
+
 <style lang="scss">
     .awx-step {
         display: grid;
@@ -94,25 +117,26 @@ const RESULTS = [
         text-align: left;
     }
 
-    /* B on the left of the slider, D on the right */
+    /* B and D, one per tab */
     .shots {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0.5rem;
+        min-width: 0;
 
-        // Both captures share one frame, cut to the AWX capture's shape.
+        figure {
+            display: grid;
+            gap: 0.375rem;
+            margin: 0;
+        }
+
         img {
             display: block;
             width: 100%;
-            height: 100%;
-            aspect-ratio: 2088 / 852;
-            object-fit: cover;
-            object-position: left top;
+            height: auto;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 8px;
+            cursor: zoom-in;
         }
 
         figcaption {
-            display: grid;
-            gap: 0.125rem;
             font-size: 0.8125rem;
             line-height: 1.45;
             color: var(--ks-content-secondary);

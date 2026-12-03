@@ -147,7 +147,12 @@ export const COMPARE = {
 export const HOW = {
     headingId: "awx-how-title",
     title: "Four Controller Screens, One Flow File",
-    lead: "Take a job template that patches Linux hosts. In AWX or AAP, setting it up takes four screens: the template, its survey, a credential and a schedule. In Kestra, all of it lives in one flow file.",
+    // One line each on the page.
+    lead: [
+        "Take a job template that patches Linux hosts.",
+        "In AWX or AAP, setting it up takes four screens: the template, its survey, a credential and a schedule.",
+        "In Kestra, all of it lives in one flow file.",
+    ],
     controllerTitle: "Four controller screens",
     // Placeholders until the lab captures arrive. The recording fills the
     // left side on desktop; the four screenshots stand in for it on small
@@ -184,14 +189,17 @@ export const HOW = {
         "Credential → secret()",
         "Schedule → Schedule trigger",
     ],
-    calloutHint: "Select a row to highlight its lines in the flow.",
+    calloutHint: "Select one to highlight its part of the flow.",
     // Kept from the lab versions line that used to sit under the result.
     versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 8, else say 2.1 (pre-release)",
 }
 
 export const SURVEY = {
     title: "Beyond the Survey: One Flow, Many Front Doors",
-    lead: "A survey is the request form built into AWX and AAP. Only people with a controller login can use it, and teams that outgrow it often end up building their own portal. In Kestra the same flow takes requests from wherever your teams already work, and every request is tracked the same way.",
+    lead: [
+        "A survey is the request form built into AWX and AAP. Only people with a controller login can use it, and teams that outgrow it often end up building their own portal.",
+        "In Kestra the same flow takes requests from wherever your teams already work, and every request is tracked the same way.",
+    ],
     controllers: [
         { label: "AWX", caption: "The survey on the `linux-patching` job template." },
         {
@@ -232,7 +240,7 @@ export type StepVisual =
     | {
           kind: "results"
           label: string
-          sliderLabel: string
+          tabsLabel: string
           labels: [string, string]
           awxCaption: string
           kestraCaption: string
@@ -262,12 +270,12 @@ export const STEPS: {
             `Move one job template end to end before planning the rest. Pick one that runs often and that people request through a survey. If you want a pattern to start from, the [Ansible orchestration page](${ANSIBLE}) has several examples with blueprints, including rolling patch waves.`,
             "Use the same playbook, the same execution environment image, the same hosts and the same inputs, then compare the job output in the controller with the execution in Kestra. You can do this on your own with the open source edition, or run it as a proof of concept with our engineers.",
         ],
-        cta: { label: "Plan a Proof of Concept", href: "/demo" },
+        cta: HERO.ctas[1],
         visual: {
             kind: "results",
-            label: "The job output in AWX on the left and the execution in Kestra on the right, with a slider to compare them",
-            sliderLabel: "Compare the AWX job output with the Kestra execution",
-            labels: ["AWX", "Kestra"],
+            label: "The job output in AWX and the execution in Kestra, one per tab",
+            tabsLabel: "Job output",
+            labels: ["AWX job", "Kestra execution"],
             awxCaption: "The AWX job for linux-patching, ending with the PLAY RECAP.",
             kestraCaption: "The Kestra execution, ending with the same recap.",
         },

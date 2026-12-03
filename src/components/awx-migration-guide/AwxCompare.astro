@@ -27,7 +27,7 @@ const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
         <div class="rails">
             <header class="head">
                 <h2 id="awx-survey-title">{SURVEY.title}</h2>
-                <p>{SURVEY.lead}</p>
+                <p>{SURVEY.lead.map((line) => <span>{line}</span>)}</p>
             </header>
             <div class="stage">
                 <div class="doors">
@@ -111,6 +111,19 @@ const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 640px"
 
     .head {
         @include head;
+
+        // One line of the lead per row, set close together.
+        p {
+            max-width: 54rem;
+        }
+
+        span {
+            display: block;
+
+            & + span {
+                margin-top: 0.25rem;
+            }
+        }
     }
 
     .stage {

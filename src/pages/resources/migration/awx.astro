@@ -177,7 +177,7 @@ const howToData = {
         <HowItWorks
             headingId={HOW.headingId}
             title={HOW.title}
-            lead={HOW.lead}
+            lead={HOW.lead.join("\n")}
             steps={[{ title: HOW.title, text: "" }]}
             showSteps={false}
             stacked

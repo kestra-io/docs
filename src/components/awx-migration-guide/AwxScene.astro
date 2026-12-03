@@ -86,10 +86,11 @@ const KESTRA_NOTES = {
         </TabGroup>
     </div>
     <div class="middle">
+        <p class="hint">{HOW.calloutHint}</p>
         <ol class="pairs" aria-label="What each part of the job template becomes">
-            {CALLOUTS.map((pair) => (
+            {CALLOUTS.map((pair, i) => (
                 <li>
-                    <button type="button" aria-pressed="false" data-lines={pair.lines}>
+                    <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-lines={pair.lines}>
                         <span>{pair.from}</span>
                         <Icon name="mdi:arrow-right" />
                         <span>{pair.to}</span>
@@ -97,7 +98,6 @@ const KESTRA_NOTES = {
                 </li>
             ))}
         </ol>
-        <p class="hint">{HOW.calloutHint}</p>
     </div>
     <div class="side">
         <p class="side-title">{HOW.kestraTitle}</p>
@@ -133,6 +133,10 @@ const KESTRA_NOTES = {
                     }
                     return lines
                 })
+
+            // The first row starts selected, to show the rows can be clicked.
+            const first = buttons.find((button) => button.getAttribute("aria-pressed") === "true")
+            if (first) for (const line of linesOf(first)) line.classList.add("hl")
 
             for (const button of buttons)
                 button.addEventListener("click", () => {
