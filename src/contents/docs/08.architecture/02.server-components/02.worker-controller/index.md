@@ -92,7 +92,7 @@ To check whether this happens in your deployment, look for these metrics and log
 
 An occasional resubmission is expected, for example during a network interruption or a Worker Controller restart. If these counters keep increasing, check the load balancers and proxies between your Workers and Worker Controllers.
 
-To recover lost jobs faster, lower `sync-timeout`, and lower `sync-interval` with it. Keep `sync-timeout` above `sync-interval`, ideally at least twice as long, or a Worker reconnects between two reports even when its stream is healthy. Shorter intervals add traffic and work on the Worker Controller.
+To recover lost jobs faster, lower `sync-timeout`, and lower `sync-interval` with it. Keep `sync-timeout` above `sync-interval`, or a Worker reconnects between two reports even when its stream is healthy. With the defaults, one report can go unacknowledged without a reconnection. Shorter intervals add traffic and work on the Worker Controller.
 
 ## Storage access through the Worker Controller
 
