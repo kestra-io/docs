@@ -57,13 +57,13 @@ Implementing a well-structured AI pipeline moves AI development from an artisana
 
 *   **Reproducibility and Version Control:** By automating the entire workflow and versioning data, code, and models, pipelines ensure that experiments and results are fully reproducible. This is essential for debugging, auditing, and building on past work.
 *   **Scalability and Efficiency:** Automated pipelines can handle massive datasets and complex models without manual intervention, allowing teams to scale their AI initiatives efficiently. They optimize resource usage and reduce the time spent on repetitive tasks.
-*   **Reliability and Error Handling:** A managed pipeline includes robust error handling, automated retries, and alerting mechanisms. This makes the system more resilient to transient failures and reduces the operational burden on engineering teams, helping to [solve common orchestration problems](/resources/infrastructure/orchestration-problems-complexity).
+*   **Reliability and Error Handling:** A managed pipeline includes robust error handling, automated retries, and alerting mechanisms. This makes the system more resilient to transient failures and reduces the operational burden on engineering teams, helping to [solve common orchestration problems](/resources/orchestration).
 *   **Faster Deployment and Iteration:** Automation dramatically shortens the cycle from model development to production deployment. This agility allows organizations to iterate faster, respond to changing business needs, and get AI-powered products to market more quickly.
 *   **Governance and Auditability:** With a centralized orchestration system, every action, data transformation, and model deployment is logged and auditable. This provides the transparency and control needed to meet compliance requirements and ensure responsible AI practices. As [data and AI workflows converge](/blogs/2026-03-05-data-eng-trends-2026), this unified governance becomes indispensable.
 
 ## Building and Automating Your AI Pipeline with Kestra
 
-While the benefits are clear, building and managing AI pipelines presents significant challenges. Teams often struggle with fragmented tools, brittle custom scripts, and a lack of visibility across the data, infrastructure, and ML domains. Kestra provides a unified, declarative control plane to [orchestrate AI workflows](/docs/ai-tools/ai-workflows) and overcome these hurdles.
+While the benefits are clear, building and managing AI pipelines presents significant challenges. Teams often struggle with fragmented tools, brittle custom scripts, and a lack of visibility across the data, infrastructure, and ML domains. Kestra provides a unified, declarative control plane to [orchestrate AI workflows](/docs/ai-orchestration/ai-agents#call-an-llm-as-a-task) and overcome these hurdles.
 
 A single pipeline is straightforward. Running dozens of them alongside inference, evaluation and agents is where [AI orchestration best practices](/resources/ai/ai-orchestration) start to matter.
 

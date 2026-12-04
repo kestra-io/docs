@@ -47,7 +47,7 @@ errors:
 ```
 
 :::alert{type="info"}
-Note that we hide the Slack Webhook URL with a secret expression to not expose private endpoints or credentials. Follow our [Open-source Secrets guide](../../15.how-to-guides/secrets/index.md) or check out the [Enterprise Edition](../../oss-vs-paid/index.md) to incorporate your own external [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
+Note that we hide the Slack Webhook URL with a secret expression to not expose private endpoints or credentials. Follow our [Open-source Secrets guide](../../06.concepts/04.secret/index.md#secrets-in-open-source) or check out the [Enterprise Edition](../../oss-vs-paid/index.md) to incorporate your own external [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
 :::
 
 Taking our flow from earlier stages, we can add a Slack alert on an execution error like the following:
@@ -291,6 +291,7 @@ Next, you can dive into:
 - [Architecture](../../08.architecture/index.mdx)
 - [Workflow Components](../../05.workflow-components/index.mdx)
 - [Key concepts](../../06.concepts/index.mdx)
-- [Plugins](/plugins) to integrate with external systems
+- [Plugins](/plugins) to integrate with external systems.
 - [Deployments](../../10.administrator-guide/index.mdx) to deploy Kestra to production.
 - [Scripts](../../16.scripts/index.mdx)
+- [Kestra Academy](https://academy.kestra.io) for guided courses and certifications.

@@ -31,7 +31,7 @@ The console organizes instance-wide administration into five sections:
 | **Instance** | Overview, System Overview, Services, Kill Switch, Announcements |
 | **Tenants** | Create, edit, and delete tenants; configure dedicated storage and secrets backends per tenant |
 | **Instance IAM** | Users and Service Accounts that exist at the instance level, independently of any tenant |
-| **Infrastructure** | Worker Groups, Worker Queues, Versioned Plugins, MCP Servers |
+| **Infrastructure** | Worker Groups, Worker Queues, MCP Servers |
 | **Governance** | Instance-level Policies and Audit Logs across all tenants |
 
 ## Exiting Instance Owner
@@ -50,19 +50,13 @@ When you launch Kestra for the first time, the [setup wizard](../../01.overview/
 
 ### Through the CLI
 
-To create a new user with the Instance Owner privilege:
+An existing Instance Owner can create another one with [`kestractl`](../../../kestra-cli/kestractl/index.md#users). In `kestractl`, the Instance Owner privilege is set with the `--superadmin` flag:
 
 ```bash
-kestra auths users create admin@kestra.io TopSecret42 --instance-owner
-
-# with tenant scoping:
-kestra auths users create <username> <password> \
---tenant=<tenant-id> --instance-owner
+kestractl users create --email admin@kestra.io --user-password 'TopSecret42' --superadmin
 ```
 
-:::alert{type="info"}
-`--superadmin` is a deprecated alias for `--instance-owner` and still works.
-:::
+`kestractl` authenticates against a running instance, so it can't create the first Instance Owner. Use the setup wizard or the configuration below for that.
 
 ### Through configuration
 
@@ -95,6 +89,15 @@ The user's detail page includes an Instance Owner toggle:
 ![Instance Owner toggle in the user edit page](./superadmin_switch.png)
 
 ### Through the CLI
+
+With [`kestractl`](../../../kestra-cli/kestractl/index.md), pass the user's ID:
+
+```bash
+kestractl users set-super-admin <user_id> --super-admin        # grant
+kestractl users set-super-admin <user_id> --super-admin=false  # revoke
+```
+
+The `kestra` server CLI takes the username instead and writes directly to the database:
 
 ```bash
 kestra auths users set-instance-owner admin@kestra.io true   # grant

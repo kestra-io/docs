@@ -10,6 +10,10 @@ Modern automation requires human oversight for critical decisions. Kestra enable
 
 ## Add human approval steps to workflows
 
+Use the [`Approval` task](../../05.workflow-components/23.approvals/index.md) to pause a flow until a reviewer approves or denies it, then run different tasks for each decision. In Kestra Enterprise, you can also [assign reviewers and track every request](../../07.enterprise/02.governance/approvals/index.md) on the **Approvals** page.
+
+The examples below use the older `Pause` and `HumanTask` tasks, which only wait to be resumed.
+
 ## What is Human-in-the-Loop Automation?
 
 Human-in-the-loop (HITL) automation combines automated tasks with human decision points. Kestra implements this through:
@@ -62,7 +66,7 @@ tasks:
     type: io.kestra.plugin.core.flow.Pause
     onResume:
       - id: approved
-        type: BOOLEAN
+        type: BOOL
         description: Approve this request?
       - id: reason
         type: STRING
@@ -99,7 +103,7 @@ Add approval steps with structured inputs to any workflow:
     type: io.kestra.plugin.core.flow.Pause
     onResume:
       - id: approved
-        type: BOOLEAN
+        type: BOOL
         displayName: Approve this request?
       - id: reason
         type: STRING
@@ -365,7 +369,7 @@ Since Kestra 0.24, there’s [no longer](https://github.com/kestra-io/kestra/pul
      type: io.kestra.plugin.core.flow.Pause
      onResume:
        - id: signoff
-         type: BOOLEAN
+         type: BOOL
          required: true
    ```
 3. **Configure Notifications** – Use Slack, Teams, or Email plugins to notify users about pending approvals:

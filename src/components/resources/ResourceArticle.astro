@@ -102,6 +102,7 @@ const faqSchema =
     title={metaTitle}
     description={metaDescription}
     image={staticImage?.src}
+    noindex={page.noindex}
 >
     <section>
         <Fragment slot="head">
@@ -175,7 +176,11 @@ const faqSchema =
         {hubResources ? (
             <ResourceList resources={hubResources} tag={page.tag} />
         ) : (
-            <SimilarResources currentId={post.id} tag={page.tag} />
+            <SimilarResources
+                currentId={post.id}
+                tag={page.tag}
+                relatedIds={page.related}
+            />
         )}
         {faqItems.length > 0 && (
             <div class="resource-faq">

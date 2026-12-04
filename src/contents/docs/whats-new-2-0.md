@@ -7,6 +7,10 @@ description: Overview of every major feature, capability, and behavior change in
 version: ">= 2.0.0"
 ---
 
+:::alert{type="info"}
+Kestra 2.1 is now available. See the [2.1 release blog post](/blogs/release-2-1) for the highlights and the [2.1 changelog](./releases/01.changelog/v2.1.0/index.md) for every change.
+:::
+
 Kestra 2.0 is a major release introducing AI-native orchestration, redesigned governance, and significant infrastructure improvements.
 
 <div class="video-container">
@@ -21,7 +25,7 @@ Native AI capabilities built into the platform for flow authoring, agent orchest
 
 ### AI Copilot
 
-The [AI Copilot](./ai-tools/01.ai-copilot/index.md) has been redesigned as a persistent sidebar with three modes:
+The [AI Copilot](./develop-with-ai/01.ai-copilot/index.md) has been redesigned as a persistent sidebar with three modes:
 
 - **Ask** — answers questions about Kestra using docs-grounded responses
 - **Edit** — generates and iteratively refines flow YAML with a confirmation step before applying changes
@@ -31,15 +35,15 @@ Context pills attach the resource you are viewing automatically. The Copilot rea
 
 ### AI Agents
 
-[AI Agents](./ai-tools/05.ai-agents/index.md) let you build agentic pipelines using LLM task orchestration within flows. Agents emit usage metrics so you can track token consumption per execution.
+[AI Agents](./ai-orchestration/01.ai-agents/index.md) let you build agentic pipelines using LLM task orchestration within flows. Agents emit usage metrics so you can track token consumption per execution.
 
 ### AI RAG Workflows
 
-[RAG Workflows](./ai-tools/07.ai-rag-workflows/index.md) provide native support for retrieval-augmented generation pipelines, including vector store integration and chunking tasks.
+[RAG Workflows](./ai-orchestration/02.ai-rag-workflows/index.md) provide native support for retrieval-augmented generation pipelines, including vector store integration and chunking tasks.
 
 ### MCP Server and MCP Tool Trigger
 
-The [Kestra MCP server](./ai-tools/03.mcp-server/index.md) exposes flows as tools AI agents can call. The complementary [MCP Tool Trigger](./05.workflow-components/07.triggers/06.mcp-tool-trigger/index.md) lets flows be invoked directly by MCP-compatible agents. [Agent Skills](./ai-tools/04.agent-skills/index.md) extend this with reusable tool definitions.
+An MCP server in [MCP Flows](./ai-orchestration/03.mcp-server/index.md) exposes flows as tools AI agents can call. The complementary [MCP Tool Trigger](./05.workflow-components/07.triggers/06.mcp-tool-trigger/index.md) lets flows be invoked directly by MCP-compatible agents. [Agent Skills](./develop-with-ai/03.agent-skills/index.md) extend this with reusable tool definitions.
 
 ---
 
@@ -145,7 +149,7 @@ Improvements to the tools and workflows used to build and manage flows.
 
 ### VS Code extension: Namespace files
 
-The [VS Code extension](./version-control-cicd/05.vscode/index.md) now supports three namespace file commands: **Open namespace** (mounts a namespace as a live folder), **Upload file to namespace**, and **Sync folder to namespace**. The `kestra.namespaceFiles.exclude` setting controls which files are skipped during upload and sync.
+The [VS Code extension](./ide-extensions/01.vscode/index.md) now supports three namespace file commands: **Open namespace** (mounts a namespace as a live folder), **Upload file to namespace**, and **Sync folder to namespace**. The `kestra.namespaceFiles.exclude` setting controls which files are skipped during upload and sync.
 
 ### Plugin file renderers
 
@@ -165,7 +169,7 @@ A new `FORM` input type groups related inputs into a labeled multi-step wizard i
 
 ### `kestractl` IAM commands
 
-The `kestractl` CLI now supports IAM management: roles, role bindings, service accounts, and invitations. See the [kestractl reference](./kestra-cli/kestractl/index.md).
+The [`kestractl`](./kestra-cli/kestractl/index.md#installation) CLI now supports IAM management: roles, role bindings, service accounts, and invitations. See the [kestractl reference](./kestra-cli/kestractl/index.md).
 
 ### Plugin Artifacts
 

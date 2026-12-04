@@ -39,7 +39,7 @@ tasks:
         message: "region={{ item.value }} index={{ item.index }}"
 ```
 
-When iterating over JSON objects, `item.value` is a JSON string. Use `fromJson(item.value).field` to access properties — `item.value.field` does not work.
+When iterating over JSON objects, set `parseValues: true` so that `item.value` is a map and you can read fields with `item.value.field`. Without it, `item.value` is a JSON string and every expression needs `fromJson(item.value).field`.
 
 ```yaml
 tasks:
@@ -48,11 +48,14 @@ tasks:
     values:
       - {"id": 101, "email": "a@example.com"}
       - {"id": 102, "email": "b@example.com"}
+    parseValues: true
     tasks:
       - id: log
         type: io.kestra.plugin.core.log.Log
-        message: "User {{ fromJson(item.value).id }} -> {{ fromJson(item.value).email }}"
+        message: "User {{ item.value.id }} -> {{ item.value.email }}"
 ```
+
+Only JSON objects are parsed. Arrays, numbers, and plain strings stay strings. For the full behavior, see [Read object fields with `parseValues`](../../05.workflow-components/01.tasks/00.flowable-tasks/index.md#read-object-fields-with-parsevalues).
 
 ## Expose outputs explicitly
 
@@ -63,9 +66,9 @@ Task outputs inside a loop are not visible outside it by default. Declare an `ou
 - `STORE`: writes each iteration's outputs to an ION file in internal storage and keeps only its `uri` (preferred for large iteration counts). `loopOutputs()` cannot read declared output IDs in this mode.
 
 After the loop:
-- `outputs.<loop_id>.outputs` is a list of per-iteration results
-- `outputs.<loop_id>.outputs[n].outputs.<output_id>` accesses a specific iteration by index
-- `loopOutputs(outputs.<loop_id>.outputs, '<output_id>')` extracts one field across all iterations as a flat list
+- `outputs.<loop_id>.outputs` is a list of per-iteration results, in the order the iterations finished
+- `item.iteration` on each entry identifies the iteration; filter on it to read a specific iteration, because `outputs[n]` is the nth iteration to finish
+- `loopOutputs(outputs.<loop_id>.outputs, '<output_id>')` extracts one field across all iterations as a flat list, also in completion order
 
 ### Example: collect outputs and read them downstream
 
@@ -94,7 +97,7 @@ tasks:
 
   - id: log_first
     type: io.kestra.plugin.core.log.Log
-    message: "{{ outputs.enrich_regions.outputs[0].outputs.message }}"
+    message: "{{ outputs.enrich_regions.outputs | jq('.[] | select(.item.iteration == 0) | .outputs.message') | first }}"
 
   - id: log_all
     type: io.kestra.plugin.core.log.Log
@@ -339,7 +342,8 @@ tasks:
 ## Common mistakes to avoid
 
 - Do not use `taskrun.value` or `taskrun.iteration` — use `item.value` and `item.index`.
-- Do not access `item.value.field` directly on object values — use `fromJson(item.value).field`.
+- Do not access `item.value.field` on object values unless the Loop sets `parseValues: true`. Without it, use `fromJson(item.value).field`.
+- Do not keep `fromJson(item.value)` after you set `parseValues: true`. `fromJson()` fails on a map.
 - Do not expect loop outputs to be visible downstream without declaring an `outputs:` block.
 - Do not expect duplicate list values to run twice. Kestra drops duplicate elements from a list or JSON array.
 - Do not use `breakWhen` with the default `concurrencyLimit: 0`. Every iteration starts at once, so the condition never stops anything.

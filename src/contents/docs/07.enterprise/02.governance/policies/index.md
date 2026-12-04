@@ -20,7 +20,7 @@ Policies address this with a model that supports:
 
 - **Mutate rules** — inject or remove property values before execution, on flows and plugins alike
 - **Validate rules** — block or warn when flows violate configuration requirements
-- **Enforcement modes** — control whether a Policy actively blocks, only reports, or is opt-in
+- **Enforcement modes** — control whether a Policy actively blocks, only reports, or is opt-in through `policyRefs` on a flow, task, or trigger
 - **Inheritance** — rules from parent namespaces apply to children, and children can only tighten them
 
 ## Policy structure
@@ -55,7 +55,7 @@ A Policy has no `type` field of its own — each rule has a `type` that selects 
 | `ACTIVE` | Rules are enforced on save and before execution. A `block` violation on a caller-initiated route (API, UI, webhook) returns `403` with the policy reason and creates no execution. System-initiated routes (schedule, flow trigger) skip the execution silently and log the block. Default. |
 | `EVALUATE` | Validate rule violations are reported in the Governance UI without blocking. Mutate rules (`Add`, `Delete`) are suppressed — no values are injected or removed, and the Governance UI shows no violations for them. Use this mode to audit validate rule compliance before enabling enforcement; it is not useful for auditing mutate rule coverage. |
 | `DISABLED` | The Policy is inactive. Rules are not checked. |
-| `REFERENCE` | The Policy is opt-in. It only applies to flows or tasks that explicitly list it via `policyRefs:`. Use reference policies for opt-in configuration injection (`Add` rules); validate rules are not enforced. |
+| `REFERENCE` | The Policy is opt-in. It only applies where a flow, task, or trigger lists it in `policyRefs`. Use reference policies for opt-in configuration injection (`Add` rules); validate rules are not enforced. See [Reference policies](#reference-policies). |
 
 New validate policies are typically started in `EVALUATE` mode to assess existing compliance before activating enforcement. Once violation counts are acceptable, switching to `ACTIVE` begins blocking.
 
@@ -89,13 +89,21 @@ The `where` clause narrows which plugin instances a rule applies to. It is only 
 | `EQUAL_TO` | Exact match |
 | `NOT_EQUAL_TO` | Not an exact match |
 | `STARTS_WITH` | Prefix match |
+| `PREFIX` | Prefix match, same as `STARTS_WITH` |
 | `ENDS_WITH` | Suffix match |
 | `CONTAINS` | Substring match |
+| `NOT_CONTAINS` | No substring match |
 | `IN` | Value is in a list |
 | `NOT_IN` | Value is not in a list |
 | `REGEX` | Full regular expression match |
+| `GREATER_THAN` | Greater than the value |
+| `GREATER_THAN_OR_EQUAL_TO` | Greater than or equal to the value |
+| `LESS_THAN` | Less than the value |
+| `LESS_THAN_OR_EQUAL_TO` | Less than or equal to the value |
 | `IS_NULL` | Property is null or absent |
 | `IS_NOT_NULL` | Property is set and non-null |
+
+`IN` and `NOT_IN` take a non-empty list as `value`. `IS_NULL` and `IS_NOT_NULL` take no `value`. Every other operator needs a single value, and Kestra rejects the policy otherwise. Text comparisons are case-sensitive. The `GREATER_THAN` and `LESS_THAN` operators and their `_OR_EQUAL_TO` variants compare numbers and ISO 8601 dates by value.
 
 ```yaml
 # Prefix match — all Python script plugins
@@ -189,6 +197,8 @@ When injecting a nested object, keys from the flow and the policy are merged. If
 :::alert{type="warning"}
 If an `Add` and a `Delete` rule both target the same property in the same scope chain, Kestra raises a conflict error at save time. Express delete-then-re-inject as a single `Add` with `override: true` instead.
 :::
+
+When you create, update, or delete a policy that changes a trigger's resolved configuration, such as adding a `timezone` to a `Schedule` trigger, Kestra applies the new configuration to the trigger right away. It recomputes the trigger's next evaluation date, and it stops a running realtime trigger so that it restarts with the new configuration. A trigger that is running a backfill keeps its current evaluation date.
 
 ### Validate rules
 
@@ -314,7 +324,19 @@ Both can live in the same policy.
 
 ## Reference policies
 
-A Policy with `enforcement: REFERENCE` is not applied automatically. It applies only to flows or tasks that explicitly list it using `policyRefs:`. This lets teams share opt-in configuration bundles — named runner profiles, database connections, or compliance defaults that flows can adopt voluntarily.
+A Policy with `enforcement: REFERENCE` is not applied automatically. It applies only where a flow, task, or trigger lists it in `policyRefs`. This lets teams share opt-in configuration bundles, such as named runner profiles, database connections, or compliance defaults, that flows adopt voluntarily. A flow can only reference policies whose scope covers its namespace.
+
+`policyRefs` is valid in three places, and where you set it decides which rules in the bundle apply:
+
+| Where `policyRefs` is set | Rules that apply | Applies to |
+|---|---|---|
+| Flow | `on: FLOW` and `on: PLUGIN` | The flow, and every task and trigger in it |
+| Task | `on: PLUGIN` only | That task and the tasks nested in it |
+| Trigger | `on: PLUGIN` only | That trigger |
+
+### Reference a policy from a task
+
+Use one reference policy per connection, then reference it from each task that uses it. Each task names the account it connects with, so the choice stays visible in the flow. This also replaces flow-level plugin defaults from 1.x, as described in the [plugin defaults migration guide](../../../11.migration-guide/v2.0.0/plugin-defaults-removed/index.md#step-3--flow-level-plugindefaults).
 
 ```yaml
 # Policy: db-analytics
@@ -367,19 +389,29 @@ tasks:
       - db-analytics
 ```
 
-`policyRefs` is valid at the flow level, on individual tasks, and on triggers. The attachment level determines which rules in the bundle activate:
+### Reference a policy from a flow
 
-- **Flow-level `policyRefs`** — activates all rules in the bundle: both `on: FLOW` and `on: PLUGIN` rules apply across the entire flow.
-- **Task- or trigger-level `policyRefs`** — activates only `on: PLUGIN` rules, scoped to that plugin and its nested configuration. `on: FLOW` rules in the same bundle are filtered out at rule-scoping time and are never enforced.
-
-Flow-level `policyRefs` applies the bundle to all tasks in the flow:
+A flow-level reference applies the bundle's `on: FLOW` rules, so it can set flow properties such as `concurrency`, `retry`, or `labels`. This policy gives every flow that references it a concurrency limit of 2:
 
 ```yaml
-# Flow-level policyRefs — applies the bundle to all tasks
+# Policy: standard-concurrency
+id: standard-concurrency
+description: "Run at most two executions of a flow at a time."
+enforcement: REFERENCE
+rules:
+  - type: io.kestra.plugin.ee.rules.Add
+    on: FLOW
+    values:
+      concurrency:
+        limit: 2
+```
+
+```yaml
+# Flow-level policyRefs: the flow gets the concurrency limit
 id: daily-report
 namespace: company.team
 policyRefs:
-  - pydata-defaults
+  - standard-concurrency
 tasks:
   - id: transform
     type: io.kestra.plugin.scripts.python.Script
@@ -387,7 +419,13 @@ tasks:
       print("done")
 ```
 
-Triggers also support `policyRefs`:
+The policy only fills `concurrency` when the flow doesn't set it. To replace a value the flow sets, add `override: true` to the rule. See [Override behavior](#override-behavior).
+
+A flow-level reference also applies the bundle's `on: PLUGIN` rules to every task and trigger in the flow.
+
+### Reference a policy from a trigger
+
+A trigger-level reference applies the bundle's `on: PLUGIN` rules to that trigger only:
 
 ```yaml
 id: event-pipeline
@@ -409,7 +447,7 @@ triggers:
 If a referenced bundle contains `on: FLOW` rules and `policyRefs` is on a task or trigger, those rules are silently dropped. Place `policyRefs` at the flow level to activate them.
 :::
 
-Reference policies do not propagate through namespace inheritance — flows and tasks must opt in explicitly using `policyRefs:`. Reference policies are designed for opt-in configuration injection: use `Add` rules to supply credentials, defaults, or runner configuration that teams can adopt voluntarily. Validate rules (`Deny`, `Restrict`, `Require`) are not enforced in `REFERENCE` mode.
+Reference policies don't apply through namespace inheritance: a flow, task, or trigger must list them in `policyRefs`. Reference policies are designed for opt-in configuration injection: use `Add` rules to supply credentials, defaults, or runner configuration that teams can adopt voluntarily. Validate rules (`Deny`, `Restrict`, `Require`) are not enforced in `REFERENCE` mode.
 
 ## Visibility
 
@@ -426,6 +464,8 @@ The Fix dialog shows:
 When saving a flow violates an `ACTIVE` Policy, Kestra rejects the save and shows the policy name, which rule was violated, and the admin-authored `errorMessage`. The flow is never auto-disabled; it must be corrected before it can be saved. Warnings from `action: warn` rules are surfaced separately without blocking the save.
 
 When a flow is open in the editor, the Policies panel shows a **Mutation preview** toggle that surfaces injected values from `Add` rules, `override: true` replacements, and `Delete` removals, each annotated with the source policy that supplied them.
+
+While you edit a task, the **Inputs** panel of the task editor also has a **Policies** section, next to the namespace KV pairs and secrets. It lists every Policy that governs the flow and, under each one, the values it sets on the flow and on each task, labeled with the task id, such as the database user an `Add` rule injects. You can read what a task will receive without turning on the **Mutation preview**. Selecting a Policy opens its definition in a new tab, so the flow stays open in the editor.
 
 ## Policy scope and inheritance
 
@@ -514,6 +554,7 @@ kestra:
 
 - `kestra.policies` is a map. The key (`instance-defaults` above) is the policy identity — do not add an `id` field inside the body.
 - A malformed static policy prevents server startup (fail-closed). Validate in a staging environment before deploying.
+- Static policies that apply to a tenant are listed, read-only, in the tenant **Policies** view and in each namespace **Policies** tab with the `STATIC` scope. Only an instance owner can open their details.
 
 Static policies are the replacement for the removed `kestra.plugins.defaults` server configuration key. See the [pluginDefaults Removed migration guide](../../../11.migration-guide/v2.0.0/plugin-defaults-removed/index.md) for the full conversion.
 
@@ -532,6 +573,8 @@ POST /api/v1/{tenant}/namespaces/{namespace}/policies     # namespace-scoped
 ```
 
 Policies can also be exported as YAML and imported into other namespaces or environments.
+
+To manage tenant-scoped policies from the command line or a CI pipeline, use the [`kestractl policies` commands](../../../kestra-cli/kestractl/index.md#policies-enterprise-edition).
 
 ## Verifying policy behavior
 
@@ -554,7 +597,7 @@ GET /api/v1/{tenant}/policies/{id}/evaluate
 GET /api/v1/{tenant}/namespaces/{namespace}/policies/{id}/evaluate
 ```
 
-The response lists every flow that would violate the policy's validate rules, grouped by rule. Use this to audit your compliance baseline before switching a policy from `EVALUATE` to `ACTIVE`.
+The response lists every flow the policy applies to, each with a status: `COMPLIANT`, `VIOLATING`, `MUTATED` or `CONFLICTING`. Flows that violate a validate rule, conflict, or would be changed by a mutate rule come first, and the list is paged with `page` and `size`. The policy page in the Governance UI shows the same list. Use it to audit your compliance baseline before switching a policy from `EVALUATE` to `ACTIVE`, or to see which flows a mutate rule changes.
 
 ## RBAC
 

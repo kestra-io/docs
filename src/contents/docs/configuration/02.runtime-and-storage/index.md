@@ -25,7 +25,7 @@ The common production path is PostgreSQL for queue and repository, plus an objec
 Queues and repositories must stay compatible:
 
 - in-memory queue with in-memory repository for local testing only
-- JDBC queue with H2, MySQL, or PostgreSQL repository
+- JDBC queue with H2, MySQL, or PostgreSQL repository, in the same database or in a [dedicated queue database](#dedicated-queue-database)
 - Kafka queue with Elasticsearch repository in Enterprise Edition
 
 ## Allocated CPU cores
@@ -102,7 +102,10 @@ datasources:
     username: kestra
     password: k3str4
     dialect: MYSQL
+    transaction-isolation: TRANSACTION_READ_COMMITTED
 ```
+
+Kestra requires the `READ COMMITTED` isolation level on MySQL. The `transaction-isolation` property sets it for Kestra's connections. You can omit it if the MySQL server already sets `transaction_isolation=READ-COMMITTED`. See [MySQL settings](../../10.administrator-guide/00.requirements/index.md#mysql-settings) for both options.
 :::
 
 :::collapse{title="H2"}
@@ -126,6 +129,54 @@ Use H2 for local development. For production, prefer PostgreSQL, or MySQL if Pos
 
 :::alert{type="info"}
 For PostgreSQL performance issues, consider `random_page_cost=1.1` and `kestra.queue.postgres.disable-seq-scan=true` if queue polling is choosing poor query plans.
+:::
+
+### Dedicated queue database
+
+By default, the JDBC queue shares the repository's database. To move the queue to its own database, add a `kestra.queue.jdbc` block with a connection URL and credentials. Use this to spread load across two database servers, or to pair a repository and a queue that run on different database engines.
+
+The following example keeps the repository in MySQL and runs the queue on a separate PostgreSQL database:
+
+```yaml
+kestra:
+  repository:
+    type: mysql
+  queue:
+    type: postgres
+    jdbc:
+      type: postgres
+      url: jdbc:postgresql://pg-queue:5432/kestra_queue
+      username: kestra
+      password: k3str4
+
+datasources:
+  mysql:
+    url: jdbc:mysql://mysql:3306/kestra
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: kestra
+    password: k3str4
+    dialect: MYSQL
+```
+
+| Property | Description |
+| --- | --- |
+| `kestra.queue.jdbc.type` | Queue database type: `postgres`, `mysql`, or `h2`. Set it to the same value as `kestra.queue.type`. |
+| `kestra.queue.jdbc.url` | JDBC URL of the queue database. When set, Kestra opens a separate connection pool for the queue. |
+| `kestra.queue.jdbc.username` | Queue database username. Required when `url` is set. |
+| `kestra.queue.jdbc.password` | Queue database password. |
+
+Kestra applies these rules at startup:
+
+- Kestra uses a dedicated queue database only when both `type` and `url` are set. If `type` is missing, Kestra ignores the block and keeps the queue in the main database.
+- Kestra never reuses the main datasource credentials for the queue database. If `url` is set without `username`, Kestra fails to start.
+- If `kestra.queue.jdbc.type` differs from `kestra.repository.type` and no `url` is set, Kestra fails to start, because the queue would run SQL for one engine against the other.
+
+Keep `kestra.queue.type` and `kestra.queue.jdbc.type` identical: `kestra.queue.type` selects which queue table schema Kestra creates, and `kestra.queue.jdbc.type` selects the SQL dialect for the connection.
+
+Only the `queues` table moves to the dedicated database. Flows, executions, and Kestra's other state tables stay in the main database. To tune the queue's connection pool, see [Connection pooling and JDBC queue tuning](#connection-pooling-and-jdbc-queue-tuning).
+
+:::alert{type="warning"}
+Kestra records queue schema migrations in the main database and skips any migration already recorded there. It creates the `queues` table in a dedicated database only when the main database has no record of those migrations, such as on a new installation. If you move an existing instance's queue to an empty database, or replace the queue database with an empty one, Kestra fails to start with `relation "queues" does not exist`.
 :::
 
 ## Log data store
@@ -166,7 +217,7 @@ Kestra uses HikariCP for datasource pooling. Common options include:
 | `password` | String | Database password | — |
 | `catalog` | String | Default catalog | driver default |
 | `schema` | String | Default schema | driver default |
-| `transaction-isolation` | String | Default transaction isolation level | driver default |
+| `transaction-isolation` | String | Default transaction isolation level. On MySQL, set to `TRANSACTION_READ_COMMITTED` unless the server already uses `READ-COMMITTED`. | driver default |
 | `pool-name` | String | Pool name | `HikariPool-<generated>` |
 | `maximum-pool-size` | Int | Maximum number of open connections | `10` |
 | `minimum-idle` | Long | Minimum number of idle connections | `10` |
@@ -191,6 +242,19 @@ datasources:
     password: k3str4
     maximum-pool-size: 20
     minimum-idle: 10
+```
+
+A [dedicated queue database](#dedicated-queue-database) has its own pool, named `kestra-queue-<type>` unless you set `pool-name`. Set its HikariCP options under `kestra.queue.jdbc` instead of `datasources`:
+
+```yaml
+kestra:
+  queue:
+    jdbc:
+      type: postgres
+      url: jdbc:postgresql://pg-queue:5432/kestra_queue
+      username: kestra
+      password: k3str4
+      maximum-pool-size: 20
 ```
 
 Rough connection planning:
@@ -222,18 +286,30 @@ kestra:
       retention: 7d
 ```
 
-To reject oversized JDBC messages before they create memory pressure:
+To reject oversized messages before they reach the `queues` table, see [Queue prefix and message protection](#queue-prefix-and-message-protection).
+
+If you are not troubleshooting queue throughput or database pressure, you can usually leave the JDBC queue settings alone and return to them only when scaling.
+
+## Queue prefix and message protection
+
+These properties apply to every queue backend: JDBC, Kafka, Redis, and AMQP.
+
+| Property | Description | Default |
+|---|---|---|
+| `kestra.queue.prefix` | Name prefix added to every queue. Use this when multiple Kestra clusters share one backend to prevent stream collisions. | — |
+| `kestra.queue.message-protection.enabled` | Reject messages larger than `limit` before they reach the backend. Terminal execution states are always allowed through regardless of size. | `true` |
+| `kestra.queue.message-protection.limit` | Maximum serialized message size in bytes. Required when `message-protection.enabled` is `true`. | `1048576` (1 MiB) |
 
 ```yaml
 kestra:
-  jdbc:
-    queues:
-      message-protection:
-        enabled: true
-        limit: 1048576
+  queue:
+    prefix: prod
+    message-protection:
+      enabled: true
+      limit: 1048576   # 1 MiB
 ```
 
-If you are not troubleshooting queue throughput or database pressure, you can usually leave the JDBC queue settings alone and return to them only when scaling.
+Set `prefix` when multiple Kestra clusters share one queue backend, for example staging and production on the same Kafka cluster or Redis instance. Kestra adds the prefix to every queue name, so each cluster reads and writes only its own queues.
 
 ## Internal storage
 
@@ -250,6 +326,10 @@ Common options include:
 - other object-storage-compatible backends
 
 The default local storage is fine for local testing but not for every production topology. The important distinction is whether every Kestra component can see the same files.
+
+:::alert{type="info"}
+The examples on this page use the kebab-case keys of `application.yml`. To configure [dedicated storage for a tenant](../../07.enterprise/02.governance/tenants/index.md#dedicated-storage-and-secrets-backend-per-tenant) or a namespace in the UI, rename the keys to camelCase, for example `accessKey` instead of `access-key`. See [Use camelCase keys](../../07.enterprise/02.governance/tenants/index.md#use-camelcase-keys).
+:::
 
 ### Local storage deployment guidance
 
@@ -587,13 +667,13 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `endpoint` | string | No | — | S3-compatible server hostname or URL. |
+| `endpoint` | string | **Yes** | — | S3-compatible server hostname or URL. |
 | `port` | integer | No | `0` | Server port. Default `0` uses the standard port for the chosen scheme. |
 | `secure` | boolean | No | `false` | Use TLS for the connection. |
 | `access-key` | string | No | — | Access key ID. |
 | `secret-key` | string | No | — | Secret access key. |
 | `region` | string | No | — | Region to include in request signing. |
-| `bucket` | string | No | — | Bucket name. |
+| `bucket` | string | **Yes** | — | Bucket name. |
 | `part-size` | size | No | `5MB` | Multipart upload part size. Minimum 5 MiB. |
 | `vhost` | boolean | No | `false` | Enable virtual-hosted style bucket URLs (`bucket.endpoint`). Leave `false` for path-style addressing. |
 | `ca-pem` | string | No | — | CA certificate PEM for custom TLS trust. |
@@ -648,7 +728,7 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `filer-host` | string | No | — | Hostname or IP of the SeaweedFS filer server. |
+| `filer-host` | string | **Yes** | — | Hostname or IP of the SeaweedFS filer server. |
 | `filer-port` | integer | No | `18888` | gRPC port of the SeaweedFS filer server. |
 | `prefix` | string | No | `""` | Root prefix path for all storage operations. |
 | `replication` | string | No | `"000"` | Replication factor (`000` = no replication, `001` = 1 copy). |
@@ -841,5 +921,5 @@ kestra:
 ## When to use this page
 
 - Need logs, telemetry, metrics, endpoints, CORS, or SSL: [Observability and Networking](../03.observability-and-networking/index.md)
-- Need plugin defaults, retries, task temp storage, templates, or system flows: [Plugins and Execution](../04.plugins-and-execution/index.md)
+- Need static policies, retries, task temp storage, templates, or system flows: [Plugins and Execution](../04.plugins-and-execution/index.md)
 - Need secret backends or server hardening: [Security and Secrets](../05.security-and-secrets/index.md)

@@ -25,6 +25,8 @@ Credentials can be accessed and created at:
 
 During setup, Kestra lets you **test token retrieval** from the UI to ensure your configuration is correct.
 
+To limit which token endpoints credentials can call, set an allowed list or a denied list under `kestra.security.http-client.credentials`. See [Credential and Promote URL filtering](../../../security-hardening/index.md#credential-and-promote-url-filtering-ee).
+
 ## The credential() function
 
 The `credential()` Pebble function retrieves the current access token for a credential key.
@@ -134,4 +136,4 @@ If the service account has the required permissions on the target project, the r
 Avoid storing long-lived secrets directly in flow YAML. Prefer credentials + secrets so Kestra can handle token minting/refresh and reduce exposure risk.
 :::
 
-See [Best Practices for Secrets](../../../14.best-practices/9.secrets-management/index.md) for guidance on token exposure and key rotation.
+See [Keep secrets out of logs](../../../06.concepts/04.secret/index.md#keep-secrets-out-of-logs) for guidance on avoiding token exposure.

@@ -10,6 +10,7 @@ import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 
 import BrowserFrame from "~/components/vra-migration-guide/assistant/BrowserFrame.astro"
+import { WEBINAR_HREF } from "~/components/vra-migration-guide/assistant/links"
 import cubes from "~/components/vra-migration-guide/assets/assistant-cubes.webp"
 
 const mapping = [
@@ -78,6 +79,13 @@ const points = [
                 yours.
             </p>
             <a href="#contact-sales" class="cta">Run it with us</a>
+            <p class="webinar">
+                See it run with our team in the
+                <strong>webinar replay</strong>.
+                <a href={WEBINAR_HREF} target="_blank" rel="noopener"
+                    >Watch it →</a
+                >
+            </p>
         </div>
 
         <figure
@@ -153,11 +161,12 @@ const points = [
 </section>
 
 <style lang="scss">
+    @use "/src/components/lp/shared/lp" as *;
+
     .assistant {
         position: relative;
         overflow: clip;
-        padding: 5rem 1rem;
-        background-color: var(--lp-bg-dark);
+        @include lp-section(var(--lp-bg-dark));
         background-image: radial-gradient(
             60% 55% at 85% 50%,
             rgba(109, 40, 217, 0.45) 0%,
@@ -169,8 +178,7 @@ const points = [
         display: flex;
         flex-direction: column;
         gap: 3rem;
-        max-width: 1140px;
-        margin-inline: auto;
+        @include lp-container;
         @include media-breakpoint-up(lg) {
             flex-direction: row;
             align-items: center;
@@ -189,14 +197,7 @@ const points = [
 
     h2 {
         margin: 0;
-        color: #ffffff;
-        font-size: 1.875rem;
-        font-weight: 600;
-        line-height: 1.0417;
-        letter-spacing: -0.045rem;
-        @include media-breakpoint-up(lg) {
-            font-size: 3rem;
-        }
+        @include lp-heading($color: #ffffff);
     }
 
     .lead-copy {
@@ -232,27 +233,34 @@ const points = [
         color: var(--lp-purple-mid);
     }
 
+    .webinar {
+        margin: 0;
+        color: var(--lp-content-dark-secondary);
+        font-size: $font-size-md;
+        line-height: 1.5;
+
+        strong {
+            color: #ffffff;
+        }
+
+        a {
+            color: var(--lp-purple-mid);
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            &:hover {
+                text-decoration: underline;
+            }
+        }
+    }
+
     .cta {
         display: inline-flex;
         align-self: flex-start;
         align-items: center;
         justify-content: center;
-        min-width: 160px;
-        height: 50px;
-        padding: 0.5rem 1.25rem;
-        border: 1px solid #ffffff;
-        border-radius: 8px;
-        background-color: var(--lp-purple);
-        color: #ffffff;
-        font-size: $font-size-lg;
-        font-weight: 700;
         text-decoration: none;
-        box-shadow:
-            inset 0 0 14px 0 #be62ff,
-            2px 2px 5.5px rgba(0, 0, 0, 0.1);
-        &:hover {
-            background-color: #7737fe;
-        }
+        @include lp-cta;
     }
 
     .visual {
@@ -384,3 +392,28 @@ const points = [
         }
     }
 </style>
+
+<script>
+    // Each click is pushed to the dataLayer for GTM: the replay is on YouTube,
+    // which reports nothing back.
+    function setUpWebinarLine() {
+        const line = document.querySelector<HTMLElement>(".assistant .webinar")
+        if (!line || line.dataset.ready !== undefined) return
+        line.dataset.ready = ""
+        const link = line.querySelector("a")!
+        const track = () => {
+            window.dataLayer = window.dataLayer || []
+            window.dataLayer.push({
+                event: "vra_webinar_replay_click",
+            })
+        }
+        link.addEventListener("click", track)
+        // Middle-click opens the replay too; right-click only opens a menu.
+        link.addEventListener("auxclick", (event) => {
+            if (event.button === 1) track()
+        })
+    }
+
+    setUpWebinarLine()
+    document.addEventListener("astro:page-load", setUpWebinarLine)
+</script>

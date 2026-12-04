@@ -48,7 +48,7 @@ When the task finishes, Kestra does the following:
 
 1. Creates or updates each output asset. If the task fails, Kestra skips this step, so a failed run never overwrites an asset's metadata.
 2. Creates any input asset that doesn't exist yet as a placeholder of type `io.kestra.core.models.assets.External`. A later task that declares the same ID as an output replaces the placeholder type.
-3. Records lineage: each input points to each output of the same task, and the flow points to the assets it reads and writes.
+3. Records lineage: each input points to each output of the same task, each input points to the flow that reads it, and the flow points to the assets it writes.
 4. Records a usage entry for every asset on the execution, so each asset keeps a history of the executions that read or wrote it.
 
 Assets outlive executions. When a second flow declares `analytics.orders_daily` as an input, Kestra connects it to the same asset, and the dependency graph grows across flows:
@@ -73,7 +73,7 @@ You can register assets in several ways, and you can mix them:
 | Turn on `assets.enableAuto` on a plugin that emits assets | The plugin can detect resources itself, for example dbt models or tables created by a SQL query. |
 | Print an asset line from a script task | A Python, Shell, or other script task creates resources that only the script knows about. |
 | Run the `Set` task | You want to register or update an asset as its own step, without tying it to another task. |
-| Use the UI, the API, or `kestractl` | You want to register resources that no flow manages, or automate registration from outside Kestra. |
+| Use the UI, the API, or [`kestractl`](../../../kestra-cli/kestractl/index.md#installation) | You want to register resources that no flow manages, or automate registration from outside Kestra. |
 
 The [asset declaration reference](./01.declare-assets/index.md) covers the first three methods. The [asset tasks and triggers reference](./02.tasks-and-triggers/index.md) covers `Set`. [Manage assets in the UI, API, and CLI](./03.manage-assets/index.md) covers the rest.
 
@@ -91,6 +91,10 @@ The [asset declaration reference](./01.declare-assets/index.md) covers the first
 | Stop two executions from changing the same resource at once | `Acquire` and `Release` locks | [Prevent concurrent changes to a resource](../../../15.how-to-guides/asset-locks/index.md) |
 | Let a platform team publish resources that other teams build on | Global assets and allowed namespaces | [Share platform resources across teams](../../../15.how-to-guides/asset-platform-sharing/index.md) |
 | Send lineage to Marquez or another OpenLineage-compatible tool | `AssetShipper` | [Send asset lineage to OpenLineage](../../../15.how-to-guides/asset-openlineage/index.md) |
+| Group resources under a parent, or record related ones | `partOf` and `related` | [Relate assets](./01.declare-assets/index.md#relate-assets) |
+| Let users run flows, such as resize or decommission, from an asset's page | Asset actions | [Asset actions](./01.declare-assets/index.md#asset-actions) |
+| Act before or after a resource's lease runs out | `TtlTrigger` and asset `ttl` | [Asset tasks and triggers reference](./02.tasks-and-triggers/index.md#ttltrigger) |
+| Show plugin data, such as dbt test results, on asset cards | Plugin artifacts | [Plugin artifacts and assets](../../../06.concepts/plugin-artifacts-vs-assets/index.md) |
 | Chart your inventory | Dashboard `Assets` data source | [Dashboards](../../../09.ui/00.dashboard/index.md#assets-ee-and-cloud-only) |
 
 ## Assets compared with other Kestra features
@@ -103,6 +107,8 @@ Assets describe resources that live outside Kestra. Other features store data th
 | [KV Store](../../../06.concepts/05.kv-store/index.md) | Values your flows read and write as state | Until you delete or expire it |
 | [Namespace files](../../../06.concepts/02.namespace-files/index.md) | Code and configuration your flows use | Until you delete it |
 | Assets | Metadata about external resources, plus their lineage and usage history | Until you delete or purge it |
+
+Plugin artifacts are different again: they're UI components that a plugin adds to the Kestra UI, such as a footer on an asset card. See [Plugin artifacts and assets](../../../06.concepts/plugin-artifacts-vs-assets/index.md).
 
 An asset never holds the resource's data. A `Table` asset records that a table exists, where it lives, and which flows touch it. The rows stay in your database.
 

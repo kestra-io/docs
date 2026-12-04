@@ -33,7 +33,7 @@ The `kestra/kestra:latest-slim` image ships without any plugins to keep the down
 :::
 
 :::alert{type="info"}
-The above command starts Kestra with an embedded H2 database. Storage files are stored on the `kestra_data` Docker volume, and the H2 database is persisted on the `kestra_db` Docker volume. For production-ready persistence with a PostgreSQL database and more configurability, follow the [Docker Compose installation](../03.docker-compose/index.md).
+The above command starts Kestra with an embedded H2 database. Storage files are stored on the `kestra_data` Docker volume, and the H2 database is persisted on the `kestra_db` Docker volume. This setup is for evaluation and local flow development. For a persistent PostgreSQL database, use [Docker Compose](../03.docker-compose/index.md). For production, use [Kubernetes](../03.kubernetes/index.md) or a [virtual machine](../08.aws-ec2/index.md).
 :::
 
 :::alert{type="info"}
@@ -154,7 +154,7 @@ Two image variants are available:
 - `kestra/kestra:*`
 - `kestra/kestra:*-slim`
 
-Both variants are based on the [`eclipse-temurin:21-jre`](https://hub.docker.com/_/eclipse-temurin) Docker image.
+Both variants run on Ubuntu 24.04 with the [Eclipse Temurin](https://adoptium.net/temurin/) Java 25 runtime.
 
 The `kestra/kestra:*` images include all Kestra [plugins](/plugins) in their **latest versions**. The `kestra/kestra:*-slim` images do not bundle any plugins, which keeps them much smaller to download. When plugin auto-install is enabled (`KESTRA_PLUGINS_AUTO_INSTALL_ENABLED=true` by default on a local server), Kestra downloads and installs any missing plugin automatically the first time a flow uses it — so the `-slim` image stays fully usable.
 
@@ -225,19 +225,23 @@ RUN mkdir -p /app/plugins && \
 
 By default, the base Docker image `kestra/kestra:latest` contains all plugins (unless you use the `kestra/kestra:latest-slim` version). You can add specific plugins to the base image and build a custom image.
 
-The following `Dockerfile` creates an image from the base image and adds the `plugin-aws`, `storage-gcs` and `plugin-gcp` binaries using the command `kestra plugins install`:
+To add selected plugins to the slim image, [install `kestractl`](../../kestra-cli/kestractl/index.md#installation), download them with [`kestractl plugins download`](../../kestra-cli/kestractl/index.md#plugin-management), and copy them into a custom image:
 
-```dockerfile
-ARG IMAGE_TAG=latest-slim
-FROM kestra/kestra:$IMAGE_TAG
-
-RUN /app/kestra plugins install \
-  io.kestra.plugin:plugin-aws:LATEST \
-  io.kestra.storage:storage-gcs:LATEST \
-  io.kestra.plugin:plugin-gcp:LATEST
+```bash
+kestractl plugins download --compatible-for <version> \
+  --plugins io.kestra.plugin:plugin-aws \
+  --plugins io.kestra.storage:storage-gcs \
+  --plugins io.kestra.plugin:plugin-gcp \
+  --plugins-dir ./plugins
 ```
 
-To pre-download plugins with `kestractl` before building — including Enterprise plugins from a private registry — see [Add Plugins to a Slim Kestra Docker Image](../../15.how-to-guides/slim-image-plugins/index.md).
+```dockerfile
+FROM kestra/kestra:v<version>-slim
+
+COPY --chown=kestra:kestra plugins/ /app/plugins/
+```
+
+Use the same Kestra version in the image tag and in `--compatible-for`. For Enterprise plugins from the Kestra registry, Docker Compose mounts, verification steps, and an alternative that runs `kestra plugins install` inside the image, see [Install Selected Plugins on a Slim Kestra Image](../../15.how-to-guides/slim-image-plugins/index.md).
 
 ### Add custom plugins to a Docker image
 
@@ -257,7 +261,7 @@ COPY /build/libs/*.jar /app/plugins
 If you would like to build custom plugins from a specific Git repository, you can use the following approach:
 
 ```dockerfile
-FROM openjdk:17-slim as stage-build
+FROM eclipse-temurin:25-jdk AS stage-build
 WORKDIR /
 USER root
 

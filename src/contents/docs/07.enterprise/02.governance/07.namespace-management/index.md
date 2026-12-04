@@ -1,14 +1,14 @@
 ---
 title: "Namespace Management in Kestra Enterprise: Isolation"
-h1: Configure Isolated Namespaces with Secrets and Plugin Defaults
-description: Secure your Kestra instance with Namespace Management. Configure isolated environments, manage secrets, and set Namespace-level plugin defaults.
+h1: Configure Isolated Namespaces with Secrets and Policies
+description: Secure your Kestra instance with Namespace Management. Configure isolated environments, manage secrets, and set Namespace-level Policies.
 sidebarTitle: Namespace Management
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
 docId: namespace.management
 ---
 
-Namespaces provide an additional layer of isolation for secrets, variables, and plugin defaults within a tenant.
+Namespaces provide an additional layer of isolation for secrets, variables, and Policies within a tenant.
 
 <div class="video-container">
     <iframe src="https://www.youtube.com/embed/As4y2oliD_8?si=d-2AsAuqlwaBFuEX" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -26,7 +26,7 @@ Namespaces are particularly useful in environments with many users, teams, proje
 
 ## Namespace-level features
 
-The Namespace page allows you to configure secrets, plugin defaults, and variables that can be used within any flow in that Namespace.
+The Namespace page allows you to configure secrets, Policies, and variables that can be used within any flow in that Namespace.
 
 It allows your organization to centrally manage your secrets, variables, and task configuration while providing fine-grained access-control to those resources.
 
@@ -62,7 +62,7 @@ When building new flows in a Namespace, Namespace secrets are accessible from th
 
 ### Policies
 
-[Policies](../policies/index.md) can be defined at the Namespace level to inject, restrict, or validate configuration for all flows in the Namespace. Policies are managed from the **Policies** tab on the namespace page.
+[Policies](../policies/index.md) can be defined at the Namespace level to inject, restrict, or validate configuration for all flows in the Namespace. Policies are managed from the **Policies** tab on the namespace page. The tab lists the Policies that apply to the Namespace: its own, those of its parent Namespaces, and the tenant and instance Policies. Policies of other Namespaces are not listed, and the ones the Namespace inherits are tagged **Inherited from** the instance, the tenant, or the parent Namespace they belong to.
 
 Policies can reference secrets and variables defined in the same Namespace.
 
@@ -100,6 +100,10 @@ tasks:
 
 Namespace-level Policies are inherited by child Namespaces. A Policy created in a parent Namespace applies to all flows in the parent and every child Namespace under it. See [Policies](../policies/index.md) for the full DSL reference, enforcement modes, and inheritance behavior.
 
+### Dedicated storage and secrets manager
+
+A namespace can use its own internal storage and secrets manager instead of its tenant's. On the namespace **Edit** tab, turn on **Dedicated internal storage** or **Dedicated secrets manager** and fill in the form. Saved values show as **Set**, and saving keeps the ones you don't replace. See [Dedicated storage and secrets backend per tenant](../tenants/index.md#dedicated-storage-and-secrets-backend-per-tenant).
+
 ### Default service account for SDK plugins
 
 Namespaces can now provide **default authentication credentials** that [SDK-based plugins](/plugins/plugin-kestra) use to run tasks such as [List all Namespaces](/plugins/plugin-kestra/kestra-namespaces/io.kestra.plugin.kestra.namespaces.list). This allows tasks relying on the [Kestra SDK](../../../api-reference/kestra-sdk/index.mdx) to call the API without hard-coding credentials inside the flow.
@@ -131,14 +135,41 @@ tasks:
 
 When building new flows in a Namespace, Namespace variables are accessible from the **Variables** tab.
 
+Child Namespaces inherit variables from their parents. A `POSTGRES_HOSTNAME` variable set on `company` is available as `{{ namespace.POSTGRES_HOSTNAME }}` in flows under `company.team` and `company.team.project`, so you can manage shared configuration in one place.
+
+Variables can also be nested to group related settings. With the following variables, a flow reads the hostname with `{{ namespace.postgres.hostname }}`:
+
+```yaml
+postgres:
+  hostname: my-postgres-prod-hostname
+  port: 5432
+dataLake:
+  s3BucketName: my-datalake-s3-bucket-name
+  region: us-east-1
+```
+
+#### Variables or KV Store
+
+Both the **Variables** and **KV Store** tabs hold key-value pairs, but they serve different purposes:
+
+- Use **Variables** for slowly changing configuration that administrators set once and that child Namespaces inherit, such as database hostnames, bucket names, or cloud project IDs.
+- Use the [KV Store](../../../06.concepts/05.kv-store/index.md) for values that flows set or update at runtime, such as a last processed timestamp or a consumer offset.
+
+Don't store sensitive values in either; use [secrets](../../../06.concepts/04.secret/index.md) instead. For a fuller comparison, see [Credentials, secrets, or KV Store](../../../14.best-practices/10.credentials-vs-secrets-vs-kv-store/index.md).
+
+<div class="video-container">
+  <iframe src="https://www.youtube.com/embed/fs86GLg-OGM?si=aKz38pdclO54Z2jh" title="Namespace variables vs. KV Store" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+
 ## Creating Namespaces
 
 ### From the UI
 
-The video below shows how to create a namespace and add:
-- several new secrets
-- a nested Namespace variable that references one of these secrets
-- a list of plugin defaults helping to use those pre-configured secrets and variables in all the tasks from the AWS and Git plugins.
+To create a namespace under an existing one, open any namespace, hover the arrow next to a namespace in the breadcrumb, then hover the parent you want. Its menu lists its child namespaces and ends with **Create child namespace**, which opens the create form with `parent.` already in the **Id** field. The entry appears only where you have permission to create namespaces, and never under the [system namespace](../../../06.concepts/system-flows/index.md).
+
+![The namespace breadcrumb with the docs menu open and the test entry hovered, showing its child namespaces cond and table followed by Create child namespace](./create-child-namespace-breadcrumb.png)
+
+The video below shows how to create a namespace and add several secrets and a nested Namespace variable that references one of them. It was recorded before Kestra 2.0, so it also adds plugin defaults for the AWS and Git plugins. In Kestra 2.0, a namespace-scoped [Policy](#policies) applies those values instead.
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/rHMAAADQQN8?si=V-yUnGzWJfkB-ONt" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
@@ -162,7 +193,7 @@ terraform {
   required_providers {
     kestra = {
       source  = "kestra-io/kestra"
-      version = "~>0.14"
+      version = "~> 2.3"
     }
   }
 }
@@ -186,9 +217,9 @@ resource "kestra_namespace" "marketing" {
 
 The only required property is the `namespace_id`, which is the name of the Namespace. The `description` and all other properties are optional.
 
-#### Adding variables and plugin defaults to a Namespace Terraform resource
+#### Adding variables and Policies to a Namespace with Terraform
 
-Variables and plugin defaults are added directly to the Namespace resource by pointing to YAML configuration files.
+Variables are set directly on the Namespace resource. Policies are a separate [kestra_policy](../../../13.terraform/resources/policy/index.md) resource attached to the Namespace. Both read their content from YAML files.
 
 Create the `variables_marketing.yml` file:
 
@@ -197,30 +228,51 @@ github:
   token: "{{ secret('GITHUB_TOKEN') }}"
 ```
 
-Then, create another file for `plugin_defaults_marketing.yml`:
+Then, create a `policy_marketing.yml` file. This Policy adds AWS credentials to every AWS task and Git credentials to every Git task in the Namespace:
 
 ```yaml
-- type: io.kestra.plugin.aws
-  values:
-    accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
-    region: us-east-1
-    secretKeyId: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
-- type: io.kestra.plugin.git
-  values:
-    password: "{{ render(namespace.github.token) }}"
-    username: your-github-username
+id: marketing-credentials
+description: "Inject AWS and Git credentials for the marketing namespace."
+rules:
+  - type: io.kestra.plugin.ee.rules.Add
+    on: PLUGIN
+    where:
+      - field: type
+        operator: STARTS_WITH
+        value: io.kestra.plugin.aws
+    values:
+      accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
+      region: us-east-1
+      secretKeyId: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
+  - type: io.kestra.plugin.ee.rules.Add
+    on: PLUGIN
+    where:
+      - field: type
+        operator: STARTS_WITH
+        value: io.kestra.plugin.git
+    values:
+      password: "{{ render(namespace.github.token) }}"
+      username: your-github-username
 ```
 
-Finally, reference those files in your Namespace resource definition:
+Finally, reference the variables file in the Namespace resource and the Policy file in a `kestra_policy` resource:
 
 ```hcl
 resource "kestra_namespace" "marketing" {
-  namespace_id  = "marketing"
-  description   = "Namespace for the marketing team"
-  variables     = file("variables_marketing.yml")
-  plugin_defaults = file("plugin_defaults_marketing.yml")
+  namespace_id = "marketing"
+  description  = "Namespace for the marketing team"
+  variables    = file("variables_marketing.yml")
+}
+
+resource "kestra_policy" "marketing_credentials" {
+  scope     = "NAMESPACE"
+  namespace = kestra_namespace.marketing.namespace_id
+  policy_id = "marketing-credentials"
+  content   = file("policy_marketing.yml")
 }
 ```
+
+The `policy_id` must match the `id` in the Policy file. If you are upgrading from 1.x and used `plugin_defaults` on `kestra_namespace`, see the [Terraform namespace migration guide](../../../13.terraform/guides/namespace-migration/index.md).
 
 #### Adding secrets to a Namespace using Terraform
 
@@ -302,3 +354,27 @@ kestra_password = "your-kestra-password"
 The `allowedNamespaces` setting controls which namespaces can access a namespace's flows and resources. Configure it on the **Edit** tab of any namespace.
 
 By default, all namespaces are allowed. To restrict access, select specific namespaces — access automatically extends to each selected namespace's children.
+
+The setting covers:
+
+- Subflow calls
+- Flow triggers
+- namespace files
+- KV store
+- secrets
+- assets
+- files in internal storage, referenced by `kestra://` URI
+
+A Flow trigger in a flow whose namespace isn't allowed doesn't receive the executions of the restricted namespace. When an execution would otherwise have fired the trigger, because it matches its `states`, `dependsOn`, and `when` conditions, Kestra logs a warning on the flow that owns the trigger. The warning names the namespace whose Allowed Namespaces blocks it, which can be a parent of the execution's namespace. Nothing is logged on the restricted namespace's execution.
+
+A task that reads, writes, lists, or deletes a file by its `kestra://` URI is checked against the namespace the file belongs to. A flow can always reach:
+
+- the execution outputs, cache, and state files of its own flow;
+- its namespace's files and state, and the files of other flows in its namespace or a parent namespace;
+- the files of the execution that started it through a Flow trigger or a `Subflow` task.
+
+For any other file, the task fails when the file's namespace, or one of its parents, restricts Allowed Namespaces and doesn't list the flow's namespace. A file passed down more than one subflow level, or relayed through a third flow, is checked against the namespace that produced it.
+
+<!-- TODO(live-test kestra-ee#10551): on an EE image built after 2026-11-19 10:53Z, confirm the error message and task state when access is denied, and whether remote workers (GrpcStorage) enforce the check. -->
+
+[System Flows](../../../06.concepts/system-flows/index.md), such as alerts, need the system flows namespace (`system` by default) in the list to react to the executions of this namespace.

@@ -58,9 +58,9 @@ kestra:
       region: us-east-1
 ```
 
-**Enable per tenant** — toggle the setting in the **Dedicated secrets manager** configuration under the tenant settings.
+**Enable per tenant** — turn on **Read Only** under **Dedicated secrets manager** in the **Secrets manager** section of the tenant **Settings** page.
 
-**Enable per namespace** — toggle the setting in the **Dedicated secrets manager** section of the namespace **Edit** tab.
+**Enable per namespace** — turn on **Read Only** under **Dedicated secrets manager** in the **Secrets manager** section of the namespace **Edit** tab.
 
 Once enabled, secrets display a lock icon and the **Create New Secret** button is hidden.
 
@@ -71,10 +71,10 @@ Required tags that must be set externally in read-only mode:
 
 ## Configure a secrets manager
 
-Set the backend globally in your Kestra configuration file using `kestra.secret.type`, or scope it to a specific [tenant](../tenants/index.md) or [namespace](../../../05.workflow-components/02.namespace/index.md) via the **Dedicated secrets manager** setting in the UI. Each backend uses its own sub-key matching the type name.
+Set the backend globally in your Kestra configuration file using `kestra.secret.type`, or scope it to a specific [tenant](../tenants/index.md) or [namespace](../../../05.workflow-components/02.namespace/index.md) via the **Dedicated secrets manager** setting in the UI. Each backend uses its own sub-key matching the type name. In the UI, the configuration is a form that lists the selected backend's properties; see [Dedicated storage and secrets backend per tenant](../tenants/index.md#dedicated-storage-and-secrets-backend-per-tenant) for how saved values are kept and replaced.
 
 :::alert{type="warning"}
-**Property naming differs between global config and the UI.** In your `kestra.yml` configuration file, use kebab-case (e.g., `safe-name`, `auth-method`). When configuring a dedicated secrets manager for a namespace or tenant via the UI, use camelCase (e.g., `safeName`, `authMethod`).
+**Property naming differs between global config and the UI.** In your `kestra.yml` configuration file, use kebab-case (e.g., `safe-name`, `auth-method`). For a dedicated secrets manager on a namespace or tenant, the form and its **Code** view use camelCase (e.g., `safeName`, `authMethod`). See [Use camelCase keys](../tenants/index.md#use-camelcase-keys) for examples and common renames.
 :::
 
 **Supported backends:** [AWS Secrets Manager](#aws-secrets-manager) · [AWS SSM Parameter Store](#aws-ssm-parameter-store) · [Azure Key Vault](#azure-key-vault) · [Google Secret Manager](#google-secret-manager) · [HashiCorp Vault](#hashicorp-vault) · [CyberArk](#cyberark) · [Doppler](#doppler) · [1Password](#1password) · [BeyondTrust](#beyondtrust) · [Delinea Secret Server](#delinea-secret-server) · [Bitwarden](#bitwarden) · [JDBC](#jdbc-postgresql-h2-mysql) · [Elasticsearch](#elasticsearch)
@@ -400,7 +400,7 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `project` | string | No | — | GCP project ID. |
+| `project` | string | **Yes** | — | GCP project ID. |
 | `service-account` | string | No | — | Service account JSON key file contents. |
 | `prefix` | string | No | `kestra` | Prefix applied to all secret names. Lowercase letters, digits, `_` and `-` only, up to 233 characters. |
 | `tags` | map | No | — | Default labels added to every new or updated secret. |
@@ -534,7 +534,7 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `address` | string | No | — | Fully qualified Vault address with scheme and port. |
+| `address` | string | **Yes** | — | Fully qualified Vault address with scheme and port. |
 | `password` | object | No | — | Userpass auth. Sub-fields: `user`, `password`. |
 | `token` | object | No | — | Token auth. Sub-field: `token`. |
 | `app-role` | object | No | — | AppRole auth. Sub-fields: `path`, `role-id`, `secret-id`. |
@@ -545,7 +545,6 @@ kestra:
 | `prefix` | string | No | `""` | Prefix applied to all secret paths. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the engine to scope Kestra's access. |
 | `role` | string | No | — | Vault role name (used with some auth methods). |
-| `read-only` | boolean | No | `false` | Enable read-only mode for this backend. |
 | `connect-timeout` | duration | No | `PT15S` | Vault API connection timeout. |
 | `read-timeout` | duration | No | `PT1M` | Vault API read timeout. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
@@ -556,19 +555,17 @@ In Vault, secrets created through Kestra are stored under `TENANT_ID/NAMESPACE_P
 
 ### Read-only mode
 
-Set `read-only: true` inside the `vault` config block (unlike other backends which use `kestra.secret.read-only`):
-
 ```yaml
 kestra:
   secret:
     type: vault
+    read-only: true
     vault:
       address: https://my-vault:8200/
       root-engine: secret
       secret-path-prefix: app1
       token:
         token: my-vault-access-token
-      read-only: true
 ```
 
 `secret-path-prefix` scopes Kestra's view to a specific path within the engine. In the example above, only secrets under the `app1` path are visible. Reference a subkey in a flow with:
@@ -696,9 +693,9 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `token` | string | No | — | Doppler service token with access to the target project and config. |
-| `project` | string | No | — | Doppler project containing the secrets. |
-| `config` | string | No | — | Doppler config (environment) to read from. |
+| `token` | string | **Yes** | — | Doppler service token with access to the target project and config. |
+| `project` | string | **Yes** | — | Doppler project containing the secrets. |
+| `config` | string | **Yes** | — | Doppler config (environment) to read from. |
 | `secret-name-prefix` | string | No | — | Prefix added to secret keys to avoid collisions when sharing a backend. |
 | `connect-timeout` | duration | No | `PT15S` | HTTP connection timeout for Doppler API calls. |
 | `read-timeout` | duration | No | `PT60S` | HTTP read timeout for Doppler API calls. |
@@ -917,8 +914,8 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `access-token` | string | No | — | Machine account access token for authentication and client-side decryption. |
-| `organization-id` | string | No | — | Bitwarden organization the machine account belongs to. |
+| `access-token` | string | **Yes** | — | Machine account access token for authentication and client-side decryption. |
+| `organization-id` | string | **Yes** | — | Bitwarden organization the machine account belongs to. |
 | `api-url` | string | No | `https://api.bitwarden.com` | Bitwarden API URL. Use `https://api.bitwarden.eu` for EU cloud or your instance URL for self-hosted. |
 | `identity-url` | string | No | `https://identity.bitwarden.com` | Bitwarden identity URL. Use `https://identity.bitwarden.eu` for EU cloud. |
 | `project-id` | string | No | — | Restrict resolution to a single Bitwarden project. |
@@ -1256,6 +1253,60 @@ kestra:
 |---|---|
 | `isolation.enabled` | Enable service isolation (default `false`). |
 | `isolation.denied-services` | List of Kestra service names that must not resolve secrets (e.g. `EXECUTOR`, `INDEXER`, `SCHEDULER`). |
+
+### Worker access to secrets
+
+By default, each worker connects to the secrets manager itself, so every worker needs the backend's credentials and network access to it. Workers can instead read secrets through the controller over gRPC. A worker in this mode holds no secrets manager credentials and needs no `kestra.secret.type` configuration of its own.
+
+Use controller access when:
+
+- Workers run in a network zone that cannot reach the secrets manager.
+- Your security policy forbids workers from holding secrets backend credentials.
+- The instance uses the JDBC secret backend. A worker deployed as a dedicated service has no database connection, so any task that calls `secret()` on it fails with `The 'jdbc' secret manager reads secrets from the Kestra repositories, which a worker deployed as a dedicated service does not have.`
+
+Only the secret read goes through the controller. The worker still walks the namespace hierarchy and still falls back to its own `SECRET_*` environment variables.
+
+Enable the secret API on the controller. The controller must have `kestra.secret.type` configured:
+
+```yaml
+# Controller configuration
+kestra:
+  controller:
+    secret-api:
+      enabled: true
+```
+
+Then set the worker access mode on each worker:
+
+```yaml
+# Worker configuration
+kestra:
+  secret:
+    worker-access: CONTROLLER
+```
+
+| Property | Values | Default | Description |
+|---|---|---|---|
+| `kestra.controller.secret-api.enabled` | `true`, `false` | `false` | Set on the controller. Serves secrets to workers that read through the controller. |
+| `kestra.secret.worker-access` | `DIRECT`, `CONTROLLER`, `CONTROLLER_ONLY` | `DIRECT` | Set on the worker. How the worker reaches the secrets manager. |
+
+If the controller's secret API is disabled, any task that calls `secret()` on a worker reading through the controller fails with `Cannot read the secret '<key>' of namespace '<namespace>' through the controller, which serves no secrets to workers.`
+
+The three modes:
+
+- `DIRECT`: the worker connects to the secrets manager itself.
+- `CONTROLLER`: the worker reads secrets through the controller. A tenant or namespace can still choose `DIRECT` for its own dedicated secrets manager.
+- `CONTROLLER_ONLY`: the worker always reads secrets through the controller. Tenant and namespace settings that ask for `DIRECT` are ignored, and the worker logs a warning.
+
+Tenants and namespaces with a dedicated secrets manager have a **Worker access** setting with the options **Direct** and **Through the controller**. Leave it empty to apply the worker's `kestra.secret.worker-access` value. Use it when, for example, one tenant's Vault is reachable from the workers and another's is not. **Through the controller** works even on workers set to `DIRECT`, as long as the controller has the secret API enabled.
+
+Worker access applies only to workers started as a separate `worker` server. A standalone server always connects to the secrets manager itself.
+
+:::alert{type="warning"}
+Enable [gRPC TLS](../../../configuration/06.enterprise-and-advanced/index.md#grpc-tlsmtls-ee-only) and [worker authentication](../../04.scalability/worker-group/index.md#worker-authentication) before you enable the secret API. Without TLS, secret values travel to workers in cleartext. Without worker authentication, any client that reaches the controller can read the secrets of every tenant and namespace. The controller logs a warning at startup if either is disabled.
+:::
+
+If [secret isolation](#secret-isolation) denies the secrets manager to the server that hosts the worker controller, that server fails to start. Run the worker controller as a dedicated `CONTROLLER` server, or remove that server type from `isolation.denied-services`.
 
 ---
 

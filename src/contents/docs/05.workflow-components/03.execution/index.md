@@ -53,8 +53,9 @@ Executions and task runs move through the following states:
 | `CREATED` | Waiting to be processed; queued but not yet started. |
 | `SUBMITTED` | Submitted to the Executor queue but not yet running. |
 | `RUNNING` | Currently being processed. |
+| `PAUSING` | An [`Approval`](../23.approvals/index.md) task is running its `onWait` tasks before it pauses. |
 | `PAUSED` | Paused for manual validation or a configured delay. |
-| `BREAKPOINT` | Paused at a debug breakpoint (Enterprise Edition). Resume via the **Resume from Breakpoint** command. |
+| `BREAKPOINT` | Paused at a debug breakpoint. Resume with the **Resume** button on the execution, or bulk-resume from the **Executions** page. |
 | `RESTARTED` | Transitional state equivalent to `CREATED` for a restarted failed execution. |
 | `RETRYING` | Currently being [retried](../12.retries/index.md). |
 | `KILLING` | Kill command issued; system is terminating associated tasks. |
@@ -65,7 +66,7 @@ Executions and task runs move through the following states:
 | `RETRIED` | Stopped and created a new execution as defined by a [flow-level retry policy](../12.retries/index.md#flow-level-retries) with `CREATE_NEW_EXECUTION` behavior. |
 | `RESUBMITTED` | Resubmitted directly; a new execution continues in its place. |
 | `SKIPPED` | Skipped. Did not run due to a condition, SLA policy, or concurrency behavior. |
-| `CANCELLED` | Aborted due to a [concurrency limit](../14.concurrency/index.md) or [SLA](../18.sla/index.md) with `CANCEL` behavior. |
+| `CANCELLED` | Aborted due to a [concurrency limit](../14.concurrency/index.md) or [SLA](../18.sla/index.md) with `CANCEL` behavior, or ended after a [subflow execution it waited on was cancelled](../10.subflows/index.md#cancelled-subflow-executions). |
 | `KILLED` | Killed on request; no further tasks will run. |
 
 For a detailed overview of state transitions, see the [States](../17.states/index.md) page.
@@ -86,7 +87,7 @@ Click **Execute** on the flow page to trigger a run manually.
 
 Add a [Schedule trigger](../07.triggers/01.schedule-trigger/index.md) to launch executions on a time interval, or a [Flow trigger](../07.triggers/index.mdx) to launch an execution when another flow completes, useful for namespace-level error handling or event-driven patterns where flows are decoupled rather than explicitly calling each other as subflows.
 
-Use a [Webhook trigger](../07.triggers/03.webhook-trigger/index.md) to launch an execution from an external HTTP request. Access the request body with `{{ trigger.body }}` and headers with `{{ trigger.headers }}`. See the [Webhooks how-to guide](../../15.how-to-guides/webhooks/index.md) for setup and real-world examples.
+Use a [Webhook trigger](../07.triggers/03.webhook-trigger/index.md) to launch an execution from an external HTTP request. Access the request body with `{{ trigger.body }}` and headers with `{{ trigger.headers }}`.
 
 ```bash
 http://<kestra-host>:<kestra-port>/api/v1/main/executions/webhook/<namespace>/<flow-id>/<webhook-key>
@@ -200,6 +201,31 @@ kestra:
   url: http://localhost:8080
 ```
 
+### Schedule and reschedule an execution
+
+Pass `scheduleDate` to create an execution that stays in the `CREATED` state until that date:
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/main/executions/company.team/hello_world?scheduleDate=2026-11-01T09:00:00Z"
+```
+
+Starting in 2.1, to move the start of a scheduled execution that has not started yet, call the `reschedule` action with the new date:
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/main/executions/{executionId}/actions/reschedule?scheduleDate=2026-11-02T09:00:00Z"
+```
+
+This works for any scheduled execution, including child executions created by a [Subflow task](../10.subflows/index.md) with `scheduleDate`. The response is the updated execution. If the date uses an offset such as `+02:00`, URL-encode the `+` as `%2B`.
+
+The request fails with:
+
+- `409 Conflict` if the execution has no `scheduleDate`, has left the `CREATED` state, or its scheduled start is being processed at that moment.
+- `422 Unprocessable Entity` if the new `scheduleDate` is not in the future.
+
+:::alert{type="info"}
+In the Enterprise Edition, rescheduling requires the `UPDATE` action on the `EXECUTION` permission. See the [permissions reference](../../07.enterprise/03.auth/rbac/permissions-reference/index.md).
+:::
+
 ### Execute via API in Python
 
 ```python
@@ -230,6 +256,8 @@ with open("/tmp/128M.txt", 'rb') as fh:
 :::
 
 ## Execute via kestractl
+
+With [`kestractl`](../../kestra-cli/kestractl/index.md#installation) installed and configured, run a flow from the command line:
 
 ```bash
 # Run a flow and wait for completion

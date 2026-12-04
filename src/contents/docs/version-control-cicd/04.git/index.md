@@ -45,7 +45,7 @@ Here's how it works:
 - Modify files in Git whenever you need to change a flow or namespace file.
 - The sync flow applies those changes, overwriting any conflicting UI edits with the Git version.
 
-This pattern suits teams that treat Git as the single source of truth and prefer not to edit flows or namespace files in the UI. No CI/CD pipeline is required, so it's ideal if you already follow GitOps practices or come from a Kubernetes background.
+This pattern suits teams that treat Git as the single source of truth and prefer not to edit flows or namespace files in the UI. No CI/CD pipeline is required, so it's ideal if you already follow GitOps practices or come from a Kubernetes background. For a step-by-step setup, see [Sync from Git](./02.sync-from-git/index.md).
 
 Here is an example sync flow to declaratively apply changes from Git to Kestra:
 
@@ -117,7 +117,7 @@ triggers:
 The webhook key authenticates requests and prevents unauthorized access. For the flow above, paste the following URL into your repository’s **Webhooks** settings:
 
 ```bash
-http://your_kestra_host:8080/api/v1/<your_tenant>/executions/webhook/prod/sync_from_git/your_secret_key
+http://your_kestra_host:8080/api/v1/<your_tenant>/executions/webhook/company.ops/sync_from_git/your_secret_key
 ```
 
 ![github_webhook](./github_webhook.png)
@@ -157,7 +157,7 @@ tasks:
 triggers:
   - id: schedule
     type: io.kestra.plugin.core.trigger.Schedule
-    cron: "* */1 * * *" # every hour
+    cron: "0 * * * *" # every hour
 ```
 
 Example flow for pushing namespace files:
@@ -185,7 +185,7 @@ triggers:
     cron: "*/15 * * * *"
 ```
 
-Use this pattern to push to a feature branch and open a pull request for review.
+Use this pattern to push to a feature branch and open a pull request for review. For a step-by-step setup, see [Push to Git](./01.push-to-git/index.md).
 
 ## Git Clone
 
@@ -308,12 +308,12 @@ A dotted namespace such as `company.team` maps to a folder **literally named `co
 
 #### How resource identity works
 
-**The filename stem is the resource ID.** For flows, apps, unit tests, and dashboards the part of the filename before `.yaml` is used as the object's ID during sync — not the `id` field written inside the YAML. Custom blueprints are an exception: the sync reads the `id` field from the YAML content and falls back to the filename stem only when the field is absent. Namespace files use their full relative path under `<namespace>/files/` as the file path identity.
+**The filename stem is the resource ID.** For flows, unit tests, and dashboards the part of the filename before `.yaml` is used as the object's ID during sync — not the `id` field written inside the YAML. Apps and custom blueprints are exceptions. `TenantSync` identifies an app by the `namespace` and `id` written inside the YAML, so the filename does not affect matching. Blueprint sync reads the `id` field from the YAML content and falls back to the filename stem only when the field is absent. Namespace files use their full relative path under `<namespace>/files/` as the file path identity.
 
 This has an important consequence: **the filename must match the `id` inside the YAML**. When Kestra pushes objects from the UI to Git (for example with `sourceOfTruth: KESTRA`), it generates filenames from the object's ID automatically. If you later rename a file in Git, the sync treats the old filename as a deleted object and the new filename as a new object. When it tries to create the new object, Kestra rejects it because a resource with that ID already exists in the instance — resulting in an error like:
 
 ```
-Invalid entity: App already exists for id 'solutions_ai_search_annual_report'
+Invalid entity: Flow already exists for id 'solutions_ai_search_annual_report'
 ```
 
 To avoid this error, keep filenames in sync with the `id` field inside each YAML. If you need to rename a file, also update the `id` inside the YAML at the same time.

@@ -100,10 +100,8 @@
                                     : "Select a range"
                             }}
                         </option>
-                        <option value="below 100">below 100</option>
-                        <option value="between 100 and 999">
-                            between 100 and 999
-                        </option>
+                        <option value="<100">below 100</option>
+                        <option value="100-999">between 100 and 999</option>
                         <option value="1000+">1000+</option>
                     </select>
                 </div>
@@ -163,14 +161,18 @@
     import { ref, useId, useTemplateRef } from "vue"
     import posthog from "posthog-js"
     import identify from "~/utils/identify"
-    import { getHubspotTracking, submitHubspotForm } from "~/utils/hubspot"
-    import { $fetch } from "~/utils/fetch"
+    import {
+        HubspotDeliveryError,
+        getHubspotTracking,
+        submitHubspotForm,
+    } from "~/utils/hubspot"
     import {
         CONNOR_CLOUD_MEETING_LINK,
         ensureMeetingsScriptLoaded,
         getMeetingUrl,
         tierFromEmployees,
     } from "~/composables/useMeeting"
+    import type { Routing } from "~/utils/hubspotRouting"
 
     const {
         variant = "default",
@@ -202,8 +204,11 @@
     const COMPANY_SIZE_OBJECT_TYPE_ID = "0-2"
     const COMPANY_SIZE_PROPERTY = "number_of_employees"
 
-    function cloudMeetingUrl(employees: string) {
-        return getMeetingUrl(tierFromEmployees(employees), CONNOR_CLOUD_MEETING_LINK)
+    function cloudMeetingUrl(employees: string, routing?: Routing) {
+        return getMeetingUrl(routing?.tier ?? tierFromEmployees(employees), {
+            fallback: CONNOR_CLOUD_MEETING_LINK,
+            territory: routing?.territory,
+        })
     }
 
     function withContactParams(
@@ -259,10 +264,6 @@
             const hsq = ((window as any)._hsq = (window as any)._hsq || [])
             hsq.push(["identify", { email, firstname, lastname, kuid }])
 
-            const { ip } = await $fetch<{ ip: string }>(
-                "https://api.ipify.org?format=json",
-            )
-
             const payload = {
                 fields: [
                     { name: "firstname", value: firstname },
@@ -283,16 +284,27 @@
                 ],
                 context: {
                     hutk: getHubspotTracking() || undefined,
-                    ipAddress: ip,
                     pageUri,
                     pageName: document.title,
                 },
             }
 
-            await submitHubspotForm(HUBSPOT_FORM_ID, payload)
+            let routing: Routing | undefined
+            try {
+                const result = await submitHubspotForm<{ routing?: Routing }>(
+                    HUBSPOT_FORM_ID,
+                    payload,
+                )
+                routing = result?.routing
+            } catch (error) {
+                if (!(error instanceof HubspotDeliveryError)) throw error
+                console.error("Cloud form delivery not confirmed", error)
+            }
 
             valid.value = true
-            meetingUrl.value = withContactParams(cloudMeetingUrl(employees), {
+            meetingUrl.value = withContactParams(
+                cloudMeetingUrl(employees, routing),
+                {
                 firstname,
                 lastname,
                 email,

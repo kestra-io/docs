@@ -3,6 +3,8 @@ import { buildContentSecurityPolicy } from "./contentSecurityPolicy";
 import { defineCFMiddleware, type CFMiddleware } from './worker.types';
 import { proxyTracking } from "../utils/trackingProxy";
 import { withConsentRegion } from "./consentRegion";
+import { previewAuth } from "./previewAuth";
+import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PREVIEW_AUTH_SECRET } from "astro:env/server";
 import { VERSIONED_DOCS_PATH } from "../utils/versionedDocs";
 
 const setupContentSecurityPolicyHeaders = defineCFMiddleware(async (url, next) => {
@@ -111,17 +113,22 @@ const middlewares: CFMiddleware[] = [setupContentSecurityPolicyHeaders, noIndex,
 // cache (the Workers Cache API does not revalidate in the background itself).
 const EDGE_CACHE_TTL = 60 * 60
 const EDGE_CACHE_SWR = 60 * 60 * 24
+const EDGE_CACHE_JSON_BROWSER_TTL = 60 * 5
 
 // The plugin & blueprint templates declare `prerender = false`, so every hit
 // re-runs a full Astro render inside the Worker (high TTFB — see issue #5158).
 // Their HTML is public and request-independent (any content that varies —
 // `?version=` on plugins, `?q=` on pattern pages — is part of the URL and
 // therefore part of the cache key), so it is safe to serve from Cloudflare's
-// edge cache. Other `prerender = false` routes (/api/*, /t/*, careers apply,
-// cloud-early-access, hubspot-submit, …) are intentionally excluded.
+// edge cache. The search popup's plugin and blueprint indexes are built from
+// the same API data, and would otherwise re-read it on every popup open. Other
+// `prerender = false` routes (/api/*, /t/*, careers apply, cloud-early-access,
+// hubspot-submit, …) are intentionally excluded.
 function isEdgeCacheablePage(url: URL): boolean {
     const path = url.pathname
     return (
+        path === "/api/plugins-search" ||
+        path === "/api/blueprints-search" ||
         path === "/plugins" ||
         path.startsWith("/plugins/") ||
         path === "/blueprints" ||
@@ -191,6 +198,19 @@ export default {
     ) {
         const url = new URL(request.url)
 
+        // First, so nothing on a workers.dev host (tracking proxy, static
+        // assets, redirects) is reachable without a kestra.io Google sign-in.
+        // First, so nothing on a workers.dev host (tracking proxy, static
+        // assets, redirects) is reachable without a kestra.io Google sign-in.
+        const denied = await previewAuth(request as unknown as Request, {
+            clientId: GOOGLE_CLIENT_ID,
+            clientSecret: GOOGLE_CLIENT_SECRET,
+            secret: PREVIEW_AUTH_SECRET,
+        })
+        if (denied) {
+            return denied
+        }
+
         // Proxy PostHog analytics directly, before Astro can apply
         // `trailingSlash: "never"`. posthog-js posts to /t/i/v0/e/ with a
         // trailing slash; letting Astro 301 it strips the slash with a redirect
@@ -256,9 +276,14 @@ export default {
 
         if (cacheKey && finalResponse.status === 200) {
             const response = new Response(finalResponse.body, finalResponse)
+            const browserTtl = finalResponse.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? `max-age=${EDGE_CACHE_JSON_BROWSER_TTL}, `
+                : ""
             response.headers.set(
                 "Cache-Control",
-                `public, s-maxage=${EDGE_CACHE_TTL}, stale-while-revalidate=${EDGE_CACHE_SWR}`,
+                `public, ${browserTtl}s-maxage=${EDGE_CACHE_TTL}, stale-while-revalidate=${EDGE_CACHE_SWR}`,
             )
 
             // Cloudflare's Cache API rejects `put()` on any response carrying a

@@ -156,7 +156,7 @@ This has several advantages for MAS:
 *   **Auditability:** The YAML definition provides a clear, auditable record of how the system is designed to work. Every execution is logged, providing a complete history for compliance and debugging.
 *   **Separation of Concerns:** The orchestration logic (in YAML) is decoupled from the agent's internal implementation (in Python, Java, etc.). This allows different teams to work on agents and workflows independently.
 
-You can learn more about how Kestra enables [autonomous orchestration with AI Agents in the documentation](/docs/ai-tools/ai-agents).
+You can learn more about how Kestra enables [autonomous orchestration with AI Agents in the documentation](/docs/ai-orchestration/ai-agents).
 
 ### Integrating diverse AI agents and tools within a unified platform
 
@@ -183,7 +183,7 @@ Implementing a Multi-Agent System offers significant benefits, particularly for 
 
 Despite the advantages, building and deploying MAS is not without its difficulties.
 
-*   **Coordination Overhead:** Designing effective and efficient communication and coordination protocols can be extremely complex. Poorly designed interactions can lead to system-wide deadlocks, conflicts, or inefficient resource usage. The need to manage these interactions is one of the core [orchestration problems that platforms aim to solve](/resources/infrastructure/orchestration-problems-complexity).
+*   **Coordination Overhead:** Designing effective and efficient communication and coordination protocols can be extremely complex. Poorly designed interactions can lead to system-wide deadlocks, conflicts, or inefficient resource usage. The need to manage these interactions is one of the core [orchestration problems that platforms aim to solve](/resources/orchestration).
 *   **Security:** In open systems where agents may be owned by different entities, security is a major concern. Malicious agents could disrupt the system, provide false information, or attempt to exploit other agents.
 *   **Emergent Behavior:** The global behavior of a MAS can be difficult to predict from the rules of its individual agents. While this can lead to innovative solutions, it can also result in unexpected and undesirable outcomes that are hard to debug.
 *   **Ethical Considerations:** As agents become more autonomous, questions of accountability and responsibility arise. Who is responsible if a MAS makes a harmful decision? How can we ensure that agents act in accordance with ethical principles and avoid bias?
