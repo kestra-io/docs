@@ -18,7 +18,7 @@ Billing access is a permission on your Console organization, separate from the u
 | Billing permission | What the member can do |
 | --- | --- |
 | **None** | No Billing page. The **Member** preset has no Billing access. |
-| **Read** | See the Billing page, usage and recent invoices. Instead of the buttons, a Read member sees a message to ask a member who manages billing. |
+| **Read** | See the Billing page, usage and recent invoices. In place of the action buttons, Read members see a message telling them to ask a member with **Write** access. |
 | **Write** | Also subscribe, change or cancel the plan, set the usage budget, pay an open invoice, see all invoices, and open **Billing details**. The **Admin** preset has Write. |
 
 ## During your trial
@@ -33,20 +33,21 @@ When the trial ends, your instance keeps running until the date in the banner, t
 
 1. In Console, open **Billing**.
 2. **Plan:** choose **Monthly** or **Yearly**. For each instance, set the **Tenants** (1 included) and the **Concurrency slots** (8 included), then click **Continue**.
-3. **Billing details:** enter your card, billing address, company name and your tax ID. Your card is not charged at this step. 
+3. **Billing details:** enter your card, billing address, company name and tax ID. Your card isn't charged at this step.
 4. **Review and start:** check the subtotal, the tax (if applicable) and the amount due today, then click **Pay {amount} and start subscription**. Your bank may ask you to confirm the payment.
 
 The subscription is ready a few seconds after the payment. If the page still says it is being set up after two minutes, refresh it later: the payment went through.
 
 Good to know:
 
-- **Card only.** Card is the only payment method on the Billing page via self-serve. For bank transfer, contact [Kestra support](mailto:support@kestra.io).
+- **Card only.** The Billing page accepts cards only. To pay by bank transfer, contact [Kestra support](mailto:support@kestra.io).
 - **Yearly is one payment.** On the yearly term, the plan fee is charged once a year, so check your card limit. About 60 days before a yearly renewal, you get a reminder email.
 - **Usage is billed monthly** on both terms, on top of the plan fee.
-- - **More instances or longer log retention** (7 days by default) are not in the plan builder: [contact sales](https://kestra.io/demo).
-- **Billing entity and currency.** If your billing address is in the United States, Canada, Mexico, Central or South America, or the Caribbean, Kestra Technologies Inc. bills you; anywhere else, Kestra Technologies SAS (France) does. See the [Terms of Service](https://kestra.io/kestra-cloud-terms-of-service). You pay in euros if your billing address is in the European Union, Norway, Iceland, Liechtenstein, the United Kingdom or Switzerland, and in US dollars everywhere else. The currency is fixed once you have paid a first invoice.
+- **More instances or longer log retention.** The plan builder doesn't offer them, and log retention is 7 days by default. To get either, [contact sales](https://kestra.io/demo).
+- **Billing entity.** If your billing address is in the United States, Canada, Mexico, Central or South America, or the Caribbean, Kestra Technologies Inc. bills you. Anywhere else, Kestra Technologies SAS (France) does. See the [Terms of Service](https://kestra.io/kestra-cloud-terms-of-service).
+- **Currency.** You pay in euros if your billing address is in the European Union, Norway, Iceland, Liechtenstein, the United Kingdom or Switzerland, and in US dollars everywhere else. The currency is fixed once you've paid your first invoice.
 
-If the payment does not go through, nothing is charged. Click **Try again**, **Use another card**, or, on the yearly term, **Switch to monthly**. If the page says your organization still owes an earlier payment, pay the open invoices from **Billing details** first.
+If the payment doesn't go through, nothing is charged. Click **Try again**, **Use another card**, or, on the yearly term, **Switch to monthly**. If the page says your organization still owes an earlier payment, pay the open invoices from **Billing details** first.
 
 ## Read your billing statement
 
@@ -69,12 +70,12 @@ Usage is counted from the moment your subscription starts. Trial usage is never 
 
 ## Set a usage budget
 
-A monthly usage budget sends an email to everyone who can see billing when your usage reaches 50%, 75% and 100% of it.
+A monthly usage budget emails the members with Billing access when your usage reaches 50%, 75% and 100% of the budget.
 
 1. On the Billing page, find **Monthly usage budget** and click **Set budget**.
 2. Enter an amount and click **Save budget**.
 
-The budget covers task runs and runner time, not your plan's fixed fees. You can change or remove it at any time.
+The budget covers task runs and compute minutes, not your plan's fixed fees. You can change or remove it at any time.
 
 :::alert{type="info"}
 A budget only sends emails. It never stops or caps your usage, and your flows keep running past 100%.
@@ -147,7 +148,7 @@ Deleted data cannot be restored. Export your flows and other data from your inst
 No. The Billing page shows what it would cost at paid rates.
 
 **My card was declined on a yearly plan. What can I do?**
-Business cards often have a limit for a single payment, which a yearly plan can go over. Try to raise it via your banking app, use another card or switch to monthly.
+Business cards often have a limit on a single payment, and a yearly plan can exceed it. Ask your bank to raise the limit, use another card, or switch to monthly.
 
 **I'm on the yearly term. Why do I get a monthly invoice?**
 The yearly payment covers the plan fee. Usage is invoiced every month.

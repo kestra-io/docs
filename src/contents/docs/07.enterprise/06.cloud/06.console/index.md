@@ -9,13 +9,13 @@ editions: ["Cloud"]
 
 [Console](https://console.kestra.io) is where you manage your Kestra Cloud instances and [billing](../05.billing/index.md). Your Kestra instance is where you and your team build and run flows.
 
-Console members are the people who manage instances and billing. Access to an instance is managed inside the instance itself: Console members don't get it, and instance users don't get Console. To give someone access to your flows, invite them in the instance. See [Getting started](../01.getting-started/index.md#step-5-invite-your-team).
+Console members are the people who manage instances and billing. They're separate from the users of your instances: a Console member has no access to an instance, and an instance user has no access to Console. To give someone access to your flows, invite them in the instance. See [Getting started](../01.getting-started/index.md#step-5-invite-your-team).
 
 ## Sign in
 
 Go to [console.kestra.io](https://console.kestra.io) and sign in with Google, with Microsoft or with a login code sent to your email.
 
-- **Login code:** an 8-digit code, valid for 15 minutes, that works once. Asking again within a minute sends no new email. If it doesn't arrive, allowlist `noreply@kestra.io` in your email filter. Email addresses with a `+` and disposable email domains can't receive a login code: sign in with Google or Microsoft instead.
+A login code has 8 digits, is valid for 15 minutes, and works once. Asking again within a minute sends no new email. If it doesn't arrive, allowlist `noreply@kestra.io` in your email filter. Email addresses with a `+` and disposable email domains can't receive a login code: sign in with Google or Microsoft instead.
 
 ## Members and permissions
 
@@ -24,12 +24,12 @@ Each member of your organization has a level per area: **None**, **Read** or **W
 | Area | Read | Write |
 | --- | --- | --- |
 | **Cloud Instances** | See your instances, their status, usage and concurrency | Also change and apply the instance configuration, including SSO |
-| **Members** | Nothing on its own | Open **Users**: add, edit and remove members |
+| **Members** | No effect | Open **Users**: add, edit and remove members |
 | **Billing** | See the Billing page, usage and invoices | Also subscribe, change or cancel the plan, set the usage budget, and update payment details |
 
 Two presets cover most needs:
 
-- **Admin:** Write on every area. Whoever creates the organization gets full access.
+- **Admin:** Write on every area. The person who creates the organization gets this preset.
 - **Member:** Read on Cloud Instances, and no access to Billing or Members.
 
 :::alert{type="warning"}
@@ -46,7 +46,7 @@ Members with **Members: Write** can give any permission to anyone, themselves in
 
 Access is live right away. If the person has no Console account yet, one is created with that email, and they see your organization when they first sign in.
 
-To change someone's access, click the pencil icon on their row. To remove them, click the bin icon. You can't remove yourself, or take **Members: Write** off your own access.
+To change someone's access, click the pencil icon on their row. To remove them, click the delete icon. You can't remove yourself, or take **Members: Write** off your own access.
 
 ## Your instances
 
@@ -95,7 +95,7 @@ Good to know:
 
 Kestra Cloud supports single sign-on over OpenID Connect. You can set up **Google** and **Microsoft Entra ID** (formerly Azure AD) yourself.
 
-**Okta, Keycloak, or another OpenID Connect provider?** Available as an add-on on request: contact [Kestra support](mailto:support@kestra.io).
+Okta, Keycloak, and other OpenID Connect providers are available as an add-on. To set one up, contact [Kestra support](mailto:support@kestra.io).
 
 1. In your identity provider, create an OpenID Connect application. Follow the [Google](../../03.auth/sso/google-oidc/index.md) or [Microsoft](../../03.auth/sso/microsoft-oidc/index.md) guide, and use your instance URL wherever it says `http://localhost:8080`, for example `https://<your-instance>.kestra.cloud/oauth/callback/microsoft`.
 2. In Console, open the instance's **Configuration**, click **Edit**, and set up the provider under **Authentication & SSO**: enter the **Client ID**, **Client Secret** and **Issuer URL**.
