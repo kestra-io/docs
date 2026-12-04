@@ -27,7 +27,9 @@ Pass a token as a `Bearer` header to authenticate any Kestra API call — from a
 
 ## User API tokens
 
-User tokens are created via **Settings → API Tokens** or the user avatar menu. Each token has a name, optional description, and maximum age. Leaving max age blank creates a non-expiring token. Extended mode resets the expiry on each use. The token is shown only at creation.
+User tokens are created via **Settings → API Tokens** or the user avatar menu. Each token has a name, an optional description, and a **Max age**. **Max age** starts on **No expiration**: pick a duration or a custom date to make the token expire. Through the API, omit `maxAge` to create a token that never expires. Extended mode resets the expiry on each use. The token is shown only at creation.
+
+<!-- TODO(runtime test): kestra-ee#2413 verified against source only (kestra-ee develop ApiTokenForm.vue, ApiTokenDialog.vue, apiTokenModel.ts MAX_AGE_NONE default, CreateApiTokenRequest maxAge optional, IAMServiceAccountControllerTest.shouldCreateNonExpiringApiTokenWhenMaxAgeIsOmitted). Not run live: the local develop image predates the merge. -->
 
 ## Service account API tokens
 
