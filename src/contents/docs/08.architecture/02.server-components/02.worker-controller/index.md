@@ -119,7 +119,7 @@ Set these properties on the Workers:
 | `kestra.worker.job-stream.sync-interval` | `30s` | How often a Worker reports the jobs it holds. |
 | `kestra.worker.job-stream.sync-timeout` | `65s` | How long a Worker waits for the Worker Controller to acknowledge a report before it reconnects. It sets how long a lost job can wait before Kestra recovers it. |
 
-Keep `sync-timeout` above `sync-interval`, ideally at least twice as long. Otherwise, a Worker reconnects between two reports even when its connection is healthy.
+Keep `sync-timeout` above `sync-interval`. Otherwise, a Worker reconnects between two reports even when its connection is healthy. With the defaults, one report can go unacknowledged without a reconnection.
 
 To recover lost jobs faster, lower `sync-timeout`, and lower `sync-interval` with it. Shorter intervals add traffic and work on the Worker Controller.
 
