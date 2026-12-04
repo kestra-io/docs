@@ -63,7 +63,7 @@ const SCENES = [
             ))}
         </ul>
         <div class="command" slot="visual">
-            <figure class="terminal">
+            <figure class="terminal" data-hero-terminal>
                 <figcaption>
                     <span class="dots" aria-hidden="true">
                         <i />
@@ -101,50 +101,90 @@ const SCENES = [
 <script>
     import { copyWithFeedback } from "~/utils/code-copy"
 
-    function wireHeroCopy() {
-        for (const button of document.querySelectorAll<HTMLButtonElement>(
+    let dispose: (() => void) | undefined
+
+    function wireHeroRotation() {
+        const terminal = document.querySelector<HTMLElement>(
+            "[data-hero-terminal]",
+        )
+        if (!terminal || terminal.dataset.wired) return
+        terminal.dataset.wired = "true"
+        dispose?.()
+        dispose = undefined
+
+        const scenes = [
+            ...terminal.querySelectorAll<HTMLElement>("[data-hero-scene]"),
+        ]
+        const label = terminal.querySelector<HTMLElement>("[data-hero-label]")
+        const button = terminal.querySelector<HTMLButtonElement>(
             "[data-get-started-copy]",
-        )) {
-            if (button.dataset.wired) continue
-            button.dataset.wired = "true"
+        )
+        button?.addEventListener("click", () => {
+            const visible = terminal.querySelector<HTMLElement>(
+                "[data-hero-scene]:not([hidden])",
+            )
+            void copyWithFeedback(button, visible?.textContent?.trimEnd() ?? "")
+        })
 
-            const terminal = button.closest<HTMLElement>(".terminal")
-            const scenes = [
-                ...(terminal?.querySelectorAll<HTMLElement>(
-                    "[data-hero-scene]",
-                ) ?? []),
-            ]
-            const label =
-                terminal?.querySelector<HTMLElement>("[data-hero-label]")
-            let current = 0
-            if (
-                scenes.length > 1 &&
-                !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-            ) {
-                window.setInterval(() => {
-                    scenes[current].hidden = true
-                    current = (current + 1) % scenes.length
-                    const next = scenes[current]
-                    const fresh = next.cloneNode(true) as HTMLElement
-                    fresh.hidden = false
-                    next.replaceWith(fresh)
-                    scenes[current] = fresh
-                    if (label) label.textContent = fresh.dataset.heroScene ?? ""
-                }, 6000)
-            }
+        if (
+            scenes.length < 2 ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+            return
 
-            button.addEventListener("click", () => {
-                const command = scenes[current]
-                void copyWithFeedback(
-                    button,
-                    command?.textContent?.trimEnd() ?? "",
-                )
-            })
+        let current = 0
+        let timer = 0
+        const holds = new Set<string>()
+
+        const advance = () => {
+            if (!terminal.isConnected) return dispose?.()
+            scenes[current].hidden = true
+            current = (current + 1) % scenes.length
+            const fresh = scenes[current].cloneNode(true) as HTMLElement
+            fresh.hidden = false
+            scenes[current].replaceWith(fresh)
+            scenes[current] = fresh
+            if (label) label.textContent = fresh.dataset.heroScene ?? ""
         }
+
+        const stop = () => {
+            window.clearInterval(timer)
+            timer = 0
+        }
+
+        const sync = () => {
+            if (holds.size || document.hidden) stop()
+            else if (!timer) timer = window.setInterval(advance, 6000)
+        }
+
+        const hold = (reason: string, active: boolean) => {
+            if (active) holds.add(reason)
+            else holds.delete(reason)
+            sync()
+        }
+
+        terminal.addEventListener("pointerenter", () => hold("hover", true))
+        terminal.addEventListener("pointerleave", () => hold("hover", false))
+        terminal.addEventListener("focusin", () => hold("focus", true))
+        terminal.addEventListener("focusout", (event) => {
+            if (!terminal.contains(event.relatedTarget as Node | null))
+                hold("focus", false)
+        })
+        document.addEventListener("visibilitychange", sync)
+
+        dispose = () => {
+            stop()
+            document.removeEventListener("visibilitychange", sync)
+        }
+        sync()
     }
 
-    wireHeroCopy()
-    document.addEventListener("astro:page-load", wireHeroCopy)
+    wireHeroRotation()
+    document.addEventListener("astro:page-load", wireHeroRotation)
+    document.addEventListener("astro:before-swap", () => {
+        dispose?.()
+        dispose = undefined
+    })
 </script>
 
 <style lang="scss" define:vars={SHELL_SYNTAX}>
