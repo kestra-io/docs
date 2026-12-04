@@ -986,7 +986,7 @@ Notes
 - `UPDATE`: edit, acknowledge, resolve, cancel, or assign a case, comment on it, link or unlink executions, assets, and external tickets, and manage or run case actions. Moving a case to another namespace requires `UPDATE` on both namespaces, and `FLOW` `EXECUTE` in each action flow's namespace.
 - `DELETE`: delete cases.
 - `FOLLOW`: follow or unfollow a case.
-- `TEMPLATE`: view and manage case templates.
+- `TEMPLATE`: view and manage case templates. Adding default case actions to a template also requires `FLOW` `EXECUTE` in each action flow's namespace.
 - `EXECUTE`: run the actions attached to a case without `FLOW` `EXECUTE` on their flows' namespaces. Running an action still requires `UPDATE`.
 
 **Endpoints**
