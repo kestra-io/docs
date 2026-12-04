@@ -10,10 +10,14 @@ interface Props {
     title: string
     lead: string
     ctas: Cta[]
+    // Optional line under the H1 naming the author.
+    byline?: string
+    // Optional short line set above the lead paragraph.
+    subhead?: string
     size?: "compact" | "standard" | "tall"
 }
 
-const { id, title, lead, ctas, size = "standard" } = Astro.props
+const { id, title, lead, ctas, byline, subhead, size = "standard" } = Astro.props
 ---
 
 <section
@@ -26,7 +30,9 @@ const { id, title, lead, ctas, size = "standard" } = Astro.props
         <div class:list={["rails", size]}>
             <div class="copy">
                 <h1 {id}>{title}</h1>
-                <p>{lead}</p>
+                {byline && <span class="byline">{byline}</span>}
+                {subhead && <strong class="subhead">{subhead}</strong>}
+                <p class:list={{ "after-subhead": !!subhead }}>{lead}</p>
                 <div class="ctas">
                     {ctas.map((cta) => (
                         <a
@@ -128,6 +134,24 @@ const { id, title, lead, ctas, size = "standard" } = Astro.props
         line-height: 1.55;
         color: rgba(255, 255, 255, 0.86);
         text-wrap: pretty;
+    }
+
+    .byline {
+        margin-top: 1rem;
+        font-size: 0.9375rem;
+        color: rgba(255, 255, 255, 0.64);
+    }
+
+    .subhead {
+        margin-top: 1.5rem;
+        font-size: 1.375rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #ffffff;
+    }
+
+    p.after-subhead {
+        margin-top: 0.5rem;
     }
 
     .ctas {

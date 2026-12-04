@@ -1,0 +1,516 @@
+---
+import { getImage } from "astro:assets"
+import { Icon } from "astro-icon/components"
+import TabGroup from "~/components/common/TabGroup.astro"
+import TabPanel from "~/components/common/TabPanel.astro"
+import AwxCode from "./AwxCode.astro"
+import { HOW } from "./guide"
+import AwxShot from "./AwxShot.astro"
+import { KESTRA_FLOW, lineOf } from "./lab"
+import awxVideoWebm from "./assets/awx-four-screens.webm"
+import awxVideoMp4 from "./assets/awx-four-screens.mp4"
+import awxPoster from "./assets/awx-four-screens-poster.png"
+import awxTemplate from "./assets/awx-template-details.png"
+import awxSurveyEdit from "./assets/awx-survey-edit.png"
+import awxCredential from "./assets/awx-credential.png"
+import awxSchedule from "./assets/awx-schedule.png"
+import aapVideoWebm from "./assets/aap-four-screens.webm"
+import aapVideoMp4 from "./assets/aap-four-screens.mp4"
+import aapPoster from "./assets/aap-four-screens-poster.png"
+import aapTemplate from "./assets/aap-template-details.png"
+import aapSurveyEdit from "./assets/aap-survey-edit.png"
+import aapCredential from "./assets/aap-credential.png"
+import aapSchedule from "./assets/aap-schedule.png"
+
+const poster = async (src: ImageMetadata) => (await getImage({ src, format: "webp" })).src
+
+// In HOW.controllers order. A recording fills the top row on desktop; the
+// four screenshots, in HOW.screens order, stand in for it on small screens
+// and with reduced motion.
+const MEDIA = [
+    {
+        webm: awxVideoWebm,
+        mp4: awxVideoMp4,
+        poster: await poster(awxPoster),
+        label: "Screen recording of the four AWX screens behind the linux-patching job template: the template's details, its survey with the Environment and Packages to update questions, the lab-ssh machine credential and the weekly-patch schedule",
+        screens: [
+            {
+                src: awxTemplate,
+                alt: "AWX job template details for linux-patching: inventory linux, project linux-playbooks, playbook playbooks/patch.yml, execution environment AWX EE (24.6.1) and the SSH credential lab-ssh",
+            },
+            {
+                src: awxSurveyEdit,
+                alt: "AWX survey tab of the linux-patching job template, survey enabled, with two questions: Environment, a required multiple choice defaulting to dev, and Packages to update, a text field defaulting to openssl",
+            },
+            {
+                src: awxCredential,
+                alt: "AWX credential details for lab-ssh: a Machine credential in the Lab organization with username ops, an encrypted SSH private key and sudo for privilege escalation",
+            },
+            {
+                src: awxSchedule,
+                alt: "AWX schedule details for weekly-patch on the linux-patching job template: switched off, first run on 1/3/2026 at 2:00 AM UTC, repeating every week on Saturday",
+            },
+        ],
+    },
+    {
+        webm: aapVideoWebm,
+        mp4: aapVideoMp4,
+        poster: await poster(aapPoster),
+        label: "Screen recording of the four AAP screens behind the linux-patching job template: the template's details, its survey with the Environment and Packages to update questions, the lab-ssh machine credential and the weekly-patch schedule",
+        screens: [
+            {
+                src: aapTemplate,
+                alt: "AAP job template details for linux-patching: inventory linux, project linux-playbooks, playbook playbooks/patch.yml, the default execution environment and the SSH credential lab-ssh",
+            },
+            {
+                src: aapSurveyEdit,
+                alt: "AAP survey tab of the linux-patching job template, survey enabled, with two questions: Environment, a required multiple choice defaulting to dev, and Packages to update, a text field defaulting to openssl",
+            },
+            {
+                src: aapCredential,
+                alt: "AAP credential details for lab-ssh: a Machine credential in the Lab organization with username ops, an encrypted SSH private key and sudo for privilege escalation",
+            },
+            {
+                src: aapSchedule,
+                alt: "AAP schedule details for weekly-patch on the linux-patching job template: not enabled, first run on 1/3/2026 at 2:00 AM UTC, with a weekly rule on Saturday",
+            },
+        ],
+    },
+]
+// Two per row up to the desktop breakpoint, four per row above it.
+const SCREEN_DISPLAY = 480
+const SCREEN_SIZES = "(max-width: 991px) 50vw, 320px"
+
+const ks = (needle: string) => lineOf(KESTRA_FLOW, needle)
+
+// The lines of the flow each callout points at, in HOW.callouts order.
+const RANGES: [number, number][][] = [
+    [[ks("id: linux_patching"), ks("description:")]],
+    [[ks("inputs:"), ks("tasks:") - 2]],
+    [
+        [ks("- id: clone"), ks("branch: main")],
+        [ks("containerImage:"), ks("containerImage:")],
+    ],
+    [[ks("inputFiles:"), ks("secret('LINUX_SSH_KEY')")]],
+    [[ks("triggers:"), ks("- id: mcp") - 2]],
+    // The extra callout: the MCP trigger, to the end of the file.
+    [[ks("- id: mcp"), KESTRA_FLOW.split("\n").length]],
+]
+const CALLOUTS = [...HOW.callouts, HOW.extraCallout].map((label, i) => {
+    const [from, to] = label.split(" → ")
+    return {
+        from,
+        to,
+        extra: label === HOW.extraCallout,
+        lines: RANGES[i].map(([a, b]) => `${a}-${b}`).join(","),
+    }
+})
+
+// Collapsed view keeps the first line of every callout in sight.
+const KESTRA_SHOW: [number, number][] = [
+    [1, ks("- id: environment")],
+    [ks("- id: patch"), ks("secret('LINUX_SSH_KEY')")],
+    [ks("triggers:"), ks("cron:")],
+    [ks("- id: mcp"), ks("McpToolTrigger")],
+]
+const KESTRA_NOTES = {
+    [ks("io.kestra.plugin.git.Clone") + 1]:
+        "TODO: confirm repo (fbmattos/awx-lab-playbooks) with the team before launch",
+}
+---
+
+<div class="scene-grid translate" data-awx-scene>
+    <div class="side controller">
+        <p class="side-title">{HOW.controllerTitle}</p>
+        <TabGroup
+            id="awx-screens"
+            label="Controller"
+            variant="segmented"
+            flush
+            tabs={HOW.controllers.map((label) => ({ label }))}
+        >
+            {MEDIA.map((media, i) => (
+                <TabPanel group="awx-screens" index={i + 1}>
+                    <div class="recording">
+                        <video
+                            poster={media.poster}
+                            width={awxPoster.width}
+                            height={awxPoster.height}
+                            muted
+                            loop
+                            playsinline
+                            preload="none"
+                            data-awx-autoplay
+                            aria-label={media.label}
+                        >
+                            <source src={media.webm} type="video/webm" />
+                            <source src={media.mp4} type="video/mp4" />
+                        </video>
+                    </div>
+                    <div class="screens">
+                        {media.screens.map((screen, n) => (
+                            <figure>
+                                <AwxShot
+                                    src={screen.src}
+                                    alt={screen.alt}
+                                    display={SCREEN_DISPLAY}
+                                    sizes={SCREEN_SIZES}
+                                />
+                                <figcaption>{HOW.screens[n]}</figcaption>
+                            </figure>
+                        ))}
+                    </div>
+                </TabPanel>
+            ))}
+        </TabGroup>
+    </div>
+    <div class="flow-head">
+        <p class="side-title">{HOW.kestraTitle}</p>
+        <p class="hint">{HOW.calloutHint}</p>
+    </div>
+    <div class="middle">
+        <ol class="pairs" aria-label="What each part of the job template becomes">
+            {CALLOUTS.map((pair, i) => (
+                <li>
+                    <button
+                        type="button"
+                        class:list={{ extra: pair.extra }}
+                        aria-pressed={i === 0 ? "true" : "false"}
+                        data-lines={pair.lines}
+                    >
+                        <span>{pair.from}</span>
+                        <Icon name="mdi:arrow-right" />
+                        <span>{pair.to}</span>
+                    </button>
+                </li>
+            ))}
+        </ol>
+    </div>
+    <div class="side">
+        <AwxCode
+            title="linux_patching.yaml"
+            code={KESTRA_FLOW}
+            show={KESTRA_SHOW}
+            notes={KESTRA_NOTES}
+            fit
+        />
+    </div>
+</div>
+
+<script>
+    function wire() {
+        for (const scene of document.querySelectorAll<HTMLElement>(
+            "[data-awx-scene]:not([data-wired])",
+        )) {
+            scene.dataset.wired = ""
+            const code = scene.querySelector<HTMLElement>("[data-awx-code]")
+            const pre = code?.querySelector("pre")
+            if (!code || !pre) continue
+            const buttons = [...scene.querySelectorAll<HTMLButtonElement>("[data-lines]")]
+            const calm = matchMedia("(prefers-reduced-motion: reduce)")
+
+            const linesOf = (button: HTMLButtonElement) =>
+                button.dataset.lines!.split(",").flatMap((range) => {
+                    const [from, to] = range.split("-").map(Number)
+                    const lines: HTMLElement[] = []
+                    for (let n = from; n <= to; n++) {
+                        const line = pre.querySelector<HTMLElement>(`[data-line="${n}"]`)
+                        if (line) lines.push(line)
+                    }
+                    return lines
+                })
+
+            // The first row starts selected, to show the rows can be clicked.
+            const first = buttons.find((button) => button.getAttribute("aria-pressed") === "true")
+            if (first) for (const line of linesOf(first)) line.classList.add("hl")
+
+            for (const button of buttons)
+                button.addEventListener("click", () => {
+                    const on = button.getAttribute("aria-pressed") !== "true"
+                    for (const other of buttons)
+                        other.setAttribute("aria-pressed", String(on && other === button))
+                    for (const line of pre.querySelectorAll(".hl")) line.classList.remove("hl")
+                    if (!on) return
+
+                    const lines = linesOf(button)
+                    for (const line of lines) line.classList.add("hl")
+                    // Unfold the file when the lines sit in a folded part.
+                    if (
+                        code.dataset.open === "false" &&
+                        lines.some((line) => line.classList.contains("hidden"))
+                    )
+                        code.querySelector<HTMLButtonElement>(".toggle")?.click()
+
+                    const first = lines[0]
+                    if (!first) return
+                    const behavior = calm.matches ? "auto" : "smooth"
+                    const top =
+                        first.getBoundingClientRect().top -
+                        pre.getBoundingClientRect().top +
+                        pre.scrollTop
+                    pre.scrollTo({ top: Math.max(top - 32, 0), behavior })
+                    // On small screens the file sits below the callouts.
+                    const box = code.getBoundingClientRect()
+                    if (box.top < 0 || box.top > innerHeight * 0.6)
+                        code.scrollIntoView({ block: "start", behavior })
+                })
+        }
+    }
+
+    // The recordings autoplay only where they show: on wide screens, without
+    // a reduced-motion preference, in the selected tab and in view. Small
+    // screens never download them.
+    function wireVideos() {
+        const wide = matchMedia("(min-width: 992px) and (prefers-reduced-motion: no-preference)")
+        const videos = [
+            ...document.querySelectorAll<HTMLVideoElement>(
+                "video[data-awx-autoplay]:not([data-wired])",
+            ),
+        ]
+        if (!videos.length) return
+        const inView = new WeakMap<HTMLVideoElement, boolean>()
+        const sync = () => {
+            for (const video of videos) {
+                const show = wide.matches && inView.get(video) && video.offsetParent !== null
+                if (show) video.play().catch(() => {})
+                else video.pause()
+            }
+        }
+        const observer = new IntersectionObserver((entries) => {
+            for (const entry of entries)
+                inView.set(entry.target as HTMLVideoElement, entry.isIntersecting)
+            sync()
+        })
+        for (const video of videos) {
+            video.dataset.wired = ""
+            observer.observe(video)
+        }
+        wide.addEventListener("change", sync)
+        // A tab switch shows one recording and hides the other.
+        videos[0].closest("[data-ks-tabs]")?.addEventListener("click", () => setTimeout(sync))
+    }
+
+    wire()
+    wireVideos()
+    document.addEventListener("astro:page-load", () => {
+        wire()
+        wireVideos()
+    })
+</script>
+
+<style lang="scss">
+    @use "/src/components/enterprise/mocks/tokens" as *;
+
+    .scene-grid {
+        @include tokens;
+
+        display: grid;
+        gap: 1rem;
+        width: 100%;
+        color: var(--text);
+        font-size: 0.75rem;
+    }
+
+    .translate {
+        grid-template-columns: 17rem minmax(0, 1fr);
+        align-items: start;
+        gap: 0.625rem 1rem;
+
+        // Row 1: the controller, full width. Row 2: callouts and the file,
+        // under their own label.
+        .controller {
+            grid-column: 1 / -1;
+            margin-bottom: 1rem;
+        }
+
+        .flow-head {
+            display: grid;
+            grid-column: 1 / -1;
+            gap: 0.125rem;
+        }
+
+        .side {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        .side-title {
+            flex: none;
+            margin: 0;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        :global(.ks-tabs > .tablist) {
+            margin-bottom: 0.625rem;
+        }
+
+        :global(.ks-tab-panel:not([hidden])) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.5rem;
+        }
+
+        .screens {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.5rem;
+
+            figure {
+                display: grid;
+                gap: 0.25rem;
+                min-width: 0;
+                margin: 0;
+            }
+
+            img {
+                display: block;
+                width: 100%;
+                height: auto;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                cursor: zoom-in;
+            }
+
+            figcaption {
+                font-size: 0.6875rem;
+                color: var(--muted);
+            }
+        }
+
+        // The recording shows on wide screens only, and never against a
+        // reduced-motion preference. The four screenshots cover the rest.
+        .recording {
+            display: none;
+
+            video {
+                display: block;
+                width: 100%;
+                height: auto;
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                background: #fff;
+            }
+        }
+
+        @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+            .recording {
+                display: block;
+            }
+
+            .screens {
+                display: none;
+            }
+        }
+
+        :global(.awx-code.fit pre) {
+            max-height: 30rem;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+
+            .screens {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            :global(.awx-code.fit pre) {
+                max-height: 32rem;
+            }
+        }
+    }
+
+    .middle {
+        display: grid;
+        gap: 0.625rem;
+        min-width: 0;
+    }
+
+    .hint {
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.45;
+        color: var(--muted);
+    }
+
+    .pairs {
+        display: grid;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        button {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            justify-items: start;
+            gap: 0.125rem;
+            width: 100%;
+            padding: 0.5625rem 0.75rem;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            font-family: $font-family-monospace;
+            font-size: 0.75rem;
+            line-height: 1.45;
+            color: var(--text);
+            text-align: left;
+            cursor: pointer;
+            transition:
+                border-color 0.2s ease,
+                background-color 0.2s ease;
+
+            :global(svg) {
+                width: 1rem;
+                height: 1rem;
+                color: var(--ok);
+                transform: rotate(90deg);
+            }
+
+            &:hover {
+                border-color: var(--ks-content-link);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--ks-content-link);
+                outline-offset: 2px;
+            }
+
+            &[aria-pressed="true"] {
+                border-color: var(--ks-content-link);
+                background: color-mix(in srgb, var(--ks-content-link) 10%, var(--panel));
+                box-shadow: inset 3px 0 0 var(--ks-content-link);
+            }
+
+            // An addition rather than a mapping from a controller screen.
+            &.extra {
+                --accent: #7a5cf5;
+
+                border-style: dashed;
+                border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+                background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+
+                :global(html.dark) & {
+                    --accent: #a796ff;
+                }
+
+                :global(svg) {
+                    color: var(--accent);
+                }
+
+                &:hover {
+                    border-color: var(--accent);
+                }
+
+                &[aria-pressed="true"] {
+                    border-color: var(--accent);
+                    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+                    box-shadow: inset 3px 0 0 var(--accent);
+                }
+            }
+        }
+    }
+</style>

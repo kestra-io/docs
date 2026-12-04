@@ -1,0 +1,186 @@
+---
+import TabGroup from "~/components/common/TabGroup.astro"
+import TabPanel from "~/components/common/TabPanel.astro"
+import AwxCode from "./AwxCode.astro"
+import AwxShot from "./AwxShot.astro"
+import AwxTranscript from "./AwxTranscript.astro"
+import { SURVEY, rich } from "./guide"
+import { API_CURL } from "./lab"
+import awxSurvey from "./assets/awx-survey-launch.png"
+import kestraApp from "./assets/kestra-app-form.png"
+import aapSurvey from "./assets/aap-survey-launch.png"
+
+// In SURVEY.controllers order.
+const SURVEYS = [
+    {
+        src: awxSurvey,
+        alt: "AWX launch dialog for the linux-patching job template, on the Survey step: Environment set to prod and Packages to update set to jq",
+    },
+    {
+        src: aapSurvey,
+        alt: "AAP Prompt on Launch page for the linux-patching job template, on the Survey step: Environment set to prod and Packages to update set to jq",
+    },
+]
+const APP_ALT =
+    "Kestra App Patch Linux hosts for the linux_patching flow: a form with Environment set to prod, Packages to update set to jq and Ticket set to OPS-4821, above a Patch hosts button"
+// Half the stage on desktop, full width on phones.
+const DISPLAY = 618
+const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 618px"
+---
+
+<section class="awx-compare" aria-labelledby="awx-survey-title">
+    <div class="container-xl">
+        <div class="rails">
+            <header class="head">
+                <h2 id="awx-survey-title">{SURVEY.title}</h2>
+                <p>{SURVEY.lead.map((line) => <span>{line}</span>)}</p>
+            </header>
+            <div class="stage">
+                <div class="doors">
+                    <TabGroup
+                        id="awx-survey"
+                        label="Controller"
+                        variant="segmented"
+                        tabs={SURVEY.controllers.map((item) => ({ label: item.label }))}
+                    >
+                        {SURVEY.controllers.map((item, i) => (
+                            <TabPanel group="awx-survey" index={i + 1}>
+                                <figure class="shot">
+                                    <AwxShot
+                                        src={SURVEYS[i].src}
+                                        alt={SURVEYS[i].alt}
+                                        display={DISPLAY}
+                                        sizes={SIZES}
+                                    />
+                                    <figcaption set:html={rich(item.caption)} />
+                                </figure>
+                            </TabPanel>
+                        ))}
+                    </TabGroup>
+                    <TabGroup
+                        id="awx-doors"
+                        label="Kestra front doors"
+                        tabs={SURVEY.doors.map((door) => ({ label: door.label }))}
+                    >
+                        {SURVEY.doors.map((door, i) => (
+                            <TabPanel group="awx-doors" index={i + 1}>
+                                <figure class="shot">
+                                    {door.kind === "app" && (
+                                        <AwxShot
+                                            src={kestraApp}
+                                            alt={APP_ALT}
+                                            display={DISPLAY}
+                                            sizes={SIZES}
+                                        />
+                                    )}
+                                    {door.kind === "agent" && (
+                                        <AwxTranscript {...SURVEY.agent} />
+                                    )}
+                                    {door.kind === "curl" && (
+                                        <AwxCode title="Terminal" code={API_CURL} lang="terminal" />
+                                    )}
+                                    <figcaption set:html={rich(door.caption)} />
+                                </figure>
+                            </TabPanel>
+                        ))}
+                    </TabGroup>
+                </div>
+                <p class="after">{SURVEY.after}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    @use "/src/components/migration/migration" as *;
+
+    .awx-compare {
+        @include band;
+    }
+
+    .rails {
+        @include rails;
+    }
+
+    .head {
+        @include head;
+
+        // One line of the lead per row, set close together.
+        p {
+            max-width: 54rem;
+        }
+
+        span {
+            display: block;
+
+            & + span {
+                margin-top: 0.25rem;
+            }
+        }
+    }
+
+    .stage {
+        display: grid;
+        gap: 1.5rem;
+        padding: 0 var(--inset) 3.5rem;
+
+        @include media-breakpoint-down(md) {
+            padding-bottom: 2.5rem;
+        }
+    }
+
+    /* The AWX survey next to the Kestra front doors */
+    .doors {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 1.5rem;
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        :global(.ks-tabs) {
+            min-width: 0;
+        }
+
+        :global(.ks-tab-panel) {
+            padding: 0.75rem;
+        }
+    }
+
+    .after {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--ks-content-primary);
+        text-align: center;
+    }
+
+    .shot {
+        display: grid;
+        gap: 0.5rem;
+        min-width: 0;
+        margin: 0;
+
+        figcaption {
+            font-size: 0.875rem;
+            line-height: 1.45;
+            color: var(--ks-content-secondary);
+
+            :global(code) {
+                font-size: 0.8125rem;
+            }
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 10px;
+            cursor: zoom-in;
+        }
+    }
+</style>

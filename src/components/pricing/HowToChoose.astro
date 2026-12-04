@@ -1,9 +1,10 @@
 ---
+import { Icon } from "astro-icon/components"
 import BlockTitle from "~/components/enterprise/BlockTitle.astro"
 
 const DEFAULT_COLUMNS = ["Kestra Core", "Kestra Cloud", "Kestra Enterprise"]
 
-const DEFAULT_ROWS: { label: string; values: string[] }[] = [
+const DEFAULT_ROWS: { label: string; values: string[]; summary?: boolean }[] = [
     { label: "Who operates", values: ["You", "Kestra", "You"] },
     {
         label: "Where it runs",
@@ -32,7 +33,15 @@ interface Props {
     title?: string
     blockTitle?: string
     columns?: string[]
-    rows?: { label: string; values: string[] }[]
+    // `summary` sets a row apart as the table's conclusion: a rule above
+    // it, larger text and the last column accented.
+    rows?: { label: string; values: string[]; summary?: boolean }[]
+    more?: { label: string; href: string } | { label: string; href: string }[]
+    // Text before the links when `more` is a list.
+    moreLead?: string
+    // "scroll" keeps the table on small screens, scrolling sideways with the
+    // row labels pinned, instead of switching to one card per column.
+    mobile?: "cards" | "scroll"
 }
 
 const {
@@ -41,11 +50,14 @@ const {
     blockTitle = title.toUpperCase(),
     columns = DEFAULT_COLUMNS,
     rows = DEFAULT_ROWS,
+    more,
+    moreLead,
+    mobile = "cards",
 } = Astro.props
 ---
 
 <section
-    class="pricing-choose surface-dark"
+    class:list={["pricing-choose", "surface-dark", { "mobile-scroll": mobile === "scroll" }]}
     aria-labelledby={headingId}
     style={`--cols: ${columns.length}`}
 >
@@ -69,7 +81,7 @@ const {
                     </thead>
                     <tbody>
                         {rows.map((row) => (
-                            <tr>
+                            <tr class:list={{ summary: row.summary }}>
                                 <th scope="row">{row.label}</th>
                                 {row.values.map((value) => (
                                     <td>{value}</td>
@@ -94,6 +106,21 @@ const {
                     </li>
                 ))}
             </ul>
+            {more && !Array.isArray(more) && (
+                <a href={more.href} class="more">
+                    {more.label} <Icon name="mdi:arrow-right" />
+                </a>
+            )}
+            {Array.isArray(more) && (
+                <p class="more-links">
+                    {moreLead}
+                    {more.map((link) => (
+                        <a href={link.href}>
+                            {link.label} <Icon name="mdi:arrow-right" />
+                        </a>
+                    ))}
+                </p>
+            )}
         </div>
     </div>
 </section>
@@ -131,6 +158,32 @@ const {
             max-width: 72rem;
             margin: 0 auto;
             user-select: none;
+        }
+    }
+
+    .more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 2rem var(--inset) 0;
+        font-weight: 600;
+        color: var(--ks-content-link);
+    }
+
+    .more-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        margin: 2rem var(--inset) 0;
+        color: var(--ks-content-secondary);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+            color: var(--ks-content-link);
         }
     }
 
@@ -234,6 +287,28 @@ const {
         padding-bottom: 2.5rem;
     }
 
+    tbody tr.summary {
+        border-top: 2px solid color-mix(in srgb, var(--ks-content-link) 55%, transparent);
+
+        > * {
+            padding-top: 2rem;
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        td {
+            font-size: 1.125rem;
+            font-weight: 600;
+
+            &:last-child {
+                color: var(--ks-content-link);
+            }
+        }
+    }
+
     .cards {
         display: none;
         margin: 0;
@@ -298,6 +373,42 @@ const {
             font-weight: 500;
             line-height: 1.5;
             color: var(--ks-content-primary);
+        }
+    }
+
+    .mobile-scroll {
+        @include media-breakpoint-down(md) {
+            .scroll {
+                display: block;
+            }
+
+            .cards {
+                display: none;
+            }
+
+            th,
+            td {
+                padding: 1rem;
+            }
+
+            tbody td {
+                font-size: $font-size-md;
+            }
+
+            tbody tr.summary td {
+                font-size: $font-size-lg;
+            }
+
+            tr > :first-child {
+                position: sticky;
+                left: 0;
+                z-index: 1;
+                width: 7.5rem;
+                padding-left: 1rem;
+                // Opaque, so the scrolling cells pass underneath.
+                background: #17161f;
+                box-shadow: 1px 0 0 var(--ks-border-primary);
+            }
         }
     }
 

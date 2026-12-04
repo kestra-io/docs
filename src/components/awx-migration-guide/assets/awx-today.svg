@@ -1,0 +1,102 @@
+<svg width="1440" height="408" viewBox="0 0 1440 408" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Today: what you keep and what you replace">
+<title>Today: what you keep and what you replace</title>
+<style>@import url("https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");</style>
+<defs><filter id="kd-shadow" x="-20%" y="-20%" width="140%" height="180%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="bg"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a0"/><feOffset dy="1"/><feGaussianBlur stdDeviation="1.0"/><feComposite in2="a0" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0.227451 0 0 0 0 0.113725 0 0 0 0 0.427451 0 0 0 0.051 0"/><feBlend mode="normal" in2="bg" result="s0"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a1"/><feOffset dy="6"/><feGaussianBlur stdDeviation="7.0"/><feComposite in2="a1" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0.227451 0 0 0 0 0.113725 0 0 0 0 0.427451 0 0 0 0.082 0"/><feBlend mode="normal" in2="s0" result="s1"/><feBlend mode="normal" in="SourceGraphic" in2="s1" result="shape"/></filter></defs>
+<rect width="1440" height="408" fill="#FFFFFF"/>
+<g filter="url(#kd-shadow)"><rect x="32.0" y="64.0" width="290.0" height="316.0" rx="16" fill="#F7F7F8"/><rect x="32.5" y="64.5" width="289.0" height="315.0" rx="15.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#08090A" text-anchor="start" data-fit="1" data-maxw="274.0"><tspan x="48.0" y="91.3">Requests</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="760.0" y="64.0" width="648.0" height="140.0" rx="16" fill="#F7F7F8"/><rect x="760.5" y="64.5" width="647.0" height="139.0" rx="15.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#08090A" text-anchor="start" data-fit="5" data-maxw="632.0"><tspan x="776.0" y="91.3">Your Ansible content</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="402.0" y="234.0" width="1006.0" height="140.0" rx="16" fill="#F7F7F8"/><rect x="402.5" y="234.5" width="1005.0" height="139.0" rx="15.5" fill="none" stroke="#D0D0DA" stroke-width="1" stroke-dasharray="2 2"/></g>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#08090A" text-anchor="start" data-fit="9" data-maxw="990.0"><tspan x="418.0" y="261.3">Everything else runs in separate tools, not connected to the controller</tspan></text>
+<path d="M325.0 136.7 L392.6 136.7" fill="none" stroke="#ADADBF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M399.0 136.7 L391.0 141.1 L391.0 132.3 Z" fill="#ADADBF"/>
+<path d="M683.0 135.0 L750.6 135.0" fill="none" stroke="#ADADBF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M757.0 135.0 L749.0 139.4 L749.0 130.6 Z" fill="#ADADBF"/>
+<g filter="url(#kd-shadow)"><rect x="48.0" y="108.0" width="258.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="48.5" y="108.5" width="257.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="plugin:servicenow" x="60.0" y="138.0" width="20" height="20" viewBox="0 0 80 80" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor">
+    <path fill-rule="evenodd" clip-rule="evenodd"
+          d="M56.0992 19.5812C60.7899 22.8088 64.4095 27.3615 66.4935 32.6585C68.5811 37.9519 69.0349 43.7499 67.8005 49.3047C66.5661 54.8595 63.7016 59.9205 59.57 63.8379C59.0871 64.3062 58.5244 64.6874 57.9072 64.9561C57.29 65.2284 56.6292 65.3881 55.9576 65.4244C55.2859 65.4644 54.6106 65.3845 53.968 65.1848C53.3254 64.9888 52.7227 64.6802 52.1854 64.2699C50.4355 62.9666 48.4895 61.9536 46.4201 61.2711C44.347 60.5849 42.1832 60.2364 40.0012 60.2364C37.8192 60.2364 35.6518 60.5849 33.5823 61.2711C31.5129 61.9536 29.5633 62.9666 27.8134 64.2699C27.2833 64.6766 26.6879 64.9888 26.0489 65.1885C25.4099 65.3881 24.7419 65.4716 24.0739 65.4353C23.4058 65.4027 22.7487 65.2502 22.1351 64.9852C21.5216 64.7201 20.9588 64.3498 20.4723 63.8887C16.3117 59.9568 13.4254 54.8667 12.191 49.2757C10.9566 43.6846 11.4322 37.8539 13.5561 32.5387C15.68 27.2199 19.3505 22.6636 24.0957 19.4578C28.8408 16.252 34.4392 14.542 40.1682 14.5565C45.8609 14.6037 51.4085 16.3573 56.0992 19.5812ZM45.5051 56.3952C47.2551 55.6981 48.8453 54.6525 50.1777 53.3238C51.5101 51.9913 52.5557 50.4048 53.2528 48.6548C53.9499 46.9085 54.2839 45.0352 54.233 43.1545C54.233 39.3823 52.7336 35.7663 50.0652 33.0978C47.3967 30.4294 43.777 28.9299 40.0012 28.9299C36.2254 28.9299 32.6057 30.4294 29.9373 33.0978C27.2688 35.7663 25.7694 39.3823 25.7694 43.1545C25.7185 45.0352 26.0525 46.9085 26.7496 48.6548C27.4467 50.4048 28.4923 51.9913 29.8247 53.3238C31.1571 54.6525 32.7473 55.6981 34.4936 56.3952C36.2436 57.0923 38.1169 57.4263 40.0012 57.3755C41.8818 57.4263 43.7552 57.0923 45.5051 56.3952Z"
+          fill="#62D84E"/>
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="2" data-maxw="204.0"><tspan x="90.0" y="152.8">ITSM forms</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="48.0" y="196.0" width="258.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="48.5" y="196.5" width="257.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="plugin:anthropic" x="60.0" y="226.0" width="20" height="20" viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor">
+
+    <path fill="currentColor" d="m13.788825 3.932 6.43325 16.136075h3.5279L17.316725 3.932H13.788825Z"
+          stroke-width="0.25"></path>
+    <path fill="currentColor"
+          d="m6.325375 13.682775 2.20125 -5.67065 2.201275 5.67065H6.325375ZM6.68225 3.932 0.25 20.068075h3.596525l1.3155 -3.3886h6.729425l1.315275 3.3886h3.59655L10.371 3.932H6.68225Z"
+          stroke-width="0.25"></path>
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="3" data-maxw="204.0"><tspan x="90.0" y="240.8">Chat and AI agents</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="48.0" y="284.0" width="258.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="48.5" y="284.5" width="257.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="ui:browser" x="60.0" y="314.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5F7C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#5F5F7C">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M4 4m0 1a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1z" />
+  <path d="M4 8l16 0" />
+  <path d="M8 4l0 4" />
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="4" data-maxw="204.0"><tspan x="90.0" y="328.8">Homegrown portal</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="776.0" y="108.0" width="200.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="776.5" y="108.5" width="199.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="plugin:ansible" x="788.0" y="138.0" width="20" height="20" viewBox="0 0 256 256" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor">
+    <g fill="currentColor" transform="translate(0 281.86)">
+        <path
+            d="m67.5168 32.0035c-.54152 0-1.12617-.13685-1.53212-.68583l-17.3835-22.8612v23.3187h-3.96431v-28.7142c0-1.14253.94592-2.0571 2.0278-2.0571.62971 0 1.17084.1826 1.57485.73158l17.3396 22.8159v-23.2276h3.96392v28.6681c0 1.18907-.94592 2.01175-2.02625 2.01175"/>
+        <path
+            d="m100.306 32.278c-3.96276 0-8.10693-.82347-11.9803-2.28584l.94631-3.2927c3.55797 1.14332 7.43099 1.96639 11.034 1.96639 4.99958 0 7.61163-1.7834 7.61163-4.29759 0-2.28663-2.02741-3.42956-9.00817-6.72187-6.98076-3.29192-9.72722-5.39477-9.72722-9.51055 0-5.16563 3.96276-7.27006 11.4384-7.27006 3.10813 0 7.88162.64087 10.63 1.46395l-.63087 3.38302c-3.01839-.73119-6.80051-1.23402-9.90864-1.23402-5.26839 0-7.4306 1.00528-7.4306 3.52066 0 2.46844 1.57562 3.52026 8.96194 6.94982 7.79188 3.61216 9.77345 5.4413 9.77345 9.18992 0 5.4417-5.13515 8.13888-11.71 8.13888"/>
+        <path d="m130.798 1.32367h4.09833v30.4511h-4.09833z"/>
+        <path
+            d="m169.758 17.9669h-10.1798v10.334h10.1798c3.46746 0 5.58422-2.19514 5.58422-5.2591 0-2.88057-2.2065-5.07492-5.58422-5.07492m-1.98274-13.1685h-8.19705v9.73929h8.19705c3.28838 0 5.67512-2.10364 5.67512-5.02957 0-2.88057-2.07208-4.70972-5.67512-4.70972m2.02741 26.9766h-12.2499c-1.17162 0-2.07247-.91497-2.07247-2.0575v-26.3361c0-1.09796.90086-2.0575 2.07247-2.0575h10.1332c6.21509 0 9.90786 3.06317 9.90786 7.86439 0 2.60569-1.53134 5.02917-3.8738 6.44659 3.4694 1.05182 5.80992 3.932 5.80992 7.40691 0 4.84657-4.00743 8.73322-9.72722 8.73322"/>
+        <path
+            d="m199.212 31.7751c-1.12422 0-2.02547-.96032-2.02547-2.0575v-28.3936h4.09755v26.7479h16.304v3.70326h-18.3761z"/>
+        <path
+            d="m245.526 32.278c-8.3773 0-13.4215-3.10892-13.4215-9.37291 0-2.97207 1.66691-5.8069 4.90984-7.13281-2.61244-1.64616-3.96314-3.97814-3.96314-6.53848 0-5.66926 4.36987-8.36802 12.5658-8.36802 2.74763 0 6.62026.32063 9.86358 1.05261l-.45101 3.38302c-3.42201-.54898-6.62104-.86804-9.72839-.86804-5.31462 0-8.15238 1.46237-8.15238 4.98343 0 2.78947 2.61283 4.98382 6.08146 4.98382h7.02504c.99098 0 1.75626.77733 1.75626 1.73726 0 1.00568-.76528 1.78301-1.75626 1.78301h-7.56501c-3.9647 0-6.48546 1.96561-6.48546 4.98421 0 4.43484 4.09833 5.76075 9.23232 5.76075 2.79269 0 6.57442-.3648 9.63671-1.09678l.58697 3.33727c-2.92827.82347-6.757 1.37166-10.1347 1.37166"/>
+        <path
+            d="m14.138 7.0347 7.17771 17.9843-10.8406-8.66933 3.66286-9.31493zm12.7514 22.1277-11.0399-26.9746c-.31505-.77733-.94592-1.18907-1.71159-1.18907s-1.44121.41174-1.75626 1.18907l-12.1179 29.5874h4.14456l4.79757-12.1983 14.3142 11.7408c.57571.47208.99098.68583 1.53212.68583 1.08033 0 2.02625-.82268 2.02625-2.01135 0-.19285-.06798-.49968-.18918-.82978z"/>
+    </g>
+    <path
+        d="m255.879 127.868c0 70.4551-57.1101 127.565-127.566 127.565-70.4501 0-127.566-57.1096-127.566-127.565 0-70.4501 57.1161-127.566 127.566-127.566 70.4561 0 127.566 57.1161 127.566 127.566"/>
+    <path
+        d="m130.46 78.2289 33.0116 81.4763-49.8635-39.2778 16.8519-42.1984zm58.6445 100.245-50.7786-122.202c-1.44952-3.52436-4.34807-5.38926-7.86591-5.38926-3.52436 0-6.63386 1.86489-8.08339 5.38926l-55.7329 134.04h19.0653l22.0623-55.2653 65.8389 53.1899c2.64792 2.14114 4.55852 3.1095 7.0422 3.1095 4.97389 0 9.32146-3.72878 9.32146-9.11101 0-.87594-.30939-2.2662-.86941-3.76143z"
+        fill="#fff"/>
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="6" data-maxw="146.0"><tspan x="818.0" y="152.8">Playbooks and roles</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="984.0" y="108.0" width="200.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="984.5" y="108.5" width="199.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="ui:server" x="996.0" y="138.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5F7C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#5F5F7C">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M3 4m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
+  <path d="M3 12m0 3a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v2a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3z" />
+  <path d="M7 8l0 .01" />
+  <path d="M7 16l0 .01" />
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="7" data-maxw="146.0"><tspan x="1026.0" y="152.8">Inventories</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="1192.0" y="108.0" width="200.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="1192.5" y="108.5" width="199.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="ui:box" x="1204.0" y="138.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5F7C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#5F5F7C">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="8" data-maxw="146.0"><tspan x="1234.0" y="144.3">Execution</tspan><tspan x="1234.0" y="161.3">environments</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="418.0" y="278.0" width="319.3" height="80.0" rx="8" fill="#FFFFFF"/><rect x="418.5" y="278.5" width="318.3" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="plugin:terraform" x="430.0" y="308.0" width="20" height="20" viewBox="0 0 64 64" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor"><path d="M38.06 26.151v11.473L48 31.891V20.406l-9.94 5.745z" fill="#4040B2"/><path d="m27.03 20.406 9.94 5.745v11.473l-9.94-5.74V20.407zM16 14v11.479l9.94 5.74v-11.48L16 14zm11.03 30.624 9.94 5.74v-11.48l-9.94-5.739v11.48z" fill="#5C4EE5"/></svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="10" data-maxw="265.3"><tspan x="460.0" y="322.8">Terraform</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="745.3" y="278.0" width="319.3" height="80.0" rx="8" fill="#FFFFFF"/><rect x="745.8" y="278.5" width="318.3" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="plugin:helm" x="757.3" y="308.0" width="20" height="20" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor"><path fill="#0F1689" d="M35.5 30.5c-.2-.1-.3-.3-.5-.4-3.2-3.1-5.7-6.8-7.2-11.1-.4-1.2-.7-2.4-.7-3.7v-.4c.1-1.7 1.2-2.5 2.8-2.1.5.1 1 .3 1.4.6 1.8.9 3.2 2.2 4.5 3.7 2.3 2.5 4.2 5.5 5.5 8.7 0 .1.1.2.1.2s.1.1.2.1c6.2-3.8 13.3-6.1 20.6-6.5-.1-.2-.1-.4-.1-.6-.7-3.1-1-6.4-.7-9.6.1-1.9.5-3.8 1.1-5.7.3-1 .8-1.8 1.4-2.6.2-.3.5-.5.8-.7.6-.4 1.4-.4 2 0 .6.4 1.1 1 1.5 1.7.6 1.2 1.1 2.5 1.3 3.8.6 2.8.8 5.7.5 8.6-.1 1.7-.4 3.5-.9 5.2 1.8.3 3.6.6 5.4 1 1.8.4 3.5.9 5.2 1.6 1.7.6 3.4 1.4 5 2.2 1.6.8 3.1 1.8 4.7 2.7.1-.1.1-.2.2-.4 1.7-4.7 4.6-8.9 8.4-12.2.9-.8 1.9-1.4 3-1.8.3-.1.6-.2.9-.2 1.6-.2 2.3.8 2.4 2.1.1.9 0 1.8-.2 2.7-.6 2.3-1.5 4.4-2.7 6.4-1.7 2.9-3.8 5.4-6.4 7.5-.1.1-.2.1-.3.3 2.5 2.4 4.8 5.1 6.8 8-.2 0-.3.1-.4.1H93c-.3 0-.6-.2-.8-.4-5.9-6.6-13.8-10.8-22.4-12.1-2.5-.4-5.1-.5-7.7-.3-7.6.5-15 3.4-20.9 8.3-1.5 1.2-3 2.6-4.3 4.1-.2.3-.6.5-1 .5h-8.3c.2-.6 1.7-2.8 3.5-4.8 1.5-1.6 2.9-3 4.4-4.5zm65.4 58.9c-1.8 2.6-3.8 4.9-6.1 7.1.2.2.3.3.5.4 3.9 3.3 6.9 7.6 8.6 12.5.4 1.2.6 2.5.6 3.7 0 .3-.1.6-.2 1-.3.9-1.2 1.5-2.1 1.3-.6-.1-1.2-.3-1.7-.5-.8-.4-1.6-.9-2.3-1.5-3.8-3.2-6.7-7.4-8.4-12.1-.1-.1-.1-.3-.2-.5-2 1.4-4.1 2.6-6.3 3.6s-4.5 1.9-6.8 2.5c-2.4.6-4.7 1.1-7.2 1.4.1.2.1.4.1.6.8 3.1 1 6.3.8 9.5-.1 2-.5 3.9-1.1 5.8-.3.8-.7 1.5-1.1 2.3-.2.3-.4.5-.6.8-1 1.1-2.2 1.1-3.2 0-.4-.4-.7-.9-1-1.5-.8-1.5-1.2-3.1-1.5-4.8-.4-2.3-.5-4.6-.4-6.9.1-1.7.3-3.4.7-5 0-.1.1-.3.1-.4 0 0 0-.1-.1-.2-7.3-.4-14.3-2.6-20.6-6.5l-.3.6c-1.8 4.2-4.4 7.9-7.8 10.8-.9.8-1.9 1.4-3 1.8-.5.2-1.1.3-1.6.2-.6-.1-1.1-.5-1.4-1.2-.4-.9-.3-1.8-.2-2.7.2-1.3.6-2.5 1.1-3.7 1.5-3.7 3.9-7 6.7-9.8.1-.1.2-.2.4-.3 0-.1.1-.1.1-.2-2.7-2.4-5.2-5.1-7.2-8.1.3 0 .4-.1.6-.1h8c.4 0 .7.2.9.4 2.9 3.1 6.3 5.6 10 7.5 3.9 2.1 8.2 3.4 12.6 3.8 12 1.2 22.3-2.5 30.9-11.1.4-.4.9-.7 1.5-.6h8.1l.1.1zm-11.1-39c.7 0 1.4.1 2.1 0 .8-.1 1.3.2 1.9.7 3.2 3 6.4 6 9.7 9l.5.5c.2-.2.4-.3.6-.5 3.3-3.1 6.7-6.2 9.9-9.3.3-.3.7-.4 1.1-.4h2.5v27.4c-.4.1-6.3.2-7 0V63.9l-.1-.1c-2.3 2.1-4.6 4.3-6.9 6.4-2.3-2.2-4.6-4.3-7-6.4l-.1.1v14h-7c-.2-.5-.3-25.9-.2-27.5zm-64.2 0h6.9c.2.5.2 26.8 0 27.4h-6.9c-.1-1.7 0-3.5 0-5.2v-5.2H17v10.3c-.5.2-6.4.2-7 0V50.4h7v9.7c.5.2 7.8.2 8.6 0v-9.7zm15.2 27.4V50.5c.4-.1 15.6-.2 16.6-.1v5.8c-.2 0-.5.1-.7.1h-8.9v4.5h8.5v6h-8.4c-.2.5-.2 4.1-.1 5.1.2 0 .5.1.7.1h8.9v5.8H40.8zm24.6 0c-.1-.7-.1-26.9 0-27.4h6.9v20.2c.3 0 .5 0 .8.1H82v7.2l-16.6-.1z"/></svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="11" data-maxw="265.3"><tspan x="787.3" y="322.8">Helm</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="1072.7" y="278.0" width="319.3" height="80.0" rx="8" fill="#FFFFFF"/><rect x="1073.2" y="278.5" width="318.3" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="ui:terminal-2" x="1084.7" y="308.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5F7C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#5F5F7C">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M8 9l3 3l-3 3" />
+  <path d="M13 15l3 0" />
+  <path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" />
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="12" data-maxw="265.3"><tspan x="1114.7" y="322.8">Scripts and cron jobs</tspan></text>
+<g filter="url(#kd-shadow)"><rect x="402.0" y="64.0" width="278.0" height="142.0" rx="8" fill="#08090A"/></g>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle" data-fit="13" data-maxw="254.0"><tspan x="541.0" y="122.8">AWX or AAP controller</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#FFFFFF" text-anchor="middle" data-fit="14" data-maxw="254.0"><tspan x="541.0" y="139.8">Job templates, surveys,</tspan><tspan x="541.0" y="156.8">schedules, credentials, RBAC</tspan></text>
+
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#7E7E9B" text-anchor="start"><tspan x="32.0" y="40.0">Today, with AWX or AAP</tspan></text>
+</svg>

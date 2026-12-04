@@ -1,0 +1,118 @@
+---
+import { DIAGRAMS } from "./guide"
+import today from "./assets/awx-today.svg?raw"
+import withKestra from "./assets/awx-with-kestra.svg?raw"
+
+// Inlined so the text uses the page's fonts. Each file's own title, font
+// import and fixed size go, and its filter id gets a prefix so the two
+// diagrams don't share one.
+const inline = (svg: string, prefix: string, alt: string) =>
+    svg
+        .replace(/<title>[\s\S]*?<\/title>/, "")
+        .replace(/<style>[\s\S]*?<\/style>/, "")
+        .replace(/^<svg width="\d+" height="\d+"/, "<svg")
+        .replace(/aria-label="[^"]*"/, `aria-label="${alt}"`)
+        .replaceAll("kd-shadow", `${prefix}-shadow`)
+
+const FIGURES = [
+    inline(today, "awx-today", DIAGRAMS.todayAlt),
+    inline(withKestra, "awx-kestra", DIAGRAMS.kestraAlt),
+]
+---
+
+<section class="awx-diagrams" aria-labelledby={DIAGRAMS.headingId}>
+    <div class="container-xl">
+        <div class="rails">
+            <header class="head">
+                <h2 id={DIAGRAMS.headingId}>{DIAGRAMS.title}</h2>
+                <p>{DIAGRAMS.lead}</p>
+            </header>
+            <div class="stage">
+                {FIGURES.map((svg) => (
+                    <figure class="diagram">
+                        <div class="scroller" set:html={svg} />
+                        <figcaption>{DIAGRAMS.scrollHint}</figcaption>
+                    </figure>
+                ))}
+            </div>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    @use "/src/components/migration/migration" as *;
+
+    .awx-diagrams {
+        @include band;
+    }
+
+    .rails {
+        @include rails;
+    }
+
+    .head {
+        @include head;
+    }
+
+    .stage {
+        display: grid;
+        justify-content: center;
+        // Full content width, held back only as far as it takes for both
+        // diagrams (1440 x 854 together) to fit one screen under the header.
+        grid-template-columns: minmax(0, min(100%, calc((100vh - 6.5rem) * 1.686)));
+        gap: 1rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        padding: 0 var(--inset) 3.5rem;
+
+        @include media-breakpoint-down(md) {
+            padding-bottom: 2.5rem;
+        }
+    }
+
+    .diagram {
+        min-width: 0;
+        margin: 0;
+
+        .scroller {
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        figcaption {
+            display: none;
+            margin-top: 0.5rem;
+            font-size: 0.8125rem;
+            color: var(--ks-content-tertiary);
+        }
+
+        // Too small to read at phone width, so it keeps a readable size
+        // and scrolls sideways.
+        @include media-breakpoint-down(md) {
+            .scroller {
+                overflow-x: auto;
+            }
+
+            :global(svg) {
+                min-width: 900px;
+            }
+
+            figcaption {
+                display: block;
+            }
+        }
+
+        :global(svg) {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        :global(text) {
+            font-family: var(--font-family-mona-sans), -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+    }
+</style>

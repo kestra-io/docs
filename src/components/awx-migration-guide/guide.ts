@@ -1,0 +1,391 @@
+import { escapeHtml } from "~/components/migration/highlight"
+import type { HeroRow } from "~/components/airflow-migration-guide/AfHeroVisual.astro"
+import { AWX_EXPORT, lineOf } from "./lab"
+
+// Links to Red Hat and the AWX repository are competitor sites.
+const NOFOLLOW = "nofollow noopener"
+
+// Inline markdown (code, bold, links) to HTML. External links are all
+// competitor sites here, so they open in a new tab with nofollow.
+export const rich = (text: string) =>
+    escapeHtml(text)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label: string, href: string) =>
+            href.startsWith("http")
+                ? `<a href="${href}" target="_blank" rel="${NOFOLLOW}">${label}</a>`
+                : `<a href="${href}">${label}</a>`,
+        )
+
+// The same text with the markdown marks dropped, for schema fields.
+export const plain = (text: string) =>
+    text
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1")
+
+const VS_AAP = "/vs/ansible-automation-platform"
+const ALTERNATIVES = "/resources/infrastructure/awx-alternatives"
+const ANSIBLE = "/orchestration/ansible"
+const BLUEPRINT = "/blueprints/ansible-rolling-patch-wave"
+const AAP_24_EOM =
+    "https://www.redhat.com/en/blog/end-of-maintenance-support-for-ansible-automation-platform-2.4"
+const AWX_RELEASE_PIPELINE = "https://github.com/ansible/awx/pull/16803"
+const AWS_LISTING = "https://aws.amazon.com/marketplace/pp/prodview-sa5doyy5jsvkm"
+
+export const HERO = {
+    title: "Migrate from AWX and Ansible Automation Platform to Kestra",
+    subhead: "Keep your playbooks. Replace the controller and everything built around it.",
+    lead: "Your playbooks, roles and execution environments stay as they are. Job templates, surveys and schedules become one flow file.",
+    ctas: [
+        { label: "Try Kestra OSS", href: "/docs/quickstart", solid: true },
+        { label: "Talk to a migration engineer", href: "/demo" },
+    ],
+}
+
+const awxLine = (needle: string) => lineOf(AWX_EXPORT, needle)
+
+// Lines and line numbers from the lab's awx export of linux-patching.
+export const HERO_ROWS: HeroRow[] = [
+    {
+        code: [
+            [awxLine("survey_enabled:"), "  survey_enabled: <c>true</c>"],
+            [awxLine("survey_spec:"), "    survey_spec:"],
+        ],
+        kestra: { id: "inputs", type: "flow inputs", plugin: "", fallback: "mdi:form-textbox" },
+    },
+    {
+        code: [
+            [awxLine("  project:"), "  project:"],
+            [awxLine("name: linux-playbooks"), "    name: <s>linux-playbooks</s>"],
+            [awxLine("playbook:"), "  playbook: <s>playbooks/patch.yml</s>"],
+        ],
+        kestra: { id: "ansible", type: "ansible.cli.AnsibleCLI", fallback: "mdi:ansible" },
+    },
+    {
+        code: [
+            [awxLine("- name: weekly-patch"), "- name: <s>weekly-patch</s>"],
+            // A plain YAML scalar folds onto the next line with the same value.
+            [awxLine("rrule:"), "  rrule: <s>DTSTART:20260103T020000Z</s>"],
+            ["", "   <s>RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=SA</s>"],
+        ],
+        kestra: { id: "weekly_patch", type: "core.trigger.Schedule", fallback: "mdi:clock-outline" },
+    },
+]
+
+// Sections 2, 4, 6, 7 and 8 use the approved copy (awx-guide-copy-v3)
+// verbatim. Bullets and paragraphs are inline markdown, rendered with rich().
+export const LEAVE = {
+    title: "Why Teams Leave AWX and AAP",
+    columns: [
+        {
+            icon: "mdi:ansible",
+            title: "If You Run AWX",
+            bullets: [
+                `**No more published releases.** The last one is [24.6.1, from July 2024](${AWX_RELEASE_PIPELINE}).`,
+                "**Your engineers patch the controller.** Security fixes and upgrades are now your team's work.",
+                "**Self-service means building it yourself.** Surveys only reach people with a controller login, so teams end up writing their own portal.",
+            ],
+        },
+        {
+            icon: "mdi:redhat",
+            title: "If You Run AAP",
+            bullets: [
+                `**AAP 2.4 is out of maintenance.** [Support ended June 30, 2026](${AAP_24_EOM}), and the upgrade means RHEL 9 and a new installer.`,
+                "**Priced per managed node.** Every host you automate adds to the renewal.",
+                "**Anything beyond Ansible requires an add-on.** The automation orchestrator is sold separately and needs AAP 2.7.",
+            ],
+        },
+    ],
+    after: "Either way, your playbooks stay exactly as they are.",
+}
+
+// Quote from the story's frontmatter, src/contents/customer-stories/
+// scaling-secure-infrastructure-at-credit-agricole-with-kestra/index.md.
+export const QUOTE = {
+    text: "Kestra allowed us to move from fragmented automation to a unified control plane—secure, scalable, and manageable by all our teams.",
+    person: "Julien Legrand, Data Product Owner",
+    company: "Crédit Agricole",
+    href: "/stories/credit-agricole",
+    todo: "TODO: replace with an AWX/AAP field quote, cleared by the account owner (urgent)",
+}
+
+export const DIAGRAMS = {
+    headingId: "awx-keep-title",
+    title: "What You Keep, What You Replace",
+    scrollHint: "Scroll sideways to see the full diagram.",
+    lead: "The controller is the only thing that changes. Your Ansible content stays where it is, and Terraform, Helm and your scripts now run in the same flow as your playbooks.",
+    todayAlt:
+        "Today, with AWX or AAP: requests from ITSM forms, chat and AI agents and a homegrown portal go to the AWX or AAP controller, which holds job templates, surveys, schedules, credentials and RBAC and runs your Ansible content (playbooks and roles, inventories, execution environments). Everything else (Terraform, Helm, scripts and cron jobs) runs in separate tools, not connected to the controller.",
+    kestraAlt:
+        "With Kestra: the same requests, from ITSM forms, chat and AI agents, and Kestra Apps or your own portal, go to Kestra, which holds flows, Apps, triggers, secrets, approvals and RBAC. Playbooks and roles, inventories and execution environments are marked keep and stay as they are. Terraform and Helm are also kept, and with scripts and cron jobs they run in the same flow.",
+}
+
+export const COMPARE = {
+    title: "AWX vs AAP vs Kestra",
+    columns: ["AWX", "AAP", "Kestra"],
+    rows: [
+        { label: "What it automates", values: ["Ansible playbooks", "Ansible playbooks + orchestrator add-on for other tools", "Ansible, Terraform, Helm, scripts and ITSM tickets in one flow"] },
+        { label: "Who can request work", values: ["Controller users, through surveys", "AAP users, through surveys and a self-service portal", "Anyone you grant access, from an App, your ITSM, a chat or an AI agent"] },
+        { label: "Reacting to events", values: ["Separate EDA server", "Event-Driven Ansible, with rulebooks and decision environments", "Webhook, schedule and streaming triggers on the flow"] },
+        { label: "Where playbooks live", values: ["Git", "Git", "Git, unchanged"] },
+        { label: "Where job definitions live", values: ["Controller database, or Git through collections that sync it", "Controller database, or Git through collections that sync it", "YAML files in Git. The file is the job, with no sync step."] },
+        { label: "Teams and networks", values: ["Organizations, RBAC, execution nodes", "Organizations, RBAC, automation mesh", "Namespaces, RBAC, workers in each network"] },
+        { label: "Cost model", values: ["Free, your engineers run it", "Per managed node, plus add-ons", "Open source core, paid edition priced independently of managed nodes"] },
+        { label: "Releases and support", values: ["Last release July 2024, community support", "Red Hat support, 2.4 out of maintenance", "Regular releases, community and commercial support"] },
+        // The summary row closes the table.
+        { label: "Best fit", summary: true, values: ["Teams with engineers to maintain it", "Teams standardized on Red Hat", "Teams that want Ansible, provisioning and self-service in one platform, without per-node pricing"] },
+    ],
+    moreLead: "More detail",
+    more: [
+        { label: "Kestra vs Ansible Automation Platform", href: VS_AAP },
+        { label: "AWX alternatives", href: ALTERNATIVES },
+    ],
+}
+
+export const HOW = {
+    headingId: "awx-how-title",
+    title: "Four Controller Screens, One Flow File",
+    // One line each on the page.
+    lead: [
+        "Take a job template that patches Linux hosts.",
+        "In AWX or AAP, setting it up takes four screens: the template, its survey, a credential and a schedule.",
+        "In Kestra, all of it lives in one flow file.",
+    ],
+    controllerTitle: "In AWX or AAP, this job takes four screens",
+    // A screen recording fills the left side on desktop; the four
+    // screenshots stand in for it on small screens and with reduced motion.
+    // See MEDIA in AwxScene.astro.
+    controllers: ["AWX", "AAP"],
+    screens: ["Job template details", "Survey", "Machine credential", "Schedule"],
+    kestraTitle: "In Kestra, one flow file covers all of it",
+    // Each callout highlights its lines in the flow. See CALLOUTS in
+    // AwxScene.astro for the line ranges.
+    callouts: [
+        "Job template → flow id",
+        "Survey → inputs",
+        "Project and execution environment → git.Clone and containerImage",
+        "Credential → secret()",
+        "Schedule → Schedule trigger",
+    ],
+    // Not a mapping: something the flow adds, with no controller screen.
+    extraCallout: "AI agents → MCP trigger",
+    calloutHint: "Select one to highlight its part of the flow.",
+    // Kept from the lab versions line that used to sit under the result.
+    versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 10, else say 2.1 (pre-release)",
+}
+
+export const SURVEY = {
+    title: "Beyond the Survey: One Flow, Many Front Doors",
+    lead: [
+        "A survey is the request form built into AWX and AAP. Only people with a controller login can use it, and teams that outgrow it often end up building their own portal.",
+        "In Kestra the same flow takes requests from wherever your teams already work, and every request is tracked the same way.",
+    ],
+    controllers: [
+        { label: "AWX", caption: "The survey on the `linux-patching` job template." },
+        {
+            label: "AAP",
+            caption: "The same survey in AAP. AAP also offers a self-service portal for people with an AAP login, installed separately.",
+        },
+    ],
+    doors: [
+        {
+            kind: "app" as const,
+            label: "Kestra App",
+            caption: "A form for people who never open Kestra. Same inputs as the survey, plus an optional ticket number.",
+        },
+        {
+            kind: "agent" as const,
+            label: "AI Agent",
+            caption: "Ask Claude for the patch run in plain language. It starts the same flow with the same inputs, through the Kestra MCP server.",
+        },
+        {
+            kind: "curl" as const,
+            label: "API or Webhook",
+            caption: "One `curl` call starts the flow. Your ServiceNow catalog item, chat bot or developer portal starts it the same way. Add a Webhook trigger to the flow and an alert from your monitoring starts it too, with no rulebook or separate event server to set up.",
+        },
+    ],
+    // Transcribed from the lab's Claude Code session.
+    agent: {
+        title: "Claude Code, connected to Kestra's MCP server",
+        request: "Patch openssl on our prod Linux hosts. Ticket OPS-4821.",
+        call: 'kestra - patch_linux_hosts (MCP)(environment: "prod", packages: "openssl", ticket: "OPS-4821")',
+        result: `{
+  "environment": "prod",
+  "ticket": "OPS-4821",
+  "hosts": {
+    "linux-prod-01": "ok",
+    "linux-prod-02": "ok"
+  },
+  "packages": "openssl"
+}`,
+        reply: "I ran the Kestra patch flow for `openssl` on prod under ticket OPS-4821. It updated one host at a time, and it reported success on both:",
+        table: {
+            head: ["Host", "Result"],
+            rows: [
+                ["linux-prod-01", "ok"],
+                ["linux-prod-02", "ok"],
+            ],
+        },
+    },
+    after: "Three requests from three places, one flow, one audit trail.",
+}
+
+export const PLAN_TITLE = "AWX and AAP Migration Plan in 4 Steps"
+
+export type StepVisual =
+    | { kind: "inventory"; label: string }
+    | {
+          kind: "results"
+          label: string
+          tabsLabel: string
+          labels: [string, string]
+          awxCaption: string
+          kestraCaption: string
+      }
+    | { kind: "launch"; label: string; callout: { title: string; body: string } }
+    | { kind: "schedule"; label: string; caption: string }
+
+export const STEPS: {
+    label: string
+    paragraphs: string[]
+    cta?: { label: string; href: string }
+    visual: StepVisual
+}[] = [
+    {
+        label: "Inventory",
+        paragraphs: [
+            "Run `awx export` to get every job template, survey, schedule, credential and inventory in one file. On AAP 2.5 and later, set `AWXKIT_API_BASE_PATH=/api/controller/` so the command goes through the platform gateway. If your team already keeps the controller configuration as code in Git, use those files. Rank the job templates by how often they run.",
+        ],
+        visual: {
+            kind: "inventory",
+            label: "The awx export output from the lab, with the last run of each job template",
+        },
+    },
+    {
+        label: "Prove It",
+        paragraphs: [
+            `Move one job template end to end before planning the rest. Pick one that runs often and that people request through a survey. If you want a pattern to start from, the [Ansible orchestration page](${ANSIBLE}) has several examples with blueprints, including rolling patch waves.`,
+            "Use the same playbook, the same execution environment image, the same hosts and the same inputs, then compare the job output in the controller with the execution in Kestra. You can do this on your own with the open source edition, or run it as a proof of concept with our engineers.",
+        ],
+        cta: HERO.ctas[1],
+        visual: {
+            kind: "results",
+            label: "The job output in AWX and the execution in Kestra, one per tab",
+            tabsLabel: "Job output",
+            labels: ["AWX job", "Kestra execution"],
+            awxCaption: "The AWX job for linux-patching, ending with the PLAY RECAP.",
+            kestraCaption: "The Kestra execution, ending with the same recap.",
+        },
+    },
+    {
+        label: "Convert and Run Both",
+        paragraphs: [
+            "Move the rest in waves, by team or by environment.",
+            "Keep each schedule enabled on one side only.",
+        ],
+        visual: {
+            kind: "launch",
+            label: "The task that launches a job template through the controller's API",
+            callout: {
+                title: "Launch What Hasn't Moved Yet From Kestra",
+                body: "A Kestra flow can launch any job template that is still in the controller and wait for the result. Requesters go to Kestra from day one, whether the work behind the request has moved or not.",
+            },
+        },
+    },
+    {
+        label: "Switch Off",
+        paragraphs: [
+            "When a wave has run clean in Kestra, disable its schedules and templates in the controller. Keep the controller read-only for as long as you need its job history, then shut it down. On AAP, plan the last wave ahead of the renewal date.",
+        ],
+        visual: {
+            kind: "schedule",
+            label: "The schedule, disabled in the controller",
+            caption: "The weekly-patch schedule, disabled in the controller.",
+        },
+    },
+]
+
+const TINTS = ["#E6C359", "#59E659", "#59BCE6", "#E67FA2"]
+
+export const PLAN_DOMAINS = STEPS.map((step, i) => ({
+    id: `awx-${step.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    label: `${i + 1}. ${step.label}`,
+    tint: TINTS[i],
+    title: `${i + 1}. ${step.label}`,
+    description: step.paragraphs.map(plain).join(" "),
+    descriptionHtml: step.paragraphs.map((text) => `<p>${rich(text)}</p>`).join(""),
+    cta: step.cta ?? null,
+}))
+
+export const COSTS = {
+    title: "What It Costs to Stay",
+    columns: [
+        {
+            icon: "mdi:ansible",
+            title: "If You Stay on AWX",
+            bullets: [
+                "**Engineer time on the controller.** Your team builds, patches and upgrades AWX itself.",
+                "**Engineer time around it.** The self-service portal and the glue to Terraform are code your team wrote and now maintains.",
+                "**Or a move to AAP.** That is a new subscription priced per managed node, and a migration of its own.",
+            ],
+        },
+        {
+            icon: "mdi:redhat",
+            title: "If You Stay on AAP",
+            bullets: [
+                `**The renewal.** Red Hat's own [AWS Marketplace listing](${AWS_LISTING}) prices AAP at $19,250 per 100 managed nodes per year. At that rate 5,000 nodes is $962,500 a year, before any negotiated discount.`,
+                "**The 2.4 upgrade.** Staying supported means RHEL 9, the containerized installer and a stop at 2.6 on the way to 2.7.",
+                "**The add-on.** Orchestrating anything beyond Ansible means buying the automation orchestrator.",
+            ],
+        },
+    ],
+}
+
+// The blueprint is the "Rolling patch wave" entry on /orchestration/ansible
+// (src/contents/orchestration/ansible.yaml, blueprintId ansible-rolling-patch-wave).
+// Each card's button repeats one of the hero's.
+export const START = {
+    title: "Get Started",
+    items: [
+        {
+            icon: "mdi:file-code-outline",
+            title: "Try It on Your Own",
+            text: `Install the open source edition and start from the [rolling OS patch wave blueprint](${BLUEPRINT}). Point it at your playbook repository and hosts, and run your first playbook outside the controller.`,
+            cta: HERO.ctas[0],
+        },
+        {
+            icon: "mdi:account-hard-hat-outline",
+            title: "Talk to Our Team",
+            text: "Talk to an engineer about your controller setup and whether Kestra fits it. If it does, we'll help you plan and run a proof of concept with your own playbooks and hosts.",
+            cta: HERO.ctas[1],
+        },
+    ],
+    todo: "TODO: swap to a 'Patch Linux hosts with Ansible' blueprint of this page's flow once published",
+}
+
+export const REVIEW = {
+    headingId: "awx-enterprise-title",
+    title: "Enterprise Ready",
+    download: "Download the PDF",
+    items: [
+        {
+            icon: "mdi:shield-check-outline",
+            title: "Security and Compliance",
+            text: "SOC 2 Type 2 and GDPR, independently audited. The overview covers identity, secrets, audit logs, tenant isolation and transport for your security review.",
+            pdf: "https://hs.kestra.io/hubfs/kestra-security-overview-enterprise-edition.pdf",
+        },
+        {
+            icon: "mdi:server-network",
+            title: "Deployment Options",
+            text: "Where Kestra runs, the backends it needs, restricted network zones, high availability and sizing. It also says what an air-gapped install needs before it starts.",
+            pdf: "https://hs.kestra.io/hubfs/kestra-deployment-options-enterprise-edition.pdf",
+        },
+        {
+            icon: "mdi:lan",
+            title: "Worker Groups",
+            text: "Run each task in the network, region or host it needs to reach. Workers connect outbound to the control plane, so a restricted zone needs no inbound firewall rules.",
+            pdf: "https://hs.kestra.io/hubfs/EE%20handouts%20and%20migration%20guides/kestra-worker-groups-enterprise-edition.pdf",
+        },
+    ],
+}

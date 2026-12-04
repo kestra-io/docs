@@ -1,0 +1,96 @@
+id: linux_patching
+namespace: infra.linux
+description: Converted from the AWX job template linux-patching
+
+inputs:
+  - id: environment
+    type: SELECT
+    displayName: Environment
+    values: [dev, prod]
+    defaults: dev
+
+  - id: packages
+    type: STRING
+    displayName: Packages to update
+    defaults: openssl
+
+  - id: ticket
+    type: STRING
+    displayName: Ticket
+    required: false
+
+tasks:
+  - id: label_ticket
+    type: io.kestra.plugin.core.execution.Labels
+    runIf: "{{ (inputs.ticket ?? '') is not empty }}"
+    labels:
+      ticket: "{{ inputs.ticket }}"
+
+  - id: patch
+    type: io.kestra.plugin.core.flow.WorkingDirectory
+    tasks:
+      - id: clone
+        type: io.kestra.plugin.git.Clone
+        url: https://github.com/fbmattos/awx-lab-playbooks
+        branch: main
+
+      - id: ansible
+        type: io.kestra.plugin.ansible.cli.AnsibleCLI
+        containerImage: quay.io/ansible/awx-ee:24.6.1
+        streamLogs: true
+        taskRunner:
+          type: io.kestra.plugin.scripts.runner.docker.Docker
+          networkMode: lab-net # lab network only
+          user: root # the AWX EE runs as a user with no writable home; AWX's own pod setup handles that
+        inputFiles:
+          id_lab: "{{ secret('LINUX_SSH_KEY') }}"
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "False"
+        beforeCommands:
+          - chmod 600 id_lab
+        commands:
+          - >-
+            ansible-playbook -i inventory/linux.yml playbooks/patch.yml
+            --private-key id_lab
+            -e target_env={{ inputs.environment }}
+            -e packages={{ inputs.packages }}
+
+
+outputs:
+  - id: environment
+    type: STRING
+    value: "{{ inputs.environment }}"
+
+  - id: packages
+    type: STRING
+    value: "{{ inputs.packages }}"
+
+  - id: ticket
+    type: STRING
+    value: "{{ inputs.ticket ?? '' }}"
+
+  # per host, from the "Update packages" task: changed, ok, failed (or unreachable)
+  - id: hosts
+    type: JSON
+    value: >-
+      {{ outputs.ansible.playbooks
+         | jq('[.[].plays[].tasks[] | select(.name == "Update packages") | .hosts[]
+               | {(.host): (if .status == "ok" and .result.changed then "changed" else .status end)}] | add')
+         | first | toJson }}
+
+triggers:
+  # enable when the AWX schedule is switched off
+  - id: weekly_patch
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 2 * * 6"
+    disabled: true
+    inputs:
+      environment: prod
+      packages: openssl
+
+  - id: mcp
+    type: io.kestra.plugin.core.trigger.McpToolTrigger
+    mcpServer: default
+    toolName: patch_linux_hosts
+    title: Patch Linux hosts
+    toolDescription: Patch Linux hosts in an environment, one host at a time

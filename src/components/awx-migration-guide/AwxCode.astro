@@ -1,0 +1,320 @@
+---
+import { Icon } from "astro-icon/components"
+import { escapeHtml, yamlLine } from "~/components/migration/highlight"
+
+interface Props {
+    title: string
+    code: string
+    lang?: "yaml" | "terminal"
+    // Line ranges (1-based, inclusive) shown before the reader expands the
+    // file. Omit to show every line with no expand control.
+    show?: [number, number][]
+    // HTML comments emitted after a line, for review notes.
+    notes?: Record<number, string>
+    // Fill the parent's height and scroll inside once expanded.
+    fit?: boolean
+}
+
+const { title, code, lang = "yaml", show, notes = {}, fit = false } = Astro.props
+
+const lines = code.split("\n")
+const visible = (n: number) => !show || show.some(([a, b]) => n >= a && n <= b)
+
+// Indent of the key that opened a block scalar (`|`, `>-`), or -1 outside one.
+let block = -1
+const paint = (line: string) => {
+    if (lang === "terminal")
+        return line.startsWith("$ ")
+            ? `<span class="ps">$ </span><span class="cmd">${escapeHtml(line.slice(2))}</span>`
+            : escapeHtml(line)
+    const indent = line.match(/^\s*/)![0].length
+    if (block >= 0 && (line.trim() === "" || indent > block)) return escapeHtml(line)
+    block = /:\s*[|>][-+]?\s*$|^\s*- [|>][-+]?\s*$/.test(line) ? indent : -1
+    return line.trim().startsWith("#")
+        ? `<span class="c">${escapeHtml(line)}</span>`
+        : yamlLine(line)
+}
+
+// Each hidden run becomes one fold marker in the collapsed view.
+const rows: ({ n: number; html: string; hidden: boolean } | { fold: number })[] = []
+lines.forEach((line, i) => {
+    const n = i + 1
+    const hidden = !visible(n)
+    if (hidden && (n === 1 || visible(n - 1))) {
+        let count = 0
+        while (n + count <= lines.length && !visible(n + count)) count++
+        rows.push({ fold: count })
+    }
+    rows.push({ n, html: paint(line), hidden })
+})
+
+const collapsible = !!show && rows.some((row) => "fold" in row)
+---
+
+<figure
+    class:list={["awx-code", lang, { fit }]}
+    data-awx-code
+    data-open={collapsible ? "false" : "true"}
+>
+    <figcaption>
+        {lang === "terminal" ? (
+            <span class="dots" aria-hidden="true">
+                <i></i>
+                <i></i>
+                <i></i>
+            </span>
+        ) : (
+            <Icon name="mdi:file-code-outline" />
+        )}
+        {title}
+    </figcaption>
+    <pre tabindex="0">{rows.map((row) =>
+        "fold" in row ? (
+            <span class="fold" aria-hidden="true">⋯ {row.fold} {row.fold === 1 ? "line" : "lines"}</span>
+        ) : (
+            <><span class:list={["line", { hidden: row.hidden }]} data-line={row.n}>{lang === "yaml" && <i>{row.n}</i>}<Fragment set:html={row.html} /></span>{notes[row.n] && <Fragment set:html={`<!-- ${notes[row.n]} -->`} />}</>
+        ),
+    )}</pre>
+    {collapsible && (
+        <button type="button" class="toggle" aria-expanded="false">
+            <span class="more">
+                Show all {lines.length} lines <Icon name="mdi:chevron-down" />
+            </span>
+            <span class="less">
+                Show fewer lines <Icon name="mdi:chevron-up" />
+            </span>
+        </button>
+    )}
+</figure>
+
+<script>
+    function wire() {
+        for (const root of document.querySelectorAll<HTMLElement>(
+            "[data-awx-code]:not([data-wired])",
+        )) {
+            root.dataset.wired = ""
+            // Inside the animated steps, reading the code stops the auto-advance
+            // the same way picking a step does.
+            const hold = () =>
+                root
+                    .closest("[data-how]")
+                    ?.querySelector<HTMLButtonElement>(".step.active button")
+                    ?.click()
+            root.addEventListener("pointerdown", hold, { once: true })
+            root.querySelector<HTMLButtonElement>(".toggle")?.addEventListener(
+                "click",
+                (event) => {
+                    const button = event.currentTarget as HTMLButtonElement
+                    const open = root.dataset.open !== "true"
+                    root.dataset.open = String(open)
+                    button.ariaExpanded = String(open)
+                    if (!open) root.querySelector("pre")!.scrollTop = 0
+                },
+            )
+        }
+    }
+
+    wire()
+    document.addEventListener("astro:page-load", wire)
+</script>
+
+<style lang="scss">
+    .awx-code {
+        --panel: #ffffff;
+        --head: #f7f7fa;
+        --border: #e1e1ea;
+        --text: #4a4a57;
+        --muted: #8b8b9b;
+        --key: #6d3fd8;
+        --comment: #8b8b9b;
+
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        text-align: left;
+
+        :global(html.dark) & {
+            --panel: #18181e;
+            --head: #1e1e26;
+            --border: #2e2e3c;
+            --text: #d6d6e0;
+            --muted: #9696a5;
+            --key: #b9a6ff;
+            --comment: #9696a5;
+        }
+
+        &.terminal {
+            --panel: #121216;
+            --head: #121216;
+            --border: #2e2e3c;
+            --text: #d6d6e0;
+            --muted: #adadbf;
+        }
+
+        &.fit {
+            max-height: 100%;
+        }
+    }
+
+    figcaption {
+        display: flex;
+        flex: none;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--head);
+        font-family: var(--font-family-jetbrains-mono);
+        font-size: 0.75rem;
+        color: var(--muted);
+
+        :global(svg) {
+            width: 0.875rem;
+            height: 0.875rem;
+        }
+    }
+
+    .dots {
+        display: inline-flex;
+        gap: 0.375rem;
+
+        i {
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: #3a3a48;
+        }
+    }
+
+    pre {
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0.75rem 0;
+        overflow: auto;
+        border: 0;
+        background: transparent;
+        font-family: var(--font-family-jetbrains-mono);
+        font-size: 0.6875rem;
+        line-height: 1.5;
+        color: var(--text);
+        white-space: pre;
+
+        .awx-code:not(.fit) & {
+            max-height: 36rem;
+        }
+
+        [data-open="false"] & {
+            overflow-y: hidden;
+        }
+    }
+
+    .line {
+        display: block;
+        padding: 0 1rem 0 0;
+
+        .terminal & {
+            padding-left: 1rem;
+        }
+
+        i {
+            display: inline-block;
+            width: 2.25rem;
+            margin-right: 0.75rem;
+            color: var(--muted);
+            font-style: normal;
+            text-align: right;
+            user-select: none;
+        }
+
+        [data-open="false"] &.hidden {
+            display: none;
+        }
+
+        // Set from outside, by a control that points at these lines.
+        &:global(.hl) {
+            background: color-mix(in srgb, var(--key) 14%, transparent);
+            box-shadow: inset 3px 0 0 var(--key);
+        }
+    }
+
+    .fold {
+        display: block;
+        margin: 0.125rem 0;
+        padding: 0 1rem 0 3rem;
+        color: var(--muted);
+        font-style: italic;
+        user-select: none;
+
+        .terminal & {
+            padding-left: 1rem;
+        }
+
+        [data-open="true"] & {
+            display: none;
+        }
+    }
+
+    pre :global(.k) {
+        color: var(--key);
+    }
+
+    pre :global(.c) {
+        color: var(--comment);
+        font-style: italic;
+    }
+
+    pre :global(.ps) {
+        color: #06f0b1;
+    }
+
+    pre :global(.cmd) {
+        color: #ffffff;
+    }
+
+    .toggle {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        padding: 0.5rem;
+        border: 0;
+        border-top: 1px solid var(--border);
+        background: var(--head);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--key);
+        cursor: pointer;
+
+        .terminal & {
+            color: #b9a6ff;
+        }
+
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        [data-open="true"] & .more,
+        [data-open="false"] & .less {
+            display: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--key);
+            outline-offset: -2px;
+        }
+    }
+</style>

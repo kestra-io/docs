@@ -1,0 +1,49 @@
+---
+title: "AWX and Ansible Automation Platform Migration Guide"
+description: "Migrating off AWX, Ansible Tower or Red Hat AAP? Keep your playbooks, map job templates, surveys and workflows to Kestra flows, and run both until cutover."
+metaTitle: "Migrate from AWX and Ansible Automation Platform to Kestra"
+metaDescription: "Migrating off AWX, Ansible Tower or Red Hat AAP? Keep your playbooks, map job templates, surveys and workflows to Kestra flows, and run both until cutover."
+tag: migration
+# TODO: set date and lastUpdated to the publish day (Dec 10).
+date: 2026-11-24
+lastUpdated: 2026-11-24
+href: /resources/migration/awx
+resourceCta: false
+faq:
+  - question: "Do I have to rewrite my playbooks?"
+    answer: 'No. Kestra runs your playbooks, roles and collections with ansible-core, from your Git repositories, with your collections installed on the AnsibleCLI task''s image. What you rewrite is the controller''s configuration around them: job templates, surveys, workflow templates, schedules and credentials. If your roles live in separate repositories pulled in at run time, keep <code>requirements.yml</code> with Git sources so the install step can fetch them.'
+  - question: "Is AWX discontinued or still maintained?"
+    answer: 'AWX releases are no longer published. The last one is 24.6.1, from July 2024. In January 2026 a refactor was merged into the <code>devel</code> branch with no release attached, and on November 16, 2026, the maintainers removed the release pipeline. See <a href="/resources/infrastructure/awx-release-status">AWX release status</a>.'
+  - question: "Is Kestra priced per managed node like AAP?"
+    answer: 'No. The open source edition is free, and Kestra Enterprise is priced independently of managed nodes, so adding hosts doesn''t change the price. See <a href="/vs/ansible-automation-platform">Kestra vs AAP</a>.'
+  - question: "Which Kestra edition do I need?"
+    answer: 'Playbooks, schedules, webhooks, approvals and flow inputs run in the open source edition. Kestra Apps, worker groups, SSO and RBAC, audit logs, and Vault or CyberArk as a secrets backend need Kestra Enterprise.'
+  - question: "Can Kestra and AWX or AAP run side by side?"
+    answer: 'Yes, and running both is the usual path. A Kestra flow can launch an existing job template or workflow template through the controller''s API, so schedules and forms move first and job templates later.'
+  - question: "What happens to our workflow templates?"
+    answer: 'Each workflow template becomes a flow that calls the converted job templates as subflows, with approvals and failure paths built in. It''s worth redesigning rather than copying: the <a href="/orchestration/ansible">network change pattern</a> shows one with a dry run, an approval and a rollback.'
+  - question: "What happens to our credentials?"
+    answer: 'Machine and cloud credentials become Kestra secrets, passed to the Ansible task as an SSH key file or environment variables. If you use HashiCorp Vault or CyberArk, Kestra Enterprise reads from it directly.'
+  - question: "What happens to our inventories?"
+    answer: 'Static inventories and host and group variables stay in Git. Dynamic inventory plugins such as NetBox keep working, since ansible-core runs them, as long as the collection and its Python dependencies are on the task''s image. Named inventories become a dynamic inventory with filters, or Assets selected by metadata (Enterprise). Variables defined in the AWX UI live in its database, so export them first.'
+  - question: "What replaces Event-Driven Ansible?"
+    answer: 'A trigger on the flow, with no rulebook, decision environment or separate server. A webhook, a Kafka message or another realtime event starts the flow directly, with a <code>when</code> expression in place of the rule condition. See the event-triggered remediation pattern on <a href="/orchestration/ansible">Ansible orchestration with Kestra</a>.'
+  - question: "Can people outside the team launch jobs?"
+    answer: 'Yes. A Kestra App puts a form in front of any flow for people who never see the YAML (Enterprise), and Jira, ServiceNow or a Slack bot start the same flow through the executions API. Every run lands in one execution history.'
+  - question: "Our AWX config is already in Git. What changes?"
+    answer: 'Your <code>awx.awx</code> files become the specification for the conversion, and the custom sync that applied them goes away. Each team keeps its repository, now holding Kestra flows, and a merge to main syncs it to the team''s namespace.'
+  - question: "We're still on AAP 2.4. Do we have to migrate anyway?"
+    answer: 'AAP 2.4 left maintenance support on June 30, 2026, and Red Hat doesn''t support a direct upgrade from 2.4 to 2.7 or later: the path goes through 2.6, sometimes with a migration first. If you''re re-platforming anyway, compare that project with moving your job templates to Kestra. Your playbooks stay the same either way. See <a href="https://www.redhat.com/en/blog/end-of-maintenance-support-for-ansible-automation-platform-2.4" target="_blank" rel="nofollow noopener">Red Hat''s announcement</a>.'
+  - question: "What about Red Hat's automation orchestrator?"
+    answer: 'It adds a workflow layer above the AAP controller, sold as an add-on and run on OpenShift. <a href="/vs/ansible-automation-platform">Kestra vs AAP</a> compares the two before your next renewal.'
+  - question: "Can jobs run in isolated networks or air-gapped sites?"
+    answer: 'Yes. Workers connect outbound to the control plane, so a worker group inside a restricted zone needs no inbound firewall rules, and an air-gapped site runs its own Kestra instance. See the handouts under <a href="/resources/migration/awx#awx-enterprise-title">Enterprise Ready</a>.'
+  - question: "Can AI agents run our automation?"
+    answer: 'Yes. Kestra exposes flows as tools through its MCP server, so an agent can start a job template''s replacement with typed inputs and the same access rules as a person.'
+  - question: "How do network automation teams use it?"
+    answer: 'With more of the change in one flow: dry run, approval with the diff, the change in its window, post-checks and rollback. Kestra also has plugins for the systems around the devices, including NetBox, Infoblox, Cisco, Arista, Palo Alto, Fortinet and F5. See the network change pattern on <a href="/orchestration/ansible">Ansible orchestration with Kestra</a>.'
+  - question: "How do upgrades work?"
+    answer: 'A patch release is an image tag change, and database migrations run when the server restarts. Pin an exact version in production and upgrade on your schedule.'
+  - question: "When does it make sense to move from AWX or AAP to Kestra?"
+    answer: 'Move to Kestra if you need supported releases without per-node pricing, jobs routed by region or network zone, self-service for people outside the team, or events and AI agents in the same workflow. For a side-by-side of the other options, see <a href="/resources/infrastructure/awx-alternatives">AWX alternatives</a>, <a href="/resources/infrastructure/ansible-tower-alternatives">Tower alternatives</a> and <a href="/vs/ansible-automation-platform">Kestra vs AAP</a>.'
+---
