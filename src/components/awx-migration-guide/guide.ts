@@ -231,7 +231,7 @@ export const SURVEY = {
     after: "Three requests from three places, one flow, one audit trail.",
 }
 
-export const PLAN_TITLE = "Migration Plan in 4 Steps"
+export const PLAN_TITLE = "AWX and AAP Migration Plan in 4 Steps"
 
 export type StepVisual =
     | { kind: "inventory"; label: string }
