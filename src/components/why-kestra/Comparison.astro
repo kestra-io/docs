@@ -1,6 +1,9 @@
 ---
 import MigrationTable from "~/components/migration/MigrationTable.astro"
 import kestraLogo from "~/assets/logo-black.svg?raw"
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+
+const totalPlugins = await fetchTotalPluginsCount()
 
 const ROWS = [
     {
@@ -10,7 +13,7 @@ const ROWS = [
             "Flows are YAML, reviewed and deployed like any other code.",
             "Your scripts and jobs run as they are.",
         ],
-        proof: "2,900+ plugins for the systems you already run",
+        proof: `${totalPlugins}+ plugins for the systems you already run.`,
     },
     {
         topic: "Operating cost",
@@ -19,7 +22,7 @@ const ROWS = [
             "One platform to run, staff and renew.",
             "Kestra Enterprise is licensed per instance, not per execution.",
         ],
-        proof: "Quadis cut processing costs in half after leaving Pentaho",
+        proof: "Quadis cut processing costs in half after leaving Pentaho.",
     },
     {
         topic: "Reliability at scale",
@@ -28,7 +31,7 @@ const ROWS = [
             "A highly available control plane, with workers that scale separately in each environment.",
             "Automatic retries and recovery, backed by an SLA.",
         ],
-        proof: "2.5M executions a month at FILA, in 70+ countries",
+        proof: "2.5M executions a month at FILA, in 70+ countries.",
     },
     {
         topic: "Control and compliance",
@@ -37,7 +40,7 @@ const ROWS = [
             "Each run is one execution with one audit trail.",
             "Runs in your data center, your cloud or air-gapped, with workers that only connect outbound.",
         ],
-        proof: "Compliance validated in 3 weeks at Dataport",
+        proof: "Compliance validated in 3 weeks at Dataport.",
     },
     {
         topic: "AI agents",
@@ -46,7 +49,7 @@ const ROWS = [
             "Every agent action is a step in a governed flow and can wait for a person.",
             "Agents call Kestra flows as tools over MCP.",
         ],
-        proof: "Same permissions and audit logs for people and agents",
+        proof: "Same permissions and audit logs for people and agents.",
     },
 ]
 
