@@ -1,0 +1,364 @@
+---
+import { Image } from "astro:assets"
+import Rails from "~/components/platform/Rails.astro"
+import HairlineFigure from "~/components/partners/HairlineFigure.astro"
+import founders from "./assets/founders.jpg"
+
+const BELIEFS = [
+    {
+        title: "Orchestration keeps the company running.",
+        text: "Infrastructure changes, data pipelines, IT operations and business processes all run through it.",
+    },
+    {
+        title: "No company should be held hostage by a vendor",
+        text: "Kestra is open source under Apache 2.0, and you can run it in production as it is.",
+    },
+    {
+        title: "Automation belongs in code.",
+        text: "Flows are declared in YAML, reviewed in Git, and deployed through CI/CD. The tools and scripts you already trust run as they are.",
+    },
+    {
+        title: "AI agents work best inside deterministic workflows.",
+        text: "The agent makes the judgment call, and the flow around it handles state, retries, permissions and approvals. That is how a company can let agents act on real systems.",
+    },
+]
+---
+
+<section class="beliefs" aria-labelledby="why-beliefs">
+    <Rails top="none">
+        <div class="layout">
+            <div class="head">
+                <div class="sticky">
+                    <div class="visual">
+                        <HairlineFigure name="gears" />
+                    </div>
+                    <h2 id="why-beliefs">
+                        Orchestration decides how fast a company moves,
+                        <span>so the company should own it.</span>
+                    </h2>
+                </div>
+            </div>
+            <ol>
+                {BELIEFS.map((belief, index) => (
+                    <li>
+                        <span class="index" aria-hidden="true">
+                            {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <h3>{belief.title}</h3>
+                        <p>{belief.text}</p>
+                    </li>
+                ))}
+            </ol>
+        </div>
+        <figure class="quote">
+            <Image
+                src={founders}
+                alt="Ludovic Dehon and Emmanuel Darras, Kestra's co-founders"
+                class="photo"
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 991px) 100vw, 640px"
+            />
+            <div class="words">
+                <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
+                    <path d="M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z"></path>
+                    <path d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"></path>
+                </svg>
+                <blockquote>
+                    <p>
+                        Enterprise automation grew up in silos: data,
+                        infrastructure, applications and business processes. AI
+                        agents now act across all four. We are building Kestra
+                        to be the standard that unifies them.
+                    </p>
+                </blockquote>
+                <figcaption>
+                    <span>
+                        <strong>Emmanuel Darras</strong>
+                        CEO & Co-founder
+                    </span>
+                    <span>
+                        <strong>Ludovic Dehon</strong>
+                        CTO & Co-founder
+                    </span>
+                </figcaption>
+            </div>
+        </figure>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+
+    .beliefs {
+        @include band;
+
+        :global(.rails.top-full) {
+            padding-top: 4.5rem;
+
+            @include media-breakpoint-down(md) {
+                padding-top: 3.5rem;
+            }
+        }
+
+        :global(.rails.bottom-full) {
+            padding-bottom: 4.5rem;
+
+            @include media-breakpoint-down(md) {
+                padding-bottom: 3.5rem;
+            }
+        }
+    }
+
+    h2 {
+        @include heading;
+    }
+
+    .layout {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        margin-inline: calc(-1 * var(--inset));
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include media-breakpoint-down(xl) {
+            margin-inline: 0;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+    }
+
+    .head {
+        padding: 4.5rem var(--inset);
+
+        .sticky {
+            position: sticky;
+            top: calc(67px + 1.5rem);
+        }
+
+        .visual {
+            max-width: 20rem;
+            margin: -1.5rem 0 0.5rem -1.5rem;
+        }
+
+        @include media-breakpoint-down(lg) {
+            padding: 3.5rem var(--inset) 2.5rem;
+
+            .sticky {
+                position: static;
+            }
+
+            .visual {
+                display: none;
+            }
+        }
+    }
+
+    ol {
+        margin: 0;
+        padding: 0;
+        border-left: 1px solid var(--ks-border-primary);
+        list-style: none;
+
+        @include media-breakpoint-down(lg) {
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    li {
+        position: relative;
+        display: grid;
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+        column-gap: 1.5rem;
+        padding: 2.5rem var(--inset);
+        transition: background-color 0.3s ease;
+
+        & + li {
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -1px;
+            width: 2px;
+            background: var(--ks-content-primary);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        &:hover {
+            background: var(--ks-background-secondary);
+
+            &::before {
+                transform: none;
+            }
+
+            .index {
+                color: var(--ks-content-link);
+            }
+        }
+
+        .index {
+            grid-row: span 2;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+            padding: 2rem var(--inset);
+
+            .index {
+                grid-row: auto;
+                margin-bottom: 1rem;
+            }
+        }
+    }
+
+    .index {
+        @include numeral;
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        color: var(--ks-content-primary);
+    }
+
+    li p {
+        margin: 0.5rem 0 0;
+        font-size: $font-size-md;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .quote {
+        --surface: #f0f0fd;
+        --glyph: #4f6df7;
+
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        margin: 4.5rem calc(-1 * var(--inset)) 0;
+        background: var(--surface);
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include media-breakpoint-down(md) {
+            margin-top: 3.5rem;
+        }
+
+        :global(html.dark) & {
+            --surface: #1c1b2e;
+            --glyph: #a796ff;
+        }
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            top: 0;
+        }
+
+        &::after {
+            bottom: 0;
+        }
+
+        .glyph {
+            width: 2.25rem;
+            height: 2rem;
+            fill: var(--glyph);
+            transform: scaleX(-1);
+        }
+    }
+
+    .photo {
+        display: block;
+        width: 100%;
+        height: 0;
+        min-height: max(100%, 30rem);
+        object-fit: cover;
+        object-position: 50% 20%;
+
+        @include media-breakpoint-down(lg) {
+            height: auto;
+            min-height: 0;
+            aspect-ratio: 4 / 3;
+        }
+    }
+
+    .words {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2.5rem;
+        padding: 4rem var(--inset);
+        border-left: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            padding-block: 3rem;
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    blockquote {
+        margin: 0;
+
+        p {
+            margin: 0;
+            font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+            font-weight: 500;
+            line-height: 1.4;
+            text-wrap: pretty;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 3rem;
+
+        span {
+            display: flex;
+            flex-direction: column;
+            font-size: $font-size-sm;
+            line-height: 1.4;
+            color: var(--ks-content-tertiary);
+        }
+
+        strong {
+            font-size: $font-size-base;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+</style>

@@ -1,0 +1,369 @@
+---
+interface Props {
+    flip?: boolean
+    rise?: boolean
+}
+
+const { flip = false, rise = false } = Astro.props
+
+const BG = { w: 1900, h: 1564 }
+
+const COMETS = [
+    { k: 0.47, dur: 16, delay: -3 },
+    { k: 0.54, dur: 23, delay: -14 },
+]
+---
+
+<div class:list={["scene", { flip, rise }]} aria-hidden="true">
+    <div class="backdrop">
+        {rise ? (
+            <>
+                <span class="horizon" />
+                <span class="dusk" />
+                <span class="sun" />
+                <span class="texture" />
+            </>
+        ) : (
+            <div class="frame">
+                <span class="limb"></span>
+                <span class="haze"></span>
+                <span class="umbra"></span>
+                <span class="flare"></span>
+                <div class="comets">
+                    {COMETS.map((comet) => (
+                        <i
+                            style={`--k: ${comet.k}; --dur: ${comet.dur}s; --delay: ${comet.delay}s`}
+                        >
+                            <b></b>
+                        </i>
+                    ))}
+                </div>
+            </div>
+        )}
+    </div>
+</div>
+
+<style lang="scss" define:vars={{ bgW: BG.w, bgH: BG.h }}>
+    .scene {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        overflow: clip;
+        pointer-events: none;
+
+        &.flip {
+            scale: -1 1;
+        }
+
+        &.rise .backdrop {
+            transform: none;
+            transform-origin: 50% 100%;
+            animation-name: rise-pulse;
+        }
+    }
+
+    .backdrop {
+        position: absolute;
+        inset: 0;
+        container-type: size;
+        overflow: clip;
+        transform: scale(1.1);
+        will-change: transform;
+        animation: backdrop-drift 16s ease-in-out infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    .frame {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: max(100cqw, 100cqh * var(--bgW) / var(--bgH));
+        aspect-ratio: var(--bgW) / var(--bgH);
+        container-type: size;
+        overflow: clip;
+        translate: -50% 0;
+    }
+
+    .texture {
+        position: absolute;
+        inset: 0;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+            opacity: 0.22;
+            mix-blend-mode: overlay;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            background: radial-gradient(
+                    circle,
+                    rgba(255, 255, 255, 0.5) 0.6px,
+                    transparent 1px
+                )
+                0 0 / 4px 4px;
+            opacity: 0.12;
+            mask: radial-gradient(
+                ellipse 70% 80% at 50% 50%,
+                rgba(0, 0, 0, 0.25),
+                #000
+            );
+            mix-blend-mode: overlay;
+        }
+    }
+
+    .horizon,
+    .dusk {
+        position: absolute;
+        inset: 0;
+    }
+
+    .horizon {
+        --u: max(100cqw / var(--bgW), 0.45px);
+        --r: 120cqw;
+        --line: 88cqh;
+
+        background: radial-gradient(
+            circle at 50% calc(var(--line) + var(--r)),
+            #000000 calc(var(--r) - 594 * var(--u)),
+            #166fd6 calc(var(--r) - 90 * var(--u)),
+            #2188ff calc(var(--r) - 63 * var(--u)),
+            #daebff var(--r),
+            #beb9ff calc(var(--r) + 33 * var(--u)),
+            #2075d7 calc(var(--r) + 170 * var(--u)),
+            #000000 calc(var(--r) + 330 * var(--u))
+        );
+    }
+
+    .dusk {
+        background: linear-gradient(
+            180deg,
+            rgba(102, 102, 102, 0) 72%,
+            rgba(84, 64, 112, 0.375) 82%,
+            rgba(66, 26, 123, 0.75) 91%,
+            rgba(54, 0, 130, 1) 100%
+        );
+        mix-blend-mode: screen;
+    }
+
+    .sun {
+        position: absolute;
+        top: 88cqh;
+        left: 50%;
+        width: 74cqw;
+        height: 26cqh;
+        translate: -50% -50%;
+        background: radial-gradient(
+            closest-side ellipse at center,
+            rgba(255, 255, 255, 0.6078) 0%,
+            rgba(255, 255, 255, 0.3676) 12.5%,
+            rgba(255, 255, 255, 0.1754) 25%,
+            rgba(255, 255, 255, 0.0952) 37.5%,
+            rgba(255, 255, 255, 0.0609) 50%,
+            rgba(255, 255, 255, 0.0247) 75%,
+            rgba(255, 255, 255, 0) 100%
+        );
+    }
+
+    .comets {
+        --u: calc(100cqw / var(--bgW));
+
+        position: absolute;
+        top: calc(2101 * var(--u));
+        left: calc(2004 * var(--u));
+        rotate: -132.311deg;
+
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            display: none;
+        }
+
+        i {
+            position: absolute;
+            width: calc(var(--k) * 5579.42 * var(--u));
+            aspect-ratio: 1;
+            translate: -50% -50%;
+            scale: 1 1.2149;
+            animation: comet var(--dur) linear infinite var(--delay);
+        }
+
+        b {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 4.5rem;
+            height: 1.5px;
+            translate: -100% -50%;
+            border-radius: 1px;
+            opacity: 0.55;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(190, 200, 255, 0.25) 60%,
+                rgba(255, 255, 255, 0.9)
+            );
+
+            &::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                right: -1px;
+                width: 3px;
+                height: 3px;
+                translate: 0 -50%;
+                border-radius: 50%;
+                background: #ffffff;
+                box-shadow: 0 0 6px 1px rgba(200, 210, 255, 0.8);
+            }
+        }
+    }
+
+    .frame span {
+        --u: calc(100cqw / var(--bgW));
+
+        position: absolute;
+        left: calc(var(--cx) * var(--u));
+        top: calc(var(--cy) * var(--u));
+        width: calc(var(--w) * var(--u));
+        height: calc(var(--h) * var(--u));
+        translate: -50% -50%;
+        rotate: var(--a, 0deg);
+    }
+
+    .limb {
+        --cx: 950;
+        --cy: 782;
+        --w: 2480;
+        --h: 2480;
+        --a: -132.311deg;
+
+        background: radial-gradient(
+            calc(2789.71 * var(--u)) calc(3389.04 * var(--u)) ellipse at
+                calc(50% - 1684.89 * var(--u)) calc(50% - 107.81 * var(--u)),
+            #000000 15.626%,
+            #166fd6 36.9206%,
+            #2188ff 37.8924%,
+            #daebff 40.1267%,
+            #beb9ff 41.3284%,
+            #2075d7 51.9368%,
+            #000000 62.6362%,
+            #1b1a1a 97.5962%
+        );
+    }
+
+    .haze {
+        --cx: 950;
+        --cy: 782;
+        --w: 1900;
+        --h: 1564;
+
+        background: linear-gradient(
+            180deg,
+            rgba(102, 102, 102, 0) 72.5818%,
+            rgba(96, 89, 106, 0.125) 75.589%,
+            rgba(90, 76, 109, 0.25) 78.5962%,
+            rgba(84, 64, 112, 0.375) 81.6034%,
+            rgba(78, 51, 116, 0.5) 84.6106%,
+            rgba(72, 38, 120, 0.625) 87.6178%,
+            rgba(66, 26, 123, 0.75) 90.625%,
+            rgba(60, 13, 126, 0.875) 93.6322%,
+            rgba(54, 0, 130, 1) 96.6394%
+        );
+    }
+
+    .umbra {
+        --cx: 58.8212;
+        --cy: 1741.43;
+        --w: 2520;
+        --h: 1800;
+        --a: 41.9616deg;
+
+        background: radial-gradient(
+            closest-side ellipse at center,
+            rgba(0, 0, 0, 0.664) 16.667%,
+            rgba(0, 0, 0, 0.532) 27.778%,
+            rgba(0, 0, 0, 0.367) 38.889%,
+            rgba(0, 0, 0, 0.219) 50%,
+            rgba(0, 0, 0, 0.11) 61.111%,
+            rgba(0, 0, 0, 0.046) 72.222%,
+            rgba(0, 0, 0, 0.016) 83.333%,
+            rgba(0, 0, 0, 0) 100%
+        );
+    }
+
+    .flare {
+        --cx: 1528;
+        --cy: 1072;
+        --w: 1400;
+        --h: 400;
+        --a: -28deg;
+
+        background: radial-gradient(
+            closest-side ellipse at center,
+            rgba(255, 255, 255, 0.6078) 0%,
+            rgba(255, 255, 255, 0.3676) 12.5%,
+            rgba(255, 255, 255, 0.1754) 25%,
+            rgba(255, 255, 255, 0.0952) 37.5%,
+            rgba(255, 255, 255, 0.0609) 50%,
+            rgba(255, 255, 255, 0.0247) 75%,
+            rgba(255, 255, 255, 0) 100%
+        );
+    }
+
+    @keyframes rise-pulse {
+        0%,
+        100% {
+            transform: scale(1);
+            opacity: 0.9;
+        }
+
+        50% {
+            transform: scale(1.06);
+            opacity: 1;
+        }
+    }
+
+    @keyframes backdrop-drift {
+        0%,
+        100% {
+            transform: translate(0, 0) rotate(0deg) scale(1.1);
+        }
+
+        50% {
+            transform: translate(-1.5%, 1%) rotate(1.2deg) scale(1.24);
+        }
+    }
+
+    @keyframes comet {
+        0% {
+            rotate: 64deg;
+            opacity: 0;
+        }
+
+        4% {
+            opacity: 1;
+        }
+
+        22% {
+            opacity: 0.8;
+        }
+
+        28%,
+        100% {
+            rotate: 116deg;
+            opacity: 0;
+        }
+    }
+</style>

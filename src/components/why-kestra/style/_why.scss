@@ -1,0 +1,38 @@
+@forward "/src/components/about/style/section";
+@use "/src/assets/styles/variable" as *;
+@use "/src/components/about/style/section" as *;
+
+@mixin band {
+    position: relative;
+    background: var(--ks-background-body);
+    border-top: 1px solid var(--ks-border-primary);
+}
+
+@mixin heading {
+    @include title;
+
+    max-width: 21em;
+    font-size: clamp(2rem, 3.6vw, 3rem);
+    color: var(--ks-content-primary);
+
+    span {
+        display: block;
+        color: var(--ks-content-tertiary);
+    }
+}
+
+@mixin intro {
+    @include lead;
+
+    max-width: 62ch;
+}
+
+@mixin numeral {
+    display: block;
+    font-size: 2.25rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ks-content-tertiary);
+    transition: color 0.3s ease;
+}
