@@ -25,9 +25,8 @@ Benchmarks were run on a Google Cloud **n2-standard-4** VM (4 vCPUs, 16 GB RAM) 
 2. **Kestra Enterprise Edition (EE)** — RabbitMQ and Postgres 16 (4 vCPUs, 16 GB RAM). Both run on separate VMs. Target low-latency and high-throughput use cases.
 
 :::alert{type="info"}
-Benchmark results are for Kestra 2.0.0.
-These results use an `n2-standard-4` VM, replacing the previous `e2-standard-4`.
-[Kestra 2.0 delivers close to a **2x** throughput improvement compared to 1.3.](https://kestra.io/blogs/performance-improvements-2-0)
+Benchmark results are for Kestra 2.1.0.
+These results use an `n2-standard-4` VM.
 :::
 
 ---
@@ -67,31 +66,31 @@ tasks:
 
 | step | rate | avg ms | p99 ms | kestra cpu | postgres cpu |
 |--:|--:|--:|--:|--:|--:|
-| 1 | 1000 | 115 | 151 | 18%  | 26.5% |
-| 2 | 2000 | 111 | 159 | 29.9%  | 42.5% |
-| 3 | 3000 | 122 | 188 | 38.3% | 53.5% |
-| 4 | 4000 | 150 | 370 | 46.3% | 68.1% |
-| 5 | 5000 | 10833 | 40504 | 48.1% | 71% |
-| 6 | 6000 | 129542 | 217552 | 28.5% | 56.7% |
-| 7 | 7000 | 186826 | 340071 | 26.2% | 54.8% |
+| 1 | 1000 | 111 | 151 | 19.8% | 29.3% |
+| 2 | 2000 | 108 | 153 |26.1% | 41.6% |
+| 3 | 3000 | 121 | 191 | 36.2% |  50% |
+| 4 | 4000 | 130 | 294 |43.1% | 63.8% |
+| 5 | 5000 | 208 | 1056 |56% | 72.3% |
+| 6 | 6000 | 46936 | 140463 | 30% | 61.6% |
+| 7 | 7000 | 168323 | 338378 |22.4% | 57.1% |
+
 
 
 **Results for Kestra EE (RabbitMQ + Postgres)**
-
 | step | rate | avg ms | p99 ms | kestra cpu | rabbitmq cpu | postgres cpu |
 |--:|--:|--:|--:|--:|--:|--:|
-| 1 | 1000 | 50 | 60 | 16.2% | 25.3% | 15.1% |
-| 2 | 2000 | 54 | 75 | 26.2% | 36.7% | 25.5% |
-| 3 | 3000 | 60 | 85 | 38.3% | 39.5% | 37.1% |
-| 4 | 4000 | 67 | 90 | 43% | 46.3% | 47.7% |
-| 5 | 5000 | 68 | 102 | 48.2% | 44.3% | 45% |
-| 6 | 6000 | 69 | 107 | 48.5% | 45.6% | 46.3% |
-| 7 | 7000 | 68 | 106 | 48.9% | 46.6% | 46.2% |
+| 1 | 1000 | 57 | 71 | 17.8% | 25.9% | 18.6% |
+| 2 | 2000 | 63 | 89 | 27.2% | 36.4% | 29.7% |
+| 3 | 3000 | 74 | 106 | 40.6% | 40.4% | 43% |
+| 4 | 4000 | 75 | 115 | 41.2% | 43% | 44.4% |
+| 5 | 5000 | 74 | 113 | 42.4% | 44.5% | 45% |
+| 6 | 6000 | 72 | 106 | 43% | 41.9% | 46.4% |
+| 7 | 7000 | 72 | 110 | 44.6% | 47.2% | 47.9% |
 
 
 **Key takeaways**
-- At 1000 executions/min (2000 tasks/min), execution latency is approximately 115ms — similar to a single execution time.
-- Kestra OSS (Postgres backend) sustains up to 4000 executions/min (8000 tasks/min) with an execution duration of less than 1s, which is what we could realistically target for such a workflow.
+- At 1000 executions/min (2000 tasks/min), execution latency is approximately 110ms — similar to a single execution time.
+- Kestra OSS (Postgres backend) sustains up to 5000 executions/min (10000 tasks/min) with an execution duration of less than 1s, which is what we could realistically target for such a workflow.
 - Kestra EE (RabbitMQ + Postgres backend) sustains up to 7000 executions/min (14000 tasks/min); the benchmark harness did not saturate this limit.
 - Kestra EE has 55% lower latency and supports significantly higher throughput than Kestra OSS.
 - At sustained throughput, p99 latency stays well under 1s.
@@ -176,32 +175,32 @@ tasks:
 
 **Results for Kestra OSS (Postgres)**
 
-| step | rate | avg ms | p99 ms | kestra cpu | infra cpu |
+| step | rate | avg ms | p99 ms | kestra cpu | postgres cpu |
 |--:|--:|--:|--:|--:|--:|
-| 1 | 200 | 367 | 433 | 12.4% | 16.7% |
-| 2 | 400 | 366 | 441 | 18.5% | 27.4% |
-| 3 | 600 | 374 | 473 | 26.2% | 34.5% |
-| 4 | 800 | 400 | 508 | 30.6% | 45.8% |
-| 5 | 1000 | 476 | 662 | 34.3% | 49.6% |
-| 6 | 1200 | 863 | 1320 | 41.9% | 61.9% |
-| 7 | 1400 | 31967 | 102474 | 30% | 50% |
+| 1 | 200 | 376 | 456 | 14.4% |22.7% |
+| 2 | 400 | 379 | 467 | 20.1% | 32.9% |
+| 3 | 600 | 383 | 477 | 27.9% | 43.7% |
+| 4 | 800 | 421 | 1200 | 32.6% | 50.4% |
+| 5 | 1000 | 512 | 2313 | 42.5% | 61.7% |
+| 6 | 1200 | 780 | 4047 | 44.3% | 66.9% |
+| 7 | 1400 | 1964 | 6450 | 47.3% | 77.4% |
 
 
 **Results for Kestra EE (RabbitMQ + Postgres)**
 
-| step | rate | avg ms | p99 ms | kestra cpu | rmq cpu | pg cpu |
+| step | rate | avg ms | p99 ms | kestra cpu | rabbitmq cpu | postgres cpu |
 |--:|--:|--:|--:|--:|--:|--:|
-| 1 | 200 | 177 | 263 | 9% | 14.5% | 7.9% |
-| 2 | 400 | 186 | 228 | 14.4% | 21.2% | 14% |
-| 3 | 600 | 211 | 279 | 22.3% | 27.2% | 21% |
-| 4 | 800 | 252 | 327 | 26.4% | 30.9% | 25.1% |
-| 5 | 1000 | 336 | 480 | 36.2% | 35.1% | 33.2% |
-| 6 | 1200 | 1181 | 1944 | 38.1% | 35.7% | 37.3% |
-| 7 | 1400 | 11639 | 25300 | 42.3% | 37.2% | 45.4% |
+| 1 | 200 | 286 | 393 | 16.9% | 21.1% |11.6% |
+| 2 | 400 | 325 | 454 | 26.3% | 28.7% | 21% |
+| 3 | 600 | 381 | 532 | 34.8% | 31.2% | 27.1% |
+| 4 | 800 | 453 | 622 | 44.5% | 38.5% | 38.3% |
+| 5 | 1000 | 590 | 1098 | 47.7% | 40.7% | 43.3% |
+| 6 | 1200 | 1319 | 2125 | 59.3% | 47% | 54.3% |
+| 7 | 1400 | 14045 | 25809 | 59.6% | 44.6% | 54.5% |
 
 
 **Key takeaways**
-- At 200 executions/min (1000 tasks/min), execution latency is approximately 400ms — similar to a single execution time.
+- At 200 executions/min (1000 tasks/min), execution latency is approximately 380ms — similar to a single execution time.
 - Kestra OSS (Postgres backend) sustains up to 1200 executions/min (6000 tasks/min) with an execution duration of less than 2s, which is what we could realistically target for such a workflow.
 - Kestra EE (RabbitMQ + Postgres backend) sustains the same peak throughput as OSS at lower latency.
 - The Kestra Executor processing capability is independent of the type of tasks to process; the number of tasks per minute sustained in this benchmark is of the same level as in the first benchmark.
@@ -230,12 +229,12 @@ tasks:
 **Observations**
 The `Loop` task is executed once, so the flow results in 101 task executions.
 
-On average, the execution time for both backends is around **1.5s**, equivalent to approximately 67 tasks/s or 4020 tasks/min. As each loop iteration runs inside a dedicated sub-execution, the overhead is expected for an iteration with a single task.
+On average, the execution time for both backends is around **1.2s**, equivalent to approximately 84 tasks/s or 5050 tasks/min. As each loop iteration runs inside a dedicated sub-execution, the overhead is expected for an iteration with a single task.
 
 ## Benchmark 4 -- realtime trigger with JSON transformation
 
 :::alert{type="info"}
-This benchmark has not been updated for Kestra 2.0.0. In 2.0, the EE default backend changed from Kafka to RabbitMQ, which changes the characteristics of this benchmark. Updated results will be published in a future release.
+This benchmark has not been updated for Kestra 2.x. In 2.x, the EE default backend changed from Kafka to RabbitMQ, which changes the characteristics of this benchmark. Updated results will be published in a the future.
 :::
 
 
