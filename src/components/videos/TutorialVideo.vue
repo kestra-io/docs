@@ -1,5 +1,5 @@
 <template>
-    <article class="video-responsive" @click="emit('click')">
+    <article class="video" @click="emit('click')">
         <div class="thumbnail">
             <NuxtImg
                 class="thumbnail-img"
@@ -10,27 +10,12 @@
                 sizes="sm:100vw md:50vw lg:33vw"
                 @error="handleImageError"
             />
-            <NuxtImg
-                loading="lazy"
-                class="youtube-icon"
-                src="/landing/tutorial-videos/youtube-icon.svg"
-                alt=""
-                aria-hidden="true"
-            />
+            <span class="play-icon" aria-hidden="true"></span>
         </div>
-
-        <div class="video-metadata">
-            <p class="category">{{ video.category }}</p>
-            <time
-                v-if="video.publicationDate"
-                class="video-info"
-                :datetime="video.publicationDate"
-            >
-                {{ formattedDate }}
-            </time>
-            <p class="author">{{ video.author }}</p>
+        <div class="content">
+            <small class="meta">{{ meta }}</small>
+            <h3 class="title">{{ video.title }}</h3>
         </div>
-        <h3 class="title">{{ video.title }}</h3>
     </article>
 </template>
 
@@ -76,97 +61,105 @@
     const formattedDate = computed(() => {
         if (!props.video.publicationDate) return ""
         try {
-            return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(new Date(props.video.publicationDate))
+            return new Intl.DateTimeFormat("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+            })
+                .format(new Date(props.video.publicationDate))
+                .replace(",", "")
         } catch (e) {
             return props.video.publicationDate
         }
     })
 
+    const meta = computed(() =>
+        [props.video.category, formattedDate.value, props.video.author]
+            .filter(Boolean)
+            .join(" • "),
+    )
+
     const handleImageError = () => (hasImageFailed.value = true)
 </script>
 
 <style lang="scss" scoped>
-
-
-    .video-responsive {
+    .video {
         display: flex;
         flex-direction: column;
-        gap: calc($spacer * 0.25);
         cursor: pointer;
+
         .thumbnail {
             position: relative;
             width: 100%;
-            aspect-ratio: 16/9;
+            aspect-ratio: 16 / 9;
             overflow: hidden;
-            border: $block-border;
-            border-radius: calc($spacer * 0.5);
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.5rem;
             background-color: var(--ks-background-secondary);
+
             &-img {
+                display: block;
                 width: 100%;
                 height: 100%;
                 object-fit: cover;
-                object-position: center;
-                transition: scale 0.3s ease;
-            }
-            .youtube-icon {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                width: 70px;
-                height: auto;
-                pointer-events: none;
-            }
-            &:hover {
-                .thumbnail-img {
-                    scale: 1.05;
-                }
+                transition: transform 0.3s ease;
             }
         }
-        .video-metadata {
-            display: flex;
-            gap: .2rem;
-            .category {
-                margin: 0;
-                font-size: $font-size-sm;
-                line-height: calc($spacer * 1.375);
-                font-weight: 500;
-                color: var(--ks-content-link);
-                letter-spacing: 0.5px;
+
+        &:hover {
+            .thumbnail-img {
+                transform: scale(1.05);
             }
 
-            .video-info {
-                margin: 0;
-                font-size: $font-size-sm;
-                color: var(--ks-content-secondary);
-                font-weight: 400;
-                &:before{
-                    content: "•";
-                    margin-right: .2rem;
-                }
-            }
-            .author {
-                margin: 0;
-                font-size: $font-size-sm;
-                color: var(--ks-content-tertiary);
-                font-weight: 400;
-                &:before{
-                    content: "•";
-                    margin-right: .2rem;
-                }
+            .play-icon {
+                transform: translate(-50%, -50%) scale(1.08);
             }
         }
+
+        .content {
+            padding-top: 1rem;
+        }
+
+        .meta {
+            display: block;
+            margin: 0 0 0.375rem;
+            font-size: $font-size-xs;
+            color: var(--ks-content-tertiary);
+        }
+
         .title {
             margin: 0;
-            font-size: $font-size-base;
+            font-size: 1.125rem;
             font-weight: 600;
-            line-height: calc($spacer * 1.5);
+            line-height: 1.35;
+            letter-spacing: -0.01em;
+            text-wrap: pretty;
             color: var(--ks-content-primary);
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+        }
+    }
+
+    .play-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 50%;
+        background: rgba(10, 11, 13, 0.75);
+        transform: translate(-50%, -50%);
+        transition: transform 0.3s ease;
+        pointer-events: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 54%;
+            width: 1.125rem;
+            height: 1.25rem;
+            background: #ffffff;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            transform: translate(-50%, -50%);
         }
     }
 </style>
-
