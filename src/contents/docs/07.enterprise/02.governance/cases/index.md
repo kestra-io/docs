@@ -130,7 +130,7 @@ tasks:
 | `assignees` / `watchers` | User emails and group names, resolved to stable IDs on the server; default to the template's. |
 | `labels` | Key/value pairs, stored as Text custom fields on the case; when unset, the case gets the template's custom fields. |
 | `assetIds` | Assets to link to the case. |
-| `actions` | Case actions to attach, each with `label`, `namespace`, and `flowId`; default to the template's. |
+| `actions` | Case actions to attach, each with `label`, `namespace`, and `flowId`; default to the template's. Creating a case with actions other than its template's default actions requires the task's credentials to have `FLOW` `EXECUTE` in each action flow's namespace. |
 
 Connection properties (`kestraUrl`, `auth`, `tenantId`) are shared by all tasks from the Kestra plugin; `tenantId` defaults to the execution's tenant. Authentication is resolved as described above: `auth` set on the task takes precedence, then the namespace's default authentication credentials, then the tenant's, then the instance configuration.
 
@@ -213,7 +213,9 @@ Every change to a case is recorded as a timeline event: creation, field updates,
 
 ## Case actions
 
-A case action is a flow attached to the case as a one-click button, intended for remediation or diagnostics (e.g. "Restart service"). Clicking an action opens the Execute flow modal so you can review and fill the flow's inputs, and optionally set labels, a schedule date, or breakpoints before running. The resulting execution is automatically linked back to the case and labeled `system.caseId: <caseId>` and `system.from: case`, and the run is recorded in the timeline. When the instance has `kestra.url` configured, the execution also gets a `system.caseUrl` label with the link to the case, which the action flow can read as `{{ labels.system.caseUrl }}`. Attaching or running an action requires the `EXECUTE` action on the `FLOW` permission in the target flow's namespace.
+A case action is a flow attached to the case as a one-click button, intended for remediation or diagnostics (e.g. "Restart service"). Clicking an action opens the Execute flow modal so you can review and fill the flow's inputs, and optionally set labels, a schedule date, or breakpoints before running. The resulting execution is automatically linked back to the case and labeled `system.caseId: <caseId>` and `system.from: case`, and the run is recorded in the timeline. When the instance has `kestra.url` configured, the execution also gets a `system.caseUrl` label with the link to the case, which the action flow can read as `{{ labels.system.caseUrl }}`. The flow's [checks](../../../05.workflow-components/07.checks/index.md) apply as they do for any other execution.
+
+Attaching an action, or creating a case with actions other than its template's default actions, requires the `EXECUTE` action on the `FLOW` permission in the flow's namespace. Running an action requires the `UPDATE` action on the `CASE` permission in the case's namespace, plus either the `EXECUTE` action on the `FLOW` permission in the flow's namespace or the `EXECUTE` action on the `CASE` permission in the case's namespace. `CASE` `EXECUTE` lets the people who work cases run the actions attached to them without the right to run every flow. Moving a case that has actions to another namespace requires `FLOW` `EXECUTE` in each action flow's namespace. An action you cannot run, or whose executions you cannot view, is listed by name, without a run button.
 
 ## Linked executions and assets
 
@@ -407,7 +409,7 @@ Case events are wired into the [in-app notification system](../../../09.ui/index
 
 ## Permissions and audit
 
-- RBAC: a new `CASE` permission resource with actions `VIEW`, `LIST`, `CREATE`, `UPDATE`, `DELETE`, `FOLLOW`, and `TEMPLATE`, optionally scoped to a namespace (_creating a case requires `CREATE` on its namespace, transitions, linking (including linking and unlinking an external ticket), and commenting require `UPDATE`_). Connecting an [external ticket automation](#open-a-ticket-automatically-for-every-new-case) also requires `FLOW` and `SECRET` permissions in the system namespace, and the [CaseEvent trigger](#react-to-case-events) requires `LIST` on `CASE`.
+- RBAC: a new `CASE` permission resource with actions `VIEW`, `LIST`, `CREATE`, `UPDATE`, `DELETE`, `FOLLOW`, `TEMPLATE`, and `EXECUTE`, optionally scoped to a namespace (_creating a case requires `CREATE` on its namespace, transitions, linking (including linking and unlinking an external ticket), and commenting require `UPDATE`, and `EXECUTE` runs [case actions](#case-actions)_). Connecting an [external ticket automation](#open-a-ticket-automatically-for-every-new-case) also requires `FLOW` and `SECRET` permissions in the system namespace, and the [CaseEvent trigger](#react-to-case-events) requires `LIST` on `CASE`.
 - Audit: create, update, and delete of cases and case templates are recorded in the [audit log](../06.audit-logs/index.md) (resource types `CASE` and `CASE_TEMPLATE`). Timeline events and comments are not separately audited.
 - Backup: cases, templates, timeline events, and execution links are included in backup and restore.
 

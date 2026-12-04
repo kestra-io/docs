@@ -146,7 +146,7 @@ Each resource defines its own set of allowed actions. Not every action applies t
 | `USER` | `MANAGE_GROUP_MEMBERSHIP` |
 | `GROUP` | `MANAGE_MEMBERS` |
 | `COPILOT` | `USE` (only action) |
-| `CASE` | `FOLLOW`, `TEMPLATE` (manage case templates) |
+| `CASE` | `FOLLOW`, `TEMPLATE` (manage case templates), `EXECUTE` (run case actions) |
 
 :::alert{type="info"}
 For a complete resource-to-endpoint mapping, see the [Permissions reference](./permissions-reference/index.md).
