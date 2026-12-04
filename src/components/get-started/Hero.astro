@@ -4,7 +4,7 @@ import EnterpriseHero from "~/components/enterprise/EnterpriseHero.astro"
 import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
 import {
     composeCommand,
-    dockerCommandUnix,
+    dockerCommand,
     helmCommand,
     highlightCommand,
     SHELL_SYNTAX,
@@ -29,7 +29,7 @@ const animate = (command: string) =>
         .join("\n") + '<span class="cursor" aria-hidden="true"></span>'
 
 const SCENES = [
-    { label: "Test locally", code: animate(dockerCommandUnix) },
+    { label: "Test locally", code: animate(dockerCommand) },
     { label: "Deploy on Kubernetes", code: animate(helmCommand) },
     { label: "Run on a VM", code: animate(composeCommand) },
 ]
