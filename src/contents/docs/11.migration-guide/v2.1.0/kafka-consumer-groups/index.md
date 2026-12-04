@@ -50,4 +50,3 @@ The `kestra.kafka.client.prefix` and `kestra.kafka.defaults.consumer-prefix` pro
 
 For every Kafka property, see the [Kafka configuration](../../../configuration/06.enterprise-and-advanced/index.md#elasticsearch-kafka-and-indexing).
 
-<!-- TODO(runtime test): documented from queue-kafka v1.0.0 (KafkaConfig.ClientConfig.consumerGroupPrefix, ConsumerGroups.groupId, KafkaConsumerFactory sets auto.offset.reset=earliest for group consumers) and kestra-ee releases/v2.0.x (ConsumerGroups.groupId(topicName) always uses kestra_subscriber_; client.prefix and defaults.consumer-prefix have no callers). The rename was reproduced by the issue author (docs#6572). Not yet verified on a 2.0 → 2.1 upgrade: that consumer-prefix: kestra_subscriber_ resumes from the 2.0 committed offsets. -->
