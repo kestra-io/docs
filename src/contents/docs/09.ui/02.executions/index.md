@@ -128,6 +128,8 @@ The **Input/Output** tab shows execution inputs and all task outputs — variabl
 
 The **Debug Expression** button evaluates [expressions](../../expressions/index.mdx) against task outputs. A task must be selected first to enable it.
 
+Debug Expression masks `secret()` and `kv()`, and doesn't run functions that act as the flow: `http()`, `subflow()`, and in Enterprise Edition `credential()` and `oidcToken()`. Calling one returns `Function or Macro [<name>] does not exist.` Test those functions in a flow instead.
+
 ![Kestra User Interface Execution Debug Expression](./execution-debug-expression.png)
 
 ## Metrics
