@@ -6,6 +6,12 @@ import { withConsentRegion } from "./consentRegion";
 import { previewAuth } from "./previewAuth";
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PREVIEW_AUTH_SECRET } from "astro:env/server";
 import { VERSIONED_DOCS_PATH } from "../utils/versionedDocs";
+import {
+    isNegotiatedPath,
+    markdownTwinPath,
+    prefersMarkdown,
+    withVaryAccept,
+} from "./markdownNegotiation";
 
 const setupContentSecurityPolicyHeaders = defineCFMiddleware(async (url, next) => {
     // disable for tracking
@@ -235,6 +241,42 @@ export default {
             return Response.redirect(url.toString(), 301)
         }
 
+        // Agents asking for Markdown get the page's authored `.md` twin
+        // (see ./markdownNegotiation). Runs before the static-file shortcut,
+        // since a version home such as /docs/1.3 looks like a file name, and
+        // before the edge-cache lookup, so a cached HTML page is never served
+        // to them and the twin is never stored under the HTML page's key.
+        const twinPath =
+            (request.method === "GET" || request.method === "HEAD") &&
+            prefersMarkdown(request.headers.get("accept"))
+                ? markdownTwinPath(url.pathname)
+                : null
+        if (twinPath) {
+            const twinUrl = new URL(url.toString())
+            twinUrl.pathname = twinPath
+            const twin = await handle(
+                new Request(
+                    twinUrl.toString(),
+                    request as unknown as Request,
+                ) as unknown as Parameters<typeof handle>[0],
+                env,
+                ctx,
+            )
+            const contentType = twin.headers.get("content-type") || ""
+            if (twin.status === 200 && !contentType.includes("text/html")) {
+                const response = withVaryAccept(twin)
+                response.headers.set("content-location", twinPath)
+                return response
+            }
+            // No twin for this page: fall through to the HTML response.
+        }
+
+        // Pages with a Markdown twin answer differently depending on Accept,
+        // so their HTML says so too (shared caches must not reuse it for an
+        // agent). Added after the edge-cache write: the stored copy stays as is.
+        const varyIfNegotiated = (response: Response) =>
+            isNegotiatedPath(url.pathname) ? withVaryAccept(response) : response
+
         // Serve static assets directly without middleware overhead
         if (/\.[a-zA-Z0-9]+$/.test(url.pathname)) {
             return handle(request, env, ctx)
@@ -256,7 +298,7 @@ export default {
             if (hit) {
                 // A hit short-circuits the middleware chain, so the region has
                 // to be injected here too — the cached body carries none.
-                return withConsentRegion(hit, request)
+                return varyIfNegotiated(withConsentRegion(hit, request))
             }
         }
 
@@ -311,9 +353,9 @@ export default {
                     }),
             )
 
-            return withConsentRegion(response, request)
+            return varyIfNegotiated(withConsentRegion(response, request))
         }
 
-        return withConsentRegion(finalResponse, request)
+        return varyIfNegotiated(withConsentRegion(finalResponse, request))
     },
 }
