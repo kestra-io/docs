@@ -194,6 +194,19 @@ The server exposes up to 50 tools in the open-source edition and up to 79 in the
 
 The `author_*` tools use the AI provider configured for the [AI Copilot](../01.ai-copilot/index.md). They return the generated YAML for review without saving it. To save a draft, the agent calls the matching `create_*` or `update_*` tool.
 
+In the Enterprise Edition, an `author_*` tool is only available to a caller who could save what it drafts:
+
+| Tool | Required permission |
+|---|---|
+| `author_flow` | `FLOW` `CREATE` or `UPDATE` |
+| `author_app` | `APP` `CREATE` or `UPDATE` |
+| `author_dashboard` | `DASHBOARD` `CREATE` or `UPDATE` |
+| `author_test_suite` | `TESTSUITE` `CREATE` or `UPDATE`, and `FLOW` `VIEW` on the flow's namespace |
+
+A caller with view-only access doesn't see these tools.
+
+<!-- TODO(runtime test): kestra-ee#12779 (merged 2026-12-01 15:21 UTC) documented from source: AccessRequirement in EeAuthorFlowTool, EeAuthorDashboardTool, AuthorAppTool, AuthorTestSuiteTool on develop. Verify on a develop image built after the merge: a view-only service account doesn't see author_* in tools/list, a FLOW CREATE/UPDATE account sees author_flow only, and Copilot Edit mode refuses to draft for the view-only account. -->
+
 MCP clients can use the annotations in their approval prompts. Kestra doesn't ask for confirmation itself, even for tools that the in-app Copilot asks you to confirm.
 
 ## Tenants and permissions
