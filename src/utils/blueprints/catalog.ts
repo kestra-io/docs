@@ -32,3 +32,25 @@ export async function fetchFullCatalog(): Promise<Blueprint[]> {
         return []
     }
 }
+
+// The whole library in one request. The API has no stable sort, so stitching
+// pages together (as fetchFullCatalog does) can skip or repeat blueprints from
+// one request to the next. /blueprints/search lists, counts, and sorts the
+// complete library, so it needs every blueprint exactly once. The sitemap
+// loads the list the same way.
+export async function fetchCompleteCatalog(): Promise<Blueprint[]> {
+    try {
+        const data = await $fetchApiCached<{ results: Blueprint[] }>(
+            `/blueprints/versions/latest?size=10000&page=1`,
+        )
+        const seen = new Set<string>()
+        return (data?.results ?? []).filter((b) => {
+            const key = String(b.id)
+            if (seen.has(key)) return false
+            seen.add(key)
+            return true
+        })
+    } catch {
+        return []
+    }
+}

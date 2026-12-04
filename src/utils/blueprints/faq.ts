@@ -23,7 +23,7 @@ export function blueprintFaqItems(categoryList?: string): FaqItem[] {
         },
         {
             question: "How do I find blueprints for a specific tool?",
-            answer: "Use the search bar at the top of any blueprints page: typing a tool name (Slack, Snowflake, dbt...) suggests it as a filter you can add with one click, showing only blueprints that actually use that tool's plugin. You can combine a tool with a category, or add several tools at once to find blueprints connecting them.",
+            answer: "Use the search bar on the blueprints search page or any category page: typing a tool name (Slack, Snowflake, dbt...) suggests it as a filter you can add with one click, showing only blueprints that actually use that tool's plugin. You can combine a tool with a category, or add several tools at once to find blueprints connecting them.",
         },
         {
             question: "What categories of blueprints are available?",
