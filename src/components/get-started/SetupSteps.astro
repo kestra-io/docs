@@ -265,7 +265,7 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
 
     initStages()
     wireCopy()
-    document.addEventListener("astro:after-swap", () => {
+    document.addEventListener("astro:page-load", () => {
         initStages()
         wireCopy()
     })
