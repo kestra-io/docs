@@ -29,10 +29,10 @@ import { DEPLOYMENTS } from "./securityData"
             {
                 DEPLOYMENTS.map((deployment) => (
                     <article class="card" data-usal="fade-u">
-                        <header>
+                        <div class="head">
                             <h3>{deployment.name}</h3>
                             <p class="mode">{deployment.mode}</p>
-                        </header>
+                        </div>
                         <dl>
                             {deployment.facts.map((fact) => (
                                 <div>
@@ -103,7 +103,7 @@ import { DEPLOYMENTS } from "./securityData"
         box-shadow: 0 1px 4px 0 var(--security-shadow-element);
     }
 
-    header {
+    .head {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;

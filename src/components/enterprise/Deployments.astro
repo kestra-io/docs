@@ -30,7 +30,7 @@ const DEPLOYMENTS = [
     <PixelEdges />
     <div class="container-xl">
         <div class="rails">
-            <header>
+            <div class="head">
                 <div>
                     <h2 id="where-kestra-runs">Where Kestra runs</h2>
                     <p>
@@ -47,7 +47,7 @@ const DEPLOYMENTS = [
                 >
                     Download the PDF
                 </a>
-            </header>
+            </div>
             <ul>
                 {DEPLOYMENTS.map((deployment) => (
                     <li>
@@ -105,7 +105,7 @@ const DEPLOYMENTS = [
             padding-bottom: 3rem;
         }
 
-        > header {
+        > .head {
             position: relative;
             padding: 7.5rem var(--inset) 4rem;
 
@@ -115,7 +115,7 @@ const DEPLOYMENTS = [
         }
     }
 
-    header {
+    .head {
         display: flex;
         flex-wrap: wrap;
         align-items: end;
