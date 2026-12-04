@@ -2,7 +2,7 @@
 import { Image } from "astro:assets"
 import Rails from "~/components/platform/Rails.astro"
 import HairlineFigure from "~/components/partners/HairlineFigure.astro"
-import founders from "~/components/about/assets/team/founders.jpg"
+import founders from "./assets/founders.jpg"
 
 const BELIEFS = [
     {
@@ -254,7 +254,7 @@ const BELIEFS = [
 
         position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
         margin: 4.5rem calc(-1 * var(--inset)) 0;
         background: var(--surface);
 
@@ -301,10 +301,10 @@ const BELIEFS = [
     .photo {
         display: block;
         width: 100%;
-        height: 100%;
-        min-height: 26rem;
+        height: 0;
+        min-height: max(100%, 30rem);
         object-fit: cover;
-        object-position: 55% 40%;
+        object-position: 50% 20%;
 
         @include media-breakpoint-down(lg) {
             height: auto;
