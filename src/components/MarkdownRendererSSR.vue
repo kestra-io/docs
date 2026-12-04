@@ -19,10 +19,14 @@
     import { ref, watch } from "vue"
     import { getMarked } from "~/markdown/marked-shiki"
     import { handleCopyClick, injectCopyButtons } from "~/utils/code-copy"
+    import { shiftHeadings } from "~/utils/shiftHeadings"
 
     const props = defineProps<{
         content: string
         copyable?: boolean
+        // Demote headings by this many levels when the markdown is embedded
+        // under a page that already has its own <h1>.
+        headingOffset?: number
     }>()
 
     const htmlContent = ref<string>("")
@@ -32,7 +36,10 @@
             htmlContent.value = ""
             return
         }
-        const html = await getMarked().parse(props.content)
+        const html = shiftHeadings(
+            await getMarked().parse(props.content),
+            props.headingOffset ?? 0,
+        )
         htmlContent.value = props.copyable ? injectCopyButtons(html) : html
     }
 

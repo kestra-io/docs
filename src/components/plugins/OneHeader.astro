@@ -14,7 +14,7 @@ const { headingTitle, rootPlugin, currentPageIcon, headingDescription } =
     Astro.props
 ---
 
-<h4 class="py-0 title">
+<div class="py-0 title">
     {
         currentPageIcon && (
             <div class="pageIcon">
@@ -51,7 +51,7 @@ const { headingTitle, rootPlugin, currentPageIcon, headingDescription } =
             )
         }
     </div>
-</h4>
+</div>
 
 <style lang="scss">
     .pageIcon {
@@ -84,6 +84,11 @@ const { headingTitle, rootPlugin, currentPageIcon, headingDescription } =
 
     .title {
         margin-top: 1rem;
+        // Was an <h4> wrapping the real <h1>; keep the heading styles it
+        // passed down (e.g. to the "Certified" tag) now that it is a <div>.
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        line-height: 1.2;
         display: flex;
         align-items: start;
         gap: 1rem;
