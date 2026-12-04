@@ -126,7 +126,25 @@ const description =
         <div class="container-xl" aria-hidden="true">
             <div class="lead-in"></div>
         </div>
-        <RunKestra />
+        <RunKestra
+            title="Ready for Production?"
+            lead="Managed or self-hosted, your choice."
+            editions={[
+                {
+                    id: "cloud",
+                    title: "Kestra Cloud",
+                    text: "Fully managed. Zero maintenance. Deploy instantly, scale automatically, pay only for what you use.",
+                    cta: { label: "Request Access", href: "/cloud" },
+                    featured: true,
+                },
+                {
+                    id: "enterprise",
+                    title: "Enterprise Edition",
+                    text: "Self-host with enterprise governance. Critical environments, compliance requirements, air-gapped or hybrid.",
+                    cta: { label: "Contact Sales", href: "/demo" },
+                },
+            ]}
+        />
     </PageShell>
 </Layout>
 
