@@ -46,7 +46,7 @@ A binding scoped to a namespace can only use a role whose permissions are all na
 - an invitation with such a namespace binding;
 - adding a tenant-level permission to a role that is bound to a namespace, or that a pending invitation binds to a namespace. Remove those namespace bindings and invitations first.
 
-Of the [managed roles](#managed-roles), only Launcher can be bound to a namespace. To give a team access to one namespace, bind Launcher or a custom role that only holds namespace-level permissions to that namespace. `GET /api/v1/{tenant}/acls/scopes` returns the scope of each resource and action.
+Of the [managed roles](#managed-roles), only Launcher, and the Requester and Approver roles of an Infrastructure tenant, can be bound to a namespace. To give a team access to one namespace, bind one of them or a custom role that only holds namespace-level permissions to that namespace. `GET /api/v1/{tenant}/acls/scopes` returns the scope of each resource and action.
 
 In the UI, the role editor marks tenant-level permissions with a **Tenant** tag. When you pick a role for a binding restricted to one or more namespaces, roles that hold a tenant-level permission are disabled and list the tenant-level resources they grant. If such a role is already selected when you restrict the binding to a namespace, it is removed and a warning names it.
 
@@ -171,7 +171,7 @@ In addition to these permissions, access to a **private** MCP server is also flo
 
 ### Managed roles
 
-Kestra ships five managed roles. Each role's full permission set is visible under **IAM → Roles**. Users with `ROLE` `CREATE` can create additional custom roles on top of these. Users can hold multiple roles.
+Kestra ships five managed roles in every tenant, and three more in [Infrastructure tenants](../../../kestra-for-infra/06.roles/index.md). Each role's full permission set is visible under **IAM → Roles**. Users with `ROLE` `CREATE` can create additional custom roles on top of these. Users can hold multiple roles.
 
 | Role | Description |
 |---|---|
