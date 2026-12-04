@@ -1,11 +1,10 @@
 ---
 title: "AWX and Ansible Automation Platform Migration Guide"
 description: "Migrating off AWX, Ansible Tower or Red Hat AAP? Keep your playbooks, map job templates, surveys and workflows to Kestra flows, and run both until cutover."
-# TODO (Virgile): confirm the split between the page H1 ("Migrate from AWX and Ansible Automation Platform to Kestra") and this meta title.
-metaTitle: "AWX and Ansible Automation Platform Migration Guide"
+metaTitle: "Migrate from AWX and Ansible Automation Platform to Kestra"
 metaDescription: "Migrating off AWX, Ansible Tower or Red Hat AAP? Keep your playbooks, map job templates, surveys and workflows to Kestra flows, and run both until cutover."
 tag: migration
-# TODO: set date and lastUpdated to the publish day (Dec 8).
+# TODO: set date and lastUpdated to the publish day (Dec 10).
 date: 2026-11-24
 lastUpdated: 2026-11-24
 href: /resources/migration/awx
@@ -13,7 +12,7 @@ resourceCta: false
 faq:
   - question: "Do I have to rewrite my playbooks?"
     answer: 'No. Kestra runs your playbooks, roles and collections with ansible-core, from your Git repositories, with your collections installed on the AnsibleCLI task''s image. What you rewrite is the controller''s configuration around them: job templates, surveys, workflow templates, schedules and credentials. If your roles live in separate repositories pulled in at run time, keep <code>requirements.yml</code> with Git sources so the install step can fetch them.'
-  - question: "Is AWX still maintained?"
+  - question: "Is AWX discontinued or still maintained?"
     answer: 'AWX releases are no longer published. The last one is 24.6.1, from July 2024. In January 2026 a refactor was merged into the <code>devel</code> branch with no release attached, and on November 16, 2026, the maintainers removed the release pipeline. See <a href="/resources/infrastructure/awx-release-status">AWX release status</a>.'
   - question: "Is Kestra priced per managed node like AAP?"
     answer: 'No. The open source edition is free, and Kestra Enterprise is priced independently of managed nodes, so adding hosts doesn''t change the price. See <a href="/vs/ansible-automation-platform">Kestra vs AAP</a>.'
@@ -46,5 +45,5 @@ faq:
   - question: "How do upgrades work?"
     answer: 'A patch release is an image tag change, and database migrations run when the server restarts. Pin an exact version in production and upgrade on your schedule.'
   - question: "Should we stay on AWX, move to Ascender or AAP, or move to Kestra?"
-    answer: 'Stay on the AWX model if your team only runs Ansible, wants vendor support for ansible-core, and is happy with the controller. Move to Kestra if you need supported releases without per-node pricing, jobs routed by region or network zone, self-service for people outside the team, or events and AI agents in the same workflow. <a href="/resources/infrastructure/awx-alternatives">AWX alternatives</a>, <a href="/resources/infrastructure/ansible-tower-alternatives">Tower alternatives</a> and <a href="/resources/infrastructure/awx-release-status">AWX release status</a> go through the options, and <a href="/vs/ansible-automation-platform">Kestra vs AAP</a> covers AAP.'
+    answer: 'Move to Kestra if you need supported releases without per-node pricing, jobs routed by region or network zone, self-service for people outside the team, or events and AI agents in the same workflow. For a side-by-side of the other options, see <a href="/resources/infrastructure/awx-alternatives">AWX alternatives</a> and <a href="/vs/ansible-automation-platform">Kestra vs AAP</a>.'
 ---

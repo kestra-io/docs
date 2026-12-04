@@ -41,7 +41,6 @@ export const HERO = {
         { label: "Try Kestra OSS", href: "/docs/quickstart", solid: true },
         { label: "Talk to a migration engineer", href: "/demo" },
     ],
-    todo: "TODO (Virgile): confirm the split between this H1 and the meta title, which keeps 'Migration Guide'",
 }
 
 const awxLine = (needle: string) => lineOf(AWX_EXPORT, needle)
@@ -173,7 +172,7 @@ export const HOW = {
     extraCallout: "AI agents → MCP trigger",
     calloutHint: "Select one to highlight its part of the flow.",
     // Kept from the lab versions line that used to sit under the result.
-    versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 8, else say 2.1 (pre-release)",
+    versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 10, else say 2.1 (pre-release)",
 }
 
 export const SURVEY = {
