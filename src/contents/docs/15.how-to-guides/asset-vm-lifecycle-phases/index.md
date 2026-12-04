@@ -29,7 +29,7 @@ Provisioning a VM usually involves several teams: the network team reserves an I
 - A Kestra Enterprise Edition or Kestra Cloud instance.
 - Permission to create and execute flows in the `company.infra` namespace, and the `ASSET` `VIEW` and `LIST` permissions to see the VM asset.
 
-The flows in this guide use [`Log`](/plugins/core/log/io.kestra.plugin.core.log.log) and [`Return`](/plugins/core/debug/io.kestra.plugin.core.debug.return) tasks as stand-ins for the provisioning tasks, so you can execute them without credentials. Each stand-in says which task to put in its place.
+The flows in this guide use [`Log`](/plugins/core/log/io.kestra.plugin.core.log.log) and [`OutputValues`](/plugins/core/output/io.kestra.plugin.core.output.outputvalues) tasks as stand-ins for the provisioning tasks, so you can execute them without credentials. Each stand-in says which task to put in its place.
 
 ## Step 1: Register the request
 
@@ -91,13 +91,14 @@ tasks:
       hostname: "{{ trigger.asset.metadata.app }}-{{ trigger.asset.metadata.env }}-{{ execution.id | lower | slice(0, 6) }}"
 
   - id: reserve_ip
-    type: io.kestra.plugin.core.debug.Return
+    type: io.kestra.plugin.core.output.OutputValues
     description: Stand-in. Replace with a call to your IPAM, for example an HTTP Request task that creates a host record in Infoblox with the next free IP address of the subnet.
-    format: "10.20.0.15"
+    values:
+      ip_address: "10.20.0.15"
 
   - id: set_phase
     type: io.kestra.plugin.core.log.Log
-    message: "{{ outputs.generate_hostname.values.hostname }} has the IP address {{ outputs.reserve_ip.value }}"
+    message: "{{ outputs.generate_hostname.values.hostname }} has the IP address {{ outputs.reserve_ip.values.ip_address }}"
     assets:
       outputs:
         - id: "{{ trigger.asset.id }}"
@@ -105,7 +106,7 @@ tasks:
           displayName: "{{ outputs.generate_hostname.values.hostname }}"
           metadata:
             hostname: "{{ outputs.generate_hostname.values.hostname }}"
-            ip_address: "{{ outputs.reserve_ip.value }}"
+            ip_address: "{{ outputs.reserve_ip.values.ip_address }}"
             phase: provisioning
 
 triggers:
@@ -380,24 +381,26 @@ tasks:
       hostname: "{{ inputs.app }}-{{ inputs.env }}-{{ execution.id | lower | slice(0, 6) }}"
 
   - id: reserve_ip
-    type: io.kestra.plugin.core.debug.Return
+    type: io.kestra.plugin.core.output.OutputValues
     description: Stand-in. Replace with a call to your IPAM.
-    format: "10.20.0.15"
+    values:
+      ip_address: "10.20.0.15"
 
   - id: create_vm
-    type: io.kestra.plugin.core.debug.Return
+    type: io.kestra.plugin.core.output.OutputValues
     description: Stand-in. Replace with your provisioning task, and return the power state of the VM.
-    format: "on"
+    values:
+      power_state: "on"
 
   - id: vm_not_running
     type: io.kestra.plugin.core.execution.Fail
-    runIf: "{{ outputs.create_vm.value != 'on' }}"
-    errorMessage: "{{ outputs.generate_hostname.values.hostname }} is {{ outputs.create_vm.value }} after provisioning"
+    runIf: "{{ outputs.create_vm.values.power_state != 'on' }}"
+    errorMessage: "{{ outputs.generate_hostname.values.hostname }} is {{ outputs.create_vm.values.power_state }} after provisioning"
 
   - id: install_apps
     type: io.kestra.plugin.core.log.Log
     description: Stand-in. Replace with an Ansible CLI task.
-    message: "Installing {{ inputs.app }} on {{ outputs.reserve_ip.value }}"
+    message: "Installing {{ inputs.app }} on {{ outputs.reserve_ip.values.ip_address }}"
 
   - id: register_vm
     type: io.kestra.plugin.core.log.Log
@@ -410,7 +413,7 @@ tasks:
           metadata:
             app: "{{ inputs.app }}"
             env: "{{ inputs.env }}"
-            ip_address: "{{ outputs.reserve_ip.value }}"
+            ip_address: "{{ outputs.reserve_ip.values.ip_address }}"
             phase: in-service
 ```
 
