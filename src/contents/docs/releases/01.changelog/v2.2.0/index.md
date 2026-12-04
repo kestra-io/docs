@@ -40,3 +40,4 @@ Each breaking change has a dedicated migration guide. See the [2.2 migration gui
 
 | Change | Guide |
 |---|---|
+| Kestra-provided variables can't be redefined in expressions | [Guide](../../../11.migration-guide/v2.2.0/protected-expression-variables/index.md) |

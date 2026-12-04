@@ -17,5 +17,6 @@ Review the changes below before upgrading from 2.1. If you upgrade from 2.0, als
 
 | Change | Who is affected | What to do |
 |---|---|---|
+| [Protected expression variables](./protected-expression-variables) | Expressions with a `set` tag, `for` loop, or `macro` argument named `flow`, `execution`, `task`, `taskrun`, `trigger`, `inputs`, `outputs`, `tasks`, `labels`, `files`, `envs`, `globals`, or `kestra` | Rename the variable in the expression. Otherwise it fails to render. |
 
 <ChildCard />
