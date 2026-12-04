@@ -169,9 +169,11 @@ tasks:
     uri: https://dummyjson.com/products
 ```
 
-Then, hit the **Save** button, or you can also save as a draft in case you'd like to keep editing.
+Then, open the dropdown next to **Save draft** and select **Publish**. A draft keeps your changes without making them live, and a flow with only drafts can't be executed yet.
 
-![Create flow](./save-button-2-0.png)
+![The flow editor with the getting_started flow in the code panel and its api task in the topology, and the dropdown next to Save draft open on Publish](./save-draft-publish.png)
+
+<!-- TODO(screenshot): retake save-draft-publish.png on an image with kestra#23367 (backported to releases/v2.1.x as c4633d260). The Publish item no longer shows its description under the label; it moved to a tooltip. -->
 
 This flow has a single task that fetches data from the [dummyjson](https://dummyjson.com/) API via an [HTTP Request task](/plugins/core/http/io.kestra.plugin.core.http.request). Run it with the **Execute** button to see the output.
 
