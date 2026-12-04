@@ -66,7 +66,7 @@ A modern infrastructure tool must be built for automation. Look for a solution w
 
 ## The Best NetBox Alternatives for Network and Platform Teams
 
-Here are five leading alternatives to NetBox, each suited for different use cases, from pure orchestration to lightweight IPAM and enterprise-grade DCIM.
+Here are six leading alternatives to NetBox, each suited for different use cases, from pure orchestration to lightweight IPAM and enterprise-grade DCIM.
 
 ### 1. Kestra (Declarative Orchestration & NetBox Automation)
 
@@ -128,6 +128,14 @@ It's not a direct NetBox replacement, as it doesn't serve as a manually curated 
 
 **Best for:** Network operations teams that need a free, open-source tool to automatically discover, map, and inventory network devices.
 
+### 6. Cofferdam
+
+Cofferdam is a commercial, self-hosted DCIM and IPAM platform from Trificta, an Australian company, built for data centres, comms rooms and operational technology (OT) sites. It covers the core of what NetBox models (sites, racks, devices, cables and IP space) and goes further into the physical layer: rack elevations, a cabling proposer that checks fibre polarity end to end, power drawn as a single-line diagram with a what-if for losing a feed, and thermal floor plans fed by SNMP temperature probes. Built-in audits flag physical-layer problems such as an optic beyond its span's reach or a transceiver rate mismatch.
+
+Moving off NetBox is built in: Cofferdam imports sites, racks, devices, cables and IP space directly from NetBox, and exposes a NetBox-compatible IPAM API (prefixes, IP addresses and available IPs), so scripts that asked NetBox for addresses keep working after the switch. It runs on Kubernetes (Helm), Docker Compose or a plain VM, with a signed offline bundle for air-gapped sites. A free Community edition covers one site, 250 assets and five users.
+
+**Best for:** Teams replacing NetBox who also need the physical layer handled properly (power, cabling work, thermal and audits), including operators of OT and critical-infrastructure sites.
+
 ## Comparison of Top NetBox Alternatives
 
 | Tool | License | Core Focus | Automation Support | Best For |
@@ -137,6 +145,7 @@ It's not a direct NetBox replacement, as it doesn't serve as a manually curated 
 | **phpIPAM** | GPLv3 | IPAM | Basic (REST API) | Small teams needing simple IP tracking |
 | **Device42** | Commercial | DCIM, IPAM, ITAM | Good (API, Webhooks) | Enterprises needing auto-discovery |
 | **NetDisco** | BSD | Network Discovery | N/A (provides data for automation) | Discovering and inventorying network devices |
+| **Cofferdam** | Commercial (free Community edition) | DCIM & IPAM | REST API, NetBox-compatible IPAM API | Replacing NetBox, with power, cabling and thermal |
 
 ## How to Choose the Right Tool for Your Network Stack
 
