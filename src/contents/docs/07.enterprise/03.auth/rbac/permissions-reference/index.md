@@ -122,7 +122,7 @@ Notes
 - `LIST`: search or browse executions.
 - `DELETE`: delete executions.
 - `RESTART`: restart one or more executions from the beginning or a specific task.
-- `KILL`: kill a running execution.
+- `KILL`: kill a running execution, or interrupt one of its running task runs.
 - `REPLAY`: replay an execution (creates a new execution from a previous one).
 - `PAUSE`: pause a running execution.
 - `RESUME`: resume a paused execution. An execution paused only on an `Approval` task cannot be resumed this way; decide it with `REVIEW` instead.
@@ -168,6 +168,9 @@ KILL
 - `DELETE /api/v1/{tenant}/executions/{executionId}/actions/kill`
 - `DELETE /api/v1/{tenant}/executions/kill/by-ids`
 - `DELETE /api/v1/{tenant}/executions/kill/by-query`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/interrupt` (interrupt a running task run)
+
+<!-- TODO(runtime test): kestra-ee#13166 verified against source only (kestra-ee releases/v2.1.x f38a23d7ab: ExecutionController.interruptTaskRun checks Action.KILL instead of Action.UPDATE; kestra Interrupt.vue already gates the button on KILL). Ships in the first 2.1 patch release. -->
 
 REPLAY
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/replay`
