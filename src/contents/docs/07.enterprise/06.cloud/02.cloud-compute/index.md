@@ -9,7 +9,7 @@ description: Understand which task types use Kestra Cloud compute, what is measu
 
 This page explains which tasks in a flow use the Kestra Cloud task runner, and what is measured when they do. Task runs are counted separately from runner time: every task counts whether or not it uses the runner. See [Task runs](../03.task-runs/index.md) for how task runs are counted.
 
-On Kestra Cloud, time on the [Cloud task runner](../../../task-runners/04.types/13.cloud-task-runner/index.md) is what you are billed for. If a task runs on your own Kubernetes cluster or batch service, none of its time is billed by Kestra: you pay your cloud provider instead.
+On Kestra Cloud, time on the [Cloud task runner](../../../task-runners/04.types/13.cloud-task-runner/index.md) is what you are billed for. If a task runs on your own Kubernetes cluster or batch service, none of its time is billed by Kestra: you pay your cloud provider instead. Console's [Billing](../05.billing/index.md) page shows compute minutes per runner size for the current period.
 
 ## When a task uses the Cloud runner
 
