@@ -122,9 +122,9 @@ If you don't pay by the date in the banner, your instances stop the next day and
 
 | | Trial ended | Payment not made | Subscription cancelled |
 | --- | --- | --- | --- |
-| **Instance stops** | On the date in the banner | The day after the last day to pay | At the end of the paid period |
-| **Data deleted** | | 30 days after the instance stops | 30 days after the instance stops |
-| **To keep it** | Subscribe | Pay the open invoices; if the subscription has ended, pay them first, then subscribe again | Click **Keep my plan** before the end date, or subscribe again |
+| **Instance stops** | On the first day after your trial ends | 14 days after the payment was due | At the end of the paid period |
+| **Data deleted** | 30 days after the instance stops | 30 days after the instance stops | 30 days after the instance stops |
+| **To keep it** | Start a subscription | Pay the open invoices. If the subscription has ended, then start a new one | Click **Keep my plan** before the end date, or start a new subscription |
 
 Every member of your Console organization gets an email with the deletion date, and another 7 days before it. Until the deletion date, you can open Console and subscribe again (after a failed payment, pay the open invoices first): your instances start once the first payment goes through. After the deletion, the Billing page only shows your invoices.
 

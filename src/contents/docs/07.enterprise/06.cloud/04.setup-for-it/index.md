@@ -73,7 +73,7 @@ Details: [Running from Kestra Cloud](../../../task-runners/04.types/04.aws-batch
 
 Kestra Cloud supports single sign-on over OpenID Connect. Google and Microsoft Entra ID (formerly Azure AD) can be set up in Console without Kestra's help. Okta, Keycloak, and other OpenID Connect providers are available on request: contact [Kestra support](mailto:support@kestra.io).
 
-**What you do:** create an OpenID Connect application in your identity provider, with `https://<your-instance>.kestra.cloud/oauth/callback/<provider>` as the redirect URL. Then enter the client ID, client secret, and issuer URL in Console, or give them to the admin who manages your Kestra Cloud instance. See [Set up single sign-on](../06.console/index.md#set-up-single-sign-on).
+**What you do:** create an OpenID Connect application in your identity provider, with `https://<your-instance>.kestra.cloud/oauth/callback/<provider>` as the redirect URL, where `<provider>` is `google` or `microsoft`. Then enter the client ID, client secret, and issuer URL in Console, or give them to the admin who manages your Kestra Cloud instance. See [Set up single sign-on](../06.console/index.md#set-up-single-sign-on).
 
 ### Users and roles
 
