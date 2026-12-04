@@ -104,7 +104,9 @@ Each Worker reports the jobs it holds to the Worker Controller when it connects 
 - A task goes back on its queue. A `WorkingDirectory` goes back as a whole, with all of its tasks.
 - A trigger goes back to the Scheduler, which evaluates it again against the current flow revision.
 
-Kestra doesn't resubmit a task whose task run already ended or whose execution was stopped.
+Kestra doesn't resubmit a task whose task run already ended, whose execution was stopped or deleted, or that a [kill switch](../../../07.enterprise/05.instance/kill-switch/index.md) applies to.
+
+<!-- TODO(runtime test): verified against kestra v2.0.15 source (WorkerJobReconciler, WorkerJobFetcher, WorkerJobStreamConfig, MetricRegistry, ExecutorCore.releaseWorkingDirectoryLeases); not live-tested on a 2.0 instance. -->
 
 A Worker notices that its connection stopped delivering jobs when its reports are no longer acknowledged. After `sync-timeout` without an acknowledgment, the Worker opens a new connection, and the Worker Controller resubmits the lost jobs as soon as it reconnects. With the default settings, Kestra recovers a lost job in about a minute. When the Worker Controller closes the connection itself, the Worker reconnects right away, and recovery takes seconds.
 
