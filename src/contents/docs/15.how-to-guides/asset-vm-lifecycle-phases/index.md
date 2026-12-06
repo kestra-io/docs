@@ -5,6 +5,7 @@ description: Start a flow when a VM asset is moved to another lifecycle phase, s
 icon: /src/contents/docs/icons/tutorial.svg
 stage: Intermediate
 editions: ["EE", "Cloud"]
+version: ">= 2.2.0"
 topics:
   - DevOps
   - Kestra Concepts
@@ -12,7 +13,7 @@ topics:
 
 Start a separate flow for each phase of a VM's lifecycle, such as pre-provisioning, post-provisioning and removal, by storing the phase on the VM asset.
 
-Provisioning a VM usually involves several teams: the network team reserves an IP address, the platform team creates the VM, and the application team installs its software. When each team owns a separate flow, those flows can be decoupled by a **`phase` metadata key** on the [VM asset](../../07.enterprise/02.governance/01.assets/index.md). A flow sets the phase once its part is done, and the next flow is started by an [`EventTrigger`](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#eventtrigger) that matches that phase.
+Provisioning a VM usually involves several teams: the network team reserves an IP address, the platform team creates the VM, and the application team installs its software. When each team owns a separate flow, those flows can be decoupled by a **`phase` metadata key** on the [VM asset](../../07.enterprise/02.governance/01.assets/index.md). A flow sets the phase once its part is done, and the next flow is started by an [`EventTrigger`](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#eventtrigger) once the VM is set to that phase.
 
 `phase` is an ordinary metadata key, and you can use any values that match your process. This guide uses the following ones:
 
@@ -120,11 +121,13 @@ triggers:
       - field: phase
         type: EQUAL_TO
         value: pre-provisioning
+    onlyOnChange: true
 ```
 
 Notice the following:
 
 - The trigger listens to `CREATED`, since the request is the first write of the asset.
+- With `onlyOnChange: true`, the flow is started once the task run that created the VM has ended. Every trigger in this guide has it, as explained in [Move a VM to the next phase](#move-a-vm-to-the-next-phase).
 - The phase is set by a separate last task. That task is executed only once the IP address has been reserved. If the reservation fails, the VM stays in `pre-provisioning`.
 - Only the keys that change are declared. Kestra merges metadata key by key, and `app`, `env` and `subnet` are kept. `namespace` is omitted because the asset already exists.
 
@@ -163,6 +166,7 @@ triggers:
       - field: phase
         type: EQUAL_TO
         value: provisioning
+    onlyOnChange: true
 ```
 
 `trigger.asset.metadata` includes every key stored on the asset, with the hostname and the IP address written by `vm_pre_provisioning`.
@@ -202,6 +206,7 @@ triggers:
       - field: phase
         type: EQUAL_TO
         value: post-provisioning
+    onlyOnChange: true
 ```
 
 ## Step 5: Hand the VM over
@@ -244,6 +249,7 @@ triggers:
       - field: phase
         type: EQUAL_TO
         value: ready
+    onlyOnChange: true
 ```
 
 ## Step 6: Remove the VM
@@ -315,6 +321,7 @@ triggers:
       - field: phase
         type: EQUAL_TO
         value: removal
+    onlyOnChange: true
 ```
 
 To remove the asset from the inventory as well, add a [`Delete`](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#delete) task at the end, as shown in [Build a live inventory of the infrastructure your flows provision](../asset-infrastructure-inventory/index.md).
@@ -343,16 +350,28 @@ triggers:
       - field: env
         type: EQUAL_TO
         value: prod
+    onlyOnChange: true
 ```
 
 ## Move a VM to the next phase
 
-A flow with a `phase` condition is started only when the phase is changed to that value. Later updates of the VM that keep the same phase, for instance a TTL extension or an owner change, don't start it again.
+With `onlyOnChange: true`, a flow with a `phase` condition is started only when the phase is changed to that value. Kestra doesn't start it again on later updates of the VM in the same phase, for instance a TTL extension or an owner change. Without it, the flow is started on every write of the VM in that phase.
+
+The phase is compared once the task run that sets it has ended, with the phase from before that task run. After a failure of that task run, the VM is restored to its previous phase, and Kestra doesn't start the next flow.
+
+The phase from before the update is available as `trigger.asset.previous`, for example to log the transition. It's empty on `CREATED`.
+
+```yaml
+  - id: log_transition
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ trigger.asset.id }}: {{ trigger.asset.previous.metadata.phase }} → {{ trigger.asset.metadata.phase }}"
+```
 
 Follow these rules for every flow that reacts to a phase:
 
+- Add `onlyOnChange: true` to its trigger.
 - Set the next phase on a separate task after the work. That task is executed only once the work has succeeded.
-- Never write a phase that matches the flow's own trigger.
+- Never set a phase used in the flow's own trigger conditions.
 
 ## Use a single flow when the steps don't need decoupling
 
@@ -424,8 +443,9 @@ The VM asset is still written. The inventory is kept up to date, and other flows
 1. Execute `request_vm` with the default inputs.
 2. Open **Executions**. You should see one execution each of `vm_pre_provisioning`, `vm_provisioning`, `vm_post_provisioning` and `vm_provisioning_complete`, each started by its asset trigger.
 3. Open **Assets** and select the VM. Its display name is the generated hostname, and its `phase` is `in-service`.
-4. Open the **Executions** tab of the asset. It lists every execution that wrote the VM.
-5. Execute `decommission_vm` and select the VM. One execution of `vm_removal` is started, and the `phase` of the VM is set to `removed`.
+4. Change the owner of the VM. Kestra doesn't start any of the phase flows again, since the phase hasn't changed.
+5. Open the **Executions** tab of the asset. It lists every execution that wrote the VM.
+6. Execute `decommission_vm` and select the VM. One execution of `vm_removal` is started, and the `phase` of the VM is set to `removed`.
 
 ## Coming from vRA
 
