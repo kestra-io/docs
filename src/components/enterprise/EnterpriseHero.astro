@@ -58,6 +58,8 @@ interface Props {
     lead?: string
     buttons?: Button[]
     size?: "compact" | "standard" | "tall"
+    tone?: "violet" | "blue"
+    layout?: "split" | "inline-visual"
 }
 
 const {
@@ -70,6 +72,8 @@ const {
         { label: "Compare editions", href: "/pricing#comparison-table" },
     ],
     size = "tall",
+    tone = "violet",
+    layout = "split",
 } = Astro.props
 
 const beam = (angle: number, r: number) => {
@@ -99,7 +103,7 @@ const DUST = [
 ]
 ---
 
-<section class="ee-hero" aria-labelledby={headingId}>
+<section class:list={["ee-hero", `tone-${tone}`]} aria-labelledby={headingId}>
     <div class="frame surface-dark" data-header-dark data-ee-orbit>
         <div class="mesh" aria-hidden="true">
             <span class="light violet"></span>
@@ -127,7 +131,13 @@ const DUST = [
             ))}
         </div>
         <div class="container-xl">
-            <div class:list={["stage", size]}>
+            <div
+                class:list={[
+                    "stage",
+                    size,
+                    { "inline-visual": layout === "inline-visual" },
+                ]}
+            >
                 <div class="copy">
                     <h1 id={headingId}>
                         {eyebrow ? (
@@ -144,7 +154,9 @@ const DUST = [
                             title
                         )}
                     </h1>
-                    <p class="lead">{lead}</p>
+                    <p class="lead">
+                        {Astro.slots.has("lead") ? <slot name="lead" /> : lead}
+                    </p>
                     <div class="buttons">
                         {buttons.map((button) => (
                             <a
@@ -156,6 +168,11 @@ const DUST = [
                             </a>
                         ))}
                     </div>
+                    {Astro.slots.has("details") && (
+                        <div class="details">
+                            <slot name="details" />
+                        </div>
+                    )}
                 </div>
 
                 {Astro.slots.has("visual") ? (
@@ -1035,6 +1052,100 @@ const DUST = [
             grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
             gap: 2rem;
             padding-inline: 1.5rem;
+        }
+    }
+
+    .stage.inline-visual {
+        @include media-breakpoint-up(xl) {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+
+            .copy {
+                max-width: 42rem;
+            }
+        }
+
+        @include media-breakpoint-between(md, lg) {
+            justify-items: center;
+            gap: 0;
+            text-align: center;
+
+            > .copy {
+                display: contents;
+            }
+
+            .hero-slot {
+                width: 100%;
+                margin-top: 3rem;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            .details {
+                order: 5;
+            }
+        }
+
+        @include media-breakpoint-down(md) {
+            .lead {
+                margin-top: 1.25rem;
+            }
+
+            .hero-slot {
+                order: 3;
+                width: 100%;
+                margin-top: 2rem;
+            }
+
+            .buttons {
+                order: 4;
+            }
+        }
+    }
+
+    .tone-blue {
+        .frame {
+            background: #050506;
+        }
+
+        .mesh::after {
+            opacity: 0.1;
+        }
+
+        .mesh::before {
+            opacity: 0.06;
+        }
+
+        .light.graphite {
+            opacity: 0.5;
+        }
+
+        .light.violet {
+            background: radial-gradient(
+                closest-side,
+                rgba(36, 128, 255, 0.42),
+                rgba(46, 190, 230, 0.12) 55%,
+                transparent
+            );
+        }
+
+        .light.lavender {
+            background: radial-gradient(
+                closest-side,
+                rgba(150, 220, 255, 0.09),
+                rgba(150, 220, 255, 0.02) 55%,
+                transparent
+            );
+        }
+
+        .product {
+            background-image: linear-gradient(
+                90deg,
+                #ffffff 0%,
+                #d6f1ff 25%,
+                #7cc8ff 50%,
+                #d6f1ff 75%,
+                #ffffff 100%
+            );
         }
     }
 
