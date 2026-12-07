@@ -62,6 +62,40 @@ The `tags` become filters on the Catalog. The `Assets` block shows the resources
 
 To create an entry and the flow behind it in one step, use an [app template](../05.app-templates/index.md). To manage apps that are already published, click **Manage apps** on the Catalog.
 
+## Limit how many resources a namespace can have
+
+To keep costs under control, cap how many resources of one type a namespace can have, for example 10 VMs in `infra`. Add a [check](../../05.workflow-components/07.checks/index.md) to the flow behind the catalog entry. The check counts the active resources with the [`assets()` function](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#assets-pebble-function) and adds the number the form asks for:
+
+```yaml
+id: provision_vm
+namespace: infra
+
+inputs:
+  - id: vm_count
+    type: INT
+    defaults: 1
+
+checks:
+  - when: "{{ (assets(type='io.kestra.plugin.ee.assets.VM', namespace='infra', metadata={'system.status': 'active'}) | length) + inputs.vm_count <= 10 }}"
+    message: The infra namespace is limited to 10 VMs.
+    style: ERROR
+    behavior: BLOCK_EXECUTION
+
+tasks:
+  # the tasks that provision the VMs and declare them as assets
+```
+
+The request form evaluates the check as the requester fills it in. When the total goes over the limit, the message appears above the form and the request button is disabled. A request that reaches Kestra another way, for example through the API, is refused. If the expression can't be evaluated, for example because of a typo, every request is refused.
+
+The count has these limits:
+
+- `namespace='infra'` also counts the resources in its child namespaces, such as `infra.dev`.
+- Only resources whose status is `active` count. Kestra sets this status when the task that declares the resource succeeds, unless the task sets a status itself. Resources with no status, such as records imported without one, don't count.
+- When you decommission a resource, set the `status` of its asset, for example to `destroyed`. Otherwise it still counts. Set it on each resource, not only on the deployment that contains them.
+- Two requests sent at almost the same time can both pass, because the resources of a request still in progress aren't `active` yet.
+
+<!-- TODO(runtime test): verified against kestra-ee releases/v2.1.x source (AssetsFunction, DefaultAssetMetaStore.find: NAMESPACE PREFIX = equals or starts with "<ns>.", METADATA exact match in AbstractJdbcAssetRepository.metadataCondition; AssetService.keepSnapshot/endTaskRunLock: pending/updating while writing, active on success, failed or restored on failure; CreateExecutionForm and ValidateInputs evaluate checks; CreateExecution blocks; AppView.vue disables submit on BLOCK_EXECUTION; Check.when fails safe) and live on EE develop ce4f93f, tenant docs-infra: API run with total 7 created, total 8 refused 422 with the message; app form showed the check at vm_count=2 and 3, none at 1. Not tested: the Elasticsearch asset repository. -->
+
 ## Catalog page
 
 ![The Catalog of an Infrastructure tenant, showing four example entries with tags and Request buttons, the tag filters, Hide examples, Group by namespace, and Request history](./infra-catalog.png)
