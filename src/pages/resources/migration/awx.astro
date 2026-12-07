@@ -14,9 +14,9 @@ import AwxDiagrams from "~/components/awx-migration-guide/AwxDiagrams.astro"
 import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
+import creditAgricoleLogo from "~/contents/customer-stories/scaling-secure-infrastructure-at-credit-agricole-with-kestra/logo.svg"
 import {
     COMPARE,
-    COSTS,
     HERO,
     HERO_ROWS,
     HOW,
@@ -47,7 +47,6 @@ const bullets = (column: { icon: string; title: string; bullets: string[] }) => 
 
 const LEAVE_ITEMS = LEAVE.columns.map(bullets)
 
-const COST_ITEMS = COSTS.columns.map(bullets)
 const START_ITEMS = START.items.map((item) => ({ ...item, text: rich(item.text) }))
 
 const jsonLinkedData = {
@@ -83,12 +82,12 @@ const howToData = {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: HERO.title,
-    description: HERO.lead,
+    description: HERO.subhead,
     step: STEPS.map((step, index) => ({
         "@type": "HowToStep",
         position: index + 1,
         name: step.label,
-        text: step.paragraphs.map(plain).join(" "),
+        text: [...step.paragraphs, ...(step.note ? [step.note] : [])].map(plain).join(" "),
         url: `${pageUrl}#domain-tab-${PLAN_DOMAINS[index].id}`,
     })),
 }
@@ -133,7 +132,6 @@ const howToData = {
             id="awx-hero-title"
             title={HERO.title}
             subhead={HERO.subhead}
-            lead={HERO.lead}
             ctas={HERO.ctas}
         >
             <AfHeroVisual
@@ -144,8 +142,10 @@ const howToData = {
         </MigrationHero>
         <ReplaceLegacy id="awx-leave-title" items={LEAVE_ITEMS} ctas={[]}>
             <Fragment slot="title">{LEAVE.title}</Fragment>
+            <Fragment slot="lead">{LEAVE.lead}</Fragment>
             <p slot="after" class="conclusion">{LEAVE.after}</p>
             <figure slot="after" class="quote">
+                <div class="quote-body">
                 <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
                     <path
                         d="M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z"
@@ -160,6 +160,17 @@ const howToData = {
                     {QUOTE.person},{" "}
                     <a href={QUOTE.href}>{QUOTE.company}</a>
                 </figcaption>
+                </div>
+                <!-- The logo from the Crédit Agricole story page. -->
+                <a class="quote-logo" href={QUOTE.href} aria-label={QUOTE.company}>
+                    <img
+                        src={creditAgricoleLogo.src}
+                        width={creditAgricoleLogo.width}
+                        height={creditAgricoleLogo.height}
+                        alt=""
+                        loading="lazy"
+                    />
+                </a>
             </figure>
         </ReplaceLegacy>
         <AwxDiagrams />
@@ -197,9 +208,6 @@ const howToData = {
                 <AwxStep slot={`visual-${domain.id}`} {...STEPS[i].visual} />
             ))}
         </ControlPlane>
-        <ReplaceLegacy id="awx-costs-title" items={COST_ITEMS} ctas={[]} tone="muted">
-            <Fragment slot="title">{COSTS.title}</Fragment>
-        </ReplaceLegacy>
         <ReplaceLegacy id={REVIEW.headingId} items={REVIEW.items} ctas={[]} tone="muted">
             <Fragment slot="title">{REVIEW.title}</Fragment>
             {REVIEW.items.map((item, i) => (
@@ -274,15 +282,45 @@ const howToData = {
         --glyph: #4f6df7;
 
         display: grid;
-        justify-items: start;
-        gap: 1.5rem;
+        // The quote on the left, the customer's logo centered on the right.
+        grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
+        align-items: center;
+        gap: 1.5rem 3rem;
         margin: 0;
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
         padding: 3rem var(--inset);
         background: var(--surface);
 
         :global(html.dark) & {
             --surface: #1c1b2e;
             --glyph: #a796ff;
+        }
+
+        .quote-body {
+            display: grid;
+            justify-items: start;
+            gap: 1.5rem;
+        }
+
+        .quote-logo {
+            justify-self: center;
+
+            @include media-breakpoint-down(md) {
+                justify-self: start;
+            }
+
+            img {
+                display: block;
+                width: auto;
+                height: 7rem;
+
+                @include media-breakpoint-down(md) {
+                    height: 3.5rem;
+                }
+            }
         }
 
         .glyph {

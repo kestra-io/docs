@@ -8,7 +8,8 @@ interface Cta {
 interface Props {
     id: string
     title: string
-    lead: string
+    // Optional: a hero can end on the subhead.
+    lead?: string
     ctas: Cta[]
     // Optional line under the H1 naming the author.
     byline?: string
@@ -32,7 +33,7 @@ const { id, title, lead, ctas, byline, subhead, size = "standard" } = Astro.prop
                 <h1 {id}>{title}</h1>
                 {byline && <span class="byline">{byline}</span>}
                 {subhead && <strong class="subhead">{subhead}</strong>}
-                <p class:list={{ "after-subhead": !!subhead }}>{lead}</p>
+                {lead && <p class:list={{ "after-subhead": !!subhead }}>{lead}</p>}
                 <div class="ctas">
                     {ctas.map((cta) => (
                         <a

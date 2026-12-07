@@ -3,7 +3,6 @@ import { getEntry } from "astro:content"
 import { mdxToMarkdown } from "~/components/vra-migration-guide/mdxToMarkdown"
 import {
     COMPARE,
-    COSTS,
     DIAGRAMS,
     HERO,
     HOW,
@@ -59,6 +58,7 @@ export const GET: APIRoute = async ({ site }) => {
         return [
             `### ${i + 1}. ${step.label}`,
             ...step.paragraphs,
+            step.note ?? "",
             step.cta ? `[${step.cta.label}](${step.cta.href})` : "",
             visual.kind === "inventory" ? fence("", INVENTORY_TERMINAL) : "",
             ...(visual.kind === "results"
@@ -90,8 +90,8 @@ export const GET: APIRoute = async ({ site }) => {
 
     const body = [
         `# ${HERO.title}`,
-        `**${HERO.subhead}** ${HERO.lead}`,
-        `## ${LEAVE.title}\n\n${columns(LEAVE.columns)}\n\n${LEAVE.after}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
+        `**${HERO.subhead}**`,
+        `## ${LEAVE.title}\n\n${LEAVE.lead}\n\n${columns(LEAVE.columns)}\n\n${LEAVE.after}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
         `## ${DIAGRAMS.title}\n\n${DIAGRAMS.lead}\n\n${DIAGRAMS.todayAlt}\n\n${DIAGRAMS.kestraAlt}`,
         `## ${COMPARE.title}\n\n${table(["", ...COMPARE.columns], COMPARE.rows.map((r) => [r.label, ...r.values]))}\n\n${COMPARE.moreLead}: ${links(COMPARE.more)}`,
         [
@@ -135,7 +135,6 @@ export const GET: APIRoute = async ({ site }) => {
             SURVEY.after,
         ].join("\n\n"),
         `## ${PLAN_TITLE}\n\n${plan}`,
-        `## ${COSTS.title}\n\n${columns(COSTS.columns)}`,
         `## ${REVIEW.title}\n\n${REVIEW.items
             .map((item) => `- **${item.title}.** ${item.text} [${REVIEW.download}](${item.pdf})`)
             .join("\n")}`,

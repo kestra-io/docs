@@ -36,7 +36,6 @@ const AWS_LISTING = "https://aws.amazon.com/marketplace/pp/prodview-sa5doyy5jsvk
 export const HERO = {
     title: "Migrate from AWX and Ansible Automation Platform to Kestra",
     subhead: "Keep your playbooks. Replace the controller and everything built around it.",
-    lead: "Your playbooks, roles and execution environments stay as they are. Job templates, surveys and schedules become one flow file.",
     ctas: [
         { label: "Try Kestra OSS", href: "/docs/quickstart", solid: true },
         { label: "Talk to a migration engineer", href: "/demo" },
@@ -73,27 +72,28 @@ export const HERO_ROWS: HeroRow[] = [
     },
 ]
 
-// Sections 2, 4, 6, 7 and 8 use the approved copy (awx-guide-copy-v3)
-// verbatim. Bullets and paragraphs are inline markdown, rendered with rich().
+// The approved copy (awx-guide-copy-v5) verbatim. Bullets and paragraphs
+// are inline markdown, rendered with rich().
 export const LEAVE = {
-    title: "Why Teams Leave AWX and AAP",
+    title: "Why Teams Leave AWX and Ansible Automation Platform (AAP)",
+    lead: "Teams move when the controller can't keep up with what they're asked to run: self-service for people without a controller login, provisioning next to configuration, and automation that reacts to events. Kestra runs the same playbooks in flows that handle all three.",
     columns: [
         {
             icon: "mdi:ansible",
             title: "If You Run AWX",
             bullets: [
-                `**No more published releases.** The last one is [24.6.1, from July 2024](${AWX_RELEASE_PIPELINE}).`,
-                "**Your engineers patch the controller.** Security fixes and upgrades are now your team's work.",
-                "**Self-service means building it yourself.** Surveys only reach people with a controller login, so teams end up writing their own portal.",
+                `**No longer maintained.** The last release was [24.6.1, from July 2024](${AWX_RELEASE_PIPELINE}).`,
+                "**Your engineers carry it.** Security fixes and upgrades for the controller are now your team's work.",
+                "**Self-service is a build project.** Surveys only reach people with a controller login, so teams write and maintain their own portal.",
             ],
         },
         {
             icon: "mdi:redhat",
-            title: "If You Run AAP",
+            title: "If You Run Ansible Automation Platform (AAP)",
             bullets: [
-                `**AAP 2.4 is out of maintenance.** [Support ended June 30, 2026](${AAP_24_EOM}), and the upgrade means RHEL 9 and a new installer.`,
-                "**Priced per managed node.** Every host you automate adds to the renewal.",
-                "**Anything beyond Ansible requires an add-on.** The automation orchestrator is sold separately and needs AAP 2.7.",
+                `**AAP 2.4 lost maintenance support.** [Support ended June 30, 2026](${AAP_24_EOM}), and staying supported means RHEL 9, the containerized installer and a stop at 2.6 on the way to 2.7.`,
+                `**Priced per managed node.** Red Hat's own [AWS Marketplace listing](${AWS_LISTING}) is $19,250 per 100 nodes per year, so 5,000 nodes come to $962,500 before any discount.`,
+                "**Logic between steps costs extra.** Workflow templates chain job templates on success or failure. Branching on results, loops and AI agent steps need the automation orchestrator, a paid add-on on AAP 2.7.",
             ],
         },
     ],
@@ -114,9 +114,9 @@ export const DIAGRAMS = {
     headingId: "awx-keep-title",
     title: "What You Keep, What You Replace",
     scrollHint: "Scroll sideways to see the full diagram.",
-    lead: "The controller is the only thing that changes. Your Ansible content stays where it is, and Terraform, Helm and your scripts now run in the same flow as your playbooks.",
+    lead: "Only the controller changes. Terraform, Helm and your scripts join your playbooks in the same flow.",
     todayAlt:
-        "Today, with AWX or AAP: requests from ITSM forms, chat and AI agents and a homegrown portal go to the AWX or AAP controller, which holds job templates, surveys, schedules, credentials and RBAC and runs your Ansible content (playbooks and roles, inventories, execution environments). Everything else (Terraform, Helm, scripts and cron jobs) runs in separate tools, not connected to the controller.",
+        "Today, with AWX or AAP: requests from ITSM forms, chat and AI agents and a homegrown portal go to the AWX or AAP controller, which holds job templates, surveys, schedules, credentials and RBAC and runs your Ansible content (playbooks and roles, inventories, execution environments). Everything else (Terraform, Helm, scripts and cron jobs) runs in CI pipelines, or from inside playbooks.",
     kestraAlt:
         "With Kestra: the same requests, from ITSM forms, chat and AI agents, and Kestra Apps or your own portal, go to Kestra, which holds flows, Apps, triggers, secrets, approvals and RBAC. Playbooks and roles, inventories and execution environments are marked keep and stay as they are. Terraform and Helm are also kept, and with scripts and cron jobs they run in the same flow.",
 }
@@ -125,10 +125,11 @@ export const COMPARE = {
     title: "AWX vs AAP vs Kestra",
     columns: ["AWX", "AAP", "Kestra"],
     rows: [
-        { label: "What it automates", values: ["Ansible playbooks", "Ansible playbooks + orchestrator add-on for other tools", "Ansible, Terraform, Helm, scripts and ITSM tickets in one flow"] },
+        { label: "What it automates", values: ["Ansible playbooks, which can call other tools from inside", "Ansible playbooks, which can call other tools from inside", "Ansible, Terraform, Helm, scripts and APIs, each in its own container"] },
+        { label: "Logic between steps", values: ["Success and failure paths, approvals", "Same, plus branching, loops and AI steps with the orchestrator add-on", "Branching, loops, retries, approvals and subflows in every edition"] },
         { label: "Who can request work", values: ["Controller users, through surveys", "AAP users, through surveys and a self-service portal", "Anyone you grant access, from an App, your ITSM, a chat or an AI agent"] },
         { label: "Reacting to events", values: ["Separate EDA server", "Event-Driven Ansible, with rulebooks and decision environments", "Webhook, schedule and streaming triggers on the flow"] },
-        { label: "Where playbooks live", values: ["Git", "Git", "Git, unchanged"] },
+        { label: "Where playbooks live", values: ["Git", "Git", "Git"] },
         { label: "Where job definitions live", values: ["Controller database, or Git through collections that sync it", "Controller database, or Git through collections that sync it", "YAML files in Git. The file is the job, with no sync step."] },
         { label: "Teams and networks", values: ["Organizations, RBAC, execution nodes", "Organizations, RBAC, automation mesh", "Namespaces, RBAC, workers in each network"] },
         { label: "Cost model", values: ["Free, your engineers run it", "Per managed node, plus add-ons", "Open source core, paid edition priced independently of managed nodes"] },
@@ -145,7 +146,7 @@ export const COMPARE = {
 
 export const HOW = {
     headingId: "awx-how-title",
-    title: "Four Controller Screens, One Flow File",
+    title: "Four Controller Screens vs One Flow File",
     // One line each on the page.
     lead: [
         "Take a job template that patches Linux hosts.",
@@ -176,10 +177,10 @@ export const HOW = {
 }
 
 export const SURVEY = {
-    title: "Beyond the Survey: One Flow, Many Front Doors",
+    title: "Take Requests From Wherever Your Teams Work",
     lead: [
-        "A survey is the request form built into AWX and AAP. Only people with a controller login can use it, and teams that outgrow it often end up building their own portal.",
-        "In Kestra the same flow takes requests from wherever your teams already work, and every request is tracked the same way.",
+        "Surveys only reach people with a controller login.",
+        "In Kestra the same flow takes requests from wherever your teams already work.",
     ],
     controllers: [
         { label: "AWX", caption: "The survey on the `linux-patching` job template." },
@@ -201,8 +202,8 @@ export const SURVEY = {
         },
         {
             kind: "curl" as const,
-            label: "API or Webhook",
-            caption: "One `curl` call starts the flow. Your ServiceNow catalog item, chat bot or developer portal starts it the same way. Add a Webhook trigger to the flow and an alert from your monitoring starts it too, with no rulebook or separate event server to set up.",
+            label: "Webhook or API",
+            caption: "Add a Webhook trigger and an alert from your monitoring, a ServiceNow catalog item or a chat bot starts the flow, with no rulebook, decision environment or separate event server. The executions API works the way you call the controller's API today.",
         },
     ],
     // Transcribed from the lab's Claude Code session.
@@ -228,7 +229,7 @@ export const SURVEY = {
             ],
         },
     },
-    after: "Three requests from three places, one flow, one audit trail.",
+    after: "All three requests start the same flow, and each one lands in the same execution history.",
 }
 
 export const PLAN_TITLE = "AWX and AAP Migration Plan in 4 Steps"
@@ -249,14 +250,20 @@ export type StepVisual =
 export const STEPS: {
     label: string
     paragraphs: string[]
+    // Small text after the paragraphs.
+    note?: string
     cta?: { label: string; href: string }
     visual: StepVisual
 }[] = [
     {
         label: "Inventory",
         paragraphs: [
-            "Run `awx export` to get every job template, survey, schedule, credential and inventory in one file. On AAP 2.5 and later, set `AWXKIT_API_BASE_PATH=/api/controller/` so the command goes through the platform gateway. If your team already keeps the controller configuration as code in Git, use those files. Rank the job templates by how often they run.",
+            "List everything the controller holds.",
+            "If your job templates are already defined as code in Git (for example with the `awx.awx` collection), those files already list everything, so you don't need to run `awx export`.",
+            "If they aren't, run `awx export` to get your job templates, surveys, schedules and inventories in one file.",
+            "Either way, you'll need to recreate credentials as [Kestra secrets](/docs/concepts/secret), or point Kestra Enterprise at your [existing secrets manager](/docs/enterprise/governance/secrets-manager).",
         ],
+        note: "On AAP 2.5 and later, run `export AWXKIT_API_BASE_PATH=/api/controller/` first, so the `awx` commands go through the platform gateway.",
         visual: {
             kind: "inventory",
             label: "The awx export output from the lab, with the last run of each job template",
@@ -265,8 +272,8 @@ export const STEPS: {
     {
         label: "Prove It",
         paragraphs: [
-            `Move one job template end to end before planning the rest. Pick one that runs often and that people request through a survey. If you want a pattern to start from, the [Ansible orchestration page](${ANSIBLE}) has several examples with blueprints, including rolling patch waves.`,
-            "Use the same playbook, the same execution environment image, the same hosts and the same inputs, then compare the job output in the controller with the execution in Kestra. You can do this on your own with the open source edition, or run it as a proof of concept with our engineers.",
+            "Pick one job template that runs often and that people request through a survey, and move it end to end: same playbook, same execution environment image, same hosts, same inputs. Then compare the controller's job output with the Kestra execution.",
+            `Start from one of the [Ansible blueprints](${ANSIBLE}), on your own or with our engineers.`,
         ],
         cta: HERO.ctas[1],
         visual: {
@@ -313,34 +320,12 @@ export const PLAN_DOMAINS = STEPS.map((step, i) => ({
     label: `${i + 1}. ${step.label}`,
     tint: TINTS[i],
     title: `${i + 1}. ${step.label}`,
-    description: step.paragraphs.map(plain).join(" "),
-    descriptionHtml: step.paragraphs.map((text) => `<p>${rich(text)}</p>`).join(""),
+    description: [...step.paragraphs, ...(step.note ? [step.note] : [])].map(plain).join(" "),
+    descriptionHtml:
+        step.paragraphs.map((text) => `<p>${rich(text)}</p>`).join("") +
+        (step.note ? `<p><small>${rich(step.note)}</small></p>` : ""),
     cta: step.cta ?? null,
 }))
-
-export const COSTS = {
-    title: "What It Costs to Stay",
-    columns: [
-        {
-            icon: "mdi:ansible",
-            title: "If You Stay on AWX",
-            bullets: [
-                "**Engineer time on the controller.** Your team builds, patches and upgrades AWX itself.",
-                "**Engineer time around it.** The self-service portal and the glue to Terraform are code your team wrote and now maintains.",
-                "**Or a move to AAP.** That is a new subscription priced per managed node, and a migration of its own.",
-            ],
-        },
-        {
-            icon: "mdi:redhat",
-            title: "If You Stay on AAP",
-            bullets: [
-                `**The renewal.** Red Hat's own [AWS Marketplace listing](${AWS_LISTING}) prices AAP at $19,250 per 100 managed nodes per year. At that rate 5,000 nodes is $962,500 a year, before any negotiated discount.`,
-                "**The 2.4 upgrade.** Staying supported means RHEL 9, the containerized installer and a stop at 2.6 on the way to 2.7.",
-                "**The add-on.** Orchestrating anything beyond Ansible means buying the automation orchestrator.",
-            ],
-        },
-    ],
-}
 
 // The blueprint is the "Rolling patch wave" entry on /orchestration/ansible
 // (src/contents/orchestration/ansible.yaml, blueprintId ansible-rolling-patch-wave).
