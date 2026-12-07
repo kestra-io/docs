@@ -35,15 +35,16 @@ const AWS_LISTING = "https://aws.amazon.com/marketplace/pp/prodview-sa5doyy5jsvk
 
 // Buttons repeated across the page.
 const TRY = { label: "Try Kestra OSS", href: "/get-started", solid: true }
-const TALK = { label: "Talk to a migration engineer", href: "/demo", solid: false }
+const TALK = { label: "Book a migration call", href: "/demo", solid: false }
 
 export const HERO = {
     title: "Migrate from AWX and Ansible Automation Platform to Kestra",
-    subhead: "Keep your playbooks. Replace the controller and everything built around it.",
-    ctas: [{ label: "Book a migration call", href: "/demo", solid: true }],
+    lead: "Keep your playbooks. Replace the controller and modernize everything built around it.",
+    ctas: [{ ...TALK, solid: true }],
     // Scrolls to Why Teams Leave.
     link: { label: "See how it works ↓", href: "#awx-leave-title" },
-    logosAlt: "AWX and AAP on the left, an arrow, and Kestra on the right",
+    visualAlt:
+        "AWX and AAP crossed out, with an arrow down to Kestra. Kestra connects your Ansible playbooks with Terraform, ServiceNow, Helm, Slack and scripts.",
 }
 
 const awxLine = (needle: string) => lineOf(AWX_EXPORT, needle)
@@ -101,14 +102,7 @@ export const LEAVE = {
             ],
         },
     ],
-    why: {
-        title: "Why teams pick Kestra",
-        bullets: [
-            "**One place for everything around your playbooks.** Terraform, scripts, cron jobs and cloud schedulers run in the same flows, with one history to check when something fails.",
-            "**Self-service and AI agents built in.** Apps for people without a login, MCP for agents, with approvals and RBAC.",
-            "**Priced independently of managed nodes.** Adding hosts or workflows doesn't change the price.",
-        ],
-    },
+    after: "Either way, your playbooks stay exactly as they are.",
 }
 
 // Quote from the story's frontmatter, src/contents/customer-stories/
@@ -123,13 +117,13 @@ export const QUOTE = {
 
 export const DIAGRAMS = {
     headingId: "awx-keep-title",
-    title: "What You Keep, What You Replace",
+    title: "What Changes When You Move to Kestra",
     scrollHint: "Scroll sideways to see the full diagram.",
-    lead: "Only the controller changes. Terraform, Helm and your scripts join your playbooks in the same flow.",
+    lead: "Your playbooks and inventories move over as they are. Kestra replaces the controller, adds self-service and AI agents in front of it, and brings Terraform, Helm and scripts into the same flows.",
     todayAlt:
         "Requests from ITSM forms, chat bots and a homegrown portal go to the AWX or AAP controller, which runs your Ansible content. Terraform, Helm and scripts live in other tools, each with its own pipeline, logs and access.",
     kestraAlt:
-        "The same requests plus Kestra Apps and AI agents go to Kestra, which runs your Ansible content and Terraform, Helm and scripts in the same flow, with one execution history, audit log and set of permissions.",
+        "The same requests plus Kestra Apps and AI agents go to Kestra, with conditions and loops, retries and subflows, event triggers with no rulebook, and approvals. Kestra runs your Ansible content and Terraform, Helm and scripts in the same flow, with one execution history, audit log and set of permissions.",
 }
 
 export const COMPARE = {

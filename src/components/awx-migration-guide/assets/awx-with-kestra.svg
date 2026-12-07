@@ -1,8 +1,8 @@
-<svg width="1440" height="526" viewBox="0 0 1440 526" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="With Kestra: what you keep and what you replace">
-<title>With Kestra: what you keep and what you replace</title>
+<svg width="1440" height="534" viewBox="0 0 1440 534" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="With Kestra">
+<title>With Kestra</title>
 <style>@import url("https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");</style>
-<defs><filter id="kd-shadow" x="-20%" y="-20%" width="140%" height="180%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="bg"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a0"/><feOffset dy="1"/><feGaussianBlur stdDeviation="1.0"/><feComposite in2="a0" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0.227451 0 0 0 0 0.113725 0 0 0 0 0.427451 0 0 0 0.051 0"/><feBlend mode="normal" in2="bg" result="s0"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a1"/><feOffset dy="6"/><feGaussianBlur stdDeviation="7.0"/><feComposite in2="a1" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0.227451 0 0 0 0 0.113725 0 0 0 0 0.427451 0 0 0 0.082 0"/><feBlend mode="normal" in2="s0" result="s1"/><feBlend mode="normal" in="SourceGraphic" in2="s1" result="shape"/></filter></defs>
-<rect width="1440" height="526" fill="#FFFFFF"/>
+<defs><filter id="kd-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter><linearGradient id="kd-ctl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A0CA3"/><stop offset="1" stop-color="#1F0552"/></linearGradient><filter id="kd-shadow" x="-20%" y="-20%" width="140%" height="180%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="bg"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a0"/><feOffset dy="1"/><feGaussianBlur stdDeviation="1.0"/><feComposite in2="a0" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0.227451 0 0 0 0 0.113725 0 0 0 0 0.427451 0 0 0 0.051 0"/><feBlend mode="normal" in2="bg" result="s0"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="a1"/><feOffset dy="6"/><feGaussianBlur stdDeviation="7.0"/><feComposite in2="a1" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0.227451 0 0 0 0 0.113725 0 0 0 0 0.427451 0 0 0 0.082 0"/><feBlend mode="normal" in2="s0" result="s1"/><feBlend mode="normal" in="SourceGraphic" in2="s1" result="shape"/></filter></defs>
+<rect width="1440" height="534" fill="#FFFFFF"/>
 <g filter="url(#kd-shadow)"><rect x="32.0" y="64.0" width="290.0" height="316.0" rx="16" fill="#F7F7F8"/><rect x="32.5" y="64.5" width="289.0" height="315.0" rx="15.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
 <text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#08090A" text-anchor="start" data-fit="1" data-maxw="274.0"><tspan x="48.0" y="91.3">Requests</tspan></text>
 <g filter="url(#kd-shadow)"><rect x="760.0" y="64.0" width="648.0" height="140.0" rx="16" fill="#F7F7F8"/><rect x="760.5" y="64.5" width="647.0" height="139.0" rx="15.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
@@ -42,8 +42,10 @@
 </clipPath>
 </defs>
 </svg>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="3" data-maxw="204.0"><tspan x="90.0" y="232.3">Kestra Apps</tspan></text>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#08090A" text-anchor="start" data-fit="4" data-maxw="204.0"><tspan x="90.0" y="249.3">self-service forms</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="3" data-maxw="204.0"><tspan x="90.0" y="215.8">Kestra Apps</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#08090A" text-anchor="start" data-fit="4" data-maxw="204.0"><tspan x="90.0" y="232.8">self-service forms</tspan></text>
+<rect x="90.0" y="246.5" width="39.4" height="23.0" rx="5" fill="#631BF3"/>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="109.7" y="262.3">NEW</tspan></text>
 <g filter="url(#kd-shadow)"><rect x="48.0" y="284.0" width="258.0" height="80.0" rx="8" fill="#EEE7FE"/><rect x="48.5" y="284.5" width="257.0" height="79.0" rx="7.5" fill="none" stroke="#631BF3" stroke-width="1"/></g>
 <svg data-icon="ui:robot" x="60.0" y="314.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#631BF3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#631BF3">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -57,8 +59,10 @@
   <path d="M10 8v.01" />
   <path d="M14 8v.01" />
 </svg>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="5" data-maxw="204.0"><tspan x="90.0" y="320.3">AI agents</tspan></text>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#08090A" text-anchor="start" data-fit="6" data-maxw="204.0"><tspan x="90.0" y="337.3">through MCP</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="5" data-maxw="204.0"><tspan x="90.0" y="303.8">AI agents</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#08090A" text-anchor="start" data-fit="6" data-maxw="204.0"><tspan x="90.0" y="320.8">through MCP</tspan></text>
+<rect x="90.0" y="334.5" width="39.4" height="23.0" rx="5" fill="#631BF3"/>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="109.7" y="350.3">NEW</tspan></text>
 <g filter="url(#kd-shadow)"><rect x="776.0" y="108.0" width="200.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="776.5" y="108.5" width="199.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
 <svg data-icon="plugin:ansible" x="788.0" y="138.0" width="20" height="20" viewBox="0 0 256 256" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor">
     <g fill="currentColor" transform="translate(0 281.86)">
@@ -127,8 +131,24 @@
 <text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="14" data-maxw="146.0"><tspan x="1234.0" y="306.3">Scripts</tspan></text>
 <rect x="1234.0" y="320.0" width="46.1" height="23.0" rx="5" fill="#FFFFFF"/><rect x="1234.5" y="320.5" width="45.1" height="22.0" rx="4.5" fill="none" stroke="#D0D0DA" stroke-width="1"/>
 <text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#08090A" text-anchor="middle"><tspan x="1257.0" y="335.8">KEEP</tspan></text>
-<g filter="url(#kd-shadow)"><rect x="402.0" y="64.0" width="278.0" height="312.0" rx="8" fill="#22055C"/></g>
-<svg data-icon="kestra" x="493.3" y="183.5" width="27" height="27" viewBox="0 0 513 512" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor">
+<g filter="url(#kd-shadow)"><rect x="412" y="74" width="258" height="292" rx="12" fill="#8405FF" opacity="0.9" filter="url(#kd-glow)"/><rect x="402" y="64" width="278" height="312" rx="12" fill="url(#kd-ctl)" stroke="#A66BFF" stroke-width="1.5"/></g>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="start" data-fit="15" data-maxw="254.0"><tspan x="541.0" y="226.4"></tspan></text>
+<g filter="url(#kd-shadow)"><rect x="32.0" y="400.0" width="1376.0" height="64.0" rx="8" fill="#EEE7FE"/><rect x="32.5" y="400.5" width="1375.0" height="63.0" rx="7.5" fill="none" stroke="#631BF3" stroke-width="1"/></g>
+<svg data-icon="ui:history" x="444.3" y="422.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#631BF3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#631BF3">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M12 8l0 4l2 2" />
+  <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
+</svg>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="16" data-maxw="1322.0"><tspan x="476.3" y="436.8">One execution history, one audit log, one set of permissions for all of it</tspan></text>
+<rect x="32.0" y="504.0" width="46.1" height="23.0" rx="5" fill="#FFFFFF"/><rect x="32.5" y="504.5" width="45.1" height="22.0" rx="4.5" fill="none" stroke="#D0D0DA" stroke-width="1"/>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#08090A" text-anchor="middle"><tspan x="55.0" y="519.8">KEEP</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#08090A" text-anchor="start"><tspan x="88.1" y="520.2">Stays as it is</tspan></text>
+<rect x="207.1" y="504.0" width="39.4" height="23.0" rx="5" fill="#631BF3"/>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="226.8" y="519.8">NEW</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#08090A" text-anchor="start"><tspan x="256.4" y="520.2">New with Kestra</tspan></text>
+
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#7E7E9B" text-anchor="start"><tspan x="32.0" y="40.0">With Kestra</tspan></text>
+<svg x="426" y="86" width="30" height="30" viewBox="0 0 513 512">
 <path d="M243.988 214.886C250.931 207.942 262.189 207.942 269.133 214.886L297.675 243.428C304.619 250.372 304.619 261.63 297.675 268.573L269.133 297.116C262.189 304.06 250.931 304.06 243.988 297.116L215.445 268.573C208.501 261.63 208.501 250.372 215.445 243.428L243.988 214.886Z" fill="#A950FF"/>
 <path d="M375.45 214.658C382.269 207.839 393.326 207.839 400.145 214.658L429.138 243.651C435.957 250.47 435.957 261.526 429.138 268.346L400.145 297.338C393.326 304.158 382.269 304.158 375.45 297.338L346.458 268.346C339.638 261.526 339.638 250.47 346.458 243.651L375.45 214.658Z" fill="#A950FF"/>
 <path d="M244.213 83.4246C251.032 76.6052 262.088 76.6052 268.908 83.4246L297.9 112.417C304.72 119.236 304.72 130.293 297.9 137.112L268.908 166.105C262.088 172.924 251.032 172.924 244.213 166.105L215.22 137.112C208.401 130.293 208.401 119.236 215.22 112.417L244.213 83.4246Z" fill="#E9C1FF"/>
@@ -137,20 +157,15 @@
 <path d="M363.295 177.811C370.239 184.754 370.239 196.012 363.295 202.956L334.753 231.499C327.809 238.442 316.551 238.442 309.608 231.499L281.065 202.956C274.121 196.012 274.121 184.754 281.065 177.811L309.608 149.268C316.551 142.325 327.809 142.325 334.753 149.268L363.295 177.811Z" fill="#CD88FF"/>
 <path d="M284.65 365.264C300.163 380.777 300.163 405.928 284.65 421.441C269.138 436.954 243.987 436.954 228.474 421.441C212.961 405.928 212.961 380.777 228.474 365.264C243.987 349.752 269.138 349.752 284.65 365.264Z" fill="#F62E76"/>
 </svg>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="start" data-fit="15" data-maxw="254.0"><tspan x="530.3" y="203.4">Kestra</tspan></text>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#FFFFFF" text-anchor="middle" data-fit="16" data-maxw="254.0"><tspan x="541.0" y="230.1">Flows, triggers, approvals,</tspan><tspan x="541.0" y="250.1">secrets, RBAC</tspan></text>
-<g filter="url(#kd-shadow)"><rect x="32.0" y="400.0" width="1376.0" height="56.0" rx="8" fill="#EEE7FE"/><rect x="32.5" y="400.5" width="1375.0" height="55.0" rx="7.5" fill="none" stroke="#631BF3" stroke-width="1"/></g>
-<svg data-icon="ui:history" x="444.3" y="418.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#631BF3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#631BF3">
-  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-  <path d="M12 8l0 4l2 2" />
-  <path d="M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5" />
-</svg>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="17" data-maxw="1322.0"><tspan x="476.3" y="432.8">One execution history, one audit log, one set of permissions for all of it</tspan></text>
-<rect x="32.0" y="496.0" width="46.1" height="23.0" rx="5" fill="#FFFFFF"/><rect x="32.5" y="496.5" width="45.1" height="22.0" rx="4.5" fill="none" stroke="#D0D0DA" stroke-width="1"/>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#08090A" text-anchor="middle"><tspan x="55.0" y="511.8">KEEP</tspan></text>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#08090A" text-anchor="start"><tspan x="88.1" y="512.2">Stays as it is</tspan></text>
-<rect x="207.1" y="499.5" width="16.0" height="16.0" rx="4" fill="#EEE7FE"/><rect x="207.6" y="500.0" width="15.0" height="15.0" rx="3.5" fill="none" stroke="#631BF3" stroke-width="1"/>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#08090A" text-anchor="start"><tspan x="233.1" y="512.2">New with Kestra</tspan></text>
-
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#7E7E9B" text-anchor="start"><tspan x="32.0" y="40.0">With Kestra</tspan></text>
+<text font-family="'Mona Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" x="466" y="109">Kestra</text>
+<text font-family="'Mona Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#D9CCFF" x="426" y="142">Flows, triggers, secrets, RBAC</text>
+<line x1="426" y1="162" x2="656" y2="162" stroke="#5B2BC9" stroke-width="1"/>
+<circle cx="436" cy="199" r="10" fill="#8405FF"/><path d="M431 199 l3.5 3.5 l6.5 -7" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="'Mona Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" x="456" y="204">Conditions and loops</text>
+<circle cx="436" cy="243" r="10" fill="#8405FF"/><path d="M431 243 l3.5 3.5 l6.5 -7" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="'Mona Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" x="456" y="248">Retries and subflows</text>
+<circle cx="436" cy="287" r="10" fill="#8405FF"/><path d="M431 287 l3.5 3.5 l6.5 -7" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="'Mona Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" x="456" y="292">Event triggers, no rulebook</text>
+<circle cx="436" cy="331" r="10" fill="#8405FF"/><path d="M431 331 l3.5 3.5 l6.5 -7" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="'Mona Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" x="456" y="336">Approvals</text>
 </svg>

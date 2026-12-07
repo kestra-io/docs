@@ -162,10 +162,21 @@ const RESULTS = [
         border-radius: 20px;
         background: #0a0b0d;
 
-        // Room for the code on a phone.
+        // Below 768px the animation stacks: each code snippet above its
+        // node, so neither is cut off.
         @include media-breakpoint-down(md) {
             padding: 0.25rem;
-            border-radius: 20px;
+
+            :global(.heads),
+            :global(.rows li) {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.5rem;
+            }
+
+            :global(.heads > span:empty),
+            :global(.rows .wire) {
+                display: none;
+            }
         }
     }
 
