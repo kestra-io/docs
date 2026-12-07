@@ -1,32 +1,30 @@
 ---
 export const prerender = false
 
+import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import { $fetchApiCached } from "~/utils/fetch"
 import Layout from "~/components/layout.astro"
 import Faq from "~/components/common/Faq.vue"
-import SeeHow from "~/components/common/SeeHow.astro"
-import { blueprintFaqItems } from "~/utils/blueprints/faq"
 import BlueprintCard from "~/components/layout/BlueprintCard.astro"
-import BlueprintLists from "~/components/blueprints/BlueprintLists.vue"
-import TokenSearch from "~/components/blueprints/TokenSearch.vue"
+import { blueprintFaqItems } from "~/utils/blueprints/faq"
 import { visibleTags } from "~/utils/blueprints/visibleTags"
-import { splitTagsByAxis, PATTERN_TAGS } from "~/utils/blueprints/useCaseTags"
-import { categoryTileMetaFor } from "~/utils/blueprints/categoryMeta"
+import { splitTagsByAxis } from "~/utils/blueprints/useCaseTags"
+import { CATEGORY_TILE_META } from "~/utils/blueprints/categoryMeta"
 import {
     loadTotalBlueprintsCount,
     BLUEPRINT_COUNT_FLOOR,
 } from "~/utils/blueprints/blueprintCount"
-import { fetchFullCatalog } from "~/utils/blueprints/catalog"
-import {
-    blueprintHasSubtag,
-    CUSTOMER_SUCCESS_SUBTAG,
-} from "~/utils/blueprints/subtags"
-import {
-    fetchToolIndex,
-    fetchCoreToolIndex,
-    blueprintUsesTool,
-} from "~/utils/blueprints/toolIndex"
+import copilotPrompt from "~/components/blueprints/assets/copilot-prompt.png"
+import copilotProposedFlow from "~/components/blueprints/assets/copilot-proposed-flow.png"
+
+// The faceted catalog moved to /blueprints/search. Old links such as
+// /blueprints?q=dbt or /blueprints?tags=AI (blog posts, external sites,
+// bookmarks) keep working by following the query to its new home.
+const FACET_PARAMS = ["q", "tags", "tools", "page", "size", "sort"]
+if (FACET_PARAMS.some((param) => Astro.url.searchParams.has(param))) {
+    return Astro.redirect(`/blueprints/search${Astro.url.search}`, 301)
+}
 
 const GETTING_STARTED_IDS = [
     "hello-world",
@@ -36,17 +34,70 @@ const GETTING_STARTED_IDS = [
     "infrastructure-automation",
     "microservices-and-apis",
 ]
-const POPULAR_IDS = [
-    "ai-model-router",
-    "gcp-create-vm-approval-gate",
-    "terraform-approval-plan-apply",
-    "asset-provision-servers",
-    "kafka-realtime-record-processing",
-    "servicenow-incident-triage-scan",
-    "ai-github-pr-review",
-    "bulk-approve-paused-executions",
+
+// One row per Kestra pillar. Keep each row to three blueprints: this page
+// shows what blueprints can do, the full list lives on /blueprints/search.
+const PILLARS = [
+    {
+        id: "infrastructure",
+        name: "Infrastructure",
+        shortName: "infrastructure",
+        tagId: "infrastructure",
+        icon: "mdi:server-outline",
+        blurb: "Provision, patch, and govern infrastructure with approval gates and a full audit trail.",
+        catalogHref: "/blueprints/infrastructure",
+        blueprintIds: [
+            "terraform-approval-plan-apply",
+            "gcp-create-vm-approval-gate",
+            "asset-provision-servers",
+        ],
+    },
+    {
+        id: "data",
+        name: "Data Platform",
+        shortName: "data",
+        tagId: "data",
+        icon: "mdi:database-outline",
+        blurb: "Ingest, transform, and check data across your warehouse, lakehouse, and streams.",
+        catalogHref: "/blueprints/data",
+        blueprintIds: [
+            "dbt-snowflake",
+            "kafka-realtime-record-processing",
+            "data-freshness-sla-guard",
+        ],
+    },
+    {
+        id: "business",
+        name: "Business Process",
+        shortName: "business process",
+        tagId: "business",
+        icon: "mdi:briefcase-outline",
+        blurb: "Approvals, incident handling, and system-to-system syncs that span teams and tools.",
+        catalogHref: "/blueprints/business",
+        blueprintIds: [
+            "purchase-order-finance-approval",
+            "servicenow-incident-triage-scan",
+            "salesforce-postgres-sync",
+        ],
+    },
+    {
+        id: "ai",
+        name: "AI Use Cases",
+        shortName: "AI",
+        tagId: "ai",
+        icon: "mdi:brain",
+        blurb: "LLM calls, AI agents, and model routing, orchestrated with the same guardrails as any other flow.",
+        catalogHref: "/blueprints/ai",
+        blueprintIds: [
+            "ai-model-router",
+            "ai-github-pr-review",
+            "ai-customer-feedback-triage",
+        ],
+    },
 ]
-const FEATURED_IDS: string[] = []
+
+const MCP_COMMAND =
+    "claude mcp add kestra --transport http https://api.kestra.io/v1/mcp"
 
 async function fetchBlueprintsByIds(ids: string[]): Promise<Blueprint[]> {
     const results = await Promise.all(
@@ -59,26 +110,7 @@ async function fetchBlueprintsByIds(ids: string[]): Promise<Blueprint[]> {
     return results.filter((b): b is Blueprint => b !== null)
 }
 
-const page = Astro.url.searchParams.get("page") ?? 1
-const size = Astro.url.searchParams.get("size") ?? 24
-const q = Astro.url.searchParams.get("q") ?? undefined
-const sort = Astro.url.searchParams.get("sort") ?? "A-Z"
-const tagsSelected = Astro.url.searchParams.get("tags") ?? undefined
-const toolsSelected = Astro.url.searchParams.get("tools") ?? undefined
-const toolNames = toolsSelected
-    ? toolsSelected
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean)
-    : []
-
-const tags = await $fetchApiCached<BlueprintTag[]>(
-    `/blueprints/versions/latest/tags`,
-)
-const { categoryTags, patternTags } = splitTagsByAxis(visibleTags(tags))
-
-async function fetchTagCount(tagId?: string): Promise<number> {
-    if (!tagId) return 0
+async function fetchTagCount(tagId: string): Promise<number> {
     return $fetchApiCached<{ total: number }>(
         `/blueprints/versions/latest?tags=${tagId}&size=1`,
     )
@@ -86,303 +118,109 @@ async function fetchTagCount(tagId?: string): Promise<number> {
         .catch(() => 0)
 }
 
-const [
-    gettingStartedBlueprints,
-    popularBlueprints,
-    featuredBlueprints,
-    fullCatalog,
-    headlineCount,
-    categoryCounts,
-    patternCounts,
-] = await Promise.all([
-    fetchBlueprintsByIds(GETTING_STARTED_IDS),
-    fetchBlueprintsByIds(POPULAR_IDS),
-    fetchBlueprintsByIds(FEATURED_IDS),
-    fetchFullCatalog(),
-    // Per-request page: fetched fresh, not through the build-time memo, and it
-    // degrades like the rest of the page instead of 500ing on an API failure.
-    loadTotalBlueprintsCount().catch(() => `${BLUEPRINT_COUNT_FLOOR}`),
-    Promise.all(categoryTags.map((tag) => fetchTagCount(tag.id))),
-    Promise.all(patternTags.map((tag) => fetchTagCount(tag.id))),
-])
+const [tags, gettingStartedBlueprints, pillarRows, headlineCount] =
+    await Promise.all([
+        $fetchApiCached<BlueprintTag[]>(
+            `/blueprints/versions/latest/tags`,
+        ).catch(() => [] as BlueprintTag[]),
+        fetchBlueprintsByIds(GETTING_STARTED_IDS),
+        Promise.all(
+            PILLARS.map(async (pillar) => {
+                const [blueprints, total] = await Promise.all([
+                    fetchBlueprintsByIds(pillar.blueprintIds),
+                    fetchTagCount(pillar.tagId),
+                ])
+                return { ...pillar, blueprints: blueprints.slice(0, 3), total }
+            }),
+        ),
+        loadTotalBlueprintsCount().catch(() => `${BLUEPRINT_COUNT_FLOOR}`),
+    ])
 
-const recentPool = fullCatalog
-    .slice()
-    .filter((b) => !/n8n|zapier/i.test(`${b.id} ${b.title}`))
-    .sort(
-        (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
-
-const isCS = (b: Blueprint) => blueprintHasSubtag(b, CUSTOMER_SUCCESS_SUBTAG)
-const isEE = (b: Blueprint) =>
-    (b.includedTasks ?? []).some((t) => t.startsWith("io.kestra.plugin.ee."))
-
-const recentlyAddedBlueprints: Blueprint[] = []
-const pools = [
-    recentPool.filter((b) => !isCS(b) && !isEE(b)),
-    recentPool.filter((b) => isCS(b) && !isEE(b)),
-    recentPool.filter((b) => isEE(b)),
-]
-const cursors = [0, 0, 0]
-while (recentlyAddedBlueprints.length < 8) {
-    let advanced = false
-    for (let i = 0; i < pools.length; i++) {
-        const next = pools[i][cursors[i]]
-        if (next) {
-            cursors[i] += 1
-            if (!recentlyAddedBlueprints.includes(next)) {
-                recentlyAddedBlueprints.push(next)
-                advanced = true
-            }
-        }
-        if (recentlyAddedBlueprints.length >= 8) break
-    }
-    if (!advanced) break
-}
-
-const toolIndex = await fetchToolIndex(fullCatalog)
-const coreToolIndex = await fetchCoreToolIndex(fullCatalog)
-
-const hasActiveFilters = Boolean(q || tagsSelected || toolNames.length)
-
-const tagNames = tagsSelected
-    ? tagsSelected
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean)
-    : []
-const tagIdsForFilter = tagNames
-    .map(
-        (name) =>
-            tags.find((tag) => tag.name.toLowerCase() === name.toLowerCase())
-                ?.id,
-    )
-    .filter((tagId): tagId is string => Boolean(tagId))
-const subtagFilters = tagNames
-    .filter(
-        (name) =>
-            !tags.some(
-                (tag) => tag.name.toLowerCase() === name.toLowerCase(),
-            ),
-    )
-    .map((name) => (b: Blueprint) => blueprintHasSubtag(b, name))
-
-let blueprintsData: Blueprint[] = []
-let total = 0
-
-const groupedByCategory = toolNames.length > 0 && tagNames.length === 0
-let toolGroups: {
-    name: string
-    slug?: string
-    icon: string
-    total: number
-    blueprints: Blueprint[]
-}[] = []
-
-if (
-    toolNames.length > 0 ||
-    tagIdsForFilter.length > 1 ||
-    subtagFilters.length > 0
-) {
-    const selectedTools = toolNames
-        .map((name) =>
-            [...toolIndex, ...coreToolIndex].find((t) => t.name === name),
-        )
-        .filter((t): t is (typeof toolIndex)[number] => t !== undefined)
-
-    const qLower = q?.toLowerCase()
-    const filtered = fullCatalog.filter((b) => {
-        if (!tagIdsForFilter.every((tagId) => b.tags?.includes(tagId))) {
-            return false
-        }
-        if (!subtagFilters.every((matches) => matches(b))) {
-            return false
-        }
-        if (!selectedTools.every((t) => blueprintUsesTool(b, t.pluginClass))) {
-            return false
-        }
-        if (qLower) {
-            const haystack =
-                `${b.title} ${b.shortDescription ?? ""} ${b.description ?? ""}`.toLowerCase()
-            if (!haystack.includes(qLower)) return false
-        }
-        return true
-    })
-
-    total = filtered.length
-    blueprintsData = filtered.slice(
-        (Number(page) - 1) * Number(size),
-        Number(page) * Number(size),
-    )
-
-    if (groupedByCategory) {
-        toolGroups = categoryTags
-            .map((ct) => {
-                const meta = categoryTileMetaFor(ct.name)
-                const inCategory = filtered.filter((b) =>
-                    b.tags?.includes(ct.id ?? ""),
-                )
-                return {
-                    name: ct.name,
-                    slug: meta?.slug,
-                    icon: meta?.icon ?? "mdi:tag-outline",
-                    total: inCategory.length,
-                    blueprints: inCategory.slice(0, 6),
-                }
-            })
-            .filter((g) => g.total > 0)
-    }
-} else if (hasActiveFilters) {
-    const data = (await $fetchApiCached<{
-        results: Blueprint[]
-        total: number
-    }>(
-        `/blueprints/versions/latest?size=${size}&page=${page}` +
-            (tagIdsForFilter.length ? `&tags=${tagIdsForFilter[0]}` : "") +
-            (q ? `&q=${encodeURIComponent(q)}` : ""),
-    )) ?? { results: [], total: 0 }
-    blueprintsData = data.results ?? []
-    total = data.total ?? 0
-}
-
-const blueprints = blueprintsData.sort((a, b) => {
-    if (sort === "A-Z") {
-        return a.title.localeCompare(b.title)
-    } else if (sort === "Z-A") {
-        return b.title.localeCompare(a.title)
-    }
-    return 0
-})
-
+const { categoryTags } = splitTagsByAxis(visibleTags(tags ?? []))
 const categoryNames = categoryTags.map((t) => t.name).sort()
 const categoryList =
     categoryNames.length > 1
         ? `${categoryNames.slice(0, -1).join(", ")}, and ${categoryNames[categoryNames.length - 1]}`
         : (categoryNames[0] ?? "")
-
 const ITEMS = blueprintFaqItems(categoryList)
+
+const browseCategories = CATEGORY_TILE_META.filter(
+    (c) => c.name !== "Getting Started",
+)
 
 const title = "Blueprints: Ready-to-Use Workflow Templates"
 const description =
-    "Browse Kestra's library of ready-to-use workflow templates for data pipelines, AI, infrastructure, and business automation. Copy the YAML and run in minutes."
+    "See what Kestra blueprints can do across infrastructure, data, business processes, and AI. Start from a working flow, build your own with AI Copilot, or contribute one back."
 ---
 
 <Layout {title} {description}>
     <section class="bp-hero">
         <div class="container-xxl">
             <div class="hero-card">
-                <h1>{headlineCount}+ Blueprints, ready to build.</h1>
+                <span class="eyebrow">Blueprints</span>
+                <h1>Start from a flow that already works.</h1>
                 <p>
-                    The first step is always the hardest. Search or browse to
-                    kick-start your next flow.
+                    Blueprints are ready-to-run Kestra flows for real
+                    orchestration problems. Copy one, add your credentials, and
+                    adapt it, or describe what you need and let AI Copilot write
+                    it for you.
                 </p>
-                <div class="bp-hero-search">
-                    <TokenSearch
-                        {q}
-                        {tagsSelected}
-                        tools={toolsSelected}
-                        {toolIndex}
-                        {coreToolIndex}
-                        client:idle
-                    />
+                <div class="hero-ctas">
+                    <a href="/blueprints/search" class="btn btn-lg btn-primary">
+                        Search all {headlineCount}+ blueprints
+                    </a>
+                    <a href="#copilot" class="btn btn-lg btn-secondary">
+                        Build your own with AI
+                    </a>
                 </div>
-                <div class="quick-filters">
-                    {
-                        categoryTags.map((tag) => {
-                            const meta = categoryTileMetaFor(tag.name)
-                            const active = tagNames.includes(tag.name)
-                            const categoryNameSet = new Set(
-                                categoryTags.map((t) => t.name),
-                            )
-                            const otherTags = tagNames.filter(
-                                (n) => !categoryNameSet.has(n),
-                            )
-                            const nextTags = active
-                                ? otherTags
-                                : [...otherTags, tag.name]
-                            const soloSlug =
-                                nextTags.length === 1 && !toolsSelected && !q
-                                    ? categoryTileMetaFor(nextTags[0])?.slug
-                                    : undefined
-                            const params = new URLSearchParams()
-                            if (nextTags.length) {
-                                params.set("tags", nextTags.join(","))
-                            }
-                            if (toolsSelected) {
-                                params.set("tools", toolsSelected)
-                            }
-                            if (q) params.set("q", q)
-                            const qs = params.toString()
-                            const href = soloSlug
-                                ? `/blueprints/${soloSlug}`
-                                : qs
-                                  ? `/blueprints?${qs}`
-                                  : "/blueprints"
-                            // Faceted (?tags=…,…) combinations are a crawler
-                            // trap — keep them out of the crawl graph. Clean
-                            // slug/landing hrefs stay followable.
-                            const nofollow = href.includes("?")
-                            return (
-                                <a
-                                    href={href}
-                                    rel={nofollow ? "nofollow" : undefined}
-                                    title={
-                                        active
-                                            ? `Remove the ${tag.name} filter`
-                                            : undefined
-                                    }
-                                    class:list={["quick-filter", { active }]}
-                                >
-                                    <Icon
-                                        name={meta?.icon ?? "mdi:tag-outline"}
-                                        class="quick-filter-icon"
-                                    />
-                                    {tag.name}
-                                </a>
-                            )
-                        })
-                    }
+            </div>
+        </div>
+    </section>
+
+    <section class="bp-section bp-what">
+        <div class="container-xxl">
+            <div class="what-grid">
+                <div class="what-item">
+                    <Icon name="mdi:file-code-outline" class="what-icon" />
+                    <h2>A complete flow</h2>
+                    <p>
+                        Every blueprint is working YAML: tasks, triggers,
+                        inputs, and error handling, not a snippet.
+                    </p>
+                </div>
+                <div class="what-item">
+                    <Icon name="mdi:book-open-variant" class="what-icon" />
+                    <h2>Documented</h2>
+                    <p>
+                        Each one explains what it does, which plugins it uses,
+                        and what you need to run it.
+                    </p>
+                </div>
+                <div class="what-item">
+                    <Icon name="mdi:pencil-ruler" class="what-icon" />
+                    <h2>Yours to change</h2>
+                    <p>
+                        Copy it into your instance, store credentials as
+                        secrets, and extend it like any other flow.
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
     {
-        !hasActiveFilters && gettingStartedBlueprints.length > 0 && (
-            <section class="bp-row">
+        gettingStartedBlueprints.length > 0 && (
+            <section class="bp-section" id="getting-started">
                 <div class="container-xxl">
-                    <h2>Getting Started</h2>
-                    <p>New to Kestra? Start with these six core patterns.</p>
-                    <div class="row g-3">
-                        {gettingStartedBlueprints
-                            .slice(0, 6)
-                            .map((blueprint) => (
-                                <div class="col-md-6 col-xl-4">
-                                    <BlueprintCard
-                                        {blueprint}
-                                        {tags}
-                                        href={`/blueprints/${blueprint.id}`}
-                                    />
-                                </div>
-                            ))}
+                    <div class="section-head">
+                        <h2>Getting started</h2>
+                        <p>
+                            New to Kestra? These six core patterns cover the
+                            building blocks every flow uses.
+                        </p>
                     </div>
-                </div>
-            </section>
-        )
-    }
-
-    {
-        !hasActiveFilters && popularBlueprints.length > 0 && (
-            <section class="bp-row">
-                <div class="container-xxl">
-                    <h2>Popular</h2>
-                    <p>
-                        Community favorites: AI agents, Kubernetes, Terraform,
-                        Kafka, dbt, and Snowflake at work.
-                    </p>
                     <div class="row g-3">
-                        {popularBlueprints.slice(0, 6).map((blueprint) => (
+                        {gettingStartedBlueprints.map((blueprint) => (
                             <div class="col-md-6 col-xl-4">
                                 <BlueprintCard
                                     {blueprint}
@@ -397,38 +235,41 @@ const description =
         )
     }
 
-    {
-        !hasActiveFilters && featuredBlueprints.length > 0 && (
-            <section class="bp-row">
-                <div class="container-xxl">
-                    <h2>Featured</h2>
-                    <p>Hand-picked blueprints worth a closer look.</p>
-                    <div class="row g-3">
-                        {featuredBlueprints.slice(0, 6).map((blueprint) => (
-                            <div class="col-md-6 col-xl-4">
-                                <BlueprintCard
-                                    {blueprint}
-                                    {tags}
-                                    href={`/blueprints/${blueprint.id}`}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-        )
-    }
+    <section class="bp-section bp-pillars">
+        <div class="container-xxl">
+            <div class="section-head">
+                <h2>What you can orchestrate</h2>
+                <p>
+                    A few examples from each area Kestra covers. Each one is a
+                    starting point, not the full list.
+                </p>
+            </div>
 
-    {
-        !hasActiveFilters && recentlyAddedBlueprints.length > 0 && (
-            <section class="bp-row">
-                <div class="container-xxl">
-                    <h2>Recently Added</h2>
-                    <p>The newest blueprints in the catalog.</p>
-                    <div class="row g-3">
-                        {recentlyAddedBlueprints
-                            .slice(0, 6)
-                            .map((blueprint) => (
+            {
+                pillarRows.map((pillar) => (
+                    <div class="pillar" id={`pillar-${pillar.id}`}>
+                        <div class="pillar-head">
+                            <div class="pillar-title">
+                                <span class="pillar-icon">
+                                    <Icon name={pillar.icon} />
+                                </span>
+                                <div>
+                                    <h3>{pillar.name}</h3>
+                                    <p>{pillar.blurb}</p>
+                                </div>
+                            </div>
+                            <a href={pillar.catalogHref} class="see-more">
+                                {pillar.total > 0
+                                    ? `See all ${pillar.total} ${pillar.shortName} blueprints`
+                                    : `See all ${pillar.shortName} blueprints`}
+                                <Icon
+                                    name="mdi:chevron-right"
+                                    class="see-more-icon"
+                                />
+                            </a>
+                        </div>
+                        <div class="row g-3">
+                            {pillar.blueprints.map((blueprint) => (
                                 <div class="col-md-6 col-xl-4">
                                     <BlueprintCard
                                         {blueprint}
@@ -437,212 +278,236 @@ const description =
                                     />
                                 </div>
                             ))}
+                        </div>
                     </div>
-                </div>
-            </section>
-        )
-    }
+                ))
+            }
+        </div>
+    </section>
 
-    {
-        !hasActiveFilters && (
-            <section class="bp-row bp-categories">
-                <div class="container-xxl">
-                    <h2>Browse by category</h2>
+    <section class="bp-section bp-library">
+        <div class="container-xxl">
+            <div class="library-card">
+                <div class="library-text">
+                    <span class="eyebrow">Complete reference</span>
+                    <h2>Search the full library of {headlineCount}+ blueprints</h2>
                     <p>
-                        Find blueprints by domain: what part of your stack they
-                        touch.
+                        Looking for something specific? Search by keyword,
+                        filter by the tools in your stack such as Snowflake,
+                        Terraform, or Slack, and combine categories and
+                        patterns to narrow it down.
                     </p>
-                    <div class="category-tiles">
-                        {categoryTags.map((tag, i) => {
-                            const meta = categoryTileMetaFor(tag.name)
-                            return (
-                                <a
-                                    href={`/blueprints/${meta?.slug}`}
-                                    class="category-tile"
-                                >
-                                    <Icon
-                                        name={meta?.icon ?? "mdi:tag-outline"}
-                                        class="tile-icon"
-                                    />
-                                    <span class="tile-name">{tag.name}</span>
-                                    {meta && (
-                                        <p class="tile-blurb">{meta.blurb}</p>
-                                    )}
-                                    <span class="tile-count">
-                                        {categoryCounts[i]}+ blueprints
-                                    </span>
+                    <a href="/blueprints/search" class="btn btn-primary">
+                        Search all blueprints
+                    </a>
+                </div>
+                <div class="library-links">
+                    <span class="library-links-label">Or browse by category</span>
+                    <div class="chips">
+                        {
+                            browseCategories.map((c) => (
+                                <a href={`/blueprints/${c.slug}`} class="chip">
+                                    <Icon name={c.icon} class="chip-icon" />
+                                    {c.name}
                                 </a>
-                            )
-                        })}
+                            ))
+                        }
                     </div>
                 </div>
-            </section>
-        )
-    }
+            </div>
+        </div>
+    </section>
 
-    {
-        !hasActiveFilters && patternTags.length > 0 && (
-            <section class="bp-row bp-categories bp-patterns">
-                <div class="container-xxl">
-                    <h2>Browse by pattern</h2>
+    <section class="bp-section bp-copilot" id="copilot">
+        <div class="container-xxl">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <span class="eyebrow">AI Copilot</span>
+                    <h2>No blueprint fits? Describe the one you need.</h2>
                     <p>
-                        Find blueprints by what they do, across every category.
+                        AI Copilot in the Kestra UI turns a plain-language
+                        request into a flow that uses the right plugins and
+                        properties. Think of it as a blueprint written for your
+                        exact use case.
                     </p>
-                    <div class="category-tiles">
-                        {patternTags.map((tag, i) => {
-                            const pattern = PATTERN_TAGS.find(
-                                (p) => p.name === tag.name,
-                            )
-                            return (
-                                pattern && (
-                                    <a
-                                        href={`/blueprints/patterns/${pattern.slug}`}
-                                        class="category-tile"
-                                    >
-                                        <Icon
-                                            name={pattern.icon}
-                                            class="tile-icon"
-                                        />
-                                        <span class="tile-name">
-                                            {tag.name}
-                                        </span>
-                                        <p class="tile-blurb">
-                                            {pattern.description}
-                                        </p>
-                                        <span class="tile-count">
-                                            {patternCounts[i]}+ blueprints
-                                        </span>
-                                    </a>
-                                )
-                            )
-                        })}
+                    <ol class="steps">
+                        <li>
+                            <span class="step-num">1</span>
+                            <div>
+                                <strong>Describe it</strong>
+                                <span>
+                                    Say what should happen, which systems are
+                                    involved, and when it should run.
+                                </span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">2</span>
+                            <div>
+                                <strong>Review the proposal</strong>
+                                <span>
+                                    Copilot proposes a complete flow and
+                                    validates it before you accept anything.
+                                </span>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-num">3</span>
+                            <div>
+                                <strong>Apply or refine</strong>
+                                <span>
+                                    Apply it as-is, open it in the editor, or
+                                    keep chatting to change it.
+                                </span>
+                            </div>
+                        </li>
+                    </ol>
+                    <a
+                        href="/docs/develop-with-ai/ai-copilot"
+                        class="see-more"
+                    >
+                        Read the AI Copilot docs
+                        <Icon name="mdi:chevron-right" class="see-more-icon" />
+                    </a>
+                </div>
+                <div class="col-lg-7">
+                    <div class="shots">
+                        <figure class="shot">
+                            <Image
+                                src={copilotPrompt}
+                                alt="AI Copilot prompt asking for a flow that uses the Proxmox plugin to back up the Webprod virtual machine every night at midnight"
+                                widths={[480, 780]}
+                                sizes="(min-width: 992px) 640px, 100vw"
+                            />
+                            <figcaption>Describe the flow in plain language.</figcaption>
+                        </figure>
+                        <figure class="shot">
+                            <Image
+                                src={copilotProposedFlow}
+                                alt="AI Copilot proposed flow, marked Valid, with a Schedule trigger at midnight and a Proxmox backup task, and Apply, Open in editor, and Dismiss buttons"
+                                widths={[480, 915]}
+                                sizes="(min-width: 992px) 640px, 100vw"
+                            />
+                            <figcaption>
+                                Review the validated flow, then apply it or open
+                                it in the editor.
+                            </figcaption>
+                        </figure>
                     </div>
                 </div>
-            </section>
-        )
-    }
+            </div>
+        </div>
+    </section>
 
-    {
-        groupedByCategory && (
-            <section class="bp-row tool-results">
-                <div class="container-xxl">
-                    <p class="fw-bold results-count">
-                        {total} blueprints using {toolNames.join(" + ")}
+    <section class="bp-section bp-mcp">
+        <div class="container-xxl">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-6">
+                    <span class="eyebrow">Kestra MCP server</span>
+                    <h2>Search blueprints from your coding agent</h2>
+                    <p>
+                        Connect Claude Code, Cursor, or any MCP-compatible agent
+                        to the Kestra MCP server. Your agent can then search the
+                        blueprint library, pull a blueprint's full YAML, and
+                        check live plugin schemas while it writes flows with
+                        you.
                     </p>
-                    {toolGroups.length > 0 ? (
-                        toolGroups.map((group) => (
-                            <div class="tool-group">
-                                <div class="tool-group-head">
-                                    <h2>
-                                        <Icon
-                                            name={group.icon}
-                                            class="group-icon"
-                                        />
-                                        {group.name}
-                                    </h2>
-                                    {group.total > group.blueprints.length && (
-                                        <a
-                                            href={`/blueprints?tools=${encodeURIComponent(toolNames.join(","))}&tags=${encodeURIComponent(group.name)}`}
-                                            rel="nofollow"
-                                            class="see-more"
-                                        >
-                                            See all {group.total} in{" "}
-                                            {group.name}
-                                            <Icon
-                                                name="mdi:chevron-right"
-                                                class="see-more-icon"
-                                            />
-                                        </a>
-                                    )}
-                                </div>
-                                <div class="row g-3">
-                                    {group.blueprints.map((blueprint) => (
-                                        <div class="col-md-6 col-xl-4">
-                                            <BlueprintCard
-                                                {blueprint}
-                                                {tags}
-                                                href={`/blueprints/${blueprint.id}`}
-                                            />
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        ))
-                    ) : (
-                        <div class="col-12 text-center py-5">
-                            <h4>No blueprints found for this search.</h4>
-                            <p>
-                                Try a different term, or remove a filter chip
-                                from the search bar.
-                            </p>
-                            <a href="/blueprints" class="btn btn-primary">
-                                Clear all filters
-                            </a>
-                        </div>
-                    )}
+                    <a
+                        href="/docs/develop-with-ai/kestra-mcp-resources"
+                        class="see-more"
+                    >
+                        Set up the Kestra MCP server
+                        <Icon name="mdi:chevron-right" class="see-more-icon" />
+                    </a>
                 </div>
-            </section>
-        )
-    }
+                <div class="col-lg-6">
+                    <div class="terminal">
+                        <div class="terminal-label">Add the server to Claude Code</div>
+                        <pre><code>{MCP_COMMAND}</code></pre>
+                        <div class="terminal-label">Then ask your agent</div>
+                        <p class="prompt">
+                            "Find a blueprint that triggers a flow when a file
+                            lands in S3, and adapt it to load the file into
+                            Snowflake."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    {
-        hasActiveFilters && !groupedByCategory && (
-            <BlueprintLists
-                {q}
-                {tags}
-                {total}
-                {blueprints}
-                sortBy={sort}
-                currentPage={Number(page)}
-                itemsPerPage={Number(size)}
-                currentUrl={Astro.request.url}
-                {tagsSelected}
-                client:idle
-            >
-                <div class="row g-3">
-                    {blueprints.length > 0 ? (
-                        blueprints.map((blueprint) => (
-                            <div class="col-md-6 col-xl-4">
-                                <BlueprintCard
-                                    {blueprint}
-                                    {tags}
-                                    href={`/blueprints/${blueprint.id}`}
-                                />
-                            </div>
-                        ))
-                    ) : (
-                        <div class="col-12 text-center py-5">
-                            <h4>No blueprints found for this search.</h4>
-                            <p>
-                                Try a different term, or remove a filter chip
-                                from the search bar.
-                            </p>
-                            <a href="/blueprints" class="btn btn-primary">
-                                Clear all filters
-                            </a>
-                        </div>
-                    )}
+    <section class="bp-section bp-contribute">
+        <div class="container-xxl">
+            <div class="section-head">
+                <h2>Make your own blueprints</h2>
+                <p>
+                    Built a flow others could use? Share it with the community,
+                    or keep a private catalog for your team.
+                </p>
+            </div>
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="contrib-card">
+                        <Icon name="mdi:source-pull" class="contrib-icon" />
+                        <h3>Contribute to the public library</h3>
+                        <ol>
+                            <li>
+                                Fork the <a
+                                    href="https://github.com/kestra-io/blueprints"
+                                    target="_blank"
+                                    rel="noopener">kestra-io/blueprints</a
+                                > repository.
+                            </li>
+                            <li>
+                                Add your flow as a YAML file with an{" "}
+                                <code>extend</code> block for its title,
+                                description, and tags.
+                            </li>
+                            <li>
+                                Open a pull request. Once merged, it appears
+                                here with its topology and a copy button.
+                            </li>
+                        </ol>
+                        <a
+                            href="/docs/contribute-to-kestra/docs-contributor-guide#contribute-to-kestra-blueprints"
+                            class="see-more"
+                        >
+                            Read the contributor guide
+                            <Icon
+                                name="mdi:chevron-right"
+                                class="see-more-icon"
+                            />
+                        </a>
+                    </div>
                 </div>
-            </BlueprintLists>
-        )
-    }
-    {
-        !hasActiveFilters && (
-            <SeeHow
-                cta={{
-                    text: "Get Started",
-                    href: "/get-started",
-                }}
-            >
-                <Fragment slot="title">
-                    Ready to orchestrate your stack?
-                </Fragment>
-                Copy a blueprint, adapt it to your stack, and ship your first
-                flow in minutes.
-            </SeeHow>
-        )
-    }
-    {!hasActiveFilters && <Faq items={ITEMS} client:visible />}
+                <div class="col-lg-6">
+                    <div class="contrib-card">
+                        <Icon name="mdi:lock-outline" class="contrib-icon" />
+                        <h3>Keep private blueprints for your team</h3>
+                        <p>
+                            With Custom Blueprints in Kestra Enterprise and
+                            Cloud, you publish your own templates inside your
+                            instance. Teams start from your approved patterns,
+                            with your conventions, plugins, and guardrails
+                            already in place.
+                        </p>
+                        <a
+                            href="/docs/enterprise/governance/custom-blueprints"
+                            class="see-more"
+                        >
+                            Learn about Custom Blueprints
+                            <Icon
+                                name="mdi:chevron-right"
+                                class="see-more-icon"
+                            />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <Faq items={ITEMS} client:visible />
 </Layout>
 
 <style lang="scss">
@@ -650,49 +515,14 @@ const description =
         background: var(--ks-background-secondary);
     }
 
-    .text-center {
-        p {
-            color: var(--ks-content-tertiary);
-        }
-    }
-
-    .tool-results {
-        .results-count {
-            color: var(--ks-content-primary);
-            margin-bottom: 1.5rem;
-        }
-
-        .tool-group {
-            margin-bottom: 2.5rem;
-
-            &:last-child {
-                margin-bottom: 0;
-            }
-        }
-
-        .tool-group-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 0.5rem 1rem;
-            margin-bottom: 1rem;
-
-            h2 {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.5rem;
-                margin: 0;
-                font-size: $font-size-xl;
-                color: var(--ks-content-primary);
-
-                .group-icon {
-                    width: 1.375rem;
-                    height: 1.375rem;
-                    color: var(--ks-content-link);
-                }
-            }
-        }
+    .eyebrow {
+        display: inline-block;
+        margin-bottom: 0.5rem;
+        font-size: $font-size-xs;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ks-content-link);
     }
 
     .see-more {
@@ -704,7 +534,6 @@ const description =
         font-weight: 600;
         color: var(--ks-content-link);
         text-decoration: none;
-        white-space: nowrap;
 
         .see-more-icon {
             width: 1.125rem;
@@ -728,7 +557,7 @@ const description =
             color: $white;
 
             @include media-breakpoint-up(lg) {
-                min-height: 460px;
+                min-height: 420px;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
@@ -740,144 +569,381 @@ const description =
             }
         }
 
+        .eyebrow {
+            color: rgba(255, 255, 255, 0.75);
+        }
+
         h1 {
-            margin-bottom: 0.5rem;
+            max-width: 18ch;
+            margin-bottom: 0.75rem;
             color: $white;
         }
 
         p {
-            color: rgba(255, 255, 255, 0.75);
-            font-size: $font-size-lg;
+            max-width: 60ch;
             margin-bottom: 0;
+            font-size: $font-size-lg;
+            color: rgba(255, 255, 255, 0.8);
         }
 
-        .bp-hero-search {
-            margin-top: 1.5rem;
-            max-width: 640px;
-        }
-
-        .quick-filters {
+        .hero-ctas {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 1rem;
-
-            @include media-breakpoint-up(lg) {
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                scrollbar-width: none;
-
-                &::-webkit-scrollbar {
-                    display: none;
-                }
-            }
-        }
-
-        .quick-filter {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.375rem;
-            padding: 0.375rem 1rem;
-            border-radius: 2rem;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: rgba(255, 255, 255, 0.85);
-            font-size: $font-size-sm;
-            font-weight: 600;
-            white-space: nowrap;
-            flex-shrink: 0;
-            text-decoration: none;
-            transition: all 0.2s ease;
-
-            .quick-filter-icon {
-                font-size: 1rem;
-                width: 1rem;
-                height: 1rem;
-            }
-
-            &:hover {
-                border-color: rgba(255, 255, 255, 0.6);
-                color: $white;
-            }
-
-            &.active {
-                border-color: var(--ks-border-active);
-                background: var(--ks-background-tag-category);
-                color: var(--ks-content-tag-category);
-            }
+            gap: 0.75rem;
+            margin-top: 1.75rem;
         }
     }
 
-    .bp-row {
-        padding: $rem-1 0 $rem-2;
+    .bp-section {
+        padding: $rem-2 0;
 
         .container-xxl {
             padding-inline: $rem-1;
         }
 
         h2 {
-            margin-bottom: 0.25rem;
             color: var(--ks-content-primary);
         }
 
         p {
             color: var(--ks-content-secondary);
-            margin-bottom: 1rem;
+        }
+
+        .section-head {
+            margin-bottom: 1.5rem;
+
+            h2 {
+                margin-bottom: 0.25rem;
+            }
+
+            p {
+                margin: 0;
+                max-width: 65ch;
+            }
         }
     }
 
-    .bp-categories {
-        .category-tiles {
+    .bp-what {
+        padding-top: $rem-1;
+
+        .what-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
         }
 
-        .category-tile {
+        .what-item {
             display: flex;
             flex-direction: column;
+            gap: 0.375rem;
+
+            h2 {
+                margin: 0;
+                font-size: $font-size-lg;
+            }
+
+            p {
+                margin: 0;
+                font-size: $font-size-sm;
+            }
+        }
+
+        .what-icon {
+            width: 1.75rem;
+            height: 1.75rem;
+            color: var(--ks-content-link);
+        }
+    }
+
+    .bp-pillars {
+        background: var(--ks-background-secondary);
+
+        .pillar + .pillar {
+            margin-top: 2.5rem;
+            padding-top: 2.5rem;
+            border-top: 1px solid var(--ks-border-secondary);
+        }
+
+        .pillar-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 0.75rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .pillar-title {
+            display: flex;
             align-items: flex-start;
-            gap: 0.5rem;
-            padding: 1.5rem;
+            gap: 0.875rem;
+
+            h3 {
+                margin: 0 0 0.125rem;
+                font-size: $font-size-xl;
+                color: var(--ks-content-primary);
+            }
+
+            p {
+                margin: 0;
+                max-width: 60ch;
+                font-size: $font-size-sm;
+            }
+        }
+
+        .pillar-icon {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: $border-radius-lg;
+            background: var(--ks-background-tag-category);
+            color: var(--ks-content-link);
+
+            svg {
+                width: 1.375rem;
+                height: 1.375rem;
+            }
+        }
+    }
+
+    .bp-library {
+        .library-card {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            padding: 2rem;
             border-radius: $border-radius-lg;
             border: 1px solid var(--ks-border-secondary);
             background: var(--ks-background-primary);
             box-shadow: 2px 3px 16px 0 var(--ks-shadows-light);
+
+            @include media-breakpoint-up(lg) {
+                grid-template-columns: 3fr 2fr;
+                align-items: center;
+                padding: 2.5rem 3rem;
+            }
+        }
+
+        .library-text {
+            h2 {
+                margin-bottom: 0.5rem;
+            }
+
+            p {
+                margin-bottom: 1.25rem;
+                max-width: 60ch;
+            }
+        }
+
+        .library-links-label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-size: $font-size-sm;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.875rem;
+            border-radius: 2rem;
+            border: 1px solid var(--ks-border-secondary);
+            font-size: $font-size-sm;
+            font-weight: 600;
+            color: var(--ks-content-primary);
             text-decoration: none;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease;
 
-            .tile-icon {
-                font-size: 1.75rem;
-                width: 1.75rem;
-                height: 1.75rem;
+            .chip-icon {
+                width: 1rem;
+                height: 1rem;
                 color: var(--ks-content-link);
-            }
-
-            .tile-name {
-                font-weight: 700;
-                font-size: $font-size-md;
-                color: var(--ks-content-primary);
-            }
-
-            .tile-blurb {
-                margin: 0;
-                font-size: $font-size-sm;
-                line-height: 1.4;
-                color: var(--ks-content-secondary);
-            }
-
-            .tile-count {
-                margin-top: auto;
-                padding-top: 0.5rem;
-                font-size: $font-size-xs;
-                font-weight: 600;
-                color: var(--ks-content-tertiary);
             }
 
             &:hover {
                 border-color: var(--ks-border-active);
-                box-shadow: 2px 6px 20px 0 var(--ks-shadows-light);
-                transform: translateY(-2px);
             }
+        }
+    }
+
+    .bp-copilot {
+        background: var(--ks-background-secondary);
+
+        h2 {
+            margin-bottom: 0.75rem;
+        }
+
+        .steps {
+            list-style: none;
+            padding: 0;
+            margin: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+
+            li {
+                display: flex;
+                gap: 0.875rem;
+                align-items: flex-start;
+            }
+
+            strong {
+                display: block;
+                color: var(--ks-content-primary);
+            }
+
+            span:not(.step-num) {
+                font-size: $font-size-sm;
+                color: var(--ks-content-secondary);
+            }
+        }
+
+        .step-num {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 50%;
+            background: var(--ks-background-button-primary);
+            color: $white;
+            font-size: $font-size-sm;
+            font-weight: 700;
+        }
+
+        .shots {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .shot {
+            margin: 0;
+
+            :global(img) {
+                display: block;
+                width: 100%;
+                height: auto;
+                border-radius: $border-radius-lg;
+                border: 1px solid var(--ks-border-secondary);
+                box-shadow: 2px 3px 16px 0 var(--ks-shadows-light);
+            }
+
+            figcaption {
+                margin-top: 0.5rem;
+                font-size: $font-size-xs;
+                color: var(--ks-content-tertiary);
+            }
+        }
+    }
+
+    .bp-mcp {
+        h2 {
+            margin-bottom: 0.75rem;
+        }
+
+        .terminal {
+            padding: 1.5rem;
+            border-radius: $border-radius-lg;
+            background: #111113;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 2px 3px 16px 0 var(--ks-shadows-light);
+        }
+
+        .terminal-label {
+            margin-bottom: 0.5rem;
+            font-size: $font-size-xs;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        pre {
+            margin: 0 0 1.25rem;
+            padding: 0.875rem 1rem;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow-x: auto;
+
+            code {
+                font-size: $font-size-sm;
+                color: #e0d7ff;
+                white-space: pre;
+            }
+        }
+
+        .prompt {
+            margin: 0;
+            font-size: $font-size-sm;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.85);
+        }
+    }
+
+    .bp-contribute {
+        background: var(--ks-background-secondary);
+
+        .contrib-card {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1.75rem;
+            border-radius: $border-radius-lg;
+            border: 1px solid var(--ks-border-secondary);
+            background: var(--ks-background-primary);
+
+            h3 {
+                margin: 0;
+                font-size: $font-size-lg;
+                color: var(--ks-content-primary);
+            }
+
+            p,
+            ol {
+                margin: 0;
+                font-size: $font-size-sm;
+                color: var(--ks-content-secondary);
+            }
+
+            ol {
+                padding-left: 1.25rem;
+                display: flex;
+                flex-direction: column;
+                gap: 0.375rem;
+            }
+
+            a:not(.see-more) {
+                color: var(--ks-content-link);
+            }
+
+            code {
+                font-size: 0.9em;
+            }
+
+            .see-more {
+                margin-top: auto;
+                padding-top: 0.5rem;
+            }
+        }
+
+        .contrib-icon {
+            width: 1.75rem;
+            height: 1.75rem;
+            color: var(--ks-content-link);
         }
     }
 </style>

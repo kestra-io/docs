@@ -1,0 +1,465 @@
+---
+export const prerender = false
+
+import { Icon } from "astro-icon/components"
+import { $fetchApiCached } from "~/utils/fetch"
+import Layout from "~/components/layout.astro"
+import BlueprintCard from "~/components/layout/BlueprintCard.astro"
+import BlueprintLists from "~/components/blueprints/BlueprintLists.vue"
+import TokenSearch from "~/components/blueprints/TokenSearch.vue"
+import { visibleTags } from "~/utils/blueprints/visibleTags"
+import { splitTagsByAxis } from "~/utils/blueprints/useCaseTags"
+import { categoryTileMetaFor } from "~/utils/blueprints/categoryMeta"
+import { fetchCompleteCatalog } from "~/utils/blueprints/catalog"
+import { blueprintHasSubtag } from "~/utils/blueprints/subtags"
+import {
+    fetchToolIndex,
+    fetchCoreToolIndex,
+    blueprintUsesTool,
+} from "~/utils/blueprints/toolIndex"
+
+const BASE_PATH = "/blueprints/search"
+const PAGE_SIZES = [12, 24, 48, 96]
+const DEFAULT_SIZE = 24
+
+// --- URL state -------------------------------------------------------------
+
+const params = Astro.url.searchParams
+const q = params.get("q")?.trim() || undefined
+const sort = params.get("sort") === "Z-A" ? "Z-A" : "A-Z"
+const requestedSize = Number(params.get("size"))
+const size = PAGE_SIZES.includes(requestedSize) ? requestedSize : DEFAULT_SIZE
+const tagsSelected = params.get("tags") ?? undefined
+const toolsSelected = params.get("tools") ?? undefined
+
+const splitList = (value?: string) =>
+    value
+        ? value
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean)
+        : []
+const tagNames = splitList(tagsSelected)
+const toolNames = splitList(toolsSelected)
+
+// --- Data ------------------------------------------------------------------
+
+const [tags, fullCatalog] = await Promise.all([
+    $fetchApiCached<BlueprintTag[]>(`/blueprints/versions/latest/tags`).catch(
+        () => [] as BlueprintTag[],
+    ),
+    fetchCompleteCatalog(),
+])
+const { categoryTags } = splitTagsByAxis(visibleTags(tags ?? []))
+const [toolIndex, coreToolIndex] = await Promise.all([
+    fetchToolIndex(fullCatalog),
+    fetchCoreToolIndex(fullCatalog),
+])
+
+// --- Filters ---------------------------------------------------------------
+
+const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+const findTag = (name: string) => (tags ?? []).find((t) => sameName(t.name, name))
+const isCategoryName = (name: string) =>
+    categoryTags.some((t) => sameName(t.name, name))
+
+// One category at a time. Old multi-category links keep the first one.
+const activeCategory = categoryTags.find((t) =>
+    tagNames.some((name) => sameName(name, t.name)),
+)
+// Anything else in ?tags= (a non-category tag such as "Getting Started", or a
+// sub-tag such as "dbt" from older links) still filters, and is kept when the
+// category pills are switched.
+const extraTagNames = tagNames.filter((name) => !isCategoryName(name))
+const extraTagIds = extraTagNames
+    .map((name) => findTag(name)?.id)
+    .filter((id): id is string => Boolean(id))
+const subtagNames = extraTagNames.filter((name) => !findTag(name))
+
+// Older links (blog posts, /blueprints?tags=dbt) put tool names in ?tags=.
+// A name that is neither a tag nor a sub-tag on any blueprint becomes a
+// keyword instead of silently returning nothing. Bare numeric ids from the
+// previous site are dropped.
+const unknownTagNames = subtagNames.filter(
+    (name) => !fullCatalog.some((b) => blueprintHasSubtag(b, name)),
+)
+if (unknownTagNames.length > 0) {
+    const fixed = new URLSearchParams(params)
+    const keptTags = tagNames.filter((name) => !unknownTagNames.includes(name))
+    if (keptTags.length) fixed.set("tags", keptTags.join(","))
+    else fixed.delete("tags")
+    const keywords = unknownTagNames.filter((name) => !/^\d+$/.test(name))
+    const nextQ = [q, ...keywords].filter(Boolean).join(" ")
+    if (nextQ) fixed.set("q", nextQ)
+    fixed.delete("page")
+    const qs = fixed.toString()
+    return Astro.redirect(qs ? `${BASE_PATH}?${qs}` : BASE_PATH, 302)
+}
+
+const selectedTools = toolNames
+    .map((name) => [...toolIndex, ...coreToolIndex].find((t) => t.name === name))
+    .filter((t): t is (typeof toolIndex)[number] => t !== undefined)
+
+const qWords = (q ?? "").toLowerCase().split(/\s+/).filter(Boolean)
+
+// Everything except the category: the category pills count against this set,
+// so each pill shows how many results picking it would give.
+const matchesNonCategory = (b: Blueprint) => {
+    if (!extraTagIds.every((id) => b.tags?.includes(id))) return false
+    if (!subtagNames.every((name) => blueprintHasSubtag(b, name))) return false
+    if (!selectedTools.every((t) => blueprintUsesTool(b, t.pluginClass))) {
+        return false
+    }
+    if (qWords.length) {
+        const haystack =
+            `${b.title} ${b.shortDescription ?? ""} ${b.description ?? ""}`.toLowerCase()
+        if (!qWords.every((word) => haystack.includes(word))) return false
+    }
+    return true
+}
+
+const baseResults = fullCatalog.filter(matchesNonCategory)
+const categoryCounts = new Map(
+    categoryTags.map((t) => [
+        t.id,
+        baseResults.filter((b) => b.tags?.includes(t.id ?? "")).length,
+    ]),
+)
+const filtered = activeCategory
+    ? baseResults.filter((b) => b.tags?.includes(activeCategory.id ?? ""))
+    : baseResults
+
+// Sort the whole result set before paging, so A-Z holds across pages.
+const sorted = filtered
+    .slice()
+    .sort((a, b) =>
+        sort === "Z-A"
+            ? b.title.localeCompare(a.title)
+            : a.title.localeCompare(b.title),
+    )
+const total = sorted.length
+const totalPages = Math.max(1, Math.ceil(total / size))
+const requestedPage = Number(params.get("page")) || 1
+const page = Math.min(Math.max(1, Math.floor(requestedPage)), totalPages)
+const blueprints = sorted.slice((page - 1) * size, page * size)
+
+// --- Links -----------------------------------------------------------------
+
+function searchHref(next: { category?: string | null; q?: string | null }) {
+    const out = new URLSearchParams()
+    const category =
+        next.category === undefined ? activeCategory?.name : next.category
+    const nextTags = [...extraTagNames, ...(category ? [category] : [])]
+    if (nextTags.length) out.set("tags", nextTags.join(","))
+    const nextQ = next.q === undefined ? q : next.q
+    if (nextQ) out.set("q", nextQ)
+    if (toolNames.length) out.set("tools", toolNames.join(","))
+    if (sort !== "A-Z") out.set("sort", sort)
+    if (size !== DEFAULT_SIZE) out.set("size", String(size))
+    const qs = out.toString()
+    return qs ? `${BASE_PATH}?${qs}` : BASE_PATH
+}
+
+const pills = [
+    {
+        name: "All categories",
+        icon: "mdi:view-grid-outline",
+        count: baseResults.length,
+        active: !activeCategory,
+        href: searchHref({ category: null }),
+    },
+    ...categoryTags.map((t) => ({
+        name: t.name,
+        icon: categoryTileMetaFor(t.name)?.icon ?? "mdi:tag-outline",
+        count: categoryCounts.get(t.id) ?? 0,
+        active: activeCategory?.id === t.id,
+        href: searchHref({ category: t.name }),
+    })),
+]
+
+const hasNarrowing = Boolean(q || toolNames.length || extraTagNames.length)
+const scopeLabel = activeCategory ? activeCategory.name : "all categories"
+
+const title = activeCategory
+    ? `${activeCategory.name} Blueprints: Search the Kestra Template Library`
+    : "Search All Blueprints: The Kestra Workflow Template Library"
+const description =
+    "Search and filter Kestra's full library of workflow templates by category, keyword, or plugin. Copy the YAML and run in minutes."
+---
+
+<Layout {title} {description}>
+    <section class="bps-top">
+        <div class="container-xxl">
+            <a href="/blueprints" class="bps-back">
+                <Icon name="mdi:chevron-left" class="bps-back-icon" />
+                Blueprints overview
+            </a>
+            <h1>All blueprints</h1>
+
+            <nav class="bps-block" aria-labelledby="bps-categories-label">
+                <h2 id="bps-categories-label" class="bps-label">
+                    Browse by category
+                </h2>
+                <ul class="pills">
+                    {
+                        pills.map((pill) => (
+                            <li>
+                                <a
+                                    href={pill.href}
+                                    rel={pill.href.includes("?") ? "nofollow" : undefined}
+                                    class:list={["pill", { active: pill.active }]}
+                                    aria-current={pill.active ? "true" : undefined}
+                                >
+                                    <Icon name={pill.icon} class="pill-icon" />
+                                    {pill.name}
+                                    <span class="pill-count">{pill.count}</span>
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </nav>
+
+            <div class="bps-block">
+                <h2 class="bps-label">
+                    Search within {scopeLabel}
+                    <span class="optional">Optional</span>
+                </h2>
+                <div class="bps-search">
+                    <TokenSearch
+                        {q}
+                        {tagsSelected}
+                        tools={toolsSelected}
+                        {toolIndex}
+                        {coreToolIndex}
+                        mode="search"
+                        autofocus={false}
+                        client:idle
+                    />
+                </div>
+                {
+                    extraTagNames.length > 0 && (
+                        <p class="bps-extra">
+                            Also filtered by {extraTagNames.join(", ")}.{" "}
+                            <a
+                                href={(() => {
+                                    const out = new URLSearchParams()
+                                    if (activeCategory) out.set("tags", activeCategory.name)
+                                    if (q) out.set("q", q)
+                                    if (toolNames.length) out.set("tools", toolNames.join(","))
+                                    const qs = out.toString()
+                                    return qs ? `${BASE_PATH}?${qs}` : BASE_PATH
+                                })()}
+                                rel="nofollow"
+                            >
+                                Remove
+                            </a>
+                        </p>
+                    )
+                }
+            </div>
+        </div>
+    </section>
+
+    <BlueprintLists
+        {q}
+        {tags}
+        {total}
+        {blueprints}
+        sortBy={sort}
+        currentPage={page}
+        itemsPerPage={size}
+        currentUrl={Astro.request.url}
+        {tagsSelected}
+        client:idle
+    >
+        <div class="row g-3">
+            {
+                blueprints.length > 0 ? (
+                    blueprints.map((blueprint) => (
+                        <div class="col-md-6 col-xl-4">
+                            <BlueprintCard
+                                {blueprint}
+                                {tags}
+                                href={`/blueprints/${blueprint.id}`}
+                            />
+                        </div>
+                    ))
+                ) : (
+                    <div class="col-12 text-center py-5 empty">
+                        <h3>No blueprints match.</h3>
+                        <p>
+                            {hasNarrowing
+                                ? `Nothing in ${scopeLabel} matches your search. Try a different keyword or plugin, or search all categories.`
+                                : `There are no blueprints in ${scopeLabel} yet.`}
+                        </p>
+                        <div class="empty-actions">
+                            {activeCategory && hasNarrowing && (
+                                <a
+                                    href={searchHref({ category: null })}
+                                    rel="nofollow"
+                                    class="btn btn-primary"
+                                >
+                                    Search all categories
+                                </a>
+                            )}
+                            <a href={BASE_PATH} class="btn btn-secondary">
+                                Clear all filters
+                            </a>
+                        </div>
+                    </div>
+                )
+            }
+        </div>
+    </BlueprintLists>
+</Layout>
+
+<style lang="scss">
+    .bps-top {
+        padding: $rem-2 0 0;
+
+        .container-xxl {
+            padding-inline: $rem-1;
+        }
+
+        h1 {
+            margin: 0 0 1.5rem;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    .bps-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.125rem;
+        margin-bottom: 0.75rem;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-link);
+        text-decoration: none;
+
+        .bps-back-icon {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+    }
+
+    .bps-block + .bps-block {
+        margin-top: 1.5rem;
+    }
+
+    .bps-label {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin: 0 0 0.75rem;
+        font-size: $font-size-sm;
+        font-weight: 700;
+        color: var(--ks-content-primary);
+
+        .optional {
+            font-size: $font-size-xs;
+            font-weight: 400;
+            color: var(--ks-content-tertiary);
+        }
+    }
+
+    .pills {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border-radius: 2rem;
+        border: 1px solid var(--ks-border-secondary);
+        background: var(--ks-background-primary);
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease;
+
+        .pill-icon {
+            width: 1rem;
+            height: 1rem;
+            color: var(--ks-content-link);
+        }
+
+        .pill-count {
+            min-width: 1.75rem;
+            padding: 0.0625rem 0.5rem;
+            border-radius: 1rem;
+            background: var(--ks-background-secondary);
+            font-size: $font-size-xs;
+            font-weight: 600;
+            text-align: center;
+            color: var(--ks-content-secondary);
+        }
+
+        &:hover {
+            border-color: var(--ks-border-active);
+        }
+
+        &.active {
+            border-color: var(--ks-border-active);
+            background: var(--ks-background-button-primary);
+            color: $white;
+
+            .pill-icon {
+                color: $white;
+            }
+
+            .pill-count {
+                background: rgba(255, 255, 255, 0.2);
+                color: $white;
+            }
+        }
+    }
+
+    .bps-search {
+        max-width: 640px;
+    }
+
+    .bps-extra {
+        margin: 0.5rem 0 0;
+        font-size: $font-size-sm;
+        color: var(--ks-content-secondary);
+
+        a {
+            color: var(--ks-content-link);
+        }
+    }
+
+    .empty {
+        h3 {
+            color: var(--ks-content-primary);
+        }
+
+        p {
+            color: var(--ks-content-tertiary);
+        }
+
+        .empty-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+    }
+</style>

@@ -82,7 +82,7 @@ The final task, export_result, uses Kestra's CsvWriter plugin to convert the res
 
 ## Exploring Further with Kestra and DuckDB
 
-For those who are interested in exploring more about the capabilities and use cases of Kestra and DuckDB, the [Blueprints](/blueprints?q=duck) provides valuable resources and pre-built workflows that you can use as a starting point for your own tasks.
+For those who are interested in exploring more about the capabilities and use cases of Kestra and DuckDB, the [Blueprints](/blueprints/search?q=duck) provides valuable resources and pre-built workflows that you can use as a starting point for your own tasks.
 
 ![duckdb blueprints](./blueprints-DuckDB.png)
 

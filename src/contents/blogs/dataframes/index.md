@@ -219,7 +219,7 @@ It's also worth mentioning that DuckDB integrates exceptionally well with Polars
 ![dataframes_polars_duckdb](./dataframes_polars_duckdb.png)
 
 
-**What about distributed compute?** DuckDB is an in-process single-node database. MotherDuck is a SaaS service that scales DuckDB to the cloud. Check our [DuckDB vs. MotherDuck](../duckdb-vs-motherduck/index.md) guide and our [blueprints](/blueprints?q=duckdb) to learn more about various DuckDB use cases for scheduled ETL and event-driven workflows.
+**What about distributed compute?** DuckDB is an in-process single-node database. MotherDuck is a SaaS service that scales DuckDB to the cloud. Check our [DuckDB vs. MotherDuck](../duckdb-vs-motherduck/index.md) guide and our [blueprints](/blueprints/search?q=duckdb) to learn more about various DuckDB use cases for scheduled ETL and event-driven workflows.
 
 Speaking of scaling your dataframes, let's cover Modin, Ponder, Fugue, and Daft next.
 
