@@ -1,0 +1,226 @@
+---
+import PixelEdges from "~/components/about/PixelEdges.astro"
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+
+const totalPlugins = await fetchTotalPluginsCount()
+
+const PLUGINS = [
+    ["aws", "aws", "AWS"],
+    ["gcp", "gcp", "Google Cloud"],
+    ["azure", "azure", "Azure"],
+    ["kubernetes", "kubernetes", "Kubernetes"],
+    ["docker", "docker", "Docker"],
+    ["terraform", "terraform", "Terraform"],
+    ["ansible", "ansible", "Ansible"],
+    ["databricks", "databricks", "Databricks"],
+    ["jdbc-snowflake", "jdbc.snowflake", "Snowflake"],
+    ["jdbc-postgres", "jdbc.postgresql", "PostgreSQL"],
+    ["jdbc-duckdb", "jdbc.duckdb", "DuckDB"],
+    ["jdbc-clickhouse", "jdbc.clickhouse", "ClickHouse"],
+    ["dbt", "dbt", "dbt"],
+    ["airbyte", "airbyte", "Airbyte"],
+    ["fivetran", "fivetran", "Fivetran"],
+    ["dlt", "dlt", "dlt"],
+    ["kafka", "kafka", "Kafka"],
+    ["spark", "spark", "Spark"],
+    ["mongodb", "mongodb", "MongoDB"],
+    ["elasticsearch", "elasticsearch", "Elasticsearch"],
+    ["openai", "openai", "OpenAI"],
+    ["anthropic", "anthropic", "Anthropic"],
+    ["slack", "slack", "Slack"],
+    ["github", "github", "GitHub"],
+].map(([artifact, group, label]) => ({
+    href: `/plugins/plugin-${artifact}`,
+    icon: `/icons/io.kestra.plugin.${group}.svg`,
+    label,
+}))
+---
+
+<section class="gs-plugins" aria-labelledby="gs-plugins-h">
+    <PixelEdges left="cluster" right="tall" />
+    <Rails bottom="none">
+        <header>
+            <div>
+                <h2 id="gs-plugins-h">
+                    {totalPlugins}+ Plugins
+                    <span>That Integrate With Your Stack</span>
+                </h2>
+                <p>
+                    Connect with third-party systems, data sources, and
+                    applications. And if you require a custom integration, our
+                    platform makes it easy to build custom plugins.
+                </p>
+            </div>
+            <a href="/plugins" class="btn-ghost">
+                See all plugins
+                <Icon name="mdi:chevron-right" />
+            </a>
+        </header>
+        <ul class="wall">
+            {PLUGINS.map((plugin) => (
+                <li>
+                    <a href={plugin.href}>
+                        <img
+                            data-theme-responsive
+                            src={plugin.icon}
+                            alt=""
+                            width="40"
+                            height="40"
+                            loading="lazy"
+                            decoding="async"
+                        />
+                        <span>{plugin.label}</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </Rails>
+</section>
+
+<script>
+    import { updateThemeIcons, watchThemeIcons } from "~/utils/themeIcons"
+
+    updateThemeIcons()
+    watchThemeIcons()
+</script>
+
+<style lang="scss">
+    .gs-plugins {
+        position: relative;
+    }
+
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem 3rem;
+        margin-bottom: 4rem;
+
+        @include media-breakpoint-down(md) {
+            margin-bottom: 3rem;
+        }
+
+        h2 {
+            max-width: 14em;
+            margin: 0;
+            font-size: clamp(2rem, 3.6vw, 3rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            text-wrap: balance;
+            color: var(--ks-content-primary);
+
+            span {
+                color: var(--ks-content-tertiary);
+            }
+        }
+
+        p {
+            max-width: 36rem;
+            margin: 1.25rem 0 0;
+            font-size: 1.125rem;
+            line-height: 1.55;
+            text-wrap: pretty;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .wall {
+        --rule: var(--ks-border-primary);
+
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 1px;
+        margin: 0 calc(-1 * var(--inset));
+        padding: 0;
+        border-top: 1px solid var(--rule);
+        background: var(--rule);
+        list-style: none;
+
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            margin-inline: 0;
+            border-inline: 1px solid var(--rule);
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+
+        @include media-breakpoint-down(md) {
+            margin-inline: calc(-1 * var(--inset));
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+
+            li:nth-child(n + 17) {
+                display: none;
+            }
+        }
+    }
+
+    li {
+        background: var(--ks-background-body);
+    }
+
+    .wall a {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        transition: background-color 0.3s ease;
+
+        img {
+            width: 2.5rem;
+            height: 2.5rem;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+
+            @include media-breakpoint-down(sm) {
+                width: 2rem;
+                height: 2rem;
+            }
+        }
+
+        span {
+            position: absolute;
+            inset: auto 0 0.625rem;
+            overflow: hidden;
+            padding-inline: 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            text-align: center;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--ks-content-secondary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: var(--ks-background-secondary);
+
+            img {
+                transform: translateY(-0.375rem);
+            }
+
+            span {
+                opacity: 1;
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .wall a,
+        .wall a img,
+        .wall a span {
+            transition: none;
+        }
+    }
+</style>

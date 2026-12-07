@@ -6,7 +6,7 @@ import SetupSteps from "~/components/get-started/SetupSteps.astro"
 import RunAnywhere from "~/components/get-started/RunAnywhere.astro"
 import DemoPreview from "~/components/get-started/DemoPreview.astro"
 import Blueprints from "~/components/get-started/Blueprints.astro"
-import PluginsBlock from "~/components/common/PluginsBlock.astro"
+import Plugins from "~/components/get-started/Plugins.astro"
 import RunKestra from "~/components/home/RunKestra.astro"
 import Customers, { type Story } from "~/components/home/Customers.astro"
 import { flat } from "~/components/home/flatLogo"
@@ -116,7 +116,7 @@ const description =
         <SetupSteps />
         <RunAnywhere />
         <DemoPreview />
-        <PluginsBlock />
+        <Plugins />
         <Blueprints {blueprints} {tags} total={totalBlueprints} />
         <Customers stories={STORIES} foot={false}>
             <Fragment slot="title">
