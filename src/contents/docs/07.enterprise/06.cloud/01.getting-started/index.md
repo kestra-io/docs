@@ -49,7 +49,7 @@ Three getting-started blueprints run successfully on the first execution with pu
 | [AI enrichment](https://kestra.io/blueprints/getting-started-ai-enrichment) | AI / LLM work | Fetch records → log a preview; add a key to summarize and classify |
 | [Automation](https://kestra.io/blueprints/getting-started-automation) | Alerts / ops | Call an API → log the response; add a Slack alert and a trigger |
 
-In your instance: go to **Flows → Create → Blueprints**, pick one, **Save**, then **Execute**. Open the run and review the **Logs**, the **Gantt** timeline, and each task's **Outputs**. Edit, execute, review the run: that's the core loop.
+In your instance: go to **Flows → Create → Blueprints**, pick one, **Save**, then **Execute**. Open the run and review the **Logs**, the **Gantt** timeline, and each task's outputs on the **Input/Output** tab. Edit, execute, review the run: that's the core loop.
 
 Hundreds more are available in the [blueprints library](https://kestra.io/blueprints). The [AI Copilot](../../../develop-with-ai/01.ai-copilot/index.md) can also write a flow from a plain-English description.
 
