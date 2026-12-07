@@ -33,11 +33,21 @@ const COMPANY_PROPERTIES = [
     "lead_tier",
     "numberofemployees",
 ]
-const CONTACT_ATTEMPTS = 3
-const CONTACT_RETRY_MS = 1500
+const CONTACT_ATTEMPTS = 4
+const CONTACT_RETRY_MS = 1000
+const ENRICHED_PROPERTIES = [
+    "hs_country_code",
+    "country",
+    "lead_tier",
+    "numberofemployees",
+]
 
 const wait = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+function isEnriched(properties?: Properties) {
+    return ENRICHED_PROPERTIES.some((name) => Boolean(properties?.[name]))
+}
 
 function hubspotClient(token: string, fetchFn: typeof fetch) {
     const headers = {
@@ -91,6 +101,7 @@ function hubspotClient(token: string, fetchFn: typeof fetch) {
             email: string,
             sleep: (ms: number) => Promise<void>,
         ) {
+            let latest: Properties | undefined
             for (let attempt = 1; attempt <= CONTACT_ATTEMPTS; attempt++) {
                 if (attempt > 1) await sleep(CONTACT_RETRY_MS)
                 const contact = await request<{
@@ -105,9 +116,10 @@ function hubspotClient(token: string, fetchFn: typeof fetch) {
                 const company = await request<{ properties?: Properties }>(
                     `${HUBSPOT_API}/companies/${companyId}?properties=${COMPANY_PROPERTIES.join(",")}`,
                 )
-                return company?.properties
+                latest = company?.properties ?? latest
+                if (isEnriched(latest)) return latest
             }
-            return undefined
+            return latest
         },
     }
 }
@@ -142,8 +154,10 @@ export async function resolveHqRouting(
     const client = hubspotClient(input.token, deps.fetch ?? fetch)
 
     let properties = await client.companyByDomain(domain)
-    if (!properties && (await input.submitted)) {
-        properties = await client.companyViaContact(email, deps.sleep ?? wait)
+    if (!isEnriched(properties) && (await input.submitted)) {
+        properties =
+            (await client.companyViaContact(email, deps.sleep ?? wait)) ??
+            properties
     }
     return properties ? toRouting(properties, input.employees) : undefined
 }

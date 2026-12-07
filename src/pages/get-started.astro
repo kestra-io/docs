@@ -1,14 +1,27 @@
 ---
 import Layout from "~/components/layout.astro"
+import PageShell from "~/components/home/PageShell.astro"
 import Hero from "~/components/get-started/Hero.astro"
 import SetupSteps from "~/components/get-started/SetupSteps.astro"
 import RunAnywhere from "~/components/get-started/RunAnywhere.astro"
 import DemoPreview from "~/components/get-started/DemoPreview.astro"
-import SeeHow from "~/components/common/SeeHow.astro"
-import Differentiators from "~/components/get-started/Differentiators.astro"
-import BlueprintsGrid from "~/components/common/BlueprintsGrid.astro"
-import GoFurther from "~/components/get-started/GoFurther.astro"
-import Testimonial from "~/components/home/Testimonial.astro"
+import Blueprints from "~/components/get-started/Blueprints.astro"
+import Plugins from "~/components/get-started/Plugins.astro"
+import RunKestra from "~/components/home/RunKestra.astro"
+import Customers, { type Story } from "~/components/home/Customers.astro"
+import { flat } from "~/components/home/flatLogo"
+import jpmorganPhoto from "~/components/home/assets/customers/jpmorgan.jpg"
+import applePhoto from "~/components/home/assets/customers/apple.jpg"
+import filaPhoto from "~/components/home/assets/customers/fila.jpg"
+import manufacturerPhoto from "~/components/enterprise/assets/manufacturer.jpg"
+import pharmacyPhoto from "~/contents/customer-stories/modernizing-mission-critical-workflows-in-a-highly-regulated-environment/hero.jpg"
+import leroyMerlinPhoto from "~/contents/customer-stories/datamesh-at-scale-increased-its-data-production-by-900percent/hero.jpeg"
+import jpmorgan from "~/assets/teams/jpmorgan.svg?raw"
+import fortune500 from "~/components/enterprise/assets/fortune500.svg?raw"
+import pharmacy from "~/contents/customer-stories/modernizing-mission-critical-workflows-in-a-highly-regulated-environment/logo.svg?raw"
+import apple from "~/contents/customer-stories/apple-ml-team-orchestrates-large-scale-data-pipelines-with-kestra/logo.svg?raw"
+import fila from "~/contents/customer-stories/erp-transformation-smarter-faster-fully-automated/logo.svg?raw"
+import leroyMerlin from "~/contents/customer-stories/datamesh-at-scale-increased-its-data-production-by-900percent/logo.svg?raw"
 
 import { $fetchApiCachedOptional } from "~/utils/fetch"
 import { fetchTotalBlueprintsCount } from "~/utils/blueprints/blueprintCount"
@@ -21,45 +34,134 @@ const tags =
     (await $fetchApiCachedOptional(`/blueprints/versions/latest/tags`)) ?? []
 const totalBlueprints = await fetchTotalBlueprintsCount()
 
+const STORIES: Story[] = [
+    {
+        company: "JPMorgan Chase",
+        photo: jpmorganPhoto,
+        story: "JPMorgan Chase",
+        logo: flat(jpmorgan),
+        height: 18,
+        stat: "Billions",
+        label: "of records processed securely",
+        quote: "We processed billions of rows and thousands of weekly API pulls in under 3 months. For the first time, our analysts aren't waiting for engineering—they're building the workflows themselves.",
+        author: "VP of Cybersecurity, JPMorgan Chase",
+    },
+    {
+        company: "Fortune 500 manufacturer",
+        photo: manufacturerPhoto,
+        story: "Fortune 500 Company",
+        logo: flat(fortune500),
+        height: 16,
+        stat: "–90%",
+        label: "in licensing cost vs Aria Automation",
+        quote: "We eliminated the high cost and risk of VMware vRA. What used to take 6 months now takes 6 days with Kestra!",
+        author: "Principal Hosting",
+    },
+    {
+        company: "Pharmacy retailer",
+        photo: pharmacyPhoto,
+        story: "Pharmacy Retailer",
+        logo: flat(pharmacy),
+        height: 20,
+        stat: "400+",
+        label: "pharmacies rely on Kestra workflows",
+        quote: "Stability was the turning point. With Kestra, our most critical flows finally run the way they should.",
+        author: "Infrastructure Lead",
+    },
+    {
+        company: "Apple",
+        photo: applePhoto,
+        story: "Apple",
+        logo: flat(
+            apple.replace("<svg ", '<svg viewBox="0 0 842.32007 1000.0001" '),
+        ),
+        height: 26,
+        stat: "200",
+        label: "engineers onboarded",
+        quote: "Kestra delivers end-to-end automation with the robustness we need at our scale. Few companies operate at this level, especially in AI/ML.",
+        author: "Senior Engineering Manager, ML team @ Apple",
+    },
+    {
+        company: "FILA",
+        photo: filaPhoto,
+        story: "Fila",
+        logo: flat(fila),
+        height: 18,
+        stat: "2.5 Million",
+        label: "monthly executions",
+        quote: "Kestra has changed how we handle data orchestration. Instead of spending days fixing issues, we now have full visibility and control. As we scale, having a system that grows with us is invaluable.",
+        author: "John Kim — IT Lead",
+    },
+    {
+        company: "Leroy Merlin",
+        photo: leroyMerlinPhoto,
+        story: "Leroy Merlin France",
+        logo: flat(leroyMerlin),
+        height: 26,
+        stat: "+900%",
+        label: "in data production",
+        quote: "Kestra is the unifying layer for our data and workflows. You can start small, but then there is no limit to the possibilities and scalability of such an open architecture.",
+        author: "Julien Henrion — Head of Data Engineering",
+    },
+]
+
 const title = "Get Started with Kestra"
 const description =
-    "Run your first workflow in 2 minutes. Kestra is the open-source orchestration platform for data, AI, and infrastructure workflows."
+    "Run your first workflow in 2 minutes, then self-host Kestra on AWS, Google Cloud, Azure, Kubernetes, or on-prem. Open source, Enterprise Edition, or Kestra Cloud."
 ---
 
-<style>
-    /*
-     * Paint only the header-height gap at the top of main dark so no white
-     * strip shows between the fixed header and the dark hero background.
-     * background-color stays transparent so light mode body shows elsewhere.
-     */
-    :global(main) {
-        background-image: linear-gradient(
-            to bottom,
-            #0e0e10 calc(var(--top-bar-height, 67px) + var(--announce-height, 0px)),
-            transparent calc(var(--top-bar-height, 67px) + var(--announce-height, 0px))
-        );
+<Layout {title} {description} headerClean headerClear headerOverDark>
+    <PageShell>
+        <Hero />
+        <SetupSteps />
+        <RunAnywhere />
+        <DemoPreview />
+        <Plugins />
+        <Blueprints {blueprints} {tags} total={totalBlueprints} />
+        <Customers stories={STORIES} foot={false}>
+            <Fragment slot="title">
+                Trusted in production for critical use cases
+            </Fragment>
+        </Customers>
+        <div class="container-xl" aria-hidden="true">
+            <div class="lead-in"></div>
+        </div>
+        <RunKestra
+            title="Ready for Production?"
+            lead="Managed or self-hosted, your choice."
+            editions={[
+                {
+                    id: "cloud",
+                    title: "Kestra Cloud",
+                    text: "Fully managed. Zero maintenance. Deploy instantly, scale automatically, pay only for what you use.",
+                    cta: { label: "Request Access", href: "/cloud" },
+                    featured: true,
+                },
+                {
+                    id: "enterprise",
+                    title: "Enterprise Edition",
+                    text: "Self-host with enterprise governance. Critical environments, compliance requirements, air-gapped or hybrid.",
+                    cta: { label: "Contact Sales", href: "/demo" },
+                },
+            ]}
+        />
+    </PageShell>
+</Layout>
+
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
+
+    document.addEventListener("astro:page-load", watchDarkSections)
+    watchDarkSections()
+</script>
+
+<style lang="scss">
+    .lead-in {
+        height: clamp(4.5rem, 8vw, 7rem);
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
     }
 </style>
-
-<Layout {title} {description} headerTheme="darkHeader">
-<div>
-    <Hero />
-    <SetupSteps />
-    <DemoPreview />
-    <RunAnywhere />
-    <Differentiators />
-    <BlueprintsGrid
-        title={`Start From <span class="highlight">${totalBlueprints}+ Blueprints</span>`}
-        subtitle="Production-ready workflow templates for data, AI, and infrastructure. Copy, customize, deploy."
-        {blueprints}
-        {tags}
-        link={{ href: "/blueprints", text: "Browse all blueprints" }}
-    />
-    <GoFurther />
-    <Testimonial />
-    <SeeHow>
-        <Fragment slot="title">Ready to Scale? Talk to Our Team.</Fragment>
-        Whether you're evaluating Kestra for your team or already running in production — we'll help you get the most out of it.
-    </SeeHow>
-</div>
-</Layout>

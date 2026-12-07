@@ -1,0 +1,242 @@
+---
+import PixelEdges from "~/components/about/PixelEdges.astro"
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
+import TaskIcon from "~/components/common/TaskIcon.astro"
+import { capitalize } from "~/utils/plugins/pluginUtils"
+import { visibleTags } from "~/utils/blueprints/visibleTags"
+import {
+    blueprintHasSubtag,
+    CUSTOMER_SUCCESS_SUBTAG,
+    CUSTOMER_SUCCESS_LABEL,
+} from "~/utils/blueprints/subtags"
+
+interface Props {
+    blueprints: any[]
+    tags?: any[]
+    total: string
+}
+
+const { blueprints, tags = [], total } = Astro.props
+
+const MAX_ICONS = 6
+
+const cards = (blueprints ?? []).slice(0, 6).map((blueprint) => {
+    const tasks = (blueprint.includedTasks ?? []).filter(
+        (cls: string) => !cls.startsWith("io.kestra.plugin.ee.assets."),
+    )
+    const labels = tags.length
+        ? visibleTags(tags)
+              .filter((tag: any) => blueprint.tags?.includes(tag.id))
+              .map((tag: any) => tag.name)
+        : (blueprint.tags ?? [])
+    if (blueprintHasSubtag(blueprint, CUSTOMER_SUCCESS_SUBTAG))
+        labels.unshift(CUSTOMER_SUCCESS_LABEL)
+    if (
+        (blueprint.includedTasks ?? []).some((cls: string) =>
+            cls.startsWith("io.kestra.plugin.ee."),
+        )
+    )
+        labels.push("Enterprise Edition")
+    return {
+        href: `/blueprints/${blueprint.id}`,
+        title: capitalize(blueprint.title ?? ""),
+        description: blueprint.shortDescription,
+        labels,
+        icons: tasks.slice(0, MAX_ICONS),
+        extra: Math.max(0, tasks.length - MAX_ICONS),
+    }
+})
+---
+
+{cards.length > 0 && (
+    <section class="gs-blueprints" aria-labelledby="gs-blueprints-h">
+        <PixelEdges left="tall" right="cluster" />
+        <Rails bottom="none">
+            <header>
+                <div>
+                    <h2 id="gs-blueprints-h">
+                        Start From <span>{total}+ Blueprints</span>
+                    </h2>
+                    <p>
+                        Production-ready workflow templates for data, AI, and
+                        infrastructure. Copy, customize, deploy.
+                    </p>
+                </div>
+                <a href="/blueprints" class="btn-ghost">
+                    Browse all blueprints
+                    <Icon name="mdi:chevron-right" />
+                </a>
+            </header>
+            <ul class="cards">
+                {cards.map((card) => (
+                    <li>
+                        {card.labels.length > 0 && (
+                            <p class="labels">{card.labels.join(" · ")}</p>
+                        )}
+                        <h3>
+                            <a href={card.href}>{card.title}</a>
+                        </h3>
+                        {card.description && (
+                            <p class="description">{card.description}</p>
+                        )}
+                        <div class="icons">
+                            {card.icons.map((cls: string) => (
+                                <div class="icon">
+                                    <TaskIcon cls={cls} />
+                                </div>
+                            ))}
+                            {card.extra > 0 && (
+                                <span class="extra">+{card.extra}</span>
+                            )}
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </Rails>
+    </section>
+)}
+
+<style lang="scss">
+    @use "/src/components/platform/style/platform" as *;
+
+    .gs-blueprints {
+        position: relative;
+        border-top: 1px solid var(--ks-border-primary);
+    }
+
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem 3rem;
+        margin-bottom: 4rem;
+
+        @include media-breakpoint-down(md) {
+            margin-bottom: 3rem;
+        }
+
+        h2 {
+            max-width: 14em;
+            margin: 0;
+            font-size: clamp(2rem, 3.6vw, 3rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            text-wrap: balance;
+            color: var(--ks-content-primary);
+
+            span {
+                color: var(--ks-content-tertiary);
+            }
+        }
+
+        p {
+            max-width: 36rem;
+            margin: 1.25rem 0 0;
+            font-size: 1.125rem;
+            line-height: 1.55;
+            text-wrap: pretty;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .cards {
+        @include ruled-grid(3);
+
+        @include media-breakpoint-between(sm, lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > :nth-child(even) {
+                border-top: 0;
+                border-left: var(--rule);
+            }
+
+            > :nth-child(n + 3) {
+                border-top: var(--rule);
+            }
+        }
+
+        @include media-breakpoint-up(lg) {
+            > :nth-child(4) {
+                border-left: 0;
+            }
+
+            > :nth-child(n + 4) {
+                border-top: var(--rule);
+            }
+        }
+
+        li {
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 2rem 2.25rem;
+
+            @include media-breakpoint-down(md) {
+                padding: 1.75rem var(--inset) 2rem;
+            }
+        }
+    }
+
+    .labels {
+        margin: 0 0 0.875rem;
+        font-family: $font-family-monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ks-content-tertiary);
+    }
+
+    h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.35;
+
+        a {
+            color: var(--ks-content-primary);
+            text-decoration: none;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+        }
+    }
+
+    .description {
+        display: -webkit-box;
+        margin: 0 0 1.5rem;
+        overflow: hidden;
+        font-size: $font-size-sm;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .icons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: auto;
+    }
+
+    .icon {
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0.375rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--ks-background-body);
+    }
+
+    .extra {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ks-content-tertiary);
+    }
+</style>

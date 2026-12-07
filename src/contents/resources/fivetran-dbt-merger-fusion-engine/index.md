@@ -79,7 +79,7 @@ This move directly addresses the rising costs of cloud data warehousing by ensur
 
 The Fusion engine is designed with AI in mind. It exposes a rich metadata layer and a dbt Model Configuration Protocol (MCP) server, allowing AI agents and other tools to interact with dbt projects programmatically.
 
-Crucially, the entire Fusion engine is being released as part of dbt Core v2.0 (**alpha**) under the Apache 2.0 license. This reaffirms a commitment to open source, ensuring that the core transformation power remains accessible to the entire community. This approach aligns with Kestra's philosophy of providing a [simpler, more powerful orchestration](/docs/why-kestra) layer that builds upon open standards.
+Crucially, the entire Fusion engine is being released as part of dbt Core v2.0 (**alpha**) under the Apache 2.0 license. This reaffirms a commitment to open source, ensuring that the core transformation power remains accessible to the entire community. This approach aligns with Kestra's philosophy of providing a [simpler, more powerful orchestration](/overview) layer that builds upon open standards.
 
 ## The Other Product Launches That Matter
 
