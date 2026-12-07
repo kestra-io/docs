@@ -11,8 +11,11 @@ Configuration options for the usage report.
 The `kestra.anonymous-usage-report.enabled` option is mandatory: decide whether to share anonymous data to help improve Kestra.
 
 - `kestra.anonymous-usage-report.enabled`: (default true)
-- `kestra.anonymous-usage-report.initial-delay`: (default 5m)
-- `kestra.anonymous-usage-report.fixed-delay`: (default 1h)
+- `kestra.anonymous-usage-report.initial-delay`: (default 5m) how long a server waits after it starts before it first checks whether a report is due.
+
+After that, each server checks every 5 minutes. Each report has its own schedule, hourly or daily, and a check only sends the reports that are due. Kestra doesn't read `kestra.anonymous-usage-report.fixed-delay`, even though the default configuration sets it.
+
+<!-- TODO(runtime test): verified against kestra releases/v1.3.x source only (ReportableScheduler @Scheduled fixedDelay 5m with initial-delay, no reader of anonymous-usage-report.fixed-delay in kestra or kestra-ee 1.3, Schedules.hourly/daily on each report). -->
 
 Kestra collects anonymous usage through **two independent streams**, each controlled by its own option:
 
