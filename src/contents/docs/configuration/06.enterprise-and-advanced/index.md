@@ -508,35 +508,35 @@ Minimal Kafka queue configuration:
 
 ```yaml
 kestra:
-  kafka:
-    client:
-      properties:
-        bootstrap.servers: "localhost:9092"
   queue:
     type: kafka
+    kafka:
+      client:
+        properties:
+          bootstrap.servers: "localhost:9092"
 ```
 
 Kafka tuning is usually about cluster shape rather than syntax. Partition count limits how much component-level concurrency you can achieve, while replication settings should match your broker topology and HA expectations.
 
-Kestra passes `kestra.kafka.client.properties` to its Kafka admin client, producers, and consumers, so set transport and authentication there. Kestra creates a topic for each queue when it first needs one, using the settings under `kestra.kafka.defaults.topic`. These settings apply only when Kestra creates a topic; Kestra does not change topics that already exist.
+Kestra passes `kestra.queue.kafka.client.properties` to its Kafka admin client, producers, and consumers, so set transport and authentication there. Kestra creates a topic for each queue when it first needs one, using the settings under `kestra.queue.kafka.defaults.topic`. These settings apply only when Kestra creates a topic; Kestra does not change topics that already exist.
 
 Representative advanced Kafka settings:
 
 ```yaml
 kestra:
-  kafka:
-    client:
-      properties:
-        bootstrap.servers: "localhost:9092"
-        security.protocol: SSL
-    defaults:
-      topic:
-        partitions: 16
-        replication-factor: 3
-        properties:
-          retention.ms: 604800000
   queue:
     type: kafka
+    kafka:
+      client:
+        properties:
+          bootstrap.servers: "localhost:9092"
+          security.protocol: SSL
+      defaults:
+        topic:
+          partitions: 16
+          replication-factor: 3
+          properties:
+            retention.ms: 604800000
 ```
 
 Topic properties under `defaults.topic.properties` apply to every topic Kestra creates.
@@ -545,55 +545,65 @@ Full SSL client configuration with keystores:
 
 ```yaml
 kestra:
-  kafka:
-    client:
-      properties:
-        bootstrap.servers: "host:port"
-        security.protocol: "SSL"
-        ssl.endpoint.identification.algorithm: ""
-        ssl.key.password: "<your-password>"
-        ssl.keystore.location: "/etc/ssl/private/keystore.p12"
-        ssl.keystore.password: "<your-password>"
-        ssl.keystore.type: "PKCS12"
-        ssl.truststore.location: "/etc/ssl/private/truststore.jks"
-        ssl.truststore.password: "<your-password>"
   queue:
     type: kafka
+    kafka:
+      client:
+        properties:
+          bootstrap.servers: "host:port"
+          security.protocol: "SSL"
+          ssl.endpoint.identification.algorithm: ""
+          ssl.key.password: "<your-password>"
+          ssl.keystore.location: "/etc/ssl/private/keystore.p12"
+          ssl.keystore.password: "<your-password>"
+          ssl.keystore.type: "PKCS12"
+          ssl.truststore.location: "/etc/ssl/private/truststore.jks"
+          ssl.truststore.password: "<your-password>"
 ```
 
 Kestra ships with these consumer and producer defaults:
 
 ```yaml
 kestra:
-  kafka:
-    defaults:
-      consumer:
-        properties:
-          isolation.level: "read_committed"
-          auto.offset.reset: "earliest"
-          enable.auto.commit: "false"
-      producer:
-        properties:
-          acks: "all"
-          compression.type: "zstd"
-          compression.zstd.level: 1
-          max.request.size: "10485760"
-          linger.ms: 0
+  queue:
+    type: kafka
+    kafka:
+      defaults:
+        consumer:
+          properties:
+            isolation.level: "read_committed"
+            enable.auto.commit: "false"
+        producer:
+          properties:
+            acks: "all"
+            compression.type: "zstd"
+            compression.zstd.level: 1
+            max.request.size: "10485760"
+            linger.ms: 0
 ```
 
-Set only the properties you want to change. The others keep their defaults. For the latency tradeoff behind `linger.ms: 0`, see [Performance tuning](../../performance/performance-tuning/index.md#the-kafka-backend).
+Set only the properties you want to change. The others keep their defaults. Consumers always start from the earliest offset when their consumer group has no committed offset, and that setting can't be overridden. For the latency tradeoff behind `linger.ms: 0`, see [Performance tuning](../../performance/performance-tuning/index.md#the-kafka-backend).
 
 | Property | Description | Default |
 |---|---|---|
-| `kestra.kafka.client.properties` | Kafka client properties applied to the admin client, producers, and consumers. `bootstrap.servers` is required. | — |
-| `kestra.kafka.defaults.topic.partitions` | Number of partitions of each topic Kestra creates. | `16` |
-| `kestra.kafka.defaults.topic.replication-factor` | Replication factor of each topic Kestra creates. | `1` |
-| `kestra.kafka.defaults.topic.properties` | Kafka topic configuration applied to each topic Kestra creates. | — |
-| `kestra.kafka.defaults.consumer.properties` | Kafka consumer properties. | See the example above |
-| `kestra.kafka.defaults.producer.properties` | Kafka producer properties. | See the example above |
-| `kestra.server.metrics.kafka.admin` | Export Kafka client metrics for the admin client, producers, and consumers. | `true` |
+| `kestra.queue.kafka.client.properties` | Kafka client properties applied to the admin client, producers, and consumers. `bootstrap.servers` is required. | — |
+| `kestra.queue.kafka.client.consumer-prefix` | Prefix of every consumer group ID. Replaces the prefix derived from `kestra.queue.prefix`. | `<kestra.queue.prefix>__`, or `kestra_subscriber_` when `kestra.queue.prefix` isn't set |
+| `kestra.queue.kafka.defaults.topic.partitions` | Number of partitions of each topic Kestra creates. | `16` |
+| `kestra.queue.kafka.defaults.topic.replication-factor` | Replication factor of each topic Kestra creates. | `1` |
+| `kestra.queue.kafka.defaults.topic.properties` | Kafka topic configuration applied to each topic Kestra creates. | — |
+| `kestra.queue.kafka.defaults.consumer.properties` | Kafka consumer properties. | See the example above |
+| `kestra.queue.kafka.defaults.producer.properties` | Kafka producer properties. | See the example above |
+| `kestra.queue.kafka.metrics.admin` | Export Kafka client metrics for the admin client, producers, and consumers. | `true` |
 
-To share one Kafka cluster between several Kestra instances, give each instance a different `kestra.queue.prefix`. The prefix starts every topic name, and Kestra derives consumer group IDs from topic names, so instances don't consume each other's messages.
+To share one Kafka cluster between several Kestra instances, give each instance a different `kestra.queue.prefix`. The prefix starts every topic name and every consumer group ID, so instances don't consume each other's messages.
+
+Each consumer group ID is a prefix followed by a hash of the topic name. Kestra picks the prefix in this order:
+
+1. `kestra.queue.kafka.client.consumer-prefix`, if set.
+2. `kestra.queue.prefix` followed by `__`, if set.
+3. `kestra_subscriber_`.
+
+Set `consumer-prefix` when consumer group names must follow a convention, for example to match Kafka ACLs on group names. Changing the prefix of a running instance creates new consumer groups, as described in [Kafka consumer group IDs](../../11.migration-guide/v2.1.0/kafka-consumer-groups/index.md).
 
 To reject oversized messages early, use `kestra.queue.message-protection`. Both properties apply to every queue backend and are described in [Queue prefix and message protection](../02.runtime-and-storage/index.md#queue-prefix-and-message-protection).
 
@@ -730,7 +740,7 @@ kestra:
 
 Kestra includes `kestra.queue.prefix` in topic and subscription names. With Pub/Sub, the prefix must start with a letter, contain only letters, digits, `-`, `_`, `.`, `~`, `+`, and `%`, and not start with `goog`. Kestra fails to start if the prefix, `ack-deadline`, `broadcast-subscription-ttl`, or `endpoint` is outside the range Pub/Sub accepts.
 
-Exactly-once delivery and message ordering are off by default, which matches the at-least-once delivery of the other queue backends. With `message-ordering: true`, messages that share a key arrive in order, but messages with different keys can overtake each other.
+Exactly-once delivery is off by default, which matches the at-least-once delivery of the other queue backends. Message ordering is on by default, as with the other distributed queue backends: messages that share a key arrive in order, but messages with different keys can overtake each other.
 
 Kestra applies `ack-deadline`, `message-ordering`, `exactly-once-delivery`, and `message-retention-duration` only when it creates a subscription. If a subscription already exists with different settings, Kestra logs a warning and leaves the subscription unchanged. To apply new values, delete the subscription so Kestra recreates it, or set a different `kestra.queue.prefix`.
 
@@ -746,7 +756,7 @@ Kestra applies `ack-deadline`, `message-ordering`, `exactly-once-delivery`, and 
 | `kestra.queue.gcp-pubsub.compression-enabled` | Compress published batches. | `false` |
 | `kestra.queue.gcp-pubsub.compression-bytes-threshold` | Batch size in bytes at or above which compression applies. | `240` |
 | `kestra.queue.gcp-pubsub.exactly-once-delivery` | Create subscriptions with exactly-once delivery. The Pub/Sub emulator does not support it. | `false` |
-| `kestra.queue.gcp-pubsub.message-ordering` | Publish and deliver messages that share a key in order. | `false` |
+| `kestra.queue.gcp-pubsub.message-ordering` | Publish and deliver messages that share a key in order. | `true` |
 | `kestra.queue.gcp-pubsub.message-retention-duration` | How long Pub/Sub retains unacknowledged messages. Leave unset to use the Pub/Sub subscription default. | — |
 | `kestra.queue.gcp-pubsub.broadcast-subscription-ttl` | How long an inactive broadcast subscription survives before Pub/Sub deletes it. Must be at least `P1D`. | `P1D` |
 | `kestra.queue.gcp-pubsub.batch-size` | Number of messages a subscriber holds ahead of processing, and the size of a processed batch. | `100` |

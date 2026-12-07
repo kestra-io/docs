@@ -79,7 +79,7 @@ While Databricks Workflows excels at managing jobs within its own environment, s
 
 ## How we evaluated these alternatives
 
-To provide a clear comparison, we evaluated each alternative based on a consistent set of criteria relevant to teams looking beyond Databricks Workflows. Our assessment considers deployment flexibility, licensing models, primary use cases, and the breadth of integration capabilities. We also looked at language support, cost efficiency, and the strength of community and enterprise support. This framework helps highlight how each tool addresses different pain points, from reducing operational overhead to enabling a truly universal orchestration strategy. You can explore the differences between [open-source and enterprise offerings](https://kestra.io/docs/oss-vs-paid) to see which model best fits your organization's needs.
+To provide a clear comparison, we evaluated each alternative based on a consistent set of criteria relevant to teams looking beyond Databricks Workflows. Our assessment considers deployment flexibility, licensing models, primary use cases, and the breadth of integration capabilities. We also looked at language support, cost efficiency, and the strength of community and enterprise support. This framework helps highlight how each tool addresses different pain points, from reducing operational overhead to enabling a truly universal orchestration strategy. You can explore the differences between [open-source and enterprise offerings](https://kestra.io/pricing) to see which model best fits your organization's needs.
 
 ## 1. Kestra: The Universal Orchestration Control Plane
 

@@ -35,7 +35,7 @@ While SimplyAsk provides an accessible entry point to AI-driven automation, scal
 
 ## How we evaluated these SimplyAsk alternatives
 
-To provide a clear comparison, we evaluated each alternative based on a set of criteria designed to highlight the different approaches to automation and AI integration. We assessed each solution on its automation scope, technical approach (from no-code to declarative), deployment flexibility, integration ecosystem, scalability, and specific AI capabilities. This framework helps clarify which tool is best suited for different team structures and technical requirements, as detailed in our guide on [choosing an orchestrator](/docs/why-kestra).
+To provide a clear comparison, we evaluated each alternative based on a set of criteria designed to highlight the different approaches to automation and AI integration. We assessed each solution on its automation scope, technical approach (from no-code to declarative), deployment flexibility, integration ecosystem, scalability, and specific AI capabilities. This framework helps clarify which tool is best suited for different team structures and technical requirements, as detailed in our guide on [choosing an orchestrator](/overview).
 
 ## 1. Kestra: The Universal Orchestration Control Plane
 

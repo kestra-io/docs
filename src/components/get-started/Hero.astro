@@ -1,392 +1,478 @@
 ---
 import { Icon } from "astro-icon/components"
-import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
-
-const totalPlugins = await fetchTotalPluginsCount()
+import EnterpriseHero from "~/components/enterprise/EnterpriseHero.astro"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
+import {
+    composeCommand,
+    dockerCommand,
+    helmCommand,
+    highlightCommand,
+    SHELL_SYNTAX,
+} from "./docker"
 
 const TAGS = [
-    { label: "Declarative", icon: "mdi:xml" },
-    { label: "Any Language", icon: "mdi:code-tags" },
-    { label: `${totalPlugins}+ Plugins`, icon: "mdi:puzzle-outline" },
-    { label: "API-First", icon: "mdi:api" },
-    { label: "No Lock-in", icon: "mdi:lock-open-outline" },
-    { label: "Self-Hosted", icon: "mdi:server-network-outline" },
-    { label: "Cloud", icon: "mdi:cloud-check-outline" },
+    "Open Source",
+    "Self-Hosted",
+    "Kubernetes",
+    "AWS, GCP, Azure",
+    "Air-Gapped",
+    "Kestra Cloud",
 ]
 
-const dockerCommand = `<span class="t-cmd">docker</span> <span class="t-sub">run</span> <span class="t-flag">--pull=always</span> <span class="t-flag">--rm</span> <span class="t-flag">-it</span> <span class="t-flag">-p</span> <span class="t-val">8080:8080</span> <span class="t-flag">--user=root</span> <span class="t-bs">\\</span>
-  <span class="t-flag">--name</span> <span class="t-val">kestra</span> <span class="t-bs">\\</span>
-  <span class="t-flag">-v</span> <span class="t-val">kestra_data:/app/storage</span> <span class="t-bs">\\</span>
-  <span class="t-flag">-v</span> <span class="t-val">kestra_db:/app/data</span> <span class="t-bs">\\</span>
-  <span class="t-flag">-v</span> <span class="t-val">/var/run/docker.sock:/var/run/docker.sock</span> <span class="t-bs">\\</span>
-  <span class="t-flag">-v</span> <span class="t-val">/tmp:/tmp</span> <span class="t-bs">\\</span>
-  <span class="t-val">kestra/kestra:latest-slim</span> <span class="t-sub">server local</span>`
+const animate = (command: string) =>
+    command
+        .split("\n")
+        .map(
+            (line, idx) =>
+                `<span class="line" style="--i: ${idx}">${highlightCommand(line)}</span>`,
+        )
+        .join("\n") + '<span class="cursor" aria-hidden="true"></span>'
+
+const SCENES = [
+    { label: "Test locally", code: animate(dockerCommand) },
+    { label: "Deploy on Kubernetes", code: animate(helmCommand) },
+    { label: "Run on a VM", code: animate(composeCommand) },
+]
 ---
 
-<section class="hero-section">
-    <img src="/hero-grid.svg" alt="" class="hero-bg-grid" aria-hidden="true" />
-    <img src="/hero-bg-effects.webp" alt="" class="hero-bg-effects" aria-hidden="true" />
-
-    <div class="hero-inner">
-        <div class="text-form" data-usal="fade-r">
-            <div class="title-block">
-                <h1>
-                    Stop Writing Glue Code.<br />
-                    <span class="gradient">Start Orchestrating.</span>
-                </h1>
-                <p class="subtitle">
-                    One YAML file. Any language. {totalPlugins}+ integrations.<br />
-                    Your first workflow runs in under 2 minutes.
-                </p>
-            </div>
-
-            <div class="tags" data-usal="fade-l">
-                {TAGS.map((tag) => (
-                    <span class="tag">
-                        <Icon name={tag.icon} class="tag-icon" />
-                        {tag.label}
+<EnterpriseHero
+    headingId="get-started-hero"
+    eyebrow="Get Started"
+    title="Test Locally. Run in Production Anywhere."
+    size="tall"
+    tone="blue"
+    layout="inline-visual"
+    buttons={[
+        {
+            label: "Get started",
+            href: "#setup-steps-h",
+            solid: true,
+            chevron: true,
+        },
+        { label: "Book a Demo", href: "/demo" },
+    ]}
+>
+    <Fragment slot="lead">
+        Test your first workflow locally in 2 minutes with Docker, then deploy
+        Kestra on AWS, Google Cloud, Azure, Kubernetes, or your own servers.
+        Scale with Enterprise, or skip self-hosting with Kestra Cloud.
+    </Fragment>
+    <ul class="tags" slot="details">
+        {TAGS.map((tag) => (
+            <li>{tag}</li>
+        ))}
+    </ul>
+    <div class="command" slot="visual">
+        <figure class="terminal" data-hero-terminal>
+            <figcaption>
+                <span class="dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                </span>
+                <span class="tab">
+                    <span class="logo">
+                        <img
+                            src={kestraMark.src}
+                            alt="Kestra"
+                            width="16"
+                            height="16"
+                        />
                     </span>
-                ))}
-            </div>
-        </div>
-
-        <div class="hero-command-wrapper" data-usal="fade-up">
-            <div class="hero-command">
-                <div class="command-label">
-                    <img src="/icon-simple.svg" alt="Kestra" width="20" height="20" style="width:20px;height:20px;flex-shrink:0" />
-                    <span class="command-hint">Run this. That's it.</span>
-                    <button
-                        class="copy-btn"
-                        type="button"
-                        title="Copy command"
-                        aria-label="Copy command"
-                        data-get-started-copy
-                    >
-                        <Icon name="mdi:content-copy" class="icon-copy" />
-                        <Icon name="mdi:check" class="icon-check" />
-                    </button>
-                </div>
-                <pre class="command-code"><code set:html={dockerCommand} /></pre>
-            </div>
-        </div>
-
-        <div class="hero-ctas" data-usal="zoomin">
-            <a href="/docs/tutorial" class="btn btn-primary btn-lg">Read the docs</a>
-            <a href="/demo" class="btn btn-secondary btn-lg">Book a Demo</a>
-        </div>
+                    <span data-hero-label>{SCENES[0].label}</span>
+                </span>
+                <button
+                    class="copy"
+                    type="button"
+                    title="Copy command"
+                    aria-label="Copy command"
+                    data-get-started-copy
+                >
+                    <Icon name="mdi:content-copy" class="icon-copy" />
+                    <Icon name="mdi:check" class="icon-check" />
+                </button>
+            </figcaption>
+            <pre tabindex="0">{SCENES.map((scene, idx) => <code data-hero-scene={scene.label} hidden={idx !== 0} set:html={scene.code} />)}</pre>
+        </figure>
     </div>
-</section>
+</EnterpriseHero>
 
 <script>
     import { copyWithFeedback } from "~/utils/code-copy"
 
-    // The command is only authored once, in the highlighted markup above; the
-    // button copies what the user actually sees rather than a second copy of
-    // the string that could drift out of sync with it.
-    function wireHeroCopy() {
-        for (const button of document.querySelectorAll<HTMLButtonElement>(
-            "[data-get-started-copy]",
-        )) {
-            if (button.dataset.wired) continue
-            button.dataset.wired = "true"
+    let dispose: (() => void) | undefined
 
-            button.addEventListener("click", () => {
-                const command = button
-                    .closest(".hero-command")
-                    ?.querySelector("code")
-                void copyWithFeedback(button, command?.textContent?.trimEnd() ?? "")
-            })
+    function wireHeroRotation() {
+        const terminal = document.querySelector<HTMLElement>(
+            "[data-hero-terminal]",
+        )
+        if (!terminal || terminal.dataset.wired) return
+        terminal.dataset.wired = "true"
+        dispose?.()
+        dispose = undefined
+
+        const scenes = [
+            ...terminal.querySelectorAll<HTMLElement>("[data-hero-scene]"),
+        ]
+        const label = terminal.querySelector<HTMLElement>("[data-hero-label]")
+        const button = terminal.querySelector<HTMLButtonElement>(
+            "[data-get-started-copy]",
+        )
+        button?.addEventListener("click", () => {
+            const visible = terminal.querySelector<HTMLElement>(
+                "[data-hero-scene]:not([hidden])",
+            )
+            void copyWithFeedback(button, visible?.textContent?.trimEnd() ?? "")
+        })
+
+        if (
+            scenes.length < 2 ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+            return
+
+        let current = 0
+        let timer = 0
+        const holds = new Set<string>()
+
+        const advance = () => {
+            if (!terminal.isConnected) return dispose?.()
+            scenes[current].hidden = true
+            current = (current + 1) % scenes.length
+            const fresh = scenes[current].cloneNode(true) as HTMLElement
+            fresh.hidden = false
+            scenes[current].replaceWith(fresh)
+            scenes[current] = fresh
+            if (label) label.textContent = fresh.dataset.heroScene ?? ""
         }
+
+        const stop = () => {
+            window.clearInterval(timer)
+            timer = 0
+        }
+
+        const sync = () => {
+            if (holds.size || document.hidden) stop()
+            else if (!timer) timer = window.setInterval(advance, 6000)
+        }
+
+        const hold = (reason: string, active: boolean) => {
+            if (active) holds.add(reason)
+            else holds.delete(reason)
+            sync()
+        }
+
+        terminal.addEventListener("pointerenter", () => hold("hover", true))
+        terminal.addEventListener("pointerleave", () => hold("hover", false))
+        terminal.addEventListener("focusin", () => hold("focus", true))
+        terminal.addEventListener("focusout", (event) => {
+            if (!terminal.contains(event.relatedTarget as Node | null))
+                hold("focus", false)
+        })
+        document.addEventListener("visibilitychange", sync)
+
+        dispose = () => {
+            stop()
+            document.removeEventListener("visibilitychange", sync)
+        }
+        sync()
     }
 
-    wireHeroCopy()
-    document.addEventListener("astro:page-load", wireHeroCopy)
+    wireHeroRotation()
+    document.addEventListener("astro:page-load", wireHeroRotation)
+    document.addEventListener("astro:before-swap", () => {
+        dispose?.()
+        dispose = undefined
+    })
 </script>
 
-<style lang="scss">
-    .hero-section {
-        position: relative;
-        overflow: hidden;
-        background: linear-gradient(236deg, #1a1a1f 5.66%, #0e0e10 32.08%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        // Pull the dark bg up to cover the white body strip under the fixed header
-        margin-top: calc(-1 * var(--top-bar-height, 67px) - var(--announce-height, 0px));
-        padding: calc(var(--top-bar-height, 67px) + var(--announce-height, 0px) + 5rem) 0 5rem;
-
-        @include media-breakpoint-down(lg) {
-            padding: calc(var(--top-bar-height, 67px) + var(--announce-height, 0px) + 4rem) 0 4rem;
-        }
-
-        @include media-breakpoint-down(md) {
-            padding: calc(var(--top-bar-height, 67px) + var(--announce-height, 0px) + 3rem) 1rem 3rem;
-        }
-    }
-
-    .hero-bg-grid {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 100%;
-        max-width: 1720px;
-        height: 100%;
-        object-fit: cover;
-        object-position: center top;
-        pointer-events: none;
-        z-index: 0;
-        opacity: 0.5;
-    }
-
-    .hero-bg-effects {
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 100%;
-        max-width: 1720px;
-        height: auto;
-        pointer-events: none;
-        z-index: 1;
-        mix-blend-mode: screen;
-    }
-
-    .hero-inner {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 64px;
-        width: 100%;
-        color: $white;
-
-        @include media-breakpoint-down(md) {
-            gap: 40px;
-        }
-    }
-
-    // ── Text Form ─────────────────────────────────────────────
-    .text-form {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 40px;
-        width: 100%;
-        max-width: 1320px;
-        padding: 0 1.5rem;
-
-        @include media-breakpoint-down(md) {
-            gap: 28px;
-        }
-    }
-
-    .title-block {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 20px;
-        text-align: center;
-    }
-
-    h1 {
-        color: $white;
-        font-size: 3.5rem;
-        font-weight: 500;
-        line-height: 1.1;
-        letter-spacing: -0.02em;
-        margin: 0;
-
-        @include media-breakpoint-down(md) {
-            font-size: 2.5rem;
-        }
-
-        @include media-breakpoint-down(sm) {
-            font-size: 2rem;
-        }
-    }
-
-    .gradient {
-        background: linear-gradient(90deg, #718bfe, #c6d1ff);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-
-    .subtitle {
-        color: $white;
-        font-size: $font-size-lg;
-        line-height: 1.6;
-        margin: 0;
-        text-align: center;
-
-        @include media-breakpoint-down(md) {
-            font-size: $font-size-md;
-            br { display: none; }
-        }
-    }
-
-    // ── Tags ──────────────────────────────────────────────────
+<style lang="scss" define:vars={SHELL_SYNTAX}>
     .tags {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
-    }
+        gap: 0.5rem 0;
+        margin: 2.5rem 0 0;
+        padding: 1.5rem 0 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        list-style: none;
+        font-size: 0.875rem;
+        letter-spacing: 0.01em;
 
-    .tag {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
-        border-radius: 9999px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.04);
-        color: rgba(255, 255, 255, 0.7);
-        font-size: $font-size-xs;
-        white-space: nowrap;
-        transition: all 0.2s ease;
+        @include media-breakpoint-down(lg) {
+            justify-content: center;
+            gap: 0.5rem 1.25rem;
+            margin-top: 2rem;
+            padding-top: 0;
+            border-top: 0;
+        }
 
-        &:hover {
-            border-color: rgba(113, 139, 254, 0.4);
-            background: rgba(113, 139, 254, 0.08);
-            color: $white;
+        li {
+            color: rgba(255, 255, 255, 0.55);
+            white-space: nowrap;
 
-            :global(.tag-icon) {
-                color: #a0b0ff;
+            @include media-breakpoint-up(lg) {
+                & + li::before {
+                    content: "·";
+                    margin-inline: 0.625rem;
+                    color: rgba(255, 255, 255, 0.3);
+                }
             }
         }
+    }
 
-        :global(.tag-icon) {
-            width: 12px;
-            height: 12px;
-            color: #718bfe;
-            flex-shrink: 0;
+    .command {
+        position: relative;
+        isolation: isolate;
+        width: 100%;
+        max-width: 38rem;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -1.5px;
+            border-radius: calc(0.75rem + 1.5px);
+            background: conic-gradient(
+                from var(--edge-turn),
+                #59bce6,
+                #2f7dff 20%,
+                #ffffff 30%,
+                #9ad9ff 40%,
+                #2f7dff 60%,
+                #2a2a3a 75%,
+                #59bce6
+            );
+            box-shadow:
+                0 0 18px rgba(180, 225, 255, 0.3),
+                0 0 48px rgba(90, 170, 255, 0.4),
+                0 0 110px rgba(40, 120, 255, 0.35);
+            animation: edge-turn 5s linear infinite;
+
+            @media (prefers-reduced-motion: reduce) {
+                animation: none;
+            }
         }
     }
 
-    // ── Terminal ──────────────────────────────────────────────
-    @property --neon-angle {
-        syntax: '<angle>';
+    @property --edge-turn {
+        syntax: "<angle>";
         inherits: false;
         initial-value: 0deg;
     }
 
-    @keyframes neon-trace {
-        to { --neon-angle: 360deg; }
-    }
-
-    .hero-command-wrapper {
-        --neon-angle: 0deg;
-        border-radius: 8px;
-        // Mostly dim border with a small bright arc travelling around
-        background: conic-gradient(
-            from var(--neon-angle),
-            rgba(140, 75, 255, 0.12) 0deg,
-            rgba(140, 75, 255, 0.12) 320deg,
-            #8c4bff                  340deg,
-            #e8e0f6                  350deg,
-            #8c4bff                  360deg
-        );
-        padding: 1px;
-        box-shadow:
-            0 1.214px 10.321px 0 rgba(110, 0, 216, 0.20) inset,
-            -6.667px -7.143px 31.334px 3.333px rgba(117, 39, 215, 0.70);
-        width: 100%;
-        max-width: 640px;
-        animation: neon-trace 4s linear infinite;
-
-        @include media-breakpoint-down(md) {
-            max-width: 100%;
+    @keyframes line-in {
+        to {
+            opacity: 1;
         }
     }
 
-    .hero-command {
-        background: #0a0a0e;
-        border-radius: 7px;
+    @keyframes cursor-blink {
+        0% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes edge-turn {
+        to {
+            --edge-turn: 360deg;
+        }
+    }
+
+    .terminal {
+        position: relative;
+        margin: 0;
         overflow: hidden;
-        backdrop-filter: blur(12px);
+        border-radius: 0.75rem;
+        background: #121217;
+        text-align: left;
+        box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.6);
+    }
 
-        .command-label {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            background: rgba(255, 255, 255, 0.02);
+    figcaption {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.75rem;
+        height: 3rem;
+        padding: 0 0.75rem 0 1rem;
+        border-bottom: 1px solid #2e2e3c;
+        background: #1e1e26;
+        font-size: 0.875rem;
+    }
 
-            .kestra-icon {
-                width: 20px;
-                height: 20px;
-                flex-shrink: 0;
-            }
+    .dots {
+        display: inline-flex;
+        align-self: center;
+        gap: 0.375rem;
 
-            .command-hint {
-                font-family: var(--ks-font-monospace);
-                font-size: $font-size-sm;
-                color: $white;
-                font-weight: 500;
-                flex: 1;
-            }
-
-            .copy-btn {
-                background: none;
-                border: none;
-                padding: 4px;
-                cursor: pointer;
-                color: rgba(255, 255, 255, 0.4);
-                display: inline-flex;
-                align-items: center;
-                transition: color 0.2s;
-                border-radius: 4px;
-
-                &:hover { color: rgba(255, 255, 255, 0.8); }
-
-                :global(svg) {
-                    width: 16px;
-                    height: 16px;
-                    pointer-events: none;
-                }
-
-                :global(.icon-check) { display: none; }
-                &.copied :global(.icon-copy) { display: none; }
-                &.copied :global(.icon-check) { display: inline-block; color: $copied-green; }
-            }
-        }
-
-        .command-code {
-            margin: 0;
-            padding: 20px 24px;
-            background: transparent;
-            overflow-x: auto;
-
-            code {
-                font-family: var(--ks-font-monospace);
-                font-size: $font-size-sm;
-                line-height: 1.8;
-                white-space: pre;
-
-                :global(.t-cmd) { color: #e95d00; }
-                :global(.t-sub) { color: #1c94f9; }
-                :global(.t-flag) { color: #6db3f2; }
-                :global(.t-val) { color: #718bfe; }
-                :global(.t-bs) { color: rgba(255, 255, 255, 0.25); }
-            }
+        i {
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: #2e2e3c;
         }
     }
 
-    // ── CTAs ──────────────────────────────────────────────────
-    .hero-ctas {
-        display: flex;
-        gap: 1rem;
-        justify-content: center;
+    .tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        height: 2.375rem;
+        margin-bottom: -1px;
+        padding: 0 0.875rem 0 0.5rem;
+        border: 1px solid #2e2e3c;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: #121217;
+        font-weight: 500;
+        white-space: nowrap;
+        color: #ffffff;
+    }
+
+    .logo {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 1.375rem;
+        height: 1.375rem;
+        border-radius: 6px;
+        background: #0d0d10;
+
+        img {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    .copy {
+        display: inline-flex;
+        align-self: center;
+        margin-left: auto;
+        padding: 0.375rem;
+        border: 0;
+        border-radius: 0.375rem;
+        background: none;
+        color: #adadbf;
+        cursor: pointer;
+        transition:
+            color 0.2s ease,
+            background-color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
+            pointer-events: none;
+        }
+
+        :global(.icon-check) {
+            display: none;
+        }
+
+        &:global(.copied) :global(.icon-copy) {
+            display: none;
+        }
+
+        &:global(.copied) :global(.icon-check) {
+            display: inline-block;
+            color: $copied-green;
+        }
+    }
+
+    pre {
+        min-height: calc(7 * 1.85em + 3.25rem);
+        margin: 0;
+        padding: 1.5rem 1.5rem 1.75rem;
+        overflow-x: auto;
+        background: transparent;
+        font-family: $font-family-monospace;
+        font-size: 0.8125rem;
+        line-height: 1.85;
+        color: #d6d6e0;
+
+        &:focus-visible {
+            outline: 2px solid var(--ks-border-active);
+            outline-offset: -2px;
+        }
 
         @include media-breakpoint-down(md) {
-            flex-direction: column;
-            width: 100%;
-            padding: 0 1rem;
+            padding: 1rem;
+            font-size: 0.6875rem;
+            line-height: 1.7;
+        }
+    }
+
+    code {
+        display: block;
+        padding: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        white-space: pre;
+
+        &[hidden] {
+            display: none;
+        }
+
+        @include media-breakpoint-down(md) {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        :global(.line) {
+            opacity: 0;
+            animation: line-in 0.4s ease forwards;
+            animation-delay: calc(0.4s + var(--i) * 0.14s);
+        }
+
+        :global(.cursor) {
+            display: inline-block;
+            width: 0.55em;
+            height: 1.15em;
+            margin-left: 0.4em;
+            vertical-align: -0.2em;
+            background: var(--darkCmd);
+            opacity: 0;
+            animation: cursor-blink 1s steps(1) 1.5s infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            :global(.line) {
+                opacity: 1;
+                animation: none;
+            }
+
+            :global(.cursor) {
+                opacity: 1;
+                animation: none;
+            }
+        }
+
+        :global(.sh-cmd) {
+            color: var(--darkCmd);
+        }
+
+        :global(.sh-sub) {
+            color: var(--darkSub);
+        }
+
+        :global(.sh-flag) {
+            color: var(--darkFlag);
+        }
+
+        :global(.sh-val) {
+            color: var(--darkVal);
+        }
+
+        :global(.sh-cont) {
+            color: var(--darkCont);
         }
     }
 </style>
