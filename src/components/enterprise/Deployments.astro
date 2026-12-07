@@ -3,23 +3,35 @@ import { Icon } from "astro-icon/components"
 import PixelEdges from "~/components/about/PixelEdges.astro"
 import HairlineFigure from "~/components/partners/HairlineFigure.astro"
 
-const DEPLOYMENTS = [
+type Figure = "servers" | "padlock" | "deploy" | "vm" | "cluster" | "cloud"
+
+interface Props {
+    items?: { figure: Figure; title: string; text: string }[]
+    pdf?: string | null
+}
+
+const DEFAULT_DEPLOYMENTS: NonNullable<Props["items"]> = [
     {
-        figure: "servers" as const,
+        figure: "servers",
         title: "Self-hosted",
         text: "Kubernetes or VMs in your data center or your cloud account. The reference deployment for regulated industries.",
     },
     {
-        figure: "padlock" as const,
+        figure: "padlock",
         title: "Air-gapped",
         text: "No outbound connection required. Plugins and updates delivered offline.",
     },
     {
-        figure: "deploy" as const,
+        figure: "deploy",
         title: "Hybrid",
         text: "Control plane in one place, worker groups next to the systems they act on: on-prem, in each cloud, at the edge.",
     },
 ]
+
+const {
+    items: DEPLOYMENTS = DEFAULT_DEPLOYMENTS,
+    pdf = "https://hs.kestra.io/hubfs/kestra-deployment-options-enterprise-edition.pdf",
+} = Astro.props
 ---
 
 <section
@@ -34,19 +46,23 @@ const DEPLOYMENTS = [
                 <div>
                     <h2 id="where-kestra-runs">Where Kestra runs</h2>
                     <p>
-                        Run Kestra Enterprise in any environment you choose:
-                        your data center, your cloud accounts, across network
-                        zones, or fully air-gapped.
+                        <slot name="lead">
+                            Run Kestra Enterprise in any environment you choose:
+                            your data center, your cloud accounts, across
+                            network zones, or fully air-gapped.
+                        </slot>
                     </p>
                 </div>
-                <a
-                    href="https://hs.kestra.io/hubfs/kestra-deployment-options-enterprise-edition.pdf"
-                    class="btn-ghost"
-                    target="_blank"
-                    rel="noopener"
-                >
-                    Download the PDF
-                </a>
+                {pdf && (
+                    <a
+                        href={pdf}
+                        class="btn-ghost"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        Download the PDF
+                    </a>
+                )}
             </header>
             <ul>
                 {DEPLOYMENTS.map((deployment) => (
@@ -65,10 +81,14 @@ const DEPLOYMENTS = [
             <aside class="cloud" aria-labelledby="ee-cloud">
                 <Icon name="mdi:cloud-outline" class="glyph" />
                 <p>
-                    <strong id="ee-cloud">Looking for a managed Kestra?</strong>
-                    Kestra Cloud takes care of hosting, scaling and upgrades,
-                    with a selection of Enterprise features and usage-based
-                    pricing.
+                    <slot name="cloud">
+                        <strong id="ee-cloud">
+                            Looking for a managed Kestra?
+                        </strong>
+                        Kestra Cloud takes care of hosting, scaling and
+                        upgrades, with a selection of Enterprise features and
+                        usage-based pricing.
+                    </slot>
                 </p>
                 <a href="/cloud">
                     Explore Kestra Cloud <Icon name="mdi:arrow-right" />
@@ -132,6 +152,11 @@ const DEPLOYMENTS = [
             @include lead;
             max-width: 40rem;
             color: var(--muted);
+
+            :global(a) {
+                @include text-link;
+                color: #ffffff;
+            }
         }
     }
 
@@ -256,7 +281,7 @@ const DEPLOYMENTS = [
             color: var(--muted);
         }
 
-        strong {
+        :global(strong) {
             display: block;
             margin-bottom: 0.125rem;
             font-size: 1rem;

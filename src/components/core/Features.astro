@@ -1,0 +1,445 @@
+---
+import Rails from "~/components/platform/Rails.astro"
+import SectionHead from "~/components/home/SectionHead.astro"
+import CodeCard from "~/components/platform/CodeCard.astro"
+import { fetchPluginIcon } from "~/utils/pluginIcon"
+
+const FLOW = `id: daily_ingest
+namespace: acme.data
+tasks:
+  - id: extract
+    type: io.kestra.plugin.jdbc.postgresql.Que`
+
+const SUGGESTIONS = [
+    "postgresql.Query",
+    "postgresql.Queries",
+    "postgresql.Trigger",
+]
+
+const RUN = [
+    { task: "extract", state: "Success" },
+    { task: "transform", state: "Failed" },
+    { task: "↳ attempt 2", state: "Success", retry: true },
+    { task: "load", state: "Success" },
+]
+
+const TERMINAL = [
+    `<span class="prompt">$</span> kestractl flows validate ./flows`,
+    `<span class="check">✓</span> 12 flows valid`,
+    `<span class="prompt">$</span> kestractl flows deploy ./flows --namespace acme`,
+    `<span class="check">✓</span> 12 flows deployed to acme`,
+].join("\n")
+
+const TABS = ["Logs", "Outputs", "Artifacts", "Metrics"]
+
+const CI = ["GitHub Actions", "GitLab CI", "Terraform", "REST API"]
+
+const PLUGINS = [
+    { name: "PostgreSQL", cls: "io.kestra.plugin.jdbc.postgresql.Query" },
+    { name: "Snowflake", cls: "io.kestra.plugin.jdbc.snowflake.Query" },
+    { name: "dbt", cls: "io.kestra.plugin.dbt.cli.DbtCLI" },
+    { name: "Terraform", cls: "io.kestra.plugin.terraform.cli.TerraformCLI" },
+    { name: "Ansible", cls: "io.kestra.plugin.ansible.cli.AnsibleCLI" },
+    { name: "AWS S3", cls: "io.kestra.plugin.aws.s3.Upload" },
+    { name: "Python", cls: "io.kestra.plugin.scripts.python.Script" },
+    { name: "Shell", cls: "io.kestra.plugin.scripts.shell.Commands" },
+    {
+        name: "Slack",
+        cls: "io.kestra.plugin.notifications.slack.SlackIncomingWebhook",
+    },
+]
+
+const icons = await Promise.all(
+    PLUGINS.map(async (plugin) => {
+        try {
+            const svg = await fetchPluginIcon(plugin.cls)
+            return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
+        } catch {
+            return null
+        }
+    }),
+)
+
+const ROWS = [
+    {
+        id: "code",
+        title: "Write flows as code, with help as you type.",
+        text: "Declarative YAML with a visual editor, schema-aware autocompletion and validation. Every save is a revision you can diff and roll back. Edit in the UI, VS Code or JetBrains.",
+    },
+    {
+        id: "observe",
+        title: "See every execution, end to end.",
+        text: "Topology, logs, outputs and artifacts in one view, and replay from any task. Dashboards, Prometheus metrics, OpenTelemetry and alerting cover the platform itself.",
+    },
+    {
+        id: "ship",
+        title: "Ship flows like the rest of your code.",
+        text: "Validate and deploy from Git with GitHub Actions, GitLab CI, Terraform or kestractl. Everything in the UI is in the API, with SDKs for Python, Java, JavaScript and Go.",
+    },
+    {
+        id: "connect",
+        title: "Connect anything, in any language.",
+        text: "2,900+ plugins for databases, clouds, Terraform, Ansible, dbt and AI. Run Python, Node, Go, Shell and more in Process or Docker task runners.",
+    },
+]
+---
+
+<section class="core-features" aria-labelledby="core-features">
+    <Rails>
+        <SectionHead id="core-features" align="start">
+            Open source is where every team starts, and many stay.
+            <Fragment slot="lead">
+                One engine with the same YAML and plugins as Enterprise. Open
+                Source gives an engineer or a whole team what they need to
+                build, run and observe workflows in production.
+            </Fragment>
+        </SectionHead>
+
+        <div class="rows">
+            {ROWS.map((row, idx) => (
+                <article class:list={["row", { flip: idx % 2 === 1 }]}>
+                    <div class="copy">
+                        <h3>{row.title}</h3>
+                        <p>{row.text}</p>
+                    </div>
+                    <div class="visual" aria-hidden="true">
+                        {row.id === "code" && (
+                            <div class="editor">
+                                <CodeCard
+                                    file="acme.data / daily_ingest.yaml"
+                                    code={FLOW}
+                                    marks={{ type: [5, 5] }}
+                                >
+                                    <span slot="status" class="pill">
+                                        Revision 7
+                                    </span>
+                                </CodeCard>
+                                <ul class="suggest">
+                                    {SUGGESTIONS.map((item, i) => (
+                                        <li class:list={{ on: i === 0 }}>
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        {row.id === "observe" && (
+                            <div class="mock">
+                                <div class="bar">
+                                    <span class="title">daily_ingest</span>
+                                    <span class="pill ok">Success</span>
+                                </div>
+                                <ul class="run">
+                                    {RUN.map((step) => (
+                                        <li class:list={{ retry: step.retry }}>
+                                            <span>{step.task}</span>
+                                            <span
+                                                class:list={[
+                                                    "pill",
+                                                    step.state === "Failed"
+                                                        ? "wait"
+                                                        : "ok",
+                                                ]}
+                                            >
+                                                {step.state}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <div class="chips">
+                                    {TABS.map((tab) => (
+                                        <span class="pill">{tab}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        {row.id === "ship" && (
+                            <div class="mock terminal">
+                                <span class="file">
+                                    .github/workflows/deploy.yml
+                                </span>
+                                <pre><code set:html={TERMINAL} /></pre>
+                                <div class="chips">
+                                    {CI.map((item) => (
+                                        <span class="pill">{item}</span>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        {row.id === "connect" && (
+                            <div class="mock">
+                                <span class="title">Plugins in this flow</span>
+                                <ul class="plugins">
+                                    {PLUGINS.map((plugin, i) => (
+                                        <li>
+                                            {icons[i] && (
+                                                <img
+                                                    src={icons[i]}
+                                                    alt=""
+                                                    width="24"
+                                                    height="24"
+                                                />
+                                            )}
+                                            {plugin.name}
+                                        </li>
+                                    ))}
+                                </ul>
+                                <span class="more">
+                                    + 2,890 more in the plugin catalog
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                </article>
+            ))}
+        </div>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "/src/components/enterprise/mocks/tokens" as *;
+
+    .core-features {
+        border-bottom: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-body);
+    }
+
+    .rows {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(3.5rem, 7vw, 6rem);
+    }
+
+    .row {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: clamp(2rem, 5vw, 5rem);
+        align-items: center;
+
+        &.flip {
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+
+            .copy {
+                order: 2;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            &,
+            &.flip {
+                grid-template-columns: minmax(0, 1fr);
+
+                .copy {
+                    order: 0;
+                }
+            }
+        }
+    }
+
+    .copy {
+        h3 {
+            margin: 0 0 1rem;
+            font-size: clamp(1.375rem, 2vw, 1.75rem);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            color: var(--ks-content-primary);
+        }
+
+        p {
+            margin: 0;
+            font-size: $font-size-md;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .visual {
+        @include tokens;
+    }
+
+    .pill {
+        padding: 0.1875rem 0.5625rem;
+        border-radius: 999px;
+        background: var(--chip);
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--soft);
+
+        &.ok {
+            background: var(--ok-bg);
+            color: var(--ok);
+        }
+
+        &.wait {
+            background: var(--wait-bg);
+            color: var(--wait);
+        }
+    }
+
+    .editor {
+        position: relative;
+        padding-bottom: 4.5rem;
+
+        :global(.line[data-k]) {
+            background: var(--hl);
+        }
+    }
+
+    .suggest {
+        position: absolute;
+        bottom: 0;
+        left: clamp(2rem, 18%, 9rem);
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        min-width: 14rem;
+        margin: 0;
+        padding: 0.375rem;
+        list-style: none;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        font-family: $font-family-monospace;
+        font-size: 0.8125rem;
+        color: var(--soft);
+
+        li {
+            padding: 0.3125rem 0.5rem;
+            border-radius: 0.375rem;
+
+            &.on {
+                background: var(--primary);
+                color: #ffffff;
+            }
+        }
+    }
+
+    .mock {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.375rem;
+        border: 1px solid var(--line);
+        border-radius: 0.875rem;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        color: var(--text);
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .title {
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .run {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-family: $font-family-monospace;
+        font-size: 0.8125rem;
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            background: var(--field);
+
+            &.retry {
+                margin-left: 1.25rem;
+                color: var(--run);
+            }
+        }
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding-top: 0.875rem;
+        border-top: 1px solid var(--line);
+    }
+
+    .terminal {
+        .file {
+            font-size: 0.8125rem;
+            color: var(--muted);
+        }
+
+        pre {
+            display: flex;
+            margin: 0;
+            padding: 1rem;
+            overflow-x: auto;
+            border-radius: 0.5rem;
+            background: var(--field);
+            font-family: $font-family-monospace;
+            font-size: 0.8125rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        code {
+            color: inherit;
+            white-space: pre;
+        }
+
+        :global(.prompt) {
+            color: var(--muted);
+        }
+
+        :global(.check) {
+            color: var(--ok);
+        }
+    }
+
+    .plugins {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.75rem;
+            border: 1px solid var(--line);
+            border-radius: 0.5rem;
+            background: var(--field);
+            font-size: 0.8125rem;
+            font-weight: 500;
+            min-width: 0;
+        }
+
+        img {
+            flex: none;
+        }
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    .more {
+        font-size: 0.8125rem;
+        color: var(--muted);
+    }
+</style>
