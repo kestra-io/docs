@@ -153,7 +153,7 @@ The expression `{{ inputs.data.value | jq(".[1]") | first }}` returns `2`.
 
 `{{ inputs | jq(".data.value[1]") | first }}` also works — jq can parse any object in the Kestra context.
 
-The **Debug Expression** button in the **Outputs** tab of an execution helps troubleshoot complex expressions and validates how objects will be parsed.
+The **Debug Expression** button in the **Input/Output** tab of an execution helps troubleshoot complex expressions and validates how objects will be parsed. Some functions are restricted there. See [Input/Output](../../09.ui/02.executions/index.md#inputoutput).
 
 
 ## Using conditions in Pebble
