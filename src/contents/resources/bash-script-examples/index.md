@@ -146,11 +146,11 @@ echo "Memory:  $(( total - available )) MiB used of ${total} MiB"
 
 echo
 echo "Top 5 processes by CPU:"
-ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 6
+ps -eo pid,comm,%cpu,%mem --sort=-%cpu | awk 'NR <= 6'
 
 echo
 echo "Top 5 processes by memory:"
-ps -eo pid,comm,%cpu,%mem --sort=-%mem | head -n 6
+ps -eo pid,comm,%cpu,%mem --sort=-%mem | awk 'NR <= 6'
 ```
 
 `MemAvailable` is the number to watch, not free memory: Linux uses spare RAM for disk cache and releases it when programs need it, so "free" is low on a healthy server.
@@ -278,18 +278,20 @@ count="${2:-10}"
 [[ -d "$dir" ]] || { echo "No such directory: ${dir}" >&2; exit 1; }
 
 # awk 'NR <= n' instead of head: head exits early, and with pipefail
-# the SIGPIPE it sends to sort would fail the whole script (exit 141)
+# the SIGPIPE it sends to sort would fail the whole script (exit 141).
+# find and du exit 1 on any unreadable entry: || true keeps their output.
 echo "Largest files in ${dir}:"
-find "$dir" -xdev -type f -printf '%s\t%p\n' 2>/dev/null \
+{ find "$dir" -xdev -type f -printf '%s\t%p\n' 2>/dev/null || true; } \
   | sort -rn | awk -v n="$count" 'NR <= n' \
   | numfmt --field=1 --to=iec --suffix=B
 
 echo
 echo "Largest directories in ${dir}:"
-du -xh --max-depth=1 "$dir" 2>/dev/null | sort -rh | awk -v n="$count" 'NR <= n'
+{ du -xh --max-depth=1 "$dir" 2>/dev/null || true; } \
+  | sort -rh | awk -v n="$count" 'NR <= n'
 ```
 
-`-xdev` stays on one filesystem, so a check of `/` does not wander into mounted network drives. The comment about `awk` matters in any script with `pipefail`: `head` closes the pipe as soon as it has enough lines, the command before it is killed by SIGPIPE, and the whole script exits with status 141 even though the output was correct.
+`-xdev` stays on one filesystem, so a check of `/` does not wander into mounted network drives. The comment about `awk` matters in any script with `pipefail`: `head` closes the pipe as soon as it has enough lines, the command before it is killed by SIGPIPE, and the whole script exits with status 141 even though the output was correct. The same goes for `find` and `du`: run as a normal user on `/`, they hit directories they cannot read and exit with status 1, so without `|| true` the script would stop before the directory list.
 
 ### 8. Resize images in bulk
 
@@ -453,7 +455,9 @@ set -euo pipefail
 
 # Usage: ./single-instance.sh <command> [args...]
 # Skips the run if the previous one is still going.
-lock_file="/tmp/$(basename "$1").lock"
+# /run/lock instead of /tmp, where any user can create the file first;
+# set LOCK_DIR if your user cannot write to /run/lock
+lock_file="${LOCK_DIR:-/run/lock}/$(basename "$1").lock"
 
 exec 9>"$lock_file"
 if ! flock -n 9; then
@@ -514,7 +518,8 @@ hosts_file="${1:?hosts file required}"
 command="${2:?command required}"
 failed=0
 
-while read -r host; do
+# || [[ -n "$host" ]] keeps the last line when the file has no final newline
+while read -r host || [[ -n "$host" ]]; do
   [[ -z "$host" || "$host" == \#* ]] && continue
   echo "=== ${host}"
   # -n stops ssh from eating the rest of the hosts file on stdin
@@ -700,7 +705,7 @@ What the two flows add without changing the bash:
 - **No overlapping runs, no cron drift**: the schedule lives in the flow, and Kestra knows whether the previous run is still going.
 - **One place for every run**: each execution keeps the script's output and exit code in the UI, for every server, so you can see what the disk check found last Tuesday without logging in to three machines.
 
-**Scripts you already have.** You do not need to paste existing `.sh` files into YAML. Store them as [namespace files](/docs/concepts/namespace-files), or sync them from a Git repository with the [SyncNamespaceFiles task](/plugins/plugin-git/io.kestra.plugin.git.syncnamespacefiles), and call them with the [Shell Commands task](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.commands). Here is script 14, the Postgres backup, in a `postgres` image that already has `pg_dump`. `outputFiles` saves the dump to Kestra's storage, so it outlives the container:
+**Scripts you already have.** You do not need to paste existing `.sh` files into YAML. Store them as [namespace files](/docs/concepts/namespace-files), or sync them from a Git repository with the [SyncNamespaceFiles task](/plugins/plugin-git/io.kestra.plugin.git.syncnamespacefiles), and call them with the [Shell Commands task](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.commands). Here is script 14, the Postgres backup, in a `postgres` image that already has `pg_dump`. Each run starts in an empty container with no older dumps to delete, so the retention argument is left out. `outputFiles` saves the dump to Kestra's storage, so it outlives the container:
 
 ```yaml
   - id: pg-backup
@@ -713,7 +718,7 @@ What the two flows add without changing the bash:
     env:
       PGPASSWORD: "{{ secret('PG_PASSWORD') }}"
     commands:
-      - bash scripts/pg-backup.sh db.internal appdb backup_user backups 7
+      - bash scripts/pg-backup.sh db.internal appdb backup_user backups
     outputFiles:
       - backups/*.dump
 ```
