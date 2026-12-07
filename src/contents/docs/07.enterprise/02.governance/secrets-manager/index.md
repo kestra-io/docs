@@ -644,12 +644,48 @@ kestra:
 | `reason` | string | No | — | Reason recorded in the CyberArk audit log on CCP credential retrieval. |
 | `query-format` | enum | No | `Exact` | CCP object query matching: `Exact` or `Regexp`. Only used when `auth-method` is `CCP`. |
 | `object-property` | string | No | — | Account property to return as the secret value. Defaults to the password field. Only used when `auth-method` is `CCP`. |
-| `use-proxy` | boolean | No | — | Route API calls through the configured system proxy. |
+| `proxy` | object | No | — | HTTP proxy for every call to CyberArk. See [Proxy](#proxy). |
+| `use-proxy` | boolean | No | — | Deprecated. Has no effect and will be removed in a future version. Use `proxy` instead. |
 | `validate-certs` | boolean | No | `true` | Validate TLS certificates on the CyberArk endpoint. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the Safe. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by matching tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach CyberArk through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to CyberArk: PVWA logon, account operations, and CCP retrieval. Basic proxy authentication works for HTTPS endpoints.
+
+```yaml
+kestra:
+  secret:
+    type: cyberark
+    cyberark:
+      address: https://your-cyberark-host
+      username: YOUR_USERNAME
+      password: YOUR_PASSWORD
+      safe-name: YOUR_SAFE_NAME
+      proxy:
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | No | `HTTP` | `HTTP` for an HTTP proxy. `DIRECT` without `address` disables any proxy. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `proxy` is set | — | Host name or IP address of the proxy, without a scheme. |
+| `proxy.port` | integer | **Yes**, when `proxy` is set | — | Port of the proxy. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`https.proxyHost`, `https.proxyPort`, `http.nonProxyHosts`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration.
+- The secrets manager reports a configuration error if `address` or `port` is missing, if `address` contains a scheme such as `http://`, if `password` is set without `username`, or if `type` is `SOCKS`. Calls fail with a `407` error if the proxy rejects the credentials.
+- The same `proxy` block works in a tenant's dedicated secrets manager configuration.
 
 ### Read-only mode
 
