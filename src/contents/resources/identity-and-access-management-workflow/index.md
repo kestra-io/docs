@@ -139,7 +139,7 @@ A few things are worth noticing in this workflow:
 *   **System Integration:** The workflow seamlessly integrates an external identity provider (Keycloak) and a communication tool (Slack) using standard HTTP requests.
 *   **Robust Error Handling:** The `errors` block ensures that if any step fails, the security team is immediately notified, preventing silent failures.
 
-This approach allows you to manage everything from [Keycloak workflow integration](/resources/infrastructure/keycloak-workflow-integration) to complex [authentication](/docs/enterprise/auth/authentication) sequences within a single, governable platform. You can compare Kestra's [Open-Source vs. Enterprise offerings](/docs/oss-vs-paid) to see how features like advanced [RBAC](/docs/enterprise/auth/rbac) and audit logs in the [Enterprise Edition](/docs/enterprise/overview/enterprise-edition) further enhance IAM governance.
+This approach allows you to manage everything from [Keycloak workflow integration](/resources/infrastructure/keycloak-workflow-integration) to complex [authentication](/docs/enterprise/auth/authentication) sequences within a single, governable platform. You can compare Kestra's [Open-Source vs. Enterprise offerings](/pricing) to see how features like advanced [RBAC](/docs/enterprise/auth/rbac) and audit logs in the [Enterprise Edition](/docs/enterprise/overview/enterprise-edition) further enhance IAM governance.
 
 ### Choosing the Right IAM Orchestration Solution
 

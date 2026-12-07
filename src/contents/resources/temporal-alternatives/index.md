@@ -67,7 +67,7 @@ Kestra is an open-source, event-driven orchestration control plane designed to u
 
 **Limitations:** For teams deeply committed to a purely code-as-workflow paradigm and building logic directly into their application services, the shift to a declarative YAML model requires a change in mindset.
 
-Explore Kestra's [documentation](https://kestra.io/docs/why-kestra) to learn more about its architecture and how to define your first [workflow](https://kestra.io/docs/workflow-components/flow).
+Explore Kestra's [documentation](https://kestra.io/overview) to learn more about its architecture and how to define your first [workflow](https://kestra.io/docs/workflow-components/flow).
 
 ## 2. Akka: Building Reactive Systems
 

@@ -193,4 +193,4 @@ A modern orchestration platform enables continuous improvement. With Kestra, you
 
 ### Future-proofing your data orchestration
 
-The technology landscape is constantly evolving. The orchestration platform you choose today must be able to adapt to the tools of tomorrow. Kestra's extensible, plugin-based architecture and its vision to unify data, AI, infrastructure, and business workflows make it a future-proof choice. By building on an open, declarative foundation, you ensure that your orchestration layer can evolve with your business. To understand the full scope of this vision, explore [Why Kestra](https://kestra.io/docs/why-kestra).
+The technology landscape is constantly evolving. The orchestration platform you choose today must be able to adapt to the tools of tomorrow. Kestra's extensible, plugin-based architecture and its vision to unify data, AI, infrastructure, and business workflows make it a future-proof choice. By building on an open, declarative foundation, you ensure that your orchestration layer can evolve with your business. To understand the full scope of this vision, explore [Why Kestra](https://kestra.io/overview).

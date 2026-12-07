@@ -136,7 +136,7 @@ Kestra is uniquely positioned to serve as the backbone for AI code generation pi
 
 Code generation is one AI workload among many, which is [why teams end up putting every AI workload on the same scheduler](/resources/ai/ai-orchestration) instead of running a separate tool per use case.
 
-With native [AI tools](https://kestra.io/docs/develop-with-ai) like the AI Copilot and autonomous agents, Kestra is not just an orchestrator but an active participant in the AI-driven development lifecycle. It provides the unified control plane needed to manage these complex workflows, from data ingestion for RAG systems to the final deployment of AI-generated code. This is [why Kestra](https://kestra.io/docs/why-kestra) is a powerful choice for teams looking to build the next generation of software delivery pipelines.
+With native [AI tools](https://kestra.io/docs/develop-with-ai) like the AI Copilot and autonomous agents, Kestra is not just an orchestrator but an active participant in the AI-driven development lifecycle. It provides the unified control plane needed to manage these complex workflows, from data ingestion for RAG systems to the final deployment of AI-generated code. This is [why Kestra](https://kestra.io/overview) is a powerful choice for teams looking to build the next generation of software delivery pipelines.
 
 ## Conclusion
 

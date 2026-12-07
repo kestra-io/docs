@@ -39,7 +39,7 @@ While many orchestration tools focus solely on data pipelines, Kestra's [archite
 - **Business Processes:** Automating report generation, integrating with SaaS applications, and managing human-in-the-loop approval steps.
 - **Event-Driven Workflows:** Reacting to events from message queues like Kafka, webhooks, or file system changes in real-time.
 
-Kestra offers both an [Open-Source and an Enterprise Edition](/docs/oss-vs-paid), allowing teams to start with a powerful, free-forever core and scale to enterprise-grade features like advanced security, multi-tenancy, and high availability when needed. This flexibility makes it a powerful choice for teams looking for a [simpler, more powerful orchestration](/docs/why-kestra) solution.
+Kestra offers both an [Open-Source and an Enterprise Edition](/pricing), allowing teams to start with a powerful, free-forever core and scale to enterprise-grade features like advanced security, multi-tenancy, and high availability when needed. This flexibility makes it a powerful choice for teams looking for a [simpler, more powerful orchestration](/overview) solution.
 
 ## Understanding GitLab: The End-to-End DevOps Platform
 

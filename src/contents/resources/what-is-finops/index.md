@@ -54,7 +54,7 @@ According to the FinOps Foundation, the practice is guided by several key princi
 *   **Decisions are driven by the business value of cloud:** The focus is on maximizing value, not just cutting costs.
 *   **Take advantage of the variable cost model of the cloud:** Teams should scale resources up and down as needed to match demand.
 
-[Kestra's architecture](https://kestra.io/docs/why-kestra) aligns with these principles by providing a centralized, data-driven platform for automating these processes.
+[Kestra's architecture](https://kestra.io/overview) aligns with these principles by providing a centralized, data-driven platform for automating these processes.
 
 ## Benefits of Adopting FinOps
 

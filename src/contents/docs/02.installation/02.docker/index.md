@@ -44,7 +44,7 @@ docker login registry.kestra.io --username $LICENSEID --password $FINGERPRINT
 ```
 
 Use `registry.kestra.io/docker/kestra-ee:latest` for the newest image, or pin a specific version such as `registry.kestra.io/docker/kestra-ee:v1.0`. Review the [Enterprise documentation](../../07.enterprise/index.mdx) and [configuration requirements](../../07.enterprise/05.instance/index.mdx) for additional setup guidance.
-Compare editions in [Open Source vs Enterprise](../../oss-vs-paid/index.md) if you are deciding between versions.
+Compare editions on the [pricing page](/pricing) if you are deciding between versions.
 :::
 
 ## Configuration

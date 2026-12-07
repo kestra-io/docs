@@ -58,7 +58,7 @@ Kestra's architecture is built for modern, event-driven use cases and can be dep
 
 - **Strengths:** Declarative YAML workflows enable real GitOps and version control. Language-agnostic execution and {totalPlugins}+ plugins unify data, AI, and infrastructure orchestration. Apache 2.0 open-source core, flexible deployment (Docker, Kubernetes, on-prem, cloud), and a modern UI with event-driven triggers and built-in RBAC/audit logs in Enterprise Edition.
 - **Weaknesses:** Not a like-for-like replacement for Redwood's specialized SAP-centric tooling — SAP-heavy shops will need to validate plugin coverage. The polyglot, code-first approach assumes engineering maturity and is less suited to teams used to GUI-only operators.
-- **Best for:** Modern enterprises seeking a unified, flexible, and developer-friendly [infrastructure automation](/infra-automation) and orchestration platform to manage diverse workflows across the entire organization. For a deeper dive, see [Why Kestra](/docs/why-kestra) and browse the full list of [Kestra vs. Alternatives](/vs).
+- **Best for:** Modern enterprises seeking a unified, flexible, and developer-friendly [infrastructure automation](/infra-automation) and orchestration platform to manage diverse workflows across the entire organization. For a deeper dive, see [Why Kestra](/overview) and browse the full list of [Kestra vs. Alternatives](/vs).
 
 ### 2. Stonebranch Universal Automation Center
 

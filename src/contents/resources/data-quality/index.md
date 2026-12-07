@@ -193,7 +193,7 @@ This is achieved by:
 - **Scalability and Governance:** For leading enterprises like JPMorgan Chase and Apple, maintaining data quality at a massive scale is critical. They use robust orchestration to manage complex dependencies and ensure that quality checks are consistently applied across billions of records and thousands of pipelines. At Crédit Agricole, Kestra replaced fragmented scripts with a single, governed orchestration layer, dramatically improving the reliability of their data processes.
 - **Test Coverage:** Assertions belong next to the transformation that produces the data. For the built-in generic tests and when to write custom ones, see [dbt tests explained](/resources/data/dbt-tests-explained).
 
-By using Kestra, you elevate data quality from a manual, reactive cleanup task to a proactive, automated, and integral part of your data operations. You can learn more about [why Kestra](https://kestra.io/docs/why-kestra) is designed for this level of reliability.
+By using Kestra, you elevate data quality from a manual, reactive cleanup task to a proactive, automated, and integral part of your data operations. You can learn more about [why Kestra](https://kestra.io/overview) is designed for this level of reliability.
 
 ## From Data Quality Theory to Practice
 

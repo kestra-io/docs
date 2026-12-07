@@ -82,7 +82,7 @@ These platforms are strong choices for their intended use cases but may not prov
 
 Windmill is an open-source platform designed for developers to build internal tools and scripts. It has excellent support for Python, TypeScript, and Go, and can run on Windows. Its strength lies in turning scripts into manageable applications and workflows quickly.
 
-However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](https://kestra.io/features/declarative-data-orchestration) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/docs/why-kestra).
+However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](https://kestra.io/features/declarative-data-orchestration) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/overview).
 
 ## Benefits of Implementing Workflow Orchestration in Windows
 
@@ -103,7 +103,7 @@ Selecting the right tool requires evaluating several factors specific to the Win
 4.  **Scalability and Architecture:** How does the tool scale? Can you add more workers to handle increased load? Understand the underlying [architecture](https://kestra.io/docs/architecture) to ensure it can grow with your needs.
 5.  **Extensibility:** Does it have a rich ecosystem of plugins for the tools you already use, such as SQL Server, Azure services, Active Directory, and more?
 6.  **AI and Modern Features:** Look for forward-looking capabilities. For instance, Kestra’s [AI agents](https://kestra.io/docs/ai-orchestration/ai-agents) can autonomously manage and execute workflows, bringing a new level of automation.
-7.  **Total Cost of Ownership:** Consider both licensing costs and the operational overhead. An open-source solution might have no upfront cost but requires management, while enterprise or cloud editions offer support and managed services. Compare the different [deployment models](https://kestra.io/docs/oss-vs-paid) and [pricing](https://kestra.io/pricing) to find the best fit.
+7.  **Total Cost of Ownership:** Consider both licensing costs and the operational overhead. An open-source solution might have no upfront cost but requires management, while enterprise or cloud editions offer support and managed services. Compare the different [deployment models](https://kestra.io/pricing) and [pricing](https://kestra.io/pricing) to find the best fit.
 
 ## How Workflow Orchestration Impacts Data Engineering on Windows
 

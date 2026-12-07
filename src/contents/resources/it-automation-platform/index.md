@@ -103,7 +103,7 @@ Choosing the right IT automation platform involves understanding the strengths a
 *   **Unified Platform:** Kestra bridges the gap between different domains. The same platform can orchestrate a Terraform deployment, run a dbt data transformation, and coordinate an AI agent workflow, eliminating tool sprawl.
 *   **Scalable and Enterprise-Ready:** Built on a robust JVM-based architecture, Kestra is designed for high-throughput workloads. The [Enterprise Edition](https://kestra.io/enterprise) adds features like RBAC, SSO, audit logs, and multi-tenancy for secure, governed automation at scale.
 
-Kestra is the right choice for organizations looking for a single, flexible platform to manage complex, cross-domain workflows with an engineering-first, code-adjacent approach — including [software providers and ISVs](/use-cases/software-providers) embedding orchestration into their own products. You can learn more about its philosophy in the [Why Kestra documentation](https://kestra.io/docs/why-kestra).
+Kestra is the right choice for organizations looking for a single, flexible platform to manage complex, cross-domain workflows with an engineering-first, code-adjacent approach — including [software providers and ISVs](/use-cases/software-providers) embedding orchestration into their own products. You can learn more about its philosophy in the [Why Kestra documentation](https://kestra.io/overview).
 
 ### UiPath: RPA and AI-Driven Transformation for Business Processes
 
@@ -158,7 +158,7 @@ First, consider the primary users and use cases for the platform.
 
 *   **Who will build the automations?** If the primary users are platform engineers and developers, a code-centric, declarative platform like Kestra offers more power and fits naturally into their GitOps workflows. If the users are business analysts or ops teams, a visual, low-code platform like n8n or UiPath might be more appropriate.
 *   **What is the primary domain of automation?** If you need to orchestrate workflows that span infrastructure, data pipelines, and AI agents, a universal orchestrator is essential. If your focus is solely on configuration management, a specialized tool like Ansible might suffice.
-*   **What is your required scale?** Consider both the number of workflow executions and the complexity of the logic. Ensure the platform's architecture can handle your peak loads and that its pricing model aligns with your growth projections. You can compare the [Open-Source vs. Enterprise editions](https://kestra.io/docs/oss-vs-paid) of platforms like Kestra to find the right fit.
+*   **What is your required scale?** Consider both the number of workflow executions and the complexity of the logic. Ensure the platform's architecture can handle your peak loads and that its pricing model aligns with your growth projections. You can compare the [Open-Source vs. Enterprise editions](https://kestra.io/pricing) of platforms like Kestra to find the right fit.
 
 ### Evaluating Flexibility, Integration, and Governance
 

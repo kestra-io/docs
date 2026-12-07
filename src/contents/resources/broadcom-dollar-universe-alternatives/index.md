@@ -36,7 +36,7 @@ The search for alternatives to Dollar Universe is often driven by a combination 
 
 ## How we evaluated these alternatives
 
-To provide a balanced comparison, we evaluated each alternative based on a core set of criteria relevant to modern engineering and IT operations teams. We considered the deployment model (cloud, hybrid, on-prem, Kubernetes), license type (open-source vs. proprietary), and primary use case fit. We also assessed each platform's integration ecosystem, polyglot support, operational overhead, and overall developer experience. Finally, we looked at pricing transparency and the ability to scale efficiently as workloads grow. For more on [why Kestra's architecture was chosen](https://kestra.io/docs/why-kestra), you can explore our design philosophy.
+To provide a balanced comparison, we evaluated each alternative based on a core set of criteria relevant to modern engineering and IT operations teams. We considered the deployment model (cloud, hybrid, on-prem, Kubernetes), license type (open-source vs. proprietary), and primary use case fit. We also assessed each platform's integration ecosystem, polyglot support, operational overhead, and overall developer experience. Finally, we looked at pricing transparency and the ability to scale efficiently as workloads grow. For more on [why Kestra's architecture was chosen](https://kestra.io/overview), you can explore our design philosophy.
 
 ## Top Broadcom Dollar Universe Alternatives
 

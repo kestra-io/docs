@@ -227,7 +227,7 @@ While many tools specialize in one part of the ETL process, the real challenge l
 
 ### Why Kestra for ETL Orchestration?
 
-Kestra is not just another ETL tool; it's a universal orchestration [platform](https://kestra.io/) that acts as the control plane for your entire data stack. Here’s [why Kestra](https://kestra.io/docs/why-kestra) is different:
+Kestra is not just another ETL tool; it's a universal orchestration [platform](https://kestra.io/) that acts as the control plane for your entire data stack. Here’s [why Kestra](https://kestra.io/overview) is different:
 
 *   **Declarative YAML Interface:** Define your entire ETL [flow](https://kestra.io/docs/workflow-components/flow) as a simple, human-readable YAML file. This makes workflows easy to version, review, and manage with GitOps principles.
 *   **Language-Agnostic:** Kestra can run tasks in any language—Python, SQL, R, shell, Node.js—in isolated environments. You are not locked into a single language ecosystem.
