@@ -94,7 +94,7 @@ tasks:
     # ... register the new device in NetBox
 ```
 
-**Best for:** Platform and DevOps teams that need to automate end-to-end infrastructure processes, integrating NetBox with other tools like Ansible, Terraform, and ServiceNow. It provides the automation engine that makes a source of truth actionable. For more details, explore our [infrastructure automation platform](/infra-automation) and [technical documentation](/docs/use-cases/infrastructure).
+**Best for:** Platform and DevOps teams that need to automate end-to-end infrastructure processes, integrating NetBox with other tools like Ansible, Terraform, and ServiceNow. It provides the automation engine that makes a source of truth actionable. For more details, explore our [infrastructure automation platform](/infra-automation) and [technical documentation](/infra-automation).
 
 ### 2. Nautobot
 

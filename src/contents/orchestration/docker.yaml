@@ -295,7 +295,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates Docker, Terraform, OpenTofu, Ansible, and cloud CLIs in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "plugin"
       title: "Docker plugin reference"
       description: "Every Docker task (Build, Push, Pull, Run, Compose, Tag, Stop, Rm, Prune) with copy-ready YAML examples."

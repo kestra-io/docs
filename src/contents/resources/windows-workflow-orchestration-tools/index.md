@@ -82,7 +82,7 @@ These platforms are strong choices for their intended use cases but may not prov
 
 Windmill is an open-source platform designed for developers to build internal tools and scripts. It has excellent support for Python, TypeScript, and Go, and can run on Windows. Its strength lies in turning scripts into manageable applications and workflows quickly.
 
-However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](https://kestra.io/features/declarative-data-orchestration) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/docs/why-kestra).
+However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](https://kestra.io/features/declarative-data-orchestration) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/overview).
 
 ## Benefits of Implementing Workflow Orchestration in Windows
 
@@ -103,16 +103,16 @@ Selecting the right tool requires evaluating several factors specific to the Win
 4.  **Scalability and Architecture:** How does the tool scale? Can you add more workers to handle increased load? Understand the underlying [architecture](https://kestra.io/docs/architecture) to ensure it can grow with your needs.
 5.  **Extensibility:** Does it have a rich ecosystem of plugins for the tools you already use, such as SQL Server, Azure services, Active Directory, and more?
 6.  **AI and Modern Features:** Look for forward-looking capabilities. For instance, Kestra’s [AI agents](https://kestra.io/docs/ai-orchestration/ai-agents) can autonomously manage and execute workflows, bringing a new level of automation.
-7.  **Total Cost of Ownership:** Consider both licensing costs and the operational overhead. An open-source solution might have no upfront cost but requires management, while enterprise or cloud editions offer support and managed services. Compare the different [deployment models](https://kestra.io/docs/oss-vs-paid) and [pricing](https://kestra.io/pricing) to find the best fit.
+7.  **Total Cost of Ownership:** Consider both licensing costs and the operational overhead. An open-source solution might have no upfront cost but requires management, while enterprise or cloud editions offer support and managed services. Compare the different [deployment models](https://kestra.io/pricing) and [pricing](https://kestra.io/pricing) to find the best fit.
 
 ## How Workflow Orchestration Impacts Data Engineering on Windows
 
 Many data engineering tools and practices originated in the Linux world, but a significant number of organizations run their data workloads on or in conjunction with Windows systems. An orchestrator that bridges this gap is essential.
 
-For data teams, this means you can orchestrate complex [data pipelines](https://kestra.io/docs/use-cases/data-pipelines) that interact with Windows-based sources or destinations. For example, a workflow could:
+For data teams, this means you can orchestrate complex [data pipelines](https://kestra.io/data) that interact with Windows-based sources or destinations. For example, a workflow could:
 1.  Use a PowerShell script to pull a daily file from a legacy Windows application's network share.
 2.  Load that data into a SQL Server database.
-3.  Trigger a [dbt](https://kestra.io/docs/use-cases/dbt) transformation job (running via a [Python workflow](https://kestra.io/docs/use-cases/python-workflows)) to clean and model the data.
+3.  Trigger a [dbt](https://kestra.io/docs/how-to-guides/dbt) transformation job (running via a [Python workflow](https://kestra.io/docs/how-to-guides/python)) to clean and model the data.
 4.  Push the transformed data to a BI tool or another system.
 
 With a polyglot orchestrator like Kestra, these steps can be defined in a single, unified workflow, with dependencies and error handling managed automatically. This eliminates the need for complex, multi-platform scripting and provides data engineers with a reliable way to manage their pipelines, even in a Windows-heavy environment.
