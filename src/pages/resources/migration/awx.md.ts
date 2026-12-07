@@ -104,7 +104,7 @@ export const GET: APIRoute = async ({ site }) => {
                 .map((label) => `- ${label}`)
                 .join("\n")}`,
             numbered([...HOW.callouts, HOW.extraCallout]),
-            `${HOW.kestraTitle}:\n\n${fence("yaml", KESTRA_FLOW)}`,
+            `${HOW.kestraTitle}:\n\n${fence("yaml", KESTRA_FLOW)}\n\n${HOW.pluginNote}`,
         ].join("\n\n"),
         [
             `## ${SURVEY.title}`,

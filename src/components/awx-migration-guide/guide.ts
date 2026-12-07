@@ -177,6 +177,8 @@ export const HOW = {
     // Not a mapping: something the flow adds, with no controller screen.
     extraCallout: "AI agents → MCP trigger",
     calloutHint: "Select one to highlight its part of the flow.",
+    // One line under the flow, and in awx.md.
+    pluginNote: "This example needs plugin-ansible 3.0 or later.",
     // Kept from the lab versions line that used to sit under the result.
     versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 10, else say 2.1 (pre-release)",
 }

@@ -5,8 +5,8 @@ import flow from "./lab/linux-patching-flow.yml?raw"
 import app from "./lab/patch-linux-hosts-app.yml?raw"
 import launchFlow from "./lab/launch-awx-template-flow.yml?raw"
 import inventory from "./lab/inventory-terminal.txt?raw"
-// playbooks/patch.yml from github.com/fbmattos/awx-lab-playbooks, the file
-// both AWX and Kestra run.
+// playbooks/patch.yml from github.com/kestra-io/examples/tree/main/infra/
+// awx-aap-migration-guide, the file both AWX and Kestra run.
 import playbook from "./lab/patch.yml?raw"
 
 const trim = (text: string) => text.replace(/\n+$/, "")
@@ -14,15 +14,9 @@ const trim = (text: string) => text.replace(/\n+$/, "")
 export const AWX_EXPORT = trim(awxExport)
 export const PLAYBOOK = trim(playbook)
 
-// Revision 6 of the flow, the one that ran in the captures. The copy shown
-// on the page leaves out the lab-only Docker network, shortens the
-// user: root comment to fit the panel and closes up a doubled blank line.
+// The final flow, shown as is: the same file as flows/linux_patching.yml
+// in github.com/kestra-io/examples/tree/main/infra/awx-aap-migration-guide.
 export const KESTRA_FLOW = trim(flow)
-    .replace(/\n{3,}/g, "\n\n")
-    .split("\n")
-    .filter((line) => !line.includes("networkMode: lab-net"))
-    .map((line) => line.replace(/(user: root) # .*$/, "$1 # AWX EE has no writable home"))
-    .join("\n")
 
 export const KESTRA_APP = trim(app)
 export const LAUNCH_FLOW = trim(launchFlow)

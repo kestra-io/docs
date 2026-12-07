@@ -31,27 +31,30 @@ tasks:
     tasks:
       - id: clone
         type: io.kestra.plugin.git.Clone
-        url: https://github.com/fbmattos/awx-lab-playbooks
+        url: https://github.com/kestra-io/examples
         branch: main
 
       - id: ansible
         type: io.kestra.plugin.ansible.cli.AnsibleCLI
         containerImage: quay.io/ansible/awx-ee:24.6.1
         streamLogs: true
+        autoInstallPythonRequirements: false # the requirements.txt at this repo's root is not for this flow
         taskRunner:
           type: io.kestra.plugin.scripts.runner.docker.Docker
-          networkMode: lab-net # lab network only
-          user: root # the AWX EE runs as a user with no writable home; AWX's own pod setup handles that
+          entryPoint: [/opt/builder/bin/entrypoint] # the EE's own init: adds the container uid to /etc/passwd, which ssh needs
         inputFiles:
           id_lab: "{{ secret('LINUX_SSH_KEY') }}"
+          known_hosts: "{{ secret('LINUX_KNOWN_HOSTS') }}"
         env:
-          ANSIBLE_HOST_KEY_CHECKING: "False"
+          # verify hosts against the LINUX_KNOWN_HOSTS secret
+          ANSIBLE_SSH_COMMON_ARGS: "-o UserKnownHostsFile=known_hosts"
         beforeCommands:
-          - chmod 600 id_lab
+          - install -m 600 id_lab /tmp/id_lab
         commands:
           - >-
-            ansible-playbook -i inventory/linux.yml playbooks/patch.yml
-            --private-key id_lab
+            ansible-playbook -i infra/awx-aap-migration-guide/inventory/linux.yml
+            infra/awx-aap-migration-guide/playbooks/patch.yml
+            --private-key /tmp/id_lab
             -e target_env={{ inputs.environment }}
             -e packages={{ inputs.packages }}
 

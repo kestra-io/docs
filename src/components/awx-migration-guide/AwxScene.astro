@@ -91,7 +91,7 @@ const RANGES: [number, number][][] = [
         [ks("- id: clone"), ks("branch: main")],
         [ks("containerImage:"), ks("containerImage:")],
     ],
-    [[ks("inputFiles:"), ks("secret('LINUX_SSH_KEY')")]],
+    [[ks("inputFiles:"), ks("secret('LINUX_KNOWN_HOSTS')")]],
     [[ks("triggers:"), ks("- id: mcp") - 2]],
     // The extra callout: the MCP trigger, to the end of the file.
     [[ks("- id: mcp"), KESTRA_FLOW.split("\n").length]],
@@ -109,14 +109,10 @@ const CALLOUTS = [...HOW.callouts, HOW.extraCallout].map((label, i) => {
 // Collapsed view keeps the first line of every callout in sight.
 const KESTRA_SHOW: [number, number][] = [
     [1, ks("- id: environment")],
-    [ks("- id: patch"), ks("secret('LINUX_SSH_KEY')")],
+    [ks("- id: patch"), ks("secret('LINUX_KNOWN_HOSTS')")],
     [ks("triggers:"), ks("cron:")],
     [ks("- id: mcp"), ks("McpToolTrigger")],
 ]
-const KESTRA_NOTES = {
-    [ks("io.kestra.plugin.git.Clone") + 1]:
-        "TODO: confirm repo (fbmattos/awx-lab-playbooks) with the team before launch",
-}
 ---
 
 <div class="scene-grid translate" data-awx-scene>
@@ -191,9 +187,9 @@ const KESTRA_NOTES = {
             title="linux_patching.yaml"
             code={KESTRA_FLOW}
             show={KESTRA_SHOW}
-            notes={KESTRA_NOTES}
             fit
         />
+        <p class="plugin-note">{HOW.pluginNote}</p>
     </div>
 </div>
 
@@ -427,6 +423,12 @@ const KESTRA_NOTES = {
         display: grid;
         gap: 0.625rem;
         min-width: 0;
+    }
+
+    .plugin-note {
+        margin: 0.5rem 0 0;
+        font-size: 0.75rem;
+        color: var(--muted);
     }
 
     .hint {
