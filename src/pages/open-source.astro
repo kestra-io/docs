@@ -7,6 +7,7 @@ import EnterpriseHero from "~/components/enterprise/EnterpriseHero.astro"
 import Deployments from "~/components/enterprise/Deployments.astro"
 import Included from "~/components/enterprise/Included.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
+import Enterprise from "~/components/home/Enterprise.astro"
 import Customers, { type Story } from "~/components/home/Customers.astro"
 import { flat } from "~/components/home/flatLogo"
 import applePhoto from "~/components/home/assets/customers/apple.jpg"
@@ -272,6 +273,18 @@ const FAQ = [
                 </span>
             </Fragment>
         </Customers>
+        <Enterprise headingId="oss-enterprise" features={[]}>
+            <Fragment slot="title">
+                <span>SSO, RBAC, and secrets with</span>{" "}
+                <em>Kestra Enterprise.</em>
+            </Fragment>
+            <Fragment slot="lead">
+                Enterprise adds single sign-on, role-based access control, your
+                own secrets manager, and audit logs on top of the Apache 2.0
+                core, with SLA-backed support. Run it self-hosted, in your
+                cloud, or air-gapped.
+            </Fragment>
+        </Enterprise>
         <Cards id="oss-support" cards={SUPPORT}>
             <Fragment slot="title">Community support</Fragment>
             <Fragment slot="lead">
