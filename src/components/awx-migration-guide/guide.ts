@@ -76,7 +76,7 @@ export const HERO_ROWS: HeroRow[] = [
 // are inline markdown, rendered with rich().
 export const LEAVE = {
     title: "Why Teams Leave AWX and Ansible Automation Platform (AAP)",
-    lead: "Teams move when the controller can't keep up with what they're asked to run: self-service for people without a controller login, provisioning next to configuration, and automation that reacts to events. Kestra runs the same playbooks in flows that handle all three.",
+    lead: "Most teams leave to modernize their automation, adding self-service, provisioning and event-driven runs around the playbooks they already have.",
     columns: [
         {
             icon: "mdi:ansible",
@@ -116,19 +116,19 @@ export const DIAGRAMS = {
     scrollHint: "Scroll sideways to see the full diagram.",
     lead: "Only the controller changes. Terraform, Helm and your scripts join your playbooks in the same flow.",
     todayAlt:
-        "Today, with AWX or AAP: requests from ITSM forms, chat and AI agents and a homegrown portal go to the AWX or AAP controller, which holds job templates, surveys, schedules, credentials and RBAC and runs your Ansible content (playbooks and roles, inventories, execution environments). Everything else (Terraform, Helm, scripts and cron jobs) runs in CI pipelines, or from inside playbooks.",
+        "Today, with AWX or AAP: requests from ITSM forms, chat and AI agents and a homegrown portal go to the AWX or AAP controller, which holds job templates, surveys, schedules, credentials and RBAC and runs your Ansible content (playbooks and roles, inventories, execution environments). Everything else (Terraform, Helm, scripts and cron jobs) lives in other tools, each with its own pipeline, logs and access.",
     kestraAlt:
-        "With Kestra: the same requests, from ITSM forms, chat and AI agents, and Kestra Apps or your own portal, go to Kestra, which holds flows, Apps, triggers, secrets, approvals and RBAC. Playbooks and roles, inventories and execution environments are marked keep and stay as they are. Terraform and Helm are also kept, and with scripts and cron jobs they run in the same flow.",
+        "With Kestra: the same requests, from ITSM forms, chat and AI agents, and Kestra Apps or your own portal, go to Kestra, which holds flows, Apps, triggers, secrets, approvals and RBAC. Playbooks and roles, inventories and execution environments are marked keep and stay as they are. Terraform and Helm are also kept, and with scripts and cron jobs they run in the same flow, logs and access.",
 }
 
 export const COMPARE = {
     title: "AWX vs AAP vs Kestra",
     columns: ["AWX", "AAP", "Kestra"],
     rows: [
-        { label: "What it automates", values: ["Ansible playbooks, which can call other tools from inside", "Ansible playbooks, which can call other tools from inside", "Ansible, Terraform, Helm, scripts and APIs, each in its own container"] },
-        { label: "Logic between steps", values: ["Success and failure paths, approvals", "Same, plus branching, loops and AI steps with the orchestrator add-on", "Branching, loops, retries, approvals and subflows in every edition"] },
+        { label: "What it automates", values: ["Ansible playbooks", "Ansible playbooks", "Ansible, Terraform, Helm, scripts and APIs, each in its own container"] },
         { label: "Who can request work", values: ["Controller users, through surveys", "AAP users, through surveys and a self-service portal", "Anyone you grant access, from an App, your ITSM, a chat or an AI agent"] },
         { label: "Reacting to events", values: ["Separate EDA server", "Event-Driven Ansible, with rulebooks and decision environments", "Webhook, schedule and streaming triggers on the flow"] },
+        { label: "Logic between steps", values: ["Success and failure paths, approvals", "Same, plus branching, loops and AI steps with the orchestrator add-on", "Branching, loops, retries, approvals and subflows in every edition"] },
         { label: "Where playbooks live", values: ["Git", "Git", "Git"] },
         { label: "Where job definitions live", values: ["Controller database, or Git through collections that sync it", "Controller database, or Git through collections that sync it", "YAML files in Git. The file is the job, with no sync step."] },
         { label: "Teams and networks", values: ["Organizations, RBAC, execution nodes", "Organizations, RBAC, automation mesh", "Namespaces, RBAC, workers in each network"] },
@@ -203,7 +203,7 @@ export const SURVEY = {
         {
             kind: "curl" as const,
             label: "Webhook or API",
-            caption: "Add a Webhook trigger and an alert from your monitoring, a ServiceNow catalog item or a chat bot starts the flow, with no rulebook, decision environment or separate event server. The executions API works the way you call the controller's API today.",
+            caption: "One call to the executions API starts the flow, the same way you call the controller's API today. Add a Webhook trigger and an alert, a ServiceNow catalog item or a chat bot can start it too, with no rulebook or separate event server.",
         },
     ],
     // Transcribed from the lab's Claude Code session.
@@ -249,7 +249,8 @@ export type StepVisual =
 
 export const STEPS: {
     label: string
-    paragraphs: string[]
+    // A nested array is a list of small bullets.
+    paragraphs: (string | string[])[]
     // Small text after the paragraphs.
     note?: string
     cta?: { label: string; href: string }
@@ -259,11 +260,13 @@ export const STEPS: {
         label: "Inventory",
         paragraphs: [
             "List everything the controller holds.",
-            "If your job templates are already defined as code in Git (for example with the `awx.awx` collection), those files already list everything, so you don't need to run `awx export`.",
-            "If they aren't, run `awx export` to get your job templates, surveys, schedules and inventories in one file.",
-            "Either way, you'll need to recreate credentials as [Kestra secrets](/docs/concepts/secret), or point Kestra Enterprise at your [existing secrets manager](/docs/enterprise/governance/secrets-manager).",
+            [
+                "**Config already in Git?** Those files are your list, so skip the export.",
+                "**Otherwise,** run `awx export` to get your job templates, surveys, schedules and inventories in one file.",
+            ],
+            "Either way, recreate credentials as [Kestra secrets](/docs/concepts/secret), or point Kestra Enterprise at your [existing secrets manager](/docs/enterprise/governance/secrets-manager).",
         ],
-        note: "On AAP 2.5 and later, run `export AWXKIT_API_BASE_PATH=/api/controller/` first, so the `awx` commands go through the platform gateway.",
+        note: "On AAP 2.5 and later, run `export AWXKIT_API_BASE_PATH=/api/controller/` first.",
         visual: {
             kind: "inventory",
             label: "The awx export output from the lab, with the last run of each job template",
@@ -313,6 +316,10 @@ export const STEPS: {
     },
 ]
 
+// A step's text as one plain string, for schema fields.
+export const stepText = (step: (typeof STEPS)[number]) =>
+    [...step.paragraphs.flat(), ...(step.note ? [step.note] : [])].map(plain).join(" ")
+
 const TINTS = ["#E6C359", "#59E659", "#59BCE6", "#E67FA2"]
 
 export const PLAN_DOMAINS = STEPS.map((step, i) => ({
@@ -320,9 +327,15 @@ export const PLAN_DOMAINS = STEPS.map((step, i) => ({
     label: `${i + 1}. ${step.label}`,
     tint: TINTS[i],
     title: `${i + 1}. ${step.label}`,
-    description: [...step.paragraphs, ...(step.note ? [step.note] : [])].map(plain).join(" "),
+    description: stepText(step),
     descriptionHtml:
-        step.paragraphs.map((text) => `<p>${rich(text)}</p>`).join("") +
+        step.paragraphs
+            .map((block) =>
+                typeof block === "string"
+                    ? `<p>${rich(block)}</p>`
+                    : `<ul class="awx-small-list">${block.map((item) => `<li>${rich(item)}</li>`).join("")}</ul>`,
+            )
+            .join("") +
         (step.note ? `<p><small>${rich(step.note)}</small></p>` : ""),
     cta: step.cta ?? null,
 }))

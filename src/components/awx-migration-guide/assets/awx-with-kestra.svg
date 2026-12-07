@@ -8,7 +8,7 @@
 <g filter="url(#kd-shadow)"><rect x="760.0" y="64.0" width="648.0" height="140.0" rx="16" fill="#F7F7F8"/><rect x="760.5" y="64.5" width="647.0" height="139.0" rx="15.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
 <text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#08090A" text-anchor="start" data-fit="6" data-maxw="632.0"><tspan x="776.0" y="91.3">Your Ansible content</tspan></text>
 <g filter="url(#kd-shadow)"><rect x="760.0" y="234.0" width="648.0" height="140.0" rx="16" fill="#F7F7F8"/><rect x="760.5" y="234.5" width="647.0" height="139.0" rx="15.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#08090A" text-anchor="start" data-fit="10" data-maxw="632.0"><tspan x="776.0" y="261.3">Everything else, in the same flow</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#08090A" text-anchor="start" data-fit="10" data-maxw="632.0"><tspan x="776.0" y="261.3">Everything else, in the same flow, logs and access</tspan></text>
 <path d="M325.0 222.0 L392.6 222.0" fill="none" stroke="#631BF3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M399.0 222.0 L391.0 226.4 L391.0 217.6 Z" fill="#631BF3"/>
 <path d="M683.0 135.8 L750.6 135.8" fill="none" stroke="#631BF3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>

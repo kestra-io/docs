@@ -27,8 +27,8 @@ import {
     REVIEW,
     START,
     STEPS,
-    plain,
     rich,
+    stepText,
 } from "~/components/awx-migration-guide/guide"
 
 const post = await getEntry("resources", "awx-migration-guide")
@@ -87,7 +87,7 @@ const howToData = {
         "@type": "HowToStep",
         position: index + 1,
         name: step.label,
-        text: [...step.paragraphs, ...(step.note ? [step.note] : [])].map(plain).join(" "),
+        text: stepText(step),
         url: `${pageUrl}#domain-tab-${PLAN_DOMAINS[index].id}`,
     })),
 }
@@ -254,6 +254,27 @@ const howToData = {
             inset: auto;
             padding: 2.5rem clamp(1.5rem, 4vw, 3.5rem);
         }
+    }
+
+    /* Why Teams Leave: the one-line lead fits two lines */
+    :global(#awx-leave-title + p) {
+        max-width: calc(52rem + 2 * var(--inset));
+    }
+
+    /* The plan heading on two lines; ControlPlane caps it at 10.5em */
+    :global(#awx-plan-title) {
+        max-width: 15em;
+    }
+
+    /* Step 1's small bullets, inside ControlPlane's step text */
+    :global(.rich ul.awx-small-list) {
+        display: grid;
+        gap: 0.375rem;
+        margin: 0;
+        padding-left: 1.25rem;
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: var(--ks-content-secondary);
     }
 
     /* The section's conclusion, centered under its columns */

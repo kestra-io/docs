@@ -57,7 +57,9 @@ export const GET: APIRoute = async ({ site }) => {
         const visual = step.visual
         return [
             `### ${i + 1}. ${step.label}`,
-            ...step.paragraphs,
+            ...step.paragraphs.map((block) =>
+                typeof block === "string" ? block : block.map((item) => `- ${item}`).join("\n"),
+            ),
             step.note ?? "",
             step.cta ? `[${step.cta.label}](${step.cta.href})` : "",
             visual.kind === "inventory" ? fence("", INVENTORY_TERMINAL) : "",
