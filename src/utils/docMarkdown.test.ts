@@ -1,11 +1,15 @@
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import YAML from "yaml"
 import {
     buildDocMarkdown,
+    embedLink,
     expandComponents,
     parseComponentProps,
     parseDocFrontmatter,
     parseLiteral,
+    rewriteEmbeds,
     rewriteRelativeLinks,
     splitLinkTarget,
     stripMdxScaffolding,
@@ -557,5 +561,167 @@ describe("buildDocMarkdown with components", () => {
         const body = 'import ChildCard from "~/components/docs/ChildCard.astro"\n\nIntro.'
         const out = buildDocMarkdown({ title: "T", url: "https://kestra.io/docs/t" }, body)
         expect(out.endsWith("# T\n\nIntro.")).toBe(true)
+    })
+})
+
+describe("embedLink", () => {
+    it("points a YouTube embed at its watch page and drops the tracking parameter", () => {
+        expect(embedLink("https://www.youtube.com/embed/0jxLQEOWbZ4?si=wzg3Vnt56MMK5i2K")).toEqual({
+            label: "Watch the video on YouTube",
+            url: "https://www.youtube.com/watch?v=0jxLQEOWbZ4",
+        })
+    })
+
+    it("keeps a playlist and a start time", () => {
+        expect(
+            embedLink("https://www.youtube.com/embed/abc123DEF45?si=x&list=PLEK3&start=42").url,
+        ).toBe("https://www.youtube.com/watch?v=abc123DEF45&list=PLEK3&t=42")
+        expect(embedLink("https://www.youtube.com/embed/videoseries?si=x&list=PLEK3")).toEqual({
+            label: "Watch the playlist on YouTube",
+            url: "https://www.youtube.com/playlist?list=PLEK3",
+        })
+    })
+
+    it("names the video when the title says more than the player default", () => {
+        expect(embedLink("https://www.youtube.com/embed/abc", "YouTube video player").label).toBe(
+            "Watch the video on YouTube",
+        )
+        expect(embedLink("https://www.youtube-nocookie.com/embed/abc", "Kestra 1.2 Overview")).toEqual({
+            label: "Video: Kestra 1.2 Overview",
+            url: "https://www.youtube.com/watch?v=abc",
+        })
+    })
+
+    it("points an Arcade embed at its share page", () => {
+        const src =
+            "https://demo.arcade.software/ts2ZMkTWIBQTH0MyQ8V9?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true"
+        expect(embedLink(src, "AI Copilot | Kestra")).toEqual({
+            label: "Interactive demo: AI Copilot | Kestra",
+            url: "https://app.arcade.software/share/ts2ZMkTWIBQTH0MyQ8V9",
+        })
+        expect(embedLink(src).label).toBe("Open the interactive demo")
+    })
+
+    it("names a Google Slides embed a presentation and keeps its source", () => {
+        const src = "https://docs.google.com/presentation/d/1y_qp/embed?start=false&loop=false"
+        expect(embedLink(src)).toEqual({ label: "Open the presentation", url: src })
+        expect(embedLink(src, "Seed deck")).toEqual({ label: "Presentation: Seed deck", url: src })
+    })
+
+    it("keeps any other source as written", () => {
+        const src = "https://example.com/widget?x=1"
+        expect(embedLink(src)).toEqual({ label: "Open the embedded content", url: src })
+        expect(embedLink(src, "Cost calculator")).toEqual({ label: "Cost calculator", url: src })
+        expect(embedLink("/demo/embed.html").url).toBe("/demo/embed.html")
+    })
+})
+
+describe("rewriteEmbeds", () => {
+    const youtube = (attrs: string) => `<iframe ${attrs}></iframe>`
+
+    it("replaces a wrapped embed, wrapper included, with a link", () => {
+        const body = [
+            "## Watch the quickstart video",
+            "",
+            '<div class="video-container">',
+            '    <iframe src="https://www.youtube.com/embed/0jxLQEOWbZ4?si=wzg3" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay" allowfullscreen></iframe>',
+            "</div>",
+            "",
+            "## Prerequisites",
+        ].join("\n")
+        expect(rewriteEmbeds(body)).toBe(
+            [
+                "## Watch the quickstart video",
+                "",
+                "[Watch the video on YouTube](https://www.youtube.com/watch?v=0jxLQEOWbZ4)",
+                "",
+                "## Prerequisites",
+            ].join("\n"),
+        )
+    })
+
+    it("reads attributes written across lines, in any order, with entities", () => {
+        const body = [
+            '<div class="video-container">',
+            "    <iframe",
+            '        title="Workflow &amp; components"',
+            '        src="https://www.youtube.com/embed/videoseries?si=whmY&amp;list=PLEK3"',
+            "        allowfullscreen",
+            "    ></iframe>",
+            "</div>",
+        ].join("\n")
+        expect(rewriteEmbeds(body)).toBe(
+            "[Playlist: Workflow & components](https://www.youtube.com/playlist?list=PLEK3)",
+        )
+    })
+
+    it("unwraps the inline-styled Arcade wrapper", () => {
+        const body =
+            'Intro.\n\n<div style="position: relative; padding-bottom: calc(48.9583% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/ts2Z?embed&embed_mobile=tab" title="AI Copilot | Kestra" frameborder="0" loading="lazy" style="position: absolute; top: 0;"></iframe></div>\n\nOutro.'
+        expect(rewriteEmbeds(body)).toBe(
+            "Intro.\n\n[Interactive demo: AI Copilot | Kestra](https://app.arcade.software/share/ts2Z)\n\nOutro.",
+        )
+    })
+
+    it("replaces a bare embed and keeps a wrapper that holds more than the embed", () => {
+        expect(rewriteEmbeds(`See ${youtube('src="https://www.youtube.com/embed/abc"')} above.`)).toBe(
+            "See [Watch the video on YouTube](https://www.youtube.com/watch?v=abc) above.",
+        )
+        expect(
+            rewriteEmbeds(`<div>\n${youtube('src="https://www.youtube.com/embed/abc"')}\n<p>Caption</p>\n</div>`),
+        ).toBe(
+            "<div>\n[Watch the video on YouTube](https://www.youtube.com/watch?v=abc)\n<p>Caption</p>\n</div>",
+        )
+    })
+
+    it("keeps the indent of an embed nested in a list", () => {
+        const body = `- Step one\n\n    <div class="video-container">\n      ${youtube('src="https://www.youtube.com/embed/abc"')}\n    </div>`
+        expect(rewriteEmbeds(body)).toBe(
+            "- Step one\n\n    [Watch the video on YouTube](https://www.youtube.com/watch?v=abc)",
+        )
+    })
+
+    it("escapes brackets in the title and parentheses in the URL", () => {
+        expect(
+            rewriteEmbeds(youtube('src="https://example.com/embed (1)" title="Demo [beta]"')),
+        ).toBe("[Demo \\[beta\\]](https://example.com/embed%20%281%29)")
+    })
+
+    it("leaves code fences, data-src and source-less frames alone", () => {
+        const body = [
+            "```html",
+            youtube('src="https://www.youtube.com/embed/abc"'),
+            "```",
+            "",
+            youtube('data-src="https://www.youtube.com/embed/abc"'),
+            "",
+            youtube('title="No source"'),
+        ].join("\n")
+        expect(rewriteEmbeds(body)).toBe(body)
+    })
+})
+
+describe("buildDocMarkdown with embeds", () => {
+    it("rewrites embeds in the body", () => {
+        const out = buildDocMarkdown(
+            { title: "Quickstart", url: "https://kestra.io/docs/quickstart" },
+            '<div class="video-container">\n<iframe src="https://www.youtube.com/embed/abc" title="YouTube video player"></iframe>\n</div>',
+        )
+        expect(out.endsWith("# Quickstart\n\n[Watch the video on YouTube](https://www.youtube.com/watch?v=abc)")).toBe(true)
+    })
+})
+
+describe("site content", () => {
+    it.each(["docs", "blogs", "resources"])("leaves no embed outside code in %s", (collection) => {
+        const root = join(process.cwd(), "src/contents", collection)
+        const left = readdirSync(root, { recursive: true, encoding: "utf8" })
+            .filter((file) => /\.mdx?$/.test(file))
+            .filter((file) => {
+                const outsideCode = rewriteEmbeds(readFileSync(join(root, file), "utf8"))
+                    .replace(/^( *)(`{3,}|~{3,})[\s\S]*?^\1\2[ \t]*$/gm, "")
+                    .replace(/`[^`\n]*`/g, "")
+                return outsideCode.includes("<iframe")
+            })
+        expect(left).toEqual([])
     })
 })
