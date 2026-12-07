@@ -52,7 +52,7 @@ This efficiency translates directly to several advantages in data and AI pipelin
 *   **Better Resource Utilization**: By avoiding idle time spent waiting for I/O, `asyncio` ensures that the CPU is always performing useful work. This leads to lower memory usage and better overall system performance.
 *   **Scalability for I/O-Bound Workloads**: For tasks like web scraping, interacting with multiple APIs, or streaming data, `asyncio` allows you to scale the number of concurrent operations dramatically without being limited by thread count. This matters for building reliable data ingestion pipelines or orchestrating distributed microservices.
 
-Choosing `asyncio` is ideal when your application's performance is bottlenecked by waiting for network or disk operations. It's the go-to model for building high-performance network clients and servers, data collectors, and any system that needs to juggle many simultaneous connections. You can explore more about [orchestrating Python workflows](/docs/use-cases/python-workflows) and how it fits into a modern data stack.
+Choosing `asyncio` is ideal when your application's performance is bottlenecked by waiting for network or disk operations. It's the go-to model for building high-performance network clients and servers, data collectors, and any system that needs to juggle many simultaneous connections. You can explore more about [orchestrating Python workflows](/docs/how-to-guides/python) and how it fits into a modern data stack.
 
 ## Orchestrate Python Asyncio with Kestra: A Web Scraping Example
 

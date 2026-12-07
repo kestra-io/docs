@@ -66,7 +66,7 @@ An orchestration platform is needed to:
 *   **Handle error recovery:** If a write to a Delta table fails, an orchestrator can trigger automated recovery logic, retry the operation, or send an alert to the data team.
 *   **Automate data quality checks:** Orchestration platforms can integrate with tools like dbt or Great Expectations to run validation tests before and after data is written to Delta Lake.
 *   **Integrate diverse systems:** Data rarely originates in one place. Orchestration connects various sources (databases, APIs, streaming platforms) and sinks, with Delta Lake as a central component.
-*   **Provide end-to-end visibility:** A centralized control plane gives you a complete view of your data lifecycle, making it easier to monitor performance, debug issues, and manage compliance across all your [data pipelines](/docs/use-cases/data-pipelines).
+*   **Provide end-to-end visibility:** A centralized control plane gives you a complete view of your data lifecycle, making it easier to monitor performance, debug issues, and manage compliance across all your [data pipelines](/data).
 
 Without a dedicated orchestrator, teams are left to build and maintain brittle, custom scripts, losing the reliability that Delta Lake was adopted to provide. For more insight, you can explore various [ETL orchestration tools](/resources/data/etl-orchestration-tool-alternatives).
 
@@ -202,4 +202,4 @@ By combining the reliability of Delta Lake with the robust orchestration capabil
 - [Databricks Alternatives: Top Data & AI Platforms (2026)](/resources/data/databricks-alternatives)
 - [dbt Integrations for Data Orchestration](/resources/data/dbt-integrations)
 - [Top ETL Orchestration Tools for Modern Data Pipelines](/resources/data/etl-orchestration-tool-alternatives)
-- [Orchestrate Data Pipelines in Kestra](/docs/use-cases/data-pipelines)
+- [Orchestrate Data Pipelines in Kestra](/data)

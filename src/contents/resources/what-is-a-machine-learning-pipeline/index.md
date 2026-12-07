@@ -115,7 +115,7 @@ This modular approach ensures that the same preprocessing steps are applied cons
 - **Code Versioning:** Use Git to track changes to your pipeline code, data, and models.
 - **Testing:** Implement unit and integration tests to validate each component of your pipeline.
 - **Dependency Management:** Use tools like `pip`, `uv`, or `conda` to manage package dependencies and ensure a reproducible environment.
-- **Environment Isolation:** Use containers (e.g., Docker) to isolate your pipeline's execution environment. Kestra makes it easy to [orchestrate Python workflows](https://kestra.io/docs/use-cases/python-workflows) with built-in dependency management and containerization.
+- **Environment Isolation:** Use containers (e.g., Docker) to isolate your pipeline's execution environment. Kestra makes it easy to [orchestrate Python workflows](https://kestra.io/docs/how-to-guides/python) with built-in dependency management and containerization.
 
 ## Tools and platforms for ML pipeline orchestration
 

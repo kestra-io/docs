@@ -89,7 +89,7 @@ Kestra is an open-source, declarative orchestration platform that unifies data, 
 
 Workflows in Kestra are defined in simple YAML, making them easy to write, review, and version control. Its language-agnostic architecture allows you to run tasks in Python, Bash, Go, SQL, or any other language, all within the same workflow. This makes it a powerful control plane that can sit *above* tools like Ansible or Terraform, coordinating their execution alongside other tasks like database queries, API calls, and notifications. For example, financial institutions like Crédit Agricole have used Kestra to replace fragmented infrastructure scripts and cron jobs with a single, auditable orchestration layer.
 
-**Best for:** Platform engineering teams seeking a unified, event-driven control plane to orchestrate workflows across their entire stack, from data pipelines to infrastructure automation, using a declarative, GitOps-friendly approach. Explore how Kestra can manage your [infrastructure automation](https://kestra.io/docs/use-cases/infrastructure) and enable [version control for all your workflows](https://kestra.io/docs/version-control-cicd/git).
+**Best for:** Platform engineering teams seeking a unified, event-driven control plane to orchestrate workflows across their entire stack, from data pipelines to infrastructure automation, using a declarative, GitOps-friendly approach. Explore how Kestra can manage your [infrastructure automation](https://kestra.io/infra-automation) and enable [version control for all your workflows](https://kestra.io/docs/version-control-cicd/git).
 
 ### 2. Ansible: Agentless Simplicity and Playbooks
 

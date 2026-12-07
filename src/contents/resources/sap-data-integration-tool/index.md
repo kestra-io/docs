@@ -146,7 +146,7 @@ triggers:
 *   **Language Agnostic:** The workflow combines a native [JDBC task](https://github.com/kestra-io/plugin-jdbc) for SAP HANA with a Python script and another JDBC task for [PostgreSQL orchestration](/orchestration/postgres). Any other tool or language could be added as another task.
 *   **Scheduled Execution:** The `trigger` block ensures this ETL job runs automatically every day at 5 AM, but it could just as easily be triggered by an API call or an event.
 
-This example demonstrates how a central orchestrator can manage [complex data pipelines](/docs/use-cases/data-pipelines) that cross technology boundaries, providing a single source of truth for your SAP integration logic. A similar pattern can be used to load data into S3, as shown in the [SAP HANA to S3 blueprint](/blueprints/sap-hana-query-to-s3).
+This example demonstrates how a central orchestrator can manage [complex data pipelines](/data) that cross technology boundaries, providing a single source of truth for your SAP integration logic. A similar pattern can be used to load data into S3, as shown in the [SAP HANA to S3 blueprint](/blueprints/sap-hana-query-to-s3).
 
 ### Choosing the Right Integration Pattern for SAP Data
 

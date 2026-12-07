@@ -78,7 +78,7 @@ When multiple agents collaborate on a single goal, the coordination patterns bec
 
 ### Reinventing Marketing Workflows with Agentic AI
 
-In marketing, agentic AI can automate and optimize campaigns at a scale previously unimaginable. An agent could be tasked with "launching a new product campaign." It could then autonomously conduct market research via web searches, analyze competitor positioning, generate ad copy and visuals, set up campaigns across multiple platforms, monitor their performance, and reallocate budget based on real-time results. This accelerates the entire campaign lifecycle and enables hyper-personalization by adapting messaging based on customer segment performance. This is particularly powerful when integrated with existing [data pipelines](/docs/use-cases/data-pipelines).
+In marketing, agentic AI can automate and optimize campaigns at a scale previously unimaginable. An agent could be tasked with "launching a new product campaign." It could then autonomously conduct market research via web searches, analyze competitor positioning, generate ad copy and visuals, set up campaigns across multiple platforms, monitor their performance, and reallocate budget based on real-time results. This accelerates the entire campaign lifecycle and enables hyper-personalization by adapting messaging based on customer segment performance. This is particularly powerful when integrated with existing [data pipelines](/data).
 
 ### Agentic Workflows in Software Development and Coding
 

@@ -170,7 +170,7 @@ HITL is not just for fraud detection. The pattern is fundamental across any doma
 
 ## Related Concepts
 
-*   [Add Human-in-the-Loop Approvals to Automated Workflows](/docs/use-cases/approval-processes)
+*   [Add Human-in-the-Loop Approvals to Automated Workflows](/docs/workflow-components/approvals)
 *   [Blueprint: Human-in-the-Loop Product Ordering](/blueprints/product-order-approval-hitl)
 *   [Blueprint: Business Processes workflow example](/blueprints/business-processes)
 *   [How to Pause and Resume Flows in Kestra](/docs/how-to-guides/pause-resume)

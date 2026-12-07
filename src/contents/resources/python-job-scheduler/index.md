@@ -147,5 +147,5 @@ Whether you are managing [data pipelines](/data), automating [infrastructure](/i
 - [Migrate from Cron](/resources/infrastructure/migrate-from-cron)
 - [Enterprise Job Scheduler: Modernizing Workload Automation](/resources/infrastructure/enterprise-job-scheduler)
 - [YAML vs Python Workflows: Which Is Better for Orchestration?](/blogs/yaml-vs-python-workflow)
-- [Orchestrate Python Workflows](/docs/use-cases/python-workflows)
+- [Orchestrate Python Workflows](/docs/how-to-guides/python)
 - [Clone a GitHub repository and run a Python ETL](/blueprints/git-python)

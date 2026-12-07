@@ -655,4 +655,4 @@ A few rules before you copy anything from these repositories:
 - [Python Subprocess](/resources/data/python-subprocess)
 - [Cron Replacement](/resources/infrastructure/cron-replacement)
 - [Why a Script Is Not a Plugin](/blogs/why-a-script-is-not-a-plugin)
-- [Orchestrate Python Workflows](/docs/use-cases/python-workflows)
+- [Orchestrate Python Workflows](/docs/how-to-guides/python)

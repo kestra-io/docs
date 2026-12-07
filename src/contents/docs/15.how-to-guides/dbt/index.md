@@ -13,6 +13,42 @@ Edit dbt code from Kestra's Code Editor
 
 Kestra's built-in Code Editor allows you to manage dbt projects by cloning the Git repository with the dbt code and uploading it to your Kestra namespace. You can make changes to the dbt models directly from the Kestra UI, test them as part of an end-to-end workflow, and push the changes to the desired Git branch when you are ready. To schedule and run dbt Core in production, see [Orchestrate dbt Core with Kestra](/orchestration/dbt-core).
 
+## Run a project straight from Git
+
+To run the latest version of a dbt project without storing it in Kestra, clone the repository in a `WorkingDirectory` and run dbt on the cloned files:
+
+```yaml
+id: dbt_duckdb
+namespace: company.datateam.dbt
+
+tasks:
+  - id: dbt
+    type: io.kestra.plugin.core.flow.WorkingDirectory
+    tasks:
+      - id: clone_repository
+        type: io.kestra.plugin.git.Clone
+        url: https://github.com/kestra-io/dbt-example
+        branch: main
+
+      - id: dbt_build
+        type: io.kestra.plugin.dbt.cli.DbtCLI
+        taskRunner:
+          type: io.kestra.plugin.scripts.runner.docker.Docker
+        containerImage: ghcr.io/kestra-io/dbt-duckdb:latest
+        commands:
+          - dbt deps
+          - dbt build
+        profiles: |
+          my_dbt_project:
+            outputs:
+              dev:
+                type: duckdb
+                path: ":memory:"
+            target: dev
+```
+
+The `Clone` and `DbtCLI` tasks share the working directory, so dbt runs on the files that were just cloned. To edit the project from Kestra instead, store it as namespace files, as shown in the next section.
+
 ## Clone a dbt project from Git
 
 This flow pulls a dbt project from Git and uploads it to Kestra as Namespace Files:
@@ -82,6 +118,8 @@ tasks:
 ```
 
 The `namespaceFiles` property lets you run dbt commands on the files uploaded to the namespace. This allows you to test the dbt models without having to build the entire project every time.
+
+Between runs, `storeManifest` saves `target/manifest.json` to the KV Store after the commands run, and `loadManifest` writes it back to `target/manifest.json` before the next run. dbt state selection, such as `--select state:modified+`, can then compare against the previous run.
 
 Execute the flow using the default value for the `dbt_command` input.
 

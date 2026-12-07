@@ -113,7 +113,7 @@ A detailed and transparent proposal builds confidence and addresses potential st
 
 ### Clearly Defining Automation Scope and Requirements
 
-Be explicit about the boundaries of your project. Define which processes, departments, and systems are in scope and, just as importantly, which are out of scope. Document the technical and functional requirements, including integration points, performance expectations, and security needs. This clarity prevents scope creep and sets realistic expectations. For a look at how this applies to different scenarios, explore our documented [use cases](/docs/use-cases).
+Be explicit about the boundaries of your project. Define which processes, departments, and systems are in scope and, just as importantly, which are out of scope. Document the technical and functional requirements, including integration points, performance expectations, and security needs. This clarity prevents scope creep and sets realistic expectations. For a look at how this applies to different scenarios, explore our documented [use cases](/use-cases).
 
 ### Estimating Costs: Capital, Implementation, and Operational
 

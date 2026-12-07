@@ -152,7 +152,7 @@ tasks:
     key: "weekly_reports/processed_{{ execution.id }}.csv"
     from: "{{ outputs['process-data'].file }}"
 ```
-This flow demonstrates how Kestra can seamlessly [orchestrate data pipelines](/docs/use-cases/data-pipelines) across different systems.
+This flow demonstrates how Kestra can seamlessly [orchestrate data pipelines](/data) across different systems.
 
 ## Navigating the Big Data Landscape: Tools and Trends
 

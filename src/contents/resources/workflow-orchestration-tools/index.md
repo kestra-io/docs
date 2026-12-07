@@ -162,7 +162,7 @@ It integrates deeply with tools like dbt and is designed with software engineeri
 **Key Features:**
 - **Software-defined Assets:** The core abstraction, providing built-in lineage and cataloging.
 - **Strong Development Practices:** Encourages testing, type-checking, and local development.
-- **Excellent dbt Integration:** Natively understands and can orchestrate [dbt workflows](/docs/use-cases/dbt).
+- **Excellent dbt Integration:** Natively understands and can orchestrate [dbt workflows](/docs/how-to-guides/dbt).
 
 The asset-based model, while powerful for data, can be a steeper learning curve and may feel less natural for use cases outside of data, such as infrastructure automation or general-purpose job scheduling. It is also a Python-first platform.
 

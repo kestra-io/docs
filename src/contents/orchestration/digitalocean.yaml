@@ -289,7 +289,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates cloud providers, Ansible, Terraform, and Kubernetes in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Pair DigitalOcean with Ansible"
       description: "Provision the droplet with Kestra, configure it with Ansible, tear both down from the same execution."

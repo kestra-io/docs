@@ -283,7 +283,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates NetBox, Ansible, Terraform, Proxmox, and the rest of the stack in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Pair NetBox with Ansible"
       description: "Why the NetBox-driven inventory pattern beats a static hosts file for any fleet bigger than a handful of devices."
