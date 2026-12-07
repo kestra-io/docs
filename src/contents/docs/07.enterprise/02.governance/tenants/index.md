@@ -136,6 +136,14 @@ By default, each tenant uses the same [runtime and storage configuration](../../
 
 Configure a dedicated backend from the tenant's **Settings** page (**Instance Owner → Tenants → All tenants**, then the settings icon in the tenant's row), under **Dedicated internal storage** and **Dedicated secrets manager**. Turn on a section with its switch to show a type selector and a YAML configuration editor. In the API, the fields are `storageType`, `storageConfiguration`, `secretType`, and `secretConfiguration`. The [Terraform `kestra_tenant` resource](../../../13.terraform/resources/tenant/index.md) exposes them as `storage_type`, `storage_configuration`, `secret_type`, and `secret_configuration`, with the configuration as a flat map of strings.
 
+Saved values are never shown again. In the YAML editor, each saved property shows `__KESTRA_SET__` in place of its value: leave it to keep the value, or replace it with a new one. Switching to another storage or secrets plugin drops the saved values.
+
+The tenant API never returns the saved configuration either. `GET /api/v1/tenants/{id}/stored-configuration` lists the configured properties, each with the value `__KESTRA_SET__`. Only an Instance Owner can call it. When you update the tenant, send `__KESTRA_SET__` back for a property to keep its saved value, or leave `storageConfiguration` or `secretConfiguration` out of the request to keep the whole configuration. Tenant responses also leave out the [default credentials for SDK plugins](#default-service-account-for-sdk-plugins), and [audit log](../06.audit-logs/index.md) diffs of tenants and namespaces leave out all of these values.
+
+With Terraform, use provider 2.4.1 or later: it keeps the configured values that the API no longer returns. The `kestra_tenant` data source reads both maps as empty.
+
+<!-- TODO(runtime test): verified against kestra-ee releases/v2.0.x source only (kestra-ee#13245 backport of #13242: TenantController redactBackendCredentials, GET /api/v1/tenants/{id}/stored-configuration with isInstanceOwnerOrThrow, restoreRedactedBackendCredentials; ApiStoredConfiguration; AuditLogService.withoutBackendCredentials; ui-ee TenantEdit fills storageConfiguration/secretConfiguration from the stored configuration) and terraform-provider-kestra v2.4.1 (= #337). The YAML editor showing __KESTRA_SET__ is inferred from TenantEdit, not seen live. Ships in the patch release after 2.0.15. -->
+
 Keep in mind:
 
 - Dedicated storage and dedicated secrets managers require the corresponding Enterprise license features.
