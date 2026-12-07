@@ -5,8 +5,15 @@ import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
 import { $fetchApiCached } from "~/utils/fetch"
 import Layout from "~/components/layout.astro"
-import Faq from "~/components/common/Faq.vue"
+import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
+import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
 import BlueprintCard from "~/components/layout/BlueprintCard.astro"
+import TokenSearch from "~/components/blueprints/TokenSearch.vue"
+import { fetchCompleteCatalog } from "~/utils/blueprints/catalog"
+import {
+    fetchToolIndex,
+    fetchCoreToolIndex,
+} from "~/utils/blueprints/toolIndex"
 import { blueprintFaqItems } from "~/utils/blueprints/faq"
 import { visibleTags } from "~/utils/blueprints/visibleTags"
 import { splitTagsByAxis } from "~/utils/blueprints/useCaseTags"
@@ -118,7 +125,7 @@ async function fetchTagCount(tagId: string): Promise<number> {
         .catch(() => 0)
 }
 
-const [tags, gettingStartedBlueprints, pillarRows, headlineCount] =
+const [tags, gettingStartedBlueprints, pillarRows, headlineCount, fullCatalog] =
     await Promise.all([
         $fetchApiCached<BlueprintTag[]>(
             `/blueprints/versions/latest/tags`,
@@ -134,7 +141,13 @@ const [tags, gettingStartedBlueprints, pillarRows, headlineCount] =
             }),
         ),
         loadTotalBlueprintsCount().catch(() => `${BLUEPRINT_COUNT_FLOOR}`),
+        fetchCompleteCatalog(),
     ])
+
+const [toolIndex, coreToolIndex] = await Promise.all([
+    fetchToolIndex(fullCatalog),
+    fetchCoreToolIndex(fullCatalog),
+])
 
 const { categoryTags } = splitTagsByAxis(visibleTags(tags ?? []))
 const categoryNames = categoryTags.map((t) => t.name).sort()
@@ -153,35 +166,53 @@ const description =
     "See what Kestra blueprints can do across infrastructure, data, business processes, and AI. Start from a working flow, build your own with AI Copilot, or contribute one back."
 ---
 
-<Layout {title} {description}>
-    <section class="bp-hero">
-        <div class="container-xxl">
+<Layout {title} {description} headerClean headerClear headerOverDark>
+    <Fragment slot="head">
+        <SchemaFAQ items={ITEMS} />
+    </Fragment>
+    <section class="bp-hero" data-header-dark>
+        <div class="container-xl">
             <div class="hero-card">
-                <span class="eyebrow">Blueprints</span>
-                <h1>Start from a flow that already works.</h1>
+                <h1>
+                    <span class="product">
+                        Blueprints<span class="visually-hidden">:</span>
+                    </span>
+                    <span class="claim">
+                        Start from a flow that already works<span
+                            class="brand-dot"
+                            aria-hidden="true"></span><span
+                            class="visually-hidden">.</span>
+                    </span>
+                </h1>
                 <p>
                     Blueprints are ready-to-run Kestra flows for real
                     orchestration problems. Copy one, add your credentials, and
                     adapt it, or describe what you need and let AI Copilot write
                     it for you.
                 </p>
-                <div class="hero-ctas">
-                    <a href="/blueprints/search" class="btn btn-lg btn-primary">
-                        Search all {headlineCount}+ blueprints
-                    </a>
-                    <a href="#copilot" class="btn btn-lg btn-secondary">
-                        Build your own with AI
-                    </a>
+                <div class="hero-search">
+                    <TokenSearch
+                        {toolIndex}
+                        {coreToolIndex}
+                        autofocus={false}
+                        client:idle
+                    />
                 </div>
+                <a href="#copilot" class="hero-ai">
+                    Build your own with AI
+                    <Icon name="mdi:chevron-right" />
+                </a>
             </div>
         </div>
     </section>
 
     <section class="bp-section bp-what">
-        <div class="container-xxl">
+        <div class="container-xl">
             <div class="what-grid">
                 <div class="what-item">
-                    <Icon name="mdi:file-code-outline" class="what-icon" />
+                    <span class="what-icon">
+                        <Icon name="mdi:file-code-outline" />
+                    </span>
                     <h2>A complete flow</h2>
                     <p>
                         Every blueprint is working YAML: tasks, triggers,
@@ -189,7 +220,9 @@ const description =
                     </p>
                 </div>
                 <div class="what-item">
-                    <Icon name="mdi:book-open-variant" class="what-icon" />
+                    <span class="what-icon">
+                        <Icon name="mdi:book-open-variant" />
+                    </span>
                     <h2>Documented</h2>
                     <p>
                         Each one explains what it does, which plugins it uses,
@@ -197,7 +230,9 @@ const description =
                     </p>
                 </div>
                 <div class="what-item">
-                    <Icon name="mdi:pencil-ruler" class="what-icon" />
+                    <span class="what-icon">
+                        <Icon name="mdi:pencil-ruler" />
+                    </span>
                     <h2>Yours to change</h2>
                     <p>
                         Copy it into your instance, store credentials as
@@ -211,7 +246,7 @@ const description =
     {
         gettingStartedBlueprints.length > 0 && (
             <section class="bp-section" id="getting-started">
-                <div class="container-xxl">
+                <div class="container-xl">
                     <div class="section-head">
                         <h2>Getting started</h2>
                         <p>
@@ -236,7 +271,7 @@ const description =
     }
 
     <section class="bp-section bp-pillars">
-        <div class="container-xxl">
+        <div class="container-xl">
             <div class="section-head">
                 <h2>What you can orchestrate</h2>
                 <p>
@@ -286,7 +321,7 @@ const description =
     </section>
 
     <section class="bp-section bp-library">
-        <div class="container-xxl">
+        <div class="container-xl">
             <div class="library-card">
                 <div class="library-text">
                     <span class="eyebrow">Complete reference</span>
@@ -319,7 +354,7 @@ const description =
     </section>
 
     <section class="bp-section bp-copilot" id="copilot">
-        <div class="container-xxl">
+        <div class="container-xl">
             <div class="row g-4 align-items-center">
                 <div class="col-lg-5">
                     <span class="eyebrow">AI Copilot</span>
@@ -400,7 +435,7 @@ const description =
     </section>
 
     <section class="bp-section bp-mcp">
-        <div class="container-xxl">
+        <div class="container-xl">
             <div class="row g-4 align-items-center">
                 <div class="col-lg-6">
                     <span class="eyebrow">Kestra MCP server</span>
@@ -437,7 +472,7 @@ const description =
     </section>
 
     <section class="bp-section bp-contribute">
-        <div class="container-xxl">
+        <div class="container-xl">
             <div class="section-head">
                 <h2>Make your own blueprints</h2>
                 <p>
@@ -507,14 +542,17 @@ const description =
         </div>
     </section>
 
-    <Faq items={ITEMS} client:visible />
+    <BuyerQuestions items={ITEMS} />
 </Layout>
 
-<style lang="scss">
-    :global(section.faq) {
-        background: var(--ks-background-secondary);
-    }
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
 
+    document.addEventListener("astro:page-load", watchDarkSections)
+    watchDarkSections()
+</script>
+
+<style lang="scss">
     .eyebrow {
         display: inline-block;
         margin-bottom: 0.5rem;
@@ -546,37 +584,137 @@ const description =
         }
     }
 
+    .bp-hero,
+    .bp-section {
+        --inset: clamp(1.5rem, 4vw, 3.5rem);
+    }
+
+    .bp-hero .container-xl,
+    .bp-section:not(.bp-what) .container-xl {
+        padding-inline: calc(var(--ks-gutter-x) * 0.5 + var(--inset));
+    }
+
     .bp-hero {
-        padding: $rem-2 $rem-1 $rem-1;
+        background: url("~/components/blueprints/assets/bar-bg.png") center /
+            cover no-repeat;
+        position: relative;
+        isolation: isolate;
+        margin-top: -67px;
+        color: $white;
+
+        @include media-breakpoint-down(lg) {
+            background-position: left center;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: -1;
+            width: 60%;
+            height: 75%;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            mask-image: radial-gradient(
+                ellipse at top right,
+                #000 25%,
+                transparent 70%
+            );
+            pointer-events: none;
+        }
 
         .hero-card {
-            padding: 4rem 2.625rem;
-            background: url("~/components/blueprints/assets/bar-bg.png")
-                center / cover no-repeat;
-            border-radius: $border-radius-lg;
-            color: $white;
+            padding: calc(67px + 3.5rem) 0 3.5rem;
 
             @include media-breakpoint-up(lg) {
-                min-height: 420px;
+                min-height: calc(67px + 400px);
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
             }
 
             @include media-breakpoint-down(lg) {
-                padding: 2rem 1.5rem;
-                background-position: left center;
+                padding: calc(67px + 2.5rem) 0 2.5rem;
             }
         }
 
-        .eyebrow {
-            color: rgba(255, 255, 255, 0.75);
+        .hero-search {
+            max-width: 640px;
+            margin-top: 2rem;
+        }
+
+        .hero-ai {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.125rem;
+            margin-top: 1rem;
+            font-size: $font-size-sm;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+
+            svg {
+                width: 1.125rem;
+                height: 1.125rem;
+            }
+
+            &:hover {
+                color: $white;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
         }
 
         h1 {
-            max-width: 18ch;
-            margin-bottom: 0.75rem;
+            margin: 0 0 1.25rem;
+            font-size: clamp(2.5rem, 4.6vw, 4rem);
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1.04;
             color: $white;
+            text-wrap: balance;
+        }
+
+        .product {
+            display: block;
+            width: fit-content;
+            background: linear-gradient(
+                    90deg,
+                    #ffffff 0%,
+                    #e4dcff 25%,
+                    #a996ff 50%,
+                    #e4dcff 75%,
+                    #ffffff 100%
+                )
+                0 0 / 200% 100% repeat-x;
+            background-clip: text;
+            text-transform: uppercase;
+            color: transparent;
+
+            @media (prefers-reduced-motion: no-preference) {
+                animation: hero-sheen 8s linear infinite;
+            }
+        }
+
+        .claim {
+            display: block;
+            margin-top: 0.4em;
+            font-size: 0.5em;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+
+            @include media-breakpoint-down(md) {
+                font-size: 0.62em;
+            }
+        }
+
+        .brand-dot {
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+            background: #fe0071;
         }
 
         p {
@@ -585,20 +723,22 @@ const description =
             font-size: $font-size-lg;
             color: rgba(255, 255, 255, 0.8);
         }
+    }
 
-        .hero-ctas {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-top: 1.75rem;
+    @keyframes hero-sheen {
+        to {
+            background-position-x: 200%;
         }
     }
 
     .bp-section {
-        padding: $rem-2 0;
+        --bp-rule: var(--ks-border-primary);
 
-        .container-xxl {
-            padding-inline: $rem-1;
+        padding: $rem-2 0;
+        border-bottom: 1px solid var(--bp-rule);
+
+        :global(html:not(.dark)) & {
+            --bp-rule: #e2e2e8;
         }
 
         h2 {
@@ -624,34 +764,66 @@ const description =
     }
 
     .bp-what {
-        padding-top: $rem-1;
+        --rule: 1px solid var(--bp-rule);
+
+        padding: 0;
 
         .what-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border-inline: var(--rule);
+
+            @include media-breakpoint-down(xl) {
+                border-inline: 0;
+            }
+
+            @include media-breakpoint-down(lg) {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         .what-item {
             display: flex;
             flex-direction: column;
-            gap: 0.375rem;
+            align-items: flex-start;
+            padding: 2.5rem var(--inset);
+
+            & + .what-item {
+                border-left: var(--rule);
+
+                @include media-breakpoint-down(lg) {
+                    border-left: 0;
+                    border-top: var(--rule);
+                }
+            }
 
             h2 {
-                margin: 0;
-                font-size: $font-size-lg;
+                margin: 1.25rem 0 0.5rem;
+                font-size: 1.25rem;
+                font-weight: 600;
             }
 
             p {
                 margin: 0;
-                font-size: $font-size-sm;
+                max-width: 34ch;
+                line-height: 1.55;
             }
         }
 
         .what-icon {
-            width: 1.75rem;
-            height: 1.75rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: $border-radius-lg;
+            background: var(--ks-background-tag-category);
             color: var(--ks-content-link);
+
+            svg {
+                width: 1.375rem;
+                height: 1.375rem;
+            }
         }
     }
 
