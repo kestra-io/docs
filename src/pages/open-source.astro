@@ -19,6 +19,7 @@ import Stats from "~/components/core/Stats.astro"
 import Features from "~/components/core/Features.astro"
 import Cards from "~/components/core/Cards.astro"
 import Pillars from "~/components/core/Pillars.astro"
+import Quickstart from "~/components/core/Quickstart.astro"
 
 const title = "Kestra Open Source: Apache 2.0 Orchestration, Forever"
 const description =
@@ -177,8 +178,13 @@ const FAQ = [
         answer: "The engine, the YAML, the plugins and the execution model are identical. Enterprise adds organization (multi-tenancy, worker groups), control (SSO, RBAC, audit logs, policies) and experience (Apps, approvals), with support under an SLA. A flow moves between editions without changes.",
     },
     {
-        question: "Can I use it commercially?",
-        answer: "Yes. Kestra Open Source is licensed under Apache 2.0, so you can use, modify, embed and run it in commercial products and services.",
+        question:
+            "What license does Kestra use, and can I use it commercially?",
+        answer: "Kestra Open Source is licensed under Apache 2.0, so you can use, modify, embed and run it in commercial products and services.",
+    },
+    {
+        question: "How do I install Kestra Open Source?",
+        answer: 'One Docker command starts Kestra locally. On a server, use Docker Compose with PostgreSQL or the standalone JAR; on Kubernetes, use the official Helm chart. The <a href="/docs/installation">installation guide</a> covers every option.',
     },
     {
         question: "Can I run it in production?",
@@ -259,6 +265,7 @@ const FAQ = [
                 Kestra Cloud takes care of hosting, scaling and upgrades, with
                 usage-based pricing.
             </Fragment>
+            <Quickstart />
         </Deployments>
         <Pillars />
         <Cards id="oss-values" cards={VALUES}>
