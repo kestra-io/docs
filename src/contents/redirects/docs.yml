@@ -257,8 +257,6 @@
   to: "/docs/concepts/blueprints"
 - regexp: "^/docs/ui/logs(/.*)?$"
   to: "/docs/ui/executions"
-- regexp: "^/docs/how-to-guides/keycloak(/.*)?$"
-  to: "/docs/enterprise/auth/sso/keycloak"
 - regexp: "^/docs/how-to-guides/ceph(/.*)?$"
   to: "/docs/configuration/runtime-and-storage"
 - regexp: "^/docs/how-to-guides/cloudflare-r2(/.*)?$"
