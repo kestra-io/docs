@@ -154,7 +154,7 @@ Two image variants are available:
 - `kestra/kestra:*`
 - `kestra/kestra:*-slim`
 
-Both variants are based on the [`eclipse-temurin:21-jre`](https://hub.docker.com/_/eclipse-temurin) Docker image.
+Both variants run on Ubuntu 24.04 with the [Eclipse Temurin](https://adoptium.net/temurin/) Java 25 runtime.
 
 The `kestra/kestra:*` images include all Kestra [plugins](/plugins) in their **latest versions**. The `kestra/kestra:*-slim` images do not bundle any plugins, which keeps them much smaller to download. When plugin auto-install is enabled (`KESTRA_PLUGINS_AUTO_INSTALL_ENABLED=true` by default on a local server), Kestra downloads and installs any missing plugin automatically the first time a flow uses it — so the `-slim` image stays fully usable.
 
@@ -261,7 +261,7 @@ COPY /build/libs/*.jar /app/plugins
 If you would like to build custom plugins from a specific Git repository, you can use the following approach:
 
 ```dockerfile
-FROM openjdk:17-slim as stage-build
+FROM eclipse-temurin:25-jdk AS stage-build
 WORKDIR /
 USER root
 

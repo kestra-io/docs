@@ -49,13 +49,8 @@
     @use "/src/assets/styles/buttons" as *;
 
     .home-page {
-        --ks-border-primary: #e2e2e8;
-
-        :global(html.dark) & {
-            --ks-border-primary: #46454d;
-        }
-
         :global(html:not(.dark)) & {
+            --ks-border-primary: #e2e2e8;
             --ks-content-tertiary: #6d6d74;
         }
 
