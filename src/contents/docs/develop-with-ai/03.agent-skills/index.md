@@ -6,7 +6,7 @@ icon: /src/contents/docs/icons/ai.svg
 description: Give AI coding agents like Claude Code, Cursor, and Windsurf structured knowledge to generate Kestra flows and operate Kestra environments using kestractl.
 ---
 
-Teach your coding agent how to write valid Kestra flows, harden them, deploy them, and migrate to Kestra 2.0.
+Teach your coding agent how to install Kestra, write valid flows, harden and deploy them, and migrate to Kestra 2.0 or from Airflow and Camunda.
 
 This page is for developers who build flows in Claude Code, Cursor, Windsurf, Codex, or another coding agent. To get AI help inside the Kestra UI instead, use [AI Copilot](../01.ai-copilot/index.md). To run AI as part of a flow, see [LLM tasks and AI agents](../../ai-orchestration/01.ai-agents/index.md).
 
@@ -21,7 +21,7 @@ Skills work best alongside two other pieces:
 
 ## Available skills
 
-Kestra publishes five skills in the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills) repository.
+Kestra publishes seven skills in the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills) repository.
 
 ### kestra-flow
 
@@ -90,6 +90,30 @@ Operate Kestra using `kestractl` for flow, execution, namespace, and namespace-f
 Use kestra-ops to validate and deploy all flows in ./flows to prod.namespace with fail-fast enabled.
 ```
 
+### kestra-install
+
+Provision and configure a self-hosted Kestra server on a standalone host, with Docker Compose, or on Kubernetes, then hand it off to `kestra-ops`.
+
+**Use when:**
+- Installing a new Kestra instance on a VM, with Docker Compose, or with the Helm chart
+- Choosing backends: the repository and queue (PostgreSQL, Redis, Elasticsearch, Kafka), internal storage (local, S3, GCS, Azure), and a secret manager
+- Reconfiguring, upgrading, or hardening an existing self-hosted instance
+
+**Covers:**
+- A standalone install as a systemd service, four Docker Compose recipes chosen by expected scale, and the `kestra-starter` or `kestra` Helm chart
+- One backend configuration, generated for the chosen target, with plugins installed by `kestractl`
+- Enterprise Edition license setup through `.env` files or Kubernetes Secrets, never written into a file in plain text
+- Health checks, the first admin user and a `kestractl` context, and a `kestractl` smoke test
+- First-run maintenance and hardening, and in-place version upgrades
+
+The skill doesn't provision managed databases or cloud infrastructure with Terraform or Pulumi, and it doesn't plan what an upgrade breaks. For a 1.3 to 2.0 upgrade, use `migrate-kestra-2`.
+
+**Example prompt:**
+
+```plaintext
+Use kestra-install to set up Kestra 2.0 on this VM with Docker Compose, PostgreSQL, and S3 storage.
+```
+
 ### migrate-kestra-2
 
 Guide a Kestra 1.3 instance and its flows through the upgrade to Kestra 2.0: readiness audit, server upgrade, flow migration with `kestra-migrate`, and guided rewrites of the patterns the CLI can't automate.
@@ -135,12 +159,36 @@ Migrate an Apache Airflow DAG to a production-ready Kestra flow, preserving task
 Use migrate-airflow-kestra to migrate dags/ingest_pipeline.py from Airflow to Kestra, output to kestra/.
 ```
 
+### migrate-camunda-kestra
+
+Migrate a Camunda 8 BPMN 2.0 process to a schema-validated Kestra flow. To run Kestra next to a Camunda cluster instead, use the [Camunda plugin](/plugins/plugin-camunda).
+
+**Use when:**
+- Converting a Camunda `.bpmn` file to a Kestra flow
+- Translating service tasks, gateways, events, and call activities into Kestra tasks
+- Finding which parts of a process need a design decision before you move off Camunda
+
+**Covers:**
+- Mapping gateways, service and script tasks, call activities, and timer, message, and error events, with one flow per process and per called process
+- Translating FEEL expressions to Pebble and timer cycles to cron
+- Flagging user tasks, compensation, and event sub-processes as `TODO(migration)` comments instead of dropping them
+- A `MIGRATION.md` report of what was mapped, what needs a decision, and what wasn't verified
+
+The skill converts process definitions only. It doesn't migrate running Camunda process instances.
+
+**Example prompt:**
+
+```plaintext
+Use migrate-camunda-kestra to migrate processes/order.bpmn from Camunda to Kestra, output to kestra/.
+```
+
 ## Prerequisites
 
 - **AI coding agent**: Claude Code, Cursor, Windsurf, OpenAI Codex, OpenCode, or any agent that supports skill files
-- **For kestra-flow**: the [Docs MCP server](../02.kestra-mcp-resources/index.md) connected to your agent. Installing the skills as a [plugin](#install-as-a-plugin) connects it. Installing them with skills.sh or copying them manually doesn't, so add the server to your agent yourself.
+- **For kestra-flow and migrate-camunda-kestra**: the [Docs MCP server](../02.kestra-mcp-resources/index.md) connected to your agent. Installing the skills as a [plugin](#install-as-a-plugin) connects it. Installing them with skills.sh or copying them manually doesn't, so add the server to your agent yourself.
 - **For kestra-flow-hardening and migrate-airflow-kestra**: `curl` and network access to `https://api.kestra.io`
 - **For kestra-ops and migrate-kestra-2**: [`kestractl`](../../kestra-cli/kestractl/index.md) installed with valid credentials
+- **For kestra-install**: a shell on the target host, plus Docker for Docker Compose, `kubectl` and `helm` for Kubernetes, or Java 25 or later for a standalone host. The skill uses `kestractl` to install plugins and check the instance.
 
 ## Setup
 
@@ -178,7 +226,7 @@ In Cursor, add the plugin, then check that the skills appear under **Settings �
 /add-plugin kestra-io/agent-skills
 ```
 
-Kestra isn't in the ChatGPT plugin directory yet. To try the plugin in the ChatGPT desktop app, clone the [repository](https://github.com/kestra-io/agent-skills), add it as a repository marketplace, restart the app, and install **Kestra** from the Plugins directory. Workspace admins can then publish it to the workspace from **Plugins → Personal**. In ChatGPT, `kestra-flow`, `kestra-flow-hardening`, and `migrate-airflow-kestra` work when web access is on, and `migrate-kestra-2` only gives guidance. `kestra-ops` isn't available, since it needs a shell to run `kestractl`.
+Kestra isn't in the ChatGPT plugin directory yet. To try the plugin in the ChatGPT desktop app, clone the [repository](https://github.com/kestra-io/agent-skills), add it as a repository marketplace, restart the app, and install **Kestra** from the Plugins directory. Workspace admins can then publish it to the workspace from **Plugins → Personal**. In ChatGPT, `kestra-flow`, `kestra-flow-hardening`, `migrate-airflow-kestra`, and `migrate-camunda-kestra` work when web access is on, and `migrate-kestra-2` only gives guidance. `kestra-ops` and `kestra-install` aren't available, since they need a shell.
 
 ### Manual installation
 
