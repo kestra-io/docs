@@ -33,6 +33,7 @@ description: Notable changes in Kestra 2.2.0, including new features, behavior c
 Smaller changes to existing behavior that don't need a migration guide.
 
 - **AI authoring tools need save permissions (EE)**: the Kestra MCP Server's `author_*` tools and Copilot's Edit mode only draft a flow, app, dashboard, or test suite for users with `CREATE` or `UPDATE` on that resource. View-only users no longer see them. [Docs](../../../develop-with-ai/05.kestra-mcp-server/index.md#tools)
+- **MCP OAuth sign-in creates users (EE)**: a user connecting to an `OAUTH` MCP server without a Kestra account is created on their first connection if one of their groups exists in Kestra, a tenant has a default role, or they have a pending invitation. Their groups sync from the token, as with an SSO login. Before, they were rejected. [Docs](../../../ai-orchestration/03.mcp-server/index.md#configuring-oauth-authentication)
 
 ## Breaking changes
 
