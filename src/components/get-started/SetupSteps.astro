@@ -14,7 +14,7 @@ import {
 const totalBlueprints = await fetchTotalBlueprintsCount()
 
 const STAGES = [
-    { id: "local", step: "Step 1", label: "Test Locally", icon: "mdi:console" },
+    { id: "local", step: "Step 1", label: "Try Locally", icon: "mdi:console" },
     {
         id: "cloud",
         step: "Step 2",
@@ -102,7 +102,7 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
                             Azure, or your own servers, with a PostgreSQL
                             database and object storage such as Amazon S3,
                             Google Cloud Storage, or Azure Blob Storage. The
-                            flows you tested locally run unchanged.
+                            flows you built locally run unchanged.
                         </p>
                         <ul class="ee-points">
                             <li>
