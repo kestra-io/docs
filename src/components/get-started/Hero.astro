@@ -4,7 +4,7 @@ import EnterpriseHero from "~/components/enterprise/EnterpriseHero.astro"
 import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
 import {
     composeCommand,
-    dockerCommandUnix,
+    dockerCommand,
     helmCommand,
     highlightCommand,
     SHELL_SYNTAX,
@@ -29,221 +29,164 @@ const animate = (command: string) =>
         .join("\n") + '<span class="cursor" aria-hidden="true"></span>'
 
 const SCENES = [
-    { label: "Test locally", code: animate(dockerCommandUnix) },
+    { label: "Test locally", code: animate(dockerCommand) },
     { label: "Deploy on Kubernetes", code: animate(helmCommand) },
     { label: "Run on a VM", code: animate(composeCommand) },
 ]
 ---
 
-<div class="gs-hero">
-    <EnterpriseHero
-        headingId="get-started-hero"
-        eyebrow="Get Started"
-        title="Test Locally. Run in Production Anywhere."
-        size="tall"
-        buttons={[
-            {
-                label: "Get started",
-                href: "#setup-steps-h",
-                solid: true,
-                chevron: true,
-            },
-            { label: "Book a Demo", href: "/demo" },
-        ]}
-    >
-        <Fragment slot="lead">
-            Test your first workflow locally in 2 minutes with Docker, then
-            deploy Kestra on AWS, Google Cloud, Azure, Kubernetes, or your own
-            servers. Scale with Enterprise, or skip self-hosting with Kestra
-            Cloud.
-        </Fragment>
-        <ul class="tags" slot="details">
-            {TAGS.map((tag) => (
-                <li>{tag}</li>
-            ))}
-        </ul>
-        <div class="command" slot="visual">
-            <figure class="terminal">
-                <figcaption>
-                    <span class="dots" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
+<EnterpriseHero
+    headingId="get-started-hero"
+    eyebrow="Get Started"
+    title="Test Locally. Run in Production Anywhere."
+    size="tall"
+    tone="blue"
+    layout="inline-visual"
+    buttons={[
+        {
+            label: "Get started",
+            href: "#setup-steps-h",
+            solid: true,
+            chevron: true,
+        },
+        { label: "Book a Demo", href: "/demo" },
+    ]}
+>
+    <Fragment slot="lead">
+        Test your first workflow locally in 2 minutes with Docker, then deploy
+        Kestra on AWS, Google Cloud, Azure, Kubernetes, or your own servers.
+        Scale with Enterprise, or skip self-hosting with Kestra Cloud.
+    </Fragment>
+    <ul class="tags" slot="details">
+        {TAGS.map((tag) => (
+            <li>{tag}</li>
+        ))}
+    </ul>
+    <div class="command" slot="visual">
+        <figure class="terminal" data-hero-terminal>
+            <figcaption>
+                <span class="dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                </span>
+                <span class="tab">
+                    <span class="logo">
+                        <img
+                            src={kestraMark.src}
+                            alt="Kestra"
+                            width="16"
+                            height="16"
+                        />
                     </span>
-                    <span class="tab">
-                        <span class="logo">
-                            <img
-                                src={kestraMark.src}
-                                alt="Kestra"
-                                width="16"
-                                height="16"
-                            />
-                        </span>
-                        <span data-hero-label>{SCENES[0].label}</span>
-                    </span>
-                    <button
-                        class="copy"
-                        type="button"
-                        title="Copy command"
-                        aria-label="Copy command"
-                        data-get-started-copy
-                    >
-                        <Icon name="mdi:content-copy" class="icon-copy" />
-                        <Icon name="mdi:check" class="icon-check" />
-                    </button>
-                </figcaption>
-                <pre tabindex="0">{SCENES.map((scene, idx) => <code data-hero-scene={scene.label} hidden={idx !== 0} set:html={scene.code} />)}</pre>
-            </figure>
-        </div>
-    </EnterpriseHero>
-</div>
+                    <span data-hero-label>{SCENES[0].label}</span>
+                </span>
+                <button
+                    class="copy"
+                    type="button"
+                    title="Copy command"
+                    aria-label="Copy command"
+                    data-get-started-copy
+                >
+                    <Icon name="mdi:content-copy" class="icon-copy" />
+                    <Icon name="mdi:check" class="icon-check" />
+                </button>
+            </figcaption>
+            <pre tabindex="0">{SCENES.map((scene, idx) => <code data-hero-scene={scene.label} hidden={idx !== 0} set:html={scene.code} />)}</pre>
+        </figure>
+    </div>
+</EnterpriseHero>
 
 <script>
     import { copyWithFeedback } from "~/utils/code-copy"
 
-    function wireHeroCopy() {
-        for (const button of document.querySelectorAll<HTMLButtonElement>(
+    let dispose: (() => void) | undefined
+
+    function wireHeroRotation() {
+        const terminal = document.querySelector<HTMLElement>(
+            "[data-hero-terminal]",
+        )
+        if (!terminal || terminal.dataset.wired) return
+        terminal.dataset.wired = "true"
+        dispose?.()
+        dispose = undefined
+
+        const scenes = [
+            ...terminal.querySelectorAll<HTMLElement>("[data-hero-scene]"),
+        ]
+        const label = terminal.querySelector<HTMLElement>("[data-hero-label]")
+        const button = terminal.querySelector<HTMLButtonElement>(
             "[data-get-started-copy]",
-        )) {
-            if (button.dataset.wired) continue
-            button.dataset.wired = "true"
+        )
+        button?.addEventListener("click", () => {
+            const visible = terminal.querySelector<HTMLElement>(
+                "[data-hero-scene]:not([hidden])",
+            )
+            void copyWithFeedback(button, visible?.textContent?.trimEnd() ?? "")
+        })
 
-            const terminal = button.closest<HTMLElement>(".terminal")
-            const scenes = [
-                ...(terminal?.querySelectorAll<HTMLElement>(
-                    "[data-hero-scene]",
-                ) ?? []),
-            ]
-            const label =
-                terminal?.querySelector<HTMLElement>("[data-hero-label]")
-            let current = 0
-            if (
-                scenes.length > 1 &&
-                !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-            ) {
-                window.setInterval(() => {
-                    scenes[current].hidden = true
-                    current = (current + 1) % scenes.length
-                    const next = scenes[current]
-                    const fresh = next.cloneNode(true) as HTMLElement
-                    fresh.hidden = false
-                    next.replaceWith(fresh)
-                    scenes[current] = fresh
-                    if (label) label.textContent = fresh.dataset.heroScene ?? ""
-                }, 6000)
-            }
+        if (
+            scenes.length < 2 ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+            return
 
-            button.addEventListener("click", () => {
-                const command = scenes[current]
-                void copyWithFeedback(
-                    button,
-                    command?.textContent?.trimEnd() ?? "",
-                )
-            })
+        let current = 0
+        let timer = 0
+        const holds = new Set<string>()
+
+        const advance = () => {
+            if (!terminal.isConnected) return dispose?.()
+            scenes[current].hidden = true
+            current = (current + 1) % scenes.length
+            const fresh = scenes[current].cloneNode(true) as HTMLElement
+            fresh.hidden = false
+            scenes[current].replaceWith(fresh)
+            scenes[current] = fresh
+            if (label) label.textContent = fresh.dataset.heroScene ?? ""
         }
+
+        const stop = () => {
+            window.clearInterval(timer)
+            timer = 0
+        }
+
+        const sync = () => {
+            if (holds.size || document.hidden) stop()
+            else if (!timer) timer = window.setInterval(advance, 6000)
+        }
+
+        const hold = (reason: string, active: boolean) => {
+            if (active) holds.add(reason)
+            else holds.delete(reason)
+            sync()
+        }
+
+        terminal.addEventListener("pointerenter", () => hold("hover", true))
+        terminal.addEventListener("pointerleave", () => hold("hover", false))
+        terminal.addEventListener("focusin", () => hold("focus", true))
+        terminal.addEventListener("focusout", (event) => {
+            if (!terminal.contains(event.relatedTarget as Node | null))
+                hold("focus", false)
+        })
+        document.addEventListener("visibilitychange", sync)
+
+        dispose = () => {
+            stop()
+            document.removeEventListener("visibilitychange", sync)
+        }
+        sync()
     }
 
-    wireHeroCopy()
-    document.addEventListener("astro:page-load", wireHeroCopy)
+    wireHeroRotation()
+    document.addEventListener("astro:page-load", wireHeroRotation)
+    document.addEventListener("astro:before-swap", () => {
+        dispose?.()
+        dispose = undefined
+    })
 </script>
 
 <style lang="scss" define:vars={SHELL_SYNTAX}>
-    .gs-hero {
-        :global(.ee-hero .frame) {
-            background: #050506;
-        }
-
-        :global(.ee-hero .mesh::after) {
-            opacity: 0.1;
-        }
-
-        :global(.ee-hero .mesh::before) {
-            opacity: 0.06;
-        }
-
-        :global(.ee-hero .light.graphite) {
-            opacity: 0.5;
-        }
-
-        :global(.ee-hero .light.violet) {
-            background: radial-gradient(
-                closest-side,
-                rgba(36, 128, 255, 0.42),
-                rgba(46, 190, 230, 0.12) 55%,
-                transparent
-            );
-        }
-
-        :global(.ee-hero .light.lavender) {
-            background: radial-gradient(
-                closest-side,
-                rgba(150, 220, 255, 0.09),
-                rgba(150, 220, 255, 0.02) 55%,
-                transparent
-            );
-        }
-
-        :global(.ee-hero .product) {
-            background-image: linear-gradient(
-                90deg,
-                #ffffff 0%,
-                #d6f1ff 25%,
-                #7cc8ff 50%,
-                #d6f1ff 75%,
-                #ffffff 100%
-            );
-        }
-
-        @include media-breakpoint-up(xl) {
-            :global(.ee-hero .stage) {
-                grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
-            }
-
-            :global(.ee-hero .copy) {
-                max-width: 42rem;
-            }
-        }
-
-        :global(.ee-hero .lead br) {
-            @include media-breakpoint-down(md) {
-                display: none;
-            }
-        }
-
-        @include media-breakpoint-between(md, lg) {
-            :global(.ee-hero .stage) {
-                justify-items: center;
-                gap: 0;
-                text-align: center;
-            }
-
-            :global(.ee-hero .stage > .copy) {
-                display: contents;
-            }
-
-            :global(.ee-hero .hero-slot) {
-                width: 100%;
-                margin-top: 3rem;
-            }
-        }
-
-        @include media-breakpoint-down(md) {
-            :global(.ee-hero .lead) {
-                margin-top: 1.25rem;
-            }
-
-            :global(.ee-hero .hero-slot) {
-                order: 3;
-                width: 100%;
-                margin-top: 2rem;
-            }
-
-            :global(.ee-hero .buttons) {
-                order: 4;
-            }
-        }
-    }
-
     .tags {
         display: flex;
         flex-wrap: wrap;
@@ -256,7 +199,6 @@ const SCENES = [
         letter-spacing: 0.01em;
 
         @include media-breakpoint-down(lg) {
-            order: 5;
             justify-content: center;
             gap: 0.5rem 1.25rem;
             margin-top: 2rem;
@@ -445,6 +387,7 @@ const SCENES = [
     }
 
     pre {
+        min-height: calc(7 * 1.85em + 3.25rem);
         margin: 0;
         padding: 1.5rem 1.5rem 1.75rem;
         overflow-x: auto;
@@ -464,10 +407,6 @@ const SCENES = [
             font-size: 0.6875rem;
             line-height: 1.7;
         }
-    }
-
-    pre {
-        min-height: calc(7 * 1.85em + 3.25rem);
     }
 
     code {

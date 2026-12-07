@@ -5,7 +5,7 @@ import Rails from "~/components/platform/Rails.astro"
 import SectionHead from "~/components/home/SectionHead.astro"
 import { fetchTotalBlueprintsCount } from "~/utils/blueprints/blueprintCount"
 import {
-    dockerCommandUnix,
+    dockerCommand,
     helmCommand,
     highlightCommand,
     SHELL_SYNTAX,
@@ -70,7 +70,7 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
                     <div class="step-body">
                         <p class="prereq" set:html={prereq} />
                         <figure class="command">
-                            <pre tabindex="0"><code set:html={highlightCommand(dockerCommandUnix)} /></pre>
+                            <pre tabindex="0"><code set:html={highlightCommand(dockerCommand)} /></pre>
                             <button
                                 class="copy"
                                 type="button"
@@ -265,7 +265,7 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
 
     initStages()
     wireCopy()
-    document.addEventListener("astro:after-swap", () => {
+    document.addEventListener("astro:page-load", () => {
         initStages()
         wireCopy()
     })

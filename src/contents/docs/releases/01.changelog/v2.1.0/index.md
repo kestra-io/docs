@@ -54,6 +54,7 @@ Approvals, asset leases and the ASSET input, searchable execution values, custom
 - **Interrupt a task run**: stop one running task and set it to `FAILED` or `CANCELLED`, while the rest of the execution carries on.
 - **Logs chart time range**: drag across the chart on the **Logs** page to show only the logs from that time range.
 - **App layout blocks (EE)**: lay out an app's blocks in a grid, embed a dashboard chart, list the assets an execution created or updated, and render the app narrow or wide. [Docs](../../../07.enterprise/04.scalability/apps/index.md)
+- **`QUEUED` app stage (EE)**: an Execution App can show a layout while its execution waits under a concurrency limit with `behavior: QUEUE`, with a button to cancel the request. [Docs](../../../07.enterprise/04.scalability/apps/index.md#show-a-queued-execution)
 - **Open Docs Tab setting**: choose whether the flow editor opens the **Documentation** view next to the code. [Docs](../../../09.ui/06.settings/index.md#preferences)
 
 ## AI
@@ -153,6 +154,8 @@ Since 2.0, 60 new plugin repositories have been released. [Plugins](/plugins)
 
 Smaller changes to existing behavior that don't need a migration guide.
 
+- **`secret()` in App blocks (EE)**: `{{ secret('...') }}` in an App block now renders as `******`. It used to render the secret's value, which reached the browser, even for public apps. [Docs](../../../07.enterprise/04.scalability/apps/index.md#secrets-in-app-blocks)
+- **Configuration keys from 1.x**: servers check for configuration keys that 1.x used and 2.0 ignores. Most log a warning, and three Enterprise Edition keys stop the server from starting. [Migration guide](../../../11.migration-guide/v2.0.0/index.mdx#remove-configuration-keys-from-1x)
 - **`assets()` function (EE)**: returns only assets the flow's namespace can reach under allowed namespaces, and `namespace` matches that namespace and its child namespaces instead of any namespace starting with the same characters. [Docs](../../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#assets-pebble-function)
 - **Metadata backup of namespace files (EE)**: a backup keeps the latest revision of each namespace file and empty folders, and a restore no longer creates `run.py.v2`-style copies. Archives from earlier versions still restore each revision as a separate file, so take a new backup after upgrading. [Docs](../../../10.administrator-guide/backup-and-restore/index.md#what-is-included)
 - **API sort direction**: the `sort` query parameter accepts `asc` and `desc` in any case, and any other direction returns `422` instead of silently sorting descending. Also in 2.0.x.

@@ -6,7 +6,7 @@ import SetupSteps from "~/components/get-started/SetupSteps.astro"
 import RunAnywhere from "~/components/get-started/RunAnywhere.astro"
 import DemoPreview from "~/components/get-started/DemoPreview.astro"
 import Blueprints from "~/components/get-started/Blueprints.astro"
-import PluginsBlock from "~/components/common/PluginsBlock.astro"
+import Plugins from "~/components/get-started/Plugins.astro"
 import RunKestra from "~/components/home/RunKestra.astro"
 import Customers, { type Story } from "~/components/home/Customers.astro"
 import { flat } from "~/components/home/flatLogo"
@@ -116,7 +116,7 @@ const description =
         <SetupSteps />
         <RunAnywhere />
         <DemoPreview />
-        <PluginsBlock />
+        <Plugins />
         <Blueprints {blueprints} {tags} total={totalBlueprints} />
         <Customers stories={STORIES} foot={false}>
             <Fragment slot="title">
@@ -126,7 +126,25 @@ const description =
         <div class="container-xl" aria-hidden="true">
             <div class="lead-in"></div>
         </div>
-        <RunKestra />
+        <RunKestra
+            title="Ready for Production?"
+            lead="Managed or self-hosted, your choice."
+            editions={[
+                {
+                    id: "cloud",
+                    title: "Kestra Cloud",
+                    text: "Fully managed. Zero maintenance. Deploy instantly, scale automatically, pay only for what you use.",
+                    cta: { label: "Request Access", href: "/cloud" },
+                    featured: true,
+                },
+                {
+                    id: "enterprise",
+                    title: "Enterprise Edition",
+                    text: "Self-host with enterprise governance. Critical environments, compliance requirements, air-gapped or hybrid.",
+                    cta: { label: "Contact Sales", href: "/demo" },
+                },
+            ]}
+        />
     </PageShell>
 </Layout>
 
@@ -138,15 +156,6 @@ const description =
 </script>
 
 <style lang="scss">
-    :global(section.customers .tab) {
-        padding-inline: 1.25rem;
-    }
-
-    :global(section.customers .tab .logo),
-    :global(section.customers .tab .logo svg) {
-        max-width: 100%;
-    }
-
     .lead-in {
         height: clamp(4.5rem, 8vw, 7rem);
         border-inline: 1px solid var(--ks-border-primary);

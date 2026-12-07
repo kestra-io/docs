@@ -1,37 +1,43 @@
 <template>
-    <section class="section">
-        <h2>Video Tutorials</h2>
+    <section class="band">
+        <div class="container-xl">
+            <div class="rails">
+                <div class="band-head">
+                    <h2>Video Tutorials</h2>
+                    <a href="/videos" class="more">
+                        More Videos <span class="arrow">→</span>
+                    </a>
+                </div>
 
-        <div class="grid">
-            <div
-                v-for="video in videos"
-                :key="video.url"
-                class="card"
-                @click="openModal(video.youtubeUrl || video.url)"
-            >
-                <div class="img">
-                    <img
-                        :src="getThumbnailUrl(video.youtubeUrl || video.url) || '/logo.png'"
-                        :alt="video.title"
-                    />
-                    <img
-                        class="play-icon"
-                        src="/landing/tutorial-videos/youtube-icon.svg"
-                        alt="Play"
-                    />
-                </div>
-                <div class="content">
-                    <small class="meta">
-                        {{ video.category }} •
-                        {{ formatDate(video.publicationDate) }} • {{ video.author }}
-                    </small>
-                    <h6 class="title">{{ video.title }}</h6>
-                </div>
+                <ul class="cells plain">
+                    <li
+                        v-for="video in videos"
+                        :key="video.url"
+                        class="video"
+                        @click="openModal(video.youtubeUrl || video.url)"
+                    >
+                        <div class="img">
+                            <img
+                                :src="
+                                    getThumbnailUrl(
+                                        video.youtubeUrl || video.url,
+                                    ) || '/logo.png'
+                                "
+                                :alt="video.title"
+                            />
+                            <span class="play-icon" aria-hidden="true"></span>
+                        </div>
+                        <div class="content">
+                            <small class="meta">
+                                {{ video.category }} •
+                                {{ formatDate(video.publicationDate) }} •
+                                {{ video.author }}
+                            </small>
+                            <h6 class="title">{{ video.title }}</h6>
+                        </div>
+                    </li>
+                </ul>
             </div>
-        </div>
-
-        <div class="d-flex justify-content-end">
-            <Link href="/videos" text="More Videos" />
         </div>
 
         <div
@@ -65,7 +71,6 @@
 
 <script setup lang="ts">
     import { ref, onMounted, onUnmounted } from "vue"
-    import Link from "~/components/common/Link.vue"
     import { useYoutube } from "~/utils/useYoutube"
 
     const props = defineProps<{
@@ -125,42 +130,11 @@
 <style lang="scss" scoped>
 
 
-    .section {
-        display: flex;
-        flex-direction: column;
-        gap: $rem-2;
-        padding: $rem-2 0;
-
-        h2 {
-            color: var(--ks-content-primary);
-            margin: 0;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 2rem;
-
-            @include media-breakpoint-up(md) {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            @include media-breakpoint-up(xl) {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        :deep(.link) {
-            color: var(--ks-content-link);
-        }
-
-        .card {
+    .band {
+        .video {
             display: flex;
             flex-direction: column;
-            gap: 0.25rem;
             cursor: pointer;
-            border: none !important;
-            background-color: transparent;
 
             .img {
                 width: 100%;
@@ -181,21 +155,34 @@
                     position: absolute;
                     top: 50%;
                     left: 50%;
+                    width: 3.5rem;
+                    height: 3.5rem;
+                    border-radius: 50%;
+                    background: rgba(10, 11, 13, 0.75);
                     transform: translate(-50%, -50%);
-                    width: 50px;
-                    height: auto;
-                    opacity: 0.9;
-                    transition: opacity 0.3s ease;
+                    transition: transform 0.3s ease;
+
+                    &::before {
+                        content: "";
+                        position: absolute;
+                        top: 50%;
+                        left: 54%;
+                        width: 1.125rem;
+                        height: 1.25rem;
+                        background: #ffffff;
+                        clip-path: polygon(0 0, 100% 50%, 0 100%);
+                        transform: translate(-50%, -50%);
+                    }
                 }
             }
 
             &:hover .img {
-                img:not(.play-icon) {
+                img {
                     transform: scale(1.05);
                 }
 
                 .play-icon {
-                    opacity: 1;
+                    transform: translate(-50%, -50%) scale(1.08);
                 }
             }
 
@@ -215,6 +202,7 @@
                     transition: color 0.3s ease;
                 }
             }
+
         }
     }
 

@@ -1,18 +1,14 @@
 import { kestraDark, kestraLight } from "@kestra-io/plumage"
 
-const command = (continuation: string) =>
-    [
-        `docker run --pull=always --rm -it -p 8080:8080 --user=root ${continuation}`,
-        `  --name kestra ${continuation}`,
-        `  -v kestra_data:/app/storage ${continuation}`,
-        `  -v kestra_db:/app/data ${continuation}`,
-        `  -v /var/run/docker.sock:/var/run/docker.sock ${continuation}`,
-        `  -v /tmp:/tmp ${continuation}`,
-        `  kestra/kestra:latest-slim server local`,
-    ].join("\n")
-
-export const dockerCommandUnix = command("\\")
-export const dockerCommandWindows = command("^")
+export const dockerCommand = [
+    "docker run --pull=always --rm -it -p 8080:8080 --user=root \\",
+    "  --name kestra \\",
+    "  -v kestra_data:/app/storage \\",
+    "  -v kestra_db:/app/data \\",
+    "  -v /var/run/docker.sock:/var/run/docker.sock \\",
+    "  -v /tmp:/tmp \\",
+    "  kestra/kestra:latest-slim server local",
+].join("\n")
 
 export const helmCommand = [
     "helm repo add kestra https://helm.kestra.io/",
@@ -33,7 +29,7 @@ const kind = (word: string) => {
     if (COMMANDS.has(word)) return "sh-cmd"
     if (SUBCOMMANDS.has(word)) return "sh-sub"
     if (word.startsWith("-")) return "sh-flag"
-    if (word === "\\" || word === "^") return "sh-cont"
+    if (word === "\\") return "sh-cont"
     return "sh-val"
 }
 
