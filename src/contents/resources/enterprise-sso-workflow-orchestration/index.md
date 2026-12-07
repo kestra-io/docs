@@ -45,7 +45,7 @@ In an [enterprise context](https://kestra.io/enterprise), where a mix of modern 
 
 A [workflow orchestration tool](https://kestra.io/resources/data/orchestrator) is a platform designed to automate, manage, and monitor complex sequences of tasks that span multiple systems. While a simple script can automate a single task, an orchestrator coordinates the end-to-end process, managing dependencies, handling errors, and ensuring that tasks execute in the correct order.
 
-The purpose of an [orchestrator](https://kestra.io/docs/why-kestra) extends far beyond SSO. It can manage data pipelines, infrastructure provisioning, CI/CD processes, and AI model training. By providing a central control plane, it brings reliability, visibility, and scalability to business-critical automations. Kestra, for instance, uses declarative [workflow components](https://kestra.io/docs/workflow-components) to define these processes as code, making them versionable, auditable, and easy to manage.
+The purpose of an [orchestrator](https://kestra.io/overview) extends far beyond SSO. It can manage data pipelines, infrastructure provisioning, CI/CD processes, and AI model training. By providing a central control plane, it brings reliability, visibility, and scalability to business-critical automations. Kestra, for instance, uses declarative [workflow components](https://kestra.io/docs/workflow-components) to define these processes as code, making them versionable, auditable, and easy to manage.
 
 ### What is the difference between workflow and orchestration?
 
@@ -116,7 +116,7 @@ When evaluating platforms, consider the following factors:
 *   **Declarative Approach**: Are workflows defined as code (e.g., YAML)? This enables GitOps practices, making your automation versionable, auditable, and collaborative.
 *   **AI Capabilities**: Does the platform support the integration of AI models for more intelligent and adaptive workflows?
 
-Comparing the [open-source and paid editions](https://kestra.io/docs/oss-vs-paid) can also reveal a vendor's commitment to both community and enterprise needs.
+Comparing the [open-source and paid editions](https://kestra.io/pricing) can also reveal a vendor's commitment to both community and enterprise needs.
 
 ### Exploring adaptive SSO workflows
 
