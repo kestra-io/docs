@@ -92,7 +92,7 @@ tasks:
 
   - id: waitForApproval
     type: io.kestra.plugin.core.flow.Pause
-    onResume:
+    inputs:
       - id: approved
         description: Approve the request?
         type: BOOL
@@ -111,16 +111,16 @@ tasks:
 
   - id: log
     type: io.kestra.plugin.core.log.Log
-    message: Status is {{ outputs.waitForApproval.onResume.reason }}. Process finished with {{ outputs.approve.body }}
+    message: Status is {{ outputs.waitForApproval.inputs.reason }}. Process finished with {{ outputs.approve.body }}
 ```
 
 When you click on the `Resume` button in the UI, you will be prompted to provide the approval status and the reason for their decision. The workflow will then continue with the provided input values.
 
 ![pause_resume_1](./pause_resume_1.png)
 
-After the Execution has been resumed, any downstream task can access the `onResume` inputs using the `outputs` of the `Pause` task:
+After the execution resumes, downstream tasks read the values entered at resume time from the `inputs` output of the `Pause` task, for example `{{ outputs.waitForApproval.inputs.reason }}`:
 
-![pause_resume_2](./pause_resume_2.png)
+![The Input/Output tab of a resumed execution, showing the Pause task's inputs, its deprecated onResume copy, and resumed details, with the expression outputs.waitForApproval.inputs.reason previewed on the right](./pause_resume_2.png)
 
 ### Who resumed the execution
 
