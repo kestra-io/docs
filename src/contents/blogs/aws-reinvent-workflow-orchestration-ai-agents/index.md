@@ -13,7 +13,7 @@ author:
   role: Global Field CTO
 ---
 
-I spent the week at AWS re:Invent 2026 in Las Vegas with more than 60,000 other attendees. This year I skipped most keynotes and sat in about a dozen chalk talks and code talks on workflow orchestration, durable execution and long-running AI agents. In these small formats, architects from AWS, partners and customers write code live, draw their architectures on a whiteboard and answer hard questions from the room.
+I spent the week at AWS re\:Invent 2026 in Las Vegas with more than 60,000 other attendees. This year I skipped most keynotes and sat in about a dozen chalk talks and code talks on workflow orchestration, durable execution and long-running AI agents. In these small formats, architects from AWS, partners and customers write code live, draw their architectures on a whiteboard and answer hard questions from the room.
 
 My main takeaway is simple. **The best agent sessions of the week were workflow orchestration sessions.** The speakers built triggers, retries, checkpoints, approvals and timers around an LLM, one by one, because the agent failed without them. I see this as good news for everybody who works on workflow orchestration. It is also a warning for teams that plan to let an agent run a process whose steps are already known.
 
@@ -76,9 +76,9 @@ There are cases where the built-in AWS services are enough and I would not add a
 - The application logic of a single developer team that runs only on AWS. Lambda durable functions or Step Functions are good enough.
 - Decisions within milliseconds on data streams. Apache Kafka with a stream processor such as Apache Flink is the right tool for that. Workflow orchestration starts after the decision, often triggered by a Kafka event, and runs the process that takes minutes, hours or days.
 
-AWS solves orchestration inside each service and inside its own cloud. Processes that also touch a data center, SaaS applications and people are left to the customer. Amazon Ergo, the open-weight model AWS announced at re:Invent 2026, makes agent steps in a private data center easier. The question of who coordinates the process arrives there as well.
+AWS solves orchestration inside each service and inside its own cloud. Processes that also touch a data center, SaaS applications and people are left to the customer. Amazon Ergo, the open-weight model AWS announced at re\:Invent 2026, makes agent steps in a private data center easier. The question of who coordinates the process arrives there as well.
 
-## Questions to Ask About Your Own Workflow Orchestration After re:Invent
+## Questions to Ask About Your Own Workflow Orchestration After re\:Invent
 
 These three questions helped me sort what I saw:
 
