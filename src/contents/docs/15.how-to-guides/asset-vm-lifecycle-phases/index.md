@@ -23,7 +23,9 @@ Provisioning a VM usually involves several teams: the network team reserves an I
 | `provisioning` | `vm_pre_provisioning` | `vm_provisioning` creates the VM |
 | `post-provisioning` | `vm_provisioning` | `vm_post_provisioning` installs the applications |
 | `ready` | `vm_post_provisioning` | `vm_provisioning_complete` updates the CMDB and notifies the requester |
+| `in-service` | `vm_provisioning_complete` | None. `decommission_vm` lists the VMs in this phase |
 | `removal` | `decommission_vm` | `vm_removal` releases the IP address and removes the host from the CMDB |
+| `removed` | `vm_removal` | None |
 
 ## Prerequisites
 

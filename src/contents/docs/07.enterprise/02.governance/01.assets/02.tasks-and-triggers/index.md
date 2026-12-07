@@ -79,7 +79,7 @@ Kestra emits each event in these situations:
 | `DELETED` | An asset is deleted or purged. |
 | `USED` | A task declares the asset as an input or an output. Kestra emits `USED` for every such task run, including failed ones. |
 
-An `UPDATED` event includes the asset as it's stored after the write, with its namespace and every metadata key, even when the task declared only some of them. An asset declared as a task output is written twice: when its task run starts, with the status `updating`, and when it ends. Kestra emits `UPDATED` both times, so without `onlyOnChange`, a flow can be started twice by one task run.
+An `UPDATED` event includes the asset as it's stored after the write, with its namespace and every metadata key, even when the task declared only some of them. An asset declared as a task output is written twice: when its task run starts, with the status `pending` or `updating`, and when it ends. Kestra emits an event both times, so without `onlyOnChange`, a flow can be started twice by one task run.
 
 The execution exposes the asset that matched as `trigger.asset`:
 
@@ -131,11 +131,11 @@ For complete walkthroughs, see [Run a flow when a table changes](../../../../15.
 
 With `onlyOnChange: true`, the flow is started when `metadataQuery` is matched after a write and wasn't before it. Kestra doesn't start it again on later writes with the same matching values, such as an owner change or a TTL extension.
 
-- A task that declares the asset as an output is compared once, when its task run ends, with the asset from before the task run. Kestra doesn't start the flow on the write at the start of the task run, or after a failed task run.
+- A task that declares the asset as an output is compared once, when its task run ends, with the asset from before the task run. Kestra doesn't start the flow on the write at the start of the task run, after a failed task run that restored the asset, or after a failed creation.
 - A write outside a task run, such as an update through the API, is compared with the asset before that write.
-- Two updates of the same asset at the same moment are each compared with the same asset from before, so the flow can be started twice. Take a lock with the [`Acquire`](#acquire-and-release) task when only one execution should be created.
+- Two updates of the same asset at the same moment outside a task run, such as two API updates, are each compared with the same asset from before, so the flow can be started twice.
 
-It applies to `CREATED` and `UPDATED`, and `metadataQuery` is required with it. The asset from before the write is available as `trigger.asset.previous`. In [Trigger Flows on Each Phase of a VM's Lifecycle](../../../../15.how-to-guides/asset-vm-lifecycle-phases/index.md), a flow is started this way for each lifecycle phase.
+It applies to `CREATED` and `UPDATED`. With `UPDATED` in `events`, `metadataQuery` is required. The asset from before the write is available as `trigger.asset.previous`. In [Trigger Flows on Each Phase of a VM's Lifecycle](../../../../15.how-to-guides/asset-vm-lifecycle-phases/index.md), a flow is started this way for each lifecycle phase.
 
 ```yaml
 id: post_provisioning
