@@ -3,6 +3,7 @@ import Rails from "~/components/platform/Rails.astro"
 import SectionHead from "~/components/home/SectionHead.astro"
 import CodeCard from "~/components/platform/CodeCard.astro"
 import { fetchPluginIcon } from "~/utils/pluginIcon"
+import pixelCluster from "~/components/about/assets/patterns/cluster.svg?url"
 
 const FLOW = `id: daily_ingest
 namespace: acme.data
@@ -85,7 +86,7 @@ const ROWS = [
 ---
 
 <section class="core-features" aria-labelledby="core-features">
-    <Rails>
+    <Rails bottom="none">
         <SectionHead id="core-features" align="start">
             Open source is where every team starts, and many stay.
             <Fragment slot="lead">
@@ -97,12 +98,17 @@ const ROWS = [
 
         <div class="rows">
             {ROWS.map((row, idx) => (
-                <article class:list={["row", { flip: idx % 2 === 1 }]}>
+                <article class:list={["feature", { flip: idx % 2 === 1 }]}>
                     <div class="copy">
                         <h3>{row.title}</h3>
                         <p>{row.text}</p>
                     </div>
-                    <div class="visual" aria-hidden="true">
+                    <div
+                        class="visual"
+                        aria-hidden="true"
+                        style={`--pixels: url("${pixelCluster}")`}
+                    >
+                        <span class="pixels" />
                         {row.id === "code" && (
                             <div class="editor">
                                 <CodeCard
@@ -207,18 +213,28 @@ const ROWS = [
     .rows {
         display: flex;
         flex-direction: column;
-        gap: clamp(3.5rem, 7vw, 6rem);
+        margin-inline: calc(-1 * var(--inset));
     }
 
-    .row {
+    .feature {
+        position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-        gap: clamp(2rem, 5vw, 5rem);
-        align-items: center;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem 0;
+        align-items: stretch;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            top: 0;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+        }
 
         &.flip {
-            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-
             .copy {
                 order: 2;
             }
@@ -237,6 +253,22 @@ const ROWS = [
     }
 
     .copy {
+        align-self: center;
+        padding-block: clamp(3rem, 6vw, 5rem);
+        padding-inline: var(--inset) clamp(2rem, 5vw, 5rem);
+
+        .flip & {
+            padding-inline: clamp(2rem, 5vw, 5rem) var(--inset);
+        }
+
+        @include media-breakpoint-down(lg) {
+            &,
+            .flip & {
+                padding-inline: var(--inset);
+                padding-bottom: 0;
+            }
+        }
+
         h3 {
             margin: 0 0 1rem;
             font-size: clamp(1.375rem, 2vw, 1.75rem);
@@ -256,6 +288,108 @@ const ROWS = [
 
     .visual {
         @include tokens;
+
+        --tint: #8405ff;
+        --grid: color-mix(in srgb, var(--tint) 12%, transparent);
+
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 30rem;
+        padding: clamp(1.5rem, 4vw, 3.5rem);
+        isolation: isolate;
+        overflow: hidden;
+        border-left: 1px solid var(--ks-border-primary);
+        background:
+            radial-gradient(
+                80% 90% at 100% 0%,
+                color-mix(in srgb, var(--tint) 20%, transparent),
+                transparent 70%
+            ),
+            radial-gradient(
+                60% 70% at 0% 100%,
+                color-mix(in srgb, var(--tint) 10%, transparent),
+                transparent 70%
+            ),
+            color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
+
+        .flip & {
+            border-left: 0;
+            border-right: 1px solid var(--ks-border-primary);
+        }
+
+        @include media-breakpoint-down(lg) {
+            &,
+            .flip & {
+                border-inline: 0;
+            }
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 48px 48px;
+            background-position: -1px -1px;
+            mask-image: radial-gradient(
+                ellipse 70% 75% at 50% 50%,
+                #000 35%,
+                transparent 90%
+            );
+        }
+
+        :global(html.dark) & {
+            --tint: #9869f7;
+            --grid: color-mix(in srgb, var(--tint) 22%, transparent);
+
+            background:
+                radial-gradient(
+                    80% 90% at 100% 0%,
+                    color-mix(in srgb, var(--tint) 12%, transparent),
+                    transparent 70%
+                ),
+                radial-gradient(
+                    60% 70% at 0% 100%,
+                    color-mix(in srgb, var(--tint) 6%, transparent),
+                    transparent 70%
+                ),
+                color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
+        }
+
+        > :not(.pixels) {
+            position: relative;
+            width: 100%;
+            max-width: 34rem;
+        }
+
+        @include media-breakpoint-down(lg) {
+            min-height: 0;
+            padding: 2.5rem 1.25rem;
+        }
+    }
+
+    .pixels {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        width: 96px;
+        aspect-ratio: 194 / 168;
+        background: var(--tint);
+        mask: var(--pixels) no-repeat center / contain;
+        opacity: 0.3;
+
+        .flip & {
+            right: auto;
+            left: 1.5rem;
+        }
+
+        @include media-breakpoint-down(lg) {
+            width: 64px;
+        }
     }
 
     .pill {
