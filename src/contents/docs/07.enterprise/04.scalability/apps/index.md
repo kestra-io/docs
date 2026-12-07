@@ -570,7 +570,7 @@ Customize the catalog's title, colors, and banner image to match your organizati
 
 ![Apps Catalog Customization](./apps-catalog-customization.png)
 
-The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page.
+The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page. The banner can be an SVG, PNG, JPEG, GIF, or WebP file of up to 2 MB.
 
 :::alert{type="info"}
 The banner image must be an `.svg` file.
@@ -884,6 +884,10 @@ layout:
 :::alert{type="info"}
 When the flow uses [`FORM` inputs](../../../05.workflow-components/05.inputs/index.md#form-inputs), `CreateExecutionForm` renders a multi-step Next/Back wizard — one step per FORM group, a step for ungrouped inputs, then a recap. No additional App configuration is required; the wizard is driven entirely by the flow's input definition.
 :::
+
+### Secrets in app blocks
+
+App blocks render their expressions before Kestra sends the page to the browser, including for `PUBLIC` apps. To keep secrets out of the page, `{{ secret('...') }}` renders as `******` in every block, as it does in execution logs. This includes the URL of a `Button` or `RedirectTo` block. Other functions such as `kv()` aren't masked, so don't use them to read sensitive values in a block.
 
 ### Embedding images
 
