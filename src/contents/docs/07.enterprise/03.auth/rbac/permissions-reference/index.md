@@ -983,7 +983,7 @@ Notes
 - `VIEW`: read a case, its timeline, attachments, linked executions, and linked assets.
 - `LIST`: search cases and timeline events, and read case counts and assignees.
 - `CREATE`: create a case, including from a task or from executions. Creating a case with actions other than its template's default actions also requires `FLOW` `EXECUTE` in each action flow's namespace.
-- `UPDATE`: edit, acknowledge, resolve, cancel, or assign a case, comment on it, link or unlink executions, assets, and external tickets, and manage or run case actions. Moving a case to another namespace requires `UPDATE` on both namespaces, and `FLOW` `EXECUTE` in each action flow's namespace.
+- `UPDATE`: edit, acknowledge, resolve, cancel, or assign a case, comment on it, link or unlink executions, assets, and external tickets, and manage or run case actions. Moving a case to another namespace requires `UPDATE` on both namespaces, and `FLOW` `EXECUTE` in each action flow's namespace, except for its template's default actions.
 - `DELETE`: delete cases.
 - `FOLLOW`: follow or unfollow a case.
 - `TEMPLATE`: view and manage case templates. Adding default case actions to a template also requires `FLOW` `EXECUTE` in each action flow's namespace.
