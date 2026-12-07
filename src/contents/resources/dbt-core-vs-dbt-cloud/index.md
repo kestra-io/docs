@@ -144,7 +144,7 @@ tasks:
 
 **For dbt Cloud users**, Kestra extends orchestration beyond the transformation layer. While dbt Cloud can run its own jobs, Kestra can manage the entire [end-to-end data flow](/blogs/2023-06-26-end-to-end-data-orchestration). You can use Kestra to trigger an ingestion job, then call the [dbt Cloud API](/plugins/plugin-dbt/dbt-cloud) to run a transformation, and finally trigger a reverse ETL sync—all within a single, observable workflow. This provides a unified control plane for all your data operations.
 
-This is [why Kestra](/docs/why-kestra) is built to be a central hub, connecting various tools like dbt into a cohesive and reliable system.
+This is [why Kestra](/overview) is built to be a central hub, connecting various tools like dbt into a cohesive and reliable system.
 
 ## Conclusion: Transformation Framework vs. Platform
 

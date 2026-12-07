@@ -207,7 +207,7 @@ Workflow orchestration has a broad impact across various security domains. While
 5.  **Identity and Access Management:** Automating user provisioning/de-provisioning and responding to suspicious login attempts.
 6.  **Data Security:** Orchestrating data loss prevention (DLP) responses and managing encryption key rotation.
 
-The choice between Kestra's [open-source and enterprise editions](https://kestra.io/docs/oss-vs-paid) often depends on the scale and number of these security domains an organization needs to orchestrate and govern.
+The choice between Kestra's [open-source and enterprise editions](https://kestra.io/pricing) often depends on the scale and number of these security domains an organization needs to orchestrate and govern.
 
 ### The Future of Security Workflow Automation
 
