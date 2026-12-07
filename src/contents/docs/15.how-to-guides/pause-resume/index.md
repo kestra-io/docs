@@ -133,3 +133,13 @@ The `Pause` task records the identity of whoever resumed the execution in `outpu
 ```
 
 `resumed.by` is set when the execution is resumed from the Kestra UI, the API, or an App. For service accounts it contains the service account name; for standard users it contains the username.
+
+`resumed` also holds `on`, when the execution was resumed, and `to`, the state the `Pause` task ended in.
+
+## Pause for days or weeks
+
+Kestra stores a paused execution and its remaining `pauseDuration`, so a pause can last days or weeks and survives a restart of Kestra.
+
+When someone resumes the execution before `pauseDuration` runs out, the `Pause` task succeeds. Its `behavior` property only applies when the duration runs out.
+
+To start another flow once the paused flow finishes, use a [Flow trigger](../../05.workflow-components/07.triggers/02.flow-trigger/index.md) on the paused flow's final state, such as `SUCCESS`. There is no resumed state: resuming moves the execution from `PAUSED` back to `RUNNING`, and a Flow trigger listening to `RUNNING` also fires when the execution starts.

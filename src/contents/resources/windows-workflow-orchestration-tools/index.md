@@ -109,10 +109,10 @@ Selecting the right tool requires evaluating several factors specific to the Win
 
 Many data engineering tools and practices originated in the Linux world, but a significant number of organizations run their data workloads on or in conjunction with Windows systems. An orchestrator that bridges this gap is essential.
 
-For data teams, this means you can orchestrate complex [data pipelines](https://kestra.io/docs/use-cases/data-pipelines) that interact with Windows-based sources or destinations. For example, a workflow could:
+For data teams, this means you can orchestrate complex [data pipelines](https://kestra.io/data) that interact with Windows-based sources or destinations. For example, a workflow could:
 1.  Use a PowerShell script to pull a daily file from a legacy Windows application's network share.
 2.  Load that data into a SQL Server database.
-3.  Trigger a [dbt](https://kestra.io/docs/use-cases/dbt) transformation job (running via a [Python workflow](https://kestra.io/docs/use-cases/python-workflows)) to clean and model the data.
+3.  Trigger a [dbt](https://kestra.io/docs/how-to-guides/dbt) transformation job (running via a [Python workflow](https://kestra.io/docs/how-to-guides/python)) to clean and model the data.
 4.  Push the transformed data to a BI tool or another system.
 
 With a polyglot orchestrator like Kestra, these steps can be defined in a single, unified workflow, with dependencies and error handling managed automatically. This eliminates the need for complex, multi-platform scripting and provides data engineers with a reliable way to manage their pipelines, even in a Windows-heavy environment.

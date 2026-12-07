@@ -119,7 +119,7 @@ With Kestra, you can define your entire infrastructure and application deploymen
 
 ### Automating task deployment to Fargate and ECS
 
-Kestra can integrate directly with AWS services to automate container management. Using the [AWS plugin](/plugins/plugin-ee-aws), you can trigger ECS task definitions, monitor their execution, and orchestrate downstream actions based on their success or failure. This is particularly powerful for complex data pipelines or [Python workflows](/docs/use-cases/python-workflows) that involve multiple containerized steps.
+Kestra can integrate directly with AWS services to automate container management. Using the [AWS plugin](/plugins/plugin-ee-aws), you can trigger ECS task definitions, monitor their execution, and orchestrate downstream actions based on their success or failure. This is particularly powerful for complex data pipelines or [Python workflows](/docs/how-to-guides/python) that involve multiple containerized steps.
 
 ### Real-world examples: AWS Batch Task Runner
 

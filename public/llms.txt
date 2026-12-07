@@ -146,7 +146,6 @@ Use this section when deciding *how* to structure a flow or *which* pattern to u
 Use this section to find working code for a specific tool or integration, understand what Kestra is commonly used for, or get a starting-point flow template.
 
 - [How-to guides](https://kestra.io/docs/how-to-guides.md): Task-focused, example-driven guides for specific tools, languages, and integration patterns — the fastest way to produce working flow code for a given scenario
-- [Use cases](https://kestra.io/docs/use-cases.md): End-to-end solutions for data pipelines, dbt, microservices, infrastructure automation, approval workflows, and Python — useful for understanding what Kestra is built for and how teams use it in practice
 - [Blueprints](https://kestra.io/blueprints): Curated, ready-to-use flow templates searchable by tag, plugin, and use case
 - [Airflow 2 end-of-life: upgrade or replace](https://kestra.io/resources/airflow-2-eol-whitepaper.md): Decision guide for teams on Airflow 2 (EOL April 22, 2026) — what the Airflow 3 upgrade involves, when a declarative model fits better, and how to migrate incrementally with the Strangler Fig pattern
 - [Unified orchestration and agentic AI](https://kestra.io/resources/whitepapers/unified-orchestration.md): Defines unified orchestration as the coordination of data, infrastructure, application and business workflows including governed agentic AI steps on a single control plane, with its seven requirements and why agentic AI is a cross-cutting layer rather than a fifth domain
@@ -767,13 +766,6 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Namespaces in Kestra UI: Manage Resources](https://kestra.io/docs/ui/namespaces.md)
 - [Playground in Kestra UI: Build Flows Task by Task](https://kestra.io/docs/ui/playground.md)
 - [Settings in Kestra UI: Themes, Timezone & Editor](https://kestra.io/docs/ui/settings.md)
-- [Kestra Use Cases: Data, ETL, Infra & Microservices](https://kestra.io/docs/use-cases.md)
-- [Automate Manual Approval Processes in Kestra](https://kestra.io/docs/use-cases/approval-processes.md)
-- [Orchestrate Data Pipelines in Kestra](https://kestra.io/docs/use-cases/data-pipelines.md)
-- [Orchestrate dbt Workflows in Kestra](https://kestra.io/docs/use-cases/dbt.md)
-- [Automate Infrastructure Workflows in Kestra](https://kestra.io/docs/use-cases/infrastructure.md)
-- [Orchestrate Microservices in Kestra](https://kestra.io/docs/use-cases/microservices.md)
-- [Orchestrate Python Workflows in Kestra](https://kestra.io/docs/use-cases/python-workflows.md)
 - [Version Control & CI/CD in Kestra: GitOps and Pipelines](https://kestra.io/docs/version-control-cicd.md)
 - [CI/CD Pipelines in Kestra: Validate and Deploy Flows](https://kestra.io/docs/version-control-cicd/cicd.md)
 - [Azure DevOps for Kestra – YAML Pipelines Example](https://kestra.io/docs/version-control-cicd/cicd/05-azure-devops.md)
