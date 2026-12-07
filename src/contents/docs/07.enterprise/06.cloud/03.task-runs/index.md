@@ -81,3 +81,5 @@ No. A task run is a task run whether it took a second or an hour. Duration matte
 **Where can I see how many task runs I produce?**
 
 Go to **Tenant → System Overview → Usage** and set the period to 7 or 30 days: the **task runs** card counts them over that window. It counts flow-control tasks too, which Cloud does not bill, so read it as an upper bound. For a single execution, open it: every task run is listed with its state, including one per retry attempt, and each `Loop` iteration appears as its own sub-execution. On Kestra Cloud, your invoice is the authoritative total.
+
+For the count you're billed on, see the [Billing](../05.billing/index.md) page in Console, or the usage on each instance in [Console](../06.console/index.md#your-instances).

@@ -570,7 +570,7 @@ Customize the catalog's title, colors, and banner image to match your organizati
 
 ![Apps Catalog Customization](./apps-catalog-customization.png)
 
-The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page.
+The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page. The banner can be an SVG, PNG, JPEG, GIF, or WebP file of up to 2 MB.
 
 :::alert{type="info"}
 The banner image must be an `.svg` file.
