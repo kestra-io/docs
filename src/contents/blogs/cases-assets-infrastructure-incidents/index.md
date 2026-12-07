@@ -1,7 +1,7 @@
 ---
 title: "Kestra Enterprise Cases and Assets: Infrastructure Incidents from Detection to Resolution"
 description: "Use Cases and Assets in Kestra Enterprise to run infrastructure incidents end to end, on any virtualization platform and with any ITSM tool, shown here with VMware vSphere, ServiceNow, and Ansible."
-date: 2026-12-01T00:00:00
+date: 2026-12-07T00:00:00
 category: Solutions
 author:
   name: Martin-Pierre Roset
