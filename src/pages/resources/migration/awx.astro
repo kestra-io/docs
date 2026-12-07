@@ -9,16 +9,16 @@ import ControlPlane from "~/components/home/ControlPlane.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
 import HowToChoose from "~/components/pricing/HowToChoose.astro"
 import MigrationHero from "~/components/migration/MigrationHero.astro"
-import AfHeroVisual from "~/components/airflow-migration-guide/AfHeroVisual.astro"
 import AwxDiagrams from "~/components/awx-migration-guide/AwxDiagrams.astro"
 import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
+import AwxCallout from "~/components/awx-migration-guide/AwxCallout.astro"
+import heroLogos from "~/components/awx-migration-guide/assets/awx-hero-logos.svg?raw"
 import creditAgricoleLogo from "~/contents/customer-stories/scaling-secure-infrastructure-at-credit-agricole-with-kestra/logo.svg"
 import {
     COMPARE,
     HERO,
-    HERO_ROWS,
     HOW,
     LEAVE,
     PLAN_DOMAINS,
@@ -133,17 +133,20 @@ const howToData = {
             title={HERO.title}
             subhead={HERO.subhead}
             ctas={HERO.ctas}
+            link={HERO.link}
         >
-            <AfHeroVisual
-                source={{ icon: "mdi:ansible", label: "awx export", file: "linux-patching" }}
-                target="infra.linux.linux_patching"
-                rows={HERO_ROWS}
-            />
+            <div class="hero-logos" role="img" aria-label={HERO.logosAlt} set:html={heroLogos} />
         </MigrationHero>
         <ReplaceLegacy id="awx-leave-title" items={LEAVE_ITEMS} ctas={[]}>
             <Fragment slot="title">{LEAVE.title}</Fragment>
             <Fragment slot="lead">{LEAVE.lead}</Fragment>
-            <p slot="after" class="conclusion">{LEAVE.after}</p>
+            <div slot="after" class="why">
+                <AwxCallout icon="mdi:lightbulb-on-outline" title={LEAVE.why.title}>
+                    <ul>
+                        {LEAVE.why.bullets.map((bullet) => <li set:html={rich(bullet)} />)}
+                    </ul>
+                </AwxCallout>
+            </div>
             <figure slot="after" class="quote">
                 <div class="quote-body">
                 <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
@@ -242,9 +245,20 @@ const howToData = {
 </Layout>
 
 <style lang="scss">
-    /* The AWX schedule's rrule is the longest hero line; fit it in the panel */
+    /* The AWX schedule's rrule is the longest line in step 1's animation */
     :global(.hero-visual .snippet) {
         font-size: 10.5px;
+    }
+
+    /* The hero's logos, inlined so the labels use the page font */
+    .hero-logos {
+        width: 100%;
+
+        :global(svg) {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
     }
 
     /* The controller scene sets its own height: a recording above the flow */
@@ -277,15 +291,13 @@ const howToData = {
         color: var(--ks-content-secondary);
     }
 
-    /* The section's conclusion, centered under its columns */
-    .conclusion {
-        margin: 0;
+    /* Why teams pick Kestra, under the two columns */
+    .why {
         padding: 2.5rem var(--inset);
-        font-size: clamp(1.375rem, 2.4vw, 1.75rem);
-        font-weight: 700;
-        line-height: 1.3;
-        color: var(--ks-content-primary);
-        text-align: center;
+
+        > :global(*) {
+            max-width: 56rem;
+        }
     }
 
     /* The button under a card's text */

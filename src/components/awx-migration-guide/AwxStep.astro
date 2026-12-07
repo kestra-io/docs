@@ -1,10 +1,11 @@
 ---
-import { Icon } from "astro-icon/components"
 import TabGroup from "~/components/common/TabGroup.astro"
 import TabPanel from "~/components/common/TabPanel.astro"
 import AwxCode from "./AwxCode.astro"
 import AwxShot from "./AwxShot.astro"
-import type { StepVisual } from "./guide"
+import AwxCallout from "./AwxCallout.astro"
+import AfHeroVisual from "~/components/airflow-migration-guide/AfHeroVisual.astro"
+import { HERO_ROWS, type StepVisual } from "./guide"
 import { INVENTORY_TERMINAL, LAUNCH_TASK, lineOf } from "./lab"
 import awxJobOutput from "./assets/awx-job-output.png"
 import kestraExecution from "./assets/kestra-execution-logs.png"
@@ -40,12 +41,25 @@ const RESULTS = [
 
 <figure class="awx-step" aria-label={visual.label}>
     {visual.kind === "inventory" && (
-        <AwxCode
-            title="Terminal"
-            code={INVENTORY_TERMINAL}
-            lang="terminal"
-            show={INVENTORY_SHOW}
-        />
+        <>
+            <!-- The export mapped to the flow; the full output is one click away. -->
+            <div class="mapping">
+                <AfHeroVisual
+                    source={{ icon: "mdi:ansible", label: "awx export", file: "linux-patching" }}
+                    target="infra.linux.linux_patching"
+                    rows={HERO_ROWS}
+                />
+            </div>
+            <details class="export">
+                <summary>{visual.exportLabel}</summary>
+                <AwxCode
+                    title="Terminal"
+                    code={INVENTORY_TERMINAL}
+                    lang="terminal"
+                    show={INVENTORY_SHOW}
+                />
+            </details>
+        </>
     )}
     {visual.kind === "results" && (
         <div class="shots">
@@ -69,13 +83,9 @@ const RESULTS = [
     )}
     {visual.kind === "launch" && (
         <>
-            <aside class="callout">
-                <Icon name="mdi:lightbulb-on-outline" />
-                <div>
-                    <p class="callout-title">{visual.callout.title}</p>
-                    <p>{visual.callout.body}</p>
-                </div>
-            </aside>
+            <AwxCallout icon="mdi:lightbulb-on-outline" title={visual.callout.title}>
+                <p>{visual.callout.body}</p>
+            </AwxCallout>
             <AwxCode title="launch_awx_template.yaml · launch task" code={LAUNCH_TASK} />
         </>
     )}
@@ -146,41 +156,30 @@ const RESULTS = [
         }
     }
 
-    .callout {
-        --accent: #7a5cf5;
+    /* Step 1: the animation from the old hero, on its dark ground */
+    .mapping {
+        padding: 1rem;
+        border-radius: 20px;
+        background: #0a0b0d;
 
-        display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-        padding: 1rem 1.125rem;
-        border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-        border-left: 4px solid var(--accent);
-        border-radius: 10px;
-        background: color-mix(in srgb, var(--accent) 9%, var(--ks-background-body));
+        // Room for the code on a phone.
+        @include media-breakpoint-down(md) {
+            padding: 0.25rem;
+            border-radius: 20px;
+        }
+    }
 
-        :global(html.dark) & {
-            --accent: #a796ff;
+    .export {
+        summary {
+            width: fit-content;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--ks-content-link);
+            cursor: pointer;
         }
 
-        :global(svg) {
-            flex: none;
-            width: 1.25rem;
-            height: 1.25rem;
-            margin-top: 0.125rem;
-            color: var(--accent);
-        }
-
-        p {
-            margin: 0;
-            font-size: 0.9375rem;
-            line-height: 1.55;
-            color: var(--ks-content-secondary);
-        }
-
-        .callout-title {
-            margin-bottom: 0.25rem;
-            font-weight: 700;
-            color: var(--ks-content-primary);
+        &[open] summary {
+            margin-bottom: 0.75rem;
         }
     }
 </style>

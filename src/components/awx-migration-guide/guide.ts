@@ -33,13 +33,17 @@ const AAP_24_EOM =
 const AWX_RELEASE_PIPELINE = "https://github.com/ansible/awx/pull/16803"
 const AWS_LISTING = "https://aws.amazon.com/marketplace/pp/prodview-sa5doyy5jsvkm"
 
+// Buttons repeated across the page.
+const TRY = { label: "Try Kestra OSS", href: "/get-started", solid: true }
+const TALK = { label: "Talk to a migration engineer", href: "/demo", solid: false }
+
 export const HERO = {
     title: "Migrate from AWX and Ansible Automation Platform to Kestra",
     subhead: "Keep your playbooks. Replace the controller and everything built around it.",
-    ctas: [
-        { label: "Try Kestra OSS", href: "/docs/quickstart", solid: true },
-        { label: "Talk to a migration engineer", href: "/demo" },
-    ],
+    ctas: [{ label: "Book a migration call", href: "/demo", solid: true }],
+    // Scrolls to Why Teams Leave.
+    link: { label: "See how it works ↓", href: "#awx-leave-title" },
+    logosAlt: "AWX and AAP on the left, an arrow, and Kestra on the right",
 }
 
 const awxLine = (needle: string) => lineOf(AWX_EXPORT, needle)
@@ -97,7 +101,14 @@ export const LEAVE = {
             ],
         },
     ],
-    after: "Either way, your playbooks stay exactly as they are.",
+    why: {
+        title: "Why teams pick Kestra",
+        bullets: [
+            "**One place for everything around your playbooks.** Terraform, scripts, cron jobs and cloud schedulers run in the same flows, with one history to check when something fails.",
+            "**Self-service and AI agents built in.** Apps for people without a login, MCP for agents, with approvals and RBAC.",
+            "**Priced independently of managed nodes.** Adding hosts or workflows doesn't change the price.",
+        ],
+    },
 }
 
 // Quote from the story's frontmatter, src/contents/customer-stories/
@@ -116,9 +127,9 @@ export const DIAGRAMS = {
     scrollHint: "Scroll sideways to see the full diagram.",
     lead: "Only the controller changes. Terraform, Helm and your scripts join your playbooks in the same flow.",
     todayAlt:
-        "Today, with AWX or AAP: requests from ITSM forms, chat and AI agents and a homegrown portal go to the AWX or AAP controller, which holds job templates, surveys, schedules, credentials and RBAC and runs your Ansible content (playbooks and roles, inventories, execution environments). Everything else (Terraform, Helm, scripts and cron jobs) lives in other tools, each with its own pipeline, logs and access.",
+        "Requests from ITSM forms, chat bots and a homegrown portal go to the AWX or AAP controller, which runs your Ansible content. Terraform, Helm and scripts live in other tools, each with its own pipeline, logs and access.",
     kestraAlt:
-        "With Kestra: the same requests, from ITSM forms, chat and AI agents, and Kestra Apps or your own portal, go to Kestra, which holds flows, Apps, triggers, secrets, approvals and RBAC. Playbooks and roles, inventories and execution environments are marked keep and stay as they are. Terraform and Helm are also kept, and with scripts and cron jobs they run in the same flow, logs and access.",
+        "The same requests plus Kestra Apps and AI agents go to Kestra, which runs your Ansible content and Terraform, Helm and scripts in the same flow, with one execution history, audit log and set of permissions.",
 }
 
 export const COMPARE = {
@@ -235,7 +246,7 @@ export const SURVEY = {
 export const PLAN_TITLE = "AWX and AAP Migration Plan in 4 Steps"
 
 export type StepVisual =
-    | { kind: "inventory"; label: string }
+    | { kind: "inventory"; label: string; exportLabel: string }
     | {
           kind: "results"
           label: string
@@ -269,7 +280,8 @@ export const STEPS: {
         note: "On AAP 2.5 and later, run `export AWXKIT_API_BASE_PATH=/api/controller/` first.",
         visual: {
             kind: "inventory",
-            label: "The awx export output from the lab, with the last run of each job template",
+            label: "The awx export mapped to the flow, with the full output from the lab one click away",
+            exportLabel: "See the full export",
         },
     },
     {
@@ -278,7 +290,7 @@ export const STEPS: {
             "Pick one job template that runs often and that people request through a survey, and move it end to end: same playbook, same execution environment image, same hosts, same inputs. Then compare the controller's job output with the Kestra execution.",
             `Start from one of the [Ansible blueprints](${ANSIBLE}), on your own or with our engineers.`,
         ],
-        cta: HERO.ctas[1],
+        cta: TALK,
         visual: {
             kind: "results",
             label: "The job output in AWX and the execution in Kestra, one per tab",
@@ -342,7 +354,6 @@ export const PLAN_DOMAINS = STEPS.map((step, i) => ({
 
 // The blueprint is the "Rolling patch wave" entry on /orchestration/ansible
 // (src/contents/orchestration/ansible.yaml, blueprintId ansible-rolling-patch-wave).
-// Each card's button repeats one of the hero's.
 export const START = {
     title: "Get Started",
     items: [
@@ -350,13 +361,13 @@ export const START = {
             icon: "mdi:file-code-outline",
             title: "Try It on Your Own",
             text: `Install the open source edition and start from the [rolling OS patch wave blueprint](${BLUEPRINT}). Point it at your playbook repository and hosts, and run your first playbook outside the controller.`,
-            cta: HERO.ctas[0],
+            cta: TRY,
         },
         {
             icon: "mdi:account-hard-hat-outline",
             title: "Talk to Our Team",
             text: "Talk to an engineer about your controller setup and whether Kestra fits it. If it does, we'll help you plan and run a proof of concept with your own playbooks and hosts.",
-            cta: HERO.ctas[1],
+            cta: TALK,
         },
     ],
     todo: "TODO: swap to a 'Patch Linux hosts with Ansible' blueprint of this page's flow once published",

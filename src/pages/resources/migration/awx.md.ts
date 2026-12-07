@@ -92,8 +92,8 @@ export const GET: APIRoute = async ({ site }) => {
 
     const body = [
         `# ${HERO.title}`,
-        `**${HERO.subhead}**`,
-        `## ${LEAVE.title}\n\n${LEAVE.lead}\n\n${columns(LEAVE.columns)}\n\n${LEAVE.after}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
+        `**${HERO.subhead}**\n\n${links(HERO.ctas)}`,
+        `## ${LEAVE.title}\n\n${LEAVE.lead}\n\n${columns(LEAVE.columns)}\n\n**${LEAVE.why.title}**\n\n${LEAVE.why.bullets.map((b) => `- ${b}`).join("\n")}\n\n> ${QUOTE.text} (${QUOTE.person}, ${QUOTE.company}: ${link(QUOTE.href)})`,
         `## ${DIAGRAMS.title}\n\n${DIAGRAMS.lead}\n\n${DIAGRAMS.todayAlt}\n\n${DIAGRAMS.kestraAlt}`,
         `## ${COMPARE.title}\n\n${table(["", ...COMPARE.columns], COMPARE.rows.map((r) => [r.label, ...r.values]))}\n\n${COMPARE.moreLead}: ${links(COMPARE.more)}`,
         [

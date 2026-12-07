@@ -16,9 +16,11 @@ interface Props {
     // Optional short line set above the lead paragraph.
     subhead?: string
     size?: "compact" | "standard" | "tall"
+    // Optional text link after the buttons, such as an in-page anchor.
+    link?: { label: string; href: string }
 }
 
-const { id, title, lead, ctas, byline, subhead, size = "standard" } = Astro.props
+const { id, title, lead, ctas, byline, subhead, size = "standard", link } = Astro.props
 ---
 
 <section
@@ -43,6 +45,11 @@ const { id, title, lead, ctas, byline, subhead, size = "standard" } = Astro.prop
                             {cta.label}
                         </a>
                     ))}
+                    {link && (
+                        <a href={link.href} class="text-link">
+                            {link.label}
+                        </a>
+                    )}
                 </div>
             </div>
             <div class="visual">
@@ -158,11 +165,25 @@ const { id, title, lead, ctas, byline, subhead, size = "standard" } = Astro.prop
     .ctas {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 0.75rem;
         margin-top: 2.25rem;
 
         @include media-breakpoint-down(lg) {
             justify-content: center;
+        }
+    }
+
+    .text-link {
+        padding: 0 0.75rem;
+        font-weight: 600;
+        color: #ffffff;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+            text-underline-offset: 0.25em;
         }
     }
 </style>

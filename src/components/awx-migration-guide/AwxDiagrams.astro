@@ -28,8 +28,8 @@ const FIGURES = [
                 <p>{DIAGRAMS.lead}</p>
             </header>
             <div class="stage">
-                {FIGURES.map((svg) => (
-                    <figure class="diagram">
+                {FIGURES.map((svg, i) => (
+                    <figure class:list={["diagram", { glow: i === 1 }]}>
                         <div class="scroller" set:html={svg} />
                         <figcaption>{DIAGRAMS.scrollHint}</figcaption>
                     </figure>
@@ -58,8 +58,8 @@ const FIGURES = [
         display: grid;
         justify-content: center;
         // Full content width, held back only as far as it takes for both
-        // diagrams (1440 x 854 together) to fit one screen under the header.
-        grid-template-columns: minmax(0, min(100%, calc((100vh - 6.5rem) * 1.686)));
+        // diagrams (1440 x 934 together) to fit one screen under the header.
+        grid-template-columns: minmax(0, min(100%, calc((100vh - 6.5rem) * 1.542)));
         gap: 1rem;
 
         @include media-breakpoint-down(lg) {
@@ -113,6 +113,29 @@ const FIGURES = [
 
         :global(text) {
             font-family: var(--font-family-mona-sans), -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+
+        // With Kestra: a dark card with the site's violet glowing behind it.
+        &.glow .scroller {
+            --violet: var(--tokens-border-border-active, #8405ff);
+
+            padding: clamp(0.75rem, 2vw, 1.5rem);
+            border-color: color-mix(in srgb, var(--violet) 45%, #2e2e3c);
+            border-radius: 16px;
+            background:
+                radial-gradient(
+                    90% 70% at 50% 0%,
+                    color-mix(in srgb, var(--violet) 30%, transparent),
+                    transparent 70%
+                ),
+                #0a0b0d;
+            box-shadow:
+                0 0 0 1px color-mix(in srgb, var(--violet) 20%, transparent),
+                0 24px 80px -24px color-mix(in srgb, var(--violet) 55%, transparent);
+
+            :global(svg) {
+                border-radius: 8px;
+            }
         }
     }
 </style>
