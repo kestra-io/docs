@@ -83,9 +83,8 @@ const ITEMS = [
 </section>
 
 <style lang="scss">
-    @use "/src/components/platform/style/platform" as *;
-
     .trust {
+        --band-line: #2b2b31;
         --rule: 1px solid var(--band-line);
         --muted: #9a9aa8;
         --bg: #0d0d10;
@@ -95,8 +94,6 @@ const ITEMS = [
         border-block: var(--rule);
         background: linear-gradient(180deg, #000000 0, var(--bg) 18rem);
         color: #ffffff;
-
-        @include band-lines;
 
         :global(.section-head h2) {
             color: #ffffff;

@@ -15,7 +15,7 @@ One use case for this setup is running a Windows remote worker as part of a [wor
 
 ## Prerequisites
 
-1. Install [Java JRE 21](https://adoptium.net/temurin/releases/?os=windows&version=21) — download the `x64` MSI installer and run it.
+1. Install [Java JRE 25](https://adoptium.net/temurin/releases/?os=windows&version=25): download the `x64` MSI installer and run it.
 2. Download the latest Kestra binary from the [Releases](https://github.com/kestra-io/kestra/releases) page — find it under **Assets** for the desired version (e.g., `kestra-1.3.6`).
 3. Rename the downloaded file to `kestra.bat`.
 4. Open **CMD** in the directory containing `kestra.bat`.
