@@ -188,6 +188,7 @@ Each breaking change has a dedicated migration guide. See the [2.1 migration gui
 | `REVIEW` permission for approvals (EE, Cloud) | [Guide](../../../11.migration-guide/v2.1.0/approval-review-permission/index.md) |
 | Allowed Namespaces for internal storage URIs (EE) | [Guide](../../../11.migration-guide/v2.1.0/storage-uri-allowed-namespaces/index.md) |
 | Server CLI commands deprecated | [Guide](../../../11.migration-guide/v2.1.0/server-cli-commands-deprecated/index.md) |
+| Kafka consumer group IDs (EE) | [Guide](../../../11.migration-guide/v2.1.0/kafka-consumer-groups/index.md) |
 | Queue configuration keys (EE) | [Guide](../../../11.migration-guide/v2.1.0/queue-backend-configuration/index.md) |
 | POST-only logout (EE) | [Guide](../../../11.migration-guide/v2.1.0/sso-logout-post-only/index.md) |
 | Asset lineage events replaced by relations (EE) | [Guide](../../../11.migration-guide/v2.1.0/asset-relations/index.md) |
