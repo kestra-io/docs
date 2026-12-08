@@ -221,11 +221,13 @@ const {
 
             {foot && (
                 <div class="foot">
-                    <p>
-                        More than <strong>40,000</strong> organizations run
-                        Kestra, including nearly 800 companies with over 1,000
-                        employees.
-                    </p>
+                    <slot name="note">
+                        <p>
+                            More than <strong>40,000</strong> organizations run
+                            Kestra, including nearly 800 companies with over
+                            1,000 employees.
+                        </p>
+                    </slot>
                     <a href="/stories" class="all">
                         See all stories <span aria-hidden="true">→</span>
                     </a>
@@ -437,6 +439,10 @@ const {
             text-decoration: none;
             white-space: nowrap;
             transition: color 0.2s ease;
+
+            &:only-child {
+                margin-left: auto;
+            }
 
             span {
                 display: inline-block;
