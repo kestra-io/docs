@@ -645,7 +645,7 @@ kestra:
 | `query-format` | enum | No | `Exact` | CCP object query matching: `Exact` or `Regexp`. Only used when `auth-method` is `CCP`. |
 | `object-property` | string | No | — | Account property to return as the secret value. Defaults to the password field. Only used when `auth-method` is `CCP`. |
 | `proxy` | object | No | — | HTTP proxy for every call to CyberArk. See [Proxy](#proxy). |
-| `use-proxy` | boolean | No | — | Route API calls through the configured system proxy. |
+| `use-proxy` | boolean | No | — | CyberArk server parameter, not an HTTP proxy setting. To route calls to CyberArk through a proxy, use [`proxy`](#proxy). |
 | `validate-certs` | boolean | No | `true` | Validate TLS certificates on the CyberArk endpoint. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the Safe. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
