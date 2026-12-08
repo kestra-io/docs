@@ -42,9 +42,13 @@ const PILLARS = [
         <SectionHead id="core-pillars" align="start">
             Everything a team needs to build, run and operate workflows.
         </SectionHead>
-        <div class="grid">
-            {PILLARS.map((pillar) => (
-                <div class="pillar">
+        <ol class="cycle" data-cycle>
+            {PILLARS.map((pillar, idx) => (
+                <li class="pillar" style={`--i: ${idx}`}>
+                    <span class="node" aria-hidden="true">
+                        <span class="dot" />
+                        <span class="step">0{idx + 1}</span>
+                    </span>
                     <h3>{pillar.title}</h3>
                     <p class="claim">{pillar.claim}</p>
                     <ul>
@@ -55,9 +59,9 @@ const PILLARS = [
                             </li>
                         ))}
                     </ul>
-                </div>
+                </li>
             ))}
-        </div>
+        </ol>
     </Rails>
 </section>
 
@@ -67,10 +71,18 @@ const PILLARS = [
         background: var(--ks-background-body);
     }
 
-    .grid {
+    .cycle {
+        --gap: 2.5rem;
+        --dot: 1rem;
+        --node: 1.75rem;
+        --step: 0.6s;
+
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 2.5rem;
+        gap: var(--gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: minmax(0, 1fr);
@@ -78,11 +90,111 @@ const PILLARS = [
     }
 
     .pillar {
+        position: relative;
         display: flex;
         flex-direction: column;
         gap: 0.875rem;
-        padding-top: 1.375rem;
-        border-top: 2px solid var(--ks-content-link);
+
+        &:not(:last-child)::before,
+        &:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            top: calc(var(--node) / 2 - 1px);
+            left: var(--dot);
+            width: calc(100% + var(--gap) - var(--dot));
+            height: 2px;
+            background: var(--ks-border-primary);
+
+            @include media-breakpoint-down(lg) {
+                top: calc(var(--node) / 2 + var(--dot) / 2);
+                left: calc(var(--dot) / 2 - 1px);
+                width: 2px;
+                height: calc(100% + var(--gap) - var(--dot));
+            }
+        }
+
+        &:not(:last-child)::after {
+            background: var(--ks-content-link);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform var(--step) ease-in-out;
+            transition-delay: calc(var(--i) * var(--step) * 2 + var(--step));
+
+            @include media-breakpoint-down(lg) {
+                transform: scaleY(0);
+                transform-origin: top;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            padding-left: calc(var(--dot) + 1.25rem);
+        }
+    }
+
+    .node {
+        display: flex;
+        align-items: center;
+        height: var(--node);
+        margin-bottom: 0.5rem;
+
+        @include media-breakpoint-down(lg) {
+            margin-left: calc(-1 * (var(--dot) + 1.25rem));
+            gap: 0.625rem;
+        }
+    }
+
+    .dot {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        width: var(--dot);
+        height: var(--dot);
+        border: 2px solid var(--ks-border-primary);
+        border-radius: 50%;
+        background: var(--ks-background-body);
+        transition:
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
+        transition-delay: calc(var(--i) * var(--step) * 2);
+    }
+
+    .step {
+        position: relative;
+        z-index: 1;
+        padding-inline: 0.625rem;
+        background: var(--ks-background-body);
+        font-size: var(--node);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        color: var(--ks-content-tertiary);
+        transition: color 0.3s ease;
+        transition-delay: calc(var(--i) * var(--step) * 2);
+    }
+
+    .cycle.in {
+        .dot {
+            border-color: var(--ks-content-link);
+            box-shadow:
+                inset 0 0 0 3px var(--ks-background-body),
+                inset 0 0 0 8px var(--ks-content-link);
+        }
+
+        .step {
+            color: var(--ks-content-link);
+        }
+
+        .pillar:not(:last-child)::after {
+            transform: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dot,
+        .step,
+        .pillar::after {
+            transition: none !important;
+        }
     }
 
     h3 {
@@ -124,3 +236,22 @@ const PILLARS = [
         }
     }
 </style>
+
+<script>
+    function wireCycle() {
+        const cycle = document.querySelector<HTMLElement>("[data-cycle]")
+        if (!cycle || cycle.classList.contains("in")) return
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return
+                cycle.classList.add("in")
+                observer.disconnect()
+            },
+            { threshold: 0.4 },
+        )
+        observer.observe(cycle)
+    }
+
+    document.addEventListener("astro:page-load", wireCycle)
+    wireCycle()
+</script>
