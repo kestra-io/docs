@@ -5,12 +5,15 @@ import withKestra from "./assets/awx-with-kestra.svg?raw"
 
 // Inlined so the text uses the page's fonts. Each file's own title, font
 // import and fixed size go, and its filter id gets a prefix so the two
-// diagrams don't share one.
+// diagrams don't share one. svgo reorders the root attributes and drops
+// role, so the size goes wherever it sits and role="img" comes back.
 const inline = (svg: string, prefix: string, alt: string) =>
     svg
         .replace(/<title>[\s\S]*?<\/title>/, "")
         .replace(/<style>[\s\S]*?<\/style>/, "")
-        .replace(/^<svg width="\d+" height="\d+"/, "<svg")
+        .replace(/^<svg[^>]*>/, (tag) =>
+            tag.replace(/ (width|height)="\d+"/g, "").replace("<svg", '<svg role="img"'),
+        )
         .replace(/aria-label="[^"]*"/, `aria-label="${alt}"`)
         .replaceAll("kd-shadow", `${prefix}-shadow`)
 
