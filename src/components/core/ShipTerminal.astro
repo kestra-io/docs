@@ -1,0 +1,520 @@
+---
+import { fetchPluginIcon } from "~/utils/pluginIcon"
+
+const FLOWS = [
+    "daily_ingest",
+    "orders_sync",
+    "dbt_build",
+    "s3_cleanup",
+    "ml_features",
+    "slack_alerts",
+]
+
+const KESTRACTL = [
+    { cmd: "kestractl flows validate ./flows" },
+    { out: `${FLOWS.length} flows valid` },
+    { cmd: "kestractl flows deploy ./flows --namespace acme" },
+    ...FLOWS.map((flow) => ({ log: `acme.${flow}` })),
+    { out: `${FLOWS.length} flows deployed to acme` },
+]
+
+const SOURCES = [
+    {
+        name: "GitHub Actions",
+        group: "github",
+        ink: true,
+        file: ".github/workflows/deploy.yml",
+        lines: KESTRACTL,
+    },
+    {
+        name: "GitLab CI",
+        group: "gitlab",
+        file: ".gitlab-ci.yml",
+        lines: KESTRACTL,
+    },
+    {
+        name: "Terraform",
+        group: "terraform",
+        file: "flows.tf",
+        lines: [
+            { cmd: "terraform plan" },
+            { out: `Plan: ${FLOWS.length} to add, 0 to change, 0 to destroy` },
+            { cmd: "terraform apply" },
+            ...FLOWS.map((flow) => ({
+                log: `kestra_flow.${flow}: Creation complete`,
+            })),
+            { out: `Apply complete! Resources: ${FLOWS.length} added` },
+        ],
+    },
+]
+
+const icons = await Promise.all(
+    SOURCES.map((source) =>
+        fetchPluginIcon(`io.kestra.plugin.${source.group}`).catch(() => null),
+    ),
+)
+
+const escape = (text: string) =>
+    text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+
+const STATIC = SOURCES[0].lines
+    .map((line) =>
+        "cmd" in line
+            ? `<span class="line"><span class="prompt">$</span> ${escape(line.cmd!)}</span>`
+            : "log" in line
+              ? `<span class="line log"><span class="up">↑</span> ${escape(line.log!)}</span>`
+              : `<span class="line"><span class="check">✓</span> ${escape(line.out!)}</span>`,
+    )
+    .join("")
+
+const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
+---
+
+<div class="ship" data-ship data-scripts={JSON.stringify(SCRIPTS)}>
+    <div class="term">
+        <span class="file" data-file>
+            {SOURCES[0].file}
+        </span>
+        <pre data-screen><code data-lines set:html={STATIC} /></pre>
+    </div>
+    <div class="wires" data-wires style="--x: 16.667%">
+        <span class="trunk" />
+        <span class="bus" />
+        <span class="lit" />
+        {SOURCES.map((_, idx) => (
+            <span class="stub" style={`--at: ${((2 * idx + 1) / 6) * 100}%`} />
+        ))}
+    </div>
+    <ul class="sources">
+        {SOURCES.map((source, idx) => (
+            <li class:list={{ on: idx === 0 }}>
+                <span
+                    class:list={["tile", { ink: source.ink }]}
+                    set:html={icons[idx] ?? ""}
+                />
+                <span class="label">{source.name}</span>
+            </li>
+        ))}
+    </ul>
+</div>
+
+<script>
+    interface Line {
+        cmd?: string
+        log?: string
+        out?: string
+    }
+
+    interface Script {
+        file: string
+        lines: Line[]
+    }
+
+    const TYPE_MS = 28
+    const LOG_MS = 230
+    const wait = (ms: number) =>
+        new Promise((resolve) => setTimeout(resolve, ms))
+
+    function makeShip(box: HTMLElement) {
+        const scripts = JSON.parse(box.dataset.scripts!) as Script[]
+        const file = box.querySelector<HTMLElement>("[data-file]")!
+        const screen = box.querySelector<HTMLElement>("[data-screen]")!
+        const code = box.querySelector<HTMLElement>("[data-lines]")!
+        const wires = box.querySelector<HTMLElement>("[data-wires]")!
+        const sources = [...box.querySelectorAll<HTMLElement>(".sources li")]
+        const still = code.innerHTML
+        let token = 0
+
+        const follow = () =>
+            screen.scrollTo({ top: screen.scrollHeight, behavior: "smooth" })
+
+        const line = (mark: string, cls: string, extra?: string) => {
+            const row = document.createElement("span")
+            row.className = extra ? `line ${extra}` : "line"
+            const sign = document.createElement("span")
+            sign.className = cls
+            sign.textContent = mark
+            const text = document.createElement("span")
+            row.append(sign, " ", text)
+            code.appendChild(row)
+            follow()
+            return { row, text }
+        }
+
+        const pulse = () => {
+            const dot = document.createElement("span")
+            dot.className = "dot"
+            wires.appendChild(dot)
+            dot.addEventListener("animationend", () => dot.remove())
+        }
+
+        const pick = (index: number) => {
+            sources.forEach((source, i) =>
+                source.classList.toggle("on", i === index),
+            )
+            wires.style.setProperty("--x", `${((2 * index + 1) / 6) * 100}%`)
+            file.textContent = scripts[index].file
+        }
+
+        const play = async (index: number, id: number) => {
+            const script = scripts[index]
+            pick(index)
+            code.replaceChildren()
+            screen.scrollTop = 0
+            box.classList.add("live")
+            await wait(600)
+            for (const step of script.lines) {
+                if (id !== token) return
+                if (step.cmd) {
+                    const { row, text } = line("$", "prompt")
+                    row.classList.add("typing")
+                    pulse()
+                    for (const char of step.cmd) {
+                        text.textContent += char
+                        await wait(TYPE_MS)
+                        if (id !== token) return
+                    }
+                    await wait(300)
+                    row.classList.remove("typing")
+                } else if (step.log) {
+                    await wait(LOG_MS)
+                    if (id !== token) return
+                    line("↑", "up", "log").text.textContent = step.log
+                    pulse()
+                } else {
+                    await wait(450)
+                    if (id !== token) return
+                    line("✓", "check").text.textContent = step.out!
+                    box.classList.remove("done")
+                    void box.offsetWidth
+                    box.classList.add("done")
+                    await wait(500)
+                }
+            }
+            box.classList.remove("live")
+            await wait(2400)
+            box.classList.remove("done")
+        }
+
+        const run = async () => {
+            const id = ++token
+            for (let i = 0; id === token; i = (i + 1) % scripts.length)
+                await play(i, id)
+        }
+
+        const stop = () => {
+            token++
+            box.classList.remove("live", "done")
+            for (const dot of wires.querySelectorAll(".dot")) dot.remove()
+            pick(0)
+            code.innerHTML = still
+            screen.scrollTop = 0
+        }
+
+        return { run, stop }
+    }
+
+    function wireShip() {
+        for (const box of document.querySelectorAll<HTMLElement>(
+            "[data-ship]:not([data-wired])",
+        )) {
+            box.dataset.wired = ""
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue
+            const ship = makeShip(box)
+            const observer = new IntersectionObserver(([entry]) => {
+                if (entry.isIntersecting && !document.hidden) void ship.run()
+                else ship.stop()
+            })
+            observer.observe(box)
+            document.addEventListener(
+                "astro:before-swap",
+                () => {
+                    observer.disconnect()
+                    ship.stop()
+                },
+                { once: true },
+            )
+        }
+    }
+
+    document.addEventListener("astro:page-load", wireShip)
+    wireShip()
+</script>
+
+<style lang="scss">
+    .ship {
+        --wire: var(--line);
+        --hot: var(--run);
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+
+        &:global(.live) {
+            --wire: color-mix(in srgb, var(--run) 45%, var(--line));
+        }
+
+        &:global(.done) {
+            --hot: var(--ok);
+        }
+    }
+
+    .term {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        width: 100%;
+        padding: 1.375rem;
+        border: 1px solid var(--line);
+        border-radius: 0.875rem;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        color: var(--text);
+    }
+
+    .file {
+        font-size: 0.8125rem;
+        color: var(--muted);
+    }
+
+    pre {
+        height: calc(7 * 1.7em + 2rem);
+        margin: 0;
+        padding: 1rem;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        background: var(--field);
+        font-family: $font-family-monospace;
+        font-size: 0.8125rem;
+        line-height: 1.7;
+        color: var(--text);
+        mask-image: linear-gradient(transparent, #000 1.5rem);
+    }
+
+    code {
+        display: block;
+        padding: 0;
+        background: none;
+        color: inherit;
+        white-space: pre;
+
+        :global(.line) {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            animation: line-in 0.25s ease both;
+        }
+
+        :global(.log) {
+            padding-left: 1.25rem;
+            color: var(--muted);
+        }
+
+        :global(.typing)::after {
+            content: "";
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            margin-left: 1px;
+            vertical-align: -0.2em;
+            background: var(--run);
+            animation: caret 1s steps(1) infinite;
+        }
+
+        :global(.prompt) {
+            color: var(--muted);
+        }
+
+        :global(.up) {
+            color: var(--run);
+        }
+
+        :global(.check) {
+            color: var(--ok);
+        }
+    }
+
+    .wires {
+        position: relative;
+        width: min(100%, 26rem);
+        height: 3rem;
+
+        > span:not(:global(.dot)) {
+            position: absolute;
+            background: var(--line);
+            transition:
+                background-color 0.3s ease,
+                left 0.4s ease,
+                width 0.4s ease;
+        }
+    }
+
+    .trunk {
+        top: 0;
+        left: 50%;
+        width: 1px;
+        height: 50%;
+
+        .wires > & {
+            background: var(--wire);
+        }
+    }
+
+    .bus {
+        top: 50%;
+        left: calc(100% / 6);
+        right: calc(100% / 6);
+        height: 1px;
+    }
+
+    .lit {
+        top: 50%;
+        left: min(var(--x), 50%);
+        width: max(calc(var(--x) - 50%), calc(50% - var(--x)));
+        height: 1px;
+
+        .wires > & {
+            background: var(--wire);
+        }
+    }
+
+    .stub {
+        top: 50%;
+        left: var(--at);
+        width: 1px;
+        height: 50%;
+    }
+
+    .wires :global(.dot) {
+        position: absolute;
+        z-index: 1;
+        width: 7px;
+        height: 7px;
+        margin: -3px 0 0 -3px;
+        border-radius: 50%;
+        background: var(--hot);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--hot) 22%, transparent);
+        animation: travel 0.75s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+    }
+
+    .sources {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: min(100%, 26rem);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    }
+
+    .tile {
+        display: grid;
+        place-items: center;
+        width: 3.25rem;
+        height: 3.25rem;
+        padding: 0.75rem;
+        border: 1px solid var(--line);
+        border-radius: 28%;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+        color: #2b2b33;
+        transition:
+            border-color 0.3s ease,
+            box-shadow 0.3s ease,
+            transform 0.3s ease;
+
+        :global(html.dark) & {
+            border-color: rgba(255, 255, 255, 0.14);
+            background: linear-gradient(180deg, #26262c, #18181c);
+            color: #ffffff;
+        }
+
+        :global(svg) {
+            width: 100%;
+            height: 100%;
+        }
+
+        :global(html.dark) &.ink :global(svg) {
+            filter: brightness(0) invert(1);
+        }
+
+        :global(.on) & {
+            border-color: var(--hot);
+            box-shadow:
+                0 0 0 3px color-mix(in srgb, var(--hot) 18%, transparent),
+                var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        :global(.done) :global(.on) & {
+            animation: ping 0.6s ease-out;
+        }
+    }
+
+    .label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--muted);
+        transition: color 0.3s ease;
+
+        :global(.on) & {
+            color: var(--text);
+        }
+    }
+
+    @keyframes travel {
+        0% {
+            top: 100%;
+            left: var(--x);
+            opacity: 0;
+        }
+
+        10% {
+            opacity: 1;
+        }
+
+        40% {
+            top: 50%;
+            left: var(--x);
+        }
+
+        70% {
+            top: 50%;
+            left: 50%;
+        }
+
+        100% {
+            top: 0;
+            left: 50%;
+            opacity: 0.4;
+        }
+    }
+
+    @keyframes ping {
+        50% {
+            box-shadow:
+                0 0 0 8px color-mix(in srgb, var(--hot) 12%, transparent),
+                var(--shadow);
+        }
+    }
+
+    @keyframes line-in {
+        from {
+            opacity: 0;
+            transform: translateY(0.35rem);
+        }
+    }
+
+    @keyframes caret {
+        50% {
+            opacity: 0;
+        }
+    }
+</style>

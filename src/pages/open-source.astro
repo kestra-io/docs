@@ -280,6 +280,9 @@ const FAQ = [
                 </span>
             </Fragment>
         </Customers>
+        <div class="container-xl" aria-hidden="true">
+            <div class="lead-in"></div>
+        </div>
         <Enterprise headingId="oss-enterprise" features={[]}>
             <Fragment slot="title">
                 <span>SSO, RBAC, and secrets with</span>{" "}
@@ -326,3 +329,14 @@ const FAQ = [
     document.addEventListener("astro:page-load", watchDarkSections)
     watchDarkSections()
 </script>
+
+<style lang="scss">
+    .lead-in {
+        height: clamp(4.5rem, 8vw, 7rem);
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+    }
+</style>
