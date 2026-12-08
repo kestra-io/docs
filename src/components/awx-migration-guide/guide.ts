@@ -119,7 +119,7 @@ export const DIAGRAMS = {
     headingId: "awx-keep-title",
     title: "What Changes When You Move to Kestra",
     scrollHint: "Scroll sideways to see the full diagram.",
-    lead: "Your playbooks and inventories move over as they are. Kestra replaces the controller, opens any flow to self-service and to AI agents as a named MCP tool, and brings Terraform, Helm and scripts into the same flows.",
+    lead: "Your playbooks and inventories move over as they are. Kestra replaces the controller, adds self-service and AI agents in front of it, and brings Terraform, Helm and scripts into the same flows.",
     todayAlt:
         "Requests from ITSM forms, chat bots and a homegrown portal go to the AWX or AAP controller, which runs your Ansible content. Terraform, Helm and scripts live in other tools, each with its own pipeline, logs and access.",
     kestraAlt:
