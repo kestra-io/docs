@@ -22,6 +22,8 @@ import AiCards from "~/components/core/AiCards.astro"
 import Pillars from "~/components/core/Pillars.astro"
 import LocalStart from "~/components/core/LocalStart.astro"
 import ContributorsBand from "~/components/core/ContributorsBand.astro"
+import slackLogo from "~/assets/socials/slack.svg"
+import kestraMark from "~/components/lp/shared/assets/kestra-mark.svg"
 
 const title = "Kestra Open Source: Apache 2.0 Orchestration, Forever"
 const description =
@@ -119,7 +121,7 @@ const STORIES: Story[] = [
 
 const SUPPORT = [
     {
-        icon: "mdi:slack",
+        logo: slackLogo,
         title: "Slack",
         rows: [
             { label: "Best for", value: "Questions and design help" },
@@ -139,7 +141,7 @@ const SUPPORT = [
         link: "Open an issue",
     },
     {
-        icon: "mdi:school-outline",
+        logo: kestraMark,
         title: "Docs and Academy",
         rows: [
             { label: "Best for", value: "Learning and reference" },

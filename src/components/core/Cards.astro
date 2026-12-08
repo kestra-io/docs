@@ -1,10 +1,12 @@
 ---
+import ArrowLink from "./ArrowLink.astro"
 import { Icon } from "astro-icon/components"
 import Rails from "~/components/platform/Rails.astro"
 import SectionHead from "~/components/home/SectionHead.astro"
 
 interface Card {
     icon?: string
+    logo?: ImageMetadata
     title: string
     text?: string
     rows?: { label: string; value: string }[]
@@ -37,7 +39,17 @@ const { id, cards, ruled = false } = Astro.props
         >
             {cards.map((card) => (
                 <li>
-                    {card.icon && <Icon name={card.icon} class="glyph" />}
+                    {card.logo ? (
+                        <img
+                            src={card.logo.src}
+                            alt=""
+                            width="24"
+                            height="24"
+                            class="glyph"
+                        />
+                    ) : (
+                        card.icon && <Icon name={card.icon} class="glyph" />
+                    )}
                     <h3>{card.title}</h3>
                     {card.text && <p>{card.text}</p>}
                     {card.rows && (
@@ -51,12 +63,7 @@ const { id, cards, ruled = false } = Astro.props
                         </dl>
                     )}
                     {card.href && (
-                        <a href={card.href}>
-                            {card.link}
-                            <span class="arrow" aria-hidden="true">
-                                →
-                            </span>
-                        </a>
+                        <ArrowLink href={card.href}>{card.link}</ArrowLink>
                     )}
                 </li>
             ))}
@@ -70,7 +77,6 @@ const { id, cards, ruled = false } = Astro.props
 </section>
 
 <style lang="scss">
-    @use "../about/style/section" as *;
     @use "../platform/style/platform" as *;
 
     .core-cards {
@@ -148,7 +154,7 @@ const { id, cards, ruled = false } = Astro.props
     .glyph {
         width: 1.5rem;
         height: 1.5rem;
-        color: var(--ks-content-link);
+        color: var(--ks-content-primary);
     }
 
     h3 {
@@ -194,12 +200,11 @@ const { id, cards, ruled = false } = Astro.props
         color: var(--ks-content-primary);
     }
 
-    li > a {
+    li > :global(.arrow-link) {
         align-self: flex-start;
         margin-top: auto;
         padding-top: 0.5rem;
         font-size: 0.9375rem;
-        @include text-link;
     }
 
     .foot {

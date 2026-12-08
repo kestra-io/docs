@@ -1,4 +1,5 @@
 ---
+import ArrowLink from "./ArrowLink.astro"
 import Rails from "~/components/platform/Rails.astro"
 import SectionHead from "~/components/home/SectionHead.astro"
 import PixelEdges from "~/components/about/PixelEdges.astro"
@@ -43,12 +44,7 @@ const { cards } = Astro.props
                 <li>
                     <h3>{card.title}</h3>
                     <p>{card.text}</p>
-                    <a href={card.href}>
-                        {card.link}
-                        <span class="arrow" aria-hidden="true">
-                            →
-                        </span>
-                    </a>
+                    <ArrowLink href={card.href}>{card.link}</ArrowLink>
                 </li>
             ))}
         </ul>
@@ -57,7 +53,6 @@ const { cards } = Astro.props
 
 <style lang="scss">
     @use "../platform/style/platform" as *;
-    @use "../about/style/section" as *;
 
     .oss-ai {
         position: relative;
@@ -138,7 +133,7 @@ const { cards } = Astro.props
             color: rgba(255, 255, 255, 0.68);
         }
 
-        a {
+        :global(.arrow-link) {
             --ks-content-primary: #ffffff;
             --ks-border-secondary: rgba(255, 255, 255, 0.28);
 
@@ -146,7 +141,6 @@ const { cards } = Astro.props
             margin-top: auto;
             padding-top: 1rem;
             font-size: 0.9375rem;
-            @include text-link;
         }
     }
 

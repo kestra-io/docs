@@ -1,58 +1,51 @@
 ---
-import type { Contributor } from "~/components/community/types"
-import { rankContributors } from "~/components/community/contributors"
-import { $fetchApiCachedOptional } from "~/utils/fetch"
+import ArrowLink from "./ArrowLink.astro"
 
-const SHOWN = 12
-
-const contributors =
-    (await $fetchApiCachedOptional<Contributor[]>(
-        "/communities/github/contributors",
-        { signal: AbortSignal.timeout(3000) },
-    )) ?? []
-
-const avatar = (src: string) => {
-    try {
-        const url = new URL(src)
-        url.searchParams.set("s", "80")
-        return url.toString()
-    } catch {
-        return src
-    }
-}
-
-const faces = rankContributors(contributors).slice(0, SHOWN)
+const CONTRIBUTORS = [
+    "yuri1969",
+    "hemantmm",
+    "mohitjeswani01",
+    "Ankith-m1006",
+    "zkasuran",
+    "diyaavirmani",
+    "nancysangani",
+    "bishalbera",
+    "MTarek165",
+    "Amansingh0807",
+    "sundeep8967",
+    "kruxarth",
+]
 ---
 
 <div class="band">
-    {faces.length > 0 && (
-        <ul class="faces" aria-hidden="true">
-            {faces.map((face) => (
-                <li>
+    <ul class="faces" aria-label="Community contributors">
+        {CONTRIBUTORS.map((login) => (
+            <li>
+                <a
+                    href={`https://github.com/${login}`}
+                    target="_blank"
+                    rel="noopener"
+                    title={login}
+                >
                     <img
-                        src={avatar(face.avatar)}
-                        alt=""
+                        src={`https://avatars.githubusercontent.com/${login}?s=80`}
+                        alt={login}
                         width="40"
                         height="40"
                         loading="lazy"
                         decoding="async"
                     />
-                </li>
-            ))}
-        </ul>
-    )}
+                </a>
+            </li>
+        ))}
+    </ul>
     <p>
         Kestra is built in the open by <strong>2,800+</strong> contributors.
     </p>
     <nav aria-label="Contribute to Kestra">
         <a href="/docs/contribute-to-kestra">Contribute</a>
         <a href="/docs/plugin-developer-guide">Write a plugin</a>
-        <a href="/community">
-            Community hub{" "}
-            <span class="arrow" aria-hidden="true">
-                →
-            </span>
-        </a>
+        <ArrowLink href="/community">Community hub</ArrowLink>
     </nav>
 </div>
 
@@ -85,6 +78,11 @@ const faces = rankContributors(contributors).slice(0, SHOWN)
             border: 2px solid var(--ks-background-body);
             border-radius: 50%;
             background: var(--ks-background-secondary);
+
+            @include media-breakpoint-down(sm) {
+                width: 2rem;
+                height: 2rem;
+            }
         }
     }
 
@@ -108,6 +106,10 @@ const faces = rankContributors(contributors).slice(0, SHOWN)
         a {
             font-size: $font-size-md;
             @include text-link;
+        }
+
+        :global(.arrow-link) {
+            font-size: $font-size-md;
         }
     }
 </style>
