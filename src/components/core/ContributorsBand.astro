@@ -1,0 +1,113 @@
+---
+import type { Contributor } from "~/components/community/types"
+import { rankContributors } from "~/components/community/contributors"
+import { $fetchApiCachedOptional } from "~/utils/fetch"
+
+const SHOWN = 12
+
+const contributors =
+    (await $fetchApiCachedOptional<Contributor[]>(
+        "/communities/github/contributors",
+        { signal: AbortSignal.timeout(3000) },
+    )) ?? []
+
+const avatar = (src: string) => {
+    try {
+        const url = new URL(src)
+        url.searchParams.set("s", "80")
+        return url.toString()
+    } catch {
+        return src
+    }
+}
+
+const faces = rankContributors(contributors).slice(0, SHOWN)
+---
+
+<div class="band">
+    {faces.length > 0 && (
+        <ul class="faces" aria-hidden="true">
+            {faces.map((face) => (
+                <li>
+                    <img
+                        src={avatar(face.avatar)}
+                        alt=""
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                </li>
+            ))}
+        </ul>
+    )}
+    <p>
+        Kestra is built in the open by <strong>2,800+</strong> contributors.
+    </p>
+    <nav aria-label="Contribute to Kestra">
+        <a href="/docs/contribute-to-kestra">Contribute</a>
+        <a href="/docs/plugin-developer-guide">Write a plugin</a>
+        <a href="/community">
+            Community hub{" "}
+            <span class="arrow" aria-hidden="true">
+                →
+            </span>
+        </a>
+    </nav>
+</div>
+
+<style lang="scss">
+    @use "../about/style/section" as *;
+
+    .band {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem 1.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--ks-border-primary);
+    }
+
+    .faces {
+        display: flex;
+        margin: 0;
+        padding: 0 0 0 0.5rem;
+        list-style: none;
+
+        li {
+            margin-left: -0.5rem;
+        }
+
+        img {
+            display: block;
+            width: 2.5rem;
+            height: 2.5rem;
+            border: 2px solid var(--ks-background-body);
+            border-radius: 50%;
+            background: var(--ks-background-secondary);
+        }
+    }
+
+    p {
+        margin: 0;
+        font-size: $font-size-md;
+        color: var(--ks-content-secondary);
+
+        strong {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin-left: auto;
+
+        a {
+            font-size: $font-size-md;
+            @include text-link;
+        }
+    }
+</style>

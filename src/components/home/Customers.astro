@@ -229,7 +229,7 @@ const {
                         </p>
                     </slot>
                     <a href="/stories" class="all">
-                        See all stories <span aria-hidden="true">→</span>
+                        See all stories <Icon name="mdi:arrow-right" />
                     </a>
                 </div>
             )}
@@ -439,21 +439,24 @@ const {
             text-decoration: none;
             white-space: nowrap;
             transition: color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
 
             &:only-child {
                 margin-left: auto;
             }
 
-            span {
-                display: inline-block;
-                margin-left: 0.25rem;
+            :global(svg) {
+                width: 1.125rem;
+                height: 1.125rem;
                 transition: translate 0.2s ease;
             }
 
             &:hover {
                 color: var(--ks-content-primary);
 
-                span {
+                :global(svg) {
                     translate: 0.25em 0;
                 }
             }

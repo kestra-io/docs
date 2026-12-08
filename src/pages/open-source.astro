@@ -21,6 +21,7 @@ import Cards from "~/components/core/Cards.astro"
 import AiCards from "~/components/core/AiCards.astro"
 import Pillars from "~/components/core/Pillars.astro"
 import LocalStart from "~/components/core/LocalStart.astro"
+import ContributorsBand from "~/components/core/ContributorsBand.astro"
 
 const title = "Kestra Open Source: Apache 2.0 Orchestration, Forever"
 const description =
@@ -118,6 +119,7 @@ const STORIES: Story[] = [
 
 const SUPPORT = [
     {
+        icon: "mdi:slack",
         title: "Slack",
         rows: [
             { label: "Best for", value: "Questions and design help" },
@@ -127,6 +129,7 @@ const SUPPORT = [
         link: "Join Slack",
     },
     {
+        icon: "mdi:github",
         title: "GitHub",
         rows: [
             { label: "Best for", value: "Bugs and feature requests" },
@@ -136,6 +139,7 @@ const SUPPORT = [
         link: "Open an issue",
     },
     {
+        icon: "mdi:school-outline",
         title: "Docs and Academy",
         rows: [
             { label: "Best for", value: "Learning and reference" },
@@ -301,12 +305,9 @@ const FAQ = [
                 Open Source is supported by the community and the Kestra team in
                 the open. Enterprise adds support with an SLA.
             </Fragment>
-            <p slot="foot">
-                Kestra is built in the open by 2,800+ contributors.
-                <a href="/docs/contribute-to-kestra">Contribute</a> ·
-                <a href="/docs/plugin-developer-guide">Write a plugin</a> ·
-                <a href="/community">Community hub →</a>
-            </p>
+            <div slot="foot">
+                <ContributorsBand />
+            </div>
         </Cards>
         <Included
             items={INCLUDED}
