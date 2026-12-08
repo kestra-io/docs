@@ -165,6 +165,23 @@ Plan a Kestra server or plugin upgrade, then carry it out once you accept the pl
 Use kestra-upgrade to check whether my dev instance is ready for Kestra 2.0 and plan the upgrade.
 ```
 
+The plan lists each finding with the flows it affects, the action to take, and the migration page it comes from. This excerpt is from a plan for three 1.3 flows, and the wording changes from run to run:
+
+```markdown
+## Upgrade plan: Kestra 1.3.5 → 2.0 (OSS, Docker Compose, PostgreSQL, in-place)
+
+### Blocker
+2. **`ForEach` is removed** (2.0.0)
+   Affects: `flows/foreach.yaml`, flow `upgtest.team.deploy_envs`, task `deploy`.
+   Action: Rewrite it as `io.kestra.plugin.core.flow.Loop` and change `taskrun.value` to `item.value`. Add `concurrencyLimit: 1`. [...]
+   Source: https://kestra.io/docs/migration-guide/v2.0.0/foreach-loop
+[...]
+
+Summary: 5 Blocker, 2 High, 3 Medium, 2 Low.
+
+Reply `apply` to execute the plan step by step, `apply 1,3` for part of it, or `stop` to keep it as a plan.
+```
+
 For upgrades to 2.0, the skill follows the [Kestra 2.0 migration guide](../../11.migration-guide/v2.0.0/index.mdx). It replaces the `migrate-kestra-2` skill.
 
 ### migrate-airflow-kestra
