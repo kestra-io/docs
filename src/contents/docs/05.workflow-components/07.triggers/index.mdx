@@ -182,6 +182,22 @@ Deleting a trigger is different from deleting a backfill: removing a backfill on
 
 ![Delete a trigger](./delete-triggers.png)
 
+### Unlock triggers after ignoring executions
+
+A trigger is locked while the execution it started runs, and Kestra releases the lock when that execution ends. When you ignore an execution, with a [Kill Switch](../../07.enterprise/05.instance/kill-switch/index.md) of type **IGNORE** or an `--ignore-*` [executor flag](../../10.administrator-guide/16.troubleshooting/index.md#unprocessable-execution), Kestra drops its messages and the execution never ends. The trigger that started it stays locked and stops firing.
+
+Kestra doesn't release this lock on its own, even after you disable the Kill Switch or remove the flag: a trigger unlocked while its execution can still run may start duplicate executions. Killing the stuck execution doesn't release the lock either, because the execution stays in `KILLING`.
+
+Once the executor processes executions normally again, unlock each affected trigger in one of these ways:
+
+- **UI:** in **Administration → Triggers**, select the locked triggers and click **Unlock**, or click **Unlock trigger** in the flow's **Triggers** tab.
+- **`kestractl`:** run `kestractl triggers unlock <namespace> <flow_id> <trigger_id>`, or `kestractl triggers unlock-by-query --namespace <namespace>` for every locked trigger in a namespace. See [Trigger management](../../kestra-cli/kestractl/index.md#trigger-management).
+- **API:** send `POST /api/v1/{tenant}/triggers/{namespace}/{flowId}/{triggerId}/unlock`.
+
+After you unlock it, a Schedule trigger runs every schedule it missed while it was locked, one execution at a time, starting with the oldest. Its [`recoverMissedSchedules`](./01.schedule-trigger/index.md#recover-missed-schedules) setting doesn't skip these runs. If a trigger was locked for a long time, check what its flow does before you unlock it.
+
+{/* Unlock replay from source (1.3 Trigger.unlock keeps the past nextExecutionDate) and from the USCCA 1.3 incident; lock, replay, and KILLING behavior live-verified 2026-12-08 on EE develop. */}
+
 ## Troubleshooting a trigger from the UI
 
 If you misconfigured a trigger, and as a result, no Executions are created, take the following actions to troubleshoot.
