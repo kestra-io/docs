@@ -645,7 +645,7 @@ kestra:
 | `query-format` | enum | No | `Exact` | CCP object query matching: `Exact` or `Regexp`. Only used when `auth-method` is `CCP`. |
 | `object-property` | string | No | — | Account property to return as the secret value. Defaults to the password field. Only used when `auth-method` is `CCP`. |
 | `proxy` | object | No | — | HTTP proxy for every call to CyberArk. See [Proxy](#proxy). |
-| `use-proxy` | boolean | No | — | Deprecated. Has no effect and will be removed in a future version. Use `proxy` instead. |
+| `use-proxy` | boolean | No | — | Route API calls through the configured system proxy. |
 | `validate-certs` | boolean | No | `true` | Validate TLS certificates on the CyberArk endpoint. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the Safe. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
@@ -684,7 +684,7 @@ When `proxy` is set:
 
 - `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`https.proxyHost`, `https.proxyPort`, `http.nonProxyHosts`) as before, without authentication.
 - Values must be literals: expressions are not evaluated in this configuration.
-- The secrets manager reports a configuration error if `address` or `port` is missing, if `address` contains a scheme such as `http://`, if `password` is set without `username`, or if `type` is `SOCKS`. Calls fail with a `407` error if the proxy rejects the credentials.
+- The secrets manager reports a configuration error if `address` or `port` is missing, if `address` contains a scheme such as `http://`, if `password` is set without `username`, if `username` or `password` is set without `address` and `port`, or if `type` is `SOCKS`. Calls fail with a `407` error if the proxy rejects the credentials.
 - The same `proxy` block works in a tenant's dedicated secrets manager configuration.
 
 ### Read-only mode
