@@ -645,7 +645,7 @@ kestra:
 | `query-format` | enum | No | `Exact` | CCP object query matching: `Exact` or `Regexp`. Only used when `auth-method` is `CCP`. |
 | `object-property` | string | No | — | Account property to return as the secret value. Defaults to the password field. Only used when `auth-method` is `CCP`. |
 | `proxy` | object | No | — | HTTP proxy for every call to CyberArk. See [Proxy](#proxy). |
-| `use-proxy` | boolean | No | — | CyberArk server parameter, not an HTTP proxy setting. To route calls to CyberArk through a proxy, use [`proxy`](#proxy). |
+| `use-proxy` | boolean | No | — | Turns proxy use on or off for every call to CyberArk, like CyberArk's client `UseProxy` setting. `false` connects directly. Set the proxy itself in [`proxy`](#proxy). See [Proxy](#proxy). |
 | `validate-certs` | boolean | No | `true` | Validate TLS certificates on the CyberArk endpoint. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the Safe. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
@@ -686,6 +686,18 @@ When `proxy` is set:
 - Values must be literals: expressions are not evaluated in this configuration.
 - The secrets manager reports a configuration error if `address` or `port` is missing, if `address` contains a scheme such as `http://`, if `password` is set without `username`, if `username` or `password` is set without `address` and `port`, or if `type` is `SOCKS`. Calls fail with a `407` error if the proxy rejects the credentials.
 - The same `proxy` block works in a tenant's dedicated secrets manager configuration.
+
+`use-proxy` turns proxy use on or off, the same switch as CyberArk's client `UseProxy` setting. `proxy` holds the address, port, and credentials:
+
+| `use-proxy` | `proxy` | Calls to CyberArk |
+|---|---|---|
+| Not set | Not set | Use the JVM proxy settings, if any. |
+| Not set | Set | Go through `proxy`. |
+| `true` | Set | Go through `proxy`. |
+| `true` | Not set | Use the JVM proxy settings. If none applies to `address`, calls go direct and Kestra logs a warning at startup. |
+| `false` | Not set, or `type: DIRECT` | Go direct. The JVM proxy settings are ignored. |
+| `false` | Set to an HTTP proxy | Configuration error: remove `proxy` or set `use-proxy: true`. |
+| `true` | `type: DIRECT` | Configuration error: set `proxy.address` and `proxy.port`, or set `use-proxy: false`. |
 
 ### Read-only mode
 
