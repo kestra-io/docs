@@ -19,15 +19,14 @@ import Stats from "~/components/core/Stats.astro"
 import Features from "~/components/core/Features.astro"
 import Cards from "~/components/core/Cards.astro"
 import AiCards from "~/components/core/AiCards.astro"
-import Pillars from "~/components/core/Pillars.astro"
 import LocalStart from "~/components/core/LocalStart.astro"
 import ContributorsBand from "~/components/core/ContributorsBand.astro"
 import slackLogo from "~/assets/socials/slack.svg"
 import kestraMark from "~/components/lp/shared/assets/kestra-mark.svg"
 
-const title = "Kestra Open Source: Apache 2.0 Orchestration, Forever"
+const title = "Kestra Core Features: Open Source Under Apache 2.0"
 const description =
-    "The same engine, YAML and plugins every Kestra edition runs. Self-host Kestra Open Source with no limits on flows or executions."
+    "The core features of Kestra, open source under Apache 2.0: flows as code, triggers, plugins, an execution view and an API. Self-host on Docker, a VM or Kubernetes."
 
 const AI = [
     {
@@ -53,7 +52,7 @@ const AI = [
 const DEPLOYMENTS = [
     {
         figure: "deploy" as const,
-        title: "Your laptop",
+        title: "Locally",
         text: "One Docker command starts Kestra with the UI and the engine. Plugins install the first time a flow needs them.",
     },
     {
@@ -73,24 +72,6 @@ const DEPLOYMENTS = [
     },
 ]
 
-const VALUES = [
-    {
-        icon: "mdi:scale-balance",
-        title: "The core stays Apache 2.0.",
-        text: "Use it, modify it, embed it and run it commercially. No source-available license, no usage caps.",
-    },
-    {
-        icon: "mdi:lock-open-variant-outline",
-        title: "We don't take features away.",
-        text: "What ships in Open Source stays in Open Source. We don't move it behind a license later.",
-    },
-    {
-        icon: "mdi:github",
-        title: "We build in public.",
-        text: "Issues, pull requests and the roadmap live on GitHub. Anyone can propose, review and follow the work.",
-    },
-]
-
 const STORIES: Story[] = [
     {
         company: "Apple",
@@ -103,7 +84,7 @@ const STORIES: Story[] = [
         industry: "Data and ML",
         stat: "200",
         label: "ML engineers on Kestra",
-        detail: "Apple manages the pipelines that move data between their data warehouse and ML platform, all with open-source Kestra.",
+        detail: "Apple manages the pipelines that move data between their data warehouse and ML platform with Kestra.",
     },
     {
         company: "Leroy Merlin",
@@ -114,7 +95,7 @@ const STORIES: Story[] = [
         industry: "Retail",
         stat: "+900%",
         label: "in data production",
-        detail: "Started on Open Source, then moved to Enterprise when they needed fine-grained security, RBAC and SSO.",
+        detail: "Started on the open-source core, then moved to Enterprise when they needed fine-grained security, RBAC and SSO.",
         author: "Julien Henrion, Head of Data",
     },
 ]
@@ -156,11 +137,22 @@ const SUPPORT = [
 ]
 
 const INCLUDED = [
-    { icon: "mdi:puzzle-outline", text: "Kestra engine and 2,900+ plugins" },
-    { icon: "mdi:infinity", text: "Unlimited flows, executions and tasks" },
+    { icon: "mdi:puzzle-outline", text: "Kestra engine and plugins" },
+    {
+        icon: "mdi:clock-outline",
+        text: "Schedules, webhooks, polling, realtime and flow triggers",
+    },
     {
         icon: "mdi:file-code-outline",
-        text: "Visual editor, autocompletion and revisions",
+        text: "Visual editor, autocompletion, revisions and Playground",
+    },
+    {
+        icon: "mdi:sitemap-outline",
+        text: "Subflows, inputs, outputs, KV store and namespace files",
+    },
+    {
+        icon: "mdi:refresh",
+        text: "Retries, timeouts, concurrency limits and SLAs",
     },
     {
         icon: "mdi:api",
@@ -168,31 +160,32 @@ const INCLUDED = [
     },
     {
         icon: "mdi:chart-box-outline",
-        text: "Dashboards, logs, Prometheus metrics and alerting",
+        text: "Dashboards, logs, Prometheus metrics, OpenTelemetry and alerting",
     },
     { icon: "mdi:robot-outline", text: "AI agents, MCP and Copilot" },
+    {
+        icon: "mdi:server-outline",
+        text: "Standalone or distributed, with Process and Docker task runners",
+    },
     {
         icon: "mdi:calendar-check-outline",
         text: "LTS releases with weekly patches",
     },
-    {
-        icon: "mdi:scale-balance",
-        text: "Apache 2.0 license, free to use commercially",
-    },
+    { icon: "mdi:view-grid-outline", text: "Ready-made blueprints" },
+    { icon: "mdi:scale-balance", text: "Apache 2.0 license" },
 ]
 
 const FAQ = [
     {
-        question: "What is the difference between Open Source and Enterprise?",
-        answer: "The engine, the YAML, the plugins and the execution model are identical. Enterprise adds organization (multi-tenancy, worker groups), control (SSO, RBAC, audit logs, policies) and experience (Apps, approvals), with support under an SLA. A flow moves between editions without changes.",
+        question: "What is the difference between the core and Enterprise?",
+        answer: 'The engine, the YAML, the plugins and the execution model are identical. <a href="/enterprise">Kestra Enterprise</a> adds organization (multi-tenancy, worker groups), control (SSO, RBAC, audit logs, policies) and experience (Apps, approvals), with support under an SLA. A flow moves between editions without changes.',
     },
     {
-        question:
-            "What license does Kestra use, and can I use it commercially?",
-        answer: "Kestra Open Source is licensed under Apache 2.0, so you can use, modify, embed and run it in commercial products and services.",
+        question: "What license does Kestra use?",
+        answer: "The Kestra core is open source under the Apache 2.0 license. Enterprise features ship under a commercial license.",
     },
     {
-        question: "How do I install Kestra Open Source?",
+        question: "How do I install Kestra?",
         answer: 'One Docker command starts Kestra locally. On a server, use Docker Compose with PostgreSQL or the standalone JAR; on Kubernetes, use the official Helm chart. The <a href="/docs/installation">installation guide</a> covers every option.',
     },
     {
@@ -205,7 +198,7 @@ const FAQ = [
     },
     {
         question: "How do I move to Enterprise?",
-        answer: "Deploy the Enterprise image with your license, then export flows from Open Source and import them. Flow YAML carries over unchanged; namespace files, KV entries and secrets are migrated separately.",
+        answer: 'Deploy the <a href="/enterprise">Kestra Enterprise</a> image with your license, then export your flows and import them. Flow YAML carries over unchanged; namespace files, KV entries and secrets are migrated separately.',
     },
 ]
 ---
@@ -213,7 +206,7 @@ const FAQ = [
 <Layout
     {title}
     {description}
-    breadcrumbTitle="Kestra Open Source"
+    breadcrumbTitle="Kestra Core Features"
     headerClean
     headerClear
     headerOverDark
@@ -222,7 +215,7 @@ const FAQ = [
         <SchemaSoftwareApplication
             id="https://kestra.io/#open-source-edition"
             name="Kestra Open Source"
-            description="Kestra Open Source is the Apache 2.0 orchestration engine every Kestra edition runs, with 2,900+ plugins and no limits on flows or executions."
+            description="Kestra Open Source is the Apache 2.0 orchestration engine with flows as code, triggers, plugins, an execution view and an API."
             url="https://kestra.io/open-source"
             isVariantOf="https://kestra.io/#software"
             edition="open-source"
@@ -232,9 +225,9 @@ const FAQ = [
     <PageShell>
         <EnterpriseHero
             headingId="oss-hero-title"
-            eyebrow="Kestra Open Source"
-            title="Apache 2.0, forever."
-            lead="The same engine, YAML and plugins every Kestra edition runs. Self-host it with no limits on flows or executions."
+            eyebrow="Kestra Core Features"
+            title="Open source under Apache 2.0."
+            lead="Write workflows in YAML, trigger them on a schedule or an event, and follow every execution in the UI. Self-host Kestra with Docker, on a VM or on Kubernetes."
             buttons={[
                 {
                     label: "Get started",
@@ -243,8 +236,8 @@ const FAQ = [
                     chevron: true,
                 },
                 {
-                    label: "Star on GitHub",
-                    href: "https://github.com/kestra-io/kestra",
+                    label: "Book a demo",
+                    href: "/demo",
                 },
             ]}
         >
@@ -255,37 +248,32 @@ const FAQ = [
         <AiCards cards={AI}>
             <Fragment slot="title">
                 <em class="shine">AI agents</em>, MCP and Copilot
-                <span>are open source.</span>
+                <span>are in the core.</span>
             </Fragment>
             <Fragment slot="lead">
                 Build agents as flows, expose flows to AI tools and write flows
-                with AI, all in the open-source engine. Enterprise adds
-                permissions, approvals and audit when agents reach production
-                systems.
+                with AI.
             </Fragment>
         </AiCards>
         <Deploy options={DEPLOYMENTS}>
-            <Fragment slot="title">Where Kestra runs</Fragment>
+            <Fragment slot="title">Run locally, then anywhere</Fragment>
             <Fragment slot="lead">
-                Run it wherever you run containers: standalone, or as a
-                distributed cluster.
+                Start with one Docker command, then move the same flows to a
+                server or a distributed cluster.
             </Fragment>
             <a slot="action" class="btn-ghost" href="/overview">
                 See the platform overview
             </a>
             <LocalStart />
         </Deploy>
-        <Pillars />
-        <Cards id="oss-values" cards={VALUES} ruled>
-            <Fragment slot="title">Our core values</Fragment>
-        </Cards>
         <Customers stories={STORIES} placeholder={false}>
             <Fragment slot="note" />
             <Fragment slot="title">
-                Open Source in production
+                Start with one team, scale to hundreds of engineers
                 <span>
-                    More than 40,000 organizations run Kestra, including nearly
-                    800 companies with over 1,000 employees.
+                    Data, ML and platform teams run production pipelines on the
+                    core, with the same flows from the first execution to the
+                    largest deployment.
                 </span>
             </Fragment>
         </Customers>
@@ -304,8 +292,8 @@ const FAQ = [
         <Cards id="oss-support" cards={SUPPORT}>
             <Fragment slot="title">Community support</Fragment>
             <Fragment slot="lead">
-                Open Source is supported by the community and the Kestra team in
-                the open. Enterprise adds support with an SLA.
+                The community and the Kestra team answer questions on Slack and
+                GitHub. Enterprise adds support with an SLA.
             </Fragment>
             <div slot="foot">
                 <ContributorsBand />
@@ -313,11 +301,11 @@ const FAQ = [
         </Cards>
         <Included
             items={INCLUDED}
-            title="What's included in Kestra Open Source"
+            title="What's included in the Kestra core"
             ctas={[
                 { label: "Get started", href: "/get-started", solid: true },
                 {
-                    label: "Compare editions",
+                    label: "Choose your edition",
                     href: "/pricing#comparison-table",
                 },
             ]}
