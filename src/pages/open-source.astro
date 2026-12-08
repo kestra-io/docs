@@ -20,7 +20,7 @@ import Features from "~/components/core/Features.astro"
 import Cards from "~/components/core/Cards.astro"
 import AiCards from "~/components/core/AiCards.astro"
 import Pillars from "~/components/core/Pillars.astro"
-import Quickstart from "~/components/core/Quickstart.astro"
+import SetupSteps from "~/components/get-started/SetupSteps.astro"
 
 const title = "Kestra Open Source: Apache 2.0 Orchestration, Forever"
 const description =
@@ -267,8 +267,8 @@ const FAQ = [
             <a slot="action" class="btn-ghost" href="/overview">
                 See the platform overview
             </a>
-            <Quickstart />
         </Deploy>
+        <SetupSteps />
         <Pillars />
         <Cards id="oss-values" cards={VALUES}>
             <Fragment slot="title">Our core values</Fragment>
