@@ -18,6 +18,7 @@ import EngineCard from "~/components/core/EngineCard.astro"
 import Stats from "~/components/core/Stats.astro"
 import Features from "~/components/core/Features.astro"
 import Cards from "~/components/core/Cards.astro"
+import AiCards from "~/components/core/AiCards.astro"
 import Pillars from "~/components/core/Pillars.astro"
 import Quickstart from "~/components/core/Quickstart.astro"
 
@@ -27,21 +28,18 @@ const description =
 
 const AI = [
     {
-        icon: "mdi:robot-outline",
         title: "AI agents",
         text: "Run LLM tasks, AI agents and RAG pipelines as flow tasks, logged and retried like any other execution.",
         href: "/docs/ai-orchestration/ai-agents",
         link: "AI agents in flows",
     },
     {
-        icon: "mdi:connection",
         title: "MCP",
         text: "Expose flows as tools that any MCP client can call, so agents act through workflows you control.",
         href: "/docs/ai-orchestration/mcp-server",
         link: "Flow MCP servers",
     },
     {
-        icon: "mdi:creation-outline",
         title: "Copilot",
         text: "Describe what you need and get flow YAML in the editor, ready to review and run.",
         href: "/docs/develop-with-ai/ai-copilot",
@@ -243,9 +241,10 @@ const FAQ = [
         </EnterpriseHero>
         <Stats />
         <Features />
-        <Cards id="oss-ai" cards={AI} dark>
+        <AiCards cards={AI}>
             <Fragment slot="title">
-                AI agents, MCP and Copilot are open source.
+                <em class="shine">AI agents</em>, MCP and Copilot
+                <span>are open source.</span>
             </Fragment>
             <Fragment slot="lead">
                 Build agents as flows, expose flows to AI tools and write flows
@@ -253,7 +252,7 @@ const FAQ = [
                 permissions, approvals and audit when agents reach production
                 systems.
             </Fragment>
-        </Cards>
+        </AiCards>
         <Deployments items={DEPLOYMENTS} pdf={null}>
             <Fragment slot="lead">
                 Run it wherever you run containers: standalone, or as a

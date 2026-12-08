@@ -2,7 +2,6 @@
 import { Icon } from "astro-icon/components"
 import Rails from "~/components/platform/Rails.astro"
 import SectionHead from "~/components/home/SectionHead.astro"
-import PixelEdges from "~/components/about/PixelEdges.astro"
 
 interface Card {
     icon?: string
@@ -16,19 +15,13 @@ interface Card {
 interface Props {
     id: string
     cards: Card[]
-    dark?: boolean
 }
 
-const { id, cards, dark = false } = Astro.props
+const { id, cards } = Astro.props
 ---
 
-<section
-    class:list={["core-cards", { "surface-dark": dark, dark }]}
-    aria-labelledby={id}
-    data-header-dark={dark ? "" : undefined}
->
-    {dark && <PixelEdges />}
-    <Rails {dark}>
+<section class="core-cards" aria-labelledby={id}>
+    <Rails>
         <SectionHead {id} align="start">
             <slot name="title" />
             {Astro.slots.has("lead") && (
@@ -79,18 +72,6 @@ const { id, cards, dark = false } = Astro.props
         position: relative;
         border-bottom: 1px solid var(--ks-border-primary);
         background: var(--ks-background-body);
-
-        &.dark {
-            @include dark-band;
-            --band-line: #{$dark-band-line};
-            --ks-content-primary: #ffffff;
-            --ks-content-secondary: rgba(255, 255, 255, 0.72);
-            --ks-content-tertiary: #9a9aa8;
-            --ks-content-link: #b48cff;
-
-            border-bottom-color: $dark-band-line;
-            color: #ffffff;
-        }
     }
 
     ul {
@@ -103,11 +84,6 @@ const { id, cards, dark = false } = Astro.props
         margin: 0;
         padding: 0;
         list-style: none;
-
-        .dark & {
-            --card-bg: rgba(255, 255, 255, 0.03);
-            --card-line: #{$dark-band-line};
-        }
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: minmax(0, 1fr);
@@ -173,14 +149,12 @@ const { id, cards, dark = false } = Astro.props
         color: var(--ks-content-primary);
     }
 
-    a {
+    li > a {
+        align-self: flex-start;
         margin-top: auto;
         padding-top: 0.5rem;
         font-size: 0.9375rem;
-        font-weight: 600;
-        color: var(--ks-content-link);
-        text-decoration: none;
-        @include arrow-nudge;
+        @include text-link;
     }
 
     .foot {
