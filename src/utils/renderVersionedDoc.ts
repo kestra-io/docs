@@ -1,6 +1,7 @@
 import GithubSlugger from "github-slugger"
 import { componentKey, kebabCaseTag, parseMdcDocument, type MdcNode } from "~/markdown/mdcTree"
 import {
+    childCardTargetKey,
     currentDocKey,
     docChildHref,
     directDocChildren,
@@ -10,6 +11,7 @@ import {
     isRelativeDocHref,
     isVersionedAssetRef,
     plainDocText,
+    repointAbsoluteDocHref,
     resolveRelativeAssetRef,
     resolveVersionedDocLink,
     versionedAssetUrl,
@@ -208,14 +210,8 @@ function componentHtml(
     }
 }
 
-/** The children map key a card/ToC component is pointed at, defaulting to the page's own. */
 function targetDocKey(props: Record<string, unknown>, ctx: RenderCtx): string {
-    // The MDC parser kebab-cases camelCase attribute names, so a 0.19-era
-    // `{pageUrl="..."}` directive lands as `page-url`, not `pageUrl` — check
-    // both so the intended directory is honored.
-    const target = props.pageUrl ?? props["page-url"] ?? props.directory
-    if (typeof target !== "string") return ctx.pageKey
-    return `docs/${target.replace(/^\/?docs\/?/, "").replace(/\/+$/, "")}`.replace(/\/$/, "")
+    return childCardTargetKey(props, ctx.pageKey)
 }
 
 /** A child item's rendered link, `docChildHref`+title, shared by both ToC levels. */
@@ -436,27 +432,6 @@ interface TransformCtx {
     children: DocChildren
     /** per-render heading slugger, matching the site's own rehypeHeadingIds */
     slugger: GithubSlugger
-}
-
-/**
- * Old markdown's absolute links ("/docs/getting-started/quickstart") point at
- * the LATEST docs, silently ejecting the reader from the version they chose.
- * Re-root them under /docs/{version} when the children map confirms the page
- * exists in this version; otherwise (page since added, or the map failed to
- * load) leave them on latest, which at least resolves.
- */
-function repointAbsoluteDocHref(
-    href: string,
-    ctx: { version: string; children: DocChildren },
-): string {
-    const cut = href.search(/[?#]/)
-    const path = cut === -1 ? href : href.slice(0, cut)
-    const suffix = cut === -1 ? "" : href.slice(cut)
-    const rel = path.replace(/^\/docs\/?/, "").replace(/\/+$/, "")
-    if (/^\d+\.\d+(\/|$)/.test(rel)) return href // already versioned
-    if (!rel) return ctx.children.docs ? `/docs/${ctx.version}${suffix}` : href
-    if (!ctx.children[`docs/${rel}`]) return href
-    return `/docs/${ctx.version}/${rel}${suffix}`
 }
 
 // Pre-pass over the parsed tree, mutating in place before serialize:
