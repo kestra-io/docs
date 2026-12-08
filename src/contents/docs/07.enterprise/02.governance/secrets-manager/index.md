@@ -747,9 +747,45 @@ kestra:
 | `secret-name-prefix` | string | No | — | Prefix added to secret keys to avoid collisions when sharing a backend. |
 | `connect-timeout` | duration | No | `PT15S` | HTTP connection timeout for Doppler API calls. |
 | `read-timeout` | duration | No | `PT60S` | HTTP read timeout for Doppler API calls. |
+| `proxy` | object | No | — | HTTP proxy for every call to the Doppler API. See [Proxy](#proxy-1). |
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach the Doppler API through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Doppler: reading, listing, creating, updating, and deleting secrets. Basic proxy authentication works for HTTPS endpoints, which Doppler always uses.
+
+```yaml
+kestra:
+  secret:
+    type: doppler
+    doppler:
+      token: YOUR_SERVICE_TOKEN
+      project: my-project
+      config: production
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, or path. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`https.proxyHost`, `https.proxyPort`, `http.nonProxyHosts`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` contains a scheme such as `http://`, a path, a port, or user information, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `Doppler proxy authentication failed at <address>:<port>: check the proxy username and password`. The credentials are never logged.
 
 ### Read-only mode
 
