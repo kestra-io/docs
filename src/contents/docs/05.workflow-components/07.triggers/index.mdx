@@ -239,7 +239,6 @@ Once the executor processes executions normally again, unlock each affected trig
 
 After you unlock it, a Schedule trigger runs every schedule it missed while it was locked, one execution at a time, starting with the oldest. Its [`recoverMissedSchedules`](./01.schedule-trigger/index.md#recover-missed-schedules) setting doesn't skip these runs. If a trigger was locked for a long time, check what its flow does before you unlock it.
 
-
 In Kestra Enterprise, unlocking needs the `UNLOCK` action on the `TRIGGER` [permission](../../07.enterprise/03.auth/rbac/index.md).
 
 ## Troubleshooting a trigger from the UI
