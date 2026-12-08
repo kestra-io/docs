@@ -149,9 +149,9 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
             sign.className = cls
             sign.textContent = mark
             const text = document.createElement("span")
-            row.append(sign)
-            row.append(" ")
-            row.append(text)
+            row.appendChild(sign)
+            row.appendChild(document.createTextNode(" "))
+            row.appendChild(text)
             code.appendChild(row)
             follow()
             return { row, text }
