@@ -16,50 +16,33 @@ This is likely caused by Java startup behavior, which can consume a lot of resou
 
 ## Unprocessable execution
 
-Sometimes, executions cannot be processed. In such cases, you can instruct Kestra to skip them.
+If the executor can't process an execution, for example because loading it crashes the executor, you can tell Kestra to ignore it. In Kestra Enterprise, use a [Kill Switch](../../07.enterprise/05.instance/kill-switch/index.md) of type **IGNORE** instead, which needs no restart.
 
-Start the executor server (or the standalone server if not using a multi-component deployment) with a list of execution identifiers to skip:
+Start the executor server (or the standalone server if you don't run separate components) with the identifiers of the executions to ignore:
 
 ```sh
-kestra server executor --skip-executions 6FSPERUe1JwbYmMmdwRlgV,5iLGjTLOHAVGUGlsesFaMb
+kestra server executor --ignore-executions 6FSPERUe1JwbYmMmdwRlgV,5iLGjTLOHAVGUGlsesFaMb
 ```
 
-You can also skip executions at broader levels:
+You can also ignore executions at broader levels. Each flag takes a comma-separated list:
 
-1. **Flows** — Skip all executions of one or more flows:
-   ```sh
-   kestra server executor "--skip-flows=tenant|namespace|flowA,tenant|namespace|flowB"
-   ```
-   Example:
-   ```sh
-   kestra server executor "--skip-flows=companyA|production-data|daily-data-sync"
-   ```
+| Flag | Ignores | Format |
+|---|---|---|
+| `--ignore-flows` | All executions of the listed flows | `tenant\|namespace\|flowId` |
+| `--ignore-namespaces` | All executions in the listed namespaces | `tenant\|namespace` |
+| `--ignore-tenants` | All executions in the listed tenants | Tenant ID |
 
-:::alert{type="info"}
-Replace `tenant` and `namespace` with the correct values for the flow.
+For example, to ignore all executions of the `daily-data-sync` flow in the `production-data` namespace of the `companyA` tenant:
+
+```sh
+kestra server executor "--ignore-flows=companyA|production-data|daily-data-sync"
+```
+
+The older `--skip-executions`, `--skip-flows`, `--skip-namespaces`, and `--skip-tenants` flags still work in 1.3 but are deprecated, and Kestra 2.0 removes them.
+
+:::alert{type="danger"}
+Kestra drops every message for an ignored execution, so the execution never ends. A trigger that started it, such as a Schedule trigger, stays locked and stops firing, and Kestra doesn't release the lock on its own. Once the executor runs normally again, [unlock the affected triggers](../../05.workflow-components/07.triggers/index.mdx#unlock-triggers-after-ignoring-executions), and expect each one to run every schedule it missed.
 :::
-
-2. **Namespaces** — Skip all executions within specific namespaces:
-   ```sh
-   kestra server executor "--skip-namespaces=tenant|myNamespaceA,tenant|myNamespaceB"
-   ```
-   Example:
-   ```sh
-   kestra server executor "--skip-namespaces=companyA|production-data"
-   ```
-
-:::alert{type="info"}
-Replace `tenant` with the correct values for the namespace.
-:::
-
-3. **Tenants** — Skip all executions associated with specific tenants:
-   ```sh
-   kestra server executor "--skip-tenants=tenantA,tenantB"
-   ```
-   Example:
-   ```sh
-   kestra server executor "--skip-tenants=companyA"
-   ```
 
 ## Docker in Docker (DinD)
 

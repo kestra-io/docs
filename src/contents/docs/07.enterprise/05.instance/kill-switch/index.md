@@ -39,6 +39,10 @@ To configure a Kill Switch, navigate to your **Instance → Kill Switch** sectio
 
 For **KILL** and **CANCEL**, executions receive a [system label](../../../06.concepts/system-labels/index.md) identifying which Kill Switch applied.
 
+:::alert{type="danger"}
+An execution ignored by an **IGNORE** Kill Switch never ends, so a trigger that started it, such as a Schedule trigger, stays locked and stops firing. Kestra doesn't release the lock on its own, even after you disable the Kill Switch. [Unlock the affected triggers](../../../05.workflow-components/07.triggers/index.mdx#unlock-triggers-after-ignoring-executions) once the incident is over, and expect each one to run every schedule it missed.
+:::
+
 ### Scope
 
 Scope sets the reach of the Kill Switch with **Tenant** being the most inclusive and **Execution** the most specific. A **Namespace** scope requires a **Tenant**, and a **Flow** scope requires a **Tenant** and **Namespace**. The UI automatically adjusts to show only the relevant scope requirements depending on your first selection. 
