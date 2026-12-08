@@ -49,6 +49,7 @@ Use this section when writing, editing, or understanding the structure of a Kest
 - [MCP Tool Trigger](https://kestra.io/docs/workflow-components/triggers/mcp-tool-trigger.md): Register a flow as a named MCP tool — `toolName`, `title`, `toolDescription`, `mcpServer`, and `annotations` properties; flow inputs/outputs auto-mapped to JSON schema
 - [Variables](https://kestra.io/docs/workflow-components/variables.md): Flow-level named values referenced as `{{ vars.name }}`; useful for values reused across multiple tasks
 - [Subflows](https://kestra.io/docs/workflow-components/subflows.md): Call another flow as a task, pass inputs, wait for completion, and consume its outputs
+- [Flow dependencies](https://kestra.io/docs/concepts/flow-dependencies.md): The dependency graph Kestra builds from `Subflow` tasks, Flow trigger `dependsOn`, and `subflow()` inputs; use it to find which flows call or react to a flow before changing or deleting it. Covers the flow, namespace, and execution Dependencies views, EE permissions, the `/dependencies` API endpoints, and `kestractl flows dependencies`
 - [Errors](https://kestra.io/docs/workflow-components/errors.md): `errors` block for flow-level error handling tasks; `AllowFailure` for marking individual tasks as non-fatal
 - [Retries](https://kestra.io/docs/workflow-components/retries.md): Retry policies — constant, exponential, random — with `maxAttempt` and `maxDuration`
 - [Policies](https://kestra.io/docs/enterprise/governance/policies.md): Inject, validate, and enforce configuration rules across namespaces and tenants — Enterprise Edition replacement for the removed pluginDefaults feature
@@ -303,6 +304,7 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Blueprints in Kestra: Reusable Workflow Templates](https://kestra.io/docs/concepts/blueprints.md)
 - [Caching in Kestra: Speed Up Repeated Tasks](https://kestra.io/docs/concepts/caching.md)
 - [File Access in Kestra: Local and Namespace Files](https://kestra.io/docs/concepts/file-access.md)
+- [Flow Dependencies in Kestra: See How Flows Connect](https://kestra.io/docs/concepts/flow-dependencies.md)
 - [KV Store in Kestra: Persist Shared State](https://kestra.io/docs/concepts/kv-store.md)
 - [Namespace Files in Kestra: Manage Project Assets](https://kestra.io/docs/concepts/namespace-files.md)
 - [Pebble Templating in Kestra: Dynamic Variables](https://kestra.io/docs/concepts/pebble.md)
