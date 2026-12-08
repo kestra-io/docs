@@ -1,5 +1,6 @@
 ---
 import { fetchPluginIcon } from "~/utils/pluginIcon"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
 
 const FLOWS = [
     "daily_ingest",
@@ -71,6 +72,15 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
 ---
 
 <div class="ship" data-ship data-scripts={JSON.stringify(SCRIPTS)}>
+    <div class="kestra" data-kestra>
+        <img src={kestraMark.src} alt="" width="24" height="24" />
+        <span class="name">Kestra</span>
+        <span class="ns">acme</span>
+        <span class="count">
+            <b data-count>{FLOWS.length}</b> flows
+        </span>
+    </div>
+    <div class="uplink" data-uplink></div>
     <div class="term">
         <span class="file" data-file>
             {SOURCES[0].file}
@@ -122,6 +132,10 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
         const code = box.querySelector<HTMLElement>("[data-lines]")!
         const wires = box.querySelector<HTMLElement>("[data-wires]")!
         const sources = [...box.querySelectorAll<HTMLElement>(".sources li")]
+        const uplink = box.querySelector<HTMLElement>("[data-uplink]")!
+        const kestra = box.querySelector<HTMLElement>("[data-kestra]")!
+        const count = box.querySelector<HTMLElement>("[data-count]")!
+        const total = count.textContent
         const still = code.innerHTML
         let token = 0
 
@@ -141,11 +155,21 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
             return { row, text }
         }
 
-        const pulse = () => {
+        const pulse = (into = wires) => {
             const dot = document.createElement("span")
             dot.className = "dot"
-            wires.appendChild(dot)
+            into.appendChild(dot)
             dot.addEventListener("animationend", () => dot.remove())
+            return dot
+        }
+
+        const land = () => {
+            pulse(uplink).addEventListener("animationend", () => {
+                count.textContent = String(Number(count.textContent) + 1)
+                kestra.classList.remove("got")
+                void kestra.offsetWidth
+                kestra.classList.add("got")
+            })
         }
 
         const pick = (index: number) => {
@@ -161,6 +185,7 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
             pick(index)
             code.replaceChildren()
             screen.scrollTop = 0
+            count.textContent = "0"
             box.classList.add("live")
             await wait(600)
             for (const step of script.lines) {
@@ -180,7 +205,7 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
                     await wait(LOG_MS)
                     if (id !== token) return
                     line("↑", "up", "log").text.textContent = step.log
-                    pulse()
+                    land()
                 } else {
                     await wait(450)
                     if (id !== token) return
@@ -205,7 +230,8 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
         const stop = () => {
             token++
             box.classList.remove("live", "done")
-            for (const dot of wires.querySelectorAll(".dot")) dot.remove()
+            for (const dot of box.querySelectorAll(".dot")) dot.remove()
+            count.textContent = total
             pick(0)
             code.innerHTML = still
             screen.scrollTop = 0
@@ -258,6 +284,73 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
         &:global(.done) {
             --hot: var(--ok);
         }
+    }
+
+    .kestra {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        font-size: 0.875rem;
+        color: var(--text);
+        transition:
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
+
+        img {
+            border-radius: 0.375rem;
+        }
+
+        .name {
+            font-weight: 600;
+        }
+
+        .ns {
+            padding: 0.125rem 0.5rem;
+            border-radius: 999px;
+            background: var(--chip);
+            font-family: $font-family-monospace;
+            font-size: 0.75rem;
+            color: var(--soft);
+        }
+
+        .count {
+            font-size: 0.8125rem;
+            color: var(--muted);
+
+            b {
+                font-variant-numeric: tabular-nums;
+                font-weight: 600;
+                color: var(--text);
+            }
+        }
+
+        .live & {
+            border-color: color-mix(in srgb, var(--run) 45%, var(--line));
+        }
+
+        .done & {
+            border-color: var(--ok);
+            box-shadow:
+                0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent),
+                var(--shadow);
+        }
+
+        &:global(.got) {
+            animation: got 0.4s ease-out;
+        }
+    }
+
+    .uplink {
+        position: relative;
+        width: 1px;
+        height: 1.75rem;
+        background: var(--wire);
+        transition: background-color 0.3s ease;
     }
 
     .term {
@@ -386,7 +479,8 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
         height: 50%;
     }
 
-    .wires :global(.dot) {
+    .wires :global(.dot),
+    .uplink :global(.dot) {
         position: absolute;
         z-index: 1;
         width: 7px;
@@ -396,6 +490,12 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
         background: var(--hot);
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--hot) 22%, transparent);
         animation: travel 0.75s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+    }
+
+    .uplink :global(.dot) {
+        left: 0.5px;
+        animation-name: rise;
+        animation-duration: 0.6s;
     }
 
     .sources {
@@ -494,6 +594,27 @@ const SCRIPTS = SOURCES.map(({ file, lines }) => ({ file, lines }))
             top: 0;
             left: 50%;
             opacity: 0.4;
+        }
+    }
+
+    @keyframes rise {
+        from {
+            top: 100%;
+            opacity: 0;
+        }
+
+        20% {
+            opacity: 1;
+        }
+
+        to {
+            top: 0;
+        }
+    }
+
+    @keyframes got {
+        50% {
+            transform: scale(1.04);
         }
     }
 

@@ -4,7 +4,7 @@ import SchemaSoftwareApplication from "~/components/common/SchemaSoftwareApplica
 import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
 import PageShell from "~/components/home/PageShell.astro"
 import EnterpriseHero from "~/components/enterprise/EnterpriseHero.astro"
-import Deployments from "~/components/enterprise/Deployments.astro"
+import Deploy from "~/components/platform/Deploy.astro"
 import Included from "~/components/enterprise/Included.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
 import Enterprise from "~/components/home/Enterprise.astro"
@@ -62,6 +62,11 @@ const DEPLOYMENTS = [
         figure: "cluster" as const,
         title: "Kubernetes",
         text: "The Helm chart runs on EKS, GKE, AKS, OpenShift or your own cluster, with each server role scaled on its own.",
+    },
+    {
+        figure: "cloud" as const,
+        title: "Kestra Cloud",
+        text: "Prefer not to host it? Kestra Cloud takes care of hosting, scaling and upgrades, with usage-based pricing.",
     },
 ]
 
@@ -253,19 +258,17 @@ const FAQ = [
                 systems.
             </Fragment>
         </AiCards>
-        <Deployments items={DEPLOYMENTS} pdf={null}>
+        <Deploy options={DEPLOYMENTS}>
+            <Fragment slot="title">Where Kestra runs</Fragment>
             <Fragment slot="lead">
                 Run it wherever you run containers: standalone, or as a
                 distributed cluster.
-                <a href="/overview">See the platform overview →</a>
             </Fragment>
-            <Fragment slot="cloud">
-                <strong id="ee-cloud">Prefer not to host it?</strong>
-                Kestra Cloud takes care of hosting, scaling and upgrades, with
-                usage-based pricing.
-            </Fragment>
+            <a slot="action" class="btn-ghost" href="/overview">
+                See the platform overview
+            </a>
             <Quickstart />
-        </Deployments>
+        </Deploy>
         <Pillars />
         <Cards id="oss-values" cards={VALUES}>
             <Fragment slot="title">Our core values</Fragment>
