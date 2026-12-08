@@ -196,7 +196,6 @@ Once the executor processes executions normally again, unlock each affected trig
 
 After you unlock it, a Schedule trigger runs every schedule it missed while it was locked, one execution at a time, starting with the oldest. Its [`recoverMissedSchedules`](./01.schedule-trigger/index.md#recover-missed-schedules) setting doesn't skip these runs. If a trigger was locked for a long time, check what its flow does before you unlock it.
 
-{/* Unlock replay from source (1.3 Trigger.unlock keeps the past nextExecutionDate) and from the USCCA 1.3 incident; lock, replay, and KILLING behavior live-verified 2026-12-08 on EE develop. */}
 
 ## Troubleshooting a trigger from the UI
 
