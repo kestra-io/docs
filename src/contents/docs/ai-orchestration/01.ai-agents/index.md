@@ -404,7 +404,7 @@ Connect the agent to any [Model Context Protocol (MCP)](https://modelcontextprot
 - [**StdioMcpClient**](/plugins/plugin-ai/tool/io.kestra.plugin.ai.tool.stdiomcpclient): Spawns a local MCP server process and communicates over stdio.
 - [**StreamableHttpMcpClient**](/plugins/plugin-ai/tool/io.kestra.plugin.ai.tool.streamablehttpmcpclient): Connects to an MCP server over HTTP streaming.
 
-The [Kestra Python MCP server](https://github.com/kestra-io/mcp-server-python) is an example of an external MCP server you can connect to from a Kestra AI Agent task using one of the clients above.
+The built-in [Kestra MCP Server](../../develop-with-ai/05.kestra-mcp-server/index.md), available from Kestra 2.1, is one such server: it is served over HTTP at `<kestra-url>/api/v1/mcp`. It replaces the [Kestra Python MCP server](https://github.com/kestra-io/mcp-server-python), which is archived and remains available only for Kestra 1.x and 2.0.
 
 ## Docker Agent
 
