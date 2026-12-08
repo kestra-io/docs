@@ -81,7 +81,7 @@ export const HERO_ROWS: HeroRow[] = [
 // are inline markdown, rendered with rich().
 export const LEAVE = {
     title: "Why Teams Leave AWX and Ansible Automation Platform (AAP)",
-    lead: "Most teams leave to modernize their automation, adding self-service, provisioning and event-driven runs around the playbooks they already have.",
+    lead: "Most teams leave to modernize their automation, adding self-service, provisioning, event-driven runs and one audit trail for everything that runs, AI agents included.",
     columns: [
         {
             icon: "mdi:ansible",
@@ -96,7 +96,7 @@ export const LEAVE = {
             icon: "mdi:redhat",
             title: "If You Run Ansible Automation Platform (AAP)",
             bullets: [
-                `**AAP 2.4 lost maintenance support.** [Support ended June 30, 2026](${AAP_24_EOM}), and staying supported means RHEL 9, the containerized installer and a stop at 2.6 on the way to 2.7.`,
+                `**AAP 2.4 lost maintenance support.** [Support ended June 30, 2026](${AAP_24_EOM}), and getting up to date means RHEL 9 first, with no direct jump from 2.4 to 2.7.`,
                 `**Priced per managed node.** Red Hat's own [AWS Marketplace listing](${AWS_LISTING}) is $19,250 per 100 nodes per year, so 5,000 nodes come to $962,500 before any discount.`,
                 "**Logic between steps costs extra.** Workflow templates chain job templates on success or failure. Branching on results, loops and AI agent steps need the automation orchestrator, a paid add-on on AAP 2.7.",
             ],
@@ -119,11 +119,11 @@ export const DIAGRAMS = {
     headingId: "awx-keep-title",
     title: "What Changes When You Move to Kestra",
     scrollHint: "Scroll sideways to see the full diagram.",
-    lead: "Your playbooks and inventories move over as they are. Kestra replaces the controller, adds self-service and AI agents in front of it, and brings Terraform, Helm and scripts into the same flows.",
+    lead: "Your playbooks and inventories move over as they are. Kestra replaces the controller, opens any flow to self-service and to AI agents as a named MCP tool, and brings Terraform, Helm and scripts into the same flows.",
     todayAlt:
         "Requests from ITSM forms, chat bots and a homegrown portal go to the AWX or AAP controller, which runs your Ansible content. Terraform, Helm and scripts live in other tools, each with its own pipeline, logs and access.",
     kestraAlt:
-        "The same requests plus Kestra Apps and AI agents go to Kestra, with conditions and loops, retries and subflows, event triggers with no rulebook, and approvals. Kestra runs your Ansible content and Terraform, Helm and scripts in the same flow, with one execution history, audit log and set of permissions.",
+        "Requests from ITSM forms, new Kestra Apps and AI agents through MCP go to Kestra, with conditions and loops, retries and subflows, event triggers with no rulebook, and approvals. Kestra runs your Ansible content and Terraform, Helm and scripts in the same flow, with one execution history, audit log and set of permissions.",
 }
 
 export const COMPARE = {
@@ -131,7 +131,7 @@ export const COMPARE = {
     columns: ["AWX", "AAP", "Kestra"],
     rows: [
         { label: "What it automates", values: ["Ansible playbooks", "Ansible playbooks", "Ansible, Terraform, Helm, scripts and APIs, each in its own container"] },
-        { label: "Who can request work", values: ["Controller users, through surveys", "AAP users, through surveys and a self-service portal", "Anyone you grant access, from an App, your ITSM, a chat or an AI agent"] },
+        { label: "Who can request work", values: ["Controller users, through surveys", "AAP users, through surveys and a self-service portal, and AI agents through an MCP server in technology preview", "Anyone you grant access, from an App, your ITSM, a chat or an AI agent"] },
         { label: "Reacting to events", values: ["Separate EDA server", "Event-Driven Ansible, with rulebooks and decision environments", "Webhook, schedule and streaming triggers on the flow"] },
         { label: "Logic between steps", values: ["Success and failure paths, approvals", "Same, plus branching, loops and AI steps with the orchestrator add-on", "Branching, loops, retries, approvals and subflows in every edition"] },
         { label: "Where playbooks live", values: ["Git", "Git", "Git"] },
@@ -151,14 +151,11 @@ export const COMPARE = {
 
 export const HOW = {
     headingId: "awx-how-title",
-    title: "Four Controller Screens vs One Flow File",
-    // One line each on the page.
+    title: "Your Job Template as One Versioned File",
     lead: [
-        "Take a job template that patches Linux hosts.",
-        "In AWX or AAP, setting it up takes four screens: the template, its survey, a credential and a schedule.",
-        "In Kestra, all of it lives in one flow file.",
+        "Take a job template that patches Linux hosts. In AWX or AAP it's four objects: the template, its survey, a credential and a schedule. In Kestra it's one flow file you keep in Git and can still edit in the no-code editor, with revision history on every change.",
     ],
-    controllerTitle: "In AWX or AAP, this job takes four screens",
+    controllerTitle: "The same job in AWX or AAP",
     // A screen recording fills the left side on desktop; the four
     // screenshots stand in for it on small screens and with reduced motion.
     // See MEDIA in AwxScene.astro.
@@ -174,7 +171,7 @@ export const HOW = {
         "Credential → secret()",
         "Schedule → Schedule trigger",
     ],
-    // Not a mapping: something the flow adds, with no controller screen.
+    // Not a mapping: the flow's own MCP trigger, which makes it a named tool.
     extraCallout: "AI agents → MCP trigger",
     calloutHint: "Select one to highlight its part of the flow.",
     // One line under the flow, and in awx.md.
@@ -186,14 +183,13 @@ export const HOW = {
 export const SURVEY = {
     title: "Take Requests From Wherever Your Teams Work",
     lead: [
-        "Surveys only reach people with a controller login.",
-        "In Kestra the same flow takes requests from wherever your teams already work.",
+        "Kestra Apps put the same form in front of the people who request the work, with RBAC deciding who can run what. The same flow also takes requests from AI agents, webhooks and the API.",
     ],
     controllers: [
         { label: "AWX", caption: "The survey on the `linux-patching` job template." },
         {
             label: "AAP",
-            caption: "The same survey in AAP. AAP also offers a self-service portal for people with an AAP login, installed separately.",
+            caption: "The same survey in AAP. AAP also offers a self-service portal for people with an AAP login, installed separately. AAP 2.6 and later include an MCP server, in technology preview.",
         },
     ],
     doors: [

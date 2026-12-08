@@ -46,8 +46,8 @@
 <text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#08090A" text-anchor="start" data-fit="4" data-maxw="204.0"><tspan x="90.0" y="232.8">self-service forms</tspan></text>
 <rect x="90.0" y="246.5" width="39.4" height="23.0" rx="5" fill="#631BF3"/>
 <text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="109.7" y="262.3">NEW</tspan></text>
-<g filter="url(#kd-shadow)"><rect x="48.0" y="284.0" width="258.0" height="80.0" rx="8" fill="#EEE7FE"/><rect x="48.5" y="284.5" width="257.0" height="79.0" rx="7.5" fill="none" stroke="#631BF3" stroke-width="1"/></g>
-<svg data-icon="ui:robot" x="60.0" y="314.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#631BF3" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#631BF3">
+<g filter="url(#kd-shadow)"><rect x="48.0" y="284.0" width="258.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="48.5" y="284.5" width="257.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
+<svg data-icon="ui:robot" x="60.0" y="314.0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5F7C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" color="#5F5F7C">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
   <path d="M6 4m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" />
   <path d="M12 2v2" />
@@ -59,10 +59,8 @@
   <path d="M10 8v.01" />
   <path d="M14 8v.01" />
 </svg>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="5" data-maxw="204.0"><tspan x="90.0" y="303.8">AI agents</tspan></text>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#08090A" text-anchor="start" data-fit="6" data-maxw="204.0"><tspan x="90.0" y="320.8">through MCP</tspan></text>
-<rect x="90.0" y="334.5" width="39.4" height="23.0" rx="5" fill="#631BF3"/>
-<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle"><tspan x="109.7" y="350.3">NEW</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#08090A" text-anchor="start" data-fit="5" data-maxw="204.0"><tspan x="90.0" y="320.3">AI agents</tspan></text>
+<text font-family="&#x27;Mona Sans&#x27;, -apple-system, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#08090A" text-anchor="start" data-fit="6" data-maxw="204.0"><tspan x="90.0" y="337.3">through MCP</tspan></text>
 <g filter="url(#kd-shadow)"><rect x="776.0" y="108.0" width="200.0" height="80.0" rx="8" fill="#FFFFFF"/><rect x="776.5" y="108.5" width="199.0" height="79.0" rx="7.5" fill="none" stroke="#D0D0DA" stroke-width="1"/></g>
 <svg data-icon="plugin:ansible" x="788.0" y="138.0" width="20" height="20" viewBox="0 0 256 256" preserveAspectRatio="xMidYMid meet" color="#08090A" fill="currentColor">
     <g fill="currentColor" transform="translate(0 281.86)">

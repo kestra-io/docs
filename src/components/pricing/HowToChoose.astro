@@ -42,6 +42,9 @@ interface Props {
     // "scroll" keeps the table on small screens, scrolling sideways with the
     // row labels pinned, instead of switching to one card per column.
     mobile?: "cards" | "scroll"
+    // Tints the last column's cells and bolds its header, so it stands out
+    // at every width.
+    tintLast?: boolean
 }
 
 const {
@@ -53,11 +56,12 @@ const {
     more,
     moreLead,
     mobile = "cards",
+    tintLast = false,
 } = Astro.props
 ---
 
 <section
-    class:list={["pricing-choose", "surface-dark", { "mobile-scroll": mobile === "scroll" }]}
+    class:list={["pricing-choose", "surface-dark", { "mobile-scroll": mobile === "scroll", "tint-last": tintLast }]}
     aria-labelledby={headingId}
     style={`--cols: ${columns.length}`}
 >
@@ -306,6 +310,17 @@ const {
             &:last-child {
                 color: var(--ks-content-link);
             }
+        }
+    }
+
+    .tint-last {
+        thead th:last-child,
+        tbody td:last-child {
+            background: color-mix(in srgb, var(--ks-content-link) 10%, transparent);
+        }
+
+        thead th:last-child {
+            font-weight: 700;
         }
     }
 
