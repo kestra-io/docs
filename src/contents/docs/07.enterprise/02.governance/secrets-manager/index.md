@@ -589,6 +589,8 @@ When `proxy` is set:
 - The secrets manager reports a configuration error if `type` is `HTTP` without an `address`, if `type` is `SOCKS`, if `address` contains a scheme such as `http://`, a path, a port, or user information, if `port` is missing or out of range, or if only one of `username` and `password` is set.
 - If the proxy rejects the credentials, secret calls fail with `Vault proxy <address>:<port> rejected the credentials (407 Proxy Authentication Required)`. If the proxy refuses the connection to Vault with another status, for example an allow list that does not include Vault, they fail with `Vault proxy <address>:<port> refused the CONNECT to <vault-address>: status <code>`. The credentials are never logged.
 
+Without `proxy`, if a proxy set through the JVM proxy settings requires authentication, secret calls fail with `An HTTP proxy from the JVM settings (e.g. -Dhttps.proxyHost) requires authentication (407 Proxy Authentication Required)`. The JVM proxy settings cannot carry credentials for Vault: set `proxy` with `type: HTTP`, `address`, `port`, `username`, and `password` instead.
+
 ### Read-only mode
 
 ```yaml
