@@ -218,7 +218,7 @@ export const BUILD_PRACTICES = [
     "Source code in version control with a documented code review process, covered by our SOC 2 Type 2 audit.",
     "Vulnerability scanning across code and container images with GitHub Security, SonarCloud and Trivy.",
     `A documented vulnerability management policy that defines how vulnerabilities are identified from external sources, risk-ranked, and resolved. Downloadable from the <a href="${TRUST_CENTER_URL}" target="_blank" rel="noopener">Trust Center</a>.`,
-    "Continuous control monitoring through Drata, with live status published on the Trust Center.",
+    "Continuous control monitoring through Drata, as part of our SOC 2 Type 2 program.",
 ]
 
 export interface TrustLink {
