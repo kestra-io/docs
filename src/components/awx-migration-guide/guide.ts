@@ -43,7 +43,7 @@ export const HERO = {
     // The secondary button scrolls to the AWX vs AAP vs Kestra table.
     ctas: [
         { ...TALK, solid: true, arrow: true },
-        { label: "See how it works", href: "#awx-compare-choose", solid: false },
+        { label: "See how it works", href: "#awx-keep-title", solid: false },
     ],
     visualAlt:
         "AWX and AAP struck through, with an arrow down to Kestra. Kestra connects your Ansible playbooks with Terraform, ServiceNow, Helm, Slack and scripts.",
