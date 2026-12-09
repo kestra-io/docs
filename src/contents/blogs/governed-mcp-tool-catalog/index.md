@@ -26,7 +26,7 @@ This post builds that loop with [MCP Flows](/docs/ai-orchestration/mcp-server), 
 
 ![The Approvals list in Kestra with four pending requests to expose API operations to agents: decommission_service and rollback_deployment at high severity, list_incidents and get_team_cost at low](./approvals-list.webp)
 
-## The pieces
+## Flows and namespaces
 
 Two flows in the `platform.tools` namespace run the loop, and the tools they produce live in two child namespaces:
 
@@ -37,7 +37,7 @@ Two flows in the `platform.tools` namespace run the loop, and the tools they pro
 | Candidate tools | `platform.tools.dev`, on the `tools-dev` MCP server | Call the dev API. Platform engineers only. |
 | Approved tools | `platform.tools.prod`, on the `agent-tools` MCP server | Call the production API. This is the server agents connect to. |
 
-## One flow per tool
+## Each tool is a flow
 
 In Kestra, an MCP tool is a flow with an `McpToolTrigger`. The flow inputs are the tool arguments, the flow outputs are the tool result, and every call is an execution with logs, an owner, and a place in the audit log. This is the tool for certificates that are about to expire, as the onboarding flow generated it (the query string is shortened here, the generated one loops over the inputs):
 
@@ -88,9 +88,9 @@ triggers:
       openWorld: false
 ```
 
-The base URL comes from the KV store and the API key from a secret, both scoped to the namespace. The same YAML in `platform.tools.dev` calls the dev API with the dev key, and in `platform.tools.prod` it calls production. Promotion is a deploy of the same file to another namespace, and the only line that changes is the MCP server it registers on.
+The base URL comes from the KV store and the API key from a secret, both scoped to the namespace. The same YAML in `platform.tools.dev` calls the dev API with the dev key, and in `platform.tools.prod` it calls production. Promotion deploys the same file to another namespace, and the namespace and the MCP server are the only two lines that change.
 
-## Discovery is a diff against the catalog
+## Finding new and changed operations
 
 The `discover_api_tools` flow runs every hour. It reads the list of registered APIs from the KV store, fetches each OpenAPI spec, and lists the approved tools with the `assets.List` task. A Python task then compares the two.
 
@@ -148,7 +148,7 @@ The snippet leaves out the connection settings of the `assets.List` task and the
 
 On the first run against version 1.4.0 of the API, discovery found six operations. When the API team shipped 1.5.0 with certificates and team costs, the next run logged `2 candidate(s), 0 retired, 5 unchanged` and opened two reviews.
 
-## Claude writes the description, the method decides the risk
+## Writing the tool description
 
 An OpenAPI summary is written for developers. A tool description is read by a model that has to decide when to call the tool and how to fill its inputs. The `describe` task is a `ChatCompletion` from the AI plugin. It sends the operation to Claude and gets back a title and a description as JSON, checked against a schema:
 
@@ -183,11 +183,11 @@ An OpenAPI summary is written for developers. A tool description is read by a mo
         Operation: {{ outputs.prepare.vars.operation | toJson }}
 ```
 
-The model doesn't pick the tool name. A new tool is named after its `operationId`, and a changed one keeps the name it was approved under. An early version let the model choose, and it renamed `list_incidents` on a changed operation, and agents that knew the old name would have lost the tool.
+A new tool is named after its `operationId`, and a changed one keeps the name it was approved under. In an early test the model picked names too, and on a changed operation it renamed `list_incidents` to `incident_list_tool`, which would have taken the tool away from every agent that calls it by name.
 
-The safety annotations don't come from the model either. `readOnly`, `destructive`, and `idempotent` are derived from the HTTP method, so a `GET` is read only and a `DELETE` is destructive whatever the description says. Annotations are hints for MCP clients and Kestra doesn't enforce them. What keeps a write operation away from agents is the review.
+`readOnly`, `destructive`, and `idempotent` come from the HTTP method, so a `GET` is read only and a `DELETE` is destructive whatever the description says. Annotations are hints for MCP clients, and Kestra doesn't enforce them, so the review is still the only thing between a write operation and an agent.
 
-## The dev run comes before the reviewer
+## Testing the tool in dev
 
 A Python task writes the tool flow twice, once for dev and once for prod, and the two files differ in namespace and MCP server only. Everything after that is a regular task. `deploy_dev` posts the dev file to the Kestra API, which creates or updates the flow in `platform.tools.dev` on a `tools-dev` MCP server that only platform engineers can reach. `trial` runs it and waits for the result:
 
@@ -222,9 +222,9 @@ Up to the review, an onboarding execution takes about two and a half seconds. Th
 
 ![The onboarding execution for rollback_deployment: sources, prepare, describe, render, deploy_dev, fixture, trial, verify, cleanup and trial_passed all succeeded within the first two and a half seconds, and the execution is paused waiting for a review](./onboarding-gantt.webp)
 
-## The review
+## Reviewing the tool
 
-The `Approval` task pauses the execution and opens a request with everything a reviewer needs:
+The `Approval` task pauses the execution and opens a request with the description, the operation, its owner, and the dev run:
 
 ```yaml
 - id: review
@@ -250,7 +250,7 @@ The request for `rollback_deployment` is high severity and the kind is "Write: c
 
 A rejection deletes the dev flow and records the decision, so the tool stays out until the operation changes.
 
-## Approved tools are assets
+## Recording approved tools as assets
 
 On approval, a `promote` task posts the prod file, written before the review, to `platform.tools.prod`, where it registers on the `agent-tools` server. Then the flow writes an asset of type `API_TOOL` (metadata trimmed):
 
@@ -279,7 +279,7 @@ The asset list is the answer to "what can agents call". Each entry names the ope
 
 ![The list_expiring_certificates asset in Kestra: active, type API_TOOL in platform.tools.prod, the description written for agents, and custom metadata starting with the approval case, the approval time and the approver](./asset-tool.webp)
 
-## What the agent sees
+## Calling the tools from Claude
 
 Claude Code connects to the production server with one command:
 
@@ -293,7 +293,7 @@ Each of those calls is an execution in `platform.tools.prod`, started by the age
 
 `rollback_deployment` and `decommission_service` are not in the tool list. They exist in dev and wait for a reviewer.
 
-## When the API changes
+## Handling API changes
 
 Version 1.6.0 of the API added a `severity` filter to the incidents endpoint. The fingerprint changed, so discovery opened a review titled "Expose list_incidents to agents (changed operation in Platform API 1.6.0)". The new version of the tool ran in dev with the new input, and agents kept the approved version until the review. Once it was approved, the next `tools/list` from Claude showed `list_incidents` under the same name with a `severity` input, and the following discovery run logged `0 candidate(s), 0 retired, 6 unchanged`.
 
