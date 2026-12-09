@@ -14,6 +14,9 @@ description: Notable changes in Kestra 2.2.0, including new features, behavior c
 
 ## UI
 
+- **Playground as an editor tab**: run the flow up to any task from the **Play** button in the editor gutter, or run it all from **Run whole flow**. The Playground switch is gone, and **Execute** always starts a normal execution. [Docs](../../../09.ui/10.playground/index.md#run-tasks-in-the-playground)
+- **Flows a Playground run would start**: after a Playground run, see which flows a normal execution would start through a Flow trigger, with the inputs they would receive, without starting any of them. [Docs](../../../09.ui/10.playground/index.md#see-which-flows-a-run-would-start)
+
 ## AI
 
 ## IDE and ecosystem
