@@ -15,17 +15,17 @@ Playground runs are separate from normal executions. They don't appear in the **
 
 ## Run tasks in the Playground
 
-Playground is a tab of the flow editor, next to **Docs**. Start a run in one of these ways:
+Playground is a tab of the flow editor. Start a run in one of these ways:
 
 - Click the green **Play** button next to a task in the **Flow Code** gutter to run the flow up to and including that task. Shift+click it to also run every task after it.
 - Click the **Play** icon on a task in the **No Code** or **Topology** view.
 - Click **Run whole flow** in the Playground toolbar to run every task from the start.
 
-Any run opens the **Playground** tab, where the **Logs**, **Gantt**, **Outputs**, and **Metrics** tabs show the result. If the flow has a required input without a default, Playground asks for its value first.
+Any run opens the **Playground** tab, where the **Logs**, **Gantt**, **Outputs**, and **Metrics** tabs show the result. If the flow has a required input without a default and no earlier run gave it a value, Playground asks for it first.
 
-Before each run, Playground saves your changes as a draft, so a run always uses the flow as it is in the editor. The **Execute** button in the header doesn't use the Playground: it starts a normal execution of the latest published revision.
+Before each run, Playground saves your changes as a draft, so a run always uses the flow as it is in the editor. The **Execute** button in the header doesn't use the Playground: it starts a normal execution of the latest published revision. A flow that only has a draft has no **Execute** button.
 
-The history icon in the Playground toolbar lists your last 10 runs, so you can go back to the outputs of an earlier run. Older runs are purged automatically. **Clear history** removes them all.
+The history icon in the Playground toolbar lists the runs you started since you opened the flow in the editor, so you can go back to the outputs of an earlier run. The list is cleared when you leave the editor, and **Clear history** empties it.
 
 Playground is available when you can edit the flow. To turn it off, open **Settings** and switch off **Playground**. See [Settings](../06.settings/index.md).
 
