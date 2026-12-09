@@ -48,10 +48,10 @@ const CASES = [
         photo: totalenergiesPhoto,
         height: 2.5,
         title: "Runs power-trading operations on its own infrastructure",
-        value: "10",
-        suffix: "×",
-        label: "usage growth planned",
-        text: "Kestra is the main workflow manager for the trading platform, triggered through the API.",
+        value: "Main",
+        suffix: "",
+        label: "workflow manager of the trading platform",
+        text: "Triggered through the API, on TotalEnergies’ own infrastructure.",
     },
 ]
 
@@ -97,7 +97,10 @@ const storyOf = (company?: string) =>
                         <h3>{item.title}</h3>
                         {item.value && (
                             <p class="figure">
-                                <span class="value" data-count={item.value}>
+                                <span
+                                    class="value"
+                                    data-count={/\d/.test(item.value) ? item.value : undefined}
+                                >
                                     {item.value}
                                 </span>
                                 {item.suffix}

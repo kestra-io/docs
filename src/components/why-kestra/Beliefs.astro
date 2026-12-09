@@ -3,54 +3,47 @@ import { Image } from "astro:assets"
 import Rails from "~/components/platform/Rails.astro"
 import HairlineFigure from "~/components/partners/HairlineFigure.astro"
 import founders from "./assets/founders.jpg"
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+
+const totalPlugins = await fetchTotalPluginsCount()
 
 const BELIEFS = [
     {
-        title: "Orchestration keeps the company running.",
-        text: "Infrastructure changes, data pipelines, IT operations and business processes all run through it.",
+        title: "Orchestration is shared infrastructure.",
+        text: "It is too critical to stay a local choice made team by team. Like the network or the database, it deserves one platform, one owner and one set of rules.",
+        practice:
+            "A Fortune 500 manufacturer consolidated five isolated automation platforms, four in OT and one in IT, on Kestra.",
     },
     {
-        title: "No company should be held hostage by a vendor",
-        text: "Kestra is open source under Apache 2.0, and you can run it in production as it is.",
+        title: "No company should be held hostage by a vendor.",
+        text: "Kestra is open source under Apache 2.0 and runs in production as it is. You deploy it where you decide.",
+        practice:
+            "When the open source edition is enough, we say so and decline the Enterprise deal.",
     },
     {
         title: "Automation belongs in code.",
-        text: "Flows are declared in YAML, reviewed in Git, and deployed through CI/CD. The tools and scripts you already trust run as they are.",
+        text: "Flows are declared in YAML, reviewed in Git and deployed through CI/CD. The Terraform, Ansible, Python and SQL you trust today run as they are.",
+        practice: `${totalPlugins}+ plugins, and no rewrite of existing scripts or jobs.`,
     },
     {
-        title: "AI agents work best inside deterministic workflows.",
-        text: "The agent makes the judgment call, and the flow around it handles state, retries, permissions and approvals. That is how a company can let agents act on real systems.",
+        title: "AI gives its best alongside deterministic workflows.",
+        text: "Agents bring judgment where a decision is needed. Deterministic steps bring the repeatable, auditable execution a company depends on. In one governed flow, you can trust AI with far more.",
+        practice:
+            "Since Kestra 1.0, every agent action is a step with permissions, approvals and an audit trail.",
     },
+]
+
+const LETTER = [
+    "Every company runs on thousands of processes. Infrastructure is provisioned, data moves, applications call each other, people approve decisions. Together they form the nervous system of the company. Most of it was built team by team, tool by tool, and nobody sees the whole.",
+    "We think this matters more than it seems. The companies that lead the next decades will be the ones that can change fastest, and a company can only change as fast as its orchestration allows.",
+    "So we build Kestra to make orchestration open, simple and trusted. Open, so that what a company automates stays its own. Simple, so that every engineer can orchestrate, not only a few specialists. Trusted, so that the most critical operations can run on it.",
+    "Our ambition: give engineers the power to orchestrate everything a company runs, in one place, so that every company moves at the speed of its ideas.",
 ]
 ---
 
 <section class="beliefs" aria-labelledby="why-beliefs">
-    <Rails top="none">
-        <div class="layout">
-            <div class="head">
-                <div class="sticky">
-                    <div class="visual">
-                        <HairlineFigure name="gears" />
-                    </div>
-                    <h2 id="why-beliefs">
-                        Orchestration decides how fast a company moves,
-                        <span>so the company should own it.</span>
-                    </h2>
-                </div>
-            </div>
-            <ol>
-                {BELIEFS.map((belief, index) => (
-                    <li>
-                        <span class="index" aria-hidden="true">
-                            {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <h3>{belief.title}</h3>
-                        <p>{belief.text}</p>
-                    </li>
-                ))}
-            </ol>
-        </div>
-        <figure class="quote">
+    <Rails>
+        <figure class="letter">
             <Image
                 src={founders}
                 alt="Ludovic Dehon and Emmanuel Darras, Kestra's co-founders"
@@ -59,18 +52,10 @@ const BELIEFS = [
                 sizes="(max-width: 991px) 100vw, 640px"
             />
             <div class="words">
-                <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
-                    <path d="M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z"></path>
-                    <path d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"></path>
-                </svg>
-                <blockquote>
-                    <p>
-                        Enterprise automation grew up in silos: data,
-                        infrastructure, applications and business processes. AI
-                        agents now act across all four. We are building Kestra
-                        to be the standard that unifies them.
-                    </p>
-                </blockquote>
+                <h2 id="why-letter">Why we build Kestra</h2>
+                <div class="body">
+                    {LETTER.map((paragraph) => <p>{paragraph}</p>)}
+                </div>
                 <figcaption>
                     <span>
                         <strong>Emmanuel Darras</strong>
@@ -83,6 +68,27 @@ const BELIEFS = [
                 </figcaption>
             </div>
         </figure>
+        <div class="layout">
+            <div class="head">
+                <div class="visual">
+                    <HairlineFigure name="gears" />
+                </div>
+                <h2 id="why-beliefs">
+                    Four convictions behind every decision we make.
+                </h2>
+            </div>
+            <ol>
+                {BELIEFS.map((belief) => (
+                    <li>
+                        <h3>{belief.title}</h3>
+                        <p>{belief.text}</p>
+                        <p class="practice">
+                            <strong>In practice.</strong> {belief.practice}
+                        </p>
+                    </li>
+                ))}
+            </ol>
+        </div>
     </Rails>
 </section>
 
@@ -116,21 +122,23 @@ const BELIEFS = [
     .layout {
         position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-        margin-inline: calc(-1 * var(--inset));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.5rem 4rem;
+        align-items: start;
+        padding-top: 4.5rem;
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: minmax(0, 1fr);
         }
 
-        @include media-breakpoint-down(xl) {
-            margin-inline: 0;
+        @include media-breakpoint-down(md) {
+            padding-top: 3.5rem;
         }
 
-        &::after {
+        &::before {
             content: "";
             position: absolute;
-            bottom: 0;
+            top: 0;
             left: -100vw;
             right: -100vw;
             height: 1px;
@@ -140,26 +148,18 @@ const BELIEFS = [
     }
 
     .head {
-        padding: 4.5rem var(--inset);
+        position: sticky;
+        top: 7rem;
 
-        .sticky {
-            position: sticky;
-            top: calc(67px + 1.5rem);
+        @include media-breakpoint-down(lg) {
+            position: static;
         }
 
         .visual {
             max-width: 20rem;
             margin: -1.5rem 0 0.5rem -1.5rem;
-        }
 
-        @include media-breakpoint-down(lg) {
-            padding: 3.5rem var(--inset) 2.5rem;
-
-            .sticky {
-                position: static;
-            }
-
-            .visual {
+            @include media-breakpoint-down(lg) {
                 display: none;
             }
         }
@@ -168,74 +168,28 @@ const BELIEFS = [
     ol {
         margin: 0;
         padding: 0;
-        border-left: 1px solid var(--ks-border-primary);
         list-style: none;
-
-        @include media-breakpoint-down(lg) {
-            border-left: 0;
-            border-top: 1px solid var(--ks-border-primary);
-        }
     }
 
     li {
-        position: relative;
-        display: grid;
-        grid-template-columns: 4.5rem minmax(0, 1fr);
-        column-gap: 1.5rem;
-        padding: 2.5rem var(--inset);
-        transition: background-color 0.3s ease;
+        padding: 1.75rem 0;
+
+        &:first-child {
+            padding-top: 0.5rem;
+        }
+
+        &:last-child {
+            padding-bottom: 0;
+        }
 
         & + li {
             border-top: 1px solid var(--ks-border-primary);
         }
-
-        &::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: -1px;
-            width: 2px;
-            background: var(--ks-content-primary);
-            transform: scaleY(0);
-            transform-origin: top;
-            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        &:hover {
-            background: var(--ks-background-secondary);
-
-            &::before {
-                transform: none;
-            }
-
-            .index {
-                color: var(--ks-content-link);
-            }
-        }
-
-        .index {
-            grid-row: span 2;
-        }
-
-        @include media-breakpoint-down(md) {
-            grid-template-columns: minmax(0, 1fr);
-            padding: 2rem var(--inset);
-
-            .index {
-                grid-row: auto;
-                margin-bottom: 1rem;
-            }
-        }
-    }
-
-    .index {
-        @include numeral;
     }
 
     h3 {
-        margin: 0;
-        font-size: 1.25rem;
+        margin: 0 0 0.5rem;
+        font-size: 1.375rem;
         font-weight: 600;
         letter-spacing: -0.01em;
         line-height: 1.25;
@@ -243,20 +197,28 @@ const BELIEFS = [
     }
 
     li p {
-        margin: 0.5rem 0 0;
+        margin: 0;
         font-size: $font-size-md;
         line-height: 1.6;
         color: var(--ks-content-secondary);
+
+        &.practice {
+            margin-top: 1rem;
+            color: var(--ks-content-primary);
+
+            strong {
+                font-weight: 600;
+            }
+        }
     }
 
-    .quote {
+    .letter {
         --surface: #f0f0fd;
-        --glyph: #4f6df7;
 
         position: relative;
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-        margin: 4.5rem calc(-1 * var(--inset)) 0;
+        margin: 0 calc(-1 * var(--inset)) 4.5rem;
         background: var(--surface);
 
         @include media-breakpoint-down(lg) {
@@ -264,12 +226,11 @@ const BELIEFS = [
         }
 
         @include media-breakpoint-down(md) {
-            margin-top: 3.5rem;
+            margin-bottom: 3.5rem;
         }
 
         :global(html.dark) & {
             --surface: #1c1b2e;
-            --glyph: #a796ff;
         }
 
         &::before,
@@ -291,11 +252,8 @@ const BELIEFS = [
             bottom: 0;
         }
 
-        .glyph {
-            width: 2.25rem;
-            height: 2rem;
-            fill: var(--glyph);
-            transform: scaleX(-1);
+        @include media-breakpoint-down(xl) {
+            margin-inline: 0;
         }
     }
 
@@ -329,16 +287,25 @@ const BELIEFS = [
         }
     }
 
-    blockquote {
+    .words h2 {
         margin: 0;
+        font-size: clamp(1.75rem, 2.6vw, 2.375rem);
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1.12;
+        color: var(--ks-content-primary);
+    }
+
+    .body {
+        display: grid;
+        gap: 1rem;
 
         p {
             margin: 0;
-            font-size: clamp(1.25rem, 2.2vw, 1.875rem);
-            font-weight: 500;
-            line-height: 1.4;
+            font-size: 1.125rem;
+            line-height: 1.6;
             text-wrap: pretty;
-            color: var(--ks-content-primary);
+            color: var(--ks-content-secondary);
         }
     }
 

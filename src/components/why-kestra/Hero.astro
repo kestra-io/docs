@@ -4,7 +4,7 @@ import Rails from "~/components/platform/Rails.astro"
 import Backdrop from "./Backdrop.astro"
 
 const CLAIM =
-    'Unify every workflow. Own your control plane<span class="brand-dot" aria-hidden="true"></span><span class="visually-hidden">.</span>'
+    'Orchestration decides how fast your company moves. <span class="accent">Own it<span class="brand-dot" aria-hidden="true"></span><span class="visually-hidden">.</span></span>'
 ---
 
 <section class="hero surface-dark" aria-labelledby="why-hero" data-header-dark>
@@ -16,18 +16,17 @@ const CLAIM =
                 <span class="claim" set:html={CLAIM} />
             </h1>
             <p class="intro">
-                Kestra is building the open standard for enterprise
-                orchestration:
-                <br />
-                Infrastructure, IT operations, data, and business processes,
-                with AI agents working inside the same governed workflows.
+                Kestra is the open control plane for everything an enterprise
+                runs: infrastructure, IT operations, data and business
+                processes, with AI agents working inside the same governed
+                flows.
             </p>
             <div class="actions">
                 <a
                     href="/resources/whitepapers/unified-orchestration"
                     class="btn-solid"
                 >
-                    Read the whitepaper
+                    Read the whitepaper: Unified Orchestration and Agentic AI
                 </a>
             </div>
         </div>
@@ -88,6 +87,35 @@ const CLAIM =
         font-size: 0.85em;
     }
 
+    .claim :global(.accent) {
+        display: block;
+        width: fit-content;
+        margin-inline: auto;
+        background: linear-gradient(
+                90deg,
+                #ffffff 0%,
+                #e4dcff 25%,
+                #a996ff 50%,
+                #e4dcff 75%,
+                #ffffff 100%
+            )
+            0 0 / 200% 100% repeat-x;
+        background-clip: text;
+        color: transparent;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .claim :global(.accent) {
+            animation: hero-sheen 8s linear infinite;
+        }
+    }
+
+    @keyframes hero-sheen {
+        to {
+            background-position-x: 200%;
+        }
+    }
+
     .claim :global(.brand-dot) {
         display: inline-block;
         width: 0.15em;
@@ -107,10 +135,6 @@ const CLAIM =
         @include media-breakpoint-down(md) {
             font-size: $font-size-md;
             line-height: 1.6;
-
-            br {
-                display: none;
-            }
         }
     }
 
@@ -128,6 +152,11 @@ const CLAIM =
                 flex: 1 1 100%;
                 justify-content: center;
                 text-align: center;
+            }
+
+            > :global(.btn-solid) {
+                white-space: normal;
+                text-wrap: balance;
             }
         }
     }
