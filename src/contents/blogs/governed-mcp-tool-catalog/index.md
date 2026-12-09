@@ -19,7 +19,7 @@ This post builds that loop with [MCP Flows](/docs/ai-orchestration/mcp-server), 
 - every API registers once, with the URL of its OpenAPI spec
 - a new operation, or one whose contract changed, becomes a candidate tool within the hour
 - a candidate is deployed to a dev namespace and run against the dev API before review
-- operations that write are never run automatically, and their review is marked high severity
+- an operation that writes runs on a throwaway record the dev API creates and removes, and its review is marked high severity
 - a reviewer approves or rejects with the dev run in front of them
 - an approved tool is deployed unchanged to production and recorded as an asset
 - agents connect to an MCP server that only holds approved tools, with a token that can run them and read its own executions
@@ -33,7 +33,7 @@ Two flows in the `platform.tools` namespace run the loop, and the tools they pro
 | Piece | Where | What it does |
 |---|---|---|
 | `discover_api_tools` | `platform.tools` | Hourly. Compares each OpenAPI spec with the approved assets. |
-| `onboard_api_tool` | `platform.tools` | One execution per candidate: describe, deploy to dev, run, review, promote. |
+| `onboard_api_tool` | `platform.tools` | One execution per candidate: describe, deploy to dev, run, review, promote. Python reads the spec and writes the YAML. Deploying, running, and recording are tasks. |
 | Candidate tools | `platform.tools.dev`, on the `tools-dev` MCP server | Call the dev API. Platform engineers only. |
 | Approved tools | `platform.tools.prod`, on the `agent-tools` MCP server | Call the production API. This is the server agents connect to. |
 
@@ -141,36 +141,86 @@ tasks:
           source: "{{ item.value.source }}"
           operation: "{{ item.value.operation }}"
           reason: "{{ item.value.reason }}"
+          tool_name: "{{ item.value.toolName }}"
 ```
 
-The snippet leaves out the connection settings of the `assets.List` task and the task runner of the script. New and changed operations each start `onboard_api_tool` as a subflow, without waiting for it, because a review can stay open for days. A candidate that is already in review or was rejected is skipped until its fingerprint changes, so a rejected operation doesn't come back every hour.
+The snippet leaves out the connection settings of the `assets.List` task and the task runner of the script. New and changed operations each start `onboard_api_tool` as a subflow, without waiting for it, because a review can stay open for days. For a changed operation, discovery also passes the name of the approved tool, so agents keep calling it by the same name. A candidate that is already in review or was rejected is skipped until its fingerprint changes, so a rejected operation doesn't come back every hour.
 
 On the first run against version 1.4.0 of the API, discovery found six operations. When the API team shipped 1.5.0 with certificates and team costs, the next run logged `2 candidate(s), 0 retired, 5 unchanged` and opened two reviews.
 
 ## Claude writes the description, the method decides the risk
 
-An OpenAPI summary is written for developers. A tool description is read by a model that has to decide when to call the tool and how to fill its inputs. The `describe` task sends the operation to Claude and asks for three lines: a name, a title, and a description that says what the tool returns, when to call it, and what each input means.
+An OpenAPI summary is written for developers. A tool description is read by a model that has to decide when to call the tool and how to fill its inputs. The `describe` task is a `ChatCompletion` from the AI plugin. It sends the operation to Claude and gets back a title and a description as JSON, checked against a schema:
 
-The safety annotations don't come from the model. `readOnly`, `destructive`, and `idempotent` are derived from the HTTP method, so a `GET` is read only and a `DELETE` is destructive whatever the description says. Annotations are hints for MCP clients and Kestra doesn't enforce them. What keeps a write operation away from agents is the review.
+```yaml
+- id: describe
+  type: io.kestra.plugin.ai.completion.ChatCompletion
+  provider:
+    type: io.kestra.plugin.ai.provider.Anthropic
+    apiKey: "{{ secret('ANTHROPIC_API_KEY') }}"
+    modelName: claude-sonnet-5-5
+  configuration:
+    temperature: 0.2
+    responseFormat:
+      type: JSON
+      jsonSchema:
+        type: object
+        required: [title, description]
+        properties:
+          title:
+            type: string
+          description:
+            type: string
+  messages:
+    - type: SYSTEM
+      content: |
+        You write tool definitions for AI agents from OpenAPI operations. The description
+        says what the tool returns or changes, when to call it, and what each input means.
+        Do not mention HTTP, REST or URLs.
+    - type: USER
+      content: |
+        API: {{ outputs.prepare.vars.api_title }}
+        Operation: {{ outputs.prepare.vars.operation | toJson }}
+```
+
+The model doesn't pick the tool name. A new tool is named after its `operationId`, and a changed one keeps the name it was approved under. An early version let the model choose, and it renamed `list_incidents` on a changed operation, and agents that knew the old name would have lost the tool.
+
+The safety annotations don't come from the model either. `readOnly`, `destructive`, and `idempotent` are derived from the HTTP method, so a `GET` is read only and a `DELETE` is destructive whatever the description says. Annotations are hints for MCP clients and Kestra doesn't enforce them. What keeps a write operation away from agents is the review.
 
 ## The dev run comes before the reviewer
 
-The `build_dev` task generates the tool flow and deploys it to `platform.tools.dev`, registered on a `tools-dev` MCP server that only platform engineers can reach. The `trial` task then runs it with sample inputs taken from the examples and defaults in the spec:
+A Python task writes the tool flow twice, once for dev and once for prod, and the two files differ in namespace and MCP server only. Everything after that is a regular task. `deploy_dev` posts the dev file to the Kestra API, which creates or updates the flow in `platform.tools.dev` on a `tools-dev` MCP server that only platform engineers can reach. `trial` runs it and waits for the result:
 
 ```yaml
+- id: deploy_dev
+  type: io.kestra.plugin.core.http.Request
+  uri: "{{ vars.kestra_url }}/api/v1/{{ flow.tenantId }}/flows/platform.tools.dev?delete=false"
+  method: POST
+  contentType: application/x-yaml
+  headers:
+    Authorization: "Bearer {{ secret('KESTRA_API_TOKEN') }}"
+  body: "{{ read(outputs.render.outputFiles['dev.yml']) }}"
+
 - id: trial
-  type: io.kestra.plugin.scripts.python.Commands
-  description: Runs the tool in dev with the sample inputs. Write operations are never run automatically.
-  runIf: "{{ outputs.prepare.vars.trial == 'RUN' }}"
+  type: io.kestra.plugin.core.http.Request
+  runIf: "{{ outputs.prepare.vars.run_trial }}"
+  uri: "{{ vars.kestra_url }}/api/v1/{{ flow.tenantId }}/executions/platform.tools.dev/{{ outputs.render.vars.flow_id }}?wait=true"
+  method: POST
+  contentType: multipart/form-data
+  headers:
+    Authorization: "Bearer {{ secret('KESTRA_API_TOKEN') }}"
+  formData: "{{ outputs.prepare.vars.trial == 'FIXTURE' ? fromJson(outputs.fixture.body).inputs : outputs.prepare.vars.sample }}"
 ```
 
-A read operation with usable examples is executed, and its state, HTTP status, duration, and the start of the response go into the review. A write operation is deployed to dev but not executed. The review says so and tells the reviewer to try it from the dev MCP server first.
+A read operation runs with sample inputs taken from the examples and defaults in the spec.
 
-Up to the review, an onboarding execution takes a few seconds. The rest of its duration is the wait for a person.
+A write operation needs something to act on that nobody will miss. The Platform API marks each write operation with an `x-trial-fixture` extension in its spec, pointing to a dev-only endpoint that creates a throwaway record and returns the inputs to use and a path to check it. Before the trial, the `fixture` task calls that endpoint. After it, `verify` asks the dev API whether the record changed the way the operation says it should, and `cleanup` deletes it. For `rollback_deployment`, the fixture is a deployment of `checkout` to staging, and the check confirms its status became `rolled_back`. A write operation without a fixture is still deployed to dev but not run, and its review says so.
 
-![The onboarding execution for list_expiring_certificates: sources, prepare, describe, build_dev and trial done in under seven seconds, then the review task waiting 55 seconds for the approval](./onboarding-gantt.webp)
+The last task before the review is a `Fail` task. When the dev run didn't succeed, or the fixture check came back negative, the onboarding execution fails there, no review opens, and the candidate is released so the next discovery run retries it. That happened during the first run, when two operations returned a 500 from the dev API and never reached a reviewer. Once the API was fixed, the next run picked them up and they passed.
 
-If the dev run fails, the onboarding execution fails, no review opens, and the candidate is released so the next discovery run retries it. That happened during the first run, when two operations returned a 500 from the dev API and never reached a reviewer. Once the API was fixed, the next run picked them up and they passed.
+Up to the review, an onboarding execution takes about two and a half seconds. The rest of its duration is the wait for a person.
+
+![The onboarding execution for rollback_deployment: sources, prepare, describe, render, deploy_dev, fixture, trial, verify, cleanup and trial_passed all succeeded within the first two and a half seconds, and the execution is paused waiting for a review](./onboarding-gantt.webp)
 
 ## The review
 
@@ -179,30 +229,30 @@ The `Approval` task pauses the execution and opens a request with everything a r
 ```yaml
 - id: review
   type: io.kestra.plugin.core.flow.Approval
-  title: "Expose {{ outputs.describe.vars.toolName }} to agents ({{ inputs.reason | lower }} operation in {{ outputs.prepare.vars.api_title }} {{ outputs.prepare.vars.spec_version }})"
+  title: "Expose {{ outputs.render.vars.toolName }} to agents ({{ inputs.reason | lower }} operation in {{ outputs.prepare.vars.api_title }} {{ outputs.prepare.vars.spec_version }})"
   case:
     severity: "{{ outputs.prepare.vars.operation.write ? 'HIGH' : 'LOW' }}"
     description: |
-      **{{ outputs.describe.vars.title }}** (`{{ outputs.describe.vars.toolName }}`)
+      **{{ outputs.render.vars.title }}** (`{{ outputs.render.vars.toolName }}`)
 
-      {{ outputs.describe.vars.description }}
+      {{ outputs.render.vars.description }}
       ...
   decisions:
     approve: Expose to agents
     deny: Reject
 ```
 
-![The approval request for get_team_cost: the description Claude wrote, the API version, the GET operation, read only, the owning group, the dev flow, the dev run with HTTP 200 in 0.15 s, and the sample inputs](./approval-read.webp)
+![The approval request for get_team_cost: the description written for agents, the API version, the GET operation, read only, the owning group, the dev flow, the dev run with HTTP 200 and its execution ID, the sample inputs, and the response](./approval-read.webp)
 
-The request for `rollback_deployment` looks different. It is high severity, the kind is "Write: changes data", and there is no dev run.
+The request for `rollback_deployment` is high severity and the kind is "Write: changes data". Its dev run acted on the fixture, and the request says what the dev API reported afterwards.
 
-![The approval request for rollback_deployment: high severity, a POST operation marked as a write, and a note that write operations are not executed automatically](./approval-write.webp)
+![The approval request for rollback_deployment: high severity, a POST operation marked as a write, a successful dev run with HTTP 200, a fixture row saying deployment 21 is rolled_back and the record was removed, the inputs, and the response](./approval-write.webp)
 
 A rejection deletes the dev flow and records the decision, so the tool stays out until the operation changes.
 
 ## Approved tools are assets
 
-On approval, the flow deploys the reviewed YAML to `platform.tools.prod` on the `agent-tools` server and writes an asset of type `API_TOOL` (metadata trimmed):
+On approval, a `promote` task posts the prod file, written before the review, to `platform.tools.prod`, where it registers on the `agent-tools` server. Then the flow writes an asset of type `API_TOOL` (metadata trimmed):
 
 ```yaml
 - id: register
@@ -210,7 +260,7 @@ On approval, the flow deploys the reviewed YAML to `platform.tools.prod` on the 
   namespace: platform.tools.prod
   assetId: "{{ outputs.prepare.vars.tool }}"
   assetType: API_TOOL
-  displayName: "{{ outputs.describe.vars.title }}"
+  displayName: "{{ outputs.render.vars.title }}"
   metadata:
     status: approved
     spec_version: "{{ outputs.prepare.vars.spec_version }}"
@@ -221,7 +271,8 @@ On approval, the flow deploys the reviewed YAML to `platform.tools.prod` on the 
     approved_by: "{{ outputs.review.by }}"
     approved_at: "{{ outputs.review.on }}"
     approval_case: "{{ outputs.review.caseId }}"
-    dev_run: "{{ outputs.trial.vars.execution_id }}"
+    dev_run: "{{ fromJson(outputs.trial.body).id }}"
+    dev_run_kind: "{{ outputs.prepare.vars.trial }}"
 ```
 
 The asset list is the answer to "what can agents call". Each entry names the operation, the API version it was approved against, who approved it and when, the approval request, and the dev execution that was shown to the reviewer.
@@ -244,7 +295,7 @@ Each of those calls is an execution in `platform.tools.prod`, started by the age
 
 ## When the API changes
 
-Version 1.6.0 of the API added a `severity` filter to the incidents endpoint. The fingerprint changed, so discovery opened a review titled "Expose list_incidents to agents (changed operation in Platform API 1.6.0)". The new version of the tool runs in dev with the new input. Agents keep the approved version until someone approves the new one.
+Version 1.6.0 of the API added a `severity` filter to the incidents endpoint. The fingerprint changed, so discovery opened a review titled "Expose list_incidents to agents (changed operation in Platform API 1.6.0)". The new version of the tool ran in dev with the new input, and agents kept the approved version until the review. Once it was approved, the next `tools/list` from Claude showed `list_incidents` under the same name with a `severity` input, and the following discovery run logged `0 candidate(s), 0 retired, 6 unchanged`.
 
 When an operation leaves the spec, discovery disables its tool flow in both namespaces and marks the asset as retired. The asset and its history stay.
 
@@ -252,7 +303,7 @@ When an operation leaves the spec, discovery disables its tool flow in both name
 
 Two service accounts do the work, each with its own role.
 
-`svc-tool-catalog` runs the onboarding flows. Its role is bound to the `platform.tools` namespace and its children, where it can deploy flows, write assets, open cases, and read and write the KV store.
+`svc-tool-catalog` runs the onboarding flows. Its role is bound to the `platform.tools` namespace and its children, where it can deploy flows, write assets, open cases, and read and write the KV store. Its token is a secret in `platform.tools`, next to the Anthropic API key and the dev API key that the fixture calls use.
 
 `svc-agent-claude` is the agent. Its role is bound to `platform.tools.prod` and allows viewing and executing flows and reading its executions. It has no access to `platform.tools.dev`, and the `tools-dev` server answers 403 to the agent token. It can't edit a flow, read a secret, or approve a request.
 
@@ -263,7 +314,7 @@ Reviewers approve under their own name, and need the review permission on execut
 ## Before you run it in production
 
 - Give each API team the review. The approval can be assigned to the group that owns the API, so the people who know what an operation does decide whether an agent gets it.
-- Test write operations on purpose. A dev run with a fixture, followed by a cleanup call, would give reviewers the same evidence for a `POST` as they get for a `GET`.
+- Ask API teams for fixtures. A write operation without an `x-trial-fixture` reaches the reviewer with no dev run, and that should be rare. A fixture endpoint has to exist in dev only.
 - Group tools per agent. One MCP server per audience (support, finance, on-call) keeps each agent's tool list short, and the server becomes one more field on the asset. A flow registers on one server, so a tool that two audiences need is deployed once per server.
 - Connect people as themselves. A service account token fits an unattended agent. For Claude on someone's laptop, set the server's `authType` to `OAUTH` so each call runs under that person's Kestra account and permissions.
 - Decide what the [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server) accepts. It is a separate, instance-wide endpoint for operating Kestra, off by default. When it's enabled, the agent token works there too and lists the tools its role allows. In this setup that was 22, `read_flow` and `execute_flow` among them. Leave it disabled, or restrict its `auth-methods` to `OAUTH` so API tokens get a 403.
@@ -271,7 +322,10 @@ Reviewers approve under their own name, and need the review permission on execut
 
 ## Try it
 
-- Read the [MCP tool trigger](/docs/workflow-components/triggers/mcp-tool-trigger), [Approvals](/docs/enterprise/governance/approvals), and [Assets](/docs/enterprise/governance/assets) documentation.
-- See how [MCP Flows](/docs/ai-orchestration/mcp-server) groups tool flows on MCP servers and authenticates clients.
+The first half works in open-source Kestra. A flow with an `McpToolTrigger` is a tool on the `default` MCP server that every instance has, with basic authentication:
 
-Everything in this post runs on Kestra Enterprise. To see this loop on your own APIs, [book a demo](/demo).
+- Start Kestra with the [quickstart](/docs/quickstart) and add an `McpToolTrigger` to a flow that calls one of your APIs. The tool flow above works once `mcpServer` is set to `default` and the base URL and API key exist as a KV entry and a secret on your instance.
+- Connect Claude Code with the command from the server's **Connect** tab, described in [MCP Flows](/docs/ai-orchestration/mcp-server), and ask a question that needs the tool.
+- Open the execution the call created to see its inputs, outputs, and the `system.from: mcp` label.
+
+The governed half needs Kestra Enterprise: [Approvals](/docs/enterprise/governance/approvals), [Assets](/docs/enterprise/governance/assets), API tokens and OAuth on MCP servers, and the namespace-scoped roles that separate the agent from the catalog. To see the full loop on your own APIs, [book a demo](/demo).
