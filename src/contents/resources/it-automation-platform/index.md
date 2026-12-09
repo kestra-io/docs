@@ -182,7 +182,7 @@ Avoid a "big bang" approach where you try to automate everything at once. Instea
 3.  **Establish a Center of Excellence (CoE):** Create a central team or set of standards to guide the adoption of automation across the organization. This ensures consistency, promotes reuse of components, and prevents the creation of new automation silos.
 4.  **Iterate and Expand:** Continuously identify new opportunities for automation, building on the foundation you've established. Adhere to [flow best practices](https://kestra.io/docs/best-practices/flows) to ensure your automations are reliable and maintainable as they grow.
 
-Properly [managing environments](https://kestra.io/docs/best-practices/manage-environments) from development to production is crucial for a smooth and reliable implementation.
+Properly [managing environments](https://kestra.io/docs/best-practices/develop-with-kestra) from development to production is crucial for a smooth and reliable implementation.
 
 ### Measuring Impact and ROI of IT Automation
 

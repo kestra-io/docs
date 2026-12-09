@@ -18,7 +18,7 @@ Common patterns for deploying flows from development to production environments.
 
 A best practice with Kestra is to maintain a dedicated **development instance** where users can create and test flows safely. This environment acts as a sandbox, allowing experimentation without impacting production or critical business operations.
 
-Deploy the development instance on infrastructure your team can reach, such as a [Kubernetes cluster](../../02.installation/03.kubernetes/index.md), and keep it isolated from production workloads. Developers work from their own machines and connect to this shared instance from the Kestra UI, an [IDE extension](../../ide-extensions/index.mdx), or [`kestractl`](../../kestra-cli/kestractl/index.md). The whole team then tests against one set of plugins and configuration instead of separate local installs.
+Deploy the development instance on infrastructure your team can reach, such as a [Kubernetes cluster](../../02.installation/03.kubernetes/index.md), and keep it isolated from production workloads. Developers work from their own machines and connect to this shared instance from the Kestra UI, an [IDE extension](../../ide-extensions/index.mdx), or [`kestractl`](../../kestra-cli/kestractl/index.md). The whole team then tests against one set of plugins and configuration instead of separate local installs. To choose how to isolate development and connect your tools, see [Develop with Kestra](../3.develop-with-kestra/index.md).
 
 ## Production environment
 
