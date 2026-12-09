@@ -12,7 +12,7 @@ image: ./main.webp
 
 Teams that give agents access to internal APIs usually start by writing MCP tools by hand, one per endpoint. That works for five endpoints. The API teams keep shipping, and after a few releases nobody can say which operations agents can call, who agreed to it, or whether the tool still matches the API.
 
-The request we hear from platform teams is specific. New API operations should show up as candidate tools without anyone writing them. A candidate should run in dev before a person looks at it. A person decides. Only then can an agent call it, and the decision stays on record.
+New API operations should show up as candidate tools without anyone writing them. A candidate should run in dev before a person looks at it. A person decides. Only then can an agent call it, and the decision stays on record.
 
 This post builds that loop with [MCP tool triggers](/docs/workflow-components/triggers/mcp-tool-trigger), [Approvals](/docs/enterprise/governance/approvals), and [Assets](/docs/enterprise/governance/assets) in Kestra Enterprise. The API is an internal Platform API with a service catalog, deployments, incidents, on-call rotations, and certificates. The agent is Claude, connected over MCP. The rules are the ones a platform team would write down:
 
