@@ -7,38 +7,64 @@ icon: /src/contents/docs/icons/ui.svg
 editions: ["OSS", "EE"]
 ---
 
-Playground mode supports iterative flow development by running tasks individually rather than executing the full workflow.
+Playground lets you build a flow one task at a time: run the flow up to any task, inspect the result, change the task, and run it again without rerunning the tasks before it.
 
-<div class="video-container">
-  <iframe src="https://www.youtube.com/embed/p7UXd66GI1M?si=1Dzc6cjghO8BGAhh" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
+This is useful when you build a flow that processes data, where you usually need to see what the first task extracts before you know how to transform it. If you've used a [Jupyter](https://jupyter.org/) notebook, the pattern is the same: run the cell that extracts the data once, then rerun the cell that transforms it as often as you need.
 
-**Playground mode** lets you build workflows iteratively, one task at a time. This feature is especially useful when building data processing flows, where you typically start with a task extracting data, and you need to inspect the output before knowing what kind of transformation might be required. Then, you can work on that transformation task without rerunning the extraction task.
+Playground runs are separate from normal executions. They don't appear in the **Executions** list, they don't start other flows through a [Flow trigger](../../05.workflow-components/07.triggers/02.flow-trigger/index.md), and they don't count toward [SLAs](../../05.workflow-components/18.sla/index.md).
 
-If you've ever worked with a [Jupyter](https://jupyter.org/) notebook, you might be familiar with this pattern: you run the first cell to extract data, then you run the second cell to transform that data, and you can rerun the second cell multiple times to test different transformations without having to rerun the first cell again. Kestra's Playground mode allows you to do the same within your flows.
+## Run tasks in the Playground
 
-## Running tasks in Playground mode
+Playground is a tab of the flow editor. Start a run in one of these ways:
 
-Playground mode runs tasks one at a time via their **Play** button. Each task reuses the cached outputs of all upstream tasks that have already been played, so only the selected task re-executes. **Run all tasks** and **Run all downstream tasks** are available to run multiple tasks in sequence.
+- Click the green **Play** button next to a task in the **Flow Code** gutter to run the flow up to and including that task. Shift+click it to also run every task after it.
+- Click the **Play** icon on a task in the **No Code** or **Topology** view.
+- Click **Run whole flow** in the Playground toolbar to run every task from the start.
 
-Kestra tracks up to 10 recent playground runs, so you can go back to inspect the outputs of previously executed tasks. Older runs are purged automatically. Playground runs won't appear in the regular execution list to avoid confusion with production executions.
+Any run opens the **Playground** tab, where the **Logs**, **Gantt**, **Outputs**, and **Metrics** tabs show the result. If the flow has a required input without a default and no earlier run gave it a value, Playground asks for it first.
 
-Playground mode requires a DAG (Directed Acyclic Graph) structure, so you cannot run a task before its upstream tasks have been played.
+Before each run, Playground saves your changes as a draft, so a run always uses the flow as it is in the editor. The **Execute** button in the header doesn't use the Playground: it starts a normal execution of the latest published revision. A flow that only has a draft has no **Execute** button.
+
+The history icon in the Playground toolbar lists the runs you started since you opened the flow in the editor, so you can go back to the outputs of an earlier run. The list is cleared when you leave the editor, and **Clear history** empties it.
+
+Playground is available when you can edit the flow. To turn it off, open **Settings** and switch off **Playground**. See [Settings](../06.settings/index.md).
 
 ### When reused results are reset
 
-Playground reuses earlier task outputs as long as nothing that affects them has changed. It starts a fresh run when you change:
+When you run the flow up to a task, Playground reuses the outputs of the tasks before it from your previous run, as long as nothing that affects them has changed. It starts a fresh run when you change:
 
 - a task before the one you run
 - the flow `inputs`
 - the flow `labels`
 - the flow `variables`
 
-Playground only tracks the flow definition. Reused results can still be out of date after a change to namespace files, KV store entries, [secrets](../../06.concepts/04.secret/index.md), or an external system a task reads from. Use **Run all tasks** to start a fresh run when you change any of these.
+Playground only tracks the flow definition. Reused results can still be out of date after a change to namespace files, KV store entries, [secrets](../../06.concepts/04.secret/index.md), or an external system a task reads from. Click **Run whole flow** to start a fresh run when you change any of these.
 
-To see Playground in action, check out the demo below.
+## See which flows a run would start
 
-<div style="position: relative; padding-bottom: calc(54.828% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/6ndSRG2Yeak23aKuwosz?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="playground_data_pipeline | Kestra EE" frameborder="0" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write; autoplay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
+A Playground run never starts the flows that listen to it with a Flow trigger. Those flows have real effects, such as writing to a database, calling an external system, or sending an alert, and they would otherwise run every time you try a task. Instead, Playground lists the flows that a normal execution with the same result would start, and starts none of them.
+
+The list appears below the run's results when the run ends by itself: in `SUCCESS`, `WARNING`, or `FAILED`, or when it stops on a `Pause` task. Kestra checks each Flow trigger as it would for a normal execution: the `states` it listens to, its `when` condition, and the conditions in `dependsOn`. Flows that listen to this flow but wouldn't start, because they wait for another state or their condition doesn't match, aren't listed. The bottom of the list gives their number.
+
+![Playground after a successful run of order_pipeline: the list shows that ship_order would start with order_id ORD-4471 from the trigger and carrier ups from its default, and that nightly_report and notify_if_enabled may start](./playground-flow-triggers.png)
+
+Each listed flow shows the trigger it listens through, and its inputs with their values and where each value comes from: an expression in the trigger's `inputs`, the flow's `defaults`, or neither. A flow can also show one of these tags:
+
+| Tag | Meaning |
+|---|---|
+| None | A normal execution would start the flow. |
+| **May start** | The preview can't tell. The trigger also waits for other flows, which a single run can't satisfy, or it only starts inside a daily time window, or its condition calls a function the preview doesn't run. |
+| **Would fail to start** | An input can't be resolved, so a normal execution would start the flow as `FAILED`. |
+
+The preview runs no expression that reads data or has side effects. A condition or input that calls a function such as `kv()`, `http()`, `read()`, or `now()` isn't evaluated: the input shows its expression without a value, and a condition makes the flow **May start**. A `secret()` call shows as a placeholder, and the value of a `SECRET` input is hidden.
+
+When you run the flow only up to a task, the run stops before the end, so no Flow trigger applies yet. Playground then shows how many flows listen to this flow and a **Run whole flow** button. A run that you kill shows nothing.
+
+In the Enterprise Edition, the list only includes the flows you can view. The preview is also available from the API at `GET /api/v1/{tenant}/executions/{executionId}/flow-triggers`, for Playground executions only. To see every flow linked to this one, open its [**Dependencies** tab](../01.flows/index.md#dependencies).
+
+## Example
+
+Paste this flow in the editor, click the **Play** button next to `fetch_products`, and look at its output. Then run `extract_titles` and `count_pending`: Playground reuses the response of `fetch_products` instead of calling the API again.
 
 ```yaml
 id: playground_data_pipeline

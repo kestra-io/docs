@@ -130,6 +130,10 @@ The **Debug Expression** button evaluates [expressions](../../expressions/index.
 
 ![Kestra User Interface Execution Debug Expression](./execution-debug-expression.png)
 
+Debug Expression evaluates the expression on the server, with access to the execution, so some functions are restricted there. `secret()` and `kv()` return `******`. `http()` and `subflow()` aren't available, and neither are `credential()` and `oidcToken()` in the Enterprise Edition. Flows can still use all of these functions.
+
+<!-- TODO(runtime test): verified against develop source only (kestra SecureVariableRendererFactory: masked secret/kv, blockedFunctions http/subflow; kestra-ee EESecureVariableRendererFactory adds credential/oidcToken; used only by ExecutionController /actions/eval and /actions/eval/{taskRunId}). Not backported to releases/v2.1.x or v2.0.x. Not run live: the local develop image predates kestra#23514 and kestra-ee#13259. -->
+
 ## Metrics
 
 The **Metrics** tab shows every metric exposed by tasks after execution. For example, an HTTP Request task emits `request.bytes`, `response.bytes`, and `response.length` per request. A BigQuery load task might expose rows inserted and bytes processed. An AI plugin task might show token usage.
