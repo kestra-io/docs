@@ -30,7 +30,7 @@ const ANSIBLE = "/orchestration/ansible"
 const BLUEPRINT = "/blueprints/ansible-rolling-patch-wave"
 const AAP_24_EOM =
     "https://www.redhat.com/en/blog/end-of-maintenance-support-for-ansible-automation-platform-2.4"
-const AWX_RELEASE_PIPELINE = "https://github.com/ansible/awx/pull/16803"
+const AWX_RELEASE_STATUS = "/resources/infrastructure/awx-release-status"
 const AWS_LISTING = "https://aws.amazon.com/marketplace/pp/prodview-sa5doyy5jsvkm"
 
 // Buttons repeated across the page.
@@ -89,7 +89,7 @@ export const LEAVE = {
             icon: "mdi:ansible",
             title: "If You Run AWX",
             bullets: [
-                `**No longer maintained.** The last release was [24.6.1, from July 2024](${AWX_RELEASE_PIPELINE}).`,
+                `**No more releases.** The last one was [24.6.1, in July 2024](${AWX_RELEASE_STATUS}), and in November 2026 the maintainers removed the release pipeline.`,
                 "**Your engineers carry it.** Security fixes and upgrades for the controller are now your team's work.",
                 "**Self-service is a build project.** Surveys only reach people with a controller login, so teams write and maintain their own portal.",
             ],
@@ -114,7 +114,7 @@ export const QUOTE = {
     person: "Julien Legrand, Data Product Owner",
     company: "Crédit Agricole",
     href: "/stories/credit-agricole",
-    todo: "TODO: replace with an AWX/AAP field quote, cleared by the account owner (urgent)",
+    // TODO: replace with an AWX/AAP field quote, cleared by the account owner.
 }
 
 export const DIAGRAMS = {
@@ -177,8 +177,8 @@ export const HOW = {
     calloutHint: "Select one to highlight its part of the flow.",
     // One line under the flow, and in awx.md.
     pluginNote: "This example needs plugin-ansible 3.0 or later.",
-    // Kept from the lab versions line that used to sit under the result.
-    versionsTodo: "TODO: confirm Kestra 2.1 is GA before Dec 10, else say 2.1 (pre-release)",
+    // TODO: confirm Kestra 2.1 is GA, else say 2.1 (pre-release). Kept from
+    // the lab versions line that used to sit under the result.
 }
 
 export const SURVEY = {
@@ -363,7 +363,8 @@ export const START = {
             cta: { ...TALK, solid: true },
         },
     ],
-    todo: "TODO: swap to a 'Patch Linux hosts with Ansible' blueprint of this page's flow once published",
+    // TODO: swap to a 'Patch Linux hosts with Ansible' blueprint of this
+    // page's flow once published.
 }
 
 export const REVIEW = {

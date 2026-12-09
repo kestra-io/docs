@@ -164,7 +164,6 @@ const howToData = {
                                     d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"
                                 ></path>
                             </svg>
-                            <Fragment set:html={`<!-- ${QUOTE.todo} -->`} />
                             <blockquote>{QUOTE.text}</blockquote>
                             <figcaption>
                                 {QUOTE.person},{" "}
@@ -198,7 +197,6 @@ const howToData = {
             more={COMPARE.more}
             moreLead={COMPARE.moreLead}
         />
-        <Fragment set:html={`<!-- ${HOW.versionsTodo} -->`} />
         <HowItWorks
             headingId={HOW.headingId}
             title={HOW.title}
@@ -249,7 +247,6 @@ const howToData = {
             <AwxTitle slot="title" text={START.title} soft="Started" />
             {START.items.map((item, i) => (
                 <div slot={`item-${i}`} class="card-extra">
-                    {i === 0 && <Fragment set:html={`<!-- ${START.todo} -->`} />}
                     <a href={item.cta.href} class={item.cta.solid ? "btn-solid" : "btn-ghost"}>
                         {item.cta.label}
                     </a>
