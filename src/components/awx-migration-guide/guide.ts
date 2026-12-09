@@ -40,11 +40,13 @@ const TALK = { label: "Book a migration call", href: "/demo", solid: false }
 export const HERO = {
     title: "Migrate from AWX and Ansible Automation Platform to Kestra",
     lead: "Keep your playbooks. Replace the controller and modernize everything built around it.",
-    ctas: [{ ...TALK, solid: true }],
-    // Scrolls to Why Teams Leave.
-    link: { label: "See how it works ↓", href: "#awx-leave-title" },
+    // The secondary button scrolls to the AWX vs AAP vs Kestra table.
+    ctas: [
+        { ...TALK, solid: true, arrow: true },
+        { label: "See how it works", href: "#awx-compare-choose", solid: false },
+    ],
     visualAlt:
-        "AWX and AAP crossed out, with an arrow down to Kestra. Kestra connects your Ansible playbooks with Terraform, ServiceNow, Helm, Slack and scripts.",
+        "AWX and AAP struck through, with an arrow down to Kestra. Kestra connects your Ansible playbooks with Terraform, ServiceNow, Helm, Slack and scripts.",
 }
 
 const awxLine = (needle: string) => lineOf(AWX_EXPORT, needle)
@@ -139,8 +141,7 @@ export const COMPARE = {
         { label: "Teams and networks", values: ["Organizations, RBAC, execution nodes", "Organizations, RBAC, automation mesh", "Namespaces, RBAC, workers in each network"] },
         { label: "Cost model", values: ["Free, your engineers run it", "Per managed node, plus add-ons", "Open source core, paid edition priced independently of managed nodes"] },
         { label: "Releases and support", values: ["Last release July 2024, community support", "Red Hat support, 2.4 out of maintenance", "Regular releases, community and commercial support"] },
-        // The summary row closes the table.
-        { label: "Best fit", summary: true, values: ["Teams with engineers to maintain it", "Teams standardized on Red Hat", "Teams that want Ansible, provisioning and self-service in one platform, without per-node pricing"] },
+        { label: "Best fit", values: ["Teams with engineers to maintain it", "Teams standardized on Red Hat", "Teams that want Ansible, provisioning and self-service in one platform, without per-node pricing"] },
     ],
     moreLead: "More detail",
     more: [
@@ -353,13 +354,13 @@ export const START = {
             icon: "mdi:file-code-outline",
             title: "Try It on Your Own",
             text: `Install the open source edition and start from the [rolling OS patch wave blueprint](${BLUEPRINT}). Point it at your playbook repository and hosts, and run your first playbook outside the controller.`,
-            cta: TRY,
+            cta: { ...TRY, solid: false },
         },
         {
             icon: "mdi:account-hard-hat-outline",
             title: "Talk to Our Team",
             text: "Talk to an engineer about your controller setup and whether Kestra fits it. If it does, we'll help you plan and run a proof of concept with your own playbooks and hosts.",
-            cta: TALK,
+            cta: { ...TALK, solid: true },
         },
     ],
     todo: "TODO: swap to a 'Patch Linux hosts with Ansible' blueprint of this page's flow once published",

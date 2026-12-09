@@ -341,7 +341,7 @@ const VISUALS = Object.fromEntries(
     <div class="container-xl">
         <div class="grid">
             <header class="head">
-                <h2 id={headingId}>{title}</h2>
+                <h2 id={headingId}><slot name="title">{title}</slot></h2>
                 {lead && <p>{lead}</p>}
             </header>
             <div class="body">

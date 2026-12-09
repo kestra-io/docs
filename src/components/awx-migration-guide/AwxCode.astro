@@ -1,6 +1,24 @@
 ---
 import { Icon } from "astro-icon/components"
-import { escapeHtml, yamlLine } from "~/components/migration/highlight"
+import { kestraDark, kestraLight } from "@kestra-io/plumage"
+import { escapeHtml } from "~/components/migration/highlight"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
+
+const SYNTAX = {
+    lightText: kestraLight.syntax.value,
+    lightKey: kestraLight.syntax.key,
+    lightPunct: kestraLight.syntax.punctuation,
+    lightComment: kestraLight.syntax.comment,
+    lightConst: kestraLight.syntax.constant,
+    lightLine: kestraLight.editor.lineNumber,
+    darkText: kestraDark.syntax.value,
+    darkKey: kestraDark.syntax.key,
+    darkPunct: kestraDark.syntax.punctuation,
+    darkComment: kestraDark.syntax.comment,
+    darkConst: kestraDark.syntax.constant,
+    darkLine: kestraDark.editor.lineNumber,
+    darkPanel: kestraDark.editor.background,
+}
 
 interface Props {
     title: string
@@ -20,6 +38,52 @@ const { title, code, lang = "yaml", show, notes = {}, fit = false } = Astro.prop
 const lines = code.split("\n")
 const visible = (n: number) => !show || show.some(([a, b]) => n >= a && n <= b)
 
+const span = (cls: string, text: string) => `<span class="${cls}">${escapeHtml(text)}</span>`
+
+const PEBBLE = /('[^']*'|"[^"]*")|(\d+(?:\.\d+)?)|([A-Za-z_][\w.]*)(\s*\()?|(\|)|([\s\S])/g
+const pebble = (source: string) => {
+    let html = ""
+    let afterPipe = false
+    for (const [, str, num, name, call, pipe, other] of source.matchAll(PEBBLE)) {
+        if (str) html += span("pb-str", str)
+        else if (num) html += span("pb-num", num)
+        else if (name) html += span(call || afterPipe ? "pb-fn" : "pb-var", name) + (call ? escapeHtml(call) : "")
+        else html += escapeHtml(pipe || other)
+        if (name || pipe) afterPipe = !!pipe
+        else if (other && other.trim()) afterPipe = false
+    }
+    return html
+}
+const withPebble = (text: string) =>
+    text
+        .split(/(\{\{[\s\S]*?\}\})/)
+        .map((part, idx) =>
+            idx % 2
+                ? span("pb-delim", "{{") + pebble(part.slice(2, -2)) + span("pb-delim", "}}")
+                : escapeHtml(part),
+        )
+        .join("")
+
+const commentAt = (text: string) => {
+    let quote = ""
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i]
+        if (quote) quote = char === quote ? "" : quote
+        else if (char === '"' || char === "'") quote = char
+        else if (char === "#" && (i === 0 || text[i - 1] === " ")) return i
+    }
+    return -1
+}
+
+const valueKind = (scalar: string) =>
+    /^["']/.test(scalar)
+        ? " string"
+        : /^-?\d+(\.\d+)?$/.test(scalar)
+          ? " number"
+          : /^(true|false|null)$/.test(scalar)
+            ? " literal"
+            : ""
+
 // Indent of the key that opened a block scalar (`|`, `>-`), or -1 outside one.
 let block = -1
 const paint = (line: string) => {
@@ -28,11 +92,25 @@ const paint = (line: string) => {
             ? `<span class="ps">$ </span><span class="cmd">${escapeHtml(line.slice(2))}</span>`
             : escapeHtml(line)
     const indent = line.match(/^\s*/)![0].length
-    if (block >= 0 && (line.trim() === "" || indent > block)) return escapeHtml(line)
+    if (block >= 0 && (line.trim() === "" || indent > block))
+        return `<span class="value string">${withPebble(line)}</span>`
     block = /:\s*[|>][-+]?\s*$|^\s*- [|>][-+]?\s*$/.test(line) ? indent : -1
-    return line.trim().startsWith("#")
-        ? `<span class="c">${escapeHtml(line)}</span>`
-        : yamlLine(line)
+    if (line.trim().startsWith("#")) return span("comment", line)
+
+    const match = line.match(/^(\s*)(- )?([\w.-]+)(:)(.*)$/)
+    const lead = match ? match[1] : line.slice(0, indent)
+    const dash = match ? match[2] ?? "" : line.slice(indent).startsWith("- ") ? "- " : ""
+    let rest = match ? match[5] : line.slice(indent + dash.length)
+    const at = commentAt(rest)
+    const comment = at >= 0 ? rest.slice(at) : ""
+    if (at >= 0) rest = rest.slice(0, at)
+    return [
+        lead,
+        dash && span("dash", dash),
+        match ? span("key", match[3]) + span("punct", ":") : "",
+        `<span class="value${valueKind(rest.trim())}">${withPebble(rest)}</span>`,
+        comment && span("comment", comment),
+    ].join("")
 }
 
 // Each hidden run becomes one fold marker in the collapsed view.
@@ -57,16 +135,23 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
     data-open={collapsible ? "false" : "true"}
 >
     <figcaption>
-        {lang === "terminal" ? (
+        {lang === "terminal" && (
             <span class="dots" aria-hidden="true">
                 <i></i>
                 <i></i>
                 <i></i>
             </span>
-        ) : (
-            <Icon name="mdi:file-code-outline" />
         )}
-        {title}
+        <span class="tab">
+            {lang === "terminal" ? (
+                <Icon name="mdi:console" />
+            ) : (
+                <span class="logo">
+                    <img src={kestraMark.src} alt="" width="16" height="16" />
+                </span>
+            )}
+            {title}
+        </span>
     </figcaption>
     <pre tabindex="0">{rows.map((row) =>
         "fold" in row ? (
@@ -118,15 +203,25 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
     document.addEventListener("astro:page-load", wire)
 </script>
 
-<style lang="scss">
+<style lang="scss" define:vars={SYNTAX}>
     .awx-code {
         --panel: #ffffff;
-        --head: #f7f7fa;
+        --chrome: #f7f7fa;
         --border: #e1e1ea;
-        --text: #4a4a57;
+        --tab-text: #08090a;
         --muted: #8b8b9b;
-        --key: #6d3fd8;
-        --comment: #8b8b9b;
+        --code-text: var(--lightText);
+        --code-key: var(--lightKey);
+        --code-punct: var(--lightPunct);
+        --code-comment: var(--lightComment);
+        --code-const: var(--lightConst);
+        --code-line: var(--lightLine);
+        --pb-delim: #215d42;
+        --pb-var: #194530;
+        --pb-fn: #0542b6;
+        --pb-str: #ab0009;
+        --pb-num: #0542b6;
+        --hl: rgba(132, 5, 255, 0.08);
 
         display: flex;
         flex-direction: column;
@@ -134,26 +229,29 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
         margin: 0;
         overflow: hidden;
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 0.75rem;
         background: var(--panel);
         text-align: left;
 
-        :global(html.dark) & {
-            --panel: #18181e;
-            --head: #1e1e26;
-            --border: #2e2e3c;
-            --text: #d6d6e0;
-            --muted: #9696a5;
-            --key: #b9a6ff;
-            --comment: #9696a5;
-        }
-
+        :global(html.dark) &,
         &.terminal {
-            --panel: #121216;
-            --head: #121216;
+            --panel: var(--darkPanel);
+            --chrome: #1e1e26;
             --border: #2e2e3c;
-            --text: #d6d6e0;
+            --tab-text: #ffffff;
             --muted: #adadbf;
+            --code-text: var(--darkText);
+            --code-key: var(--darkKey);
+            --code-punct: var(--darkPunct);
+            --code-comment: var(--darkComment);
+            --code-const: var(--darkConst);
+            --code-line: var(--darkLine);
+            --pb-delim: #80fac5;
+            --pb-var: #bffddd;
+            --pb-fn: #718bfe;
+            --pb-str: #ffc5b7;
+            --pb-num: #fce070;
+            --hl: rgba(152, 105, 247, 0.16);
         }
 
         &.fit {
@@ -164,30 +262,67 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
     figcaption {
         display: flex;
         flex: none;
+        align-items: flex-end;
+        gap: 0.75rem;
+        height: 3rem;
+        padding: 0 1rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--chrome);
+        font-size: 0.875rem;
+        color: var(--muted);
+    }
+
+    .tab {
+        display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.5rem 0.875rem;
-        border-bottom: 1px solid var(--border);
-        background: var(--head);
-        font-family: var(--font-family-jetbrains-mono);
-        font-size: 0.75rem;
-        color: var(--muted);
+        min-width: 0;
+        height: 2.375rem;
+        margin-bottom: -1px;
+        padding: 0 0.875rem 0 0.5rem;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: var(--panel);
+        font-weight: 500;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--tab-text);
 
-        :global(svg) {
-            width: 0.875rem;
-            height: 0.875rem;
+        > :global(svg) {
+            flex: none;
+            width: 1rem;
+            height: 1rem;
+            color: var(--muted);
+        }
+    }
+
+    .logo {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 1.375rem;
+        height: 1.375rem;
+        border-radius: 6px;
+        background: #0d0d10;
+
+        img {
+            width: 1rem;
+            height: 1rem;
         }
     }
 
     .dots {
         display: inline-flex;
+        align-self: center;
         gap: 0.375rem;
 
         i {
             width: 0.625rem;
             height: 0.625rem;
             border-radius: 50%;
-            background: #3a3a48;
+            background: var(--border);
         }
     }
 
@@ -195,14 +330,14 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
         flex: 1 1 auto;
         min-height: 0;
         margin: 0;
-        padding: 0.75rem 0;
+        padding: 1rem 0;
         overflow: auto;
         border: 0;
         background: transparent;
-        font-family: var(--font-family-jetbrains-mono);
-        font-size: 0.6875rem;
-        line-height: 1.5;
-        color: var(--text);
+        font-family: $font-family-monospace;
+        font-size: 0.8125rem;
+        line-height: 1.7;
+        color: var(--code-text);
         white-space: pre;
 
         .awx-code:not(.fit) & {
@@ -212,21 +347,29 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
         [data-open="false"] & {
             overflow-y: hidden;
         }
+
+        &:focus-visible {
+            outline: 2px solid var(--ks-border-active);
+            outline-offset: -2px;
+        }
     }
 
     .line {
         display: block;
-        padding: 0 1rem 0 0;
+        padding: 0 1.25rem 0 0;
+        transition:
+            background-color 0.25s ease,
+            box-shadow 0.25s ease;
 
         .terminal & {
-            padding-left: 1rem;
+            padding-left: 1.25rem;
         }
 
         i {
             display: inline-block;
-            width: 2.25rem;
-            margin-right: 0.75rem;
-            color: var(--muted);
+            width: 3rem;
+            padding-right: 1.25rem;
+            color: var(--code-line);
             font-style: normal;
             text-align: right;
             user-select: none;
@@ -238,21 +381,30 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
 
         // Set from outside, by a control that points at these lines.
         &:global(.hl) {
-            background: color-mix(in srgb, var(--key) 14%, transparent);
-            box-shadow: inset 3px 0 0 var(--key);
+            background: linear-gradient(90deg, var(--hl), transparent 85%);
+            box-shadow: inset 2px 0 0 var(--code-key);
+
+            i {
+                color: var(--code-key);
+            }
         }
+    }
+
+    pre:has(:global(.line.hl)) :global(.line:not(.hl)) {
+        opacity: 0.6;
+        transition: opacity 0.2s ease;
     }
 
     .fold {
         display: block;
         margin: 0.125rem 0;
         padding: 0 1rem 0 3rem;
-        color: var(--muted);
+        color: var(--code-comment);
         font-style: italic;
         user-select: none;
 
         .terminal & {
-            padding-left: 1rem;
+            padding-left: 1.25rem;
         }
 
         [data-open="true"] & {
@@ -260,13 +412,51 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
         }
     }
 
-    pre :global(.k) {
-        color: var(--key);
+    pre :global(.key) {
+        color: var(--code-key);
     }
 
-    pre :global(.c) {
-        color: var(--comment);
+    pre :global(.punct),
+    pre :global(.dash) {
+        color: var(--code-punct);
+    }
+
+    pre :global(.value) {
+        color: var(--code-text);
+    }
+
+    pre :global(.value.string) {
+        color: var(--pb-str);
+    }
+
+    pre :global(.value.number),
+    pre :global(.value.literal) {
+        color: var(--code-const);
+    }
+
+    pre :global(.comment) {
+        color: var(--code-comment);
         font-style: italic;
+    }
+
+    pre :global(.pb-delim) {
+        color: var(--pb-delim);
+    }
+
+    pre :global(.pb-var) {
+        color: var(--pb-var);
+    }
+
+    pre :global(.pb-fn) {
+        color: var(--pb-fn);
+    }
+
+    pre :global(.pb-str) {
+        color: var(--pb-str);
+    }
+
+    pre :global(.pb-num) {
+        color: var(--pb-num);
     }
 
     pre :global(.ps) {
@@ -283,13 +473,13 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
         align-items: center;
         justify-content: center;
         gap: 0.25rem;
-        padding: 0.5rem;
+        padding: 0.625rem;
         border: 0;
         border-top: 1px solid var(--border);
-        background: var(--head);
-        font-size: 0.75rem;
+        background: var(--chrome);
+        font-size: 0.8125rem;
         font-weight: 600;
-        color: var(--key);
+        color: var(--ks-content-link);
         cursor: pointer;
 
         .terminal & {
@@ -313,7 +503,7 @@ const collapsible = !!show && rows.some((row) => "fold" in row)
         }
 
         &:focus-visible {
-            outline: 2px solid var(--key);
+            outline: 2px solid var(--ks-border-active);
             outline-offset: -2px;
         }
     }

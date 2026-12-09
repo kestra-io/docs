@@ -1,4 +1,5 @@
 ---
+import AwxTitle from "./AwxTitle.astro"
 import { DIAGRAMS } from "./guide"
 import today from "./assets/awx-today.svg?raw"
 import withKestra from "./assets/awx-with-kestra.svg?raw"
@@ -27,7 +28,9 @@ const FIGURES = [
     <div class="container-xl">
         <div class="rails">
             <header class="head">
-                <h2 id={DIAGRAMS.headingId}>{DIAGRAMS.title}</h2>
+                <h2 id={DIAGRAMS.headingId}>
+                    <AwxTitle text={DIAGRAMS.title} soft="When You Move to Kestra" />
+                </h2>
                 <p>{DIAGRAMS.lead}</p>
             </header>
             <div class="stage">
@@ -118,8 +121,8 @@ const FIGURES = [
             font-family: var(--font-family-mona-sans), -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
         }
 
-        // With Kestra: a dark card. The Kestra box glows inside the SVG, so
-        // the card's own glow stays faint.
+        // With Kestra: a dark card, with no drop shadow. The Kestra box
+        // glows inside the SVG.
         &.glow .scroller {
             --violet: var(--tokens-border-border-active, #8405ff);
 
@@ -133,9 +136,7 @@ const FIGURES = [
                     transparent 70%
                 ),
                 #0a0b0d;
-            box-shadow:
-                0 0 0 1px color-mix(in srgb, var(--violet) 12%, transparent),
-                0 24px 64px -32px color-mix(in srgb, var(--violet) 25%, transparent);
+            box-shadow: 0 0 0 1px color-mix(in srgb, var(--violet) 12%, transparent);
 
             :global(svg) {
                 border-radius: 8px;

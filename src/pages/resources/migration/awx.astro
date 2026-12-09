@@ -4,6 +4,8 @@ import Layout from "~/components/layout.astro"
 import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
 import PageShell from "~/components/home/PageShell.astro"
 import ReplaceLegacy from "~/components/home/ReplaceLegacy.astro"
+import Enterprise from "~/components/home/Enterprise.astro"
+import { Icon } from "astro-icon/components"
 import HowItWorks from "~/components/home/HowItWorks.astro"
 import ControlPlane from "~/components/home/ControlPlane.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
@@ -13,7 +15,8 @@ import AwxDiagrams from "~/components/awx-migration-guide/AwxDiagrams.astro"
 import AwxScene from "~/components/awx-migration-guide/AwxScene.astro"
 import AwxCompare from "~/components/awx-migration-guide/AwxCompare.astro"
 import AwxStep from "~/components/awx-migration-guide/AwxStep.astro"
-import heroVisual from "~/components/awx-migration-guide/assets/awx-hero.svg?raw"
+import AwxTitle from "~/components/awx-migration-guide/AwxTitle.astro"
+import AwxHeroVisual from "~/components/awx-migration-guide/AwxHeroVisual.astro"
 import creditAgricoleLogo from "~/contents/customer-stories/scaling-secure-infrastructure-at-credit-agricole-with-kestra/logo.svg"
 import {
     COMPARE,
@@ -132,14 +135,19 @@ const howToData = {
             title={HERO.title}
             lead={HERO.lead}
             ctas={HERO.ctas}
-            link={HERO.link}
+            mesh
+            highlight="Kestra"
         >
-            <div class="hero-art" role="img" aria-label={HERO.visualAlt} set:html={heroVisual} />
+            <div class="hero-art" role="img" aria-label={HERO.visualAlt}>
+                <AwxHeroVisual />
+            </div>
         </MigrationHero>
         <ReplaceLegacy id="awx-leave-title" items={LEAVE_ITEMS} ctas={[]}>
-            <Fragment slot="title">{LEAVE.title}</Fragment>
+            <AwxTitle slot="title" text={LEAVE.title} soft="AWX and Ansible Automation Platform (AAP)" />
             <Fragment slot="lead">{LEAVE.lead}</Fragment>
-            <p slot="after" class="conclusion">{LEAVE.after}</p>
+            <p slot="after" class="conclusion">
+                <AwxTitle text={LEAVE.after} soft="Either way," />
+            </p>
         </ReplaceLegacy>
         <AwxDiagrams />
         <!-- The customer quote, between the diagrams and the comparison. -->
@@ -176,6 +184,11 @@ const howToData = {
                     </figure>
                 </div>
             </div>
+            <div class="quote-gap" aria-hidden="true">
+                <div class="container-xl">
+                    <div class="quote-rails"></div>
+                </div>
+            </div>
         </section>
         <HowToChoose
             headingId="awx-compare-choose"
@@ -184,8 +197,6 @@ const howToData = {
             rows={COMPARE.rows}
             more={COMPARE.more}
             moreLead={COMPARE.moreLead}
-            mobile="scroll"
-            tintLast
         />
         <Fragment set:html={`<!-- ${HOW.versionsTodo} -->`} />
         <HowItWorks
@@ -198,6 +209,7 @@ const howToData = {
             foot={null}
             height="auto"
         >
+            <AwxTitle slot="title" text={HOW.title} soft="as One Versioned File" />
             <AwxScene slot="scene-0" />
         </HowItWorks>
         <AwxCompare />
@@ -208,26 +220,33 @@ const howToData = {
             domains={PLAN_DOMAINS}
             bridge={false}
         >
+            <AwxTitle slot="title" text={PLAN_TITLE} soft="in 4 Steps" />
             {PLAN_DOMAINS.map((domain, i) => (
                 <AwxStep slot={`visual-${domain.id}`} {...STEPS[i].visual} />
             ))}
         </ControlPlane>
-        <ReplaceLegacy id={REVIEW.headingId} items={REVIEW.items} ctas={[]} tone="muted">
-            <Fragment slot="title">{REVIEW.title}</Fragment>
-            {REVIEW.items.map((item, i) => (
-                <div slot={`item-${i}`} class="card-extra">
-                    <a
-                        class="btn btn-sm btn-secondary"
-                        href={item.pdf}
-                        aria-label={`${REVIEW.download}: ${item.title}`}
-                    >
-                        {REVIEW.download}
-                    </a>
-                </div>
-            ))}
-        </ReplaceLegacy>
+        <Enterprise headingId={REVIEW.headingId} features={[]} layers={false} actions={false}>
+            <AwxTitle slot="title" text={REVIEW.title} soft="Enterprise" dark />
+            <Fragment slot="lead"></Fragment>
+            <ul class="handouts">
+                {REVIEW.items.map((item) => (
+                    <li>
+                        <Icon name={item.icon} />
+                        <h3>{item.title}</h3>
+                        <p>{item.text}</p>
+                        <a
+                            class="btn-ghost compact"
+                            href={item.pdf}
+                            aria-label={`${REVIEW.download}: ${item.title}`}
+                        >
+                            {REVIEW.download}
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </Enterprise>
         <ReplaceLegacy id="awx-start-title" items={START_ITEMS} ctas={[]}>
-            <Fragment slot="title">{START.title}</Fragment>
+            <AwxTitle slot="title" text={START.title} soft="Started" />
             {START.items.map((item, i) => (
                 <div slot={`item-${i}`} class="card-extra">
                     {i === 0 && <Fragment set:html={`<!-- ${START.todo} -->`} />}
@@ -241,12 +260,53 @@ const howToData = {
             title="Questions from AWX and AAP Teams"
             items={faqItems}
             trust={false}
-        />
+        >
+            <AwxTitle slot="title" text="Questions from AWX and AAP Teams" soft="from AWX and AAP Teams" />
+        </BuyerQuestions>
     </PageShell>
 </Layout>
 
 <style lang="scss">
     @use "/src/components/migration/migration" as *;
+
+    :global(.home-page:has([data-awx-scene]) a:not([class])) {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+        text-underline-offset: 0.2em;
+        transition: text-decoration-color 0.2s ease;
+
+        &:hover {
+            text-decoration-color: currentColor;
+        }
+    }
+
+    :global(.home-page:has([data-awx-scene]) .more-links a),
+    :global(.home-page:has([data-awx-scene]) a.more) {
+        color: var(--ks-content-primary);
+        text-decoration: none;
+
+        :global(svg) {
+            transition: transform 0.2s ease;
+        }
+
+        &:hover :global(svg) {
+            transform: translateX(0.25rem);
+        }
+    }
+
+    :global(.home-page:has([data-awx-scene]) .more-links) {
+        @include media-breakpoint-up(md) {
+            justify-content: flex-end;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :global(.home-page:has([data-awx-scene]) .more-links a svg) {
+            transition: none;
+        }
+    }
 
     /* The AWX schedule's rrule is the longest line in step 1's animation */
     :global(.hero-visual .snippet) {
@@ -256,11 +316,23 @@ const howToData = {
     /* The hero's visual, inlined so the labels use the page font */
     .hero-art {
         width: 100%;
+    }
 
-        :global(svg) {
-            display: block;
-            width: 100%;
-            height: auto;
+    @include media-breakpoint-down(lg) {
+        :global(.mig-hero:has(.awx-hero-visual) .rails) {
+            gap: 1.25rem;
+            padding: 5.75rem 0 2.5rem;
+        }
+
+        :global(.mig-hero:has(.awx-hero-visual) .visual) {
+            order: -1;
+        }
+
+        .hero-art {
+            --art: min(21rem, 100%);
+
+            max-width: var(--art);
+            margin: calc(var(--art) * -0.12) auto calc(var(--art) * -0.11);
         }
     }
 
@@ -298,8 +370,9 @@ const howToData = {
     .conclusion {
         margin: 0;
         padding: 2.5rem var(--inset);
-        font-size: clamp(1.375rem, 2.4vw, 1.75rem);
-        font-weight: 700;
+        font-size: clamp(1.25rem, 2vw, 1.5rem);
+        font-weight: 500;
+        letter-spacing: -0.01em;
         line-height: 1.3;
         color: var(--ks-content-primary);
         text-align: center;
@@ -312,6 +385,82 @@ const howToData = {
 
     .quote-rails {
         @include rails;
+    }
+
+    .quote-gap {
+        border-top: 1px solid var(--ks-border-primary);
+
+        .quote-rails {
+            height: clamp(3rem, 6vw, 5rem);
+        }
+    }
+
+    :global(.enterprise:has(#awx-enterprise-title) .head) {
+        padding-block: 4rem 3rem;
+    }
+
+    .handouts {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.11);
+            pointer-events: none;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 3rem var(--inset, 1.5rem) clamp(3.5rem, 5.5vw, 4.75rem);
+
+            & + li {
+                border-left: 1px solid rgba(255, 255, 255, 0.11);
+
+                @include media-breakpoint-down(lg) {
+                    border-left: 0;
+                    border-top: 1px solid rgba(255, 255, 255, 0.11);
+                }
+            }
+
+            :global(svg) {
+                width: 1.5rem;
+                height: 1.5rem;
+                margin-bottom: 0.75rem;
+                color: #9a9aa8;
+            }
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 1.375rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        p {
+            flex: 1;
+            margin: 0 0 0.75rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #9a9aa8;
+        }
     }
 
     /* The button under a card's text */
