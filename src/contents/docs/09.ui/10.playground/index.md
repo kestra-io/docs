@@ -19,9 +19,9 @@ If you've ever worked with a [Jupyter](https://jupyter.org/) notebook, you might
 
 ## Running tasks in Playground mode
 
-Turn on the **Playground** switch in the flow editor header. Then hover over a task in **Flow Code** and click **Run task**, or click the **Run task** button on a task in the **No Code** view. **Run this task** runs the flow up to and including that task, reusing the outputs of the tasks before it from your previous run, so only the selected task re-executes. **Run task & downstream** also runs every task after it. In Playground mode, the header **Execute** button becomes **Run All Tasks**, which runs every task from the start.
+Turn on the **Playground** switch in the flow editor header. Then hover over a task in **Flow Code** and click **Run task**, or click the **Play** icon on a task in the **No Code** or **Topology** view. This runs the flow up to and including that task, reusing the outputs of the tasks before it from your previous run, so only the selected task re-executes. To also run every task after it, open the menu next to **Run task** and choose **Run task & downstream**. In Playground mode, the header **Execute** button becomes **Run All Tasks**, which runs every task from the start.
 
-Kestra tracks up to 10 recent playground runs, so you can go back to inspect the outputs of previously executed tasks. Older runs are purged automatically. Playground runs won't appear in the regular execution list to avoid confusion with production executions.
+The run history in the Playground panel lists the runs you started since you opened the flow in the editor, so you can go back to the outputs of an earlier run. The list is cleared when you leave the editor, and **Clear history** empties it. Playground runs don't appear in the **Executions** list, so they aren't confused with production executions.
 
 If there is no earlier run to reuse, running a task starts the flow from the beginning and stops after that task.
 
