@@ -9,7 +9,6 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         role="img"
         aria-label="Kestra engine in five layers: flows, plugins, engine, backend and runtime"
     >
-        <g data-figure></g>
         <g class="labels">
             {LAYERS.map((name) => (
                 <g data-label>
@@ -28,15 +27,16 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
     type Point = [number, number]
     type Part = { ring: Sample[]; inner: Sample[]; h: number; bands?: number[] }
 
-    const AZ = (35 * Math.PI) / 180
+    const AZ = (58 * Math.PI) / 180
     const COS = Math.cos(AZ)
     const SIN = Math.sin(AZ)
-    const ZF = Math.sqrt(0.75)
+    const TILT = 0.5
+    const ZF = Math.sqrt(1 - TILT * TILT)
     const T = 3
     const WEIGHT = [0.8, 1, 1.1, 1.25]
     const BASE = 15
     const FLOAT = 2.6
-    const X1 = 110
+    const X1 = 130
     const Y1 = 84
 
     const rrect = (
@@ -110,48 +110,52 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
             foot: [4, 4, X1 - 4, Y1 - 4],
             h: 0,
             parts: [],
-            code: [
+            code: (
                 [
-                    [16, 22],
-                    [25, 46],
-                ],
-                [
-                    [16, 36],
-                    [39, 66],
-                ],
-                [[16, 27]],
-                [
-                    [22, 30],
-                    [33, 50],
-                ],
-                [
-                    [28, 37],
-                    [40, 84],
-                ],
-                [
-                    [22, 30],
-                    [33, 44],
-                ],
-                [
-                    [28, 37],
-                    [40, 76],
-                ],
-                [[16, 31]],
-            ],
+                    [
+                        [16, 22],
+                        [25, 46],
+                    ],
+                    [
+                        [16, 36],
+                        [39, 66],
+                    ],
+                    [[16, 27]],
+                    [
+                        [22, 30],
+                        [33, 50],
+                    ],
+                    [
+                        [28, 37],
+                        [40, 84],
+                    ],
+                    [
+                        [22, 30],
+                        [33, 44],
+                    ],
+                    [
+                        [28, 37],
+                        [40, 76],
+                    ],
+                    [[16, 31]],
+                ] as Point[][]
+            ).map((line) =>
+                line.map(([a, b]): Point => [(a * X1) / 110, (b * X1) / 110]),
+            ),
         },
         {
             foot: [0, 0, X1, Y1],
             h: 11,
-            parts: Array.from({ length: 24 }, (_, i) => [
-                i % 6,
-                Math.floor(i / 6),
+            parts: Array.from({ length: 28 }, (_, i) => [
+                i % 7,
+                Math.floor(i / 7),
             ])
                 .sort((a, b) => a[0] + a[1] - b[0] - b[1])
                 .map(([col, row]) =>
                     box(
-                        8 + col * 16,
+                        8 + col * 17,
                         8 + row * 18,
-                        19 + col * 16,
+                        19 + col * 17,
                         19 + row * 18,
                         3 + ((col * 3 + row * 5) % 4) * 2,
                         1.6,
@@ -163,19 +167,20 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
             foot: [0, 0, X1, Y1],
             h: 5,
             parts: [
-                box(8, 8, 46, 38, 5),
-                box(58, 8, 102, 32, 4),
-                box(8, 50, 40, 76, 4),
-                box(52, 44, 102, 76, 5),
+                box(8, 8, 54, 38, 5),
+                box(66, 8, 122, 32, 4),
+                box(8, 50, 48, 76, 4),
+                box(60, 44, 122, 76, 5),
             ],
         },
         {
             foot: [0, 0, X1, Y1],
             h: 14,
             parts: [
-                drum(32, 42, 17, 14, [4.6, 9.3]),
+                drum(26, 42, 15, 14, [4.6, 9.3]),
+                drum(61, 42, 15, 14, [4.6, 9.3]),
                 ...[0, 1, 2].map((i) =>
-                    box(64, 20 + i * 15, 98, 31 + i * 15, 4 + i * 2, 2, 0.9),
+                    box(86, 20 + i * 15, 121, 31 + i * 15, 4 + i * 2, 2, 0.9),
                 ),
             ],
         },
@@ -186,10 +191,10 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
                 ...[-2, X1 + 2].flatMap((x) =>
                     [-2, Y1 + 2].map((y) => drum(x, y, 2.4, 7)),
                 ),
-                ...[12, 38, 64, 90].map((x) =>
+                ...[12, 42, 72, 102].map((x) =>
                     box(x, 12, x + 14, 26, 5, 1.6, 0.8),
                 ),
-                box(10, 64, 100, 74, 4, 2, 0.9),
+                box(10, 64, X1 - 10, 74, 4, 2, 0.9),
             ],
         },
     ]
@@ -237,8 +242,7 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
 
     function mount(root: HTMLElement) {
         const svg = root.querySelector<SVGSVGElement>(".stack")
-        const figure = root.querySelector<SVGGElement>("[data-figure]")
-        if (!svg || !figure) return
+        if (!svg) return
         const labels = [...root.querySelectorAll<SVGGElement>("[data-label]")]
         const ns = "http://www.w3.org/2000/svg"
         const make = (cls: string, parent: Element) => {
@@ -251,7 +255,7 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         const S = 1.85
         const raw = (x: number, y: number, z: number): Point => [
             (x * COS - y * SIN) * S,
-            ((x * SIN + y * COS) * 0.5 - z * ZF) * S,
+            ((x * SIN + y * COS) * TILT - z * ZF) * S,
         ]
         const stepsAt = (gap: number) => {
             const out: number[] = []
@@ -316,18 +320,35 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
             }
             return { ...layer, ...view }
         })
+        const frosts = layers.map(() => document.createElement("div"))
         layers
-            .slice()
+            .map((layer, i) => ({ g: layer.g, frost: frosts[i] }))
             .reverse()
-            .forEach((layer) => figure.appendChild(layer.g))
+            .forEach(({ g, frost }) => {
+                const sheet = document.createElementNS(ns, "svg")
+                sheet.setAttribute("viewBox", "0 0 400 320")
+                sheet.setAttribute("aria-hidden", "true")
+                sheet.classList.add("sheet")
+                sheet.appendChild(g)
+                frost.classList.add("frost")
+                root.insertBefore(frost, svg)
+                root.insertBefore(sheet, svg)
+            })
 
         const rest = stepsAt(BASE)
 
         function draw(now: number) {
+            const k = root.clientWidth / 400
             layers.forEach((layer, i) => {
                 const z0 = rest[i] + FLOAT * Math.sin(now / 1500 + i * 0.9)
                 const zt = z0 + T
                 const plate = prism(layer.plate.ring, layer.plate.inner, z0, zt)
+                const outline = hull(
+                    ringAt(layer.plate.ring, zt).concat(
+                        ringAt(layer.plate.ring, z0),
+                    ),
+                ).map(([x, y]): Point => [x * k, y * k])
+                frosts[i].style.clipPath = `path("${poly(outline)}")`
                 layer.plate.el.sil.setAttribute("d", plate.sil)
                 layer.plate.el.crease.setAttribute("d", plate.crease)
                 if (layer.code && layer.keys && layer.values && layer.gutter) {
@@ -472,7 +493,9 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         }
     }
 
-    svg {
+    svg,
+    .hero-engine :global(.sheet),
+    .hero-engine :global(.frost) {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -480,7 +503,12 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         overflow: visible;
     }
 
-    .stack {
+    .hero-engine :global(.frost) {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-engine {
         :global(path) {
             fill: none;
             stroke-linejoin: round;
@@ -500,13 +528,13 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         }
 
         :global(.plate) {
-            fill: #1b1b1f;
+            fill: rgba(24, 22, 34, 0.4);
             stroke: rgba(255, 255, 255, 0.35);
             stroke-width: 1.1;
         }
 
         :global(.part) {
-            fill: #34343a;
+            fill: rgba(90, 88, 104, 0.45);
             stroke: rgba(255, 255, 255, 0.55);
             stroke-width: 1;
         }
@@ -527,13 +555,17 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         }
 
         :global(.on .plate) {
-            fill: #2c2c33;
+            fill: rgba(56, 54, 70, 0.6);
             stroke: #ffffff;
             stroke-width: 1.4;
         }
 
+        :global(.on .crease) {
+            stroke: rgba(255, 255, 255, 0.5);
+        }
+
         :global(.on .part) {
-            fill: #f2f2f5;
+            fill: rgba(170, 168, 186, 0.55);
             stroke: #ffffff;
         }
     }
