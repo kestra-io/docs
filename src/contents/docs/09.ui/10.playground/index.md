@@ -19,11 +19,11 @@ If you've ever worked with a [Jupyter](https://jupyter.org/) notebook, you might
 
 ## Running tasks in Playground mode
 
-Playground mode runs tasks one at a time via their **Play** button. Each task reuses the cached outputs of all upstream tasks that have already been played, so only the selected task re-executes. **Run all tasks** and **Run all downstream tasks** are available to run multiple tasks in sequence.
+Turn on the **Playground** switch in the flow editor header. Then hover over a task in **Flow Code** and click **Run task**, or click the **Run task** button on a task in the **No Code** view. **Run this task** runs the flow up to and including that task, reusing the outputs of the tasks before it from your previous run, so only the selected task re-executes. **Run task & downstream** also runs every task after it. In Playground mode, the header **Execute** button becomes **Run All Tasks**, which runs every task from the start.
 
 Kestra tracks up to 10 recent playground runs, so you can go back to inspect the outputs of previously executed tasks. Older runs are purged automatically. Playground runs won't appear in the regular execution list to avoid confusion with production executions.
 
-Playground mode requires a DAG (Directed Acyclic Graph) structure, so you cannot run a task before its upstream tasks have been played.
+If there is no earlier run to reuse, running a task starts the flow from the beginning and stops after that task.
 
 ### When reused results are reset
 
@@ -34,7 +34,7 @@ Playground reuses earlier task outputs as long as nothing that affects them has 
 - the flow `labels`
 - the flow `variables`
 
-Playground only tracks the flow definition. Reused results can still be out of date after a change to namespace files, KV store entries, [secrets](../../06.concepts/04.secret/index.md), or an external system a task reads from. Use **Run all tasks** to start a fresh run when you change any of these.
+Playground only tracks the flow definition. Reused results can still be out of date after a change to namespace files, KV store entries, [secrets](../../06.concepts/04.secret/index.md), or an external system a task reads from. Use **Run All Tasks** to start a fresh run when you change any of these.
 
 To see Playground in action, check out the demo below.
 
