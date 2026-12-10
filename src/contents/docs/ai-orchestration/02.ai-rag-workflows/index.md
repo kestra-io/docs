@@ -70,7 +70,7 @@ The `ingest` task embeds the document with `gemini-embedding-001` and stores the
 - `chat_without_rag` answers from the model's training data only. If the release came after the model's training cutoff, expect a vague or wrong answer.
 - `chat_with_rag` embeds the question with the same embedding model, retrieves the closest segments, and answers from them.
 
-Compare the `textOutput` of both tasks in the **Outputs** tab. The `sources` output of `chat_with_rag` lists the segments that grounded its answer.
+Compare the `textOutput` of both tasks in the **Input/Output** tab. The `sources` output of `chat_with_rag` lists the segments that grounded its answer.
 
 :::alert{type="warning"}
 The KV Store embedding store loads every vector into memory and is meant for prototyping. For production, use a vector database such as [PGVector, Elasticsearch, or Qdrant](/plugins/plugin-ai/rag).

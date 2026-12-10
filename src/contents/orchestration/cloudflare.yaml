@@ -271,7 +271,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates Cloudflare, Terraform, Argo CD, AWS, and the rest of the stack in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Chain Cloudflare with Terraform"
       description: "Why most DNS sprawl comes from the gap between terraform apply and the dashboard click. The chain pattern closes it."

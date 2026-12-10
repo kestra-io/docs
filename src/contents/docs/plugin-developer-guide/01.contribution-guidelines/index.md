@@ -211,6 +211,25 @@ Keep new packages aligned with project conventions and metadata.
   - The interface ships from Kestra `1.3.42` and `2.0.5`: bump `kestraVersion` in `gradle.properties` to at least that patch of the plugin's line if it is older, or the build fails to resolve the import.
   - Add no test asserting the class implements the interface — the catalog behavior is covered by the Kestra core tests.
 
+### Agent context files
+
+Every plugin, storage and secret repository carries three files at its root so AI agents get immediate context:
+
+- `AGENTS.md`: the real content, described below.
+- `CLAUDE.md` and `GEMINI.md`: identical, containing the single line `@AGENTS.md`.
+
+Write `AGENTS.md` for agents, not for people browsing docs: concise and factual, with real class names and package paths and no pasted blocks of source code. Never include real credentials, use `{{ secret('SECRET_NAME') }}` placeholders. Use this structure:
+
+1. `# <Repository Display Name>`
+2. `## What`: what the repository provides. For a plugin, the packages, the key tasks, triggers and conditions, and the external system it integrates with. For a storage or secret repository, the backend it implements.
+3. `## Why`: 1 to 3 sentences on the problem it solves and the Kestra use case it enables.
+4. `## How`: `### Architecture` (submodules, source packages, external APIs or SDKs, infrastructure and credential requirements), `### Key Plugin Classes` (fully qualified class names and their role), `### Project Structure` (a tree of the important directories and files). Add `### Important Commands` and `### Configuration` when they help an agent navigate the repository.
+5. `## Local rules`: repository-specific rules for agents, based on the implemented packages and classes and not on template README text.
+6. `## References`: the plugin developer guide and these contribution guidelines.
+7. `## Agents`: states that the repository is a Kestra plugin repository (prefixed `plugin-`, `storage-` or `secret-`) and that coding tasks must be delegated to the `kestra-plugins:developer` agent.
+
+Regenerate an outdated `AGENTS.md` instead of patching around it, and keep `CLAUDE.md` and `GEMINI.md` pointing to `@AGENTS.md`.
+
 ---
 
 ## Tests

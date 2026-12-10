@@ -42,7 +42,7 @@ The sequential nature of these steps ensures that only clean, conformed data rea
 
 ### Understanding ETL Pipelines and their Importance
 
-An ETL pipeline is the automated implementation of the ETL process. It's the set of rules, tools, and workflows that move data from source to destination. A well-designed [data pipeline](https://kestra.io/docs/use-cases/data-pipelines) is critical for several reasons:
+An ETL pipeline is the automated implementation of the ETL process. It's the set of rules, tools, and workflows that move data from source to destination. A well-designed [data pipeline](https://kestra.io/data) is critical for several reasons:
 
 *   **Single Source of Truth:** ETL pipelines consolidate data from disparate systems into a central repository, creating a single, authoritative source for business reporting and analysis.
 *   **Data Quality and Consistency:** The transformation step is crucial for enforcing data quality standards, ensuring that all data conforms to a predefined schema and business rules.
@@ -123,7 +123,7 @@ A great example is **AWS Glue**. A data engineer can use it to create a "crawler
 
 ### Tools for Fast and Reliable Data Management
 
-For fast and reliable data management, the focus shifts to tools with robust error handling, monitoring, and scalability features. Cloud-native services excel here due to their elasticity. However, the reliability of a [data pipeline](https://kestra.io/docs/use-cases/data-pipelines) often depends more on the orchestration layer than the individual tools. A powerful orchestrator can manage dependencies, handle retries, and provide deep visibility into every step of the process, regardless of the underlying extraction or transformation engine.
+For fast and reliable data management, the focus shifts to tools with robust error handling, monitoring, and scalability features. Cloud-native services excel here due to their elasticity. However, the reliability of a [data pipeline](https://kestra.io/data) often depends more on the orchestration layer than the individual tools. A powerful orchestrator can manage dependencies, handle retries, and provide deep visibility into every step of the process, regardless of the underlying extraction or transformation engine.
 
 ## Open-Source ETL Tools for Data Engineers
 
@@ -227,7 +227,7 @@ While many tools specialize in one part of the ETL process, the real challenge l
 
 ### Why Kestra for ETL Orchestration?
 
-Kestra is not just another ETL tool; it's a universal orchestration [platform](https://kestra.io/) that acts as the control plane for your entire data stack. Here’s [why Kestra](https://kestra.io/docs/why-kestra) is different:
+Kestra is not just another ETL tool; it's a universal orchestration [platform](https://kestra.io/) that acts as the control plane for your entire data stack. Here’s [why Kestra](https://kestra.io/overview) is different:
 
 *   **Declarative YAML Interface:** Define your entire ETL [flow](https://kestra.io/docs/workflow-components/flow) as a simple, human-readable YAML file. This makes workflows easy to version, review, and manage with GitOps principles.
 *   **Language-Agnostic:** Kestra can run tasks in any language—Python, SQL, R, shell, Node.js—in isolated environments. You are not locked into a single language ecosystem.
@@ -288,7 +288,7 @@ Kestra is designed to be a central orchestrator that connects your existing tool
 *   If the dbt job succeeds, run a **Python** script for data quality checks.
 *   Send a **Slack** notification with the results.
 
-By acting as a neutral control plane, Kestra helps you avoid the limitations of tool-specific schedulers and build truly end-to-end, observable [data pipelines](https://kestra.io/docs/use-cases/data-pipelines). This makes it a strong alternative to platforms like [Dagster](https://kestra.io/vs/dagster) or [Airflow](https://kestra.io/vs/airflow) for teams that need to orchestrate more than just Python-based data assets. You can also explore [Airflow alternatives](/resources/data/airflow-alternatives) and [data orchestration](/resources/data/data-orchestration) patterns to understand where Kestra fits in the broader landscape.
+By acting as a neutral control plane, Kestra helps you avoid the limitations of tool-specific schedulers and build truly end-to-end, observable [data pipelines](https://kestra.io/data). This makes it a strong alternative to platforms like [Dagster](https://kestra.io/vs/dagster) or [Airflow](https://kestra.io/vs/airflow) for teams that need to orchestrate more than just Python-based data assets. You can also explore [Airflow alternatives](/resources/data/airflow-alternatives) and [data orchestration](/resources/data/data-orchestration) patterns to understand where Kestra fits in the broader landscape.
 
 ### Best Practices for ETL Development and Maintenance with Kestra
 

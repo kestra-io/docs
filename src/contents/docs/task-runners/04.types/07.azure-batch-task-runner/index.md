@@ -321,7 +321,7 @@ You can also view the created task runner in the Azure Portal:
 
 Once the task is complete, Azure automatically shuts down the runner.
 
-You can view the generated outputs in the **Outputs** tab in Kestra, which includes the information produced by the Azure Batch task runner from the Python script:
+You can view the generated outputs in the execution's **Input/Output** tab in Kestra, which includes the information produced by the Azure Batch task runner from the Python script:
 
 ![outputs](./outputs.png)
 
