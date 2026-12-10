@@ -1,5 +1,8 @@
 ---
+import PixelEdges from "~/components/about/PixelEdges.astro"
 import { Image } from "astro:assets"
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
 
 import dockerIcon from "~/contents/docs/icons/docker.svg"
 import kubernetesIcon from "~/contents/docs/icons/kubernetes.svg"
@@ -71,167 +74,262 @@ const PLATFORMS = [
 ]
 ---
 
-<section class="run-anywhere">
-    <div class="container">
-        <h2 data-usal="fade-l">
-            Runs Where <span class="highlight">You Run</span>
-        </h2>
-        <p class="subtitle" data-usal="fade-r">
-            Docker, Kubernetes, any major cloud, or air-gapped environments. Self-hosted or managed. One platform, no lock-in.
-        </p>
-
-        <div class="platforms-grid" data-usal="fade-up">
-            {
-                PLATFORMS.map((platform) => (
-                    <a href={platform.href} class="platform-card">
-                        <div class="platform-icon">
-                            <Image
-                                src={platform.icon}
-                                alt={platform.label}
-                                width={36}
-                                height={36}
-                            />
-                        </div>
-                        <span class="platform-label">{platform.label}</span>
-                    </a>
-                ))
-            }
-        </div>
-
-        <div class="footer-link" data-usal="fade-up">
-            <a href="/docs/installation" class="link-arrow">
-                View all installation guides
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+<section
+    class="run-anywhere surface-dark"
+    aria-labelledby="run-anywhere-h"
+    data-header-dark
+>
+    <PixelEdges left="cluster" right="tall" />
+    <Rails dark top="none" bottom="none">
+        <header>
+            <div>
+                <h2 id="run-anywhere-h">
+                    <span>Runs Where</span> <em>You Run</em>
+                </h2>
+                <p>
+                    A single VM, Kubernetes on AWS, Google Cloud, or Azure,
+                    on-prem servers, air-gapped networks, or fully managed in
+                    Kestra Cloud. The same flows run everywhere.
+                </p>
+            </div>
+            <a href="/docs/installation" class="btn-ghost">
+                View all installation guides <Icon name="mdi:chevron-right" />
             </a>
+        </header>
+        <div class="marquee" data-run-dock>
+            {[false, true].map((copy) => (
+                <ul aria-hidden={copy ? "true" : undefined}>
+                    {PLATFORMS.map((platform) => (
+                        <li>
+                            <a
+                                href={platform.href}
+                                tabindex={copy ? -1 : undefined}
+                            >
+                                <span class="tile">
+                                    <Image
+                                        src={platform.icon}
+                                        alt=""
+                                        width={36}
+                                        height={36}
+                                    />
+                                </span>
+                                {platform.label}
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            ))}
         </div>
-    </div>
+    </Rails>
 </section>
+
+<script>
+    function initDock() {
+        const dock = document.querySelector<HTMLElement>(
+            "[data-run-dock]:not([data-wired])",
+        )
+        if (!dock) return
+        dock.dataset.wired = ""
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+            return
+
+        const tiles = [...dock.querySelectorAll<HTMLElement>(".tile")]
+        const REACH = 130
+        const GROW = 0.55
+        let pointer: number | null = null
+        let frame = 0
+
+        const magnify = () => {
+            if (pointer === null || !dock.isConnected) return
+            const centres = tiles.map((tile) => {
+                const box = tile.getBoundingClientRect()
+                return box.left + box.width / 2
+            })
+            tiles.forEach((tile, index) => {
+                const away = (centres[index] - pointer!) / REACH
+                const zoom = 1 + GROW * Math.exp(-away * away)
+                tile.style.setProperty("--zoom", zoom.toFixed(3))
+            })
+            frame = requestAnimationFrame(magnify)
+        }
+
+        dock.addEventListener("pointermove", (event) => {
+            if (event.pointerType !== "mouse") return
+            const idle = pointer === null
+            pointer = event.clientX
+            if (idle) frame = requestAnimationFrame(magnify)
+        })
+
+        dock.addEventListener("pointerleave", () => {
+            cancelAnimationFrame(frame)
+            pointer = null
+            for (const tile of tiles) tile.style.removeProperty("--zoom")
+        })
+    }
+
+    document.addEventListener("astro:page-load", initDock)
+    initDock()
+</script>
 
 <style lang="scss">
     .run-anywhere {
-        padding: $rem-4 0;
-        background-color: var(--ks-background-secondary);
-        border-top: $block-border;
-        border-bottom: $block-border;
+        --band-line: rgba(255, 255, 255, 0.11);
+        --rule: 1px solid var(--band-line);
 
-        @include media-breakpoint-down(lg) {
-            padding: $spacer * 2 0.75rem;
-        }
+        position: relative;
+        overflow: hidden;
+        border-top: var(--rule);
+        border-bottom: var(--rule);
+        background: linear-gradient(180deg, #000000 30%, #17181e 100%);
+        color: #ffffff;
+    }
 
-        .container {
-            text-align: center;
-        }
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem 3rem;
+        padding-block: 6.5rem 4.5rem;
 
-        .overline {
-            font-size: $font-size-sm;
-            text-transform: uppercase;
-            color: var(--ks-content-tertiary);
-            font-family: var(--ks-font-monospace);
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.75rem;
+        @include media-breakpoint-down(md) {
+            padding-block: 4.5rem 3rem;
         }
 
         h2 {
-            margin-bottom: 1rem;
+            max-width: 14em;
+            margin: 0;
+            font-size: clamp(2rem, 3.6vw, 3rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            text-wrap: balance;
+            color: #ffffff;
+
+            span {
+                color: #a9a9b8;
+            }
+
+            em {
+                font-style: normal;
+            }
         }
 
-        .subtitle {
-            color: var(--ks-content-primary);
-            font-size: $font-size-lg;
-            line-height: 1.6;
-            max-width: 560px;
-            margin: 0 auto 2.5rem;
+        p {
+            max-width: 36rem;
+            margin: 1.25rem 0 0;
+            font-size: 1.125rem;
+            line-height: 1.55;
+            text-wrap: pretty;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    }
+
+    .marquee {
+        --gap: 3.5rem;
+
+        display: flex;
+        gap: var(--gap);
+        margin-inline: calc(-1 * var(--inset));
+        padding-block: 4rem 4.5rem;
+        border-top: var(--rule);
+        overflow: hidden;
+        mask-image: linear-gradient(
+            90deg,
+            transparent,
+            #000 12%,
+            #000 88%,
+            transparent
+        );
+
+        @include media-breakpoint-down(md) {
+            --gap: 1.25rem;
         }
 
-        .platforms-grid {
+        ul {
             display: flex;
+            flex: none;
+            gap: var(--gap);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            animation: run-anywhere-slide 45s linear infinite;
+        }
+    }
+
+    li {
+        width: 6.5rem;
+    }
+
+    li a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.875rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.86);
+        text-decoration: none;
+        transition: color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: #ffffff;
+        }
+    }
+
+    .tile {
+        display: grid;
+        place-items: center;
+        width: 4rem;
+        height: 4rem;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 0.75rem;
+        background: linear-gradient(180deg, #26262c, #18181c);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            0 10px 30px rgba(0, 0, 0, 0.5);
+        transform-origin: 50% 100%;
+        scale: var(--zoom, 1);
+        transition:
+            scale 0.18s ease-out,
+            border-color 0.25s ease;
+
+        a:hover > &,
+        a:focus-visible > & {
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        :global(img) {
+            width: 52%;
+            height: 52%;
+            object-fit: contain;
+        }
+    }
+
+    @keyframes run-anywhere-slide {
+        to {
+            transform: translateX(calc(-100% - var(--gap)));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .marquee {
             flex-wrap: wrap;
             justify-content: center;
-            gap: 0.75rem;
-            max-width: 760px;
-            margin: 0 auto 2rem;
-        }
+            mask-image: none;
 
-        .platform-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.6rem;
-            padding: 1rem 0.5rem;
-            // 3 per row mobile → 4 at sm → 6 at md
-            flex: 0 0 calc((100% - 2 * 0.75rem) / 3);
-
-            @include media-breakpoint-up(sm) {
-                flex: 0 0 calc((100% - 3 * 0.75rem) / 4);
-            }
-
-            @include media-breakpoint-up(md) {
-                flex: 0 0 calc((100% - 5 * 0.75rem) / 6);
-            }
-            border: 1px solid var(--ks-border-secondary);
-            border-radius: 0.625rem;
-            background: var(--ks-background-primary);
-            text-decoration: none;
-            color: var(--ks-content-primary);
-            transition: all 0.2s ease;
-
-            &:hover {
-                border-color: var(--ks-content-link);
-                background: var(--ks-background-secondary);
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-
-                .platform-icon {
-                    filter: none;
-                }
-            }
-
-            .platform-icon {
-                width: 36px;
-                height: 36px;
-                display: flex;
-                align-items: center;
+            ul {
+                flex: 0 1 auto;
+                flex-wrap: wrap;
                 justify-content: center;
-
-                :global(img) {
-                    width: 36px;
-                    height: 36px;
-                    object-fit: contain;
-                }
+                animation: none;
             }
 
-            .platform-label {
-                font-size: $font-size-xs;
-                font-weight: 600;
-                text-align: center;
-                color: var(--ks-content-primary);
-                line-height: 1.2;
-            }
-        }
-
-        .footer-link {
-            margin-top: 0.5rem;
-
-            .link-arrow {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.4rem;
-                color: var(--ks-content-link);
-                font-size: $font-size-sm;
-                font-weight: 500;
-                text-decoration: none;
-                transition: gap 0.2s ease;
-
-                &:hover {
-                    gap: 0.65rem;
-                }
-
-                svg {
-                    flex-shrink: 0;
-                }
+            ul[aria-hidden] {
+                display: none;
             }
         }
     }

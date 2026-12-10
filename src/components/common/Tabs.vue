@@ -1,6 +1,17 @@
 <template>
     <div class="container">
-        <ul ref="list" class="tabs">
+        <ul ref="list" class="tabs" :class="{ sliding: pill }">
+            <li
+                v-if="pill"
+                class="pill"
+                aria-hidden="true"
+                :style="{
+                    top: `${pill.top}px`,
+                    width: `${pill.width}px`,
+                    height: `${pill.height}px`,
+                    transform: `translateX(${pill.left}px)`,
+                }"
+            ></li>
             <li
                 v-for="[slug, category] in categories"
                 :key="slug"
@@ -20,7 +31,7 @@
 </template>
 
 <script setup lang="ts">
-    import { nextTick, onMounted, ref, watch } from "vue"
+    import { nextTick, onMounted, onUnmounted, ref, watch } from "vue"
 
     const props = withDefaults(
         defineProps<{
@@ -59,10 +70,41 @@
         if (left < padding || right > -padding) el.scrollLeft += left - padding
     }
 
-    onMounted(revealActive)
+    const pill = ref<{
+        top: number
+        left: number
+        width: number
+        height: number
+    } | null>(null)
+
+    const placePill = () => {
+        const active = list.value?.querySelector<HTMLElement>(".tab.active")
+        pill.value = active
+            ? {
+                  top: active.offsetTop,
+                  left: active.offsetLeft,
+                  width: active.offsetWidth,
+                  height: active.offsetHeight,
+              }
+            : null
+    }
+
+    let observer: ResizeObserver | undefined
+
+    onMounted(() => {
+        revealActive()
+        placePill()
+        observer = new ResizeObserver(placePill)
+        if (list.value) observer.observe(list.value)
+    })
+    onUnmounted(() => observer?.disconnect())
     watch(
         () => props.modelValue,
-        () => nextTick(revealActive),
+        () =>
+            nextTick(() => {
+                revealActive()
+                placePill()
+            }),
     )
 </script>
 
@@ -78,6 +120,7 @@
     }
 
     .tabs {
+        position: relative;
         display: flex;
         gap: 0.25rem;
         flex-wrap: wrap;
@@ -103,7 +146,7 @@
                 display: none;
             }
 
-            li {
+            li:not(.pill) {
                 flex: none;
                 scroll-snap-align: start;
             }
@@ -130,6 +173,33 @@
             color: var(--ks-content-primary);
             border: $block-border;
             box-shadow: 0 4px 10px #5E6ED429;
+        }
+    }
+
+    .pill {
+        position: absolute;
+        left: 0;
+        border: $block-border;
+        border-radius: 0.5rem;
+        background: var(--ks-background-body);
+        box-shadow: 0 4px 10px #5e6ed429;
+        transition:
+            transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+            width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        pointer-events: none;
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+    }
+
+    .sliding .tab {
+        position: relative;
+
+        &.active {
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
         }
     }
 </style>

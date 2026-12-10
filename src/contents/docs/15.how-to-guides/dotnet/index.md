@@ -118,7 +118,7 @@ tasks:
     message: "{{ outputs.emit_output.vars.test }}"
 ```
 
-All output variables are visible in the **Outputs** tab of the execution.
+All output variables are visible in the **Input/Output** tab of the execution.
 
 ### File output
 

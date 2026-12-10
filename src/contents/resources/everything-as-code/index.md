@@ -37,7 +37,7 @@ Everything as Code is a holistic approach to managing and operating modern softw
 
 At its core, Everything as Code (EaC) is the practice of applying software development best practices to every aspect of a system. This means that infrastructure, network configurations, security policies, documentation, and even data and AI pipelines are defined and managed through code. Instead of relying on manual configuration or disparate GUI-based tools, teams define their entire environment in human-readable, machine-executable files.
 
-The primary goal is to create a single source of truth for the entire system, enabling automation, consistency, and repeatability. By codifying every component, organizations can track changes, automate testing, and deploy updates with the same rigor and confidence they apply to their application code. This shift from manual intervention to automated, code-driven processes is fundamental to achieving the speed and reliability demanded by modern DevOps. You can learn more about [why Kestra was built](https://kestra.io/docs/why-kestra) with this principle in mind.
+The primary goal is to create a single source of truth for the entire system, enabling automation, consistency, and repeatability. By codifying every component, organizations can track changes, automate testing, and deploy updates with the same rigor and confidence they apply to their application code. This shift from manual intervention to automated, code-driven processes is fundamental to achieving the speed and reliability demanded by modern DevOps. You can learn more about [why Kestra was built](https://kestra.io/overview) with this principle in mind.
 
 ### The evolution from Infrastructure as Code to Everything as Code
 

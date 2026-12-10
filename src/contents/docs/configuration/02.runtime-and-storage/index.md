@@ -296,7 +296,7 @@ These properties apply to every queue backend: JDBC, Kafka, Redis, and AMQP.
 
 | Property | Description | Default |
 |---|---|---|
-| `kestra.queue.prefix` | Name prefix added to every queue. Use this when multiple Kestra clusters share one backend to prevent stream collisions. | — |
+| `kestra.queue.prefix` | Name prefix added to every queue. Use this when multiple Kestra clusters share one backend to prevent stream collisions. With Kafka, it also starts every consumer group ID, unless [`kestra.queue.kafka.client.consumer-prefix`](../06.enterprise-and-advanced/index.md#elasticsearch-kafka-and-indexing) is set. | — |
 | `kestra.queue.message-protection.enabled` | Reject messages larger than `limit` before they reach the backend. Terminal execution states are always allowed through regardless of size. | `true` |
 | `kestra.queue.message-protection.limit` | Maximum serialized message size in bytes. Required when `message-protection.enabled` is `true`. | `1048576` (1 MiB) |
 
@@ -730,10 +730,16 @@ kestra:
 |---|---|---|---|---|
 | `filer-host` | string | **Yes** | — | Hostname or IP of the SeaweedFS filer server. |
 | `filer-port` | integer | No | `18888` | gRPC port of the SeaweedFS filer server. |
-| `prefix` | string | No | `""` | Root prefix path for all storage operations. |
+| `prefix` | string | No | `""` | Filer folder under which Kestra stores all data. For example, `kestra` stores files under `/kestra/<tenant>/...`. Applied from `storage-seaweedfs` 2.0.0; earlier versions ignore it and write to the filer root. |
 | `replication` | string | No | `"000"` | Replication factor (`000` = no replication, `001` = 1 copy). |
 
 SeaweedFS has no built-in authentication. Control access at the network level by restricting which hosts can reach the filer gRPC port.
+
+:::alert{type="warning"}
+If you set `prefix` before upgrading to `storage-seaweedfs` 2.0.0, your data is still at the filer root. Either remove `prefix` from the configuration, or stop every Kestra component and, in `weed shell`, run `fs.mkdir /<prefix>` and `fs.mv /<folder> /<prefix>/` for each tenant folder and instance-level folder such as `_plugins` before restarting. Don't run old and new plugin versions side by side.
+:::
+
+To move existing data from MinIO or Amazon S3 to SeaweedFS, see [Migrate to SeaweedFS](../../10.administrator-guide/backup-and-restore/index.md#migrate-to-seaweedfs).
 
 ---
 
