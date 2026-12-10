@@ -1,5 +1,3 @@
-
-
 export interface MenuItem {
     title: string
     description?: string
@@ -46,10 +44,10 @@ export const menus: Menu[] = [
                     heading: "Editions",
                     items: [
                         {
-                            title: "Open Source",
+                            title: "Kestra Core",
                             description: "Self-host, contribute, free forever",
                             link: "/features",
-                            tag: "New",
+                            tag: "Open Source",
                         },
                         {
                             title: "Enterprise",
@@ -72,7 +70,7 @@ export const menus: Menu[] = [
                         {
                             title: "Kestra Platform",
                             description:
-                                "Open-source orchestration: core components and how it all works",
+                                "Architecture and how the pieces fit together",
                             link: "/overview",
                         },
                     ],
@@ -82,7 +80,7 @@ export const menus: Menu[] = [
         rail: [
             {
                 title: "Kestra 2.1",
-                description: "See what’s new in the latest release",
+                description: "See what's new in the latest release",
                 link: "/blogs/release-2-1",
             },
             {
@@ -92,7 +90,7 @@ export const menus: Menu[] = [
             },
             {
                 title: "Kestra and your tech?",
-                description: "Seamless integration",
+                description: "Browse integrations by tool",
                 link: "/orchestration",
             },
             {
@@ -183,7 +181,7 @@ export const menus: Menu[] = [
                         },
                         {
                             title: "Videos",
-                            description: "Watch orchestration topics",
+                            description: "Demos, talks and tutorials",
                             link: "/videos",
                         },
                     ],
@@ -194,7 +192,7 @@ export const menus: Menu[] = [
                     items: [
                         {
                             title: "Courses",
-                            description: "Work your way to certification!",
+                            description: "Work your way to certification",
                             link: "https://academy.kestra.io",
                             external: true,
                         },
@@ -245,6 +243,11 @@ export const menus: Menu[] = [
                 {
                     items: [
                         {
+                            title: "Community",
+                            description: "Meet the people building with Kestra",
+                            link: "/community",
+                        },
+                        {
                             title: "Partners",
                             description: "Learn about our partner ecosystem",
                             link: "/partners",
@@ -264,7 +267,6 @@ export const menus: Menu[] = [
 const [product, customers, learn, company] = menus
 
 export const nav: (Menu | NavLink)[] = [
-    { id: "why-kestra", label: "Why Kestra", link: "/why-kestra" },
     product,
     customers,
     learn,
