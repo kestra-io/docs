@@ -789,6 +789,10 @@
 
         const syncMobileState = () => {
             isMobile.value = window.innerWidth <= 1199
+            if (!isMobile.value && isOpen.value) {
+                isOpen.value = false
+                closeDesktopMenu()
+            }
         }
 
         const syncScrollState = () => {
