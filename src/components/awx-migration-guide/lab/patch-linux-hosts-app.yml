@@ -1,0 +1,91 @@
+id: patch_linux_hosts
+type: io.kestra.plugin.ee.apps.Execution
+namespace: infra.linux
+flowId: linux_patching
+
+displayName: Patch Linux hosts
+description: |
+  Self-service patching for the Linux fleet, replacing the AWX job template
+  linux-patching. Pick an environment and the packages to bring up to date;
+  hosts are patched one at a time and the run stops at the first failure.
+
+tags:
+  - awx-migration
+
+access:
+  type: PRIVATE
+  groups: []
+  catalog: true
+
+window:
+  width: NARROW
+
+layout:
+  - on: OPEN
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
+        content: |
+          ## Patch Linux hosts
+
+          Updates the listed packages to their latest version on every host in
+          the environment, one host at a time. If a host fails, the remaining
+          hosts are left untouched.
+
+          Add a ticket number to tag the run for your change record.
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionForm
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionButton
+        text: Patch hosts
+        style: PRIMARY
+        size: LARGE
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.internal.Route
+
+  - on: RUNNING
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.AutoRefresh
+
+      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
+        content: |
+          ## Patching {{ execution.inputs.environment }}
+
+          Running Ansible against each host in turn. This page updates itself.
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.Logs
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.internal.Route
+
+  - on: SUCCESS
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Alert
+        style: SUCCESS
+        showIcon: true
+        content: |
+          Every host in **{{ execution.inputs.environment }}** is patched.
+          Execution `{{ execution.id }}`.
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.Logs
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.internal.Route
+
+  - on: FAILURE
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Alert
+        style: ERROR
+        showIcon: true
+        content: |
+          Patching stopped at the first failed host; the hosts after it were
+          not touched. Execution `{{ execution.id }}`.
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.Logs
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.internal.Route
+
+  - on: FALLBACK
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
+        content: |
+          Execution `{{ execution.id }}` is in state **{{ execution.state }}**.
+
+      - type: io.kestra.plugin.ee.apps.execution.blocks.internal.Route

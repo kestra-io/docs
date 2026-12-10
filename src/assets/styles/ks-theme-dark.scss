@@ -67,17 +67,17 @@ html.dark{
 	#{--ks-background-alert-warning}: #3d1500;
 	#{--ks-background-artwork}: $base-grey-800;
 	#{--ks-background-blue-light}: #65a5ff33;
-	#{--ks-background-body}: $base-grey-700;
+	#{--ks-background-body}: #18181c;
 	#{--ks-background-button-primary}: $base-primary-base;
 	#{--ks-background-button-primary-hover}: $base-primary-400;
-	#{--ks-background-button-secondary}: $base-grey-700;
+	#{--ks-background-button-secondary}: #18181c;
 	#{--ks-background-button-secondary-active}: $base-grey-600;
 	#{--ks-background-button-secondary-hover}: $base-grey-white;
 	#{--ks-background-function}: $base-grey-600;
-	#{--ks-background-header}: rgba($base-grey-700, 0.8);
+	#{--ks-background-header}: #18181ccc;
 	#{--ks-background-input}: $base-grey-800;
 	#{--ks-background-orange-light}: #503325;
-	#{--ks-background-primary}: $base-grey-700;
+	#{--ks-background-primary}: #18181c;
 	#{--ks-background-primary-inverse}: $base-grey-white;
 	#{--ks-background-purple-hover}: rgba($base-primary-400, 0.4);
 	#{--ks-background-purple-light}: rgba($base-primary-400, 0.2);
@@ -99,9 +99,9 @@ html.dark{
 	#{--ks-border-alert-success}: #15b983;
 	#{--ks-border-alert-warning}: #ff8b61;
 	#{--ks-border-button-secondary}: $base-grey-white;
-	#{--ks-border-primary}: $base-grey-600;
+	#{--ks-border-primary}: #2b2b31;
 	#{--ks-border-primary-inverse}: $base-grey-100;
-	#{--ks-border-secondary}: $base-grey-600;
+	#{--ks-border-secondary}: #2b2b31;
 	#{--ks-border-secondary-inverse}: $base-grey-200;
 
 	/* content */

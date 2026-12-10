@@ -50,12 +50,13 @@ For more patterns, browse the Apps-focused posts in the [blog section](../../../
 
 ## How App stages map to execution progress
 
-The stage-based model lets a single app guide users through the full request lifecycle — from submission through approval to delivery — by rendering different blocks based on the current execution state.
+The stage-based model lets a single app guide users through the full request lifecycle, from submission through approval to delivery, by rendering different blocks based on the current execution state.
 
 | App stage | What the user sees | What usually happens in the flow |
 |-----------|--------------------|----------------------------------|
 | `OPEN` | The initial form or landing page | No execution exists yet. The user is about to submit a request. |
 | `CREATED` | Optional confirmation that the request was accepted | Kestra created the execution and is about to start processing it. |
+| `QUEUED` | A waiting message and a cancel button | The execution is waiting for a free slot under a [concurrency limit](../../../05.workflow-components/14.concurrency/index.md) with `behavior: QUEUE`. |
 | `RUNNING` | Progress text, logs, loading indicators, or intermediate outputs | Tasks are actively running. |
 | `PAUSE` | Approval or review screen | The flow is waiting on a paused task or a manual decision. |
 | `RESUME` | Post-approval confirmation and follow-up details | The paused execution was resumed and continues running. |
@@ -344,7 +345,7 @@ tasks:
 
   - id: await_approval
     type: io.kestra.plugin.core.flow.Pause
-    onResume:
+    inputs:
       - id: notes
         type: STRING
         displayName: Reviewer Notes
@@ -354,10 +355,10 @@ tasks:
     type: io.kestra.plugin.core.log.Log
     message: |
       Provisioning {{ inputs.vm_size }} in {{ inputs.environment }}/{{ inputs.region }} for {{ inputs.requested_by }}.
-      Reviewer notes: {{ resume.notes }}
+      Reviewer notes: {{ outputs.await_approval.inputs.notes ?? 'none' }}
 ```
 
-The [Pause](/plugins/core/flow/io.kestra.plugin.core.flow.pause) task's `onResume` inputs define what the reviewer submits when approving — in this case, optional notes. Those values are available to downstream tasks as `{{ resume.<id> }}`.
+The [Pause](/plugins/core/flow/io.kestra.plugin.core.flow.pause) task's `inputs` define what the reviewer submits when approving, in this case optional notes. Downstream tasks read them as `{{ outputs.<pause_task_id>.inputs.<id> }}`. An optional input left blank is missing from the outputs, so add a fallback such as `?? 'none'`.
 
 **App:**
 
@@ -428,11 +429,32 @@ layout:
           logLevel: ERROR
 ```
 
-The `PAUSE` stage shows the original request inputs (`ExecutionInputs`), the `onResume` form for reviewer notes (`ResumeExecutionForm`), and the approve/reject buttons. Clicking **Approve** resumes the execution; clicking **Reject** cancels it.
+The `PAUSE` stage shows the original request inputs (`ExecutionInputs`), the form for the Pause task's `inputs`, here the reviewer notes (`ResumeExecutionForm`), and the approve/reject buttons. Clicking **Approve** resumes the execution; clicking **Reject** cancels it.
 
 When the flow uses an [`Approval`](../../../05.workflow-components/23.approvals/index.md) task instead of `Pause`, use the `ApprovalReview` block for the review and the `APPROVED` and `DENIED` stages for the outcome. See [Review from an App](../../02.governance/approvals/index.md#review-from-an-app).
 
 This pattern applies directly to database access requests, sandbox environment creation, firewall rule approvals, SaaS account provisioning, and any other workflow that needs a human gate before it continues.
+
+### Show a queued execution
+
+When the flow has a [concurrency limit](../../../05.workflow-components/14.concurrency/index.md) with `behavior: QUEUE`, an execution can wait for a free slot before it starts. Add a `QUEUED` layout to tell users their request is waiting, and let them cancel it:
+
+```yaml
+layout:
+  - on: QUEUED
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
+        content: "## Your request is queued and will start shortly"
+      - type: io.kestra.plugin.ee.apps.execution.blocks.CancelExecutionButton
+        text: Cancel
+  - on: RUNNING
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Loading
+```
+
+The `QUEUED` layout follows the execution, so the app moves on by itself once the execution leaves the queue.
+
+Always add a `RUNNING` layout with a `QUEUED` one. A new execution starts as `CREATED`, which the `RUNNING` stage covers. Without a `RUNNING` layout, the app shows an empty page right after the user submits the request and never shows the `QUEUED` layout.
 
 ### Lay out blocks in a grid
 
@@ -494,7 +516,7 @@ A cell holds exactly one block. To put several blocks in one cell, nest a `Grid`
 
 ![App with a grid of blocks](./app-grid-block.png)
 
-Blocks inside a grid follow the same rules as top-level blocks. For example, `Outputs` can only be used on the `SUCCESS` and `FAILURE` stages, wherever it sits in the layout.
+Blocks inside a grid follow the same rules as top-level blocks. For example, `ExecutionAssets` can only be used on the `SUCCESS` and `FAILURE` stages, wherever it sits in the layout.
 
 In the no-code editor, a `Grid` is added like any other block. Select it to edit its `columns` and `gap`, or select a block inside it to edit that block and its `span`. Blocks inside a grid can be duplicated, deleted and reordered within the grid, and the block list shows the nesting.
 
@@ -548,7 +570,7 @@ Customize the catalog's title, colors, and banner image to match your organizati
 
 ![Apps Catalog Customization](./apps-catalog-customization.png)
 
-The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page.
+The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page. The banner can be an SVG, PNG, JPEG, GIF, or WebP file of up to 2 MB.
 
 :::alert{type="info"}
 The banner image must be an `.svg` file.
@@ -787,7 +809,7 @@ The same app and execution on a 2560px wide screen, with `NARROW`, `AUTO` and `W
 
 ## App layout blocks
 
-Each app layout is a list of stage-specific blocks. Each block renders when the execution reaches the matching stage (`OPEN`, `RUNNING`, `SUCCESS`, `FAILURE`, `PAUSE`, `RESUME`). Combine blocks to guide users through the full lifecycle of a request — form on `OPEN`, progress indicator on `RUNNING`, download link and logs on `SUCCESS`.
+Each app layout is a list of stage-specific blocks. Each block renders when the execution reaches the matching stage, such as `OPEN`, `QUEUED`, `RUNNING`, `PAUSE`, or `SUCCESS`. Combine blocks to guide users through the full lifecycle of a request: a form on `OPEN`, a progress indicator on `RUNNING`, and a download link and logs on `SUCCESS`.
 
 If a layout uses a block on a stage that isn't listed for it, saving the app fails with `Invalid layout. Block '<type>' is not supported for layout on '<stage>'.`
 
@@ -801,26 +823,26 @@ An input refused by its `validator` never reaches the `ERROR` stage. No executio
 
 | Block type               | Available on                                                             | Properties                                                                                  | Example                                                                                                                                                                                                                               |
 |--------------------------|--------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Markdown`               | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | - `content` (Pebble template)                                                               | `- type: io.kestra.plugin.ee.apps.core.blocks.Markdown`<br> &nbsp;&nbsp;&nbsp;&nbsp;`content: "## Please validate the request. Inspect the logs and outputs below. Then, approve or reject the request."`                             |
-| `Image`                  | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | - `source`: URL or `data:` URI<br> - `altText`<br> - `title`<br> - `style`: custom CSS      | `- type: io.kestra.plugin.ee.apps.core.blocks.Image`<br> &nbsp;&nbsp;&nbsp;&nbsp;`source: "{{ dataURL('nsfile:///logo.svg') }}"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`altText: "Company logo"`                                                |
-| `RedirectTo`             | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | - `url`: redirect URL <br> - `delay`: delay in seconds                                      | `- type: io.kestra.plugin.ee.apps.core.blocks.RedirectTo`<br> &nbsp;&nbsp;&nbsp;&nbsp;`url: "https://kestra.io/docs"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`delay: "PT60S"`                                                                         |
+| `Markdown`               | All stages                                                               | - `content` (Pebble template)                                                               | `- type: io.kestra.plugin.ee.apps.core.blocks.Markdown`<br> &nbsp;&nbsp;&nbsp;&nbsp;`content: "## Please validate the request. Inspect the logs and outputs below. Then, approve or reject the request."`                             |
+| `Image`                  | All stages                                                               | - `source`: URL or `data:` URI<br> - `altText`<br> - `title`<br> - `style`: custom CSS      | `- type: io.kestra.plugin.ee.apps.core.blocks.Image`<br> &nbsp;&nbsp;&nbsp;&nbsp;`source: "{{ dataURL('nsfile:///logo.svg') }}"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`altText: "Company logo"`                                                |
+| `RedirectTo`             | All stages                                                               | - `url`: redirect URL <br> - `delay`: delay in seconds                                      | `- type: io.kestra.plugin.ee.apps.core.blocks.RedirectTo`<br> &nbsp;&nbsp;&nbsp;&nbsp;`url: "https://kestra.io/docs"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`delay: "PT60S"`                                                                         |
 | `CreateExecutionForm`    | OPEN                                                                     | None                                                                                        | `- type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionForm`                                                                                                                                                               |
 | `ResumeExecutionForm`    | PAUSE                                                                    | None                                                                                        | `- type: io.kestra.plugin.ee.apps.execution.blocks.ResumeExecutionForm`                                                                                                                                                               |
 | `CreateExecutionButton`  | OPEN                                                                     | - `text` <br> - `style`: DEFAULT, PRIMARY, SUCCESS, INFO, WARNING, DANGER <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth` | `- type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionButton`<br> &nbsp;&nbsp;&nbsp;&nbsp;`text: "Submit"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "SUCCESS"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`size: "LARGE"`                    |
-| `CancelExecutionButton`  | RUNNING, PAUSE                                                           | - `text` <br> - `style`: DEFAULT, PRIMARY, SUCCESS, INFO, WARNING, DANGER <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth` | `- type: io.kestra.plugin.ee.apps.execution.blocks.CancelExecutionButton`<br> &nbsp;&nbsp;&nbsp;&nbsp;`text: "Reject"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "DANGER"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`size: "SMALL"`                      |
+| `CancelExecutionButton`  | QUEUED, RUNNING, PAUSE                                                           | - `text` <br> - `style`: DEFAULT, PRIMARY, SUCCESS, INFO, WARNING, DANGER <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth` | `- type: io.kestra.plugin.ee.apps.execution.blocks.CancelExecutionButton`<br> &nbsp;&nbsp;&nbsp;&nbsp;`text: "Reject"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "DANGER"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`size: "SMALL"`                      |
 | `ResumeExecutionButton`  | PAUSE                                                                    | - `text` <br> - `style`: DEFAULT, PRIMARY, SUCCESS, INFO, WARNING, DANGER <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth` | `- type: io.kestra.plugin.ee.apps.execution.blocks.ResumeExecutionButton`<br> &nbsp;&nbsp;&nbsp;&nbsp;`text: "Approve"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "SUCCESS"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`size: "LARGE"`                    |
 | `ApprovalReview`         | PAUSE                                                                    | - `commentLabel` <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth`                      | `- type: io.kestra.plugin.ee.apps.execution.blocks.ApprovalReview` |
 | `CancelApprovalRequestButton` | PAUSE                                                               | - `text` <br> - `style`: DEFAULT, PRIMARY, SUCCESS, INFO, WARNING, DANGER <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth` | `- type: io.kestra.plugin.ee.apps.execution.blocks.CancelApprovalRequestButton` |
-| `ExecutionInputs`        | PAUSE, RESUME, SUCCESS, FAILURE                                          | - `filter`: include, exclude                                                                | `- type: io.kestra.plugin.ee.apps.execution.blocks.Inputs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`include: []`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`exclude: []`    |
-| `ExecutionOutputs`       | SUCCESS, FAILURE                                                         | - `filter`: include, exclude                                                                | `- type: io.kestra.plugin.ee.apps.execution.blocks.Outputs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`include: []`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`exclude: []`   |
+| `ExecutionInputs`        | QUEUED, PAUSE, RESUME, APPROVED, DENIED, EXPIRED, SUCCESS, FAILURE                                          | - `filter`: include, exclude                                                                | `- type: io.kestra.plugin.ee.apps.execution.blocks.Inputs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`include: []`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`exclude: []`    |
+| `ExecutionOutputs`       | APPROVED, DENIED, EXPIRED, SUCCESS, FAILURE                                                         | - `filter`: include, exclude                                                                | `- type: io.kestra.plugin.ee.apps.execution.blocks.Outputs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`include: []`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`exclude: []`   |
 | `ExecutionAssets`        | SUCCESS, FAILURE                                                         | - `filter`: include, exclude (asset types)                                                   | `- type: io.kestra.plugin.ee.apps.execution.blocks.Assets`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`include:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`- io.kestra.plugin.ee.assets.VM` |
-| `ExecutionLogs`          | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | - `filter`: logLevel, taskIds                                                               | `- type: io.kestra.plugin.ee.apps.execution.blocks.Logs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`logLevel: "INFO"`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`taskIds: []` |
+| `ExecutionLogs`          | All stages                                                               | - `filter`: logLevel, taskIds                                                               | `- type: io.kestra.plugin.ee.apps.execution.blocks.Logs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`logLevel: "INFO"`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`taskIds: []` |
 | `ExecutionGantt`         | RUNNING, PAUSE, RESUME, SUCCESS, FAILURE                                 | - `filter`: include, exclude (task IDs)                                                     | `- type: io.kestra.plugin.ee.apps.execution.blocks.Gantt`<br> &nbsp;&nbsp;&nbsp;&nbsp;`filter:`<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`exclude: []` |
-| `Chart`                  | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | - `chart`: a dashboard chart definition                                                     | `- type: io.kestra.plugin.ee.apps.core.blocks.Chart`<br> &nbsp;&nbsp;&nbsp;&nbsp;`chart:`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`id: executions`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`type: io.kestra.plugin.core.dashboard.chart.Bar` |
-| `Loading`                | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | None                                                                                        | `- type: io.kestra.plugin.ee.apps.core.blocks.Loading`                                                                                                                                                                                |
-| `Alert`                  | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | - `style`: SUCCESS, WARNING, ERROR, INFO <br> - `showIcon`: true, false                     | `- type: io.kestra.plugin.ee.apps.core.blocks.Alert`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "WARNING"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`showIcon: true`<br> &nbsp;&nbsp;&nbsp;&nbsp;`content: "An error occurred!"`                          |
-| `Button`                 | OPEN, CREATED, RUNNING, PAUSE, RESUME, SUCCESS, FAILURE, ERROR, FALLBACK | - `text` <br> - `url` <br> - `style`: DEFAULT, PRIMARY, SUCCESS, INFO, WARNING, DANGER <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth` | `- type: io.kestra.plugin.ee.apps.core.blocks.Button`<br> &nbsp;&nbsp;&nbsp;&nbsp;`text: "More examples"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`url: "https://github.com/kestra-io/examples"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "INFO"`      |
-| `TaskOutputs`            | PAUSE, RESUME, SUCCESS, FAILURE                                          | - `outputs`: list of outputs with `displayName`, `value`, and `type`                        | `- type: io.kestra.plugin.ee.apps.execution.blocks.TaskOutputs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`outputs:`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`- displayName: My Task Output`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`value: "{{ outputs.test.value }}"`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`type: FILE` |
+| `Chart`                  | All stages                                                               | - `chart`: a dashboard chart definition                                                     | `- type: io.kestra.plugin.ee.apps.core.blocks.Chart`<br> &nbsp;&nbsp;&nbsp;&nbsp;`chart:`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`id: executions`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`type: io.kestra.plugin.core.dashboard.chart.Bar` |
+| `Loading`                | All stages                                                               | None                                                                                        | `- type: io.kestra.plugin.ee.apps.core.blocks.Loading`                                                                                                                                                                                |
+| `Alert`                  | All stages                                                               | - `style`: SUCCESS, WARNING, ERROR, INFO <br> - `showIcon`: true, false                     | `- type: io.kestra.plugin.ee.apps.core.blocks.Alert`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "WARNING"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`showIcon: true`<br> &nbsp;&nbsp;&nbsp;&nbsp;`content: "An error occurred!"`                          |
+| `Button`                 | All stages                                                               | - `text` <br> - `url` <br> - `style`: DEFAULT, PRIMARY, SUCCESS, INFO, WARNING, DANGER <br> - `size`: DEFAULT, SMALL, LARGE <br> - `fullWidth` | `- type: io.kestra.plugin.ee.apps.core.blocks.Button`<br> &nbsp;&nbsp;&nbsp;&nbsp;`text: "More examples"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`url: "https://github.com/kestra-io/examples"`<br> &nbsp;&nbsp;&nbsp;&nbsp;`style: "INFO"`      |
+| `TaskOutputs`            | PAUSE, RESUME, APPROVED, DENIED, EXPIRED, SUCCESS, FAILURE                                          | - `outputs`: list of outputs with `displayName`, `value`, and `type`                        | `- type: io.kestra.plugin.ee.apps.execution.blocks.TaskOutputs`<br> &nbsp;&nbsp;&nbsp;&nbsp;`outputs:`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`- displayName: My Task Output`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`value: "{{ outputs.test.value }}"`<br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`type: FILE` |
 
 ### Pebble expressions in Markdown blocks
 
@@ -862,6 +884,10 @@ layout:
 :::alert{type="info"}
 When the flow uses [`FORM` inputs](../../../05.workflow-components/05.inputs/index.md#form-inputs), `CreateExecutionForm` renders a multi-step Next/Back wizard — one step per FORM group, a step for ungrouped inputs, then a recap. No additional App configuration is required; the wizard is driven entirely by the flow's input definition.
 :::
+
+### Secrets in app blocks
+
+App blocks render their expressions before Kestra sends the page to the browser, including for `PUBLIC` apps. To keep secrets out of the page, `{{ secret('...') }}` renders as `******` in every block, as it does in execution logs. This includes the URL of a `Button` or `RedirectTo` block. Other functions such as `kv()` aren't masked, so don't use them to read sensitive values in a block.
 
 ### Embedding images
 

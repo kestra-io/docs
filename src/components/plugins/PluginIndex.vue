@@ -56,7 +56,7 @@
             <div id="how-to-use-this-plugin" class="description">
                 <div ref="contentWrap" class="markdown-container" :class="{expanded: isExpanded}">
                     <div ref="contentInner" class="markdown-inner">
-                        <slot name="markdown" :content="description.replace(/ *:(?![ /])/g, ': ')" />
+                        <slot name="markdown" :content="description" />
                     </div>
                     <div v-if="isOverflow && !isExpanded" class="gradient-overlay" />
                 </div>

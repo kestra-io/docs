@@ -283,7 +283,16 @@ The key attributes are:
 - `monitoring-window`: Defines the period during which failed login attempts are counted before triggering a lock.
 - `lock-duration`: Defines how long the account remains locked.
 
-With the configuration above, a user gets 10 failed login attempts in a 5-minute window before lockout. They must wait 30 minutes, be unlocked by an Admin, or reset their password using the Forgot Password link. An Instance Owner can also unlock a user manually from the user's detail page.
+With the configuration above, a user gets 10 failed login attempts in a 5-minute window before lockout. They must wait 30 minutes or reset their password using the Forgot Password link.
+
+## User personal information
+
+A user's personal information is managed by the user, never by an Admin or an Instance Owner. The user's detail page in **Instance Owner → Instance IAM → Users** shows the email, first name, and last name as read-only, next to the access an Admin manages: tenants, groups, roles, and the invitation status.
+
+- **Basic authentication users** edit their first name, last name, and email from their profile (user avatar, bottom-left of the UI).
+- **SSO and SCIM users** cannot edit them, because they are managed by the identity provider. Their profile shows the fields as read-only, and the API rejects an update with a `403` response.
+
+The profile also lists the sign-in methods of the user and the status of each invitation.
 
 ## Change password
 
@@ -300,13 +309,11 @@ kestra:
           window: PT1H         # Time window during which password reset requests are counted for rate limiting
 ```
 
-### Reset a password as an Instance Owner
+### Reset a forgotten password
 
-Users can reset their password via the Forgot Password link on the login page. An Instance Owner can also set a user's password: open the user from **Instance Owner → Instance IAM → Users**, then select **Create User Password** from the **⋮** menu.
+Users can reset their password via the Forgot Password link on the login page. Passwords are managed by the users themselves: an Instance Owner cannot set or reset a user's password from the user's detail page.
 
 ![Reset Password](./forgot-password.png)
-
-![Create User Password dialog with the New password and Confirm password fields and the password policy criteria](./create-user-password.png)
 
 ## Password expiration and reuse
 
@@ -330,7 +337,7 @@ Password expiry applies to users only. Service account passwords never expire be
 
 ### Expired passwords
 
-A password expires `password-max-age` after it was last changed, whoever changed it: the user from their profile or the reset page, or an Instance Owner from the user's detail page.
+A password expires `password-max-age` after it was last changed, whether the user changed it from their profile or from the reset page.
 
 - **Warning:** during the last `password-expiry-warning` before expiry, a banner at the top of the UI tells the user when their password expires, with a link to their profile to change it.
 - **Login:** a user who signs in with an expired password is not logged in. Kestra sends them to the reset page with a message explaining that their password has expired, where they choose a new one. This link is valid for one hour and does not need the mail service.
@@ -349,7 +356,7 @@ Passwords set before this feature have no recorded change date. During the upgra
 
 ### Password reuse
 
-With `prevent-reuse-of-last-passwords` set to `N`, a new password is rejected if it matches the current password or one of the `N - 1` before it. The check applies everywhere a password is set: the user profile, the reset page, and the user detail page used by an Instance Owner. A rejected password does not change anything, and the user can try another one.
+With `prevent-reuse-of-last-passwords` set to `N`, a new password is rejected if it matches the current password or one of the `N - 1` before it. The check applies everywhere a password is set: the user profile and the reset page. A rejected password does not change anything, and the user can try another one.
 
 The history has these limits:
 

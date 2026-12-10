@@ -70,68 +70,21 @@ micronaut:
 
 Replace all placeholders with the values obtained from Entra ID.
 
-## Configure a default role for SSO users
+## Allow the first login
 
-SSO users need a default role for initial access in Kestra. Add the following to `kestra.security`:
+At a user's first login, Kestra creates their account only if one of their groups exists in Kestra, a tenant has a default role, or the user has a pending invitation. Otherwise, the login is refused. See [First login](../index.md#first-login).
+
+A default role gives every new SSO user the same permissions in its tenant, across every namespace, so keep it minimal. This one gives read-only access to flows and executions:
 
 ```yaml
 kestra:
   security:
-    defaultRole:
-      name: default_admin_role
-      description: "Default Admin Role"
+    default-role:
+      name: sso_viewer
+      description: "Read-only access for new SSO users"
       permissions:
-        FLOW:
-          - VIEW
-          - LIST
-          - CREATE
-          - UPDATE
-          - DELETE
-          - EXECUTE
-          - DISABLE
-          - ENABLE
-          - VALIDATE
-          - EXPORT
-          - IMPORT
-        EXECUTION:
-          - VIEW
-          - LIST
-          - UPDATE
-          - DELETE
-          - RESTART
-          - KILL
-          - REPLAY
-          - PAUSE
-          - RESUME
-          - CHANGE_LABELS
-          - ACCESS_LOGS
-          - ACCESS_OUTPUTS
-          - ACCESS_FILES
-          - EXPORT
-          - UNQUEUE
-          - FORCE_RUN
-          - FOLLOW
-        NAMESPACE:
-          - VIEW
-          - LIST
-          - CREATE
-          - UPDATE
-          - DELETE
-          - MANAGE_FILES
-        SECRET: ["VIEW", "LIST", "UPDATE", "DELETE"]
-        KVSTORE: ["VIEW", "LIST", "CREATE", "UPDATE", "DELETE"]
-        BLUEPRINT: ["VIEW", "LIST", "CREATE", "UPDATE", "DELETE"]
-        ROLE: ["VIEW", "LIST", "CREATE", "UPDATE", "DELETE"]
-        GROUP: ["VIEW", "LIST", "CREATE", "UPDATE", "DELETE", "MANAGE_MEMBERS"]
-        USER: ["VIEW", "LIST", "CREATE", "UPDATE", "DELETE", "MANAGE_GROUP_MEMBERSHIP"]
-        BINDING: ["VIEW", "LIST", "CREATE", "DELETE"]
-        AUDITLOG: ["VIEW", "LIST", "EXPORT"]
-  ee:
-    tenants:
-      enabled: true
-      defaultTenant: false
+        FLOW: ["VIEW", "LIST"]
+        EXECUTION: ["VIEW", "LIST"]
 ```
 
-:::alert{type="info"}
-Place `defaultRole` under `kestra.security`, not under `micronaut.security`. The example above grants broad access — adjust the action lists to match the permissions your users actually need in production.
-:::
+To give users more access, bind roles to the groups they belong to in Entra ID instead. See [Group sync](../index.md#group-sync) and [Default role](../../../../configuration/05.security-and-secrets/index.md#default-role).

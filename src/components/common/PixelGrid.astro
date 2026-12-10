@@ -20,8 +20,7 @@ const { rows, cell = 13, gap = 4, mask = "none" } = Astro.props
         style={`--rows: ${rows}; --cell: ${cell}px; --gap: ${gap}px`}
         data-rows={rows}
         data-pitch={cell + gap}
-    >
-    </div>
+    ></div>
 </div>
 
 <script>
@@ -31,22 +30,34 @@ const { rows, cell = 13, gap = 4, mask = "none" } = Astro.props
         const grid = root.querySelector<HTMLElement>(".cells")!
         const rows = Number(grid.dataset.rows)
         const pitch = Number(grid.dataset.pitch)
-        const width = Math.max(window.innerWidth, screen.width)
-        const count = Math.ceil(width / pitch) + 2
-
         let seed = 7
         const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647
         const cells: HTMLElement[] = []
-        const fragment = document.createDocumentFragment()
-        for (let i = 0; i < count * rows; i++) {
-            const r = next()
-            const level = r < 0.74 ? 0 : r < 0.91 ? 1 : r < 0.98 ? 2 : 3
-            const span = document.createElement("span")
-            span.className = `l${level}`
-            cells.push(span)
-            fragment.append(span)
+        let count = 0
+
+        const fill = () => {
+            const width = Math.max(window.innerWidth, screen.width)
+            const needed = Math.ceil(width / pitch) + 2
+            if (needed <= count) return
+            const fragment = document.createDocumentFragment()
+            for (let i = count * rows; i < needed * rows; i++) {
+                const r = next()
+                const level = r < 0.74 ? 0 : r < 0.91 ? 1 : r < 0.98 ? 2 : 3
+                const span = document.createElement("span")
+                span.className = `l${level}`
+                cells.push(span)
+                fragment.append(span)
+            }
+            grid.appendChild(fragment)
+            count = needed
         }
-        grid.appendChild(fragment)
+        fill()
+        addEventListener("resize", fill, { passive: true })
+        document.addEventListener(
+            "astro:before-swap",
+            () => removeEventListener("resize", fill),
+            { once: true },
+        )
         if (reduced()) return
 
         const section = root.closest("section") ?? root.parentElement!
