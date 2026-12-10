@@ -51,13 +51,13 @@ export const menus: Menu[] = [
                             tag: "Open Source",
                         },
                         {
-                            title: "Enterprise",
+                            title: "Kestra Enterprise",
                             description:
                                 "SSO, RBAC, audit logs, multi-tenancy and SLA-backed support",
                             link: "/enterprise",
                         },
                         {
-                            title: "Cloud",
+                            title: "Kestra Cloud",
                             description:
                                 "Managed Kestra, production-ready from day one",
                             link: "/cloud",
@@ -85,8 +85,8 @@ export const menus: Menu[] = [
                 link: "/blogs/release-2-1",
             },
             {
-                title: "VMware price increase a challenge?",
-                description: "Replace vRA and vRO easily and save",
+                title: "Leaving VMware vRA?",
+                description: "Migrate vRA and vRO workflows",
                 link: "/blogs/leaving-vra-without-the-big-rewrite",
             },
             {
