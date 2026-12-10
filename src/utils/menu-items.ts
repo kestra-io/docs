@@ -87,17 +87,17 @@ export const menus: Menu[] = [
             {
                 title: "Leaving VMware vRA?",
                 description: "Migrate vRA and vRO workflows",
-                link: "/blogs/leaving-vra-without-the-big-rewrite",
+                link: "/resources/migration/vra",
+            },
+            {
+                title: "Leaving AWX or AAP?",
+                description: "Migrate Ansible jobs to Kestra",
+                link: "/resources/migration/awx",
             },
             {
                 title: "Kestra and your tech?",
                 description: "Browse integrations by tool",
                 link: "/orchestration",
-            },
-            {
-                title: "Compare with our competitors",
-                description: "How does Kestra stack up against others",
-                link: "/vs",
             },
         ],
     },
