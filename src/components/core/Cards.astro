@@ -9,7 +9,7 @@ interface Card {
     logo?: ImageMetadata
     title: string
     text?: string
-    rows?: { label: string; value: string }[]
+    rows?: { label: string; value: string; href?: string }[]
     href?: string
     link?: string
 }
@@ -53,7 +53,13 @@ const { id, cards } = Astro.props
                             {card.rows.map((row) => (
                                 <div>
                                     <dt>{row.label}</dt>
-                                    <dd>{row.value}</dd>
+                                    <dd>
+                                        {row.href ? (
+                                            <a href={row.href}>{row.value}</a>
+                                        ) : (
+                                            row.value
+                                        )}
+                                    </dd>
                                 </div>
                             ))}
                         </dl>
@@ -154,6 +160,16 @@ const { id, cards } = Astro.props
         font-size: $font-size-md;
         font-weight: 600;
         color: var(--ks-content-primary);
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+
+            &:hover {
+                color: var(--ks-content-link);
+            }
+        }
     }
 
     li > :global(.arrow-link) {
