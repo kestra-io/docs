@@ -39,6 +39,8 @@ Smaller changes to existing behavior that don't need a migration guide.
 - **MCP OAuth sign-in creates users (EE)**: a user connecting to an `OAUTH` MCP server without a Kestra account is created on their first connection if one of their groups exists in Kestra, a tenant has a default role, or they have a pending invitation. Their groups sync from the token, as with an SSO login. Before, they were rejected. [Docs](../../../ai-orchestration/03.mcp-server/index.md#configuring-oauth-authentication)
 - **Debug Expression blocks functions that act as the flow**: `http()`, `subflow()`, and, in the Enterprise Edition, `credential()` and `oidcToken()` are no longer available in **Debug Expression**, which runs with the execution's access. Flows still use them. [Docs](../../../09.ui/02.executions/index.md#inputoutput)
 
+- **Stricter HTTP allowed and denied lists**: when `kestra.tasks.http.allowed-list` or `denied-list` is set, a `Host` header must match the host of the URI. A request path that a server could read in more than one way never matches an allowed entry with a path, and always matches a denied entry. The denied list also blocks the unspecified address and other forms of a denied IPv4 address. Errors no longer show the address a host resolves to. [Docs](../../../security-hardening/index.md#matching-rules)
+
 ## Breaking changes
 
 Each breaking change has a dedicated migration guide. See the [2.2 migration guide](../../../11.migration-guide/v2.2.0/index.mdx) for the full overview.
