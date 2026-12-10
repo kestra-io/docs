@@ -1,0 +1,63 @@
+---
+/**
+ * Renders the Kestra release support table, splitting releases into
+ * "supported" and "ended" from their dates at build time, so a row moves
+ * to end of life without anyone editing the page.
+ *
+ * Support rules (see the Releases & LTS Policy page):
+ * - LTS: supported for 1 year from its release date.
+ * - Feature: supported until the next release ships.
+ * A row can set `supportEnds` (YYYY-MM-DD) to override the computed date.
+ */
+import {
+    releaseNotesUrl,
+    releaseRows,
+    releaseStatus,
+    releaseSupportMonth,
+    type Release,
+} from "~/utils/docMarkdownComponents"
+
+interface Props {
+    releases: Release[]
+    show: "supported" | "ended"
+}
+
+const { releases, show } = Astro.props
+
+const visible = releaseRows(releases, show, new Date().toISOString().slice(0, 10))
+---
+
+{
+    visible.length === 0 ? (
+        <p>{show === "supported" ? "No supported releases." : "No end-of-life releases."}</p>
+    ) : (
+        <table class="table table-dark">
+            <thead>
+                <tr>
+                    <th>Version</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Released</th>
+                    <th>{show === "supported" ? "Support ends" : "Support ended"}</th>
+                    <th>Release notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {visible.map((row) => (
+                    <tr>
+                        <td>
+                            <strong>{row.version}</strong>
+                        </td>
+                        <td>{row.type}</td>
+                        <td>{releaseStatus(row)}</td>
+                        <td>{row.released}</td>
+                        <td>{releaseSupportMonth(row)}</td>
+                        <td>
+                            <a href={releaseNotesUrl(row.version)}>GitHub release</a>
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    )
+}

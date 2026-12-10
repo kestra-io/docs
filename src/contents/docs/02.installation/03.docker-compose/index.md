@@ -12,6 +12,8 @@ Start Kestra with a PostgreSQL database backend by using a Docker Compose file.
   <iframe src="https://www.youtube.com/embed/SGL8ywf3OJQ?si=Ww-JsVKvceR_n08j" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
+Use Docker Compose for persistent local development, a shared staging server, or a single-VM production setup with an external database. Docker Compose runs on one host, so it doesn't provide high availability. For deployments that need to scale components independently, use [Kubernetes](../03.kubernetes/index.md).
+
 ## Prerequisites
 
 - Install [Docker](https://docs.docker.com/compose/install/) before you begin.
@@ -52,7 +54,7 @@ docker login registry.kestra.io --username $LICENSEID --password $FINGERPRINT
 ```
 
 Use `registry.kestra.io/docker/kestra-ee:latest` for the newest image, or pin a specific version such as `registry.kestra.io/docker/kestra-ee:v1.0`. See the [Enterprise documentation](../../07.enterprise/index.mdx) and [configuration requirements](../../07.enterprise/05.instance/index.mdx) for deployment prerequisites.
-Compare editions in [Open Source vs Enterprise](../../oss-vs-paid/index.md) if you are deciding between versions.
+Compare editions on the [pricing page](/pricing) if you are deciding between versions.
 :::
 
 ### Adjusting the configuration

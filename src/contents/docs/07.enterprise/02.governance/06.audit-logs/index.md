@@ -45,6 +45,14 @@ The icon in the **Changes** column opens the full diff for that event, showing t
 
 To open a diff, you need `VIEW` on the audited resource in its namespace, not only `AUDITLOG` permissions. Some resource types need a tenant-wide grant or an instance owner. See the `AUDITLOG` entry in the [permissions reference](../../03.auth/rbac/permissions-reference/index.md) for the full rules.
 
+## Resumes and approval decisions
+
+When someone resumes a paused execution, decides on an [Approval](../../../05.workflow-components/23.approvals/index.md) task, or cancels an approval request, the audit log entry records the task, the decision, the resulting state, and the reviewer's input values. `SECRET` inputs are masked. Users with `AUDITLOG` `VIEW` on the namespace can read these values, as they can already read execution inputs in the [full diff view](#full-diff-view).
+
+When the action comes from an [App](../../04.scalability/apps/index.md), the entry records the user who made the request and their IP address, plus the impersonating user if there is one.
+
+With the Elasticsearch backend, entries written before the upgrade to 2.1 aren't reindexed, so filters on these values only match newer entries.
+
 ## Filtering audit logs
 
 The **Add filters** button opens the Advanced filter dialog. Multiple conditions can be combined; for example, Interval (Last 7 days) and Resource type (NAMESPACE):

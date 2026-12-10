@@ -32,6 +32,8 @@ interface Props {
     layers?: boolean
     actions?: boolean
     light?: boolean
+    squares?: boolean
+    headingId?: string
 }
 
 const DEFAULT_FEATURES: Feature[] = [
@@ -62,7 +64,11 @@ const {
     layers = true,
     actions = true,
     light = false,
+    squares = true,
+    headingId = "enterprise",
 } = Astro.props
+const hasVisual = Astro.slots.has("visual")
+const hasActions = Astro.slots.has("actions")
 
 const ROOT = "acme"
 const NAMESPACES = [
@@ -167,11 +173,11 @@ const ago = (seconds: number) =>
 
 const BACKENDS = {
     repository: [
-        { id: "jdbc", name: "JDBC" },
+        { id: "jdbc", name: "PostgreSQL", plugin: "jdbc.postgresql" },
         { id: "elasticsearch", name: "Elasticsearch", plugin: "elasticsearch" },
     ],
     queue: [
-        { id: "jdbc", name: "JDBC" },
+        { id: "jdbc", name: "PostgreSQL", plugin: "jdbc.postgresql" },
         { id: "redis", name: "Redis", plugin: "redis" },
         { id: "rabbitmq", name: "RabbitMQ", plugin: "amqp" },
         { id: "kafka", name: "Kafka", plugin: "kafka" },
@@ -186,7 +192,7 @@ const SETUPS = [
 const icons = Object.fromEntries(
     await Promise.all(
         [...BACKENDS.repository, ...BACKENDS.queue]
-            .filter((backend) => backend.plugin)
+            .filter((backend) => FEATURES.length > 0 && backend.plugin)
             .map(async (backend) => {
                 try {
                     const response = await fetch(
@@ -214,10 +220,10 @@ const WORKERS = [
 
 <section
     class:list={["enterprise", light ? "light" : "surface-dark"]}
-    aria-labelledby="enterprise"
+    aria-labelledby={headingId}
     data-header-dark={light ? undefined : ""}
 >
-    {
+    {squares &&
         ["left", "right"].map((side) => (
             <svg
                 class:list={["squares", side]}
@@ -274,13 +280,12 @@ const WORKERS = [
                     )
                 })}
             </svg>
-        ))
-    }
+        ))}
     <div class="container-xl">
-        <div class="grid">
-            <header class:list={["head", { solo: !layers }]}>
+        <div class:list={["grid", { bare: FEATURES.length === 0 }]}>
+            <header class:list={["head", { solo: !layers && !hasVisual }]}>
                 <div>
-                    <h2 id="enterprise">
+                    <h2 id={headingId}>
                         <slot name="title">
                             <span>Achieve more with</span>{" "}
                             <em>Kestra Enterprise.</em>
@@ -294,25 +299,34 @@ const WORKERS = [
                             cloud or air-gapped.
                         </slot>
                     </p>
-                    {
-                        actions && (
-                            <div class="actions">
-                                <a href="/enterprise" class="btn-solid">
-                                    Explore Enterprise
-                                </a>
-                                <a href="/demo" class="btn-ghost">
-                                    Book a demo
-                                </a>
-                            </div>
-                        )
-                    }
+                    {hasActions && (
+                        <div class="actions">
+                            <slot name="actions" />
+                        </div>
+                    )}
+                    {actions && !hasActions && (
+                        <div class="actions">
+                            <a href="/enterprise" class="btn-solid">
+                                Explore Enterprise
+                            </a>
+                            <a href="/demo" class="btn-ghost">
+                                Book a demo
+                            </a>
+                        </div>
+                    )}
                 </div>
-                {layers && <EnterpriseLayers />}
+                {hasVisual ? (
+                    <div class="visual">
+                        <slot name="visual" />
+                    </div>
+                ) : (
+                    layers && <EnterpriseLayers />
+                )}
             </header>
 
-            <ul class="features">
-                {
-                    FEATURES.map((feature) => (
+            {FEATURES.length > 0 && (
+                <ul class="features">
+                    {FEATURES.map((feature) => (
                         <li>
                             <div class="stage" aria-hidden="true">
                                 <div
@@ -532,7 +546,10 @@ const WORKERS = [
                                             class="glimpse-body notes"
                                             data-audit
                                         >
-                                            <span class="defs" aria-hidden="true">
+                                            <span
+                                                class="defs"
+                                                aria-hidden="true"
+                                            >
                                                 {Object.values(
                                                     ACTION_ICONS,
                                                 ).map((icon) => (
@@ -854,9 +871,10 @@ const WORKERS = [
                                 <p class="text">{feature.text}</p>
                             </div>
                         </li>
-                    ))
-                }
-            </ul>
+                    ))}
+                </ul>
+            )}
+            <slot />
         </div>
     </div>
 </section>
@@ -886,15 +904,23 @@ const WORKERS = [
             z-index: 1;
         }
 
-        &::before {
+        &::before,
+        &::after {
             content: "";
             position: absolute;
-            top: 0;
             left: 0;
             right: 0;
             height: 1px;
             background: var(--rule-color);
             pointer-events: none;
+        }
+
+        &::before {
+            top: 0;
+        }
+
+        &::after {
+            bottom: 0;
         }
     }
 
@@ -905,7 +931,8 @@ const WORKERS = [
         background: var(--ks-background-body);
         color: var(--ks-content-primary);
 
-        &::before {
+        &::before,
+        &::after {
             display: none;
         }
 
@@ -1002,6 +1029,22 @@ const WORKERS = [
         @include media-breakpoint-down(xl) {
             border-inline: 0;
         }
+
+        &.bare::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--rule-color);
+            pointer-events: none;
+        }
+    }
+
+    .head .visual {
+        display: grid;
+        place-items: center;
     }
 
     .head {
@@ -1058,6 +1101,10 @@ const WORKERS = [
             color: rgba(255, 255, 255, 0.6);
             text-wrap: pretty;
         }
+    }
+
+    .head p:empty {
+        display: none;
     }
 
     .actions {

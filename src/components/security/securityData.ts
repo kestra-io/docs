@@ -295,7 +295,7 @@ export const FAQ_ITEMS = [
     },
     {
         question: "Is Kestra GDPR compliant, and do you offer a DPA?",
-        answer: "Yes. GDPR Article 5 requirements are audited within the same report as our SOC 2. A Data Processing Agreement is available on request.",
+        answer: 'Yes. GDPR Article 5 requirements are audited within the same report as our SOC 2. The Kestra Cloud <a href="/data-processing-agreement">Data Processing Agreement</a> is public, and the current subprocessor list is in the <a href="/trust" target="_blank" rel="noopener">Trust Center</a>.',
     },
     {
         question: "Does Kestra support SSO and SCIM?",

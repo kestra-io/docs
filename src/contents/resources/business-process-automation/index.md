@@ -83,7 +83,7 @@ When a new invoice arrives in a designated inbox, a BPA workflow can automatical
 
 ### Modernizing HR request management and employee lifecycle processes
 
-From new hire onboarding to offboarding, BPA can manage the entire employee lifecycle. This includes provisioning equipment, granting system access, managing payroll setup, and handling vacation requests. A common use case is building automated [approval processes](/docs/use-cases/approval-processes) for leave requests, which can be modeled with clear, auditable steps.
+From new hire onboarding to offboarding, BPA can manage the entire employee lifecycle. This includes provisioning equipment, granting system access, managing payroll setup, and handling vacation requests. A common use case is building automated [approval processes](/docs/workflow-components/approvals) for leave requests, which can be modeled with clear, auditable steps.
 
 ### Orchestrating IT and infrastructure provisioning workflows
 

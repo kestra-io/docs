@@ -1,9 +1,10 @@
 ---
+import { Icon } from "astro-icon/components"
 import BlockTitle from "~/components/enterprise/BlockTitle.astro"
 
-const EDITIONS = ["Kestra Core", "Kestra Cloud", "Kestra Enterprise"]
+const DEFAULT_COLUMNS = ["Kestra Core", "Kestra Cloud", "Kestra Enterprise"]
 
-const ROWS: { label: string; values: string[] }[] = [
+const DEFAULT_ROWS: { label: string; values: string[] }[] = [
     { label: "Who operates", values: ["You", "Kestra", "You"] },
     {
         label: "Where it runs",
@@ -26,15 +27,40 @@ const ROWS: { label: string; values: string[] }[] = [
         values: ["Open Source", "Usage-based", "Instance-based"],
     },
 ]
+
+interface Props {
+    headingId?: string
+    title?: string
+    blockTitle?: string
+    columns?: string[]
+    rows?: { label: string; values: string[] }[]
+    more?: { label: string; href: string } | { label: string; href: string }[]
+    // Text before the links when `more` is a list.
+    moreLead?: string
+}
+
+const {
+    headingId = "how-to-choose",
+    title = "How to choose",
+    blockTitle = title.toUpperCase(),
+    columns = DEFAULT_COLUMNS,
+    rows = DEFAULT_ROWS,
+    more,
+    moreLead,
+} = Astro.props
 ---
 
-<section class="pricing-choose surface-dark" aria-labelledby="how-to-choose">
+<section
+    class="pricing-choose surface-dark"
+    aria-labelledby={headingId}
+    style={`--cols: ${columns.length}`}
+>
     <div class="container-xl">
         <div class="rails">
             <header>
-                <h2 id="how-to-choose">
-                    <span class="visually-hidden">How to choose</span>
-                    <BlockTitle text="HOW TO CHOOSE" prefix="pricing-choose" />
+                <h2 id={headingId}>
+                    <span class="visually-hidden">{title}</span>
+                    <BlockTitle text={blockTitle} prefix={headingId} />
                 </h2>
             </header>
             <div class="scroll">
@@ -42,13 +68,13 @@ const ROWS: { label: string; values: string[] }[] = [
                     <thead>
                         <tr>
                             <td></td>
-                            {EDITIONS.map((edition) => (
+                            {columns.map((edition) => (
                                 <th scope="col">{edition}</th>
                             ))}
                         </tr>
                     </thead>
                     <tbody>
-                        {ROWS.map((row) => (
+                        {rows.map((row) => (
                             <tr>
                                 <th scope="row">{row.label}</th>
                                 {row.values.map((value) => (
@@ -60,11 +86,11 @@ const ROWS: { label: string; values: string[] }[] = [
                 </table>
             </div>
             <ul class="cards">
-                {EDITIONS.map((edition, idx) => (
-                    <li class:list={{ featured: idx === EDITIONS.length - 1 }}>
+                {columns.map((edition, idx) => (
+                    <li class:list={{ featured: idx === columns.length - 1 }}>
                         <h3>{edition}</h3>
                         <dl>
-                            {ROWS.map((row) => (
+                            {rows.map((row) => (
                                 <div>
                                     <dt>{row.label}</dt>
                                     <dd>{row.values[idx]}</dd>
@@ -74,6 +100,21 @@ const ROWS: { label: string; values: string[] }[] = [
                     </li>
                 ))}
             </ul>
+            {more && !Array.isArray(more) && (
+                <a href={more.href} class="more">
+                    {more.label} <Icon name="mdi:arrow-right" />
+                </a>
+            )}
+            {Array.isArray(more) && (
+                <p class="more-links">
+                    {moreLead}
+                    {more.map((link) => (
+                        <a href={link.href}>
+                            {link.label} <Icon name="mdi:arrow-right" />
+                        </a>
+                    ))}
+                </p>
+            )}
         </div>
     </div>
 </section>
@@ -114,6 +155,32 @@ const ROWS: { label: string; values: string[] }[] = [
         }
     }
 
+    .more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 2rem var(--inset) 0;
+        font-weight: 600;
+        color: var(--ks-content-link);
+    }
+
+    .more-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        margin: 2rem var(--inset) 0;
+        color: var(--ks-content-secondary);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+            color: var(--ks-content-link);
+        }
+    }
+
     .scroll {
         position: relative;
         overflow-x: auto;
@@ -141,7 +208,7 @@ const ROWS: { label: string; values: string[] }[] = [
                 position: absolute;
                 inset: 0 0 0 auto;
                 z-index: 1;
-                width: 26%;
+                width: calc(78% / var(--cols, 3));
                 border-radius: 1rem;
                 background: linear-gradient(
                     180deg,
@@ -214,6 +281,7 @@ const ROWS: { label: string; values: string[] }[] = [
         padding-bottom: 2.5rem;
     }
 
+
     .cards {
         display: none;
         margin: 0;
@@ -280,6 +348,7 @@ const ROWS: { label: string; values: string[] }[] = [
             color: var(--ks-content-primary);
         }
     }
+
 
     @keyframes pricing-choose-glow {
         from {

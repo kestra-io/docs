@@ -1,7 +1,7 @@
 ---
 title: "Asset Tasks, Triggers, and Functions Reference"
 h1: Asset Triggers, Tasks, Functions, and Exporters
-description: Reference for Kestra asset triggers (EventTrigger, FreshnessTrigger), asset tasks (Set, List, Delete, PurgeAssets, Acquire, Release), the assets() Pebble function, and AssetShipper exporters.
+description: Reference for Kestra asset triggers (EventTrigger, FreshnessTrigger, TtlTrigger), asset tasks (Set, List, Delete, PurgeAssets, Acquire, Release), the assets() Pebble function, and AssetShipper exporters.
 sidebarTitle: Tasks and Triggers
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
@@ -18,20 +18,22 @@ For how to attach assets to a task, see the [asset declaration reference](../01.
 | --- | --- | --- | --- |
 | [`EventTrigger`](#eventtrigger) | Trigger | `io.kestra.plugin.ee.assets.EventTrigger` | Start a flow when an asset is created, updated, deleted, or used |
 | [`FreshnessTrigger`](#freshnesstrigger) | Trigger | `io.kestra.plugin.kestra.ee.assets.FreshnessTrigger` | Start a flow when assets haven't been updated for too long |
+| [`TtlTrigger`](#ttltrigger) | Trigger | `io.kestra.plugin.ee.assets.TtlTrigger` | Start a flow once when an asset's TTL is about to pass or has passed |
 | [`Set`](#set) | Task | `io.kestra.plugin.kestra.ee.assets.Set` | Create an asset as its own step |
 | [`List`](#list) | Task | `io.kestra.plugin.kestra.ee.assets.List` | Query assets during an execution |
 | [`Delete`](#delete) | Task | `io.kestra.plugin.kestra.ee.assets.Delete` | Delete an asset |
-| [`PurgeAssets`](#purgeassets) | Task | `io.kestra.plugin.kestra.ee.assets.PurgeAssets` | Hard-delete old assets, usages, and lineage events |
+| [`PurgeAssets`](#purgeassets) | Task | `io.kestra.plugin.kestra.ee.assets.PurgeAssets` | Hard-delete old assets and asset usage records |
 | [`Acquire`](#acquire-and-release) | Task | `io.kestra.plugin.kestra.ee.locks.Acquire` | Lock an asset against writes from other executions |
 | [`Release`](#acquire-and-release) | Task | `io.kestra.plugin.kestra.ee.locks.Release` | Release a lock this execution holds |
+| [`asset()`](#asset-pebble-function) | Pebble function | — | Read one asset by ID, such as the asset picked in an `ASSET` input |
 | [`assets()`](#assets-pebble-function) | Pebble function | — | Look up assets inside any expression, including dynamic inputs |
 | [`AssetShipper`](#assetshipper) | Task | `io.kestra.plugin.ee.assets.AssetShipper` | Export lineage events to OpenLineage or a file |
 
-`EventTrigger` and `AssetShipper` run inside Kestra. The tasks and the `FreshnessTrigger` from the `io.kestra.plugin.kestra.ee` package call the Kestra API, so they accept the [connection properties](#connection-properties-for-api-based-tasks) described at the end of this page.
+`EventTrigger`, `TtlTrigger`, and `AssetShipper` run inside Kestra. The tasks and the `FreshnessTrigger` from the `io.kestra.plugin.kestra.ee` package call the Kestra API, so they accept the [connection properties](#connection-properties-for-api-based-tasks) described at the end of this page.
 
 ## Metadata queries
 
-`EventTrigger`, `FreshnessTrigger`, `List`, and `PurgeAssets` accept a `metadataQuery` list. Each entry compares one top-level metadata key with a value:
+`EventTrigger`, `FreshnessTrigger`, `TtlTrigger`, `List`, and `PurgeAssets` accept a `metadataQuery` list. Each entry compares one top-level metadata key with a value:
 
 | Property | Description |
 | --- | --- |
@@ -66,6 +68,7 @@ Filters such as `assetType` and `types` compare the full type string exactly. To
 | `namespace` | No | Only react to assets in this exact namespace. Child namespaces and Global assets don't match. |
 | `assetType` | No | Only react to assets of this exact type. |
 | `metadataQuery` | No | Only react to assets whose metadata matches. See [Metadata queries](#metadata-queries). |
+| `onlyOnChange` | No | Only react when `metadataQuery` is matched after a write and wasn't before it. Defaults to `false`. See [Start a flow only on a change](#start-a-flow-only-on-a-change). |
 
 Kestra emits each event in these situations:
 
@@ -76,7 +79,7 @@ Kestra emits each event in these situations:
 | `DELETED` | An asset is deleted or purged. |
 | `USED` | A task declares the asset as an input or an output. Kestra emits `USED` for every such task run, including failed ones. |
 
-An `UPDATED` event from a task carries the asset as the task declared it, not the merged stored asset. If the task leaves out `namespace` or a metadata key, the event doesn't have it either, so a trigger that filters on `namespace` or `metadataQuery` doesn't match. Declare the filtered fields on every output that should start the flow.
+An `UPDATED` event includes the asset as it's stored after the write, with its namespace and every metadata key, even when the task declared only some of them. An asset declared as a task output is written twice: when its task run starts, with the status `pending` or `updating`, and when it ends. Kestra emits an event both times, so without `onlyOnChange`, a flow can be started twice by one task run.
 
 The execution exposes the asset that matched as `trigger.asset`:
 
@@ -92,6 +95,7 @@ The execution exposes the asset that matched as `trigger.asset`:
 | `trigger.asset.updated` | When the asset was last written |
 | `trigger.asset.event` | Event that started the execution |
 | `trigger.asset.eventTime` | When the event occurred |
+| `trigger.asset.previous` | The asset before the write, with the same fields. Only set with `onlyOnChange`, and empty on `CREATED` |
 
 This flow starts whenever a staging `Table` asset in `company.data` is created or updated:
 
@@ -118,7 +122,42 @@ triggers:
         value: staging
 ```
 
-For a complete walkthrough, see [Run a flow when a table changes](../../../../15.how-to-guides/asset-event-triggers/index.md).
+For complete walkthroughs, see [Run a flow when a table changes](../../../../15.how-to-guides/asset-event-triggers/index.md) and [Trigger flows on each phase of a VM's lifecycle](../../../../15.how-to-guides/asset-vm-lifecycle-phases/index.md).
+
+### Start a flow only on a change
+
+:::badge{version=">=2.2" editions="EE,Cloud"}
+:::
+
+With `onlyOnChange: true`, the flow is started when `metadataQuery` is matched after a write and wasn't before it. Kestra doesn't start it again on later writes with the same matching values, such as an owner change or a TTL extension.
+
+- A task that declares the asset as an output is compared once, when its task run ends, with the asset from before the task run. Kestra doesn't start the flow on the write at the start of the task run, after a failed task run that restored the asset, or after a failed creation.
+- A write outside a task run, such as an update through the API, is compared with the asset before that write.
+- Two updates of the same asset at the same moment outside a task run, such as two API updates, are each compared with the same asset from before, so the flow can be started twice.
+
+It applies to `CREATED` and `UPDATED`. With `UPDATED` in `events`, `metadataQuery` is required. The asset from before the write is available as `trigger.asset.previous`. In [Trigger Flows on Each Phase of a VM's Lifecycle](../../../../15.how-to-guides/asset-vm-lifecycle-phases/index.md), a flow is started this way for each lifecycle phase.
+
+```yaml
+id: post_provisioning
+namespace: company.infra
+
+tasks:
+  - id: log_transition
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ trigger.asset.id }}: {{ trigger.asset.previous.metadata.phase }} → {{ trigger.asset.metadata.phase }}"
+
+triggers:
+  - id: phase_changed
+    type: io.kestra.plugin.ee.assets.EventTrigger
+    assetType: io.kestra.plugin.ee.assets.VM
+    events:
+      - UPDATED
+    metadataQuery:
+      - field: phase
+        type: EQUAL_TO
+        value: post-provisioning
+    onlyOnChange: true
+```
 
 ## FreshnessTrigger
 
@@ -185,9 +224,113 @@ triggers:
 
 For a complete walkthrough, see [Detect and refresh stale data](../../../../15.how-to-guides/asset-freshness/index.md).
 
+## TtlTrigger
+
+`io.kestra.plugin.ee.assets.TtlTrigger` starts a flow when an asset's [`ttl`](../01.declare-assets/index.md#lifecycle-fields) enters a warning window or has passed. It starts the flow at most once per window. Repeated checks don't restart it, and changing the TTL resets the windows.
+
+| Property | Required | Description |
+| --- | --- | --- |
+| `on` | Yes | `EXPIRING` fires once when the TTL enters the warning window. `EXPIRED` fires once when the TTL has passed. |
+| `expiresWithin` | With `EXPIRING` | The warning window as an ISO 8601 duration, for example `P3D`. Required with `EXPIRING`, not allowed with `EXPIRED`. |
+| `assetId` | No | Only react to this asset ID. |
+| `namespace` | No | Only react to assets in this exact namespace. |
+| `assetType` | No | Only react to assets of this exact type. Defaults to deployments. |
+| `metadataQuery` | No | Only react to assets whose metadata matches. See [Metadata queries](#metadata-queries). |
+
+The execution exposes:
+
+| Variable | Description |
+| --- | --- |
+| `trigger.asset` | The asset whose TTL is expiring or has expired |
+| `trigger.asset.id` | The asset ID |
+| `trigger.asset.ttl` | The TTL as an ISO 8601 UTC timestamp with milliseconds, for example `2026-12-01T00:00:00.000Z` |
+| `trigger.asset.owner` | The asset's owner, for example `user:alice` or `group:ops` |
+| `trigger.asset.status` | The asset's lifecycle status, for example `active` |
+| `trigger.on` | `EXPIRING` or `EXPIRED` |
+
+`TtlTrigger` has no `interval` property. A single instance-wide checker evaluates every `TtlTrigger`, once an hour by default. To change the interval, see [Asset TTL checks](../../../../configuration/06.enterprise-and-advanced/index.md#asset-ttl-checks-kestraassetsttl-check).
+
+This flow warns 7 days and 1 day before any deployment expires:
+
+```yaml
+id: ttl_warning
+namespace: company.infra
+
+tasks:
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ trigger.asset.id }} expires on {{ trigger.asset.ttl }}"
+
+triggers:
+  - id: warn_7_days
+    type: io.kestra.plugin.ee.assets.TtlTrigger
+    on: EXPIRING
+    expiresWithin: P7D
+  - id: warn_1_day
+    type: io.kestra.plugin.ee.assets.TtlTrigger
+    on: EXPIRING
+    expiresWithin: P1D
+```
+
+This flow acts the moment a specific deployment expires:
+
+```yaml
+id: retire_staging_cluster
+namespace: company.infra
+
+tasks:
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ trigger.asset.id }} has expired"
+
+triggers:
+  - id: expired
+    type: io.kestra.plugin.ee.assets.TtlTrigger
+    on: EXPIRED
+    namespace: company.infra
+    assetId: staging-cluster-eu
+```
+
+### Owner notifications
+
+The TTL check also notifies the asset's `owner` in the app, once per window:
+
+- **Expiring**: sent only when an `EXPIRING` trigger starts a flow for the asset.
+- **Expired**: sent when the TTL has passed, even if no flow reacts. This applies to every asset type, not only deployments.
+
+Clicking the notification opens the asset.
+
+Kestra resolves `owner` to the users to notify:
+
+| `owner` value | Resolved as |
+| --- | --- |
+| `user:<name>` | A user, matched by username, then by ID |
+| `group:<name>` | A group in the tenant, matched by name, then by ID. Every member is notified. |
+| `<name>` | A user first, then a group if no user matches |
+
+If `owner` matches no user or group, such as free text, no one is notified.
+
+### TTL flow levels
+
+On a deployment's **TTL & Lease** card, **On expiring** and **On expired** open a TTL flow at one of three levels. TTL flows live in the [system namespace](../../../../06.concepts/system-flows/index.md), and Kestra identifies each level by its flow ID:
+
+| Level | Menu entry | `EXPIRING` flow ID | Prefilled filter |
+| --- | --- | --- | --- |
+| One deployment | **Edit for this deployment** | `ttl_expiring_asset_<assetId>` | `assetId` |
+| One namespace | **Edit for namespace `<namespace>`** | `ttl_expiring_namespace_<namespace>` | `namespace` |
+| All deployments | **Edit for all deployments** | `ttl_expiring` | None |
+
+`EXPIRED` flows follow the same pattern with `ttl_expired` in place of `ttl_expiring`. If an asset ID or namespace contains characters that aren't allowed in a flow ID, or the ID would exceed 100 characters, Kestra sanitizes it and appends a hash. Create those flows from the menu rather than by hand. A deployment without a namespace has no namespace level.
+
+For each asset, Kestra starts only the most specific level that exists. For example, if both `ttl_expiring_namespace_company.infra` and `ttl_expiring` exist, deployments in `company.infra` start only the namespace-level flow. A level flow must contain a `TtlTrigger`, and that trigger's filters apply on top of the level. `TtlTrigger` flows with other IDs, or outside the system namespace, aren't part of this hierarchy and start whenever their trigger matches.
+
+When a level has no flow yet, the menu opens the editor with a flow copied from the level in effect, or with a starter flow if no level exists. The flow is created only when you save it. Attaching a flow requires permission to create flows in the system namespace.
+
+Deleting an asset also deletes its asset-level TTL flows, `ttl_expiring_asset_<assetId>` and `ttl_expired_asset_<assetId>`.
+
 ## Set
 
-[`io.kestra.plugin.kestra.ee.assets.Set`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.set) creates an asset.
+[`io.kestra.plugin.kestra.ee.assets.Set`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.set) creates an asset, or updates it when it already exists.
 
 | Property | Required | Description |
 | --- | --- | --- |
@@ -197,8 +340,11 @@ For a complete walkthrough, see [Detect and refresh stale data](../../../../15.h
 | `displayName` | No | Human-readable name |
 | `assetDescription` | No | Markdown description |
 | `metadata` | No | Map of metadata key-value pairs |
+| `failIfExists` | No | Defaults to `true`: the task fails when an asset with the same ID already exists. Set it to `false` to update the existing asset instead. |
 
-`Set` fails if an asset with the same ID already exists. To create or update an asset as part of the work that produces it, declare it in the producing task's [`assets.outputs`](../01.declare-assets/index.md#declare-inputs-and-outputs) instead. That path updates existing assets and records lineage, which `Set` doesn't.
+With `failIfExists: false`, `Set` creates the asset when it's missing and updates it otherwise, so the flow can run more than once. On an update, the fields you set replace the stored ones, the fields you omit keep their stored values, and metadata is merged key by key. A warning lists the metadata keys whose stored value changed. A [locked](../03.manage-assets/index.md#lock-an-asset) asset can't be updated, and the task fails until the lock is released.
+
+To create or update an asset as part of the work that produces it, declare it in the producing task's [`assets.outputs`](../01.declare-assets/index.md#declare-inputs-and-outputs) instead. That path also records lineage, which `Set` doesn't.
 
 ```yaml
 id: register_customers_table
@@ -207,6 +353,7 @@ namespace: company.data
 tasks:
   - id: register
     type: io.kestra.plugin.kestra.ee.assets.Set
+    failIfExists: false
     namespace: company.data
     assetId: analytics.customers_by_country
     assetType: io.kestra.plugin.ee.assets.Table
@@ -257,15 +404,18 @@ tasks:
 
 [`io.kestra.plugin.kestra.ee.assets.Delete`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.delete) deletes one asset by its required `assetId`. Deleting an asset emits a `DELETED` event and removes the asset from the dependencies graph.
 
+By default, `Delete` fails when the asset doesn't exist. Set `failIfNotExists: false` to accept a missing asset: the task logs a warning and succeeds. Use it in cleanup flows that can run more than once.
+
 ```yaml
 - id: delete_asset
   type: io.kestra.plugin.kestra.ee.assets.Delete
   assetId: analytics.customers_by_country
+  failIfNotExists: false
 ```
 
 ## PurgeAssets
 
-[`io.kestra.plugin.kestra.ee.assets.PurgeAssets`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.purgeassets) hard-deletes assets, asset usage records, and lineage events older than a cutoff date. Locked assets are skipped.
+[`io.kestra.plugin.kestra.ee.assets.PurgeAssets`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.purgeassets) hard-deletes assets and asset usage records older than a cutoff date. Locked assets are skipped.
 
 The [purge reference](../../../../10.administrator-guide/purge/index.md#purge-assets-and-lineage-retention) lists every property and the filter combinations each record type supports. For retention strategy, see [Purging data](../../../../14.best-practices/11.purging-data/index.md#when-to-purge-assets-and-lineage).
 
@@ -292,6 +442,16 @@ If another owner already holds the lock, `Acquire` fails with HTTP 423. Add a [`
 
 For locking from the UI and how locks affect each write path, see [Lock an asset](../03.manage-assets/index.md#lock-an-asset). For a complete walkthrough, see [Prevent concurrent changes to a resource](../../../../15.how-to-guides/asset-locks/index.md).
 
+## asset() Pebble function
+
+The `asset()` function returns one asset by ID, with its current metadata. Use it to read the asset picked in an [`ASSET` input](../../../../05.workflow-components/05.inputs/index.md#asset-inputs) or returned by an `ASSET` output:
+
+```yaml
+message: "{{ asset(inputs.vm).metadata.region }}"
+```
+
+The function fails with `The asset '<id>' does not exist or is not allowed from the namespace '<namespace>'.` when the asset doesn't exist, or when the [allowed namespaces](../../07.namespace-management/index.md#allowed-namespaces) of the asset's namespace exclude the flow's namespace. Both cases return the same error, so the function doesn't reveal assets of other namespaces. An asset with no namespace can always be read.
+
 ## assets() Pebble function
 
 The `assets()` function returns the assets that match its arguments. Use it anywhere an expression is allowed, for example to fill a `SELECT` or `MULTISELECT` input with live asset IDs.
@@ -302,10 +462,12 @@ assets(id=null, type=null, namespace=null, metadata=null)
 
 | Argument | Description |
 | --- | --- |
-| `id` | Only return the asset with this ID. IDs are unique per tenant, so this returns at most one asset. |
+| `id` | Only return the asset with this ID. IDs are unique per tenant, so this returns at most one asset. Pass a list of IDs, such as the value of an `ASSET` input with `multiple: true`, to return those assets in the same order. A list can't be combined with the other arguments, and the function fails on the first ID that is missing or out of reach, with the same error as `asset()`. |
 | `type` | Only return assets of this exact type. |
-| `namespace` | Only return assets whose namespace starts with this value. This includes child namespaces, and also sibling namespaces that share the prefix: `company.infra` matches `company.infrastructure`. When omitted, the function doesn't filter by namespace. |
+| `namespace` | Only return assets in this namespace or its child namespaces: `company.infra` matches `company.infra.eu` but not `company.infrastructure`. When omitted, the function doesn't filter by namespace. |
 | `metadata` | Only return assets whose metadata contains every key-value pair in this map, for example `{"environment": "prod"}`. |
+
+The function only returns assets that the flow's namespace can reach, following the same rule as `asset()`.
 
 When you pass `namespace`, Kestra also checks [allowed namespaces](../../07.namespace-management/index.md#allowed-namespaces): if any namespace in the tenant restricts its allowed namespaces without listing the namespace you pass, the function fails with `All namespaces are not allowed`. Namespaces allow all others by default, so this only matters once you restrict them. To avoid the check, filter by `type` or `metadata` instead.
 
@@ -340,7 +502,7 @@ message: "{{ assets(id='reports.weekly_csv') | jq('.[0].metadata.path') | first 
 
 ## AssetShipper
 
-[`io.kestra.plugin.ee.assets.AssetShipper`](/plugins/core/asset-ee/io.kestra.plugin.ee.assets.assetshipper) exports asset lineage events to one or more destinations. Each lineage event describes one task run: the flow and task, the execution, the run state, and the input and output assets.
+[`io.kestra.plugin.ee.assets.AssetShipper`](/plugins/core/asset-ee/io.kestra.plugin.ee.assets.assetshipper) exports asset lineage to one or more destinations. Kestra rebuilds one lineage event per task run from the history it records when tasks read and write assets. Each event describes the flow and task, the execution, the run state, and the input and output assets.
 
 The task runs incrementally. On its first run, it exports events from the last `lookbackPeriod`. It then stores the timestamp of the last exported event in the KV Store and continues from there on the next run. Schedule it with a [`Schedule` trigger](../../../../05.workflow-components/07.triggers/01.schedule-trigger/index.md).
 
@@ -350,8 +512,8 @@ The task runs incrementally. On its first run, it exports events from the last `
 | `lookbackPeriod` | `P1D` | How far back the first run looks when no offset is stored. |
 | `offsetKey` | — | Prefix of the KV Store key that stores the offset. Set it when several `AssetShipper` tasks must keep separate offsets. |
 | `flowNamespace`, `flowId`, `taskId` | — | Only export events from this namespace, flow, or task. |
-| `assetNamespace`, `assetTypes` | — | Only export events that involve assets in this namespace or of these types. |
-| `delete` | `false` | Delete the exported records after export. |
+| `assetNamespace`, `assetTypes` | — | Only export history for assets in this exact namespace or of these types. Assets that don't match are left out of each event. |
+| `delete` | `false` | Delete the exported history after export. Usage records are kept. |
 
 Outputs: `size` (number of events exported), `endFetchedDate`, and `outputs` (one entry per exporter).
 

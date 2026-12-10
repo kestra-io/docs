@@ -440,7 +440,7 @@ The cache expires after `dependencyCacheTtl` (default `P7D`). Its key does not t
 
 ### Run it with Ansible Runner
 
-The [Ansible Runner task](/plugins/plugin-ansible/io.kestra.plugin.ansible.runner.ansiblerunner) runs the same playbook through `ansible-runner` inside an Ansible Execution Environment image. Use it when you want typed `project` and `inventory` properties instead of hand-written commands, and structured run results as task outputs. Set `containerImage` to the Execution Environment you want. This example uses `ghcr.io/ansible/community-ansible-dev-tools:latest`, a Fedora-based image with a current Python. The default `quay.io/ansible/ansible-runner:stable-2.12-latest` image is based on CentOS 8 with Python 3.8, so this playbook tries a `yum` upgrade there and fails against the retired CentOS 8 package mirrors.
+The [Ansible Runner task](/plugins/plugin-ansible/io.kestra.plugin.ansible.runner.ansiblerunner) runs the same playbook through `ansible-runner` inside an Ansible Execution Environment image. Use it when you want typed `project` and `inventory` properties instead of hand-written commands, and structured run results as task outputs. Set `containerImage` to the Execution Environment you want. This example uses `ghcr.io/ansible/community-ansible-dev-tools:latest`, a Fedora-based image with a current Python.
 
 With the same Namespace Files, point `project.playbook` and `inventory.file` at the playbook and inventory. Extra variables can come from files as well as inline values. Add a `vars/audit.yml` Namespace File that raises the minimum Python version:
 
@@ -448,7 +448,7 @@ With the same Namespace Files, point `project.playbook` and `inventory.file` at 
 python3_min_version: "3.12.0"
 ```
 
-Then load it with `env.extraVarsFiles`:
+Then load it with `runnerEnv.extraVarsFiles`:
 
 ```yaml
 id: system_report_runner
@@ -464,7 +464,7 @@ tasks:
       playbook: system_info.yml
     inventory:
       file: inventory.ini
-    env:
+    runnerEnv:
       extraVarsFiles:
         - vars/audit.yml
     outputFiles:
@@ -472,7 +472,9 @@ tasks:
     logsMode: SUMMARY
 ```
 
-Ansible extra variables take precedence over the `vars` block in the playbook, so this run checks Python against `3.12.0` instead of `3.11.0`. Files listed in `extraVarsFiles` accept JSON or YAML from the working directory, Namespace Files (`nsfile://company.team/vars/audit.yml`), or internal storage (`kestra:///...`). Kestra merges them in order, and inline `env.extraVars` values override keys from the files. Values under sensitive key names such as `token`, `secret`, or `vault` are masked in logs.
+Ansible extra variables take precedence over the `vars` block in the playbook, so this run checks Python against `3.12.0` instead of `3.11.0`. Files listed in `extraVarsFiles` accept JSON or YAML from the working directory, Namespace Files (`nsfile://company.team/vars/audit.yml`), or internal storage (`kestra:///...`). Kestra merges them in order, and inline `runnerEnv.extraVars` values override keys from the files. Values under sensitive key names such as `token`, `secret`, or `vault` are masked in logs.
+
+`runnerEnv` also holds `envVars`, `passwords`, and `sshKey`. The task-level `env` property sets the container's environment variables. In plugin-ansible versions before 3.0.0, these runner options were nested under `env` instead.
 
 `inventory.file` also accepts a Namespace File URI, so the task can read the inventory without `namespaceFiles`, including an inventory shared from another namespace:
 

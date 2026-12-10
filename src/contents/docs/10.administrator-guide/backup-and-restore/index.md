@@ -18,7 +18,7 @@ The commands in the next section assume Kestra runs locally on the host. If you 
 
 ## Metadata backup and restore (Enterprise Edition)
 
-[Kestra Enterprise Edition](../../oss-vs-paid/index.md) provides metadata backup and restore. You can back up metadata from one Kestra instance and restore it into another — even across different Kestra versions or repository/queue backends.
+[Kestra Enterprise Edition](../../07.enterprise/index.mdx) provides metadata backup and restore. You can back up metadata from one Kestra instance and restore it into another — even across different Kestra versions or repository/queue backends.
 
 Perform metadata backup and restore while Kestra is paused to ensure consistency. As a best practice, enable [Maintenance Mode](../../07.enterprise/05.instance/maintenance-mode/index.md) before starting.
 
@@ -145,6 +145,8 @@ docker exec your_container bash -c "./kestra backups restore kestra:///backups/f
 ### Backup and restore with the JDBC backend
 
 Use the database's native backup tools to back up and restore Kestra when running the JDBC backend.
+
+If the queue runs on a [dedicated queue database](../../configuration/02.runtime-and-storage/index.md#dedicated-queue-database), back up and restore both databases. Kestra doesn't recreate the `queues` table in an empty queue database, so restoring only the main database leaves Kestra unable to start.
 
 #### PostgreSQL
 

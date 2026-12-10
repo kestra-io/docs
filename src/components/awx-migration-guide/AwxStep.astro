@@ -1,0 +1,196 @@
+---
+import TabGroup from "~/components/common/TabGroup.astro"
+import TabPanel from "~/components/common/TabPanel.astro"
+import AwxCode from "./AwxCode.astro"
+import AwxShot from "./AwxShot.astro"
+import AwxCallout from "./AwxCallout.astro"
+import AfHeroVisual from "~/components/airflow-migration-guide/AfHeroVisual.astro"
+import { HERO_ROWS, type StepVisual } from "./guide"
+import { INVENTORY_TERMINAL, LAUNCH_TASK, lineOf } from "./lab"
+import awxJobOutput from "./assets/awx-job-output.png"
+import kestraExecution from "./assets/kestra-execution-logs.png"
+import awxSchedule from "./assets/awx-schedule.png"
+
+type Props = StepVisual
+
+const visual = Astro.props
+
+// The export's first lines, then the last runs and instance groups.
+const INVENTORY_SHOW: [number, number][] = [
+    [1, 10],
+    [lineOf(INVENTORY_TERMINAL, "job_templates list"), INVENTORY_TERMINAL.split("\n").length],
+]
+// The step's visual column on desktop, full width below it.
+const DISPLAY = 896
+const SIZES = "(max-width: 991px) 100vw, 896px"
+
+// One tab each, in the order of the step's labels.
+const RESULTS = [
+    {
+        caption: visual.kind === "results" ? visual.awxCaption : "",
+        src: awxJobOutput,
+        alt: "AWX job output for linux-patching: PLAY and TASK lines for linux-prod-01 and linux-prod-02, ending with the PLAY RECAP, ok=2 changed=1 failed=0 on each host",
+    },
+    {
+        caption: visual.kind === "results" ? visual.kestraCaption : "",
+        src: kestraExecution,
+        alt: "Kestra execution logs for linux_patching: the same PLAY and TASK lines streamed as INFO entries, ending with the PLAY RECAP, ok=2 changed=1 failed=0 on each host",
+    },
+]
+---
+
+<figure class="awx-step" aria-label={visual.label}>
+    {visual.kind === "inventory" && (
+        <>
+            <!-- The export mapped to the flow; the full output is one click away. -->
+            <div class="mapping">
+                <AfHeroVisual
+                    source={{ icon: "mdi:ansible", label: "awx export", file: "linux-patching" }}
+                    target="infra.linux.linux_patching"
+                    rows={HERO_ROWS}
+                />
+            </div>
+            <details class="export">
+                <summary>{visual.exportLabel}</summary>
+                <AwxCode
+                    title="Terminal"
+                    code={INVENTORY_TERMINAL}
+                    lang="terminal"
+                    show={INVENTORY_SHOW}
+                />
+            </details>
+        </>
+    )}
+    {visual.kind === "results" && (
+        <div class="shots">
+            <TabGroup
+                id="awx-results"
+                label={visual.tabsLabel}
+                variant="switch"
+                flush
+                tabs={visual.labels.map((label) => ({ label }))}
+            >
+                {RESULTS.map((shot, i) => (
+                    <TabPanel group="awx-results" index={i + 1}>
+                        <figure>
+                            <AwxShot src={shot.src} alt={shot.alt} display={DISPLAY} sizes={SIZES} />
+                            <figcaption>{shot.caption}</figcaption>
+                        </figure>
+                    </TabPanel>
+                ))}
+            </TabGroup>
+        </div>
+    )}
+    {visual.kind === "launch" && (
+        <>
+            <AwxCallout icon="mdi:lightbulb-on-outline" title={visual.callout.title}>
+                <p>{visual.callout.body}</p>
+            </AwxCallout>
+            <AwxCode title="launch_awx_template.yaml · launch task" code={LAUNCH_TASK} />
+        </>
+    )}
+    {visual.kind === "schedule" && (
+        <div class="shots">
+            <figure>
+                <AwxShot
+                    src={awxSchedule}
+                    alt="AWX schedule details for weekly-patch on the linux-patching job template: the toggle is Off, with a first run on 1/3/2026 at 2:00 AM UTC, repeating every week on Saturday"
+                    display={DISPLAY}
+                    sizes={SIZES}
+                />
+                <figcaption>{visual.caption}</figcaption>
+            </figure>
+        </div>
+    )}
+</figure>
+
+<script>
+    import zoom from "medium-zoom/dist/pure"
+
+    // The site's zoom script only wires docs pages, so attach it here.
+    function wire() {
+        const images = document.querySelectorAll<HTMLImageElement>(
+            "img[data-awx-zoom]:not(.medium-zoom-image)",
+        )
+        if (images.length) zoom(images, { background: "#0A0B0D" })
+    }
+
+    wire()
+    document.addEventListener("astro:page-load", wire)
+</script>
+
+<style lang="scss">
+    .awx-step {
+        display: grid;
+        align-content: center;
+        gap: 1rem;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        text-align: left;
+    }
+
+    /* B and D, one per tab, and the schedule on the last step */
+    .shots {
+        min-width: 0;
+
+        figure {
+            display: grid;
+            gap: 0.375rem;
+            margin: 0;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 8px;
+            cursor: zoom-in;
+        }
+
+        figcaption {
+            font-size: 0.8125rem;
+            line-height: 1.45;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    /* Step 1: the animation from the old hero, on its dark ground */
+    .mapping {
+        padding: 1rem;
+        border-radius: 20px;
+        background: #0a0b0d;
+
+        // Below 768px the animation stacks: each code snippet above its
+        // node, so neither is cut off.
+        @include media-breakpoint-down(md) {
+            padding: 0.25rem;
+
+            :global(.heads),
+            :global(.rows li) {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.5rem;
+            }
+
+            :global(.heads > span:empty),
+            :global(.rows .wire) {
+                display: none;
+            }
+        }
+    }
+
+    .export {
+        summary {
+            width: fit-content;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--ks-content-link);
+            cursor: pointer;
+        }
+
+        &[open] summary {
+            margin-bottom: 0.75rem;
+        }
+    }
+</style>

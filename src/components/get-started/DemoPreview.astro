@@ -1,80 +1,137 @@
 ---
+import PixelEdges from "~/components/about/PixelEdges.astro"
 import ArcadeEmbed from "~/components/common/ArcadeEmbed.astro"
+import Rails from "~/components/platform/Rails.astro"
+import SectionHead from "~/components/home/SectionHead.astro"
 ---
 
-<section class="demo-preview" id="demo-preview">
-    <div class="container">
-        <h2 data-usal="fade-l">
-            From Install to <span class="highlight">First Execution</span>
-        </h2>
-        <p class="subtitle" data-usal="fade-r">
-            Watch the full product tour — create a workflow, run it, and explore the UI in under 2 minutes.
-        </p>
-        <div class="arcade-wrapper" data-usal="fade-up">
-            <ArcadeEmbed
-                src="https://demo.arcade.software/Vzkk6nAJSdkaXvGDSdBC?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true"
-                title="Welcome to Kestra"
-            />
+<section
+    class="demo-preview surface-dark"
+    id="demo-preview"
+    aria-labelledby="demo-preview-h"
+    data-header-dark
+>
+    <PixelEdges left="tall" right="wide" />
+    <Rails dark>
+        <SectionHead id="demo-preview-h">
+            Take the <span class="highlight">Product Tour</span>
+            <Fragment slot="lead">
+                Create a workflow, run it, and explore the UI in under 2
+                minutes.
+            </Fragment>
+        </SectionHead>
+        <div class="stage">
+            <div class="arcade-wrapper">
+                <ArcadeEmbed
+                    src="https://demo.arcade.software/Vzkk6nAJSdkaXvGDSdBC?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true"
+                    title="Welcome to Kestra"
+                />
+            </div>
         </div>
-    </div>
+    </Rails>
 </section>
 
 <style lang="scss">
     .demo-preview {
-        padding: $rem-4 0;
-        background-color: var(--ks-background-primary);
-        border-top: $block-border;
-        border-bottom: $block-border;
+        position: relative;
+        background: #000000;
+        color: #ffffff;
 
-        @include media-breakpoint-down(lg) {
-            padding: $spacer * 2 0.75rem;
+        :global(.section-head h2) {
+            color: #ffffff;
         }
 
-        .container {
-            text-align: center;
-            max-width: 960px;
+        :global(.section-head h2 span) {
+            color: #a9a9b8;
         }
 
-        .overline {
-            font-size: $font-size-sm;
-            text-transform: uppercase;
-            color: var(--ks-content-tertiary);
-            font-family: var(--ks-font-monospace);
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.75rem;
+        :global(.section-head p) {
+            color: rgba(255, 255, 255, 0.6);
+        }
+    }
+
+    .stage {
+        position: relative;
+        isolation: isolate;
+        max-width: 60rem;
+        margin: 0 auto;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            border-radius: 50%;
+            filter: blur(70px);
+            pointer-events: none;
+            animation: demo-glow 14s ease-in-out infinite alternate;
         }
 
-        h2 {
-            margin-bottom: 1rem;
+        &::before {
+            inset: -12% 38% -10% -14%;
+            background: radial-gradient(
+                closest-side,
+                rgba(47, 125, 255, 0.75),
+                transparent
+            );
         }
 
-        .subtitle {
-            color: var(--ks-content-primary);
-            font-size: $font-size-lg;
-            line-height: 1.6;
-            max-width: 600px;
-            margin: 0 auto 2.5rem;
+        &::after {
+            inset: -8% -14% -14% 40%;
+            background: radial-gradient(
+                closest-side,
+                rgba(120, 80, 255, 0.65),
+                transparent
+            );
+            animation-delay: -7s;
+            animation-direction: alternate-reverse;
         }
 
-        .arcade-wrapper {
-            position: relative;
-            padding-bottom: calc(48.9583% + 41px);
-            height: 0;
-            width: 100%;
-            border-radius: $border-radius-lg;
-            overflow: hidden;
-            border: $block-border;
-
-            iframe {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                border: none;
-                color-scheme: light;
+        @media (prefers-reduced-motion: reduce) {
+            &::before,
+            &::after {
+                animation: none;
             }
+        }
+    }
+
+    @keyframes demo-glow {
+        0% {
+            transform: translate(-4%, 3%) scale(0.95);
+            opacity: 0.7;
+        }
+
+        100% {
+            transform: translate(4%, -3%) scale(1.08);
+            opacity: 1;
+        }
+    }
+
+    .arcade-wrapper {
+        position: relative;
+        max-width: 60rem;
+        height: 0;
+        margin: 0 auto;
+        padding-bottom: min(
+            calc(48.9583% + 41px),
+            calc(60rem * 0.489583 + 41px)
+        );
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 0.75rem;
+
+        :global(iframe) {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            color-scheme: light;
+        }
+
+        @include media-breakpoint-down(md) {
+            border-radius: 0.5rem;
         }
     }
 </style>

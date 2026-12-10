@@ -8,15 +8,16 @@ import {
 import { getImage, Image } from "astro:assets"
 import Layout from "~/components/layout.astro"
 import SubscribeToNewsletter from "~/components/layout/SubscribeToNewsletter.vue"
-import BlogDetails from "~/components/blogs/BlogDetails.vue"
 import BlogToc from "~/components/blogs/BlogToc.vue"
 import BlogSocials from "~/components/blogs/BlogSocials.vue"
 import BlogMobileHeader from "~/components/blogs/BlogMobileHeader.vue"
 import TeamsImages from "~/utils/teamsImages"
 import TwoColumnStickyLayout from "~/components/layouts/TwoColumnStickyLayout.vue"
-import Mesh from "~/components/layout/Mesh.vue"
+import PageShell from "~/components/home/PageShell.astro"
 import Breadcrumb from "~/components/layout/Breadcrumb.vue"
 import LivePluginCount from "~/components/content/LivePluginCount.astro"
+import MarkdownActionsMenu from "~/components/docs/MarkdownActionsMenu.vue"
+import PixelEdges from "~/components/about/PixelEdges.astro"
 
 export async function getStaticPaths() {
     const blogsPages = await getCollection("blogs")
@@ -124,6 +125,7 @@ const jsonLinkedData = {
 
 <Layout
     title={metaTitle}
+    headerClean
     breadcrumbTitle={title}
     description={description}
     image={staticImage?.src}
@@ -162,92 +164,223 @@ const jsonLinkedData = {
             )
         }
     </Fragment>
-    <section>
-        <div class="hero-blog">
-            <Mesh client:visible>
-                <div
-                    class="row d-flex justify-content-between align-items-center header-content"
-                >
-                    <div class="header-left">
-                        <Breadcrumb
-                            items={[
-                                { label: "Home", href: "/" },
-                                { label: "Blog", href: "/blogs" },
-                                { label: title, href: "" },
-                            ]}
-                        />
+    <PageShell>
+        <section class="blog-post">
+            <div class="hero-band">
+                <PixelEdges left="cluster" right="tall" />
+                <div class="container-xl">
+                    <div class="header-content">
+                        <PixelEdges left="tall" right="wide" />
+                        <div class="header-left">
+                            <div class="header-nav">
+                                <Breadcrumb
+                                    items={[
+                                        { label: "Home", href: "/" },
+                                        { label: "Blog", href: "/blogs" },
+                                    ]}
+                                />
+                                {
+                                    languages.length > 1 && (
+                                        <ul
+                                            class="lang-switch"
+                                            aria-label="Language"
+                                        >
+                                            {languages.map((l) => (
+                                                <li>
+                                                    <a
+                                                        href={l.href}
+                                                        hreflang={l.code}
+                                                        lang={l.code}
+                                                        aria-current={
+                                                            l.code === lang
+                                                                ? "true"
+                                                                : undefined
+                                                        }
+                                                    >
+                                                        {l.label}
+                                                    </a>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )
+                                }
+                            </div>
+                            <h1 class="header-title">{page.title}</h1>
+                            <BlogMobileHeader blog={post} avatars={Avatars} />
+                        </div>
                         {
-                            languages.length > 1 && (
-                                <ul class="lang-switch" aria-label="Language">
-                                    {languages.map((l) => (
-                                        <li>
-                                            <a
-                                                href={l.href}
-                                                hreflang={l.code}
-                                                lang={l.code}
-                                                aria-current={
-                                                    l.code === lang
-                                                        ? "true"
-                                                        : undefined
-                                                }
-                                            >
-                                                {l.label}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
+                            page.image && (
+                                <div class="header-image-container">
+                                    <Image
+                                        class="header-image"
+                                        src={page.image}
+                                        alt={page.title}
+                                        width={1200}
+                                        height={675}
+                                        loading="eager"
+                                    />
+                                </div>
                             )
                         }
-                        <h1 class="header-title">{page.title}</h1>
                     </div>
-                    {
-                        page.image && (
-                            <div class="header-image-container">
-                                <Image
-                                    class="header-image"
-                                    src={page.image}
-                                    alt={page.title}
-                                    width={590}
-                                    height={332}
+                </div>
+            </div>
+            <div class="container-xl">
+                <div class="rails">
+                    <TwoColumnStickyLayout wide>
+                        <div slot="sidebar" class="blog-sidebar">
+                            <BlogToc client:load links={links} />
+                            <div class="socials-desktop">
+                                <BlogSocials
+                                    client:load
+                                    post={{
+                                        editUrl,
+                                        title,
+                                        url: Astro.url.href,
+                                    }}
                                 />
                             </div>
-                        )
-                    }
-                    <BlogMobileHeader blog={post} avatars={Avatars} />
+                        </div>
+                        <div class="page-actions">
+                            <MarkdownActionsMenu
+                                client:idle
+                                pagePath={Astro.url.pathname}
+                                pageTitle={title}
+                                pageUrl={Astro.url.href}
+                                lazyMarkdown
+                                excludeActions={["edit"]}
+                            />
+                        </div>
+                        <div class="bd-content">
+                            <LivePluginCount body={post.body}>
+                                <Content />
+                            </LivePluginCount>
+                        </div>
+                        <div class="socials-mobile">
+                            <BlogSocials
+                                client:load
+                                post={{ editUrl, title, url: Astro.url.href }}
+                            />
+                        </div>
+                    </TwoColumnStickyLayout>
                 </div>
-            </Mesh>
-        </div>
-        <TwoColumnStickyLayout>
-            <div slot="sidebar" class="blog-sidebar">
-                <BlogDetails blog={post} avatars={Avatars} />
-                <BlogToc client:load links={links} />
-                <div class="socials-desktop">
-                    <BlogSocials
-                        client:load
-                        post={{ editUrl, title, url: Astro.url.href }}
+            </div>
+        </section>
+        <div class="newsletter-band">
+            <PixelEdges left="cluster" right="tall" />
+            <div class="container-xl">
+                <div class="rails">
+                    <SubscribeToNewsletter
+                        client:visible
+                        buttonClass="btn-solid"
                     />
                 </div>
             </div>
-            <div class="bd-content">
-                <LivePluginCount body={post.body}>
-                    <Content />
-                </LivePluginCount>
-            </div>
-            <div class="socials-mobile">
-                <BlogSocials
-                    client:load
-                    post={{ editUrl, title, url: Astro.url.href }}
-                />
-            </div>
-        </TwoColumnStickyLayout>
-        <SubscribeToNewsletter client:visible />
-    </section>
+        </div>
+    </PageShell>
 </Layout>
 
 <style lang="scss">
-    .hero-blog :global(.mesh) {
-        @include media-breakpoint-down(md) {
-            padding-bottom: 1rem;
+    @use "/src/components/about/style/section" as *;
+
+    .blog-post {
+        --gutter: clamp(1.5rem, 4vw, 3.5rem);
+        --hero-inset: max(
+            0px,
+            calc(var(--gutter) - max(0px, (100vw - 1520px) / 2))
+        );
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .rails {
+        position: relative;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            left: 0;
+        }
+
+        &::after {
+            right: 0;
+        }
+
+        @include media-breakpoint-down(xl) {
+            &::before,
+            &::after {
+                display: none;
+            }
+        }
+    }
+
+    div.bd-content {
+        max-width: 46rem;
+
+        :global(p),
+        :global(li) {
+            font-size: 1.125rem;
+            line-height: 1.7;
+        }
+    }
+
+    div.newsletter-band {
+        position: relative;
+        background: var(--ks-background-secondary);
+
+        .container-xl {
+            position: relative;
+        }
+
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        :global(section) {
+            padding: 5rem 0;
+            background: none;
+        }
+
+        :global(section .outer) {
+            height: auto;
+            padding: 0;
+            border: 0;
+        }
+
+        :global(section .inner) {
+            height: auto;
+            padding: 0;
+            background: none;
+        }
+
+        :global(section form .btn-solid) {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+    }
+
+    div.page-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
+
+        @include media-breakpoint-up(xl) {
+            margin-top: -2.75rem;
+            margin-right: calc(1.25rem + 1px - var(--gutter));
+        }
+
+        :global(.markdown-actions) {
+            padding: 0;
+        }
+
+        :global(.markdown-actions-menu) {
+            inset-inline: auto 0;
         }
     }
 
@@ -258,50 +391,168 @@ const jsonLinkedData = {
         @include media-breakpoint-down(lg) {
             gap: 1rem;
         }
+
+        @include media-breakpoint-up(lg) {
+            --reach: 1rem;
+            --cell: 1.5rem;
+
+            gap: 0;
+            margin-top: calc(var(--cell) - 2rem);
+
+            :global(.toc),
+            .socials-desktop :global(.socials > *) {
+                padding-bottom: var(--cell);
+            }
+
+            .socials-desktop :global(.socials) {
+                gap: 0;
+            }
+
+            .socials-desktop,
+            .socials-desktop :global(.socials > * + *) {
+                margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--reach));
+                padding-top: var(--cell);
+                padding-inline: var(--gutter) var(--reach);
+                border-top: 1px solid var(--ks-border-primary);
+            }
+        }
+
+        @include media-breakpoint-up(xl) {
+            --reach: 3rem;
+
+            margin-top: calc(var(--cell) - 4rem);
+        }
     }
     .header-content {
-        gap: 44px;
-        @include media-breakpoint-down(lg) {
+        position: relative;
+        display: grid;
+        grid-template-columns:
+            minmax(0, 1fr)
+            calc(
+                (200% / 3 - 2 * var(--gutter)) * 0.8 + var(--gutter) +
+                    var(--hero-inset)
+            );
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: minmax(0, 1fr);
             gap: 1.5rem;
+            padding: 4.5rem var(--gutter) 4.75rem;
+        }
+        @include media-breakpoint-down(md) {
+            padding-block: 3rem;
+        }
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 100vw;
+            border-top: 1px solid var(--ks-border-primary);
+            translate: -50% 0;
+        }
+
+        &::before {
+            top: 0;
+            bottom: auto;
+        }
+    }
+
+    .header-left :global(.blog-mobile-header) {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 1rem 1.5rem;
+        margin-top: 1rem;
+        padding-inline: 0;
+
+        :global(.meta) {
+            flex-direction: row;
+            align-items: center;
+            gap: 0.75rem;
+        }
+    }
+
+    .header-left,
+    .header-image-container {
+        position: relative;
+    }
+
+    .header-content :global(.edge.left) {
+        display: none;
+    }
+
+    .hero-band {
+        position: relative;
+
+        > .container-xl {
+            @include media-breakpoint-down(xl) {
+                padding-inline: 0;
+            }
+        }
+
+        > :global(.pixel-edges .edge.right) {
+            display: none;
+        }
+
+        @media (width < 1700px) {
+            > :global(.pixel-edges) {
+                display: none;
+            }
         }
     }
 
     .header-left {
-        max-width: 546px;
+        padding: 3rem var(--gutter) 3rem var(--hero-inset);
+        @include media-breakpoint-down(xl) {
+            padding: 0;
+        }
         display: flex;
         flex-direction: column;
         justify-content: center;
         gap: 10px;
-
-        :global(.breadcrumb-item.active span) {
-            display: block;
-            max-width: 40ch;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
     }
 
     .header-title {
-        margin: 0;
+        @include title;
+        font-size: clamp(2.25rem, 3vw, 3rem);
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        color: var(--ks-content-primary);
+    }
+
+    .header-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+
+        :global(nav.slug) {
+            width: auto;
+            margin: 0;
+        }
+
+        :global(.breadcrumb) {
+            margin-bottom: 0;
+        }
     }
 
     .lang-switch {
         display: flex;
         width: fit-content;
         margin: 0;
-        padding: 0.1875rem;
+        padding: 0.125rem;
         list-style: none;
         border: 1px solid var(--ks-border-primary);
         border-radius: 999px;
-        background: var(--ks-background-primary);
-        font-size: $font-size-sm;
+        background: var(--ks-background-body);
+        font-size: $font-size-xs;
 
         a {
             display: block;
-            padding: 0.25rem 0.75rem;
+            padding: 0.125rem 0.625rem;
             border-radius: 999px;
-            color: var(--ks-content-secondary);
+            color: var(--ks-content-tertiary);
             font-weight: 600;
             text-decoration: none;
 
@@ -310,29 +561,30 @@ const jsonLinkedData = {
             }
 
             &[aria-current="true"] {
-                background: var(--ks-content-link);
-                color: #fff;
+                background: var(--ks-background-secondary);
+                color: var(--ks-content-primary);
             }
         }
     }
 
     .header-image-container {
-        @include media-breakpoint-up(xl) {
-            max-width: 589px;
-            max-height: 331px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: var(--gutter) var(--hero-inset) var(--gutter) var(--gutter);
+        @include media-breakpoint-down(xl) {
+            padding: 0;
         }
-        width: 100%;
-        height: auto;
-        border-radius: 8px;
-        overflow: hidden;
     }
 
     .header-image {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 8px;
         display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
     }
 
     .socials-desktop {

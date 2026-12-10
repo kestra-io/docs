@@ -36,7 +36,7 @@ Open source orchestration tools are built on the principles of free access to so
 - **Transparency**: Understand exactly how the orchestrator works, making it easier to debug and secure.
 - **Innovation**: Benefit from a global community of developers constantly improving the software.
 
-Platforms like Kestra embody these principles, providing a declarative, polyglot, and event-driven orchestration layer. By defining [workflows](https://kestra.io/docs/workflow-components/flow) in simple YAML, teams can manage complex processes as code, gaining visibility and control while benefiting from the open source cost model. If you're wondering [why Kestra](https://kestra.io/docs/why-kestra) was built this way, it comes down to making powerful orchestration accessible and manageable for all engineers.
+Platforms like Kestra embody these principles, providing a declarative, polyglot, and event-driven orchestration layer. By defining [workflows](https://kestra.io/docs/workflow-components/flow) in simple YAML, teams can manage complex processes as code, gaining visibility and control while benefiting from the open source cost model. If you're wondering [why Kestra](https://kestra.io/overview) was built this way, it comes down to making powerful orchestration accessible and manageable for all engineers.
 
 ## Direct cost savings with open source orchestration
 
@@ -46,7 +46,7 @@ The most apparent financial benefits of adopting open source orchestration are d
 
 The most straightforward cost saving comes from the absence of licensing fees. Proprietary orchestration platforms often charge based on the number of users, tasks, or execution hours, leading to costs that can scale unpredictably. A high-tier enterprise license for a commercial workload automation tool can easily run into six figures annually.
 
-By choosing an open source solution, you eliminate this significant recurring expense. This frees up the budget for other critical areas, such as hiring skilled engineers, investing in better infrastructure, or exploring new technologies. Kestra’s [open-source edition](https://kestra.io/docs/oss-vs-paid) provides a full-featured orchestration engine without any licensing fees, offering a powerful alternative to costly commercial products.
+By choosing an open source solution, you eliminate this significant recurring expense. This frees up the budget for other critical areas, such as hiring skilled engineers, investing in better infrastructure, or exploring new technologies. Kestra’s [open-source edition](https://kestra.io/pricing) provides a full-featured orchestration engine without any licensing fees, offering a powerful alternative to costly commercial products.
 
 ### Reducing vendor lock-in expenses
 
@@ -58,7 +58,7 @@ Open source orchestration mitigates this risk. With access to the source code an
 
 While proprietary software includes support in its subscription price, this often comes at a premium. Open source projects, especially mature ones, are supported by vibrant communities through forums, Slack channels, and extensive documentation. This collective knowledge base can often resolve issues faster and more effectively than a traditional support ticket system.
 
-Furthermore, open source gives you the flexibility to choose your own infrastructure, avoiding dependencies on expensive, vendor-specific hardware or cloud services. For organizations that need guaranteed response times or enterprise-grade features, projects like Kestra offer an [Enterprise Edition](https://kestra.io/docs/oss-vs-paid) with dedicated support, providing a cost-effective and predictable alternative to the all-or-nothing pricing of many commercial vendors. This model allows you to pay only for the level of support you actually need, as reflected in a transparent [pricing structure](https://kestra.io/pricing).
+Furthermore, open source gives you the flexibility to choose your own infrastructure, avoiding dependencies on expensive, vendor-specific hardware or cloud services. For organizations that need guaranteed response times or enterprise-grade features, projects like Kestra offer an [Enterprise Edition](https://kestra.io/pricing) with dedicated support, providing a cost-effective and predictable alternative to the all-or-nothing pricing of many commercial vendors. This model allows you to pay only for the level of support you actually need, as reflected in a transparent [pricing structure](https://kestra.io/pricing).
 
 ## Indirect cost savings and advantages
 
@@ -107,7 +107,7 @@ Open source tools like Kestra are designed to scale horizontally on commodity ha
 
 A common misconception is that open source is less secure. In reality, the "many eyes" principle—where a global community of developers reviews the code—can lead to faster discovery and patching of vulnerabilities. Mature projects like Kubernetes and Kestra are battle-tested in thousands of production environments.
 
-For organizations with stringent security and compliance needs, open source projects often offer enterprise-grade versions. [Kestra's Enterprise Edition](https://kestra.io/docs/oss-vs-paid) adds features like Role-Based Access Control (RBAC), Single Sign-On (SSO), audit logs, and worker isolation to meet these requirements.
+For organizations with stringent security and compliance needs, open source projects often offer enterprise-grade versions. [Kestra's Enterprise Edition](https://kestra.io/pricing) adds features like Role-Based Access Control (RBAC), Single Sign-On (SSO), audit logs, and worker isolation to meet these requirements.
 
 ### Integration capabilities and ecosystem compatibility
 

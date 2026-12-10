@@ -7,6 +7,10 @@ description: Overview of every major feature, capability, and behavior change in
 version: ">= 2.0.0"
 ---
 
+:::alert{type="info"}
+Kestra 2.1 is now available. See the [2.1 release blog post](/blogs/release-2-1) for the highlights and the [2.1 changelog](./releases/01.changelog/v2.1.0/index.md) for every change.
+:::
+
 Kestra 2.0 is a major release introducing AI-native orchestration, redesigned governance, and significant infrastructure improvements.
 
 <div class="video-container">
@@ -39,7 +43,7 @@ Context pills attach the resource you are viewing automatically. The Copilot rea
 
 ### MCP Server and MCP Tool Trigger
 
-A [flow MCP server](./ai-orchestration/03.mcp-server/index.md) exposes flows as tools AI agents can call. The complementary [MCP Tool Trigger](./05.workflow-components/07.triggers/06.mcp-tool-trigger/index.md) lets flows be invoked directly by MCP-compatible agents. [Agent Skills](./develop-with-ai/03.agent-skills/index.md) extend this with reusable tool definitions.
+An MCP server in [MCP Flows](./ai-orchestration/03.mcp-server/index.md) exposes flows as tools AI agents can call. The complementary [MCP Tool Trigger](./05.workflow-components/07.triggers/06.mcp-tool-trigger/index.md) lets flows be invoked directly by MCP-compatible agents. [Agent Skills](./develop-with-ai/03.agent-skills/index.md) extend this with reusable tool definitions.
 
 ---
 

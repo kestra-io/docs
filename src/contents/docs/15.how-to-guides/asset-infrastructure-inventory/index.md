@@ -57,6 +57,7 @@ tasks:
           type: io.kestra.plugin.ee.assets.VM
           displayName: "{{ inputs.hostname }}"
           description: "Provisioned by execution {{ execution.id }}."
+          owner: group:platform-team
           metadata:
             provider: gcp
             region: "{{ inputs.region }}"
@@ -64,7 +65,6 @@ tasks:
             env: "{{ inputs.env }}"
             os: ubuntu-22.04
             private_ip: "{{ outputs.create_vm.values.private_ip }}"
-            owner: platform-team
 ```
 
 Notice these parts of the declaration:
@@ -225,7 +225,10 @@ To delete the IP address and remove it from the inventory, add a [`Delete`](../.
   - id: delete_ip_asset
     type: io.kestra.plugin.kestra.ee.assets.Delete
     assetId: "{{ inputs.vm_id }}-public-ip"
+    failIfNotExists: false
 ```
+
+`failIfNotExists: false` lets the teardown run again after the IP address is already gone: the task logs a warning instead of failing.
 
 `Delete` calls the Kestra API with the credentials configured for SDK tasks. See [Connection properties](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#connection-properties-for-api-based-tasks).
 

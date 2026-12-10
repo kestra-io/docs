@@ -1,4 +1,4 @@
-title: "Ansible Orchestration with Kestra: Events, Approvals, Inventory and Rolling Updates"
+title: "Ansible Orchestration with Kestra: Events, Approvals, Rollouts"
 description: "Keep your Ansible playbooks and run them from schedules and events, with approval gates between waves, inventory from NetBox or Terraform, per-host results, and Terraform and ServiceNow in the same flow."
 
 tool:
@@ -332,7 +332,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates Docker, Terraform, OpenTofu, Terragrunt, Ansible, and cloud CLIs in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Top alternatives to Ansible for modern DevOps"
       description: "Where Ansible fits among Puppet, Chef, Salt, Terraform, and Kestra, and when each one is the right tool."
