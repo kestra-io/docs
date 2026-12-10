@@ -296,7 +296,7 @@ These properties apply to every queue backend: JDBC, Kafka, Redis, and AMQP.
 
 | Property | Description | Default |
 |---|---|---|
-| `kestra.queue.prefix` | Name prefix added to every queue. Use this when multiple Kestra clusters share one backend to prevent stream collisions. | — |
+| `kestra.queue.prefix` | Name prefix added to every queue. Use this when multiple Kestra clusters share one backend to prevent stream collisions. With Kafka, it also starts every consumer group ID, unless [`kestra.queue.kafka.client.consumer-prefix`](../06.enterprise-and-advanced/index.md#elasticsearch-kafka-and-indexing) is set. | — |
 | `kestra.queue.message-protection.enabled` | Reject messages larger than `limit` before they reach the backend. Terminal execution states are always allowed through regardless of size. | `true` |
 | `kestra.queue.message-protection.limit` | Maximum serialized message size in bytes. Required when `message-protection.enabled` is `true`. | `1048576` (1 MiB) |
 

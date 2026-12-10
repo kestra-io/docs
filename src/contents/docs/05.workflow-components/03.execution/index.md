@@ -19,7 +19,7 @@ Each execution contains one or more [task runs](../01.tasks/02.taskruns/index.md
 
 ## Outputs
 
-Each task can produce output data (variables or files stored in Kestra's internal storage) that downstream tasks in the same execution can reference. View outputs in the **Outputs** tab of the execution page. See the [Outputs page](../../05.workflow-components/06.outputs/index.md) for details.
+Each task can produce output data (variables or files stored in Kestra's internal storage) that downstream tasks in the same execution can reference. View outputs in the **Input/Output** tab of the execution page. See the [Outputs page](../../05.workflow-components/06.outputs/index.md) for details.
 
 ## Metrics
 

@@ -20,7 +20,7 @@
                         <template v-for="(example, index) in definition.$examples" :key="`${definition.key}-example-${index}`">
                             <div class="d-flex flex-column">
                                 <div class="markdown">
-                                    <slot v-if="example.title" :content="example.title.replace(/ *:(?![ /])/g, ': ')" name="markdown" />
+                                    <slot v-if="example.title" :content="example.title" name="markdown" />
                                 </div>
                                 <SchemaToCode
                                     v-if="example.code"

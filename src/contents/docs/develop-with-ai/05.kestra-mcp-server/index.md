@@ -52,7 +52,11 @@ Point your MCP client at `<kestra-url>/api/v1/mcp` over HTTP. For example, with 
 claude mcp add kestra <kestra-url>/api/v1/mcp \
   --transport http \
   --header "Authorization: Basic $(echo -n 'username:password' | base64)"
+  # In the Enterprise Edition, you can use an API token instead:
+  # --header "Authorization: Bearer <your-api-token>"
 ```
+
+<!-- TODO(runtime test): the Bearer header was live-verified with Claude Code against an API_TOKEN server in MCP Flows (2026-12-09); not yet against the Kestra MCP Server, which wasn't enabled on the test instance. -->
 
 Other clients use the same configuration as an MCP server in MCP Flows, with this URL in place of the server URL. See [Connect an AI agent client](../../ai-orchestration/03.mcp-server/index.md#connect-an-ai-agent-client) for Claude Desktop, Cursor, and Codex snippets.
 
