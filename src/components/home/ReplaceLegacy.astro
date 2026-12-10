@@ -7,6 +7,8 @@ interface Item {
     title?: string
     text?: string
     list?: string[]
+    // List entries that carry inline HTML (bold, links, code).
+    listHtml?: string[]
 }
 
 interface Cta {
@@ -22,6 +24,8 @@ interface Props {
     ctas?: Cta[]
     tone?: "default" | "muted"
     size?: "default" | "compact"
+    // Cards per row on desktop; defaults to one row with every card.
+    columns?: number
 }
 
 const DEFAULT_PROBLEMS: Item[] = [
@@ -54,6 +58,7 @@ const {
     ],
     tone = "default",
     size = "default",
+    columns = items.length,
 } = Astro.props
 ---
 
@@ -104,7 +109,7 @@ const {
                 )}
             </div>
 
-            <ul class="problems" style={`--columns: ${items.length}`}>
+            <ul class="problems" style={`--columns: ${columns}`}>
                 {items.map((problem, idx) => (
                     <li class={`problem-${idx}`}>
                         {problem.icon && <Icon name={problem.icon} />}
@@ -117,6 +122,14 @@ const {
                                 ))}
                             </ul>
                         )}
+                        {problem.listHtml && (
+                            <ul class="list">
+                                {problem.listHtml.map((entry) => (
+                                    <li set:html={entry} />
+                                ))}
+                            </ul>
+                        )}
+                        <slot name={`item-${idx}`} />
                     </li>
                 ))}
             </ul>

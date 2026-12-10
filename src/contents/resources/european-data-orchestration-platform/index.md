@@ -102,4 +102,4 @@ When selecting a data orchestration platform, especially in a European context, 
 *   **Scalability & Reliability:** Can it handle your current and future workload without becoming an operational burden?
 *   **Community & Support:** Is there an active community and available enterprise support?
 
-Platforms like Kestra are built to address these questions directly, offering a modern, flexible, and compliant solution. To learn more about [why Kestra](https://kestra.io/docs/why-kestra) might be the right fit, explore our [community](https://kestra.io/community) or check our [pricing](https://kestra.io/pricing) for enterprise offerings.
+Platforms like Kestra are built to address these questions directly, offering a modern, flexible, and compliant solution. To learn more about [why Kestra](https://kestra.io/overview) might be the right fit, explore our [community](https://kestra.io/community) or check our [pricing](https://kestra.io/pricing) for enterprise offerings.

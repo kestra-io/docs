@@ -125,7 +125,7 @@ tasks:
 
 This declarative workflow is powerful for several reasons:
 -   **Declarative and Version-Controlled:** The entire process is defined in a human-readable YAML file that can be stored in Git, reviewed, and audited.
--   **Human-in-the-Loop:** The `Pause` task creates an explicit checkpoint for human intervention, a core component of effective [approval processes](/docs/use-cases/approval-processes).
+-   **Human-in-the-Loop:** The `Pause` task creates an explicit checkpoint for human intervention, a core component of effective [approval processes](/docs/workflow-components/approvals).
 -   **Polyglot Integration:** The workflow combines a webhook trigger, a Slack notification, and a shell script. It could just as easily include a database query, a Python script, or a call to a Terraform provider.
 -   **Centralized Observability:** The entire lifecycle of the request, from trigger to final action, is tracked in a single place, providing complete visibility for both IT and the requester.
 

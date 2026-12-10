@@ -80,12 +80,19 @@ A Worker's stream can stop delivering jobs while the Worker stays connected. Thi
 
 To recover these jobs, the Worker reports the jobs it holds when it opens a stream, and then every `kestra.worker.job-stream.sync-interval` (30 seconds by default). A Worker holds a job from the moment it receives it until the Worker Controller accepts the job's final result. The Worker Controller acknowledges each report and compares it with the jobs it recorded as running on that Worker. A job sent on an earlier stream that the Worker doesn't hold never arrived, so the Worker Controller:
 
-- Puts a task back on its queue. It discards the task instead when the task run already ended, the execution was killed, cancelled, or deleted, or a [kill switch](../../../07.enterprise/05.instance/kill-switch/index.md) applies to it.
+- Puts a task back on its queue. It discards the task instead when the task run already ended, the execution was killed, cancelled, or deleted, or a [kill switch](../../../07.enterprise/05.instance/kill-switch/index.md) applies to it. A task inside a `WorkingDirectory` goes back to the same Worker, which holds the working directory's files.
 - Hands a trigger back to the Scheduler, which evaluates it again from the current flow revision.
 
 The Worker Controller doesn't resubmit jobs sent on the current stream, since they may still be on their way. If the Worker Controller stops acknowledging reports for `kestra.worker.job-stream.sync-timeout` (65 seconds by default), the Worker drops the stream and reconnects, and the next report covers the jobs sent on the old stream. A Worker only drops a stream for this reason after the Worker Controller has acknowledged at least one report on it, so a Worker connected to an older Worker Controller that doesn't acknowledge reports keeps its stream.
 
-Each resubmitted job increments `controller.job.resubmitted.total`. A resubmitted task logs `Resubmit WorkerTask: it never reached its worker.` on its task run.
+To check whether this happens in your deployment, look for these metrics and logs:
+
+- On the Worker Controller, `controller.job.resubmitted.total` counts resubmitted jobs. A resubmitted task logs `Resubmit WorkerTask: it never reached its worker.` on its task run, and a resubmitted trigger logs `Trigger never reached worker '<worker-id>', notifying the scheduler.`
+- On the Worker, `worker.stream.reconnect.count` with the `reason` tag `sync_unacknowledged` counts the reconnections caused by unacknowledged reports, and the Worker logs a `WARN` message that starts with `The controller has not acknowledged the jobs held by this worker`.
+
+An occasional resubmission is expected, for example during a network interruption or a Worker Controller restart. If these counters keep increasing, check the load balancers and proxies between your Workers and Worker Controllers.
+
+To recover lost jobs faster, lower `sync-timeout`, and lower `sync-interval` with it. Keep `sync-timeout` above `sync-interval`, or a Worker reconnects between two reports even when its stream is healthy. With the defaults, one report can go unacknowledged without a reconnection. Shorter intervals add traffic and work on the Worker Controller.
 
 ## Storage access through the Worker Controller
 
