@@ -914,7 +914,8 @@ kestractl users delete-auth-method <user_id> BASIC_AUTH
 # Passing no --group clears all group memberships for that tenant
 kestractl users set-groups <user_id> --group <group_id>
 
-# Impersonate a user (returns an impersonation token)
+# Impersonate a user or service account (Instance Owner only)
+# Prints a JWT and its lifetime in seconds (expiresIn)
 kestractl users impersonate <user_id>
 
 # Revoke all refresh tokens for a user
