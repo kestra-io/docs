@@ -1,25 +1,6 @@
-import type { Component } from "vue"
 
-import Looks from "vue-material-design-icons/Looks.vue"
-import CloudOutline from "vue-material-design-icons/CloudOutline.vue"
-import SchoolOutline from "vue-material-design-icons/SchoolOutline.vue"
-import EmailOutline from "vue-material-design-icons/EmailOutline.vue"
-import CalendarOutline from "vue-material-design-icons/CalendarOutline.vue"
-import TextBoxOutline from "vue-material-design-icons/TextBoxOutline.vue"
-import FileCodeOutline from "vue-material-design-icons/FileCodeOutline.vue"
-import BriefcaseOutline from "vue-material-design-icons/BriefcaseOutline.vue"
-import HandshakeOutline from "vue-material-design-icons/HandshakeOutline.vue"
-import ShapePlusOutline from "vue-material-design-icons/ShapePlusOutline.vue"
-import PlayCircleOutline from "vue-material-design-icons/PlayCircleOutline.vue"
-import HelpCircleOutline from "vue-material-design-icons/HelpCircleOutline.vue"
-import ShieldLockOutline from "vue-material-design-icons/ShieldLockOutline.vue"
-import ServerNetworkOutline from "vue-material-design-icons/ServerNetworkOutline.vue"
-import OpenSourceInitiative from "vue-material-design-icons/OpenSourceInitiative.vue"
-import NewspaperVariantOutline from "vue-material-design-icons/NewspaperVariantOutline.vue"
-import KestraIcon from "~/components/icons/KestraIcon.vue"
 
 export interface MenuItem {
-    icon?: Component
     title: string
     description?: string
     link: string
@@ -36,7 +17,6 @@ export interface MenuCard {
     badge?: string
     title: string
     description: string
-    cta: string
     link: string
     external?: boolean
 }
@@ -59,14 +39,13 @@ export const menus: Menu[] = [
     {
         id: "product",
         label: "Product",
-        width: "940px",
+        width: "1080px",
         columns: [
             [
                 {
                     heading: "Platform",
                     items: [
                         {
-                            icon: Looks,
                             title: "Kestra Platform",
                             description:
                                 "Open-source orchestration: core components and how it all works",
@@ -78,7 +57,6 @@ export const menus: Menu[] = [
                     heading: "Solutions",
                     items: [
                         {
-                            icon: ServerNetworkOutline,
                             title: "Kestra for Infrastructure",
                             description:
                                 "Governed infrastructure, Day 1 and Day 2 action on your existing environment",
@@ -93,21 +71,18 @@ export const menus: Menu[] = [
                     heading: "Editions",
                     items: [
                         {
-                            icon: OpenSourceInitiative,
                             title: "Open Source",
                             description: "Self-host, contribute, free forever",
                             link: "/features",
                             tag: "New",
                         },
                         {
-                            icon: ShieldLockOutline,
                             title: "Enterprise",
                             description:
                                 "SSO, RBAC, audit logs, multi-tenancy and SLA-backed support",
                             link: "/enterprise",
                         },
                         {
-                            icon: CloudOutline,
                             title: "Cloud",
                             description:
                                 "Managed Kestra, production-ready from day one",
@@ -120,28 +95,23 @@ export const menus: Menu[] = [
         ],
         rail: [
             {
-                badge: "New release",
                 title: "Kestra 2.1",
                 description: "See what’s new in the latest release",
-                cta: "Read more",
                 link: "/blogs/release-2-1",
             },
             {
                 title: "VMware price increase a challenge?",
                 description: "Replace vRA and vRO easily and save",
-                cta: "Learn more",
                 link: "/blogs/leaving-vra-without-the-big-rewrite",
             },
             {
                 title: "Kestra and your tech?",
                 description: "Seamless integration",
-                cta: "See integrations",
                 link: "/orchestration",
             },
             {
                 title: "Compare with our competitors",
                 description: "How does Kestra stack up against others",
-                cta: "See comparisons",
                 link: "/vs",
             },
         ],
@@ -149,7 +119,7 @@ export const menus: Menu[] = [
     {
         id: "customers",
         label: "Customers",
-        width: "700px",
+        width: "800px",
         columns: [
             [
                 {
@@ -188,19 +158,16 @@ export const menus: Menu[] = [
             {
                 title: "Customer Stories",
                 description: "How teams run Kestra in production",
-                cta: "See stories",
                 link: "/stories",
             },
             {
                 title: "Resources",
                 description: "Comprehensive in-depth guides and whitepapers",
-                cta: "Explore",
                 link: "/resources",
             },
             {
                 title: "Book a Demo",
                 description: "Pressure-free discussion with our team",
-                cta: "Book now",
                 link: "/demo",
             },
         ],
@@ -208,31 +175,27 @@ export const menus: Menu[] = [
     {
         id: "learn",
         label: "Learn",
-        width: "600px",
+        width: "680px",
         columns: [
             [
                 {
                     items: [
                         {
-                            icon: FileCodeOutline,
                             title: "Documentation",
                             description: "Learn how to build and deploy Kestra",
                             link: "/docs",
                         },
                         {
-                            icon: ShapePlusOutline,
                             title: "Blueprints",
                             description: "Learn from thousands of examples",
                             link: "/blueprints",
                         },
                         {
-                            icon: TextBoxOutline,
                             title: "Blog",
                             description: "Read articles and announcements",
                             link: "/blogs",
                         },
                         {
-                            icon: PlayCircleOutline,
                             title: "Videos",
                             description: "Watch orchestration topics",
                             link: "/videos",
@@ -244,21 +207,18 @@ export const menus: Menu[] = [
                 {
                     items: [
                         {
-                            icon: SchoolOutline,
                             title: "Courses",
                             description: "Work your way to certification!",
                             link: "https://academy.kestra.io",
                             external: true,
                         },
                         {
-                            icon: CalendarOutline,
                             title: "Events",
                             description: "Upcoming webinars and events",
                             link: "https://luma.com/kestra",
                             external: true,
                         },
                         {
-                            icon: HelpCircleOutline,
                             title: "FAQ",
                             description: "Discover answers to common questions",
                             link: "/faq",
@@ -271,25 +231,22 @@ export const menus: Menu[] = [
     {
         id: "company",
         label: "Company",
-        width: "580px",
+        width: "660px",
         columns: [
             [
                 {
                     items: [
                         {
-                            icon: KestraIcon,
                             title: "About Us",
                             description: "Learn more about who we are",
                             link: "/about-us",
                         },
                         {
-                            icon: NewspaperVariantOutline,
                             title: "Newsroom",
                             description: "Read press releases and news stories",
                             link: "/newsroom",
                         },
                         {
-                            icon: BriefcaseOutline,
                             title: "Careers",
                             description: "Start your next adventure",
                             link: "/careers",
@@ -302,13 +259,11 @@ export const menus: Menu[] = [
                 {
                     items: [
                         {
-                            icon: HandshakeOutline,
                             title: "Partners",
                             description: "Learn about our partner ecosystem",
                             link: "/partners",
                         },
                         {
-                            icon: EmailOutline,
                             title: "Contact us",
                             description: "Reach out to Kestra",
                             link: "/contact-us",

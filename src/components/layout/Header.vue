@@ -78,10 +78,11 @@
                 />
                 <a
                     @click="globalClick(true)"
-                    class="d-none d-md-inline-block btn btn-sm btn-secondary me-2"
+                    class="d-none d-md-inline-flex arrow-link me-3"
                     href="/demo"
                 >
                     <span>Contact Sales</span>
+                    <ArrowRight />
                 </a>
                 <a
                     @click="globalClick(true)"
@@ -176,7 +177,6 @@
                                             @click="globalClick(true)"
                                         >
                                             <div class="item-row">
-                                                <component v-if="item.icon" :is="item.icon" class="item-icon" />
                                                 <span>{{ item.title }}</span>
                                                 <OpenInNew
                                                     v-if="item.external"
@@ -185,7 +185,7 @@
                                                 <strong
                                                     v-if="item.tag"
                                                     class="tag"
-                                                    :class="{ hiring: item.tag === 'Hiring!' }"
+                                                    :class="{ hiring: item.tag === 'Hiring!', new: item.tag === 'New' }"
                                                     >{{ item.tag }}</strong
                                                 >
                                             </div>
@@ -238,10 +238,11 @@
                         <GithubButton class="d-lg-none" />
                         <a
                             @click="globalClick(true)"
-                            class="d-block d-sm-inline-block mb-1 btn btn-secondary btn-md"
+                            class="d-inline-flex mb-2 arrow-link"
                             href="/demo"
                         >
                             <span>Book a Demo</span>
+                            <ArrowRight />
                         </a>
                     </li>
                 </ul>
@@ -297,31 +298,27 @@
                                                 >
                                                     <a
                                                         class="dropdown-item"
-                                                        :class="{ plain: !item.icon }"
+                                                        :class="{ plain: !item.description }"
                                                         :href="item.link"
                                                         :target="item.external ? '_blank' : undefined"
                                                         :rel="item.external ? 'noopener' : undefined"
                                                         @click="globalClick(true)"
                                                         @keydown="onMenuKeydown(menu.id, $event)"
                                                     >
-                                                        <component
-                                                            v-if="item.icon"
-                                                            :is="item.icon"
-                                                            class="item-icon"
-                                                        />
                                                         <span class="item-text">
                                                             <span class="item-title">
                                                                 {{ item.title }}
-                                                                <OpenInNew
-                                                                    v-if="item.external"
-                                                                    class="external-link-icon"
-                                                                />
                                                                 <strong
                                                                     v-if="item.tag"
                                                                     class="tag"
-                                                                    :class="{ hiring: item.tag === 'Hiring!' }"
+                                                                    :class="{ hiring: item.tag === 'Hiring!', new: item.tag === 'New' }"
                                                                     >{{ item.tag }}</strong
                                                                 >
+                                                                <ArrowTopRight
+                                                                    v-if="item.external"
+                                                                    class="hover-arrow"
+                                                                />
+                                                                <ArrowRight v-else class="hover-arrow" />
                                                             </span>
                                                             <span
                                                                 v-if="item.description"
@@ -349,13 +346,12 @@
                                         <strong v-if="card.badge" class="tag">{{
                                             card.badge
                                         }}</strong>
-                                        <span class="rail-title">{{ card.title }}</span>
+                                        <span class="rail-title"
+                                            >{{ card.title }} <ArrowRight class="hover-arrow"
+                                        /></span>
                                         <span class="rail-description">{{
                                             card.description
                                         }}</span>
-                                        <span class="rail-cta"
-                                            >{{ card.cta }} <ArrowRight
-                                        /></span>
                                     </a>
                                 </div>
                             </div>
@@ -375,6 +371,7 @@
     import Magnify from "vue-material-design-icons/Magnify.vue"
     import Close from "vue-material-design-icons/Close.vue"
     import OpenInNew from "vue-material-design-icons/OpenInNew.vue"
+    import ArrowTopRight from "vue-material-design-icons/ArrowTopRight.vue"
     import Segment from "vue-material-design-icons/Segment.vue"
     import MenuIcon from "vue-material-design-icons/Menu.vue"
     import Slack from "vue-material-design-icons/Slack.vue"
@@ -721,6 +718,31 @@
 <style lang="scss" scoped>
     @use "/src/assets/styles/buttons" as *;
 
+    .arrow-link {
+        align-items: center;
+        gap: 4px;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+        text-decoration: underline;
+        text-underline-offset: 5px;
+        text-decoration-thickness: 1px;
+        white-space: nowrap;
+
+        :deep(.material-design-icon) {
+            transition: transform 0.2s ease;
+        }
+
+        &:hover {
+            color: var(--ks-content-primary);
+            text-decoration-color: #f62e76;
+
+            :deep(.material-design-icon) {
+                transform: translateX(3px);
+            }
+        }
+    }
+
     @mixin dark-nav-content($color: $white) {
         a.nav-link:not(.btn),
         button.nav-link:not(.btn),
@@ -759,6 +781,73 @@
         &.hiring {
             background-color: var(--ks-background-alert-danger);
             color: var(--ks-content-alert-danger);
+        }
+    }
+
+    $menu-hover-bg: color-mix(in srgb, var(--ks-content-primary) 4%, transparent);
+
+    @mixin hover-square {
+        position: relative;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 11px;
+            width: 6px;
+            height: 6px;
+            background: #f62e76;
+            opacity: 0;
+            transform: translate(-4px, -50%) scale(0.4);
+            transition:
+                opacity 0.15s ease,
+                transform 0.2s ease;
+        }
+
+        &:hover::before,
+        &:focus-visible::before {
+            opacity: 1;
+            transform: translateY(-50%);
+        }
+    }
+
+    @mixin hover-arrow {
+        :deep(.hover-arrow) {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            margin-top: -0.5em;
+            line-height: 1;
+            display: inline-flex;
+            color: var(--ks-content-primary);
+            opacity: 0;
+            transform: translateX(-4px);
+            transition:
+                opacity 0.15s ease,
+                transform 0.2s ease;
+        }
+
+        &:hover :deep(.hover-arrow),
+        &:focus-visible :deep(.hover-arrow) {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @mixin new-tag {
+        &.new {
+            padding: 1px 7px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background:
+                linear-gradient(var(--ks-background-primary), var(--ks-background-primary)) padding-box,
+                linear-gradient(90deg, #f62e76, #8405ff 55%, #2bc6ff) border-box;
+            color: var(--ks-content-primary);
+            font-family: $font-family-monospace;
+            font-size: 0.6875rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
     }
 
@@ -1127,11 +1216,12 @@
 
                         .column-caption {
                             font-size: $font-size-xs;
-                            font-weight: 600;
+                            font-weight: 400;
+                            letter-spacing: 0.08em;
                             margin: 0;
                             padding: 1rem 32px;
-                            text-transform: capitalize;
-                            color: var(--ks-content-primary);
+                            text-transform: uppercase;
+                            color: var(--ks-content-tertiary);
                         }
                     }
 
@@ -1151,15 +1241,11 @@
 
                         .dropdown-item {
                             --ks-dropdown-link-hover-color: var(--ks-icon-colr);
-                            --ks-dropdown-link-hover-bg: var(
-                                --ks-background-purple-light
-                            );
+                            --ks-dropdown-link-hover-bg: $menu-hover-bg;
                             --ks-dropdown-link-active-color: var(
                                 --ks-content-color-highlight
                             );
-                            --ks-dropdown-link-active-bg: var(
-                                --ks-background-purple-light
-                            );
+                            --ks-dropdown-link-active-bg: $menu-hover-bg;
 
                             &:last-child {
                                 margin-bottom: 0;
@@ -1180,10 +1266,12 @@
                                 &:not(.hiring) {
                                     @include neutral-tag;
                                 }
+
+                                @include new-tag;
                             }
 
                             :deep(.material-design-icon__svg) {
-                                color: var(--ks-icon-color);
+                                color: var(--ks-content-secondary);
                                 font-size: 1.25rem;
                             }
                         }
@@ -1685,7 +1773,7 @@
                             position: absolute;
                             top: 0;
                             bottom: 0;
-                            padding: 20px $rem-1;
+                            padding: 28px 24px;
                             // Sections are stacked: only the open one takes
                             // the cursor, the rest stay behind and inert.
                             pointer-events: none;
@@ -1706,7 +1794,7 @@
                                 .menu-columns {
                                     display: flex;
                                     flex: 1 1 auto;
-                                    gap: 8px;
+                                    gap: 24px;
                                     min-width: 0;
                                 }
 
@@ -1714,17 +1802,17 @@
                                     display: flex;
                                     flex: 1 1 0;
                                     flex-direction: column;
-                                    gap: 20px;
+                                    gap: 28px;
                                     min-width: 0;
                                 }
 
                                 .menu-group-heading {
                                     font-size: $font-size-xs;
-                                    font-weight: 600;
-                                    letter-spacing: 0.06em;
+                                    font-weight: 400;
+                                    letter-spacing: 0.08em;
                                     text-transform: uppercase;
-                                    color: var(--ks-content-secondary);
-                                    margin: 0 0 6px $rem-1;
+                                    color: var(--ks-content-tertiary);
+                                    margin: 0 0 10px 28px;
                                 }
 
                                 ul {
@@ -1733,7 +1821,7 @@
                                     margin: 0;
                                     display: flex;
                                     flex-direction: column;
-                                    gap: 2px;
+                                    gap: 4px;
 
                                     li {
                                         width: 100%;
@@ -1741,23 +1829,18 @@
                                 }
 
                                 .dropdown-item {
+                                    @include hover-square;
+                                    @include hover-arrow;
                                     display: flex !important;
                                     align-items: flex-start;
-                                    gap: 12px;
+                                    gap: 14px;
                                     width: 100%;
-                                    padding: 10px $rem-1;
+                                    padding: 12px 40px 12px 28px;
                                     border-radius: $border-radius-lg !important;
                                     white-space: normal;
 
                                     &.plain {
-                                        padding: 6px $rem-1;
-                                    }
-
-                                    .item-icon {
-                                        flex-shrink: 0;
-                                        font-size: 1.25rem;
-                                        color: var(--ks-icon-color);
-                                        transition: color 0.2s ease;
+                                        padding: 8px 40px 8px 28px;
                                     }
 
                                     .item-text {
@@ -1784,6 +1867,8 @@
                                             &:not(.hiring) {
                                                 @include neutral-tag;
                                             }
+
+                                            @include new-tag;
                                         }
                                     }
 
@@ -1793,36 +1878,37 @@
 
                                     .item-description {
                                         font-size: $font-size-xs;
-                                        line-height: 1.45;
+                                        line-height: 1.5;
                                         color: var(--ks-content-secondary);
                                     }
 
-                                    &:hover {
-                                        background: var(--ks-background-purple-light);
+                                    &:hover,
+                                    &:focus-visible {
+                                        background: $menu-hover-bg;
                                     }
                                 }
 
                                 .menu-rail {
                                     display: flex;
-                                    flex: 0 0 280px;
+                                    flex: 0 0 300px;
                                     flex-direction: column;
-                                    margin: -20px (-$rem-1) -20px $rem-1;
-                                    padding: 12px;
+                                    gap: 8px;
+                                    margin: -28px -24px -28px 24px;
+                                    padding: 20px 16px;
                                     background: var(--ks-background-secondary);
-                                    border-left: 1px solid var(--ks-border-secondary);
+                                    border-left: 1px solid
+                                        color-mix(in srgb, var(--ks-content-primary) 6%, transparent);
 
                                     .rail-card {
+                                        @include hover-square;
+                                        @include hover-arrow;
                                         display: flex;
                                         flex-direction: column;
                                         align-items: flex-start;
-                                        gap: 4px;
-                                        padding: 12px;
+                                        gap: 6px;
+                                        padding: 14px 40px 14px 28px;
                                         border-radius: $border-radius-lg;
                                         color: var(--ks-content-primary);
-
-                                        &:not(:last-child) {
-                                            margin-bottom: 4px;
-                                        }
 
                                         strong.tag {
                                             @include tag-badge;
@@ -1833,30 +1919,18 @@
                                         .rail-title {
                                             font-size: $font-size-sm;
                                             font-weight: 600;
+
                                         }
 
                                         .rail-description {
                                             font-size: $font-size-xs;
-                                            line-height: 1.45;
+                                            line-height: 1.5;
                                             color: var(--ks-content-secondary);
                                         }
 
-                                        .rail-cta {
-                                            display: inline-flex;
-                                            align-items: center;
-                                            gap: 4px;
-                                            margin-top: 2px;
-                                            font-size: $font-size-xs;
-                                            font-weight: 600;
-                                            color: var(--ks-content-primary);
-
-                                            :deep(.material-design-icon) {
-                                                color: inherit;
-                                            }
-                                        }
-
-                                        &:hover {
-                                            background: var(--ks-background-purple-light);
+                                        &:hover,
+                                        &:focus-visible {
+                                            background: $menu-hover-bg;
                                         }
                                     }
                                 }
@@ -1883,12 +1957,9 @@
         }
     }
 
-    .item-icon :deep(svg) {
-        filter: none;
-    }
-
     .external-link-icon.material-design-icon {
         margin: 0;
+        color: var(--ks-content-tertiary);
 
         :deep(svg) {
             width: 14px;
