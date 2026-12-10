@@ -25,7 +25,7 @@ Versioned plugins support several properties that can be modified in your Kestra
 - `localRepositoryPath`: The local path where managed plugins will be synced.
 - `autoReloadEnabled`: Whether the server should periodically rescan repositories for new or removed plugins.
 - `autoReloadInterval`: How often to rescan (duration, e.g., `60s`).
-- `defaultVersion`: The version to use when none is specified in a flow. Accepted values: `LATEST`, `CURRENT`, `OLDEST`, `NONE`, or an explicit version (e.g., `0.20.0`).
+- `defaultVersion`: The version to use when none is specified in a flow. Accepted values: `LATEST`, `OLDEST`, `NONE`, or an explicit version (e.g., `0.20.0`).
 
 ```yaml
 kestra:

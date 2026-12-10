@@ -109,6 +109,8 @@ For Basic Auth, the snippets contain a `${KESTRA_BASIC_AUTH}` placeholder. MCP c
 claude mcp add <server-id> <server-url> \
   --transport http \
   --header "Authorization: Basic $(echo -n 'username:password' | base64)"
+  # For an API_TOKEN server, use your API token instead:
+  # --header "Authorization: Bearer <your-api-token>"
 ```
 
 ## Viewing registered tools
