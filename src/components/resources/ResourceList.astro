@@ -1,23 +1,79 @@
 ---
 import ResourceGrid from "~/components/resources/ResourceGrid.vue"
 
-const { resources, tag } = Astro.props
+const { resources, tag, metaTitles, hubTags, navigate } = Astro.props
 ---
 
-<section>
-    <div class="container">
-        <ResourceGrid client:idle resources={resources} slug={tag} />
-    </div>
-</section>
+<div class="resource-list">
+    <ResourceGrid
+        client:idle
+        resources={resources}
+        slug={tag}
+        metaTitles={metaTitles}
+        hubTags={hubTags}
+        navigate={navigate}
+    />
+</div>
 
 <style lang="scss">
-    section {
-        padding: $rem-4 $rem-1;
-        background: var(--ks-background-body);
+    .resource-list {
+        --cell: 1.5rem;
 
-        .container {
-            max-width: 1180px;
+        :global(.band) {
+            border-bottom: 1px solid var(--ks-border-primary);
+        }
+
+        :global(.rails) {
+            position: relative;
+            overflow: hidden;
+            border-inline: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(xl) {
+                border-inline: 0;
+            }
+        }
+
+        :global(.cells) {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin: 0 0 -1px;
             padding: 0;
+            list-style: none;
+
+            @include media-breakpoint-down(lg) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        :global(.cells > *) {
+            min-width: 0;
+            padding: var(--cell);
+            border-bottom: 1px solid var(--ks-border-primary);
+            transition: background-color 0.2s ease;
+
+            &:hover {
+                background: var(--ks-background-secondary);
+            }
+
+            @include media-breakpoint-up(md) {
+                border-left: 1px solid var(--ks-border-primary);
+            }
+        }
+
+        :global(.cells > :nth-child(3n + 1)) {
+            @include media-breakpoint-up(lg) {
+                border-left: 0;
+            }
+        }
+
+        :global(.cells > :nth-child(2n + 1)) {
+            @include media-breakpoint-between(md, lg) {
+                border-left: 0;
+            }
         }
     }
 </style>
