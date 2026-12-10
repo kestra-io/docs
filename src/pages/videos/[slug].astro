@@ -3,8 +3,8 @@ import type { GetStaticPaths } from "astro"
 import Layout from "~/components/layout.astro"
 import TutorialsGrid from "~/components/videos/TutorialsGrid.vue"
 import { getCollection } from "astro:content"
-import Tabs from "~/components/common/Tabs.vue"
-import Mesh from "~/components/layout/Mesh.vue"
+import PageShell from "~/components/home/PageShell.astro"
+import PixelEdges from "~/components/about/PixelEdges.astro"
 import Subscribe from "~/components/layout/Subscribe.vue"
 import SubscribeToNewsletter from "~/components/layout/SubscribeToNewsletter.vue"
 import { categories } from "~/components/videos/categories"
@@ -19,9 +19,6 @@ const { slug } = Astro.params
 
 const currentCategory = slug ? (categories.get(slug) ?? "") : ""
 
-const categoryFilterMap: Record<string, string> = { "Webinars": "Webinar" }
-const currentCategoryFilter = slug === "all" ? "" : (categoryFilterMap[currentCategory] ?? currentCategory)
-
 const allVideos = await getCollection("tutorialVideos")
 
 const sortedVideos = allVideos.sort(
@@ -29,59 +26,178 @@ const sortedVideos = allVideos.sort(
         b.data.publicationDate.getTime() - a.data.publicationDate.getTime(),
 )
 
-const filteredVideos = currentCategoryFilter
-    ? sortedVideos.filter((v) => v.data.category === currentCategoryFilter)
-    : sortedVideos
-
 const tutorialVideo = {
-    results: filteredVideos.map((video) => ({
+    results: sortedVideos.map((video) => ({
         ...video.data,
         publicationDate: video.data.publicationDate.toString(),
     })),
-    total: filteredVideos.length,
 }
 
 const title = currentCategory ? `Videos: ${currentCategory} | Kestra` : `Videos | Kestra`
 const description = `Watch the latest videos from Kestra`
 ---
 
-<Layout title={title} description={description}>
-    <Mesh>
-        <div>
-            <h1>Videos</h1>
-            <p>Watch the latest videos from Kestra</p>
-        </div>
-        <Subscribe client:visible class="margin" />
-    </Mesh>
-    <section>
-        <Tabs
-            categories={categories}
-            modelValue={slug || "all"}
-            rootHref="/videos"
-            navigate
+<Layout {title} {description} headerClean>
+    <PageShell>
+        <section class="videos-hero">
+            <div class="container-xl">
+                <div class="hero-inner">
+                    <div>
+                        <h1>Videos</h1>
+                        <p>Watch the latest videos from Kestra</p>
+                    </div>
+                    <Subscribe client:visible class="subscribe" />
+                </div>
+            </div>
+        </section>
+        <TutorialsGrid
+            {tutorialVideo}
+            {categories}
+            slug={slug || "all"}
             client:idle
         />
-        <div class="container">
-            <TutorialsGrid
-                {tutorialVideo}
-                {currentCategory}
-                {categories}
-                client:visible
-            />
+        <div class="newsletter-band">
+            <PixelEdges left="cluster" right="tall" />
+            <div class="container-xl">
+                <div class="rails">
+                    <SubscribeToNewsletter
+                        client:visible
+                        buttonClass="btn-solid"
+                    />
+                </div>
+            </div>
         </div>
-    </section>
-    <SubscribeToNewsletter client:visible />
+    </PageShell>
 </Layout>
 
 <style lang="scss">
-    .margin {
-        margin-top: 44px;
-        padding: 0;
+    @use "/src/components/about/style/section" as *;
+
+    .videos-hero {
+        --gutter: clamp(1.5rem, 4vw, 3.5rem);
+        --hero-inset: max(
+            0px,
+            calc(var(--gutter) - max(0px, (100vw - 1520px) / 2))
+        );
+
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            .container-xl {
+                padding-inline: 0;
+            }
+        }
     }
-    section {
-        padding: 4rem 1rem;
-        .container {
+
+    .hero-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 1.5rem 3rem;
+        padding: clamp(2.5rem, 4.5vw, 4rem) var(--hero-inset);
+
+        @include media-breakpoint-down(xl) {
+            padding-inline: var(--gutter);
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        h1 {
+            @include title;
+            font-size: clamp(2.25rem, 3.6vw, 3rem);
+            letter-spacing: -0.03em;
+            color: var(--ks-content-primary);
+        }
+
+        h1::after {
+            content: "";
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+            background: #fe0071;
+        }
+
+        p {
+            @include lead;
+            margin-top: 1rem;
+        }
+
+        .subscribe {
+            color: var(--ks-content-secondary);
+            font-size: $font-size-sm;
+        }
+
+        .subscribe :global(.subscription-box) {
+            display: flex;
+            align-items: center;
+            width: min(100%, 30rem);
+            height: 3rem;
+            padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.5rem;
+            background: var(--ks-background-input);
+        }
+
+        .subscribe :global(.subscription-box input) {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border: 0;
+            background: transparent;
+            font-size: $font-size-sm;
+            color: var(--ks-content-primary);
+            outline: none;
+        }
+
+        .subscribe :global(.subscription-box .btn) {
+            height: 100%;
+            padding: 0 1.25rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+        }
+    }
+
+    .rails {
+        position: relative;
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+    }
+
+    div.newsletter-band {
+        position: relative;
+        background: var(--ks-background-secondary);
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        .container-xl {
+            position: relative;
+        }
+
+        :global(section) {
+            padding: 5rem 0;
+            background: none;
+        }
+
+        :global(section .outer) {
+            height: auto;
             padding: 0;
+            border: 0;
+        }
+
+        :global(section .inner) {
+            height: auto;
+            padding: 0;
+            background: none;
+        }
+
+        :global(section form .btn-solid) {
+            width: 100%;
+            margin-top: 0.5rem;
         }
     }
 </style>

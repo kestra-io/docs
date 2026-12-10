@@ -1,0 +1,169 @@
+---
+import ArrowLink from "./ArrowLink.astro"
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
+import SectionHead from "~/components/home/SectionHead.astro"
+
+interface Card {
+    icon?: string
+    logo?: ImageMetadata
+    title: string
+    text?: string
+    rows?: { label: string; value: string }[]
+    href?: string
+    link?: string
+}
+
+interface Props {
+    id: string
+    cards: Card[]
+}
+
+const { id, cards } = Astro.props
+---
+
+<section class="core-cards" aria-labelledby={id}>
+    <Rails>
+        <SectionHead {id} align="start">
+            <slot name="title" />
+            {Astro.slots.has("lead") && (
+                <Fragment slot="lead">
+                    <slot name="lead" />
+                </Fragment>
+            )}
+        </SectionHead>
+        <ul style={`--count: ${cards.length}`}>
+            {cards.map((card) => (
+                <li>
+                    {card.logo ? (
+                        <img
+                            src={card.logo.src}
+                            alt=""
+                            width="24"
+                            height="24"
+                            class="glyph"
+                        />
+                    ) : (
+                        card.icon && <Icon name={card.icon} class="glyph" />
+                    )}
+                    <h3>{card.title}</h3>
+                    {card.text && <p>{card.text}</p>}
+                    {card.rows && (
+                        <dl>
+                            {card.rows.map((row) => (
+                                <div>
+                                    <dt>{row.label}</dt>
+                                    <dd>{row.value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
+                    {card.href && (
+                        <ArrowLink href={card.href}>{card.link}</ArrowLink>
+                    )}
+                </li>
+            ))}
+        </ul>
+        {Astro.slots.has("foot") && (
+            <div class="foot">
+                <slot name="foot" />
+            </div>
+        )}
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "../platform/style/platform" as *;
+
+    .core-cards {
+        position: relative;
+        border-bottom: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-body);
+    }
+
+    ul {
+        --card-bg: var(--ks-background-secondary);
+        --card-line: var(--ks-border-primary);
+
+        display: grid;
+        grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+        gap: 1.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1.75rem;
+        border: 1px solid var(--card-line);
+        border-radius: 0.875rem;
+        background: var(--card-bg);
+    }
+
+    .glyph {
+        width: 1.5rem;
+        height: 1.5rem;
+        color: var(--ks-content-primary);
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--ks-content-primary);
+    }
+
+    p {
+        margin: 0;
+        font-size: $font-size-md;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    dl {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin: 0;
+
+        div {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--card-line);
+        }
+    }
+
+    dt {
+        font-size: $font-size-sm;
+        font-weight: 400;
+        color: var(--ks-content-tertiary);
+    }
+
+    dd {
+        margin: 0;
+        font-size: $font-size-md;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+    }
+
+    li > :global(.arrow-link) {
+        align-self: flex-start;
+        margin-top: auto;
+        padding-top: 0.5rem;
+        font-size: 0.9375rem;
+    }
+
+    .foot {
+        margin-top: 2.5rem;
+    }
+</style>

@@ -99,7 +99,7 @@ Kestra's open-source edition is a production engine, not a demo. Every core vRO 
 | Deployment object | [Assets](/docs/enterprise/governance/assets) | Enterprise |
 | Projects and entitlements | RBAC, tenants, namespaces | Enterprise |
 
-The open-source edition stops where a vRA migration crosses into governance and native hypervisor access. The [VMware plugin](/plugins/plugin-ee-vmware) and the Nutanix plugin (create, clone, snapshot, power-manage VMs without Terraform) are Enterprise, as are external secrets managers such as HashiCorp Vault, unit tests for converted flows, and Promote for moving flows between environments with a review. In open source, vSphere provisioning runs through the Terraform provider, which is how many vRA estates already did it. The [open-source vs. Enterprise comparison](/docs/oss-vs-paid) lists the full split.
+The open-source edition stops where a vRA migration crosses into governance and native hypervisor access. The [VMware plugin](/plugins/plugin-ee-vmware) and the Nutanix plugin (create, clone, snapshot, power-manage VMs without Terraform) are Enterprise, as are external secrets managers such as HashiCorp Vault, unit tests for converted flows, and Promote for moving flows between environments with a review. In open source, vSphere provisioning runs through the Terraform provider, which is how many vRA estates already did it. The [open-source vs. Enterprise comparison](/pricing) lists the full split.
 
 ## A vRA catalog item rebuilt as an open source flow
 

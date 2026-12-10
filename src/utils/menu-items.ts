@@ -54,19 +54,19 @@ export const menuItems: MenuItems = {
         items: [
             {
                 icon: OpenSourceInitiative,
-                title: "Core Features",
-                link: "/features"
+                title: "Kestra Core",
+                link: "/features",
+                tag: "Open Source"
             },
             {
                 icon: ShieldLockOutline,
-                title: "Enterprise Edition",
+                title: "Kestra Enterprise",
                 link: "/enterprise"
             },
             {
                 icon: CloudOutline,
-                title: "Cloud Edition",
-                link: "/cloud",
-                tag: "Request Access"
+                title: "Kestra Cloud",
+                link: "/cloud"
             },
             {
                 icon: Looks,

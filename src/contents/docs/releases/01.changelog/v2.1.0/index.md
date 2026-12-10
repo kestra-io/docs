@@ -155,6 +155,7 @@ Since 2.0, 60 new plugin repositories have been released. [Plugins](/plugins)
 Smaller changes to existing behavior that don't need a migration guide.
 
 - **`secret()` in App blocks (EE)**: `{{ secret('...') }}` in an App block now renders as `******`. It used to render the secret's value, which reached the browser, even for public apps. [Docs](../../../07.enterprise/04.scalability/apps/index.md#secrets-in-app-blocks)
+- **Configuration keys from 1.x**: servers check for configuration keys that 1.x used and 2.0 ignores. Most log a warning, and three Enterprise Edition keys stop the server from starting. [Migration guide](../../../11.migration-guide/v2.0.0/index.mdx#remove-configuration-keys-from-1x)
 - **`assets()` function (EE)**: returns only assets the flow's namespace can reach under allowed namespaces, and `namespace` matches that namespace and its child namespaces instead of any namespace starting with the same characters. [Docs](../../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#assets-pebble-function)
 - **Metadata backup of namespace files (EE)**: a backup keeps the latest revision of each namespace file and empty folders, and a restore no longer creates `run.py.v2`-style copies. Archives from earlier versions still restore each revision as a separate file, so take a new backup after upgrading. [Docs](../../../10.administrator-guide/backup-and-restore/index.md#what-is-included)
 - **API sort direction**: the `sort` query parameter accepts `asc` and `desc` in any case, and any other direction returns `422` instead of silently sorting descending. Also in 2.0.x.
@@ -187,6 +188,7 @@ Each breaking change has a dedicated migration guide. See the [2.1 migration gui
 | `REVIEW` permission for approvals (EE, Cloud) | [Guide](../../../11.migration-guide/v2.1.0/approval-review-permission/index.md) |
 | Allowed Namespaces for internal storage URIs (EE) | [Guide](../../../11.migration-guide/v2.1.0/storage-uri-allowed-namespaces/index.md) |
 | Server CLI commands deprecated | [Guide](../../../11.migration-guide/v2.1.0/server-cli-commands-deprecated/index.md) |
+| Kafka consumer group IDs (EE) | [Guide](../../../11.migration-guide/v2.1.0/kafka-consumer-groups/index.md) |
 | Queue configuration keys (EE) | [Guide](../../../11.migration-guide/v2.1.0/queue-backend-configuration/index.md) |
 | POST-only logout (EE) | [Guide](../../../11.migration-guide/v2.1.0/sso-logout-post-only/index.md) |
 | Asset lineage events replaced by relations (EE) | [Guide](../../../11.migration-guide/v2.1.0/asset-relations/index.md) |

@@ -15,16 +15,16 @@ If your first flows need something from your IT team, such as access to a databa
 
 Kestra Cloud consists of two platforms:
 
-- **[Console](https://console.kestra.io/ui/login):** where you create, monitor, and manage your instances and billing.
+- **[Console](../06.console/index.md):** where you manage your instances and billing.
 - **Your Kestra instance:** where you and your team build and run flows.
 
 | | Console | Your Kestra instance |
 |---|---|---|
 | For | Managing instances and billing | Building and running flows |
-| What | View instances, [usage and invoices](../02.cloud-compute/index.md); set up SSO; add Console users | Write flows, run executions, add secrets, invite teammates, configure IAM/RBAC, build Apps |
+| What | See each instance's usage and concurrency, set up SSO, manage your plan and a usage budget, download invoices, add Console members | Write flows, run executions, add secrets, invite teammates, configure IAM/RBAC, build Apps |
 
 :::alert{type="info"}
-Console users and instance users are separate. Adding someone in Console does not give them access to the instance, and vice versa. Invite people where they'll actually work (usually the instance). SSO is configured in Console per instance.
+Console users and instance users are separate. Adding someone in Console does not give them access to the instance, and vice versa. Invite people where they'll actually work (usually the instance). SSO is configured in Console per instance: see [Set up single sign-on](../06.console/index.md#set-up-single-sign-on).
 :::
 
 ## Step 1: Log in
@@ -49,11 +49,11 @@ Three getting-started blueprints run successfully on the first execution with pu
 | [AI enrichment](https://kestra.io/blueprints/getting-started-ai-enrichment) | AI / LLM work | Fetch records → log a preview; add a key to summarize and classify |
 | [Automation](https://kestra.io/blueprints/getting-started-automation) | Alerts / ops | Call an API → log the response; add a Slack alert and a trigger |
 
-In your instance: go to **Flows → Create → Blueprints**, pick one, **Save**, then **Execute**. Open the run and review the **Logs**, the **Gantt** timeline, and each task's **Outputs**. Edit, execute, review the run: that's the core loop.
+In your instance: go to **Flows → Create → Blueprints**, pick one, **Save**, then **Execute**. Open the run and review the **Logs**, the **Gantt** timeline, and each task's outputs on the **Input/Output** tab. Edit, execute, review the run: that's the core loop.
 
 Hundreds more are available in the [blueprints library](https://kestra.io/blueprints). The [AI Copilot](../../../develop-with-ai/01.ai-copilot/index.md) can also write a flow from a plain-English description.
 
-Building with AI tools? The [Docs MCP Server](../../../develop-with-ai/02.kestra-mcp-resources/index.md) gives Claude, Cursor, and other tools live access to Kestra docs, plugins, and blueprints. Add [kestractl](../../../kestra-cli/kestractl/index.md#installation) to generate and deploy flows from the CLI.
+Building with a coding agent? Install Kestra's [Agent Skills](../../../develop-with-ai/03.agent-skills/index.md#install-as-a-plugin) in Claude Code, Codex, or Cursor. They connect the [Docs MCP Server](../../../develop-with-ai/02.kestra-mcp-resources/index.md) for live plugin schemas and blueprints, and use [kestractl](../../../kestra-cli/kestractl/index.md#installation) with an [API token](../../03.auth/api-tokens/index.md) to deploy and run flows on your instance.
 
 Prefer your editor? The [VS Code extension](../../../ide-extensions/01.vscode/index.md) edits, validates, and runs flows locally with instance-aware autocomplete and a topology preview.
 
@@ -94,7 +94,7 @@ Leave the namespace field empty to apply the role to all namespaces, or name spe
 
 Related:
 - [Invite colleagues](../../03.auth/invitations/index.md)
-- [Set up SSO](../../03.auth/sso/index.md) (configured in [Console](https://console.kestra.io/ui/login))
+- [Set up SSO](../06.console/index.md#set-up-single-sign-on) in Console
 
 ## Step 6: Go to production
 
@@ -118,7 +118,7 @@ In the order most active teams adopt them:
 4. **Sync from Git** (Step 6).
 5. **Create a Kestra App.** An [App](../../04.scalability/apps/index.md) gives stakeholders a dedicated URL to submit or download data and approve runs without touching flows directly.
 
-**Understand your usage.** Tasks that run on the Kestra Cloud runner are billed by time and size. See [Cloud compute](../02.cloud-compute/index.md) for which task types use it and [Task runs](../03.task-runs/index.md) for how task runs are counted.
+**Understand your usage.** Tasks that run on the Kestra Cloud runner are billed by time and size. See [Cloud compute](../02.cloud-compute/index.md) for which task types use it and [Task runs](../03.task-runs/index.md) for how task runs are counted. Console's [Billing](../05.billing/index.md) page shows your usage this period, and a monthly usage budget emails you as you approach it.
 
 Common first-week blockers:
 

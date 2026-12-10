@@ -300,7 +300,7 @@ You can also confirm job creation directly in the Google Cloud Console:
 
 ![batch-jobs](./batch-jobs.png)
 
-After the task completes, the runner automatically shuts down. You can review output artifacts in Kestra's **Outputs** tab:
+After the task completes, the runner automatically shuts down. You can review output artifacts in the execution's **Input/Output** tab:
 
 ![outputs](./outputs.png)
 
