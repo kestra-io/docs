@@ -874,6 +874,7 @@ const WORKERS = [
                     ))}
                 </ul>
             )}
+            <slot />
         </div>
     </div>
 </section>
@@ -1100,6 +1101,10 @@ const WORKERS = [
             color: rgba(255, 255, 255, 0.6);
             text-wrap: pretty;
         }
+    }
+
+    .head p:empty {
+        display: none;
     }
 
     .actions {
