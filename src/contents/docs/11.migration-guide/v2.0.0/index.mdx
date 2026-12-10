@@ -53,6 +53,26 @@ See [Database Migrations](./database-migrations) for the full upgrade sequence, 
 
 Kestra 2.0 requires the `READ COMMITTED` transaction isolation level on MySQL. MySQL defaults to `REPEATABLE READ`. Before you start Kestra 2.0, set `transaction_isolation=READ-COMMITTED` on the MySQL server or `transaction-isolation: TRANSACTION_READ_COMMITTED` on the Kestra datasource. See [MySQL isolation level](./mysql-read-committed) for both options.
 
+### Remove configuration keys from 1.x
+
+Kestra 2.0 ignores some configuration keys that 1.x used. From 2.1.0, Kestra checks for them when a server starts. For a key marked **Warning**, the server logs that the property is no longer supported and is ignored, links to this guide, and starts. A key marked **Startup fails** stops the server with an error that lists the keys, because the instance would otherwise behave differently from what the key asked for. Fix the keys before you start the server.
+
+| Key | Edition | Check | What to do |
+|---|---|---|---|
+| `kestra.jdbc.cleaner` | OSS, EE | Warning | Rename it to `kestra.jdbc.queue.cleaner`. |
+| `kestra.jdbc.executor.thread-count` | OSS, EE | Warning | Rename it to `kestra.executor.thread-count`. |
+| `kestra.jdbc.executor.clean` | OSS, EE | Warning | Remove it. |
+| `kestra.templates.enabled` | OSS, EE | Warning | Remove it. Templates were removed. |
+| `kestra.ee.execution-data.internal-storage` | EE | Startup fails | Remove it. See [Execution data in internal storage](./execution-data-internal-storage). |
+| `kestra.kafka.defaults.stream` | EE | Startup fails | Remove it. Kafka Streams no longer runs the executor. |
+| `kestra.indexer.models` | EE | Startup fails | Remove it. |
+| `kestra.kafka.executor.skip-stale-updates` | EE | Warning | Remove it. |
+| `kestra.kafka.timeout.join-flow` | EE | Warning | Remove it. |
+| `kestra.elasticsearch.indexer.poll-timeout` | EE | Warning | Remove it. |
+| `kestra.elasticsearch.indices.templates` | EE | Warning | Remove it. |
+
+Kestra also finds a key set through an environment variable, such as `KESTRA_JDBC_CLEANER`. Only server commands run the check, so commands such as `kestra plugins install` still work while you fix the configuration.
+
 ## What changed in 2.0.0
 
 The changes below are grouped by the area they affect. Work through the categories relevant to your setup; not every change applies to every installation.
@@ -121,6 +141,7 @@ Changes to deployment, Helm charts, and server configuration. Relevant primarily
 |---|---|---|
 | [Database migrations](./database-migrations) | OSS, EE | How to run the 2.0 schema migrations, including the upgrade sequence, Docker Compose and Kubernetes examples, and key scripts. |
 | [MySQL isolation level](./mysql-read-committed) | OSS, EE | Kestra now requires the `READ COMMITTED` transaction isolation level on MySQL. Set it on the MySQL server or the Kestra datasource before upgrading, or Kestra raises `Isolation level must be READ COMMITTED`. |
+| [Queue message protection](./queue-message-protection) | OSS, EE | Message protection is now on by default with a 1 MiB limit, under the new `kestra.queue.message-protection` key. Tasks whose outputs exceed the limit fail with `has exceeded the configured limit of 1048576`. Store large data in internal storage or raise the limit. |
 | [Helm gRPC worker-controller](./helm-grpc-worker-controller) | OSS, EE | Port 50051 is now exposed by default on all pods, and a dedicated controller deployment is added to the Helm chart. The `workerGroup.key` property is removed; migrate to `workerSelector.tags`. The `fallback` default changes from `WAIT` to `FAIL`. Review before upgrading. |
 | [Management endpoint hardening](./management-endpoint-hardening) | OSS, EE | Several management endpoints that were open without authentication in 1.x now require explicit opt-in. Review before upgrading in production. |
 

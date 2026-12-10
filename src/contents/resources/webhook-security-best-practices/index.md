@@ -12,7 +12,7 @@ faq:
   - question: "Why is signature validation crucial for webhook security?"
     answer: "Signature validation ensures the integrity and authenticity of webhook payloads. By verifying a cryptographic signature (e.g., HMAC) using a shared secret, the receiver can confirm that the message originated from the legitimate sender and has not been tampered with during transit, preventing unauthorized or malicious data injection."
   - question: "How does Kestra help secure webhooks?"
-    answer: "Kestra provides a declarative and auditable platform for consuming webhooks. Its built-in `Webhook` trigger authenticates callers with a secret key embedded in the webhook URL, which you can store in Kestra's secrets management, and lets you filter requests on their headers or body. The trigger does not verify payload signatures or filter IP addresses: verify signatures in a downstream task before processing the payload, or enforce signatures and IP filtering in a reverse proxy or API gateway in front of Kestra. Some integration-specific triggers, such as the Slack app trigger, verify the provider's signature. Kestra workflows also enable advanced error handling, logging, and audit trails to ensure secure and reliable webhook processing."
+    answer: "Kestra provides a declarative and auditable platform for consuming webhooks. Its built-in `Webhook` trigger authenticates callers with a secret key embedded in the webhook URL, which you can store in Kestra's secrets management, and lets you filter requests on their headers or body. Its `signature` property verifies an HMAC signature sent in a request header (HMAC-SHA1, SHA-256 or SHA-512, hex-encoded): a request with a missing or wrong signature gets a `401` and creates no execution. The trigger does not filter IP addresses, so enforce IP allowlists in a reverse proxy or API gateway in front of Kestra. For providers that sign in another format, such as Stripe or Slack, use the provider-specific plugin or trigger. Kestra workflows also enable advanced error handling, logging, and audit trails to ensure secure and reliable webhook processing."
   - question: "What is mTLS and when should it be used for webhooks?"
     answer: "Mutual TLS (mTLS) is an enhanced security measure where both the client (webhook provider) and server (webhook consumer) authenticate each other using TLS certificates. It should be used in highly sensitive environments where strong identity verification is paramount, such as regulated industries or critical internal systems, to prevent unauthorized connections."
   - question: "Can IP whitelisting alone secure webhooks?"
@@ -87,7 +87,7 @@ The process works as follows:
 4.  **Verify the Signature:** Upon receiving the request, the consumer independently computes the HMAC signature of the received payload using its copy of the secret.
 5.  **Compare:** The consumer compares its computed signature with the signature from the header. If they match, the request is considered authentic and its integrity is verified.
 
-This process ensures that only a party with the secret key could have generated the valid signature, and that any change to the payload would result in a signature mismatch. Kestra's core [Webhook trigger](/docs/workflow-components/triggers/webhook-trigger) authenticates callers with a secret key in the URL and does not verify signatures. Verify them within a task before acting on the payload (such as using dedicated provider plugins or script tasks for HMAC verification), or in a reverse proxy or API gateway in front of Kestra. Proper [secrets management](/docs/concepts/secret#keep-secrets-out-of-logs) is crucial for this process.
+This process ensures that only a party with the secret key could have generated the valid signature, and that any change to the payload would result in a signature mismatch. Kestra's core [Webhook trigger](/docs/workflow-components/triggers/webhook-trigger) authenticates callers with a secret key in the URL, and its `signature` property checks the HMAC of the raw request body before any execution is created. A valid signature does not stop the same signed request from being sent again, so deduplicate on the provider's delivery or event ID. Proper [secrets management](/docs/concepts/secret#keep-secrets-out-of-logs) is crucial for this process.
 
 ### Controlling network access with IP whitelisting and firewalls
 
@@ -161,7 +161,7 @@ Implementing and managing these best practices across dozens of integrations can
 With Kestra, you can define webhook-triggered workflows declaratively in YAML. This approach provides several security benefits:
 *   **Security as Code:** Webhook trigger configurations, including endpoint secret authentication and condition filtering, are defined in code. This makes security policies reviewable, versionable, and easy to replicate.
 *   **Integrated Secrets Management:** Kestra allows you to manage your webhook secrets through its UI or integrate with external secret managers like HashiCorp Vault, AWS Secrets Manager, or Azure Key Vault. This keeps sensitive keys out of your workflow definitions. For details, see Kestra's documentation on [security and secrets configuration](/docs/configuration/security-and-secrets).
-*   **Task-Level Signature Validation:** Validate incoming signatures directly within your workflow tasks before processing payloads. You can use provider-specific plugins (such as `io.kestra.plugin.stripe.webhook.HandleEvent`), or execute cryptographic verification using a script task (e.g., Python or OpenSSL) combined with `runIf` conditions or error handlers.
+*   **Signature Verification at the Trigger:** The Webhook trigger's `signature` property rejects requests whose HMAC header is missing or wrong with a `401`, so unsigned payloads never start an execution. For providers with their own signing scheme, use the provider-specific plugin, such as `io.kestra.plugin.stripe.webhook.HandleEvent`.
 *   **Untrusted Input Handling:** Pass request data to script tasks through environment variables instead of writing it into the code they run, so a malicious payload cannot inject commands. See [Pass request data to scripts through environment variables](/docs/workflow-components/triggers/webhook-trigger#pass-request-data-to-scripts-through-environment-variables).
 *   **Auditability:** Every webhook received and every workflow executed is logged, providing a complete and immutable audit trail for compliance and debugging.
 
@@ -180,9 +180,14 @@ triggers:
   - id: webhook
     type: io.kestra.plugin.core.trigger.Webhook
     key: "{{ secret('GITHUB_WEBHOOK_KEY') }}"
+    signature:
+      header: X-Hub-Signature-256
+      algorithm: HMAC_SHA256
+      secret: "{{ secret('GITHUB_WEBHOOK_SECRET') }}"
+      prefix: "sha256="
     when: "{{ trigger.headers['X-GitHub-Event'] contains 'push' }}"
 ```
 
-> **Note:** The `when` expression above only filters requests by event type. It does not verify the request signature: perform cryptographic signature verification (such as computing the HMAC digest and comparing it to the `X-Hub-Signature-256` header) inside a subsequent task before processing sensitive payload data, or in a reverse proxy in front of Kestra.
+The `signature` block verifies GitHub's `X-Hub-Signature-256` header against the webhook secret before any execution is created; the `when` expression then keeps only `push` events. See [Verify the request signature](/docs/workflow-components/triggers/webhook-trigger#verify-the-request-signature).
 
 By using an orchestration platform, you can create a unified control plane to manage not just webhooks, but your entire [infrastructure automation](/infra-automation) landscape. This ensures that security best practices are applied consistently, from simple notifications to complex, multi-system workflows.

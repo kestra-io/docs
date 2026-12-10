@@ -46,7 +46,7 @@ With its polyglot nature, Kestra can execute tasks in any language—Python, She
 -   **Best for:** Platform engineers and SREs looking to build comprehensive, automated incident response workflows that span multiple domains, integrate diverse tools, and require GitOps-driven governance.
 -   **Limitation:** Kestra is an automation engine, not a standalone human-centric alerting and scheduling tool. It works best when integrated with an alerting source like PagerDuty, Grafana OnCall, or Datadog.
 
-Learn more about [Kestra's approach to infrastructure automation](/resources/infrastructure/automation), how it fits into an [IT automation platform](/resources/infrastructure/it-automation-platform) strategy, and [why it's built for modern engineering teams](/docs/why-kestra).
+Learn more about [Kestra's approach to infrastructure automation](/resources/infrastructure/automation), how it fits into an [IT automation platform](/resources/infrastructure/it-automation-platform) strategy, and [why it's built for modern engineering teams](/overview).
 
 ## 2. Opsgenie / Jira Service Management Operations: Best for Atlassian-Centered Teams
 

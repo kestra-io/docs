@@ -39,7 +39,7 @@
 
     const date = computed(() => {
         dayjs.extend(customParseFormat);
-        return dayjs(props.blog.data.date).format("MMMM D YYYY");
+        return dayjs(props.blog.data.date).format("MMMM D, YYYY");
     });
 
     const authorsList = computed(() => {

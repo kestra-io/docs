@@ -54,8 +54,54 @@ The `download` task is skipped; Kestra reuses its output from the original execu
 
 ![Gantt view of the replayed execution showing download skipped, validate with Attempt 2/2 succeeding, and notify running](./task-count.png)
 
-When you replay from a task run on another revision, Kestra reuses the results of the tasks before it, so make sure the earlier tasks would produce the same results on that revision.
-
 The **Overview** tab shows the attempt number, the revision used, a `system.replay: true` label marking this as a replay, and a `system.correlationId` label linking back to the original execution.
 
 ![Overview tab showing Execution is Replayed badge, system.replay: true label, 2 revisions, 2 attempts, and a link to the original execution](./replay-execution-overview.png)
+
+## Replay on another flow revision
+
+When you replay from a task run on the **Latest flow revision** or a **Specific flow revision**, Kestra reuses the stored results of the tasks before the one you replay from. The original revision produced those results, so Kestra first checks that the chosen revision would have produced the same results, and refuses the replay otherwise.
+
+Compared with the revision the execution ran on, Kestra refuses the replay when:
+
+- a task before the one you replay from changed, was renamed, was removed, or had a task inserted in front of it (Flowable tasks are compared recursively; Kestra ignores changes to `description`, `retry`, `timeout`, `workerSelector`, `allowFailure`, and `allowWarning`)
+- an input was removed, changed type, or lost its default value.
+- a variable was removed or changed.
+
+You can still edit the task you replay from, any task after it, and any task that never ran. Replaying on the original revision, or replaying from the start without selecting a task run, needs no check because nothing is reused.
+
+The replay dialog runs the check as soon as you pick a revision and shows the result before you confirm. When the check fails, the confirm button is disabled and the dialog shows the reason. Select **Replay from start instead** to keep the chosen revision and run every task again. Kestra keeps and links the original execution, as with any replay.
+
+The API exposes the same check. `POST /api/v1/{tenant}/executions/{executionId}/actions/replay/validate` takes the `taskRunId` and `revision` query parameters and returns `200` when the replay is possible, or `409` with the reason when it is not.
+
+### What the check cannot tell
+
+Kestra compares flow definitions. A passing check does not make a replay on another revision deterministic, because the results of the tasks after the chosen one can still depend on things outside the flow:
+
+- secrets, which Kestra reads on every call and which may have been rotated or expired
+- file inputs and non-interactive inputs, which may have changed since the original run
+- [Pebble](../../06.concepts/06.pebble/index.md) expressions that call external systems, which may return different values today
+
+## Replay with modified inputs
+
+When you replay from the start and the flow has inputs, the replay dialog lets you choose the inputs of the new execution:
+
+- **Reuse original inputs** runs the replay with the inputs of the original execution.
+- **Modify inputs** opens the input form, filled in with the original values. Change the values you need, then select **Replay**.
+
+When you replay from a task run, the dialog doesn't offer **Modify inputs**, and the replay reuses the original inputs. If the original execution has no inputs, for example because the flow had none when it ran, the dialog opens the input form for every replay so that you can fill them in.
+
+To script the same replay, open the **cURL command** tab of the input form. It shows the API call for the values in the form. The endpoint is `POST /api/v1/{tenant}/executions/{executionId}/actions/replay-with-inputs`. It takes the inputs as multipart form fields, as when you [execute a flow with inputs](../../05.workflow-components/03.execution/index.md#execute-with-inputs), and the same `taskRunId` and `revision` query parameters as `/actions/replay`:
+
+```bash
+curl -X POST \
+  -F 'region=us-east-1' \
+  -F 'batch_size=500' \
+  'http://localhost:8080/api/v1/main/executions/<executionId>/actions/replay-with-inputs'
+```
+
+The inputs you send replace the original ones. An input you leave out takes its default value, and the request fails if a required input without a default is missing.
+
+`kestractl executions replay-with-inputs` has no option to send inputs, so it fails with `Required Body [inputs] not specified` ([kestra-io/kestractl#213](https://github.com/kestra-io/kestractl/issues/213)). To reuse the original inputs from the command line, use `kestractl executions replay`, which also accepts `--task-run-id` and `--revision`.
+
+<!-- Verified 2026-11-11: API and kestractl live on EE develop 3eb24d4. The replay dialog (Reuse/Modify, prefilled form, cURL tab) is source-verified in Restart.vue and ReplayWithInputs.vue, not clicked through. -->

@@ -1,6 +1,6 @@
 <template>
-    <section class="layout-wrapper">
-        <div class="container" :class="{ reverse: props.reverse }">
+    <section class="layout-wrapper" :class="{ wide: props.wide }">
+        <div class="container" :class="{ reverse: props.reverse, wide: props.wide }">
             <div class="left">
                 <div class="content">
                     <slot name="sidebar" />
@@ -18,8 +18,10 @@
 
     const props = withDefaults(defineProps<{
         reverse?: boolean
+        wide?: boolean
     }>(), {
         reverse: false,
+        wide: false,
     })
 
 
@@ -31,6 +33,28 @@
         @include media-breakpoint-down(xl) {
             padding: $rem-2 $rem-1;
         }
+        &.wide {
+            position: relative;
+            padding-inline: 0;
+
+            @include media-breakpoint-up(lg) {
+                &::before {
+                    content: "";
+                    position: absolute;
+                    top: 0;
+                    bottom: 0;
+                    left: calc(clamp(1.5rem, 4vw, 3.5rem) + 315px + 1rem);
+                    width: 1px;
+                    background: var(--ks-border-primary);
+                }
+            }
+
+            @include media-breakpoint-up(xl) {
+                &::before {
+                    left: calc(100% / 3);
+                }
+            }
+        }
         .container {
             display: flex;
             gap: 4rem;
@@ -39,6 +63,18 @@
 
             &.reverse {
                 flex-direction: row-reverse;
+            }
+
+            &.wide {
+                max-width: none;
+                padding-inline: clamp(1.5rem, 4vw, 3.5rem);
+                @include media-breakpoint-up(xl) {
+                    gap: 6rem;
+                    .left {
+                        flex-basis: calc(100% / 3 - clamp(1.5rem, 4vw, 3.5rem) / 3 - 3rem);
+                        width: calc(100% / 3 - clamp(1.5rem, 4vw, 3.5rem) / 3 - 3rem);
+                    }
+                }
             }
 
             @include media-breakpoint-between(lg, xl) {

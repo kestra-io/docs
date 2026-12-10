@@ -1,0 +1,29 @@
+---
+interface Props {
+    text: string
+    soft: string
+    dark?: boolean
+}
+
+const { text, soft, dark = false } = Astro.props
+const at = text.indexOf(soft)
+if (at < 0) throw new Error(`"${soft}" is not in the title "${text}"`)
+const before = text.slice(0, at).trimEnd()
+const after = text.slice(at + soft.length).trimStart()
+---
+
+{at === 0 ? (
+    <><span class:list={["soft", { dark }]}>{soft}</span> {after}</>
+) : (
+    <>{before} <span class:list={["soft", { dark }]}>{soft}</span></>
+)}
+
+<style>
+    .soft {
+        color: var(--ks-content-tertiary);
+    }
+
+    .soft.dark {
+        color: #a9a9b8;
+    }
+</style>

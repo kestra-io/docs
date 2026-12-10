@@ -68,14 +68,13 @@ const description =
 
     .about-us {
         overflow-x: clip;
-        --ks-border-primary: #e2e2e8;
 
         background: var(--ks-background-body);
 
         @include cta-buttons;
 
-        :global(html.dark) & {
-            --ks-border-primary: #46454d;
+        :global(html:not(.dark)) & {
+            --ks-border-primary: #e2e2e8;
         }
 
         :global(.container) {

@@ -10,6 +10,10 @@ topics:
 
 How to Pause and Resume your flows.
 
+:::alert{type="info"}
+When a person has to approve or deny what happens next, use the [`Approval` task](../../05.workflow-components/23.approvals/index.md) instead. It runs different tasks for each decision and records the reviewer's comment.
+:::
+
 Here are common scenarios where the Pause and Resume feature is particularly useful:
 1. **Output Validation**: you can pause a workflow to check the logs and view the generated outputs before processing downstream tasks.
 2. **Manual Approval**: the execution can wait for manual approval, e.g. after validating that a file has been correctly uploaded to an external system.
@@ -34,21 +38,25 @@ The `Pause` task will pause the execution and the `Log` task will run only once 
 
 ## Pause and resume a workflow from the UI
 
-You can either use the [Pause](/plugins/core/flow/io.kestra.plugin.core.flow.pause) task or manually pause from the Execution overview page. Once the execution is paused, inspect the logs and outputs, then resume using the **Resume** button in the **Overview** tab:
+You can either use the [Pause](/plugins/core/flow/io.kestra.plugin.core.flow.pause) task or pause a running execution with **Pause** at the top of the execution page. Once the execution is paused, inspect the logs and outputs, then click **Resume** at the top of the execution page:
 
-![pause_resume](./pause_resume.png)
+![A paused execution's Overview tab, with Resume at the top of the page highlighted](./pause_resume.png)
 
 ## Bulk-resuming paused workflows
 
-You can bulk-resume paused workflows from the `Executions` page by selecting the workflows you want to resume and clicking on the `Resume` button:
+You can bulk-resume paused workflows from the `Executions` page: select the executions you want to resume, open the **Bulk actions** menu (**⋮**), and select **Resume**:
 
-![pause_resume2](./pause_resume2.png)
+![Four paused executions selected on a flow's Executions tab, with the bulk actions menu open and Resume highlighted](./pause_resume2.png)
 
 This feature is useful when you have multiple paused workflows and want to resume them all at once.
 
+**Resume** also resumes executions stopped at a debug breakpoint (`BREAKPOINT` state), so you can select paused and breakpoint executions together. A breakpoint execution resumed this way has all of its remaining breakpoints removed and runs to the end. To keep stopping at later breakpoints, open the execution and resume it on its own, choosing which breakpoints to keep.
+
 :::alert{type="warning"}
-Select only workflows in the `PAUSED` state, as the `Resume` button will not work if you select workflows in other states.
+Select only executions in the `PAUSED` or `BREAKPOINT` state. If any selected execution is in another state, or is in `BREAKPOINT` without a breakpoint set, nothing is resumed and Kestra lists the executions to remove from the selection.
 :::
+
+To bulk-resume through the API, use `POST /api/v1/{tenant}/executions/resume/by-ids` with a list of execution IDs, or `POST /api/v1/{tenant}/executions/resume/by-query` with [query filters](../../api-reference/04.query-filters.md). Both handle `PAUSED` and `BREAKPOINT` executions the same way as the **Resume** bulk action.
 
 
 ### Manual Approval Process
@@ -84,7 +92,7 @@ tasks:
 
   - id: waitForApproval
     type: io.kestra.plugin.core.flow.Pause
-    onResume:
+    inputs:
       - id: approved
         description: Approve the request?
         type: BOOL
@@ -103,16 +111,16 @@ tasks:
 
   - id: log
     type: io.kestra.plugin.core.log.Log
-    message: Status is {{ outputs.waitForApproval.onResume.reason }}. Process finished with {{ outputs.approve.body }}
+    message: Status is {{ outputs.waitForApproval.inputs.reason }}. Process finished with {{ outputs.approve.body }}
 ```
 
 When you click on the `Resume` button in the UI, you will be prompted to provide the approval status and the reason for their decision. The workflow will then continue with the provided input values.
 
-![pause_resume_1](./pause_resume_1.png)
+![The Resume execution dialog for the vacation approval flow, with approved turned on and a reason filled in](./pause_resume_1.png)
 
-After the Execution has been resumed, any downstream task can access the `onResume` inputs using the `outputs` of the `Pause` task:
+After the execution resumes, downstream tasks read the values entered at resume time from the `inputs` output of the `Pause` task, for example `{{ outputs.waitForApproval.inputs.reason }}`:
 
-![pause_resume_2](./pause_resume_2.png)
+![The Input/Output tab of a resumed execution, showing the Pause task's inputs, its deprecated onResume copy, and resumed details, with the expression outputs.waitForApproval.inputs.reason previewed on the right](./pause_resume_2.png)
 
 ### Who resumed the execution
 
@@ -125,3 +133,13 @@ The `Pause` task records the identity of whoever resumed the execution in `outpu
 ```
 
 `resumed.by` is set when the execution is resumed from the Kestra UI, the API, or an App. For service accounts it contains the service account name; for standard users it contains the username.
+
+`resumed` also holds `on`, when the execution was resumed, and `to`, the state the `Pause` task ended in.
+
+## Pause for days or weeks
+
+Kestra stores a paused execution and its remaining `pauseDuration`, so a pause can last days or weeks and survives a restart of Kestra.
+
+When someone resumes the execution before `pauseDuration` runs out, the `Pause` task succeeds. Its `behavior` property only applies when the duration runs out.
+
+To start another flow once the paused flow finishes, use a [Flow trigger](../../05.workflow-components/07.triggers/02.flow-trigger/index.md) on the paused flow's final state, such as `SUCCESS`. There is no resumed state: resuming moves the execution from `PAUSED` back to `RUNNING`, and a Flow trigger listening to `RUNNING` also fires when the execution starts.

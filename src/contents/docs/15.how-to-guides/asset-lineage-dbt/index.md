@@ -17,6 +17,7 @@ A dbt project already describes which models depend on which. When you run it fr
 ## Prerequisites
 
 - Kestra Enterprise Edition or Kestra Cloud.
+- The dbt plugin 2.6.0 or later, for the test badge on asset cards.
 - A Kestra worker that can run Docker containers. The example uses the Docker task runner.
 - The `ASSET` permissions to view assets. See the [ASSET permissions reference](../../07.enterprise/03.auth/rbac/permissions-reference/index.md).
 
@@ -59,7 +60,9 @@ The only asset-specific line is `assets.enableAuto: true`. Without it, Kestra di
 
 - One `io.kestra.plugin.ee.assets.Table` output per model, seed, and snapshot, with the ID `<database>.<schema>.<name>`.
 - Each model's parents as `Table` inputs, which become edges in the dependencies graph.
-- The metadata keys `system` (the dbt adapter), `database`, `schema`, and `name`.
+- The metadata keys `system` (the dbt adapter), `database`, `schema`, `name`, and `dbtResourceType` (`model`, `seed`, or `snapshot`), since all three share the `Table` type.
+
+A model that failed or was skipped in the run isn't emitted as an output, but it stays an input of the models that depend on it.
 
 The plugin emits assets without a namespace, so Kestra creates the models as [Global assets](../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#namespace-and-global-assets), visible to every namespace.
 
@@ -131,9 +134,9 @@ tasks:
             - id: reports.second_model_report
               namespace: company.data
               type: io.kestra.plugin.ee.assets.File
+              owner: group:analytics-team
               metadata:
                 path: second_model_report.csv
-                owner: analytics-team
 ```
 
 If the IDs you found in step 2 differ, use yours in `assets.inputs`. An input ID that doesn't match an existing asset creates a separate `External` placeholder instead of joining the dbt model.
@@ -183,14 +186,15 @@ triggers:
 
 The trigger has no `namespace` filter because the dbt models are Global assets, and a `namespace` filter never matches a Global asset. It listens to both `CREATED` and `UPDATED` so it also fires on a model's first run. Replace the `Log` task with your notification task, for example Slack or email.
 
-Kestra writes output assets only for task runs that don't fail. If a failing test makes `dbt build` exit with an error, check that the model's metadata still updates in your setup before you rely on this alert. Tests with `severity: warn` let the run succeed and report `warn`.
+Kestra writes output assets only for task runs that don't fail. A failing test makes `dbt build` exit with an error, so set `allowFailure: true` on the dbt task to record the failing result and fire this alert. Tests with `severity: warn` let the run succeed and report `warn`.
 
 ## Verify the result
 
 1. Open **Assets** and select `dbt.main.my_second_dbt_model`.
 2. On the **Overview** tab, check that **Upstream Assets** lists `dbt.main.my_first_dbt_model` and **Downstream Assets** lists `reports.second_model_report`. **Asset Values** shows the dbt metadata, including `dbtTestStatus` if tests ran.
 3. Open the **Dependencies** tab. The graph shows `my_first_dbt_model` → `my_second_dbt_model` → `second_model_report`, with the `dbt_build_with_lineage` flow attached. Use **Group by** and select **Plugins** to separate the dbt-produced assets from the Python-produced one.
-4. Open the **Executions** tab to see both runs of the flow.
+4. Under each model's card that has tests, check the test badge: `2 tests` when they all passed, `2 tests · warn` when a `severity: warn` test tripped, or `1/2 failed`. A model without executed tests shows no badge.
+5. Open the **Executions** tab to see both runs of the flow.
 
 ## Next steps
 
