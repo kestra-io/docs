@@ -478,7 +478,17 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         draw(0)
     }
 
-    document.querySelectorAll<HTMLElement>("[data-hero-engine]").forEach(mount)
+    function wireHeroEngine() {
+        for (const root of document.querySelectorAll<HTMLElement>(
+            "[data-hero-engine]:not([data-wired])",
+        )) {
+            root.dataset.wired = ""
+            mount(root)
+        }
+    }
+
+    document.addEventListener("astro:page-load", wireHeroEngine)
+    wireHeroEngine()
 </script>
 
 <style lang="scss">
