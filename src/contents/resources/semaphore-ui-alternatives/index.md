@@ -71,7 +71,7 @@ AWX provides a robust web UI and REST API for managing inventories, credentials,
 
 However, while powerful, AWX introduces its own operational complexity. Self-hosting and maintaining an AWX instance, especially in a high-availability configuration, requires significant expertise in Kubernetes and its underlying components.
 
-**Best for:** Ansible-centric teams that need enterprise-grade features for managing playbooks and require a dedicated, open-source platform for Ansible-only automation. For a deeper dive, explore other [AWX alternatives](/resources/infrastructure/awx-alternatives).
+**Best for:** Ansible-centric teams that need enterprise-grade features for managing playbooks and require a dedicated, open-source platform for Ansible-only automation. For a deeper dive, explore other [AWX alternatives](/resources/infrastructure/awx-alternatives), or the [guide to moving off AWX](/resources/migration/awx).
 
 ### 3. Woodpecker CI: A Lightweight, Container-Native CI/CD Alternative
 
