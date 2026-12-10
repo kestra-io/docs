@@ -38,7 +38,7 @@ table:
       kestra: "Declarative YAML, versioned in Git"
     - label: "IaC tools"
       competitor: "Terraform, OpenTofu, Terragrunt, Pulumi, CloudFormation, Kubernetes, Ansible"
-      kestra: "Terraform, OpenTofu, Terragrunt, Ansible, Helm, Pulumi and any CLI in a container"
+      kestra: "Terraform, OpenTofu, Terragrunt, Ansible, Helm and any CLI in a container, such as Pulumi"
     - label: "State management"
       competitor: "Managed state or your own backend"
       kestra: "Your own backend (S3, GCS, Azure Blob, HCP Terraform)"
@@ -222,7 +222,7 @@ pairs:
         text: "Your Terraform, OpenTofu and Ansible code does not change. Stacks, contexts, dependencies and Rego policies are Spacelift concepts, so each one needs a new home: state stays in your own backend, and secrets move to the vault you use."
       - label: "Moving to Kestra"
         brand: kestra
-        text: "Each stack becomes a task or subflow that clones the repository and runs the same commands against the same state backend. Stack dependencies become task order or flow triggers, and approval policies become Pause tasks with RBAC. While stacks move, a Kestra HTTP task can trigger a Spacelift run through its API."
+        text: "Each stack becomes a task or subflow that clones the repository and runs the same commands against the same state backend. Stack dependencies become task order or flow triggers, and approval policies become Pause tasks with RBAC. While stacks move, the <a href='/plugins/plugin-spacelift'>Spacelift plugin</a> starts and confirms runs on the stacks still in Spacelift, from the same flows."
   - title: "How do Spacelift and Kestra compare on licensing, pricing and self-hosting?"
     columns:
       - label: "Spacelift"
@@ -240,7 +240,7 @@ commonQuestions:
   - question: "Can Kestra replace Spacelift?"
     answer: "For teams whose Terraform runs are part of larger workflows, yes. Kestra plans, waits for approval, applies the reviewed plan file, runs Ansible and notifies, all in one flow, with state in your own backend. Kestra does not ship a managed state backend, a private module registry or native Rego policies on every plan, so teams that rely on those can keep Spacelift and orchestrate around it."
   - question: "Can Kestra and Spacelift work together?"
-    answer: "Yes. A Kestra workflow can start from a ServiceNow ticket, a webhook or an alert, trigger a Spacelift run through its API, wait for the result, then continue with Ansible, CMDB updates, tests and notifications. Wrapping the call in a reusable subflow makes every workflow trigger and poll Spacelift the same way."
+    answer: "Yes, with the Spacelift plugin. A Kestra workflow can start from a ServiceNow ticket, a webhook or an alert, run a Spacelift stack and wait for the result, confirm the planned changes after an approval, then continue with Ansible, CMDB updates, tests and notifications. The plugin's trigger also starts a flow when a Spacelift run finishes or waits for confirmation."
   - question: "How does Kestra compare to Spacelift Flows?"
     answer: "Spacelift Flows, launched in October 2026, adds day 2 automation to Spacelift: workflows built on a visual canvas or with an AI assistant, with apps for AWS, Kubernetes, Datadog, PagerDuty, ServiceNow, Jira and Slack, and custom apps written in TypeScript. Kestra workflows are declarative YAML, with {totalPlugins}+ plugins and scripts in any language, and the same engine runs data, AI and business workflows."
   - question: "How do secrets work compared to Spacelift?"
