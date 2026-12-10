@@ -141,7 +141,7 @@ export const menus: Menu[] = [
         ],
         rail: [
             {
-                title: "Customer Stories",
+                title: "Success Stories",
                 description: "How teams run Kestra in production",
                 link: "/stories",
             },
