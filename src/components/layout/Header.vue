@@ -260,7 +260,7 @@
             <div class="menu-shadow-container">
                 <div
                     :style="{
-                        transform: `translateX(${headerMenuTranslateX}) rotateX(-15deg)`,
+                        transform: `translateX(${headerMenuTranslateX})`,
                         width: headerMenuSize.width,
                         height: headerMenuSize.height,
                         pointerEvents: headerMenuPointerEvents,
@@ -1721,7 +1721,6 @@
             top: calc(100% - 14px);
             left: 0;
             z-index: 1;
-            perspective: 2000px;
             transition: opacity 450ms;
             pointer-events: none;
 
@@ -1732,7 +1731,6 @@
                 .header-menu {
                     display: inline-block;
                     padding-top: 10px;
-                    transform-origin: 50% -50px;
                     transition:
                         height 350ms,
                         width 250ms;
