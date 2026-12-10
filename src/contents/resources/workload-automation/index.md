@@ -156,6 +156,6 @@ WLA is applied across industries to solve complex operational challenges. Practi
 - **[ETL Workflows](/resources/data/etl-workflow):** A specific application of WLA focused on data integration and transformation.
 
 ## Modernize Your Workload Automation with Kestra
-Established WLA suites were designed for mainframe and ERP batch windows. Teams that now run cloud, data, and AI jobs next to those batches need event triggers, workflows as code, and one place to see everything. Kestra provides that with YAML workflows, {totalPlugins}+ plugins, and tasks in any language.
+Established WLA suites were designed for mainframe and ERP batch windows. Teams that now run cloud, data, and AI jobs next to those batches need event triggers, [workflows as code](/resources/infrastructure/workflow-as-code), and one place to see everything. Kestra provides that with YAML workflows, {totalPlugins}+ plugins, and tasks in any language.
 
 If you are ready to move beyond brittle scripts and legacy schedulers, explore how Kestra can bring reliability and speed to your [infrastructure automation](/infra-automation).
