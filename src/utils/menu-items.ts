@@ -53,18 +53,6 @@ export const menus: Menu[] = [
                         },
                     ],
                 },
-                {
-                    heading: "Solutions",
-                    items: [
-                        {
-                            title: "Kestra for Infrastructure",
-                            description:
-                                "Governed infrastructure, Day 1 and Day 2 action on your existing environment",
-                            link: "/infra-automation",
-                            tag: "New",
-                        },
-                    ],
-                },
             ],
             [
                 {
