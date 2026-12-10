@@ -1622,6 +1622,8 @@
             // no fill, no hairline, the hero shows through. It fills in and
             // draws its hairline as soon as the page scrolls.
             body[data-header-clear][data-header-over-dark]
+                &:not(.open):not(.scrolled),
+            body[data-header-clean][data-header-theme="dark"]
                 &:not(.open):not(.scrolled) {
                 background-color: transparent !important;
                 box-shadow: none !important;
@@ -1630,7 +1632,9 @@
             // A page section marked [data-header-dark] is under the menu: the
             // menu turns dark with it, scrolled or not.
             body[data-header-over-dark] &:not(.open),
-            body[data-header-over-dark] &.scrolled:not(.open) {
+            body[data-header-over-dark] &.scrolled:not(.open),
+            body[data-header-clean]:is([data-header-theme="dark"], [data-header-theme="darkBg"])
+                &:not(.scrolled):not(.open) {
                 background-color: #111114;
                 -webkit-backdrop-filter: none;
                 backdrop-filter: none;
