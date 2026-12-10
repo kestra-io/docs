@@ -35,7 +35,7 @@ Bedrock has also closed two gaps. It serves [OpenAI-compatible Chat Completions 
 
 ### 1. Gemini Enterprise Agent Platform (formerly Vertex AI)
 
-Google [renamed Vertex AI to Gemini Enterprise Agent Platform](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform). It is the closest equivalent to Bedrock on Google Cloud. Model Garden kept its name and lists more than 200 models: Gemini, open Gemma models, and partner models from Anthropic, OpenAI, Meta, Mistral AI, xAI and AI21. Documentation URLs and SDKs still use the Vertex AI name.
+Google [renamed Vertex AI to Gemini Enterprise Agent Platform](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform). It is the closest equivalent to Bedrock on Google Cloud. Model Garden kept its name and lists more than 200 models: Gemini, open Gemma models, and partner models from Anthropic, OpenAI, Meta, Mistral AI, xAI and AI21. The SDKs still use the Vertex AI name.
 
 Limit: the OpenAI-compatible Chat Completions API covers Gemini and some self-deployed models, not every partner model, so code written against Bedrock's OpenAI-compatible endpoint may need more than a new base URL.
 
@@ -145,6 +145,7 @@ tasks:
     type: io.kestra.plugin.core.flow.Parallel
     tasks:
       # Replace each modelName with a model your accounts can call.
+      # The Bedrock provider uses the worker's default AWS Region, so a us. profile needs a US Region.
       - id: bedrock
         type: io.kestra.plugin.ai.completion.ChatCompletion
         allowFailure: true
@@ -152,7 +153,7 @@ tasks:
           type: io.kestra.plugin.ai.provider.AmazonBedrock
           accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
           secretAccessKey: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
-          modelName: us.anthropic.claude-sonnet-4-5-20250929-v1:0
+          modelName: us.anthropic.claude-sonnet-5-5
         messages:
           - type: SYSTEM
             content: "{{ vars.instructions }}"
@@ -167,7 +168,7 @@ tasks:
           projectId: "{{ secret('GCP_PROJECT_ID') }}"
           serviceAccount: "{{ secret('GCP_SERVICE_ACCOUNT_JSON') }}"
           location: us-central1
-          modelName: gemini-2.5-flash
+          modelName: gemini-3.8-flash
         messages:
           - type: SYSTEM
             content: "{{ vars.instructions }}"
@@ -217,12 +218,12 @@ tasks:
         - type: io.kestra.plugin.ai.provider.AmazonBedrock
           accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
           secretAccessKey: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
-          modelName: us.anthropic.claude-sonnet-4-5-20250929-v1:0
+          modelName: us.anthropic.claude-sonnet-5-5
         - type: io.kestra.plugin.ai.provider.GoogleVertexAI
           projectId: "{{ secret('GCP_PROJECT_ID') }}"
           serviceAccount: "{{ secret('GCP_SERVICE_ACCOUNT_JSON') }}"
           location: us-central1
-          modelName: gemini-2.5-flash
+          modelName: gemini-3.8-flash
     messages:
       - type: SYSTEM
         content: Extract invoice_number, supplier, due_date (YYYY-MM-DD), total and currency from the document. Answer with a JSON object only, null for a missing field.
@@ -240,7 +241,7 @@ tasks:
 
 Kestra works with the model provider you bring: each situation below names the option that fits and the provider block that calls it, and switching between providers leaves the rest of the workflow unchanged.
 
-- Your company runs on Google Cloud or Azure: Gemini Enterprise Agent Platform or Microsoft Foundry, through the `GoogleVertexAI` or `AzureOpenAI` provider.
+- Your company runs on Google Cloud or Azure: Gemini Enterprise Agent Platform through the `GoogleVertexAI` provider, or Microsoft Foundry through the `AzureOpenAI` provider for OpenAI models and the `Anthropic` provider with `baseUrl` for Claude.
 - You rely on one model family: the vendor's own API (`Anthropic`, `OpenAI`, `MistralAI` or `GoogleGemini` provider), or the same model on the cloud you already use.
 - You want one API for many model providers: OpenRouter if a hosted service is acceptable (`OpenRouter` provider), LiteLLM if the gateway has to run in your network (`OpenAI` provider with `baseUrl` set to the gateway).
 - Data can't leave your network: vLLM on your GPUs or watsonx.ai on OpenShift, through the `OpenAI` or `WatsonxAI` provider, with `baseUrl` and the mTLS certificate settings pointing at the internal endpoint.
