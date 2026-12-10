@@ -1231,6 +1231,43 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to Bitwarden, token exchange included. See [Proxy](#proxy-8). |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach Bitwarden through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Bitwarden: the access token exchange on `identity-url` and the secret calls on `api-url`. Basic proxy authentication is sent with the first request, including the `CONNECT` request of HTTPS endpoints.
+
+```yaml
+kestra:
+  secret:
+    type: bitwarden
+    bitwarden:
+      access-token: YOUR_ACCESS_TOKEN
+      organization-id: YOUR_ORGANIZATION_ID
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, path, user information, or brackets. Set the port in `port`. |
+| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`http.proxyHost`, `https.proxyHost`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Environment variable placeholders resolve only in the server configuration file: a tenant's or namespace's dedicated secrets manager configuration stores the value exactly as entered.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` is not a bare host name or IP address, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `Bitwarden proxy authentication failed at <address>:<port>: check the proxy username and password`. The credentials are never logged.
+- If a call times out, the error names the proxy next to Bitwarden as a host to check, and suggests raising `connect-timeout` or `read-timeout`.
+- DEBUG logging on the `org.apache.hc.client5.http.headers` or `org.apache.hc.client5.http.wire` loggers prints the `Authorization` and `Proxy-Authorization` headers. Keep these loggers off in production.
 
 ### Read-only mode
 
