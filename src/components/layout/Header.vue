@@ -206,7 +206,7 @@
                             :class="{ show: showMenuId === 'solutions' && showMenu }"
                         >
                             <ul class="dropdown-column">
-                                <p class="column-caption">Use-cases</p>
+                                <p class="column-caption">Use cases</p>
                                 <li
                                     v-for="item in menuItems.solutions.useCases"
                                     :key="item.link"
@@ -264,6 +264,15 @@
                     <li class="nav-item">
                         <a
                             class="nav-link"
+                            href="/pricing"
+                            @click="globalClick(true)"
+                        >
+                            <span>Pricing</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a
+                            class="nav-link"
                             href="/plugins"
                             role="button"
                             @click="globalClick(true)"
@@ -273,23 +282,23 @@
                     </li>
                     <li
                         class="nav-item dropdown"
-                        @mouseover="mouseOver('resources', $event)"
-                        @mouseleave="mouseOut('resources')"
+                        @mouseover="mouseOver('learn', $event)"
+                        @mouseleave="mouseOut('learn')"
                     >
                         <button
                             type="button"
-                            id="trigger-resources"
+                            id="trigger-learn"
                             class="nav-link dropdown-toggle"
                             :class="{
-                                show: showMenuId === 'resources' && showMenu,
+                                show: showMenuId === 'learn' && showMenu,
                             }"
                             :aria-expanded="
-                                (showMenuId === 'resources' && showMenu) ||
+                                (showMenuId === 'learn' && showMenu) ||
                                 false
                             "
-                            :aria-controls="isMobile ? undefined : 'resources'"
-                            @click="onTriggerClick('resources', $event)"
-                            @keydown="onTriggerKeydown('resources', $event)"
+                            :aria-controls="isMobile ? undefined : 'learn'"
+                            @click="onTriggerClick('learn', $event)"
+                            @keydown="onTriggerKeydown('learn', $event)"
                         >
                             Learn
                             <ChevronDown
@@ -298,11 +307,11 @@
                         </button>
                         <div
                             class="dropdown-menu d-xl-none"
-                            :class="{ show: showMenuId === 'resources' && showMenu }"
+                            :class="{ show: showMenuId === 'learn' && showMenu }"
                         >
                             <ul class="dropdown-column">
                                 <li
-                                    v-for="item in menuItems.resources.items"
+                                    v-for="item in menuItems.learn.items"
                                     :key="item.link"
                                 >
                                     <a
@@ -325,71 +334,6 @@
                                 </li>
                             </ul>
                         </div>
-                    </li>
-                    <li
-                        class="nav-item dropdown"
-                        @mouseover="mouseOver('company', $event)"
-                        @mouseleave="mouseOut('company')"
-                    >
-                        <button
-                            type="button"
-                            id="trigger-company"
-                            class="nav-link dropdown-toggle"
-                            :class="{
-                                show: showMenuId === 'company' && showMenu,
-                            }"
-                            :aria-expanded="
-                                (showMenuId === 'company' && showMenu) || false
-                            "
-                            :aria-controls="isMobile ? undefined : 'company'"
-                            @click="onTriggerClick('company', $event)"
-                            @keydown="onTriggerKeydown('company', $event)"
-                        >
-                            Company
-                            <ChevronDown
-                                class="d-inline-block dropdown-chevron"
-                            />
-                        </button>
-                        <div
-                            class="dropdown-menu d-xl-none"
-                            :class="{ show: showMenuId === 'company' && showMenu }"
-                        >
-                            <ul class="dropdown-column">
-                                <li
-                                    v-for="item in menuItems.company.items"
-                                    :key="item.link"
-                                >
-                                    <a
-                                        class="dropdown-item"
-                                        :href="item.link"
-                                        @click="globalClick(true)"
-                                    >
-                                        <div class="item-row">
-                                            <component :is="item.icon" />
-                                            <span>{{ item.title }}</span>
-                                            <strong
-                                                v-if="item.tag"
-                                                class="tag"
-                                                :class="{
-                                                    hiring:
-                                                        item.tag === 'Hiring!',
-                                                }"
-                                                >{{ item.tag }}</strong
-                                            >
-                                        </div>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="nav-item">
-                        <a
-                            class="nav-link"
-                            href="/pricing"
-                            @click="globalClick(true)"
-                        >
-                            <span>Pricing</span>
-                        </a>
                     </li>
                 </ul>
 
@@ -501,7 +445,7 @@
                                 >
                                     <div class="col-xl-4">
                                         <p class="solutions-col-heading">
-                                            Use-cases
+                                            Use cases
                                         </p>
                                         <ul>
                                             <li
@@ -609,12 +553,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div id="resources" class="header-menu-card-section">
+                        <div id="learn" class="header-menu-card-section">
                             <div class="header-menu-content">
                                 <div class="header-menu-card-section-column">
                                     <ul class="d-flex flex-column w-100">
                                         <li
-                                            v-for="item in menuItems.resources
+                                            v-for="item in menuItems.learn
                                                 .items"
                                             :key="item.link"
                                         >
@@ -630,7 +574,7 @@
                                                 @click="globalClick(true)"
                                                 @keydown="
                                                     onMenuKeydown(
-                                                        'resources',
+                                                        'learn',
                                                         $event,
                                                     )
                                                 "
@@ -644,54 +588,6 @@
                                                             item.title
                                                         }}</span>
                                                         <OpenInNew v-if="item.target === '_blank'" class="external-link-icon" />
-                                                        <strong
-                                                            v-if="item.tag"
-                                                            class="tag"
-                                                            :class="{
-                                                                hiring:
-                                                                    item.tag ===
-                                                                    'Hiring!',
-                                                            }"
-                                                            >{{
-                                                                item.tag
-                                                            }}</strong
-                                                        >
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="company" class="header-menu-card-section">
-                            <div class="header-menu-content">
-                                <div class="header-menu-card-section-column">
-                                    <ul class="d-flex flex-column w-100">
-                                        <li
-                                            v-for="item in menuItems.company
-                                                .items"
-                                            :key="item.link"
-                                        >
-                                            <a
-                                                class="dropdown-item"
-                                                :href="item.link"
-                                                @click="globalClick(true)"
-                                                @keydown="
-                                                    onMenuKeydown(
-                                                        'company',
-                                                        $event,
-                                                    )
-                                                "
-                                            >
-                                                <div>
-                                                    <div class="same-row">
-                                                        <component
-                                                            :is="item.icon"
-                                                        />
-                                                        <span>{{
-                                                            item.title
-                                                        }}</span>
                                                         <strong
                                                             v-if="item.tag"
                                                             class="tag"
