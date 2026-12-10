@@ -64,7 +64,8 @@ Creating an `INFRASTRUCTURE` tenant, or changing a tenant to that type, requires
 
 - **When you create a tenant**: the creation wizard has a **Type** step. The type also appears in the final review step.
 - **On an existing tenant**: open **Instance Owner → Tenants**, open the tenant's **Settings** page, and change the type. Members see the new navigation and home page on their next page load. Switching a tenant to `INFRASTRUCTURE` also seeds it with the [example environment](../../../kestra-for-infra/01.setup/index.md#example-environment), but only if the tenant never received it. See [When examples are seeded](../../../kestra-for-infra/01.setup/index.md#when-examples-are-seeded).
-- **Through the API**: set `type` in the body of `POST /api/v1/tenants` or `PUT /api/v1/tenants/{id}`. `kestractl` and the Terraform provider don't set the type.
+- **With kestractl**: pass `--type` to `kestractl tenants create` or `kestractl tenants update`. See [Creating a tenant from the CLI](#creating-a-tenant-from-the-cli).
+- **Through the API**: set `type` in the body of `POST /api/v1/tenants` or `PUT /api/v1/tenants/{id}`. The Terraform provider doesn't set the type.
 
 A type change is recorded in the audit log as a tenant update.
 
@@ -100,6 +101,17 @@ As in the UI, you are granted the Admin role in the new tenant. The tenant also 
 ```bash
 kestractl bindings create --tenant stage --type USER --external-id <user_id> --role <admin_role_id>
 ```
+
+To set the [tenant type](#tenant-types), pass `--type DEFAULT` or `--type INFRASTRUCTURE`. Without `--type`, `create` makes a `DEFAULT` tenant and `update` keeps the current type:
+
+```bash
+kestractl tenants create platform --name "Platform" --type INFRASTRUCTURE
+kestractl tenants update stage --type INFRASTRUCTURE
+```
+
+`kestractl tenants list` and `kestractl tenants get` show each tenant's type.
+
+<!-- TODO(runtime test): kestractl 3.17.0 --type live-tested on 2026-12-10 against a license without Infrastructure tenants: DEFAULT create/update, case-insensitive values, invalid-value error, and the license error for INFRASTRUCTURE. A successful create or switch to INFRASTRUCTURE (and example seeding through kestractl) needs a license with infrastructureTenants. -->
 
 Run `kestractl tenants create --help` to see all available options, including concurrency limits and execution quotas.
 

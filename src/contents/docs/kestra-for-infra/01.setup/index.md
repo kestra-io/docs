@@ -34,11 +34,19 @@ curl -X POST "https://kestra.example.com/api/v1/tenants" \
   -d '{"id": "platform", "name": "Platform", "type": "INFRASTRUCTURE"}'
 ```
 
+With [kestractl](../../kestra-cli/kestractl/index.md#tenant-management-enterprise-edition), pass `--type INFRASTRUCTURE`:
+
+```bash
+kestractl tenants create platform --name "Platform" --type INFRASTRUCTURE
+```
+
 See [Tenants](../../07.enterprise/02.governance/tenants/index.md) for the other tenant settings.
 
 ## Switch an existing tenant
 
 Open **Instance Owner** → **Tenants**, open the tenant's **Settings** page, and change its type to **Infrastructure**. The change applies to every member of the tenant on their next page load. Flows, apps, assets, and settings are kept. Only the home page and the sidebar change.
+
+With kestractl, run `kestractl tenants update <tenant_id> --type INFRASTRUCTURE`.
 
 Switching the type seeds the [example environment](#example-environment) only if the tenant never received it. See [When examples are seeded](#when-examples-are-seeded).
 
