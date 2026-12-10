@@ -118,7 +118,13 @@
                 </button>
             </div>
 
-            <div class="navbar-collapse" :class="{ show: isOpen }" id="main-header">
+            <div
+                ref="mobilePanel"
+                class="navbar-collapse"
+                :class="{ show: isOpen }"
+                :style="isOpen && mobilePanelTop ? { '--panel-top': `${mobilePanelTop}px` } : undefined"
+                id="main-header"
+            >
                 <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
                     <template v-for="menu in nav" :key="menu.id">
                     <li v-if="'link' in menu" class="nav-item">
@@ -192,7 +198,7 @@
                                     </li>
                                 </ul>
                             </template>
-                            <ul v-if="menu.rail" class="dropdown-column">
+                            <ul v-if="menu.rail" class="dropdown-column dropdown-rail">
                                 <li v-for="card in menu.rail" :key="card.title">
                                     <a
                                         class="dropdown-item"
@@ -202,7 +208,6 @@
                                         @click="globalClick(true)"
                                     >
                                         <div class="item-row">
-                                            <ArrowRight />
                                             <span>{{ card.title }}</span>
                                         </div>
                                     </a>
@@ -213,38 +218,38 @@
                     </template>
                 </ul>
 
-                <ul class="navbar-nav mb-2 mb-xl-0 nav-button nav-footer d-xl-none">
-                    <li class="nav-item">
-                        <a
-                            @click="globalClick(true)"
-                            class="d-block d-sm-none mb-1 btn btn-primary btn-sm get-started"
-                            href="/get-started"
-                        >
-                            <span>Get Started</span>
-                        </a>
-                        <a
-                            @click="globalClick(true)"
-                            href="https://kestra.io/slack"
-                            target="_blank"
-                            class="d-flex justify-content-center mb-1 btn btn-sm btn-outline-dark align-items-center gap-2"
-                        >
-                            <span
-                                class="slack-icon slack-icon--dark slack-icon--hover"
-                                v-html="SlackIcon"
-                            />
-                            <span>Join us on Slack</span>
-                        </a>
-                        <GithubButton class="d-lg-none" />
-                        <a
-                            @click="globalClick(true)"
-                            class="d-inline-flex mb-2 arrow-link"
-                            href="/demo"
-                        >
-                            <span>Book a Demo</span>
-                            <ArrowRight />
-                        </a>
-                    </li>
-                </ul>
+                <div class="mobile-social d-xl-none">
+                    <GithubButton />
+                    <a
+                        @click="globalClick(true)"
+                        href="https://kestra.io/slack"
+                        target="_blank"
+                        class="btn btn-sm btn-outline-dark d-flex align-items-center gap-2"
+                    >
+                        <span
+                            class="slack-icon slack-icon--dark slack-icon--hover"
+                            v-html="SlackIcon"
+                        />
+                        <span>Join us on Slack</span>
+                    </a>
+                </div>
+
+                <div class="mobile-cta d-xl-none">
+                    <a
+                        @click="globalClick(true)"
+                        class="btn btn-secondary"
+                        href="/demo"
+                    >
+                        Contact Sales
+                    </a>
+                    <a
+                        @click="globalClick(true)"
+                        class="btn btn-primary"
+                        href="/get-started"
+                    >
+                        Get Started
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -387,6 +392,14 @@
     }>()
 
     const isOpen = ref(false)
+    const mobilePanel = ref<HTMLElement | null>(null)
+    const mobilePanelTop = ref(0)
+
+    watch(isOpen, async (open) => {
+        if (!open) return
+        await nextTick()
+        mobilePanelTop.value = mobilePanel.value?.getBoundingClientRect().top ?? 0
+    })
     const showDownloadLogos = ref(false)
     const showMenu = ref(false)
     const showMenuId = ref<string | null>(null)
@@ -716,31 +729,6 @@
 
 <style lang="scss" scoped>
     @use "/src/assets/styles/buttons" as *;
-
-    .arrow-link {
-        align-items: center;
-        gap: 4px;
-        font-size: $font-size-sm;
-        font-weight: 600;
-        color: var(--ks-content-primary);
-        text-decoration: underline;
-        text-underline-offset: 5px;
-        text-decoration-thickness: 1px;
-        white-space: nowrap;
-
-        :deep(.material-design-icon) {
-            transition: transform 0.2s ease;
-        }
-
-        &:hover {
-            color: var(--ks-content-primary);
-            text-decoration-color: #f62e76;
-
-            :deep(.material-design-icon) {
-                transform: translateX(3px);
-            }
-        }
-    }
 
     @mixin dark-nav-content($color: $white) {
         a.nav-link:not(.btn),
@@ -1120,9 +1108,16 @@
                     display 0.1s allow-discrete;
 
                 &.show {
-                    display: block;
-                    max-height: calc(100vh - 4rem);
-                    min-height: calc(100vh - 4rem);
+                    display: flex;
+                    flex-direction: column;
+                    align-items: stretch;
+                    max-height: calc(100dvh - var(--panel-top, 4rem));
+                    min-height: calc(100dvh - var(--panel-top, 4rem));
+
+                    > * {
+                        flex-shrink: 0;
+                        width: 100%;
+                    }
                     opacity: 1;
                     transition:
                         opacity 0.25s ease-in-out,
@@ -1139,7 +1134,7 @@
             ul.navbar-nav li {
                 a.dropdown-item {
                     white-space: unset;
-                    padding: $rem-1 $rem-2;
+                    padding: 11px 24px;
                 }
 
                 @include media-breakpoint-between(xl, xxl) {
@@ -1167,15 +1162,11 @@
                         justify-content: space-between;
                         border-radius: 0;
                         color: var(--ks-content-primary) !important;
-                        font-size: $font-size-md !important;
+                        font-size: $font-size-base !important;
                         font-weight: 600;
-                        padding: 24px 32px !important;
+                        padding: 14px 24px !important;
                         background-color: transparent !important;
                         border-bottom: $block-border !important;
-                    }
-
-                    @include media-breakpoint-down(xl) {
-                        font-size: 14px;
                     }
 
                     &::after {
@@ -1213,12 +1204,39 @@
                         min-width: 312px;
                         background-color: var(--ks-background-secondary);
 
+                        &:last-child {
+                            padding-bottom: 8px;
+                        }
+
+                        &.dropdown-rail {
+                            position: relative;
+                            padding: 8px 0;
+
+                            &::before {
+                                content: "";
+                                position: absolute;
+                                top: 0;
+                                left: 24px;
+                                right: 24px;
+                                height: 1px;
+                                background: color-mix(in srgb, var(--ks-content-primary) 8%, transparent);
+                            }
+
+                            a.dropdown-item {
+
+                                span {
+                                    font-weight: 400;
+                                    color: var(--ks-content-secondary);
+                                }
+                            }
+                        }
+
                         .column-caption {
                             font-size: $font-size-xs;
                             font-weight: 400;
                             letter-spacing: 0.08em;
                             margin: 0;
-                            padding: 1rem 32px;
+                            padding: 16px 24px 4px;
                             text-transform: uppercase;
                             color: var(--ks-content-tertiary);
                         }
@@ -1252,8 +1270,8 @@
 
                             span {
                                 display: inline-block;
-                                font-size: $font-size-sm;
-                                font-weight: 700;
+                                font-size: 15px;
+                                font-weight: 500;
                                 line-height: 1.37rem;
                                 flex-shrink: 0;
                                 color: var(--ks-content-primary);
@@ -1278,64 +1296,32 @@
                 }
             }
 
-            .nav-button {
-                white-space: nowrap;
-                flex-shrink: 0;
-
-                li {
-                    vertical-align: center;
-                }
-
-                @include media-breakpoint-between(xl, xxl) {
-                    .btn {
-                        padding-inline: 0.5rem;
-                        font-size: $font-size-sm;
-                    }
-                }
-
-                .btn-md {
-                    border-radius: 0.5rem !important;
-                }
-
-                .btn.icon-button {
-                    font-size: 1.5rem;
-                    color: var(--ks-content-primary);
-
-                    &:hover {
-                        color: var(--ks-content-color-highlight);
-                    }
-                }
-            }
         }
 
-        .nav-footer {
-            @include media-breakpoint-down(xl) {
-                display: flex;
-                width: 100%;
-                padding: $rem-2 $rem-2 30%;
+        .mobile-social {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px;
+        }
 
-                li {
-                    display: flex;
-                    justify-content: space-around;
-                    align-items: center;
-                    border: 0 !important;
-                }
+        .mobile-cta {
+            position: sticky;
+            bottom: 0;
+            margin-top: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
+            background: var(--ks-background-body);
+            border-top: 1px solid
+                color-mix(in srgb, var(--ks-content-primary) 8%, transparent);
 
-                .get-started {
-                    padding: calc($spacer * 0.65) $spacer !important;
-                }
-            }
-
-            @include media-breakpoint-down(md) {
-                li {
-                    flex-direction: column-reverse;
-                    align-items: center;
-                    gap: $spacer;
-
-                    a {
-                        width: 100%;
-                    }
-                }
+            .btn {
+                padding: 10px 12px;
+                font-size: $font-size-sm;
+                white-space: nowrap;
             }
         }
 
@@ -1701,7 +1687,7 @@
                     filter: brightness(0) invert(1);
                 }
 
-                .nav-footer .btn-outline-dark {
+                .mobile-social .btn-outline-dark {
                     color: $white;
                     border-color: $white;
 
