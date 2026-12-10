@@ -45,7 +45,8 @@ export const menus: Menu[] = [
                     items: [
                         {
                             title: "Kestra Core",
-                            description: "Self-host, contribute, free forever",
+                            description:
+                                "YAML workflows on schedules or events, self-hosted under Apache 2.0",
                             link: "/features",
                             tag: "Open Source",
                         },
