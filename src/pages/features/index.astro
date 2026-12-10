@@ -1,89 +1,323 @@
 ---
-import Faq from "~/components/common/Faq.vue"
 import Layout from "~/components/layout.astro"
-import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
 import SchemaSoftwareApplication from "~/components/common/SchemaSoftwareApplication.astro"
-import Run from "~/components/features/core/Run.astro"
-import Stacked from "~/components/common/Stacked.astro"
-import Intro from "~/components/features/core/Intro.astro"
-import Operate from "~/components/features/core/Operate.astro"
-import Simple from "~/components/features/core/Simple.astro"
-import GetStarted from "~/components/common/GetStarted.astro"
-import EveryPlugin from "~/components/features/core/EveryPlugin.astro"
-import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import EnterpriseHero from "~/components/enterprise/EnterpriseHero.astro"
+import Deploy from "~/components/platform/Deploy.astro"
+import Included from "~/components/enterprise/Included.astro"
+import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
+import Enterprise from "~/components/home/Enterprise.astro"
+import Customers, { type Story } from "~/components/home/Customers.astro"
+import { flat } from "~/components/home/flatLogo"
+import applePhoto from "~/components/home/assets/customers/apple.jpg"
+import apple from "~/contents/customer-stories/apple-ml-team-orchestrates-large-scale-data-pipelines-with-kestra/logo.svg?raw"
+import leroyMerlinPhoto from "~/contents/customer-stories/datamesh-at-scale-increased-its-data-production-by-900percent/hero.jpeg"
+import leroyMerlin from "~/contents/customer-stories/datamesh-at-scale-increased-its-data-production-by-900percent/logo.svg?raw"
+import HeroEngine from "~/components/core/HeroEngine.astro"
+import Stats from "~/components/core/Stats.astro"
+import Features from "~/components/core/Features.astro"
+import Cards from "~/components/core/Cards.astro"
+import AiCards from "~/components/core/AiCards.astro"
+import LocalStart from "~/components/core/LocalStart.astro"
+import ContributorsBand from "~/components/core/ContributorsBand.astro"
+import slackLogo from "~/assets/socials/slack.svg"
+import kestraIcon from "~/components/versus/assets/ks-icon.svg"
 
-const totalPlugins = await fetchTotalPluginsCount()
-
-const title = "Powerful Features for Reliable Workflows"
+const title = "Kestra Core Features: Open Source Under Apache 2.0"
 const description =
-    "Create and Deploy all kinds Data Pipelines with Ease and Speed with Kestra | Your All-in-One Solution for Orchestrating Workflows"
+    "The core features of Kestra, open source under Apache 2.0: flows as code, triggers, plugins, an execution view and an API. Self-host on Docker, a VM or Kubernetes."
 
-const featureList = [
-    "Declarative YAML workflows",
-    "Language-agnostic tasks (Python, SQL, R, Bash, and more)",
-    "Event-driven triggers (S3, GCS, Azure, webhooks, Kafka, database changes, message queues)",
-    "Scheduling and cron-based automation",
-    "API-first — fully managed via REST API",
-    `${totalPlugins}+ plugins and integrations`,
-    "Built-in observability and monitoring",
-    "Error handling, retries, and automatic recovery",
-    "Unlimited executions",
-    "RBAC, SSO, audit logs, and multi-tenancy (Enterprise)",
-    "Deploy via Docker, Kubernetes (Helm), single-VM, managed Cloud, or air-gapped",
+const AI = [
+    {
+        title: "AI agents",
+        text: "Run LLM tasks, AI agents and RAG pipelines as flow tasks, logged and retried like any other execution.",
+        href: "/docs/ai-orchestration/ai-agents",
+        link: "AI agents in flows",
+    },
+    {
+        title: "MCP",
+        text: "Expose flows as tools that any MCP client can call, so agents act through workflows you control.",
+        href: "/docs/ai-orchestration/mcp-server",
+        link: "Flow MCP servers",
+    },
+    {
+        title: "Copilot",
+        text: "Describe what you need and get flow YAML in the editor, ready to review and run.",
+        href: "/docs/develop-with-ai/ai-copilot",
+        link: "AI Copilot",
+    },
 ]
 
-const items = [
+const DEPLOYMENTS = [
     {
-        question: "What workflows can Kestra orchestrate?",
-        answer: "Data pipelines, AI workflows, infrastructure automation, business processes. If it runs in a container, Kestra orchestrates it.",
+        figure: "deploy" as const,
+        title: "Locally",
+        text: "One Docker command starts Kestra with the UI and the engine. Plugins install the first time a flow needs them.",
     },
     {
-        question: "Do I need to know a specific language?",
-        answer: "No. Workflows are YAML. Tasks run in Python, SQL, R, Bash, or any language. Your existing scripts work unchanged.",
+        figure: "vm" as const,
+        title: "A VM or server",
+        text: "Docker Compose with PostgreSQL, or a standalone JAR with no Docker at all, on Linux or Windows.",
     },
     {
-        question: "How does Kestra compare to Airflow?",
-        answer: "Modern event-driven architecture (not just cron), language-agnostic (not Python-only), simpler operations (Docker install vs complex infrastructure). <a href='/docs/migration-guide'>Migration guide →</a> | <a href='/resources/airflow-2-eol-whitepaper'>Airflow 2 EOL guide →</a>",
+        figure: "cluster" as const,
+        title: "Kubernetes",
+        text: "The Helm chart runs on EKS, GKE, AKS, OpenShift or your own cluster, with each server role scaled on its own.",
     },
     {
-        question: "What's included in OSS vs Enterprise?",
-        answer: `<strong>OSS</strong>: Full orchestration, unlimited executions, ${totalPlugins}+ plugins, event triggers. <strong>Enterprise</strong>: Adds RBAC, SSO, audit logs, multi-tenancy. <a href='/pricing'>Compare editions →</a>`,
+        figure: "cloud" as const,
+        title: "Kestra Cloud",
+        text: "Prefer not to host it? Kestra Cloud takes care of hosting, scaling and upgrades, with usage-based pricing.",
+    },
+]
+
+const STORIES: Story[] = [
+    {
+        company: "Apple",
+        photo: applePhoto,
+        story: "Apple",
+        logo: flat(
+            apple.replace("<svg ", '<svg viewBox="0 0 842.32007 1000.0001" '),
+        ),
+        height: 30,
+        industry: "Data and ML",
+        stat: "200",
+        label: "ML engineers on Kestra",
+        detail: "Apple manages the pipelines that move data between their data warehouse and ML platform with Kestra.",
     },
     {
-        question: "What deployment options exist?",
-        answer: "OSS: Docker, Kubernetes (Helm charts), single-VM. Enterprise/Cloud: Managed hosting, HA, air-gapped deployments.",
+        company: "Leroy Merlin",
+        photo: leroyMerlinPhoto,
+        story: "Leroy Merlin France",
+        logo: flat(leroyMerlin),
+        height: 30,
+        industry: "Retail",
+        stat: "+900%",
+        label: "in data production",
+        detail: "Started on the open-source core, then moved to Enterprise when they needed fine-grained security, RBAC and SSO.",
+        author: "Julien Henrion, Head of Data",
+    },
+]
+
+const SUPPORT = [
+    {
+        logo: slackLogo,
+        title: "Slack",
+        rows: [
+            { label: "Best for", value: "Questions and design help" },
+            { label: "Who answers", value: "Community and Kestra engineers" },
+        ],
+        href: "/slack",
+        link: "Join Slack",
     },
     {
-        question: "How does event-driven orchestration work?",
-        answer: "Native triggers for S3/GCS/Azure files, webhooks, Kafka, database changes, message queues. Workflows start instantly when events occur. Unlimited in OSS.",
+        icon: "mdi:github",
+        title: "GitHub",
+        rows: [
+            { label: "Best for", value: "Bugs and feature requests" },
+            { label: "Who answers", value: "Maintainers, in public" },
+        ],
+        href: "https://github.com/kestra-io/kestra/issues",
+        link: "Open an issue",
     },
     {
-        question: "What support is available?",
-        answer: "OSS: Community Slack, GitHub discussions, docs, Blueprints. Enterprise: Dedicated support, SLAs, training.",
+        logo: kestraIcon,
+        title: "Docs and Academy",
+        rows: [
+            { label: "Best for", value: "Learning and reference" },
+            {
+                label: "Courses",
+                value: "Kestra Academy",
+                href: "https://academy.kestra.io",
+            },
+        ],
+        href: "/docs",
+        link: "Read the docs",
+    },
+]
+
+const INCLUDED = [
+    { icon: "mdi:puzzle-outline", text: "Kestra engine and plugins" },
+    {
+        icon: "mdi:clock-outline",
+        text: "Schedules, webhooks, polling, realtime and flow triggers",
+    },
+    {
+        icon: "mdi:file-code-outline",
+        text: "Visual editor, autocompletion, revisions and Playground",
+    },
+    {
+        icon: "mdi:sitemap-outline",
+        text: "Subflows, inputs, outputs, KV store and namespace files",
+    },
+    {
+        icon: "mdi:refresh",
+        text: "Retries, timeouts, concurrency limits and SLAs",
+    },
+    {
+        icon: "mdi:api",
+        text: "REST API, SDKs, kestractl and Terraform provider",
+    },
+    {
+        icon: "mdi:chart-box-outline",
+        text: "Dashboards, logs, Prometheus metrics, OpenTelemetry and alerting",
+    },
+    { icon: "mdi:robot-outline", text: "AI agents, MCP and Copilot" },
+    {
+        icon: "mdi:server-outline",
+        text: "Standalone or distributed, with Process and Docker task runners",
+    },
+    {
+        icon: "mdi:calendar-check-outline",
+        text: "LTS releases with weekly patches",
+    },
+    { icon: "mdi:view-grid-outline", text: "Ready-made blueprints" },
+    { icon: "mdi:scale-balance", text: "Apache 2.0 license" },
+]
+
+const FAQ = [
+    {
+        question: "What is the difference between the core and Enterprise?",
+        answer: 'The engine, the YAML, the plugins and the execution model are identical. <a href="/enterprise">Kestra Enterprise</a> adds organization (multi-tenancy, worker groups), control (SSO, RBAC, audit logs, policies) and experience (Apps, approvals), with support under an SLA. A flow moves between editions without changes.',
+    },
+    {
+        question: "What license does Kestra use?",
+        answer: "The Kestra core is open source under the Apache 2.0 license. Enterprise features ship under a commercial license.",
+    },
+    {
+        question: "How do I install Kestra?",
+        answer: 'One Docker command starts Kestra locally. On a server, use Docker Compose with PostgreSQL or the standalone JAR; on Kubernetes, use the official Helm chart. The <a href="/docs/installation">installation guide</a> covers every option.',
+    },
+    {
+        question: "Can I run it in production?",
+        answer: "Yes. Run it as a standalone server or as a distributed cluster where each server role scales independently, on PostgreSQL or MySQL.",
+    },
+    {
+        question: "How are releases supported?",
+        answer: "A new LTS ships about every 6 months and is supported for 1 year. Security and bug fixes ship every Tuesday to every supported release line.",
+    },
+    {
+        question: "How do I move to Enterprise?",
+        answer: 'Deploy the <a href="/enterprise">Kestra Enterprise</a> image with your license, then export your flows and import them. Flow YAML carries over unchanged; namespace files, KV entries and secrets are migrated separately.',
     },
 ]
 ---
 
-<Layout {title} {description} headerTheme="lightText">
+<Layout
+    {title}
+    {description}
+    breadcrumbTitle="Kestra Core Features"
+    headerClean
+    headerClear
+    headerOverDark
+>
     <Fragment slot="head">
-        <SchemaSoftwareApplication featureList={featureList} />
-        <SchemaFAQ items={items} />
+        <SchemaSoftwareApplication
+            id="https://kestra.io/#open-source-edition"
+            name="Kestra Open Source"
+            description="Kestra Open Source is the Apache 2.0 orchestration engine with flows as code, triggers, plugins, an execution view and an API."
+            url="https://kestra.io/open-source"
+            isVariantOf="https://kestra.io/#software"
+            edition="open-source"
+        />
+        <SchemaFAQ items={FAQ} />
     </Fragment>
-    <div class="core">
-        <Intro />
-        <Simple />
-        <Operate />
-        <EveryPlugin />
-        <Run />
-        <Stacked />
-        <GetStarted />
-        <Faq {items} client:load />
-    </div>
+    <PageShell>
+        <EnterpriseHero
+            headingId="oss-hero-title"
+            eyebrow="Kestra Core Features"
+            title="Open source under Apache 2.0."
+            lead="Write workflows in YAML, trigger them on a schedule or an event, and follow every execution in the UI. Self-host Kestra with Docker, on a VM or on Kubernetes."
+            buttons={[
+                {
+                    label: "Get started",
+                    href: "/get-started",
+                    solid: true,
+                    chevron: true,
+                },
+                {
+                    label: "Book a demo",
+                    href: "/demo",
+                },
+            ]}
+        >
+            <HeroEngine slot="visual" />
+        </EnterpriseHero>
+        <Stats />
+        <Features />
+        <AiCards cards={AI}>
+            <Fragment slot="title">
+                <em class="shine">AI agents</em>, MCP and Copilot
+                <span>are in the core.</span>
+            </Fragment>
+            <Fragment slot="lead">
+                Build agents as flows, expose flows to AI tools and write flows
+                with AI.
+            </Fragment>
+        </AiCards>
+        <Deploy options={DEPLOYMENTS}>
+            <Fragment slot="title">Run locally, then anywhere</Fragment>
+            <Fragment slot="lead">
+                Start with one Docker command, then move the same flows to a
+                server or a distributed cluster.
+            </Fragment>
+            <a slot="action" class="btn-ghost" href="/overview">
+                See the platform overview
+            </a>
+            <LocalStart />
+        </Deploy>
+        <Customers stories={STORIES} placeholder={false}>
+            <Fragment slot="note" />
+            <Fragment slot="title">
+                Start with one team, scale to hundreds of engineers
+                <span>
+                    Data, ML and platform teams run production pipelines on the
+                    core, with the same flows from the first execution to the
+                    largest deployment.
+                </span>
+            </Fragment>
+        </Customers>
+        <Enterprise headingId="oss-enterprise" features={[]} squares={false}>
+            <Fragment slot="title">
+                <span>SSO, RBAC, and secrets with</span>{" "}
+                <em>Kestra Enterprise.</em>
+            </Fragment>
+            <Fragment slot="lead">
+                Enterprise adds single sign-on, role-based access control, your
+                own secrets manager, and audit logs on top of the Apache 2.0
+                core, with SLA-backed support. Run it self-hosted, in your
+                cloud, or air-gapped.
+            </Fragment>
+        </Enterprise>
+        <Cards id="oss-support" cards={SUPPORT}>
+            <Fragment slot="title">Community support</Fragment>
+            <Fragment slot="lead">
+                The community and the Kestra team answer questions on Slack and
+                GitHub. Enterprise adds support with an SLA.
+            </Fragment>
+            <div slot="foot">
+                <ContributorsBand />
+            </div>
+        </Cards>
+        <Included
+            items={INCLUDED}
+            title="What's included in the Kestra core"
+            ctas={[
+                { label: "Get started", href: "/get-started", solid: true },
+                {
+                    label: "Choose your edition",
+                    href: "/pricing#comparison-table",
+                },
+            ]}
+        />
+        <BuyerQuestions items={FAQ} />
+    </PageShell>
 </Layout>
 
-<style lang="scss">
-    .core {
-        overflow: clip;
-    }
-</style>
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
 
+    document.addEventListener("astro:page-load", watchDarkSections)
+    watchDarkSections()
+</script>

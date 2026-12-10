@@ -221,13 +221,15 @@ const {
 
             {foot && (
                 <div class="foot">
-                    <p>
-                        More than <strong>40,000</strong> organizations run
-                        Kestra, including nearly 800 companies with over 1,000
-                        employees.
-                    </p>
+                    <slot name="note">
+                        <p>
+                            More than <strong>40,000</strong> organizations run
+                            Kestra, including nearly 800 companies with over
+                            1,000 employees.
+                        </p>
+                    </slot>
                     <a href="/stories" class="all">
-                        See all stories <span aria-hidden="true">→</span>
+                        See all stories <Icon name="mdi:arrow-right" />
                     </a>
                 </div>
             )}
@@ -406,7 +408,7 @@ const {
             color: var(--ks-content-primary);
             text-wrap: pretty;
 
-            span {
+            :global(span) {
                 display: block;
                 color: var(--ks-content-tertiary);
             }
@@ -437,17 +439,24 @@ const {
             text-decoration: none;
             white-space: nowrap;
             transition: color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
 
-            span {
-                display: inline-block;
-                margin-left: 0.25rem;
+            &:only-child {
+                margin-left: auto;
+            }
+
+            :global(svg) {
+                width: 1.125rem;
+                height: 1.125rem;
                 transition: translate 0.2s ease;
             }
 
             &:hover {
                 color: var(--ks-content-primary);
 
-                span {
+                :global(svg) {
                     translate: 0.25em 0;
                 }
             }

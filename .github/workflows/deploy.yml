@@ -161,7 +161,7 @@ jobs:
         if: ${{ startsWith(github.repository, 'kestra-io/') && github.ref == 'refs/heads/main' }}
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3 trufflehog:ignore (commit SHA, not a Cloudflare token)
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_ACCOUNT_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_WORKER_ACCOUNT_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
 
@@ -170,7 +170,7 @@ jobs:
         if: ${{ startsWith(github.repository, 'kestra-io/') && github.ref != 'refs/heads/main' }}
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3 trufflehog:ignore (commit SHA, not a Cloudflare token)
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_ACCOUNT_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_WORKER_ACCOUNT_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: versions upload --preview-alias="${{ needs.truncate-url-slug.outputs.slug }}"
 
