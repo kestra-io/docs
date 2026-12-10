@@ -395,7 +395,7 @@ kestra:
         display-name: Google Vertex AI
         type: googlevertexai
         configuration:
-          model-name: gemini-2.5-flash
+          model-name: gemini-3.5-flash-lite
           project: GOOGLE_PROJECT_ID
           location: us-central1
 ```

@@ -147,5 +147,5 @@ The **Revisions** tab shows the history of flow code changes. For more details, 
 
 ## Dependencies
 
-The **Dependencies** tab shows the relationship between this flow and other flows and lets you navigate between them. The **Dependencies** view on the **Namespaces** page shows all flows in the namespace and how they relate to one another; the flow-level **Dependencies** tab is scoped to the selected flow only.
+The **Dependencies** tab shows every flow upstream and downstream of this flow, through subflows, Flow triggers, and `subflow()` inputs, and lets you navigate between them. The **Dependencies** view on the **Namespaces** page shows the links of all flows in the namespace. See [Flow dependencies](../../06.concepts/flow-dependencies/index.md).
 
