@@ -121,140 +121,84 @@
             <div class="navbar-collapse" :class="{ show: isOpen }" id="main-header">
                 <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
                     <li
+                        v-for="menu in menus"
+                        :key="menu.id"
                         class="nav-item dropdown"
-                        @mouseover="mouseOver('product', $event)"
-                        @mouseleave="mouseOut('product')"
+                        @mouseover="mouseOver(menu.id, $event)"
+                        @mouseleave="mouseOut(menu.id)"
                     >
                         <button
                             type="button"
-                            id="trigger-product"
+                            :id="`trigger-${menu.id}`"
                             class="nav-link dropdown-toggle"
-                            :class="{
-                                show: showMenuId === 'product' && showMenu,
-                            }"
-                            :aria-expanded="
-                                (showMenuId === 'product' && showMenu) || false
-                            "
-                            :aria-controls="isMobile ? undefined : 'product'"
-                            @click="onTriggerClick('product', $event)"
-                            @keydown="onTriggerKeydown('product', $event)"
+                            :class="{ show: isMenuOpen(menu.id) }"
+                            :aria-expanded="isMenuOpen(menu.id)"
+                            :aria-controls="isMobile ? undefined : menu.id"
+                            @click="onTriggerClick(menu.id, $event)"
+                            @keydown="onTriggerKeydown(menu.id, $event)"
                         >
-                            Product
+                            {{ menu.label }}
                             <ChevronDown
                                 class="d-inline-block dropdown-chevron"
                             />
                         </button>
                         <div
                             class="dropdown-menu d-xl-none"
-                            :class="{ show: showMenuId === 'product' && showMenu }"
+                            :class="{ show: isMenuOpen(menu.id) }"
                         >
-                            <ul class="dropdown-column">
-                                <li
-                                    v-for="item in menuItems.product.items"
-                                    :key="item.link"
+                            <template
+                                v-for="(column, columnIndex) in menu.columns"
+                                :key="columnIndex"
+                            >
+                                <ul
+                                    v-for="(group, groupIndex) in column"
+                                    :key="groupIndex"
+                                    class="dropdown-column"
                                 >
+                                    <p v-if="group.heading" class="column-caption">
+                                        {{ group.heading }}
+                                    </p>
+                                    <li v-for="item in group.items" :key="item.title">
+                                        <a
+                                            class="dropdown-item"
+                                            :href="item.link"
+                                            :target="item.external ? '_blank' : undefined"
+                                            :rel="item.external ? 'noopener' : undefined"
+                                            @click="globalClick(true)"
+                                        >
+                                            <div class="item-row">
+                                                <component v-if="item.icon" :is="item.icon" class="item-icon" />
+                                                <span>{{ item.title }}</span>
+                                                <OpenInNew
+                                                    v-if="item.external"
+                                                    class="external-link-icon"
+                                                />
+                                                <strong
+                                                    v-if="item.tag"
+                                                    class="tag"
+                                                    :class="{
+                                                        hiring: item.tag === 'Hiring!',
+                                                        new: item.tag === 'New',
+                                                    }"
+                                                    >{{ item.tag }}</strong
+                                                >
+                                            </div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </template>
+                            <ul v-if="menu.rail" class="dropdown-column">
+                                <li v-for="card in menu.rail" :key="card.title">
                                     <a
                                         class="dropdown-item"
-                                        :href="item.link"
+                                        :href="card.link"
+                                        :target="card.external ? '_blank' : undefined"
+                                        :rel="card.external ? 'noopener' : undefined"
                                         @click="globalClick(true)"
                                     >
                                         <div class="item-row">
-                                            <component :is="item.icon" />
-                                            <span>{{ item.title }}</span>
-                                            <strong
-                                                v-if="item.tag"
-                                                class="tag"
-                                                :class="{
-                                                    hiring:
-                                                        item.tag === 'Hiring!',
-                                                }"
-                                                >{{ item.tag }}</strong
-                                            >
-                                        </div>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li
-                        class="nav-item dropdown"
-                        @mouseover="mouseOver('solutions', $event)"
-                        @mouseleave="mouseOut('solutions')"
-                    >
-                        <button
-                            type="button"
-                            id="trigger-solutions"
-                            class="nav-link dropdown-toggle"
-                            :class="{
-                                show: showMenuId === 'solutions' && showMenu,
-                            }"
-                            :aria-expanded="
-                                (showMenuId === 'solutions' && showMenu) ||
-                                false
-                            "
-                            :aria-controls="isMobile ? undefined : 'solutions'"
-                            @click="onTriggerClick('solutions', $event)"
-                            @keydown="onTriggerKeydown('solutions', $event)"
-                        >
-                            Solutions
-                            <ChevronDown
-                                class="d-inline-block dropdown-chevron"
-                            />
-                        </button>
-                        <div
-                            class="dropdown-menu d-xl-none"
-                            :class="{ show: showMenuId === 'solutions' && showMenu }"
-                        >
-                            <ul class="dropdown-column">
-                                <p class="column-caption">Use cases</p>
-                                <li
-                                    v-for="item in menuItems.solutions.useCases"
-                                    :key="item.link"
-                                >
-                                    <a
-                                        class="dropdown-item"
-                                        :href="item.link"
-                                        @click="globalClick(true)"
-                                    >
-                                        <div class="item-row">
-                                            <component :is="item.icon" />
-                                            <span>{{ item.title }}</span>
-                                        </div>
-                                    </a>
-                                </li>
-                            </ul>
-                            <ul class="dropdown-column">
-                                <p class="column-caption">Users</p>
-                                <li
-                                    v-for="item in menuItems.solutions.user"
-                                    :key="item.link"
-                                >
-                                    <a
-                                        class="dropdown-item"
-                                        :href="item.link"
-                                        @click="globalClick(true)"
-                                    >
-                                        <div class="item-row">
-                                            <component :is="item.icon" />
-                                            <span>{{ item.title }}</span>
-                                        </div>
-                                    </a>
-                                </li>
-                            </ul>
-                            <ul class="dropdown-column">
-                                <p class="column-caption">Industries</p>
-                                <li
-                                    v-for="item in menuItems.solutions.industry"
-                                    :key="item.link"
-                                >
-                                    <a
-                                        class="dropdown-item"
-                                        :href="item.link"
-                                        @click="globalClick(true)"
-                                    >
-                                        <div class="item-row">
-                                            <component :is="item.icon" />
-                                            <span>{{ item.title }}</span>
+                                            <ArrowRight />
+                                            <span>{{ card.title }}</span>
                                         </div>
                                     </a>
                                 </li>
@@ -269,71 +213,6 @@
                         >
                             <span>Pricing</span>
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a
-                            class="nav-link"
-                            href="/plugins"
-                            role="button"
-                            @click="globalClick(true)"
-                        >
-                            <span>Plugins</span>
-                        </a>
-                    </li>
-                    <li
-                        class="nav-item dropdown"
-                        @mouseover="mouseOver('learn', $event)"
-                        @mouseleave="mouseOut('learn')"
-                    >
-                        <button
-                            type="button"
-                            id="trigger-learn"
-                            class="nav-link dropdown-toggle"
-                            :class="{
-                                show: showMenuId === 'learn' && showMenu,
-                            }"
-                            :aria-expanded="
-                                (showMenuId === 'learn' && showMenu) ||
-                                false
-                            "
-                            :aria-controls="isMobile ? undefined : 'learn'"
-                            @click="onTriggerClick('learn', $event)"
-                            @keydown="onTriggerKeydown('learn', $event)"
-                        >
-                            Learn
-                            <ChevronDown
-                                class="d-inline-block dropdown-chevron"
-                            />
-                        </button>
-                        <div
-                            class="dropdown-menu d-xl-none"
-                            :class="{ show: showMenuId === 'learn' && showMenu }"
-                        >
-                            <ul class="dropdown-column">
-                                <li
-                                    v-for="item in menuItems.learn.items"
-                                    :key="item.link"
-                                >
-                                    <a
-                                        class="dropdown-item"
-                                        :href="item.link"
-                                        :target="item.target"
-                                        :rel="
-                                            item.target === '_blank'
-                                                ? 'noopener'
-                                                : undefined
-                                        "
-                                        @click="globalClick(true)"
-                                    >
-                                        <div class="item-row">
-                                            <component :is="item.icon" />
-                                            <span>{{ item.title }}</span>
-                                            <OpenInNew v-if="item.target === '_blank'" class="external-link-icon" />
-                                        </div>
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
                     </li>
                 </ul>
 
@@ -389,222 +268,100 @@
                     @mouseleave="mouseLeaveMenu"
                 >
                     <div class="header-menu-card">
-                        <div id="product" class="header-menu-card-section">
+                        <div
+                            v-for="menu in menus"
+                            :key="menu.id"
+                            :id="menu.id"
+                            class="header-menu-card-section"
+                        >
                             <div class="header-menu-content">
-                                <div class="header-menu-card-section-column">
-                                    <ul class="d-flex flex-column w-100">
-                                        <li
-                                            v-for="item in menuItems.product
-                                                .items"
-                                            :key="item.link"
+                                <div class="menu-columns">
+                                    <div
+                                        v-for="(column, columnIndex) in menu.columns"
+                                        :key="columnIndex"
+                                        class="menu-column"
+                                    >
+                                        <div
+                                            v-for="(group, groupIndex) in column"
+                                            :key="groupIndex"
+                                            class="menu-group"
                                         >
-                                            <a
-                                                class="dropdown-item"
-                                                :href="item.link"
-                                                @click="globalClick(true)"
-                                                @keydown="
-                                                    onMenuKeydown(
-                                                        'product',
-                                                        $event,
-                                                    )
-                                                "
+                                            <p
+                                                v-if="group.heading"
+                                                class="menu-group-heading"
                                             >
-                                                <div>
-                                                    <div class="same-row">
+                                                {{ group.heading }}
+                                            </p>
+                                            <ul>
+                                                <li
+                                                    v-for="item in group.items"
+                                                    :key="item.title"
+                                                >
+                                                    <a
+                                                        class="dropdown-item"
+                                                        :class="{ plain: !item.icon }"
+                                                        :href="item.link"
+                                                        :target="item.external ? '_blank' : undefined"
+                                                        :rel="item.external ? 'noopener' : undefined"
+                                                        @click="globalClick(true)"
+                                                        @keydown="onMenuKeydown(menu.id, $event)"
+                                                    >
                                                         <component
+                                                            v-if="item.icon"
                                                             :is="item.icon"
+                                                            class="item-icon"
                                                         />
-                                                        <span>{{
-                                                            item.title
-                                                        }}</span>
-                                                        <strong
-                                                            v-if="item.tag"
-                                                            class="tag"
-                                                            :class="{
-                                                                hiring:
-                                                                    item.tag ===
-                                                                    'Hiring!',
-                                                            }"
-                                                            >{{
-                                                                item.tag
-                                                            }}</strong
-                                                        >
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="solutions" class="header-menu-card-section">
-                            <div class="header-menu-content">
-                                <div
-                                    class="row w-100 h-100 flex-nowrap"
-                                    style="--ks-gutter-x: 10px"
-                                >
-                                    <div class="col-xl-4">
-                                        <p class="solutions-col-heading">
-                                            Use cases
-                                        </p>
-                                        <ul>
-                                            <li
-                                                v-for="item in menuItems
-                                                    .solutions.useCases"
-                                                :key="item.link"
-                                            >
-                                                <a
-                                                    class="dropdown-item"
-                                                    :href="item.link"
-                                                    @click="globalClick(true)"
-                                                    @keydown="
-                                                        onMenuKeydown(
-                                                            'solutions',
-                                                            $event,
-                                                        )
-                                                    "
-                                                >
-                                                    <div>
-                                                        <div class="same-row">
-                                                            <component
-                                                                :is="item.icon"
-                                                            />
-                                                            <span>{{
-                                                                item.title
-                                                            }}</span>
-                                                        </div>
-                                                    </div>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="col-xl-4">
-                                        <p class="solutions-col-heading">
-                                            Users
-                                        </p>
-                                        <ul>
-                                            <li
-                                                v-for="item in menuItems
-                                                    .solutions.user"
-                                                :key="item.link"
-                                            >
-                                                <a
-                                                    class="dropdown-item"
-                                                    :href="item.link"
-                                                    @click="globalClick(true)"
-                                                    @keydown="
-                                                        onMenuKeydown(
-                                                            'solutions',
-                                                            $event,
-                                                        )
-                                                    "
-                                                >
-                                                    <div>
-                                                        <div class="same-row">
-                                                            <component
-                                                                :is="item.icon"
-                                                            />
-                                                            <span>{{
-                                                                item.title
-                                                            }}</span>
-                                                        </div>
-                                                    </div>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                    <div class="col-xl-4">
-                                        <p class="solutions-col-heading">
-                                            Industries
-                                        </p>
-                                        <ul
-                                            class="d-flex flex-column w-100 list-unstyled"
-                                        >
-                                            <li
-                                                v-for="item in menuItems
-                                                    .solutions.industry"
-                                                :key="item.link"
-                                            >
-                                                <a
-                                                    class="dropdown-item"
-                                                    :href="item.link"
-                                                    @click="globalClick(true)"
-                                                    @keydown="
-                                                        onMenuKeydown(
-                                                            'solutions',
-                                                            $event,
-                                                        )
-                                                    "
-                                                >
-                                                    <div>
-                                                        <div class="same-row">
-                                                            <component
-                                                                :is="item.icon"
-                                                            />
-                                                            <span>{{
-                                                                item.title
-                                                            }}</span>
-                                                        </div>
-                                                    </div>
-                                                </a>
-                                            </li>
-                                        </ul>
+                                                        <span class="item-text">
+                                                            <span class="item-title">
+                                                                {{ item.title }}
+                                                                <OpenInNew
+                                                                    v-if="item.external"
+                                                                    class="external-link-icon"
+                                                                />
+                                                                <strong
+                                                                    v-if="item.tag"
+                                                                    class="tag"
+                                                                    :class="{
+                                                                        hiring: item.tag === 'Hiring!',
+                                                                        new: item.tag === 'New',
+                                                                    }"
+                                                                    >{{ item.tag }}</strong
+                                                                >
+                                                            </span>
+                                                            <span
+                                                                v-if="item.description"
+                                                                class="item-description"
+                                                                >{{ item.description }}</span
+                                                            >
+                                                        </span>
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                        <div id="learn" class="header-menu-card-section">
-                            <div class="header-menu-content">
-                                <div class="header-menu-card-section-column">
-                                    <ul class="d-flex flex-column w-100">
-                                        <li
-                                            v-for="item in menuItems.learn
-                                                .items"
-                                            :key="item.link"
-                                        >
-                                            <a
-                                                class="dropdown-item"
-                                                :href="item.link"
-                                                :target="item.target"
-                                                :rel="
-                                                    item.target === '_blank'
-                                                        ? 'noopener'
-                                                        : undefined
-                                                "
-                                                @click="globalClick(true)"
-                                                @keydown="
-                                                    onMenuKeydown(
-                                                        'learn',
-                                                        $event,
-                                                    )
-                                                "
-                                            >
-                                                <div>
-                                                    <div class="same-row">
-                                                        <component
-                                                            :is="item.icon"
-                                                        />
-                                                        <span>{{
-                                                            item.title
-                                                        }}</span>
-                                                        <OpenInNew v-if="item.target === '_blank'" class="external-link-icon" />
-                                                        <strong
-                                                            v-if="item.tag"
-                                                            class="tag"
-                                                            :class="{
-                                                                hiring:
-                                                                    item.tag ===
-                                                                    'Hiring!',
-                                                            }"
-                                                            >{{
-                                                                item.tag
-                                                            }}</strong
-                                                        >
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </li>
-                                    </ul>
+                                <div v-if="menu.rail" class="menu-rail">
+                                    <a
+                                        v-for="card in menu.rail"
+                                        :key="card.title"
+                                        class="rail-card"
+                                        :href="card.link"
+                                        :target="card.external ? '_blank' : undefined"
+                                        :rel="card.external ? 'noopener' : undefined"
+                                        @click="globalClick(true)"
+                                        @keydown="onMenuKeydown(menu.id, $event)"
+                                    >
+                                        <strong v-if="card.badge" class="tag new">{{
+                                            card.badge
+                                        }}</strong>
+                                        <span class="rail-title">{{ card.title }}</span>
+                                        <span class="rail-description">{{
+                                            card.description
+                                        }}</span>
+                                        <span class="rail-cta"
+                                            >{{ card.cta }} <ArrowRight
+                                        /></span>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -626,8 +383,8 @@
     import Segment from "vue-material-design-icons/Segment.vue"
     import MenuIcon from "vue-material-design-icons/Menu.vue"
     import Slack from "vue-material-design-icons/Slack.vue"
-    import { menuWidths } from "~/utils/menu-sizes"
-    import { menuItems } from "~/utils/menu-items"
+    import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
+    import { menus } from "~/utils/menu-items"
     import { openModal } from "~/utils/modal"
     import LogoBlack from "~/assets/logo-black.svg?raw"
     import LogoWhite from "~/assets/logo-white.svg?raw"
@@ -761,15 +518,23 @@
 
     function measureAllMenuHeights() {
         if (window.innerWidth <= 1199) return
-        for (const id in menuWidths) {
-            const height = measureMenuHeight(id, menuWidths[id])
-            if (height) menuHeights.value[id] = height
+        for (const menu of menus) {
+            const height = measureMenuHeight(menu.id, menu.width)
+            if (height) menuHeights.value[menu.id] = height
         }
+    }
+
+    function getMenuWidth(id: string): string {
+        return menus.find((menu) => menu.id === id)?.width ?? "0px"
+    }
+
+    function isMenuOpen(id: string): boolean {
+        return showMenuId.value === id && showMenu.value
     }
 
     function menuHeight(id: string): string {
         if (!menuHeights.value[id]) {
-            const measured = measureMenuHeight(id, menuWidths[id])
+            const measured = measureMenuHeight(id, getMenuWidth(id))
             if (measured) menuHeights.value[id] = measured
         }
         return menuHeights.value[id] ?? "0px"
@@ -800,7 +565,7 @@
         mouseoverMenu.value = false
         headerMenuPointerEvents.value = "auto"
         headerMenuSize.value = {
-            width: menuWidths[id],
+            width: getMenuWidth(id),
             height: menuHeight(id),
         }
 
@@ -808,7 +573,7 @@
             event.currentTarget as HTMLElement
         ).getBoundingClientRect()
         const menuWidth = parseInt(headerMenuSize.value.width)
-        const offset = id === "solutions" ? 0 : 45
+        const offset = 45
         const maxLeft = window.innerWidth - menuWidth - 16
         headerMenuTranslateX.value = `${Math.max(16, Math.min(left - offset, maxLeft))}px`
 
@@ -861,7 +626,7 @@
         const container = document.getElementById(id)
         if (!container) return []
         return Array.from(
-            container.querySelectorAll<HTMLElement>(".dropdown-item"),
+            container.querySelectorAll<HTMLElement>(".dropdown-item, .rail-card"),
         )
     }
 
@@ -999,6 +764,11 @@
         &.hiring {
             background-color: var(--ks-background-alert-danger);
             color: var(--ks-content-alert-danger);
+        }
+
+        &.new {
+            background-color: var(--ks-background-button-primary);
+            color: $white;
         }
     }
 
@@ -1283,7 +1053,6 @@
             ul.navbar-nav li {
                 a.dropdown-item {
                     white-space: unset;
-                    text-transform: capitalize;
                     padding: $rem-1 $rem-2;
                 }
 
@@ -1929,23 +1698,30 @@
                                 height: 100%;
                                 position: relative;
                                 display: flex;
-                                align-items: center;
+                                align-items: stretch;
 
-                                .header-menu-card-section-column {
-                                    width: 100%;
-
-                                    ul {
-                                        display: flex;
-                                        flex-direction: column;
-                                        gap: 8px;
-                                    }
+                                .menu-columns {
+                                    display: flex;
+                                    flex: 1 1 auto;
+                                    gap: 8px;
+                                    min-width: 0;
                                 }
 
-                                .solutions-col-heading {
+                                .menu-column {
+                                    display: flex;
+                                    flex: 1 1 0;
+                                    flex-direction: column;
+                                    gap: 20px;
+                                    min-width: 0;
+                                }
+
+                                .menu-group-heading {
                                     font-size: $font-size-xs;
+                                    font-weight: 600;
+                                    letter-spacing: 0.06em;
+                                    text-transform: uppercase;
                                     color: var(--ks-content-secondary);
-                                    text-transform: capitalize;
-                                    margin: 0 0 10px $rem-1;
+                                    margin: 0 0 6px $rem-1;
                                 }
 
                                 ul {
@@ -1954,65 +1730,121 @@
                                     margin: 0;
                                     display: flex;
                                     flex-direction: column;
-                                    gap: 8px;
+                                    gap: 2px;
 
                                     li {
                                         width: 100%;
                                     }
-
-                                    li:last-child {
-                                        margin-bottom: 0;
-                                    }
                                 }
 
                                 .dropdown-item {
-                                    align-items: flex-start;
-                                    border-radius: $border-radius-lg !important;
                                     display: flex !important;
-                                    flex-direction: row;
+                                    align-items: flex-start;
+                                    gap: 12px;
                                     width: 100%;
-                                    text-transform: capitalize;
-                                    max-height: fit-content;
-                                    .same-row {
+                                    padding: 10px $rem-1;
+                                    border-radius: $border-radius-lg !important;
+                                    white-space: normal;
+
+                                    &.plain {
+                                        padding: 6px $rem-1;
+                                    }
+
+                                    .item-icon {
+                                        flex-shrink: 0;
+                                        font-size: 1.25rem;
+                                        color: var(--ks-icon-color);
+                                        transition: color 0.2s ease;
+                                    }
+
+                                    .item-text {
+                                        display: flex;
+                                        flex-direction: column;
+                                        gap: 2px;
+                                        min-width: 0;
+                                    }
+
+                                    .item-title {
                                         display: flex;
                                         align-items: center;
-                                        gap: 8px !important;
-                                        padding: 0.5rem 1rem;
+                                        flex-wrap: wrap;
+                                        gap: 6px;
+                                        font-size: $font-size-sm;
+                                        font-weight: 600;
+                                        color: var(--ks-content-primary);
+                                        transition: color 0.2s ease;
 
                                         strong.tag {
                                             @include tag-badge;
+                                            margin-left: 0;
                                         }
                                     }
 
-                                    span {
-                                        display: inline-flex;
-                                        font-size: $font-size-sm;
-                                        font-weight: 600;
-                                        transition: color 0.2s ease;
+                                    &.plain .item-title {
+                                        font-weight: 500;
                                     }
 
-                                    .material-design-icon {
-                                        flex-shrink: 0;
-                                        font-size: $font-size-base;
-                                        margin: -0.25rem 8px 0 0;
-                                        align-self: unset;
-                                        color: var(--ks-icon-color);
-                                        transition: color 0.2s ease;
-
-                                        &.external-link-icon {
-                                            margin: 0;
-                                        }
+                                    .item-description {
+                                        font-size: $font-size-xs;
+                                        line-height: 1.45;
+                                        color: var(--ks-content-secondary);
                                     }
 
                                     &:hover {
-                                        background: var(
-                                            --ks-background-purple-light
-                                        );
+                                        background: var(--ks-background-purple-light);
+                                    }
+                                }
 
-                                        .material-design-icon {
-                                            color: var(
-                                                --ks-icon-color
-                                            ) !important;
+                                .menu-rail {
+                                    display: flex;
+                                    flex: 0 0 280px;
+                                    flex-direction: column;
+                                    margin: -20px (-$rem-1) -20px $rem-1;
+                                    padding: 12px;
+                                    background: var(--ks-background-secondary);
+                                    border-left: 1px solid var(--ks-border-secondary);
+
+                                    .rail-card {
+                                        display: flex;
+                                        flex-direction: column;
+                                        align-items: flex-start;
+                                        gap: 4px;
+                                        padding: 12px;
+                                        border-radius: $border-radius-lg;
+                                        color: var(--ks-content-primary);
+
+                                        &:not(:last-child) {
+                                            margin-bottom: 4px;
+                                        }
+
+                                        strong.tag {
+                                            @include tag-badge;
+                                            margin: 0 0 2px;
+                                        }
+
+                                        .rail-title {
+                                            font-size: $font-size-sm;
+                                            font-weight: 600;
+                                        }
+
+                                        .rail-description {
+                                            font-size: $font-size-xs;
+                                            line-height: 1.45;
+                                            color: var(--ks-content-secondary);
+                                        }
+
+                                        .rail-cta {
+                                            display: inline-flex;
+                                            align-items: center;
+                                            gap: 4px;
+                                            margin-top: 2px;
+                                            font-size: $font-size-xs;
+                                            font-weight: 600;
+                                            color: var(--ks-content-link);
+                                        }
+
+                                        &:hover {
+                                            background: var(--ks-background-purple-light);
                                         }
                                     }
                                 }
@@ -2037,6 +1869,10 @@
             height: 16px;
             filter: brightness(0);
         }
+    }
+
+    .item-icon :deep(svg) {
+        filter: none;
     }
 
     .external-link-icon.material-design-icon {
