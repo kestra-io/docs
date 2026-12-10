@@ -1,9 +1,6 @@
 import type { Component } from "vue"
 
 import Looks from "vue-material-design-icons/Looks.vue"
-import Slack from "vue-material-design-icons/Slack.vue"
-import Github from "vue-material-design-icons/Github.vue"
-import Reddit from "vue-material-design-icons/Reddit.vue"
 import CloudOutline from "vue-material-design-icons/CloudOutline.vue"
 import SchoolOutline from "vue-material-design-icons/SchoolOutline.vue"
 import EmailOutline from "vue-material-design-icons/EmailOutline.vue"
@@ -16,7 +13,6 @@ import ShapePlusOutline from "vue-material-design-icons/ShapePlusOutline.vue"
 import PlayCircleOutline from "vue-material-design-icons/PlayCircleOutline.vue"
 import HelpCircleOutline from "vue-material-design-icons/HelpCircleOutline.vue"
 import ShieldLockOutline from "vue-material-design-icons/ShieldLockOutline.vue"
-import AccountGroupOutline from "vue-material-design-icons/AccountGroupOutline.vue"
 import ServerNetworkOutline from "vue-material-design-icons/ServerNetworkOutline.vue"
 import OpenSourceInitiative from "vue-material-design-icons/OpenSourceInitiative.vue"
 import NewspaperVariantOutline from "vue-material-design-icons/NewspaperVariantOutline.vue"
@@ -51,6 +47,12 @@ export interface Menu {
     width: string
     columns: MenuGroup[][]
     rail?: MenuCard[]
+}
+
+export interface NavLink {
+    id: string
+    label: string
+    link: string
 }
 
 export const menus: Menu[] = [
@@ -267,51 +269,6 @@ export const menus: Menu[] = [
         ],
     },
     {
-        id: "community",
-        label: "Community",
-        width: "580px",
-        columns: [
-            [
-                {
-                    items: [
-                        {
-                            icon: AccountGroupOutline,
-                            title: "Kestra Community Overview",
-                            link: "/community",
-                        },
-                        {
-                            icon: Slack,
-                            title: "Join our Slack",
-                            link: "https://kestra.io/slack",
-                            external: true,
-                        },
-                        {
-                            icon: Reddit,
-                            title: "Join our Reddit",
-                            link: "https://www.reddit.com/r/kestra_io/",
-                            external: true,
-                        },
-                        {
-                            icon: Github,
-                            title: "Our GitHub",
-                            link: "https://github.com/kestra-io/kestra",
-                            external: true,
-                        },
-                    ],
-                },
-            ],
-        ],
-        rail: [
-            {
-                title: "Know your way around Kestra?",
-                description: "Join our Ambassadors program!",
-                cta: "Learn more",
-                link: "https://docs.google.com/forms/d/e/1FAIpQLScYlEnt0B7eGf90rdFpR7azkhgEhqGhlELpGOpb87ZOzfORIg/viewform",
-                external: true,
-            },
-        ],
-    },
-    {
         id: "company",
         label: "Company",
         width: "580px",
@@ -361,4 +318,16 @@ export const menus: Menu[] = [
             ],
         ],
     },
+]
+
+const [product, customers, learn, company] = menus
+
+export const nav: (Menu | NavLink)[] = [
+    { id: "why-kestra", label: "Why Kestra", link: "/why-kestra" },
+    product,
+    customers,
+    learn,
+    { id: "plugins", label: "Plugins", link: "/plugins" },
+    company,
+    { id: "pricing", label: "Pricing", link: "/pricing" },
 ]

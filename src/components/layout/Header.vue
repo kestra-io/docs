@@ -62,7 +62,7 @@
                     @click="globalClick(true)"
                     href="https://kestra.io/slack"
                     target="_blank"
-                    class="d-none d-lg-inline-flex align-items-center slack-link me-2"
+                    class="d-none d-lg-inline-flex d-xl-none d-xxl-inline-flex align-items-center slack-link me-2"
                     aria-label="Slack"
                 >
                     <Slack
@@ -120,9 +120,18 @@
 
             <div class="navbar-collapse" :class="{ show: isOpen }" id="main-header">
                 <ul class="navbar-nav me-auto mb-2 mb-xl-0 ms-xl-3">
+                    <template v-for="menu in nav" :key="menu.id">
+                    <li v-if="'link' in menu" class="nav-item">
+                        <a
+                            class="nav-link"
+                            :href="menu.link"
+                            @click="globalClick(true)"
+                        >
+                            <span>{{ menu.label }}</span>
+                        </a>
+                    </li>
                     <li
-                        v-for="menu in menus"
-                        :key="menu.id"
+                        v-else
                         class="nav-item dropdown"
                         @mouseover="mouseOver(menu.id, $event)"
                         @mouseleave="mouseOut(menu.id)"
@@ -176,10 +185,7 @@
                                                 <strong
                                                     v-if="item.tag"
                                                     class="tag"
-                                                    :class="{
-                                                        hiring: item.tag === 'Hiring!',
-                                                        new: item.tag === 'New',
-                                                    }"
+                                                    :class="{ hiring: item.tag === 'Hiring!' }"
                                                     >{{ item.tag }}</strong
                                                 >
                                             </div>
@@ -205,15 +211,7 @@
                             </ul>
                         </div>
                     </li>
-                    <li class="nav-item">
-                        <a
-                            class="nav-link"
-                            href="/pricing"
-                            @click="globalClick(true)"
-                        >
-                            <span>Pricing</span>
-                        </a>
-                    </li>
+                    </template>
                 </ul>
 
                 <ul class="navbar-nav mb-2 mb-xl-0 nav-button nav-footer d-xl-none">
@@ -321,10 +319,7 @@
                                                                 <strong
                                                                     v-if="item.tag"
                                                                     class="tag"
-                                                                    :class="{
-                                                                        hiring: item.tag === 'Hiring!',
-                                                                        new: item.tag === 'New',
-                                                                    }"
+                                                                    :class="{ hiring: item.tag === 'Hiring!' }"
                                                                     >{{ item.tag }}</strong
                                                                 >
                                                             </span>
@@ -351,7 +346,7 @@
                                         @click="globalClick(true)"
                                         @keydown="onMenuKeydown(menu.id, $event)"
                                     >
-                                        <strong v-if="card.badge" class="tag new">{{
+                                        <strong v-if="card.badge" class="tag">{{
                                             card.badge
                                         }}</strong>
                                         <span class="rail-title">{{ card.title }}</span>
@@ -384,7 +379,7 @@
     import MenuIcon from "vue-material-design-icons/Menu.vue"
     import Slack from "vue-material-design-icons/Slack.vue"
     import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
-    import { menus } from "~/utils/menu-items"
+    import { menus, nav } from "~/utils/menu-items"
     import { openModal } from "~/utils/modal"
     import LogoBlack from "~/assets/logo-black.svg?raw"
     import LogoWhite from "~/assets/logo-white.svg?raw"
@@ -765,11 +760,13 @@
             background-color: var(--ks-background-alert-danger);
             color: var(--ks-content-alert-danger);
         }
+    }
 
-        &.new {
-            background-color: var(--ks-background-button-primary);
-            color: $white;
-        }
+    @mixin neutral-tag {
+        background: transparent;
+        border: 1px solid var(--ks-border-primary);
+        color: var(--ks-content-secondary);
+        padding: 1px 7px;
     }
 
     nav {
@@ -904,7 +901,8 @@
             }
 
             @include media-breakpoint-between(xl, xxl) {
-                padding-left: 8px !important;
+                font-size: $font-size-sm;
+                padding-left: 4px !important;
                 gap: 2px;
             }
 
@@ -1063,6 +1061,7 @@
                 a.nav-link,
                 button.nav-link {
                     border-radius: $border-radius;
+                    white-space: nowrap;
 
                     span.material-design-icon {
                         transition: all 0.2s cubic-bezier(1, 0.25, 0.25, 0.8);
@@ -1177,6 +1176,10 @@
 
                             strong.tag {
                                 @include tag-badge;
+
+                                &:not(.hiring) {
+                                    @include neutral-tag;
+                                }
                             }
 
                             :deep(.material-design-icon__svg) {
@@ -1777,6 +1780,10 @@
                                         strong.tag {
                                             @include tag-badge;
                                             margin-left: 0;
+
+                                            &:not(.hiring) {
+                                                @include neutral-tag;
+                                            }
                                         }
                                     }
 
@@ -1819,6 +1826,7 @@
 
                                         strong.tag {
                                             @include tag-badge;
+                                            @include neutral-tag;
                                             margin: 0 0 2px;
                                         }
 
@@ -1840,7 +1848,11 @@
                                             margin-top: 2px;
                                             font-size: $font-size-xs;
                                             font-weight: 600;
-                                            color: var(--ks-content-link);
+                                            color: var(--ks-content-primary);
+
+                                            :deep(.material-design-icon) {
+                                                color: inherit;
+                                            }
                                         }
 
                                         &:hover {
