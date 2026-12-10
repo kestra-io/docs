@@ -443,24 +443,14 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
             frame = requestAnimationFrame(tick)
         }
 
-        const pointerY = (event: PointerEvent) => {
-            const box = svg.getBoundingClientRect()
-            return ((event.clientY - box.top) / box.height) * 320
-        }
-
         root.addEventListener("pointermove", (event) => {
             if (event.pointerType !== "mouse") return
+            const target = event.target as Node
+            const index = layers.findIndex((layer) => layer.g.contains(target))
+            if (index < 0) return
             hovering = true
             root.classList.add("hovering")
-            const y = pointerY(event)
-            const ys = rest.map(
-                (z, i) => P(X1 / 2, Y1 / 2, z + T + LAYERS[i].h / 2)[1],
-            )
-            let best = 0
-            ys.forEach((sy, i) => {
-                if (Math.abs(sy - y) < Math.abs(ys[best] - y)) best = i
-            })
-            choose(best)
+            choose(index)
             start()
         })
         root.addEventListener("pointerleave", () => {
@@ -511,6 +501,7 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
         width: 100%;
         height: 100%;
         overflow: visible;
+        pointer-events: none;
     }
 
     .hero-engine :global(.frost) {
@@ -535,6 +526,10 @@ const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
 
         :global(.on) {
             filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
+        }
+
+        :global(.sil) {
+            pointer-events: visiblePainted;
         }
 
         :global(.plate) {
