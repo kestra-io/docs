@@ -85,7 +85,7 @@ These challenges highlight the need for a more dynamic and reliable approach: ru
 
 Runbook automation transforms static procedural documents into executable code. An orchestration platform like Kestra lets you define runbooks as declarative YAML workflows that are version-controlled, auditable, and triggered automatically. This approach is a core part of modern [event-driven orchestration](/resources/infrastructure/event-driven-orchestration).
 
-Instead of a wiki page, the runbook becomes a flow. Here is the "Web Service Unavailable" runbook from above, automated: check the health endpoint, and if it fails, collect logs, restart the service over SSH, and verify recovery. If the service is still down after the retries, the flow fails and pages the on-call channel.
+Instead of a wiki page, the runbook becomes a flow. Here is the "Web Service Unavailable" runbook from above, automated: check the health endpoint, and if it fails, collect logs, [restart the service over SSH](/resources/infrastructure/ssh-script), and verify recovery. If the service is still down after the retries, the flow fails and pages the on-call channel.
 
 ```yaml
 id: web-service-unavailable-runbook
