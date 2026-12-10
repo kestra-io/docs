@@ -78,11 +78,10 @@
                 />
                 <a
                     @click="globalClick(true)"
-                    class="d-none d-md-inline-flex arrow-link me-3"
+                    class="d-none d-md-inline-block btn btn-sm btn-secondary me-2"
                     href="/demo"
                 >
                     <span>Contact Sales</span>
-                    <ArrowRight />
                 </a>
                 <a
                     @click="globalClick(true)"
