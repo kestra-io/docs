@@ -26,8 +26,8 @@ const BELIEFS = [
         practice: `${totalPlugins}+ plugins, and no rewrite of existing scripts or jobs.`,
     },
     {
-        title: "AI gives its best alongside deterministic workflows.",
-        text: "Agents bring judgment where a decision is needed. Deterministic steps bring the repeatable, auditable execution a company depends on. In one governed flow, you can trust AI with far more.",
+        title: "AI agents belong inside deterministic workflows.",
+        text: "Agents make the calls that need judgment, and deterministic steps run everything around them the same way every time, with an audit trail. With both in one governed flow, you can hand agents more of the work.",
         practice:
             "Since Kestra 1.0, every agent action is a step with permissions, approvals and an audit trail.",
     },
@@ -54,7 +54,9 @@ const LETTER = [
             <div class="words">
                 <h2 id="why-letter">Why we build Kestra</h2>
                 <div class="body">
-                    {LETTER.map((paragraph) => <p>{paragraph}</p>)}
+                    {LETTER.map((paragraph) => (
+                        <p>{paragraph}</p>
+                    ))}
                 </div>
                 <figcaption>
                     <span>
@@ -74,7 +76,7 @@ const LETTER = [
                     <HairlineFigure name="gears" />
                 </div>
                 <h2 id="why-beliefs">
-                    Four convictions behind every decision we make.
+                    The convictions behind every decision we make
                 </h2>
             </div>
             <ol>
