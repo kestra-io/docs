@@ -32,6 +32,7 @@ interface Props {
     layers?: boolean
     actions?: boolean
     light?: boolean
+    squares?: boolean
     headingId?: string
 }
 
@@ -63,6 +64,7 @@ const {
     layers = true,
     actions = true,
     light = false,
+    squares = true,
     headingId = "enterprise",
 } = Astro.props
 const hasVisual = Astro.slots.has("visual")
@@ -221,7 +223,7 @@ const WORKERS = [
     aria-labelledby={headingId}
     data-header-dark={light ? undefined : ""}
 >
-    {
+    {squares &&
         ["left", "right"].map((side) => (
             <svg
                 class:list={["squares", side]}
@@ -278,8 +280,7 @@ const WORKERS = [
                     )
                 })}
             </svg>
-        ))
-    }
+        ))}
     <div class="container-xl">
         <div class:list={["grid", { bare: FEATURES.length === 0 }]}>
             <header class:list={["head", { solo: !layers && !hasVisual }]}>
@@ -303,18 +304,16 @@ const WORKERS = [
                             <slot name="actions" />
                         </div>
                     )}
-                    {
-                        actions && !hasActions && (
-                            <div class="actions">
-                                <a href="/enterprise" class="btn-solid">
-                                    Explore Enterprise
-                                </a>
-                                <a href="/demo" class="btn-ghost">
-                                    Book a demo
-                                </a>
-                            </div>
-                        )
-                    }
+                    {actions && !hasActions && (
+                        <div class="actions">
+                            <a href="/enterprise" class="btn-solid">
+                                Explore Enterprise
+                            </a>
+                            <a href="/demo" class="btn-ghost">
+                                Book a demo
+                            </a>
+                        </div>
+                    )}
                 </div>
                 {hasVisual ? (
                     <div class="visual">
@@ -325,9 +324,9 @@ const WORKERS = [
                 )}
             </header>
 
-            {FEATURES.length > 0 && <ul class="features">
-                {
-                    FEATURES.map((feature) => (
+            {FEATURES.length > 0 && (
+                <ul class="features">
+                    {FEATURES.map((feature) => (
                         <li>
                             <div class="stage" aria-hidden="true">
                                 <div
@@ -547,7 +546,10 @@ const WORKERS = [
                                             class="glimpse-body notes"
                                             data-audit
                                         >
-                                            <span class="defs" aria-hidden="true">
+                                            <span
+                                                class="defs"
+                                                aria-hidden="true"
+                                            >
                                                 {Object.values(
                                                     ACTION_ICONS,
                                                 ).map((icon) => (
@@ -869,9 +871,9 @@ const WORKERS = [
                                 <p class="text">{feature.text}</p>
                             </div>
                         </li>
-                    ))
-                }
-            </ul>}
+                    ))}
+                </ul>
+            )}
             <slot />
         </div>
     </div>
