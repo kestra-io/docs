@@ -39,21 +39,8 @@ export const menus: Menu[] = [
     {
         id: "product",
         label: "Product",
-        width: "1080px",
+        width: "720px",
         columns: [
-            [
-                {
-                    heading: "Platform",
-                    items: [
-                        {
-                            title: "Kestra Platform",
-                            description:
-                                "Open-source orchestration: core components and how it all works",
-                            link: "/overview",
-                        },
-                    ],
-                },
-            ],
             [
                 {
                     heading: "Editions",
@@ -76,6 +63,17 @@ export const menus: Menu[] = [
                                 "Managed Kestra, production-ready from day one",
                             link: "/cloud",
                             tag: "Request Access",
+                        },
+                    ],
+                },
+                {
+                    heading: "Platform",
+                    items: [
+                        {
+                            title: "Kestra Platform",
+                            description:
+                                "Open-source orchestration: core components and how it all works",
+                            link: "/overview",
                         },
                     ],
                 },
