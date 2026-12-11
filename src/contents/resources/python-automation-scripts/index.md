@@ -654,5 +654,6 @@ A few rules before you copy anything from these repositories:
 - [Python Logging](/resources/data/python-logging)
 - [Python Subprocess](/resources/data/python-subprocess)
 - [Cron Replacement](/resources/infrastructure/cron-replacement)
+- [Useful Bash Script Examples](/resources/infrastructure/bash-script-examples)
 - [Why a Script Is Not a Plugin](/blogs/why-a-script-is-not-a-plugin)
 - [Orchestrate Python Workflows](/docs/how-to-guides/python)
