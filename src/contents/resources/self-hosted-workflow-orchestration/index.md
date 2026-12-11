@@ -76,7 +76,7 @@ Your orchestrator must be able to grow with your needs. Look for features like [
 
 ### Declarative workflows and visual editors
 
-A [declarative approach](https://kestra.io/features/declarative-data-orchestration) using YAML or JSON is invaluable for self-hosted environments. It treats your workflows as code, enabling version control, automated testing, and GitOps-style deployments. This brings discipline and auditability to your automation. Complementing this, a powerful [user interface](https://kestra.io/docs/ui) with a visual workflow editor and real-time monitoring is essential for accessibility, debugging, and providing visibility to less technical stakeholders.
+A [declarative approach](/resources/infrastructure/everything-as-code) using YAML or JSON is invaluable for self-hosted environments. It treats your workflows as code, enabling version control, automated testing, and GitOps-style deployments. This brings discipline and auditability to your automation. Complementing this, a powerful [user interface](https://kestra.io/docs/ui) with a visual workflow editor and real-time monitoring is essential for accessibility, debugging, and providing visibility to less technical stakeholders.
 
 ### Integrations and extensibility with existing systems
 

@@ -72,7 +72,7 @@ We evaluated each alternative based on its ability to address the limitations of
 ## Top Alternatives to Snowflake Tasks for Workflow Orchestration
 
 ### 1. Kestra: The Universal Orchestration Control Plane
-[Kestra](/) is an open-source, [declarative orchestration platform](/features/declarative-data-orchestration) designed to unify data, AI, infrastructure, and business workflows under a single control plane. Workflows are defined in YAML, enabling GitOps practices and making them easily reviewable and version-controlled. Kestra's JVM-based engine is language-agnostic, allowing it to execute tasks written in Python, R, Julia, SQL, Bash, or within Docker containers, making it a powerful solution for heterogeneous environments.
+[Kestra](/) is an open-source, [declarative orchestration platform](/overview) designed to unify data, AI, infrastructure, and business workflows under a single control plane. Workflows are defined in YAML, enabling GitOps practices and making them easily reviewable and version-controlled. Kestra's JVM-based engine is language-agnostic, allowing it to execute tasks written in Python, R, Julia, SQL, Bash, or within Docker containers, making it a powerful solution for heterogeneous environments.
 
 **Key Differentiators:**
 - **Declarative YAML:** Workflows are code, enabling GitOps, easy versioning, and collaboration.

@@ -110,7 +110,7 @@ A few things are worth noticing in this workflow:
 
 Using Kestra for RPA orchestration changes what is being managed: instead of a list of bot schedules, you manage business processes in which bots are one kind of step.
 
-Kestra's [declarative orchestration](/features/declarative-data-orchestration) model treats RPA as a component, not the center of the universe. Because it can call any API or CLI, the same workflow can start a UiPath job through the [Orchestrator API](https://docs.uipath.com/orchestrator/automation-cloud/latest/api-guide/jobs-requests), run a Python script for data validation, call a Terraform module to provision infrastructure, and wait for a human approval in Slack, all within the same auditable workflow. Its [event-driven orchestration](/resources/infrastructure/event-driven-orchestration) capabilities also let bots start from business events, such as a Kafka message or a file landing in S3, instead of waiting for the next scheduled run.
+Kestra's [declarative orchestration](/overview) model treats RPA as a component, not the center of the universe. Because it can call any API or CLI, the same workflow can start a UiPath job through the [Orchestrator API](https://docs.uipath.com/orchestrator/automation-cloud/latest/api-guide/jobs-requests), run a Python script for data validation, call a Terraform module to provision infrastructure, and wait for a human approval in Slack, all within the same auditable workflow. Its [event-driven orchestration](/resources/infrastructure/event-driven-orchestration) capabilities also let bots start from business events, such as a Kafka message or a file landing in S3, instead of waiting for the next scheduled run.
 
 ## RPA control room vs. universal orchestrator
 

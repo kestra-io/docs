@@ -38,7 +38,7 @@ In Dagster, everything revolves around what *should exist*: software-defined ass
 
 ### From Python-as-orchestration-language to Python-as-task
 
-Your business logic stays in Python. What changes is where orchestration lives: instead of expressing dependencies, schedules, and configuration in Python code, you express them in [declarative YAML](/features/declarative-data-orchestration). Python (or any other language) runs inside script tasks and [task runners](/docs/task-runners).
+Your business logic stays in Python. What changes is where orchestration lives: instead of expressing dependencies, schedules, and configuration in Python code, you express them in [declarative YAML](/blogs/yaml-vs-python-workflow). Python (or any other language) runs inside script tasks and [task runners](/docs/task-runners).
 
 ### What you gain
 
