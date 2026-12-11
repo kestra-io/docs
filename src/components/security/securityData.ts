@@ -1,8 +1,9 @@
 export const TRUST_CENTER_URL = "/trust"
 export const SECURITY_OVERVIEW_PDF_URL =
     "https://hs.kestra.io/hubfs/kestra-security-overview-enterprise-edition.pdf"
-export const SECURITY_EMAIL = "security@kestra.io"
 export const ADVISORIES_URL = "https://github.com/kestra-io/kestra/security/advisories"
+export const REPORT_VULNERABILITY_URL = `${ADVISORIES_URL}/new`
+export const SECURITY_POLICY_URL = "https://github.com/kestra-io/kestra/blob/develop/SECURITY.md"
 export const HARDENING_GUIDE_URL = "/docs/security-hardening"
 export const DEPLOYMENT_ARCHITECTURE_URL = "/docs/architecture/deployment-architecture"
 export const SECURITY_AND_SECRETS_URL = "/docs/configuration/security-and-secrets"
@@ -247,8 +248,8 @@ export const TRUST_LINKS: TrustLink[][] = [
         },
         {
             label: "Report a vulnerability",
-            text: SECURITY_EMAIL,
-            href: `mailto:${SECURITY_EMAIL}`,
+            text: "github.com/kestra-io/kestra/security/advisories/new",
+            href: REPORT_VULNERABILITY_URL,
         },
     ],
     [
@@ -311,6 +312,6 @@ export const FAQ_ITEMS = [
     },
     {
         question: "How do I report a security vulnerability?",
-        answer: `Email <a href="mailto:${SECURITY_EMAIL}">${SECURITY_EMAIL}</a>. See the <a href="#report-title">Reporting a vulnerability</a> section above for what to include and what happens next.`,
+        answer: `Open a private <a href="${REPORT_VULNERABILITY_URL}" target="_blank" rel="noopener">GitHub security advisory</a> with a working exploit against a running Kestra instance. See the <a href="#report-title">Reporting a vulnerability</a> section above for what to include and what happens next.`,
     },
 ]
