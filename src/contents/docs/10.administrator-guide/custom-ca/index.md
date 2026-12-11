@@ -311,22 +311,49 @@ When a Python task sets `dependencies`, the worker uses [`uv`](https://docs.astr
 Could not find or install Python '3.13' path
 ```
 
-Tell `uv` to use the system CA bundle, and add your CA to that bundle:
+Tell `uv` to use the system CA bundle, and add your CA to that bundle. This builds on the [container start script](#alternative-add-the-ca-at-container-start-docker-and-docker-compose), with the container running as `root`: as the `kestra` user, the script only updates the JVM truststore, not the system bundle that `uv` reads.
 
-1. Create a `uv.toml` file that contains:
+1. Next to `internal-root-ca.pem`, create a `uv.toml` file that contains:
 
    ```toml
    native-tls = true
    ```
 
-2. Mount it as the system-wide `uv` configuration and set `UV_NATIVE_TLS`. Both are needed: the worker runs the Python download with only a few environment variables, so it reads the setting from the file, and it installs packages with `--no-config`, so it reads the setting from the environment:
+2. Mount `uv.toml` as the system-wide `uv` configuration, `/etc/uv/uv.toml`, and set `UV_NATIVE_TLS=true` on the Kestra container. Both are needed: the worker downloads Python with only a few environment variables, so that step reads the setting from the file, and it installs packages with `--no-config`, so that step reads it from the environment.
+
+   With `docker run`, the full command from the [single-container setup](../../02.installation/02.docker/index.md) becomes:
 
    ```bash
-     -v "$PWD/uv.toml:/etc/uv/uv.toml:ro" \
+   docker run --pull=always --rm -it -p 8080:8080 --user=root \
+     --name kestra \
+     -v kestra_data:/app/storage \
+     -v kestra_db:/app/data \
+     -v /var/run/docker.sock:/var/run/docker.sock \
+     -v /tmp:/tmp \
+     -v "$PWD/ssl/internal-root-ca.pem:/certificates/internal-root-ca.crt:ro" \
+     -v "$PWD/ssl/uv.toml:/etc/uv/uv.toml:ro" \
+     -e USE_SYSTEM_CA_CERTS=1 \
      -e UV_NATIVE_TLS=true \
+     --entrypoint /__cacert_entrypoint.sh \
+     kestra/kestra:latest-slim docker-entrypoint.sh server local
    ```
 
-3. Add your CA to the system bundle with the [container start script](#alternative-add-the-ca-at-container-start-docker-and-docker-compose), running the container as `root`. As the `kestra` user, the script only updates the JVM truststore.
+   With Docker Compose, add these lines to the Kestra service in `docker-compose.yml`, then run `docker compose up -d kestra`:
+
+   ```yaml
+   services:
+     kestra:
+       user: "root"
+       entrypoint: ["/__cacert_entrypoint.sh", "docker-entrypoint.sh"]
+       volumes:
+         - ./ssl/internal-root-ca.pem:/certificates/internal-root-ca.crt:ro
+         - ./ssl/uv.toml:/etc/uv/uv.toml:ro
+         # ...your existing volumes
+       environment:
+         USE_SYSTEM_CA_CERTS: "1"
+         UV_NATIVE_TLS: "true"
+         # ...your existing environment variables
+   ```
 
 ## Keep the truststore current
 
