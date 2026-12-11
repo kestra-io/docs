@@ -9,6 +9,8 @@ version: ">= 0.20.0"
 
 SLAs define time or assertion-based checks on flow executions and trigger corrective actions when those checks fail.
 
+To open a Case and page on-call when an execution misses its SLA, see [Open a Case and page on-call when a flow fails](../../incident-response/02.page-on-flow-failures/index.md).
+
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/FlkyPIWPLSk?si=KH3Aa7oqKcBBNuo1" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>

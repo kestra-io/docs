@@ -73,6 +73,7 @@ Use this section to find the right `type` for a task, understand its properties,
 - [Plugin marketplace](https://kestra.io/plugins): Search all available task, trigger, condition, and storage plugins with full property documentation — the definitive reference for any plugin type
 - [Core plugins](https://kestra.io/plugins/core): Built-in tasks — `Log`, `Return`, `OutputValues`, `Loop`, `Http.Request`, `Http.Download`, `Subflow`, and more
 - [Script tasks](https://kestra.io/docs/scripts.md): Run Python, Shell, Node.js, R, Julia, Ruby, Perl, and PowerShell inline or from files inside a flow
+- [Incident Response](https://kestra.io/docs/incident-response.md): Monitoring triggers, paging, and ticketing plugins with Cases: respond to alerts, page on flow failures, contain the blast radius with Assets, and fail early
 - [Task runners](https://kestra.io/docs/task-runners.md): Execute script tasks on remote compute — Docker, Kubernetes, AWS Batch, AWS EC2, Azure Batch, Azure VM, Google Batch, or Google Cloud Run — instead of the local worker
 
 ## Integrations: orchestrate your tools
@@ -491,6 +492,11 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Kestra IDE Extensions: VS Code and JetBrains](https://kestra.io/docs/ide-extensions.md)
 - [Kestra VS Code Extension: Edit, Validate, and Run Flows](https://kestra.io/docs/ide-extensions/vscode.md)
 - [Kestra JetBrains Plugin: Edit, Validate, and Run Flows](https://kestra.io/docs/ide-extensions/jetbrains.md)
+- [Incident Response in Kestra: Alerts, Cases, Paging, and Blast Radius](https://kestra.io/docs/incident-response.md)
+- [Respond to a Prometheus Alert with a Kestra Case and Runbook](https://kestra.io/docs/incident-response/respond-to-prometheus-alerts.md)
+- [Open a Case and Page On-Call When a Kestra Flow Fails](https://kestra.io/docs/incident-response/page-on-flow-failures.md)
+- [Find and Contain an Incident's Blast Radius with Kestra Assets](https://kestra.io/docs/incident-response/blast-radius-with-assets.md)
+- [Fail Early in Kestra: Stop Bad Runs Before They Become Incidents](https://kestra.io/docs/incident-response/fail-early.md)
 - [Install Kestra: Docker, Kubernetes, VM, and JAR](https://kestra.io/docs/installation.md)
 - [Deploy Kestra on AWS EC2 – RDS and S3 Backend](https://kestra.io/docs/installation/aws-ec2.md)
 - [Deploy Kestra on Azure VM – Azure Database Backend](https://kestra.io/docs/installation/azure-vm.md)
