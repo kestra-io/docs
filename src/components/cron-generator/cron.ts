@@ -498,6 +498,8 @@ const dayOfWeekPhrase = (field: ParsedField) => {
         if (part.all) return `every ${ordinal(part.step)} day of the week`
         if (part.start === part.end) return name(part.start)
         if (part.step === 1) {
+            if (part.start === 0 && part.end >= 6) return "every day of the week"
+            if (part.start === 1 && part.end >= 7) return "every day of the week"
             if (part.start === 1 && part.end === 5) return "Monday through Friday"
             return `${name(part.start)} through ${name(part.end)}`
         }

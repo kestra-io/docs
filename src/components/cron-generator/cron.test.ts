@@ -88,6 +88,7 @@ describe("describeCron", () => {
         ["0 0 1 */3 *", "At 00:00, on the 1st of the month, every 3 months (January, April, July and October)."],
         ["0 0 1,15 * 1", "At 00:00, on the 1st and 15th of the month, or on Monday."],
         ["0 8 * * SAT,SUN", "At 08:00, on Saturday and Sunday."],
+        ["0 0 * * 0-7", "At 00:00, on every day of the week."],
         ["0 0 L * *", "At 00:00, on the last day of the month."],
         ["0 0 L-2 * *", "At 00:00, on the 3rd-to-last day of the month."],
         ["0 0 */2 * 1", "At 00:00, on every 2nd day of the month, or on Monday."],
