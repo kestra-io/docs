@@ -39,5 +39,6 @@ If you upgrade from a 2.0 version earlier than 2.0.8, also check the [2.0.0 migr
 | [Audit log history endpoint](./auditlog-history-endpoint) (EE) | API clients and scripts that call `GET /api/v1/{tenant}/auditlogs/history/{detailId}` | Call `GET /api/v1/{tenant}/auditlogs/history` with filters on the resource type, ID, and namespace, and read the paged `results`. The old endpoint is removed. |
 | [Restart on another revision deprecated](./restart-revision-deprecated) | API clients, scripts, and `kestractl` commands that restart executions on another revision | Replay the execution on the revision you want. The deprecated parameters will be removed in 2.2. |
 | [Flow output types](./flow-output-types) | Flow outputs typed `SELECT`, `MULTISELECT`, `EMAIL`, `FORM`, or `REUSABLE_INPUTS` | Change the type to `STRING`, or `ARRAY` for a list. Existing flows still run, but saving them fails until you do. |
+| [Protected expression variables](./protected-expression-variables) | Expressions with a `set` tag, `for` loop, or `macro` argument named `flow`, `execution`, `task`, `taskrun`, `trigger`, `inputs`, `outputs`, `tasks`, `labels`, `files`, `envs`, `globals`, or `kestra` | Rename the variable in the expression. Otherwise it fails to render. Applies from the patch release after 2.1.0. |
 
 <ChildCard />
