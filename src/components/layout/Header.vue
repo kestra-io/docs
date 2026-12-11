@@ -462,11 +462,6 @@
         useEventListener(window, "resize", syncMobileState)
         useEventListener(window, "scroll", syncScrollState, { passive: true })
         useEventListener(window, "keydown", handleShortcut)
-
-        document.documentElement.style.setProperty(
-            "--top-bar-height",
-            navbar.value?.offsetHeight + "px",
-        )
     })
 
     watch(
@@ -1682,6 +1677,11 @@
                         }
                     }
                 }
+            }
+
+            body[data-header-clean][data-header-theme="darkBg"]
+                &:not(.scrolled):not(.open) {
+                background-color: var(--header-dark-bg, #111114);
             }
 
             html.dark & {
