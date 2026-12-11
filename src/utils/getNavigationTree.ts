@@ -43,6 +43,7 @@ export const navigationTree = {
         "Deployments",
         "Inventory",
         "App Templates",
+        "Build Your Catalog",
     ],
     "Manage Kestra": ["Administrator Guide", "Migration Guide", "Performance", "Security"],
     "Reference Docs": [

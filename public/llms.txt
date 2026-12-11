@@ -180,6 +180,7 @@ Enterprise and Cloud features require a Kestra EE license or a Kestra Cloud acco
 - [Deployments, leases, and day-2 actions](https://kestra.io/docs/kestra-for-infra/deployments.md): Declare a `io.kestra.plugin.ee.assets.Deployment` and `partOf` resources from a flow, change a lease, attach `TtlTrigger` flows, and run or attach asset actions
 - [Inventory import](https://kestra.io/docs/kestra-for-infra/inventory.md): Import Terraform state, CSV, JSON, or YAML as assets under a deployment; ID rules, preview results, and the `POST /api/v1/{tenant}/assets/bulk?dryRun=` endpoint
 - [App templates](https://kestra.io/docs/kestra-for-infra/app-templates.md): Create a flow and the app that runs it from one reusable template, in a namespace chosen at use time; use it to publish self-service catalog entries with fixed platform choices
+- [Build your catalog](https://kestra.io/docs/kestra-for-infra/build-your-catalog.md): Plugins by job for Kestra Infra, and four guides that follow one database: provision from the Catalog with OpenTofu, an Ansible day-2 action, drift detection with a Case, and decommission on lease expiry
 - [Audit logs](https://kestra.io/docs/enterprise/governance/audit-logs.md): Immutable record of all user and system actions across the platform
 - [Secrets Manager](https://kestra.io/docs/enterprise/governance/secrets-manager.md): Connect Kestra to an external secrets backend — AWS Secrets Manager, GCP Secret Manager, Azure Key Vault, or HashiCorp Vault
 - [Assets](https://kestra.io/docs/enterprise/governance/assets.md): Start here for lineage and inventory. Explains how tasks declare `assets.inputs`/`outputs`, then routes to the declaration reference, the triggers/tasks reference (correct FQCNs: `io.kestra.plugin.ee.assets.EventTrigger`, `io.kestra.plugin.kestra.ee.assets.FreshnessTrigger`), UI/API/CLI management, and use-case how-to guides
@@ -519,6 +520,11 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Deployments, Leases, and Day-2 Actions in Kestra](https://kestra.io/docs/kestra-for-infra/deployments.md)
 - [Infrastructure Inventory and Import in Kestra](https://kestra.io/docs/kestra-for-infra/inventory.md)
 - [App Templates in Kestra: Self-Service Flows and Apps](https://kestra.io/docs/kestra-for-infra/app-templates.md)
+- [Build a Self-Service Catalog in Kestra Infra with OpenTofu, Terraform, and Ansible](https://kestra.io/docs/kestra-for-infra/build-your-catalog.md)
+- [Provision Infrastructure from the Kestra Infra Catalog with OpenTofu](https://kestra.io/docs/kestra-for-infra/build-your-catalog/provision-from-the-catalog.md)
+- [Run Day-2 Actions with Ansible in Kestra Infra](https://kestra.io/docs/kestra-for-infra/build-your-catalog/day-2-actions-with-ansible.md)
+- [Detect and Fix Infrastructure Drift with OpenTofu in Kestra Infra](https://kestra.io/docs/kestra-for-infra/build-your-catalog/detect-and-fix-drift.md)
+- [Decommission Infrastructure When Its Lease Expires in Kestra Infra](https://kestra.io/docs/kestra-for-infra/build-your-catalog/decommission-on-lease-expiry.md)
 - [Kestra Migration Guide: Version Upgrades & Changes](https://kestra.io/docs/migration-guide.md)
 - [Kestra 0.11.0 Migration Guide: What Changed](https://kestra.io/docs/migration-guide/v0.11.0.md)
 - [Script Tasks Moved to Plugins in Kestra 0.11.0](https://kestra.io/docs/migration-guide/v0.11.0/core-script-tasks.md)

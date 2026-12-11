@@ -90,7 +90,7 @@ Changing the lease updates only the deployment's `ttl`. It doesn't change the in
 
 To act on a deployment when its lease is about to expire or has expired, attach a flow from the **TTL & Lease** card with **On expiring** or **On expired**. Kestra opens the flow editor with a [`TtlTrigger`](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#ttltrigger) already set, scoped to this deployment, to its namespace, or to every asset with a lease in the tenant. You need the `FLOW` `CREATE` permission.
 
-For example, an **On expiring** flow can notify the owner a few days before expiry, and an **On expired** flow can decommission the resources.
+For example, an **On expiring** flow can notify the owner a few days before expiry, and an **On expired** flow can decommission the resources. For a reminder flow, and a decommission flow that runs OpenTofu, see [Decommission a deployment when its lease expires](../06.build-your-catalog/04.decommission-on-lease-expiry/index.md).
 
 ## Run a day-2 action
 
@@ -106,7 +106,7 @@ To run an action, you need the `ASSET` `UPDATE` permission on the asset's namesp
 
 The execution is labeled `system.from: asset` and `system.assetId` with the asset's ID, and appears on the asset's **Executions** tab. It doesn't appear in [Requests](../02.catalog-and-requests/index.md#follow-requests).
 
-Attach actions with `assetActions` on the asset declaration, as in the example above. Each action names a flow by namespace and ID, and gives the button a label. To limit when an action can run, or to run one through the API, see [Asset actions](../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#asset-actions).
+Attach actions with `assetActions` on the asset declaration, as in the example above. Each action names a flow by namespace and ID, and gives the button a label. To limit when an action can run, or to run one through the API, see [Asset actions](../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#asset-actions). For a complete action that runs an Ansible playbook, see [Run a day-2 action with Ansible](../06.build-your-catalog/02.day-2-actions-with-ansible/index.md).
 
 ## Delete a deployment
 

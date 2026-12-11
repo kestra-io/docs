@@ -25,6 +25,8 @@ An Infrastructure tenant runs on the same engine as any other tenant. It doesn't
 | **Inventory** | The individual resources inside those deployments | Every other asset in the tenant |
 | **Templates** | Reusable definitions that publish new catalog entries | [App templates](./05.app-templates/index.md) |
 
+To build the flows behind the Catalog with OpenTofu, Terraform, or Ansible, see [Build your catalog](./06.build-your-catalog/index.mdx).
+
 A request runs a flow, so everything a flow can do applies, such as an [approval](../07.enterprise/02.governance/approvals/index.md) before provisioning. [Policies](../07.enterprise/02.governance/policies/index.md) apply to the flows behind the Catalog, and [audit logs](../07.enterprise/02.governance/06.audit-logs/index.md) record who requested what.
 
 ## How a request flows through the tenant

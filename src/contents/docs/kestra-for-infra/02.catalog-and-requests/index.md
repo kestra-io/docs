@@ -60,7 +60,7 @@ layout:
 
 The `tags` become filters on the Catalog. The `Assets` block shows the resources the request provisioned once the flow succeeds. See [Assets emitted by an execution](../../07.enterprise/04.scalability/apps/index.md#assets-emitted-by-an-execution).
 
-To create an entry and the flow behind it in one step, use an [app template](../05.app-templates/index.md). To manage apps that are already published, click **Manage apps** on the Catalog.
+For a complete entry that provisions with OpenTofu after an approval, see [Provision a database from the Catalog with OpenTofu](../06.build-your-catalog/01.provision-from-the-catalog/index.md). To create an entry and the flow behind it in one step, use an [app template](../05.app-templates/index.md). To manage apps that are already published, click **Manage apps** on the Catalog.
 
 ## Limit how many resources a namespace can have
 
