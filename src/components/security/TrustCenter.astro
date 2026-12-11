@@ -3,7 +3,7 @@ import SectionTitle from "./SectionTitle.astro"
 import { TRUST_LINKS } from "./securityData"
 
 // Same-origin links open in place, like the rest of the site. External links
-// and /trust (which redirects to the Drata-hosted Trust Center) open in a new tab.
+// and /trust (which redirects to the Trust Center at trust.kestra.io) open in a new tab.
 const opensNewTab = (href: string) =>
     href.startsWith("http") || href === "/trust"
 ---
