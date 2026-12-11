@@ -115,6 +115,8 @@ Open a plugin to see its **Versions installed** in the right-hand column, each w
 
 ![Versions installed block of the Ansible plugin, with a bundled version whose uninstall icon is disabled and an added version that can be uninstalled](./plugin-versions-installed.png)
 
+To read the documentation of another version, open a task or trigger of the plugin and pick a version from **Previous versions** in the **Overview** column. The page shows the newest installed version by default. Picking an installed version switches the page to that version's documentation. Picking a version that isn't installed opens its release notes in a new tab.
+
 Installs from **Add plugin**, **Install new version**, and **Update to {version}** run in the background. You can leave the page while a plugin downloads, and the install finishes on its own. An upload completes before its dialog closes.
 
 Other users see the same pages in a **Read-only view**: installed versions, their sources, and available updates, with the actions disabled.
