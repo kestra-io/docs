@@ -170,7 +170,7 @@ KILL
 - `DELETE /api/v1/{tenant}/executions/kill/by-query`
 
 REPLAY
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay` (also `ACCESS_OUTPUTS` when the body replaces task run outputs; see [Replay with overrides](../../../../15.how-to-guides/replay/index.md#replay-with-overrides))
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/replay-with-inputs`
 - `POST /api/v1/{tenant}/executions/replay/by-ids`
 - `POST /api/v1/{tenant}/executions/replay/by-query`
@@ -207,6 +207,7 @@ ACCESS_OUTPUTS
 - `GET /api/v1/{tenant}/outputs/tasks/{executionId}/{taskRunId}`
 - `GET /api/v1/{tenant}/outputs/tasks/{executionId}`
 - `GET /api/v1/{tenant}/outputs/executions/{executionId}`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay` with outputs in the body (also `REPLAY`)
 
 ACCESS_FILES
 - `GET /api/v1/{tenant}/executions/{executionId}/file`

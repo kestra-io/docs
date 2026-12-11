@@ -16,6 +16,7 @@ description: Notable changes in Kestra 2.2.0, including new features, behavior c
 
 - **Playground as an editor tab**: run the flow up to any task from the **Play** button in the editor gutter, or run it all from **Run whole flow**. The Playground switch is gone, and **Execute** always starts a normal execution. [Docs](../../../09.ui/10.playground/index.md#run-tasks-in-the-playground)
 - **Flows a Playground run would start**: after a Playground run, see which flows a normal execution would start through a Flow trigger, with the inputs they would receive, without starting any of them. [Docs](../../../09.ui/10.playground/index.md#see-which-flows-a-run-would-start)
+- **Replay with overrides**: replay from a task run with the outputs of earlier tasks replaced, for example to fix a wrong value without running the task that produced it again. The original execution keeps its values, and each replaced task run logs a warning. [Docs](../../../15.how-to-guides/replay/index.md#replay-with-overrides)
 
 ## AI
 
