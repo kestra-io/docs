@@ -77,6 +77,7 @@ From an instance, open **Configuration** and click **Edit**. You need **Cloud In
 | **Authentication & SSO** | Single sign-on providers, see [below](#set-up-single-sign-on) |
 | **Login Security** | Standard login (email and password), email one-time password, and brute-force protection (failed attempts and monitoring window) |
 | **Advanced** | Token lifetimes (access token, refresh token, cookie max age) and invitation expiry |
+| **Cloud provider access** | **Keyless cloud access (OIDC)**: flows get short-lived AWS, Google Cloud, or JFrog credentials with no key stored in Kestra. Available on request: [contact sales](https://kestra.io/demo). See [OIDC issuer](../../03.auth/oidc-issuer/index.md). |
 
 To apply your changes:
 
