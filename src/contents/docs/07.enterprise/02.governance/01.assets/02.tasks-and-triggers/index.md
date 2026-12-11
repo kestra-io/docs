@@ -551,10 +551,13 @@ triggers:
 
 | Property | Required | Description |
 | --- | --- | --- |
-| `uri` | Yes | OpenLineage HTTP endpoint. The exporter sends no authentication. |
-| `mappings` | No | Per asset type, the metadata keys to use as the dataset `namespace` and `name`. By default, the dataset namespace is the asset namespace and the dataset name is the asset ID. |
+| `uri` | Yes | OpenLineage HTTP endpoint. Without a path, `/api/v1/lineage` is appended; with a path, the path is used as is. |
+| `headers` | No | HTTP headers sent with every event, such as `Authorization: "Bearer {{ secret('OPENLINEAGE_TOKEN') }}"`. Header values are never logged. |
+| `datasetNames` | No | Per asset type, the dataset `namespace` and `name`, rendered for each asset with the `asset` variable (for example `{{ asset.id }}`). By default, the dataset namespace is the asset namespace and the dataset name is the asset ID. |
+| `proxy` | No | HTTP proxy used to reach the endpoint, with optional Basic authentication. |
+| `mappings` | No | Deprecated, use `datasetNames`. Per asset type, the metadata keys to use as the dataset `namespace` and `name`. |
 
-Every asset of a mapped type must have the mapped metadata keys. For a complete walkthrough, see [Send asset lineage to OpenLineage](../../../../15.how-to-guides/asset-openlineage/index.md).
+For a complete walkthrough, see [Send asset lineage to OpenLineage](../../../../15.how-to-guides/asset-openlineage/index.md).
 
 ## Dashboards
 
