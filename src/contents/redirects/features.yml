@@ -1,3 +1,5 @@
+- regexp: "^/features/declarative-data-orchestration/?$"
+  to: "/overview"
 - regexp: "/features/enterprise"
   to: "/enterprise"
 - regexp: "/features/features"

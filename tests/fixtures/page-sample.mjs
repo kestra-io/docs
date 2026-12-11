@@ -97,10 +97,6 @@ export const VISUAL_ONLY_PAGES = [
     { path: "/features/code-in-any-language/python", label: "Feature Python" },
     { path: "/features/code-in-any-language/r", label: "Feature R" },
     { path: "/features/api-first", label: "Feature API First" },
-    {
-        path: "/features/declarative-data-orchestration",
-        label: "Feature Declarative",
-    },
 
     // Partner pages: partner logo SVGs, several of them raster wrappers.
     { path: "/partners", label: "Partners Index" },
