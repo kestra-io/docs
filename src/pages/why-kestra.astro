@@ -1,0 +1,85 @@
+---
+import Layout from "~/components/layout.astro"
+import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import Hero from "~/components/why-kestra/Hero.astro"
+import Beliefs from "~/components/why-kestra/Beliefs.astro"
+import Fragmentation from "~/components/why-kestra/Fragmentation.astro"
+import Proof from "~/components/why-kestra/Proof.astro"
+import Comparison from "~/components/why-kestra/Comparison.astro"
+import HowItWorks from "~/components/why-kestra/HowItWorks.astro"
+import Adoption from "~/components/why-kestra/Adoption.astro"
+import Closing from "~/components/why-kestra/Closing.astro"
+import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
+
+const title = "Why Kestra"
+const description =
+    "Kestra is the open control plane for everything an enterprise runs: infrastructure, IT operations, data and business processes, with AI agents working inside the same governed flows."
+
+const FAQ = [
+    {
+        question: "What is unified orchestration?",
+        answer: "One platform that coordinates and governs workflows across infrastructure, IT operations, data and business processes.",
+    },
+    {
+        question:
+            "How is Kestra different from Airflow, Control-M, Camunda or Temporal?",
+        answer: "Each of these covers one domain or one style of workflow: data pipelines, batch scheduling, business processes or application code. Kestra runs all of them from one control plane, with flows declared in YAML instead of written in a specific language or a proprietary format.",
+    },
+    {
+        question: "Do we have to rewrite our scripts and jobs?",
+        answer: "No. Kestra runs your existing Terraform, Ansible, Shell, Python, SQL and PowerShell code as it is. You move the scheduling and the governance, not the code.",
+    },
+    {
+        question: "Can Kestra run business-critical workloads?",
+        answer: "Yes. The control plane runs in high availability, workers scale independently, and failed tasks retry and recover automatically. Kestra Enterprise comes with an SLA.",
+    },
+    {
+        question: "Can Kestra run inside our own network?",
+        answer: "Yes, in your data center, your cloud or an air-gapped site. Workers connect outbound to the control plane, so no inbound port opens into your network.",
+    },
+    {
+        question: "How does Kestra govern AI agents?",
+        answer: "An agent runs as a step in a flow. The flow sets what it can reach, applies the same permissions as for people, can pause for an approval, and records every action in the audit trail. Agents can also call Kestra flows as tools over MCP.",
+    },
+    {
+        question:
+            "What is the difference between the open source edition and Kestra Enterprise?",
+        answer: "The open source edition, under Apache 2.0, is where most teams start and many run in production. Kestra Enterprise adds what you need to run it across a whole organization: multi-tenancy, SSO and RBAC, audit logs, approvals, worker isolation and SLA-backed support.",
+    },
+    {
+        question: "Is Kestra only for large enterprises?",
+        answer: "No. Single teams start with the open source edition in minutes. The same platform then grows to the scale of a bank or a global manufacturer.",
+    },
+]
+---
+
+<Layout {title} {description} headerClean headerClear headerOverDark>
+    <Fragment slot="head">
+        <SchemaFAQ items={FAQ} />
+    </Fragment>
+    <PageShell>
+        <Hero />
+        <Beliefs />
+        <Fragmentation />
+        <Comparison />
+        <HowItWorks />
+        <Adoption />
+        <Proof />
+        <BuyerQuestions items={FAQ} title="Questions we hear most" />
+        <Closing />
+    </PageShell>
+</Layout>
+
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
+
+    document.addEventListener("astro:page-load", watchDarkSections)
+    watchDarkSections()
+</script>
+
+<style lang="scss">
+    :global(.home-page > section.ee-faq) {
+        border-top: 1px solid var(--ks-border-primary);
+    }
+</style>

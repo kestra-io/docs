@@ -1,0 +1,167 @@
+---
+import { Icon } from "astro-icon/components"
+import PixelEdges from "~/components/about/PixelEdges.astro"
+import Rails from "~/components/platform/Rails.astro"
+import Backdrop from "./Backdrop.astro"
+
+const CLAIM =
+    'Orchestration decides how fast your company moves. <span class="accent">Own it<span class="brand-dot" aria-hidden="true"></span><span class="visually-hidden">.</span></span>'
+---
+
+<section class="hero surface-dark" aria-labelledby="why-hero" data-header-dark>
+    <Backdrop rise />
+    <PixelEdges left="tall" right="wide" />
+    <Rails dark top="none" bottom="none" lines={false}>
+        <div class="content">
+            <h1 id="why-hero">
+                <span class="claim" set:html={CLAIM} />
+            </h1>
+            <p class="intro">
+                Kestra is the open control plane for everything an enterprise
+                runs: infrastructure, IT operations, data and business
+                processes, with AI agents working inside the same governed
+                flows.
+            </p>
+            <div class="actions">
+                <a
+                    href="/resources/whitepapers/unified-orchestration"
+                    class="btn-solid"
+                    aria-describedby="why-hero-whitepaper"
+                >
+                    Read the whitepaper <Icon name="mdi:chevron-right" />
+                </a>
+                <p id="why-hero-whitepaper" class="note">
+                    Unified Orchestration and Agentic AI
+                </p>
+            </div>
+        </div>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "/src/assets/styles/hero" as *;
+
+    .hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        margin-top: -67px;
+        padding: calc(67px + 4rem) 0 4rem;
+        color: #ffffff;
+        background: #000000;
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        @include hero-size(standard);
+
+        @include media-breakpoint-down(md) {
+            padding: calc(67px + 3rem) 0 3.5rem;
+        }
+
+        :global(.pixel-edges .edge) {
+            background: rgba(190, 176, 255, 0.16);
+        }
+
+        > :global(.container-xl) {
+            position: relative;
+            z-index: 1;
+        }
+    }
+
+    .content {
+        max-width: 860px;
+        margin-inline: auto;
+        text-align: center;
+    }
+
+    h1 {
+        max-width: none;
+        margin: 0;
+        font-size: clamp(2.5rem, 4.6vw, 4rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.04;
+        color: #ffffff;
+        text-wrap: balance;
+    }
+
+    .claim {
+        display: block;
+        font-size: 0.85em;
+    }
+
+    .claim :global(.accent) {
+        display: block;
+        width: fit-content;
+        margin-inline: auto;
+        background: linear-gradient(
+                90deg,
+                #ffffff 0%,
+                #e4dcff 25%,
+                #a996ff 50%,
+                #e4dcff 75%,
+                #ffffff 100%
+            )
+            0 0 / 200% 100% repeat-x;
+        background-clip: text;
+        color: transparent;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .claim :global(.accent) {
+            animation: hero-sheen 8s linear infinite;
+        }
+    }
+
+    @keyframes hero-sheen {
+        to {
+            background-position-x: 200%;
+        }
+    }
+
+    .claim :global(.brand-dot) {
+        display: inline-block;
+        width: 0.15em;
+        height: 0.15em;
+        margin-left: 0.05em;
+        background: #fe0071;
+    }
+
+    .intro {
+        max-width: 640px;
+        margin: 1.5rem auto 0;
+        font-size: 1.1875rem;
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.86);
+        text-wrap: pretty;
+
+        @include media-breakpoint-down(md) {
+            font-size: $font-size-md;
+            line-height: 1.6;
+        }
+    }
+
+    .actions {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 2.25rem;
+
+        @include media-breakpoint-down(md) {
+            align-items: stretch;
+            margin-top: 2rem;
+        }
+    }
+
+    .note {
+        margin: 0;
+        font-size: $font-size-sm;
+        font-weight: 500;
+        line-height: 1.4;
+        color: #120f38;
+        text-align: center;
+    }
+</style>

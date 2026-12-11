@@ -1,0 +1,333 @@
+---
+import { Image } from "astro:assets"
+import Rails from "~/components/platform/Rails.astro"
+import HairlineFigure from "~/components/partners/HairlineFigure.astro"
+import founders from "./assets/founders.jpg"
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+
+const totalPlugins = await fetchTotalPluginsCount()
+
+const BELIEFS = [
+    {
+        title: "Orchestration is shared infrastructure.",
+        text: "It is too critical to stay a local choice made team by team. Like the network or the database, it deserves one platform, one owner and one set of rules.",
+        practice:
+            "A Fortune 500 manufacturer consolidated five isolated automation platforms, four in OT and one in IT, on Kestra.",
+    },
+    {
+        title: "No company should be held hostage by a vendor.",
+        text: "Kestra is open source under Apache 2.0 and runs in production as it is. You deploy it where you decide.",
+        practice:
+            "When the open source edition is enough, we say so and decline the Enterprise deal.",
+    },
+    {
+        title: "Automation belongs in code.",
+        text: "Flows are declared in YAML, reviewed in Git and deployed through CI/CD. The Terraform, Ansible, Python and SQL you trust today run as they are.",
+        practice: `${totalPlugins}+ plugins, and no rewrite of existing scripts or jobs.`,
+    },
+    {
+        title: "AI agents belong inside deterministic workflows.",
+        text: "Agents make the calls that need judgment, and deterministic steps run everything around them the same way every time, with an audit trail. With both in one governed flow, you can hand agents more of the work.",
+        practice:
+            "Since Kestra 1.0, every agent action is a step with permissions, approvals and an audit trail.",
+    },
+]
+
+const LETTER = [
+    "Every company runs on thousands of processes. Infrastructure is provisioned, data moves, applications call each other, people approve decisions. Together they form the nervous system of the company. Most of it was built team by team, tool by tool, and nobody sees the whole.",
+    "We think this matters more than it seems. The companies that lead the next decades will be the ones that can change fastest, and a company can only change as fast as its orchestration allows.",
+    "So we build Kestra to make orchestration open, simple and trusted. Open, so that what a company automates stays its own. Simple, so that every engineer can orchestrate, not only a few specialists. Trusted, so that the most critical operations can run on it.",
+    "Our ambition: give engineers the power to orchestrate everything a company runs, in one place, so that every company moves at the speed of its ideas.",
+]
+---
+
+<section class="beliefs" aria-labelledby="why-beliefs">
+    <Rails>
+        <figure class="letter">
+            <Image
+                src={founders}
+                alt="Ludovic Dehon and Emmanuel Darras, Kestra's co-founders"
+                class="photo"
+                widths={[640, 960, 1280]}
+                sizes="(max-width: 991px) 100vw, 640px"
+            />
+            <div class="words">
+                <h2 id="why-letter">Why we build Kestra</h2>
+                <div class="body">
+                    {LETTER.map((paragraph) => (
+                        <p>{paragraph}</p>
+                    ))}
+                </div>
+                <figcaption>
+                    <span>
+                        <strong>Emmanuel Darras</strong>
+                        CEO & Co-founder
+                    </span>
+                    <span>
+                        <strong>Ludovic Dehon</strong>
+                        CTO & Co-founder
+                    </span>
+                </figcaption>
+            </div>
+        </figure>
+        <div class="layout">
+            <div class="head">
+                <div class="visual">
+                    <HairlineFigure name="gears" />
+                </div>
+                <h2 id="why-beliefs">
+                    The convictions behind every decision we make
+                </h2>
+            </div>
+            <ol>
+                {BELIEFS.map((belief) => (
+                    <li>
+                        <h3>{belief.title}</h3>
+                        <p>{belief.text}</p>
+                        <p class="practice">
+                            <strong>In practice.</strong> {belief.practice}
+                        </p>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+
+    .beliefs {
+        @include band;
+
+        :global(.rails.top-full) {
+            padding-top: 4.5rem;
+
+            @include media-breakpoint-down(md) {
+                padding-top: 3.5rem;
+            }
+        }
+
+        :global(.rails.bottom-full) {
+            padding-bottom: 4.5rem;
+
+            @include media-breakpoint-down(md) {
+                padding-bottom: 3.5rem;
+            }
+        }
+    }
+
+    h2 {
+        @include heading;
+    }
+
+    .layout {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.5rem 4rem;
+        align-items: start;
+        padding-top: 4.5rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-top: 3.5rem;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+    }
+
+    .head {
+        position: sticky;
+        top: 7rem;
+
+        @include media-breakpoint-down(lg) {
+            position: static;
+        }
+
+        .visual {
+            max-width: 20rem;
+            margin: -1.5rem 0 0.5rem -1.5rem;
+
+            @include media-breakpoint-down(lg) {
+                display: none;
+            }
+        }
+    }
+
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        padding: 1.75rem 0;
+
+        &:first-child {
+            padding-top: 0.5rem;
+        }
+
+        &:last-child {
+            padding-bottom: 0;
+        }
+
+        & + li {
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.375rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        color: var(--ks-content-primary);
+    }
+
+    li p {
+        margin: 0;
+        font-size: $font-size-md;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+
+        &.practice {
+            margin-top: 1rem;
+            color: var(--ks-content-primary);
+
+            strong {
+                font-weight: 600;
+            }
+        }
+    }
+
+    .letter {
+        --surface: #f0f0fd;
+
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        margin: 0 calc(-1 * var(--inset)) 4.5rem;
+        background: var(--surface);
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include media-breakpoint-down(md) {
+            margin-bottom: 3.5rem;
+        }
+
+        :global(html.dark) & {
+            --surface: #1c1b2e;
+        }
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            top: 0;
+        }
+
+        &::after {
+            bottom: 0;
+        }
+
+        @include media-breakpoint-down(xl) {
+            margin-inline: 0;
+        }
+    }
+
+    .photo {
+        display: block;
+        width: 100%;
+        height: 0;
+        min-height: max(100%, 30rem);
+        object-fit: cover;
+        object-position: 50% 20%;
+
+        @include media-breakpoint-down(lg) {
+            height: auto;
+            min-height: 0;
+            aspect-ratio: 4 / 3;
+        }
+    }
+
+    .words {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2.5rem;
+        padding: 4rem var(--inset);
+        border-left: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            padding-block: 3rem;
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    .words h2 {
+        margin: 0;
+        font-size: clamp(1.75rem, 2.6vw, 2.375rem);
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1.12;
+        color: var(--ks-content-primary);
+    }
+
+    .body {
+        display: grid;
+        gap: 1rem;
+
+        p {
+            margin: 0;
+            font-size: 1.125rem;
+            line-height: 1.6;
+            text-wrap: pretty;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 3rem;
+
+        span {
+            display: flex;
+            flex-direction: column;
+            font-size: $font-size-sm;
+            line-height: 1.4;
+            color: var(--ks-content-tertiary);
+        }
+
+        strong {
+            font-size: $font-size-base;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+</style>
