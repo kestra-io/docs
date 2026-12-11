@@ -35,7 +35,8 @@ interface Props {
     headerBg?: string
     /**
      * Header states set on `<body>`. Rendering them here puts them in the
-     * first paint; the scripts keep them in step afterwards.
+     * first paint; the scripts keep `headerClear` and `headerOverDark` in step
+     * afterwards.
      * - `headerClean` — the clean menu (`data-header-clean`), on by default;
      *   `false` brings back the old transparent one.
      * - `headerClear` — no fill at the very top of a dark hero (`data-header-clear`).
