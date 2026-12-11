@@ -38,8 +38,11 @@ Setting only `kestra.anonymous-usage-report.enabled` to `false` stops the server
 The collected data can be found [here](https://github.com/kestra-io/kestra/tree/develop/core/src/main/java/io/kestra/core/models/collectors). We collect only **anonymous data** that allows us to understand how you use Kestra. The data collected includes:
 
 - **host data:** CPU, RAM, OS, JVM, and a machine fingerprint.
+- **configuration data:** the repository, queue, storage, secret manager, and log store types, whether Java security is enabled (Enterprise Edition), whether OpenTelemetry is enabled, and the trace level (`kestra.traces.root`).
 - **plugins data:** plugins installed and their current versions.
 - **flow data:** namespace count, flow count, the task type and the trigger type used.
 - **execution data:** execution and task run counts for the last two days, with counts and durations grouped by status.
 - **UI interaction:** data to help us understand user experience in the interface.
 - **common data:** server type, version, time zone, environment, start time, and URL.
+
+<!-- TODO(runtime test): configuration data verified against source only (kestra releases/v2.1.x ConfigurationUsage.of, sent in SystemInformationReport); the OpenTelemetry fields come from kestra#23443 (8892f98796). Not checked in a live report. -->
