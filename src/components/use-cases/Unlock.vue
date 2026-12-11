@@ -1,7 +1,7 @@
 <template>
   <section class="unlock">
     <div class="container">
-      <header>
+      <div class="head">
         <img
           width="150"
           data-usal="zoomin"
@@ -12,7 +12,7 @@
           Unlock the <span class="highlight">Potential</span> of Your <br />{{ title }}
         </h2>
         <p class="desc">{{ description }}</p>
-      </header>
+      </div>
 
       <div class="row d-none d-lg-flex justify-content-center mt-5">
         <div class="col-lg-5 z-2" data-usal="zoomin">
@@ -95,7 +95,7 @@
             background-size: inherit;
         }
 
-        header {
+        .head {
             display: flex;
             flex-direction: column;
             align-items: center;

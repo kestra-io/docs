@@ -86,12 +86,12 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
     )}
     <div class="container-xl">
         <div class="rails">
-            <header>
+            <div class="head">
                 <h2 {id}>
                     <slot name="title">{title}</slot>
                 </h2>
                 {lead && <p set:html={lead} />}
-            </header>
+            </div>
             {tabs && (
                 <div
                     class="switch"
@@ -308,7 +308,7 @@ const logoOf = (svg: string) => logos.find((logo) => logo.svg === svg)!
         }
     }
 
-    header {
+    .head {
         display: grid;
         gap: 1rem;
         padding: 6rem var(--inset) 2.5rem;

@@ -57,12 +57,12 @@ const {
 >
     <div class="container-xl">
         <div class="rails">
-            <header>
+            <div class="head">
                 <h2 id={headingId}>
                     <span class="visually-hidden">{title}</span>
                     <BlockTitle text={blockTitle} prefix={headingId} />
                 </h2>
-            </header>
+            </div>
             <div class="scroll">
                 <table>
                     <thead>
@@ -141,7 +141,7 @@ const {
         border-inline: var(--rule);
     }
 
-    header {
+    .head {
         padding: 7.5rem var(--inset) 3.5rem;
 
         @include media-breakpoint-down(md) {

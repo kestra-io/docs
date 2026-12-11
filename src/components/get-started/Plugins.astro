@@ -41,7 +41,7 @@ const PLUGINS = [
 <section class="gs-plugins" aria-labelledby="gs-plugins-h">
     <PixelEdges left="cluster" right="tall" />
     <Rails bottom="none">
-        <header>
+        <div class="head">
             <div>
                 <h2 id="gs-plugins-h">
                     {totalPlugins}+ Plugins
@@ -57,7 +57,7 @@ const PLUGINS = [
                 See all plugins
                 <Icon name="mdi:chevron-right" />
             </a>
-        </header>
+        </div>
         <ul class="wall">
             {PLUGINS.map((plugin) => (
                 <li>
@@ -91,7 +91,7 @@ const PLUGINS = [
         position: relative;
     }
 
-    header {
+    .head {
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;

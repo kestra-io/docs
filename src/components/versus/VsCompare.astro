@@ -54,7 +54,7 @@ const id = (parse(flow) as { id?: string }).id ?? ""
 <section class="vs-compare" aria-labelledby={headingId}>
     <div class="container-xl">
         <div class="rails">
-            <header class="head">
+            <div class="head">
                 <h2 id={headingId}>
                     <VsTitle text={title} />
                 </h2>
@@ -64,7 +64,7 @@ const id = (parse(flow) as { id?: string }).id ?? ""
                         {cta.label}
                     </a>
                 )}
-            </header>
+            </div>
             <div class="stage">
                 <figure
                     class="theirs"

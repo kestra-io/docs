@@ -59,7 +59,7 @@ const hasLogos = logos.every(Boolean)
     <PixelEdges left="wide" right="tall" />
     <div class="container-xl">
         <div class="rails">
-            <header>
+            <div class="head">
                 <h2 id="ee-support">{title}</h2>
                 <p>
                     <slot name="lead">
@@ -68,7 +68,7 @@ const hasLogos = logos.every(Boolean)
                         Success program.
                     </slot>
                 </p>
-            </header>
+            </div>
             <ul>
                 {PLANS.map((plan, idx) => (
                     <li class:list={{ top: idx === PLANS.length - 1 }}>
@@ -153,7 +153,7 @@ const hasLogos = logos.every(Boolean)
             padding-inline: clamp(1.5rem, 4vw, 3.5rem);
         }
 
-        > header {
+        > .head {
             padding-top: 7.5rem;
         }
 
@@ -162,7 +162,7 @@ const hasLogos = logos.every(Boolean)
         }
 
         @include media-breakpoint-down(md) {
-            > header {
+            > .head {
                 padding-top: 4.5rem;
             }
 
@@ -172,7 +172,7 @@ const hasLogos = logos.every(Boolean)
         }
     }
 
-    header {
+    .head {
         h2 {
             @include title;
             font-size: clamp(2rem, 3.6vw, 3rem);

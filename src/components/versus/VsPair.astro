@@ -21,12 +21,12 @@ const { headingId, title, lead, columns, tone = "default" } = Astro.props
 <section class:list={["vs-pair", tone]} aria-labelledby={headingId}>
     <div class="container-xl">
         <div class="rails">
-            <header class="head">
+            <div class="head">
                 <h2 id={headingId}>
                     <VsTitle text={title} />
                 </h2>
                 {lead && <p set:html={lead} />}
-            </header>
+            </div>
             <div class="pair-cols">
                 {columns.map((column) => (
                     <div

@@ -6,7 +6,7 @@ import CustomerGrid from "./CustomerGrid.astro"
 <section class="customers">
     <PixelEdges left="wide" right="cluster" />
     <div class="container">
-        <header>
+        <div class="head">
             <span class="eyebrow">In production at</span>
             <h2>The workloads that<br />cannot fail.</h2>
             <p>
@@ -14,7 +14,7 @@ import CustomerGrid from "./CustomerGrid.astro"
                 administrations run their critical workflows on Kestra, on one
                 platform, with the audit trail their regulators ask for.
             </p>
-        </header>
+        </div>
         <CustomerGrid />
     </div>
 </section>
@@ -28,7 +28,7 @@ import CustomerGrid from "./CustomerGrid.astro"
         background: var(--ks-background-body);
     }
 
-    header {
+    .head {
         max-width: 760px;
         margin: 0 auto 3.5rem;
         text-align: center;
