@@ -73,7 +73,9 @@
             @navigate="navigate"
         >
             <template #markdown="{ content }">
-                <MarkdownRendererSSR :content />
+                <!-- The page title is already the level-1 heading; the
+                     long description starts with its own "# How to use…". -->
+                <MarkdownRendererSSR :content :heading-offset="1" />
             </template>
         </PluginIndex>
     </Suspense>
@@ -92,6 +94,15 @@
 
     :deep(#how-to-use-this-plugin) {
         margin-top: 2rem;
+
+        // Headings here are demoted one level (see heading-offset above).
+        .markdown-renderer > :first-child {
+            margin-top: 0;
+        }
+
+        h3 {
+            margin-top: 2.5rem !important;
+        }
     }
 
     :deep(.icon-content) {
