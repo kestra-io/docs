@@ -263,18 +263,21 @@ const categoryList =
 
 const ITEMS = blueprintFaqItems(categoryList)
 
-const currentPage = Math.max(1, Number(page) || 1)
+const currentPage = /^\d+$/.test(String(page))
+    ? Math.max(1, Number(page))
+    : 1
 
+const baseTitle = "Blueprints: Ready-to-Use Workflow Templates"
 const title =
-    currentPage > 1
+    hasActiveFilters && currentPage > 1
         ? `Blueprints - Page ${currentPage}`
-        : "Kestra Blueprints Library"
+        : baseTitle
 
 const description =
-    "Explore Kestra blueprints for data pipelines, AI, infrastructure, and business automation. Discover ready-to-run workflow examples."
+    "Browse Kestra's library of ready-to-use workflow templates for data pipelines, AI, infrastructure, and business automation. Copy the YAML and run in minutes."
 ---
 
-<Layout {title} {description}>
+<Layout {title} {description} canonical="/blueprints">
     <section class="bp-hero">
         <div class="container-xxl">
             <div class="hero-card">
@@ -599,7 +602,7 @@ const description =
                 {total}
                 {blueprints}
                 sortBy={sort}
-                currentPage={Number(page)}
+                currentPage={currentPage}
                 itemsPerPage={Number(size)}
                 currentUrl={Astro.request.url}
                 {tagsSelected}
