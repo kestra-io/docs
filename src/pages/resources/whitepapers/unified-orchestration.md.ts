@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro"
 import { getEntry } from "astro:content"
+import { rewriteEmbeds } from "~/utils/docMarkdown"
 import { resolveTotalPluginsPlaceholder } from "~/utils/plugins/pluginCount"
 import { authorMarkdown } from "~/components/whitepaper/author"
 
@@ -12,7 +13,7 @@ export const GET: APIRoute = async () => {
     const { title, author, description } = post.data
     const byline = author ? `**Whitepaper · By ${author}**\n\n` : ""
     const intro = description ? `${description}\n\n` : ""
-    const source = await resolveTotalPluginsPlaceholder(post.body ?? "")
+    const source = rewriteEmbeds(await resolveTotalPluginsPlaceholder(post.body ?? ""))
     const body = `${source.trimEnd()}\n\n${authorMarkdown()}\n`
     return new Response(`# ${title}\n\n${byline}${intro}${body}`, {
         status: 200,
