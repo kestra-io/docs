@@ -616,6 +616,77 @@ For `PUBLIC` apps, execution IDs exposed through file download or log links are 
 A `Chart` block on a `PUBLIC` app shows no data from sources protected by namespace permissions, such as `Executions`, because anonymous visitors have no permission to read them. Use charts in `PRIVATE` apps. See [Dashboard charts](#dashboard-charts).
 :::
 
+### Share links
+
+A share link is a revocable, expiring link that opens one app without signing in. Use it to send an app to one partner, supplier or customer for one purpose, and to cut that access off without affecting anyone else. A share link is a second way into an app, alongside its `access.type`: `PRIVATE` access for signed-in users is unchanged.
+
+Share links are off by default. Turn them on in the app's `access` block:
+
+```yaml
+access:
+  type: PRIVATE
+  groups:
+    - procurement
+  shareLinks:
+    enabled: true
+    lockableInputs:
+      - vendorId
+      - region
+    maxExpiry: P30D
+    requireEmailCode: false
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `enabled` | `false` | Allows share links on this app. |
+| `lockableInputs` | Any input | The flow inputs a link can fix. When set, a link cannot lock any other input. |
+| `hiddenInputs` | None | Locked inputs that the recipient does not see in the form. |
+| `maxExpiry` | `P30D` | The longest lifetime a link can have, as an ISO 8601 duration. |
+| `requireEmailCode` | `false` | When `true`, every link must name recipients, and each recipient confirms their email address with a code before the app opens. |
+
+The links themselves are never written in the app's YAML. A link is a runtime object, like an API token, so it cannot end up in a Git repository.
+
+#### Create and revoke a link
+
+Creating, listing and revoking links requires `APP: UPDATE` on the app's namespace. In the app editor, save the app with `shareLinks.enabled: true`, then open **Share links**. To create a link, set:
+
+- **Name:** who the link is for, for example `ACME Corp`.
+- **Expires:** when the link stops working, no later than `maxExpiry` from now.
+- **Recipients:** optional email addresses (`ana@acme.example`) or whole domains (`*@acme.example`) that can open the app. See [Recipients and the email code](#recipients-and-the-email-code).
+- **Locked inputs:** optional values for some flow inputs. See [Locked inputs](#locked-inputs).
+
+Kestra shows the link once, right after you create it. It does not email the link and it cannot show it again, so copy it before you close the dialog. If you lose it, revoke the link and create a new one.
+
+A link cannot be edited. To change its name, expiry, recipients or locked inputs, revoke it and create a new one. A revoked or expired link never becomes active again. The next request made with it is refused, and open streams of the app close within about ten seconds.
+
+:::alert{type="warning"}
+The secret is part of the link, and anyone who holds a link without recipients can open the app. Share it the way you would share a password.
+:::
+
+#### Recipients and the email code
+
+A link without recipients opens the app for anyone who holds the link.
+
+A link with recipients also asks the person to prove their email address. They open the link, enter their email address and receive a one-time code by email. The code is valid for 10 minutes, can be used once, and stops working after 5 wrong attempts. Asking for a new code replaces the previous one, and code requests are rate limited per address and per link.
+
+Kestra never reveals whether an address is on a link. Requesting a code always shows the same answer, and a code that is wrong, expired or already used shows the same message.
+
+Recipients require an email server to be configured on the instance. When none is configured, links can only be created without recipients, and an app with `requireEmailCode: true` cannot get new links.
+
+On a link with recipients, each recipient sees only the executions that they created with their own address.
+
+#### Locked inputs
+
+A link can fix the value of flow inputs, so you can send the same app to many customers with a different value for each. Locked values are stored on the link on the server and never in the URL. The recipient sees a locked input as read-only. When they submit, Kestra overwrites the locked inputs with the link's values, whatever the request carries.
+
+Inputs listed in `hiddenInputs` are not shown in the form at all. They are hidden in the form only, so they can still appear in logs, outputs and blocks that print inputs. Do not rely on `hiddenInputs` to keep a value secret.
+
+#### What recipients can do
+
+Through a share link, a recipient can open the app, start executions, follow them and fill in a resume form for the executions they started. They cannot review an approval, and they see only executions created through their own link. A signed-in Kestra user who opens a share link is treated as a recipient: their own permissions do not apply to that link.
+
+Executions started through a link carry the label `system.shareLink` with the link's ID. On a link with recipients, they also carry `system.shareLinkEmail` with the verified address. Use these labels to find or audit the executions of one link.
+
 ### Private access for using apps
 
 When an app is set to `PRIVATE`, only users with `APP: EXECUTE` permission on the app's namespace can open or submit it. `PRIVATE` apps are also only visible in the App Catalog to users with `APP: EXECUTE` — they do not appear for users who only hold `APP: LIST` or `APP: VIEW`. You can further narrow access to specific IAM groups using the `groups` field:
@@ -657,6 +728,8 @@ Each action below checks only the listed `APP` permission. No action checks `FLO
 | Preview or download files from a `PRIVATE` app | `APP: ACCESS_FILES` | The app's namespace |
 | Download logs from a `PRIVATE` app | `APP: ACCESS_LOGS` | The app's namespace |
 | Open or submit a `PUBLIC` app | None | Not applicable |
+| Create, list, or revoke share links | `APP: UPDATE` | The app's namespace |
+| Open an app with a share link | The link itself, plus an email code if the link names recipients | Not applicable |
 
 ---
 
@@ -664,7 +737,7 @@ Each action below checks only the listed `APP` permission. No action checks `FLO
 
 Each time a user creates an execution by submitting a form in the app, a new execution is generated with the system label `system.app` and a value of `yourAppId`. For example, to filter all executions created by the `computeResourcesForm` app, you can search for `system.app:computeResourcesForm` in the label filter.
 
-App executions also carry `system.from: app`. When a signed-in user submits the app, the execution carries `system.username` with that user's username. Executions from anonymous users of a `PUBLIC` app have no `system.username` label. Because running an app requires no `FLOW` or `EXECUTION` permission, use these labels to audit who started executions through apps.
+App executions also carry `system.from: app`. When a signed-in user submits the app, the execution carries `system.username` with that user's username. Executions from anonymous users of a `PUBLIC` app have no `system.username` label. Executions started through a [share link](#share-links) carry `system.shareLink` instead. Because running an app requires no `FLOW` or `EXECUTION` permission, use these labels to audit who started executions through apps.
 
 For every execution, you can track the user inputs, see the current state, view logs, and check the outputs — all from the Kestra UI. This lets you observe, troubleshoot, and manage app executions just as you would any other workflow execution.
 
