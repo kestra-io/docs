@@ -1,217 +1,277 @@
-import type { Component } from "vue"
-
-import Car from "vue-material-design-icons/Car.vue"
-import DNA from "vue-material-design-icons/Dna.vue"
-import BankOutline from "vue-material-design-icons/BankOutline.vue"
-import CityVariantOutline from "vue-material-design-icons/CityVariantOutline.vue"
-import ApplicationCogOutline from "vue-material-design-icons/ApplicationCogOutline.vue"
-import Looks from "vue-material-design-icons/Looks.vue"
-import ChartLine from "vue-material-design-icons/ChartLine.vue"
-import CartMinus from "vue-material-design-icons/CartMinus.vue"
-import RefreshAuto from "vue-material-design-icons/RefreshAuto.vue"
-import SourceBranch from "vue-material-design-icons/SourceBranch.vue"
-import CloudOutline from "vue-material-design-icons/CloudOutline.vue"
-import CogSyncOutline from "vue-material-design-icons/CogSyncOutline.vue"
-import TextBoxOutline from "vue-material-design-icons/TextBoxOutline.vue"
-import FileCodeOutline from "vue-material-design-icons/FileCodeOutline.vue"
-import ShapePlusOutline from "vue-material-design-icons/ShapePlusOutline.vue"
-import ShieldLockOutline from "vue-material-design-icons/ShieldLockOutline.vue"
-import OpenSourceInitiative from "vue-material-design-icons/OpenSourceInitiative.vue"
-import ServerNetworkOutline from "vue-material-design-icons/ServerNetworkOutline.vue"
-import FormatQuoteCloseOutline from "vue-material-design-icons/FormatQuoteCloseOutline.vue"
-import BriefcaseOutline from "vue-material-design-icons/BriefcaseOutline.vue"
-import KestraIcon from "~/components/icons/KestraIcon.vue"
-import HandshakeOutline from "vue-material-design-icons/HandshakeOutline.vue"
-import EmailOutline from "vue-material-design-icons/EmailOutline.vue"
-import ChartTimelineVariantShimmer from "vue-material-design-icons/ChartTimelineVariantShimmer.vue"
-import HubOutline from "vue-material-design-icons/HubOutline.vue"
-import NewspaperVariantOutline from "vue-material-design-icons/NewspaperVariantOutline.vue"
-import School from "vue-material-design-icons/School.vue"
-import PresentationPlay from "vue-material-design-icons/PresentationPlay.vue"
-
-interface MenuItem {
-    icon: Component
+export interface MenuItem {
     title: string
     description?: string
     link: string
     tag?: string
-    target?: string
+    external?: boolean
 }
 
-interface MenuItems {
-    product: { items: MenuItem[] }
-    solutions: {
-        useCases: MenuItem[]
-        user: MenuItem[]
-        industry: MenuItem[]
-    }
-    resources: { items: MenuItem[] }
-    company: { items: MenuItem[] }
+export interface MenuGroup {
+    heading?: string
+    items: MenuItem[]
 }
 
-export const menuItems: MenuItems = {
-    product: {
-        items: [
-            {
-                icon: OpenSourceInitiative,
-                title: "Core Features",
-                link: "/features"
-            },
-            {
-                icon: ShieldLockOutline,
-                title: "Enterprise Edition",
-                link: "/enterprise"
-            },
-            {
-                icon: CloudOutline,
-                title: "Cloud Edition",
-                link: "/cloud",
-                tag: "Request Access"
-            },
-            {
-                icon: Looks,
-                title: "Platform Overview",
-                link: "/overview"
-            },
-        ],
-    },
-    solutions: {
-        useCases: [
-            {
-                icon: SourceBranch,
-                title: "Data Workflow",
-                link: "/data"
-            },
-            {
-                icon: CogSyncOutline,
-                title: "Infrastructure Automation",
-                link: "/infra-automation"
-            },
-            {
-                icon: ChartTimelineVariantShimmer,
-                title: "AI Workflows",
-                link: "/ai-automation"
-            },
-        ],
-        user: [
-            {
-                icon: ChartLine,
-                title: "Data Engineers",
-                link: "/use-cases/data-engineers"
-            },
-            {
-                icon: RefreshAuto,
-                title: "Software Engineers",
-                link: "/use-cases/software-engineers"
-            },
-            {
-                icon: ServerNetworkOutline,
-                title: "Platform Engineers",
-                link: "/use-cases/platform-engineers"
-            },
-        ],
-        industry: [
-            {
-                icon: BankOutline,
-                title: "Finance",
-                link: "/use-cases/financial-services"
-            },
-            {
-                icon: Car,
-                title: "Automotive",
-                link: "/use-cases/automotive"
-            },
-            {
-                icon: CartMinus,
-                title: "Retail",
-                link: "/use-cases/retail"
-            },
-            {
-                icon: DNA,
-                title: "Healthcare",
-                link: "/use-cases/healthcare"
-            },
-            {
-                icon: CityVariantOutline,
-                title: "Public Services",
-                link: "/use-cases/public-services"
-            },
-            {
-                icon: ApplicationCogOutline,
-                title: "Software & Services",
-                link: "/use-cases/software-providers"
-            },
-        ],
-    },
-    resources: {
-        items: [
-            {
-                icon: FileCodeOutline,
-                title: "Docs",
-                link: "/docs"
-            },
-            {
-                icon: HubOutline,
-                title: "Integrations",
-                link: "/orchestration"
-            },
-            {
-                icon: ShapePlusOutline,
-                title: "Blueprints",
-                link: "/blueprints"
-            },
-            {
-                icon: TextBoxOutline,
-                title: "Blog",
-                link: "/blogs"
-            },
-            {
-                icon: FormatQuoteCloseOutline,
-                title: "Stories",
-                link: "/stories"
-            },
-            {
-                icon: School,
-                title: "Courses",
-                link: "https://academy.kestra.io",
-                target: "_blank"
-            },
-            {
-                icon: PresentationPlay,
-                title: "Events",
-                link: "https://luma.com/kestra",
-                target: "_blank"
-            },
-        ],
-    },
-    company: {
-        items: [
-            {
-                icon: KestraIcon,
-                title: "About Us",
-                link: "/about-us"
-            },
-            {
-                icon: NewspaperVariantOutline,
-                title: "Newsroom",
-                link: "/newsroom"
-            },
-            {
-                icon: BriefcaseOutline,
-                title: "Careers",
-                link: "/careers",
-                tag: "Hiring!"
-            },
-            {
-                icon: HandshakeOutline,
-                title: "Partners",
-                link: "/partners"
-            },
-            {
-                icon: EmailOutline,
-                title: "Contact us",
-                link: "/contact-us"
-            },
-        ],
-    },
+export interface MenuCard {
+    badge?: string
+    title: string
+    description: string
+    link: string
+    external?: boolean
 }
+
+export interface Menu {
+    id: string
+    label: string
+    width: string
+    columns: MenuGroup[][]
+    rail?: MenuCard[]
+}
+
+export interface NavLink {
+    id: string
+    label: string
+    link: string
+}
+
+export const menus: Menu[] = [
+    {
+        id: "product",
+        label: "Product",
+        width: "720px",
+        columns: [
+            [
+                {
+                    heading: "Editions",
+                    items: [
+                        {
+                            title: "Kestra Core",
+                            description:
+                                "YAML workflows on schedules or events, self-hosted under Apache 2.0",
+                            link: "/features",
+                            tag: "Open Source",
+                        },
+                        {
+                            title: "Kestra Enterprise",
+                            description:
+                                "SSO, RBAC, audit logs, multi-tenancy and SLA-backed support",
+                            link: "/enterprise",
+                        },
+                        {
+                            title: "Kestra Cloud",
+                            description:
+                                "Managed Kestra, production-ready from day one",
+                            link: "/cloud",
+                            tag: "Request Access",
+                        },
+                    ],
+                },
+                {
+                    heading: "Platform",
+                    items: [
+                        {
+                            title: "Kestra Platform",
+                            description:
+                                "Architecture and how the pieces fit together",
+                            link: "/overview",
+                        },
+                    ],
+                },
+            ],
+        ],
+        rail: [
+            {
+                title: "Kestra 2.1",
+                description: "See what's new in the latest release",
+                link: "/blogs/release-2-1",
+            },
+            {
+                title: "Leaving VMware vRA?",
+                description: "Migrate vRA and vRO workflows",
+                link: "/resources/migration/vra",
+            },
+            {
+                title: "Leaving AWX or AAP?",
+                description: "Migrate Ansible jobs to Kestra",
+                link: "/resources/migration/awx",
+            },
+            {
+                title: "Kestra and your tech?",
+                description: "Browse integrations by tool",
+                link: "/orchestration",
+            },
+        ],
+    },
+    {
+        id: "customers",
+        label: "Customers",
+        width: "800px",
+        columns: [
+            [
+                {
+                    heading: "Use Cases",
+                    items: [
+                        { title: "Infrastructure", link: "/infra-automation" },
+                        { title: "Data Pipelines", link: "/data" },
+                        { title: "AI Automation", link: "/ai-automation" },
+                    ],
+                },
+            ],
+            [
+                {
+                    heading: "Industries",
+                    items: [
+                        {
+                            title: "Finance",
+                            link: "/use-cases/financial-services",
+                        },
+                        { title: "Automotive", link: "/use-cases/automotive" },
+                        { title: "Retail", link: "/use-cases/retail" },
+                        { title: "Healthcare", link: "/use-cases/healthcare" },
+                        {
+                            title: "Public Services",
+                            link: "/use-cases/public-services",
+                        },
+                        {
+                            title: "Software & Services",
+                            link: "/use-cases/software-providers",
+                        },
+                    ],
+                },
+            ],
+        ],
+        rail: [
+            {
+                title: "Success Stories",
+                description: "How teams run Kestra in production",
+                link: "/stories",
+            },
+            {
+                title: "Resources",
+                description: "Comprehensive in-depth guides and whitepapers",
+                link: "/resources",
+            },
+            {
+                title: "Book a Demo",
+                description: "Pressure-free discussion with our team",
+                link: "/demo",
+            },
+        ],
+    },
+    {
+        id: "learn",
+        label: "Learn",
+        width: "680px",
+        columns: [
+            [
+                {
+                    items: [
+                        {
+                            title: "Documentation",
+                            description: "Learn how to build and deploy Kestra",
+                            link: "/docs",
+                        },
+                        {
+                            title: "Blueprints",
+                            description: "Learn from thousands of examples",
+                            link: "/blueprints",
+                        },
+                        {
+                            title: "Blog",
+                            description: "Read articles and announcements",
+                            link: "/blogs",
+                        },
+                        {
+                            title: "Videos",
+                            description: "Demos, talks and tutorials",
+                            link: "/videos",
+                        },
+                    ],
+                },
+            ],
+            [
+                {
+                    items: [
+                        {
+                            title: "Courses",
+                            description: "Work your way to certification",
+                            link: "https://academy.kestra.io",
+                            external: true,
+                        },
+                        {
+                            title: "Events",
+                            description: "Upcoming webinars and events",
+                            link: "https://luma.com/kestra",
+                            external: true,
+                        },
+                        {
+                            title: "FAQ",
+                            description: "Discover answers to common questions",
+                            link: "/faq",
+                        },
+                    ],
+                },
+            ],
+        ],
+    },
+    {
+        id: "company",
+        label: "Company",
+        width: "660px",
+        columns: [
+            [
+                {
+                    items: [
+                        {
+                            title: "About Us",
+                            description: "Learn more about who we are",
+                            link: "/about-us",
+                        },
+                        {
+                            title: "Newsroom",
+                            description: "Read press releases and news stories",
+                            link: "/newsroom",
+                        },
+                        {
+                            title: "Careers",
+                            description: "Start your next adventure",
+                            link: "/careers",
+                            tag: "Hiring!",
+                        },
+                    ],
+                },
+            ],
+            [
+                {
+                    items: [
+                        {
+                            title: "Community",
+                            description: "Meet the people building with Kestra",
+                            link: "/community",
+                        },
+                        {
+                            title: "Partners",
+                            description: "Learn about our partner ecosystem",
+                            link: "/partners",
+                        },
+                        {
+                            title: "Contact us",
+                            description: "Reach out to Kestra",
+                            link: "/contact-us",
+                        },
+                    ],
+                },
+            ],
+        ],
+    },
+]
+
+const [product, customers, learn, company] = menus
+
+export const nav: (Menu | NavLink)[] = [
+    product,
+    customers,
+    learn,
+    { id: "plugins", label: "Plugins", link: "/plugins" },
+    company,
+    { id: "pricing", label: "Pricing", link: "/pricing" },
+]

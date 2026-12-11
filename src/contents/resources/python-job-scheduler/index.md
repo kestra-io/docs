@@ -21,7 +21,7 @@ faq:
     answer: "Kestra orchestrates Python jobs by allowing you to define Python scripts or commands directly within declarative YAML workflows. It provides dedicated Python plugins that execute your code in isolated environments (e.g., Docker containers), managing dependencies, scheduling, retries, and logs across the whole workflow, even when it includes non-Python tasks."
 ---
 
-> **TL;DR** — A Python job scheduler runs Python scripts or functions at set times or intervals. Options range from cron and the standard-library `sched` module to in-process libraries like APScheduler and distributed queues like Celery beat. Production jobs also need retries, logs, alerts, and dependencies between jobs, which is where an orchestrator takes over.
+> **TL;DR**: A Python job scheduler runs [Python scripts](/resources/data/python-automation-scripts) or functions at set times or intervals. Options range from cron and the standard-library `sched` module to in-process libraries like APScheduler and distributed queues like Celery beat. Production jobs also need retries, logs, alerts, and dependencies between jobs, which is where an orchestrator takes over.
 
 Many organizations rely on Python for critical data processing, scripting, and automation. As these Python workloads grow, managing their execution becomes a significant challenge. From simple cron jobs to complex distributed systems, running Python tasks reliably takes more than a timer.
 
@@ -37,7 +37,7 @@ For simple, infrequent tasks, you can start with Python's built-in modules or sy
 
 *   **`time.sleep()` and `threading.Timer`**: The most basic method involves a loop with `time.sleep()` to pause execution for a set duration. This is simple but inefficient, blocking the main thread and lacking precision or error handling.
 *   **[`sched` module](https://docs.python.org/3/library/sched.html)**: This built-in module offers a more structured way to schedule events at specific times. It provides a priority queue for events but still runs in a single thread and doesn't persist jobs if the script restarts.
-*   **System Cron Jobs**: Cron is the usual first step up: a time-based [job scheduler](/resources/infrastructure/job-scheduler) in Unix-like operating systems. You can schedule a Python script by adding an entry to your `crontab` file. While reliable for simple, time-based triggers, Cron has no awareness of your Python environment, dependencies, or application state. It also offers no built-in logging, retries, or dependency management between jobs.
+*   **System Cron Jobs**: Cron is the usual first step up: a time-based [job scheduler](/resources/infrastructure/job-scheduler) in Unix-like operating systems. You can schedule a Python script by [adding an entry to your `crontab` file](/resources/infrastructure/edit-crontab). While reliable for simple, time-based triggers, Cron has no awareness of your Python environment, dependencies, or application state. It also offers no built-in logging, retries, or dependency management between jobs.
 
 These basic methods are useful for simple scripts but quickly fall short when dealing with production workloads that require reliability and visibility.
 

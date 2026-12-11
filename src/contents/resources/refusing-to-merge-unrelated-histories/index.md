@@ -51,7 +51,7 @@ Three situations trigger the error most often:
 
 1. **Local and remote initialized separately.** You run `git init` and commit locally, while the hosted repository was created with a README, `.gitignore`, or license. Each side has its own root commit, so the first `git pull origin main` fails.
 2. **Combining repositories into a monorepo.** Repositories built independently have disjoint histories, so merging one into another needs the flag.
-3. **A re-initialized repository.** Deleting the `.git` folder and running `git init` again starts a new history. Pulling from a remote that still holds the old commits raises the error. A missing or broken `.git` folder produces a different error, `fatal: not a git repository`.
+3. **A re-initialized repository.** Deleting the `.git` folder and running `git init` again starts a new history. Pulling from a remote that still holds the old commits raises the error. A missing or broken `.git` folder produces a different error, [`fatal: not a git repository`](/resources/infrastructure/fatal-not-a-git-repository).
 
 ## Resolving the error safely
 
