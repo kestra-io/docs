@@ -1,0 +1,90 @@
+---
+title: "Security Automation in Kestra: SecOps, AppSec, and Network Security Plugins"
+h1: Automate Security Operations with Kestra Plugins
+sidebarTitle: Security Automation
+icon: /src/contents/docs/icons/padlock.svg
+description: "Run detection, response, application security, and network security work from Kestra flows: start a flow on an alert, triage and contain with an approval step, gate deployments on scan findings, and ship logs to your SIEM."
+---
+
+import ChildCard from "~/components/docs/ChildCard.astro"
+
+Run your security team's detection, response, and remediation work as Kestra flows, with plugins for the tools you already use.
+
+Each plugin calls the vendor's API for you, so a flow can pull alerts and findings, triage them, and act on them without hand-written API calls. Many of them also start a flow when a new alert, incident, or finding appears. Running this work as a flow adds an [approval step](../05.workflow-components/23.approvals/index.md) before a disruptive action, retries, a record of every execution, and connections to the rest of your stack.
+
+This section is about security work that your flows do. To secure your Kestra instance itself, see [Security hardening](../security-hardening/index.md) and [Security and secrets configuration](../configuration/05.security-and-secrets/index.md).
+
+## Choose a plugin by job
+
+Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
+
+### Detection and response
+
+| Plugin | What a flow can do | Starts a flow on |
+| --- | --- | --- |
+| [CrowdStrike Falcon](/plugins/plugin-ee-crowdstrike) (EE) | Query and update alerts, search hosts and update their tags, contain a host and lift containment, manage custom IOCs, search threat intelligence (actors, indicators, reports), and search Spotlight vulnerabilities | New alerts, new Spotlight vulnerabilities |
+| [Microsoft Defender XDR](/plugins/plugin-microsoft365) | List, read, and update alerts and incidents, and run advanced hunting queries | New or updated alerts or incidents |
+| [Microsoft Sentinel](/plugins/plugin-azure) | List, read, and update incidents, list and add comments, and run KQL queries | New or updated incidents |
+| [Netskope](/plugins/plugin-netskope) | Pull alerts, events, and audit logs, update an alert, update a policy group, and manage users and groups through SCIM | No trigger |
+| [Proofpoint TAP](/plugins/plugin-ee-proofpoint) (EE) | Pull the clicks and messages that reached your users, get a threat's summary and forensic evidence, and list your Very Attacked People | New SIEM events |
+| [Torq](/plugins/plugin-ee-torq) (EE) | Run a Torq workflow, read workflows and their executions, and query, update, and comment on cases | New or updated cases |
+
+### Application and supply chain security
+
+| Plugin | What a flow can do | Starts a flow on |
+| --- | --- | --- |
+| [Aikido](/plugins/plugin-aikido) | List, export, snooze, and unsnooze open issues, scan repositories, containers, and domains, export SBOMs, list cloud assets, and get compliance reports | New open issues |
+| [Snyk](/plugins/plugin-snyk) | List issues | New critical issues |
+| [Trivy](/plugins/plugin-trivy) | Run Trivy CLI commands in a container, such as image scans (`trivy image`) and infrastructure-as-code scans (`trivy config`) | No trigger |
+| [GitGuardian](/plugins/plugin-gitguardian) | Scan content and sources for leaked secrets, manage secret incidents (assign, resolve, ignore, add notes), manage honeytokens, and read audit logs | New incidents, honeytoken events, audit logs, health checks |
+
+### Network security
+
+| Plugin | What a flow can do | Starts a flow on |
+| --- | --- | --- |
+| [Palo Alto Networks](/plugins/plugin-ee-paloalto) (EE) | Manage PAN-OS security policies and objects such as addresses, diff, apply, commit, and roll back configuration, and push from Panorama | No trigger |
+| [Fortinet](/plugins/plugin-ee-fortinet) (EE) | Manage FortiGate firewall policies and objects, diff, apply, and restore configuration, list sessions, and install FortiManager policy packages | No trigger |
+| [F5 BIG-IP](/plugins/plugin-ee-f5) (EE) | Manage nodes, pools, pool members, virtual servers, and monitors, and manage APM access policies, profiles, and user sessions | A node, pool, pool member, or virtual server reaching a given state, and new APM sessions |
+| [Cisco](/plugins/plugin-ee-cisco) (EE) | Manage Identity Services Engine endpoints, endpoint groups, and internal users, and manage IOS and IOS XE device configuration | Membership changes in an ISE endpoint identity group |
+| [Tufin](/plugins/plugin-ee-tufin) (EE) | Read SecureTrack devices, rules, zones, network objects, and revisions, and read SecureChange tickets | No trigger |
+| [Cloudflare](/plugins/plugin-cloudflare) | Create, list, and delete IP access rules, alongside DNS, cache, and Workers tasks | No trigger |
+
+### Policy, data protection, and SIEM
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [Open Policy Agent](/plugins/plugin-ee-opa) (EE) | Upload, list, and delete Rego policies, and evaluate or compile a policy against input data |
+| [Crypto](/plugins/plugin-crypto) | Encrypt, decrypt, and sign files with OpenPGP |
+| [Splunk](/plugins/plugin-ee-splunk) (EE) | Search Splunk events and send events to Splunk |
+| [Log shipper](../07.enterprise/02.governance/logshipper/index.md) (EE) | Ship Kestra's own execution logs to a SIEM, such as [Splunk](../07.enterprise/02.governance/logshipper/index.md#splunk), [Graylog](../07.enterprise/02.governance/logshipper/index.md#graylog), or any SIEM that reads [Syslog in CEF format](../07.enterprise/02.governance/logshipper/index.md#syslog-cef) |
+
+## Common patterns
+
+**Respond to an alert with an approval step.** A plugin trigger, such as the CrowdStrike alerts trigger, starts a flow when new alerts appear. The flow enriches each alert, for example with threat intelligence or the host's details, then pauses on an [`Approval`](../05.workflow-components/23.approvals/index.md) task. Once a reviewer approves, it contains the host and updates the alert. Every decision stays in the execution history.
+
+**Start a flow from your SIEM.** When the alert comes from Splunk, the Kestra Add-on for Splunk starts a flow from a saved search. See [Trigger Kestra flows from Splunk alerts](../15.how-to-guides/splunk-alert-trigger/index.md).
+
+**Gate a deployment on scan findings.** A flow in your release process runs Trivy, or reads open issues from Aikido or Snyk, and fails on critical findings. See [Gate deployments on Trivy scan findings](./01.trivy-scan-gate/index.md) for image and Terraform examples.
+
+**Track findings as tickets.** A flow opens a ticket in [Jira](/plugins/plugin-jira) or [ServiceNow](/plugins/plugin-servicenow) for each new finding. In the Enterprise Edition, [Cases](../07.enterprise/02.governance/cases/index.md) track the incident in Kestra and link it to that ticket.
+
+**Change firewall rules safely.** The Palo Alto Networks, Fortinet, and Cisco plugins have tasks to diff a candidate configuration, apply it, check the device, and roll back or restore. A flow chains them with an approval before the change and a rollback when the check fails. To check each change request against your rules first, see [Check a change against an OPA policy](./02.opa-policy-check/index.md).
+
+## Credentials, access, and audit
+
+Security flows hold keys to sensitive systems and take disruptive actions, so set up these parts of Kestra with them:
+
+- **API keys and tokens.** Store vendor API keys as [secrets](../06.concepts/04.secret/index.md), or in your own [secrets manager](../07.enterprise/02.governance/secrets-manager/index.md) in the Enterprise Edition, and read them with `{{ secret('NAME') }}`. For an API that issues short-lived OAuth 2.0 tokens, [Credentials](../07.enterprise/03.auth/credentials/index.md) (EE) mint and refresh the token for you. See [Credentials vs. secrets vs. the KV store](../14.best-practices/10.credentials-vs-secrets-vs-kv-store/index.md) to choose.
+- **Shared configuration.** In the Enterprise Edition, a namespace [Policy](../07.enterprise/02.governance/policies/index.md) adds connection settings, such as a server address or a pinned tool version, to every task of a plugin, so flows don't repeat them. The [OPA guide](./02.opa-policy-check/index.md) uses one.
+- **Who can act.** Use [RBAC](../07.enterprise/03.auth/rbac/index.md) (EE) to limit who can edit and execute the flows that isolate hosts or change firewall rules, and who can review their [approvals](../07.enterprise/02.governance/approvals/index.md).
+- **What happened.** Every execution keeps its inputs, outputs, and logs. In the Enterprise Edition, [audit logs](../07.enterprise/02.governance/06.audit-logs/index.md) also record who changed or executed a flow.
+- **Requests from other teams.** In the Enterprise Edition, an [App](../07.enterprise/04.scalability/apps/index.md) puts a form in front of a flow, so another team can submit a change request without access to the flow itself.
+- **Restricted networks.** When the security tools are only reachable from a restricted network, run the tasks on a [worker group](../07.enterprise/04.scalability/worker-group/index.md) (EE) in that network.
+
+## Find blueprints
+
+[Blueprints](/blueprints) include ready-made security flows, such as infrastructure-as-code scans with Trivy and Netskope alert monitoring. Search the blueprints for the tool you use.
+
+## Guides
+
+<ChildCard />

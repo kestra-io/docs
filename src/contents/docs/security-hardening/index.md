@@ -8,6 +8,8 @@ description: Best practices for hardening Kestra security, including network iso
 
 Secure a Kestra deployment with credential setup, network and worker isolation, transport security, request filtering, response headers, and endpoint protection.
 
+This page covers securing Kestra itself. To run security work from your flows, such as responding to alerts or gating deployments on scan findings, see [Security Automation](../security-automation/index.mdx).
+
 ## Credential initialization
 
 On Enterprise Edition, use [OIDC/SSO](../07.enterprise/03.auth/sso/index.md) or [LDAP](../07.enterprise/03.auth/sso/ldap/index.md) instead of Basic Authentication. These integrate with your existing identity provider, support MFA, and remove the risk of locally managed credentials. [One-Time-Password (OTP)](../07.enterprise/03.auth/04.authentication/index.md#passwordless-one-time-password) is also supported, though it provides less protection than SSO with MFA.
