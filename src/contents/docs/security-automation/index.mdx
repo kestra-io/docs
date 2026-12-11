@@ -80,7 +80,7 @@ Security flows use keys to sensitive systems and take disruptive actions. Set up
 - **Shared configuration.** In the Enterprise Edition, a namespace [Policy](../07.enterprise/02.governance/policies/index.md) adds connection settings, such as a server address or a pinned tool version, to every task of a plugin, so flows don't repeat them. The [OPA guide](./02.opa-policy-check/index.md) uses one.
 - **Who can act.** Use [RBAC](../07.enterprise/03.auth/rbac/index.md) (EE) to limit who can edit and execute the flows that isolate hosts or change firewall rules, and who can review their [approvals](../07.enterprise/02.governance/approvals/index.md).
 - **What happened.** Every execution keeps its inputs, outputs, and logs. In the Enterprise Edition, [audit logs](../07.enterprise/02.governance/06.audit-logs/index.md) also record who changed or executed a flow.
-- **Requests from other teams.** In the Enterprise Edition, an [App](../07.enterprise/04.scalability/apps/index.md) puts a form in front of a flow, so another team can submit a change request without access to the flow itself.
+- **Requests from other teams.** In the Enterprise Edition, an [App](../07.enterprise/04.scalability/apps/index.md) puts a form in front of a flow, so another team can submit a change request without access to the flow itself. The [OPA guide](./02.opa-policy-check/index.md#let-other-teams-request-changes-from-an-app) builds one.
 - **Restricted networks.** When the security tools are only reachable from a restricted network, run the tasks on a [worker group](../07.enterprise/04.scalability/worker-group/index.md) (EE) in that network.
 
 ## Find blueprints
