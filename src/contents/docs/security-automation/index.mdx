@@ -68,6 +68,8 @@ Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
 
 **Track findings as tickets.** A flow opens a ticket in [Jira](/plugins/plugin-jira) or [ServiceNow](/plugins/plugin-servicenow) for each new finding. In the Enterprise Edition, [Cases](../07.enterprise/02.governance/cases/index.md) track the incident in Kestra and link it to that ticket.
 
+**Check hosts against a compliance benchmark.** A parent flow runs one subflow per CIS benchmark control over SSH, records which hosts pass, and remediates the ones that don't. See [Build SecOps workflows with Kestra](../15.how-to-guides/secops-with-kestra/index.md).
+
 **Change firewall rules safely.** The Palo Alto Networks, Fortinet, and Cisco plugins have tasks to diff a candidate configuration, apply it, check the device, and roll back or restore. A flow chains them with an approval before the change and a rollback when the check fails. To check each change request against your rules first, see [Check a change against an OPA policy](./02.opa-policy-check/index.md).
 
 ## Credentials, access, and audit
@@ -88,3 +90,5 @@ Security flows hold keys to sensitive systems and take disruptive actions, so se
 ## Guides
 
 <ChildCard />
+
+For compliance scans and remediation against a CIS benchmark, see [Build SecOps workflows with Kestra](../15.how-to-guides/secops-with-kestra/index.md).
