@@ -113,7 +113,7 @@ errors:
 
 A few things are worth noticing in this workflow:
 *   **Declarative & Auditable:** The entire process is defined in a single YAML file. This makes it easy to version in Git, review changes, and provide a clear audit trail for regulators.
-*   **Human-in-the-Loop:** The `Pause` task creates a mandatory review point. This ensures that while AI provides valuable analysis, a human expert makes the final decision, which is critical for compliance and accountability. You can find more patterns for [approval processes in the documentation](/docs/use-cases/approval-processes).
+*   **Human-in-the-Loop:** The `Pause` task creates a mandatory review point. This ensures that while AI provides valuable analysis, a human expert makes the final decision, which is critical for compliance and accountability. You can find more patterns for [approval processes in the documentation](/docs/workflow-components/approvals).
 *   **Polyglot Execution:** The workflow combines a shell command (for legacy interaction), a Python script (for data manipulation), an AI service call, and a SQL query. Teams can use the best tool for each job without complex glue code.
 *   **Automated Error Handling:** The `errors` block automatically triggers an alert if any task fails, ensuring that operations teams are immediately notified of issues, improving reliability and response times.
 

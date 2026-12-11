@@ -48,7 +48,7 @@ Data workflows are not a monolith; they serve various purposes within the data l
 - **Data Governance:** Enforcing data quality rules, masking sensitive information, and ensuring compliance.
 - **Business Intelligence:** Automating the generation and distribution of reports and dashboards.
 
-Each of these workflow types requires a reliable scheduling mechanism to function as part of a cohesive data strategy. Well-orchestrated [data pipelines](https://kestra.io/docs/use-cases/data-pipelines) often combine several of these types into a single, end-to-end process.
+Each of these workflow types requires a reliable scheduling mechanism to function as part of a cohesive data strategy. Well-orchestrated [data pipelines](https://kestra.io/data) often combine several of these types into a single, end-to-end process.
 
 ## Why automate your data workflows?
 

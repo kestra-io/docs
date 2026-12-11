@@ -29,7 +29,7 @@ Use `Approval` when a person has to make a decision. [`Pause`](/plugins/core/flo
 
 ## Request an approval
 
-The following flow asks for an approval before it deploys a release. The `onWait` task posts the request to Slack with a link to the execution, and each decision runs its own branch:
+The following flow asks for an approval before it deploys a release. The `onWait` task posts the request to Slack with a link to the execution, and each decision runs its own branch. It reads the Slack webhook URL from a `SLACK_WEBHOOK` [secret](../../06.concepts/04.secret/index.md): create it first, or the `onWait` task fails and the execution ends in `FAILED`.
 
 ```yaml
 id: deploy_release

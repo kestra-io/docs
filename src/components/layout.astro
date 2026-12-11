@@ -348,7 +348,7 @@ const organizationSchema = {
             lightText: "dark",
             darkText: "light",
         }[props.headerTheme!]}
-        data-header-clean={props.headerClean ? "" : undefined}
+        data-header-clean={props.headerClean === false ? undefined : ""}
         data-header-clear={props.headerClear ? "" : undefined}
         data-header-over-dark={props.headerOverDark ? "" : undefined}
         style={props.headerBg

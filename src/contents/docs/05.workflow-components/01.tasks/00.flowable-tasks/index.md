@@ -915,13 +915,13 @@ tasks:
     behavior: WARN
 ```
 
-`onResume` accepts structured input from the person approving the pause. Downstream tasks access those values via `{{ outputs.<pause_task_id>.onResume.<input_id> }}`.
+`inputs` accepts structured input from the person approving the pause. Downstream tasks access those values via `{{ outputs.<pause_task_id>.inputs.<input_id> }}`.
 
 ```yaml
 tasks:
   - id: wait_for_approval
     type: io.kestra.plugin.core.flow.Pause
-    onResume:
+    inputs:
       - id: approved
         description: Approve or reject
         type: BOOL
@@ -932,7 +932,7 @@ tasks:
 
   - id: log_decision
     type: io.kestra.plugin.core.log.Log
-    message: "Decision: {{ outputs.wait_for_approval.onResume.approved }} — {{ outputs.wait_for_approval.onResume.reason }}"
+    message: "Decision: {{ outputs.wait_for_approval.inputs.approved }} — {{ outputs.wait_for_approval.inputs.reason }}"
 ```
 
 For more details, refer to the [Pause Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.pause).
