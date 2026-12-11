@@ -41,7 +41,8 @@ Generate, modify, or debug Kestra Flow YAML grounded in live plugin schemas, wit
 - Using your Kestra instance's own schema instead when you have one, so the flow matches your version and installed plugins
 - Schema-validated task and trigger generation
 - Partial modifications that touch only the relevant part of a flow
-- Guardrails: no invented types, no hardcoded secrets, correct looping and trigger patterns
+- Guardrails: no invented types, no hardcoded secrets, correct looping and trigger patterns, and none of the constructs removed in Kestra 2.0 (`ForEach`, `ForEachItem`, `pluginDefaults`)
+- Output is raw YAML only, with caveats as comments at the top
 
 **Example prompt:**
 
@@ -64,6 +65,7 @@ Audit existing flows and add production-hardening controls. The skill is **audit
 - Proportional auditing calibrated by flow signals (triggers, side-effects, namespace environment); "already sound" is a valid result
 - Surgical, schema-validated edits applied on confirmation, inline and structure-preserving
 - Version- and edition-aware (OSS / EE), with EE-only patterns labeled and given an OSS fallback
+- A separate Advisory section for platform-fit tips that carry no severity, such as moving a long inline script to a namespace file, or replacing a `curl` script with a native plugin task
 
 **Example prompt:**
 
@@ -88,7 +90,9 @@ Operate Kestra using `kestractl` for flow, execution, namespace, and namespace-f
 - Execution monitoring: run with `--wait`, get status
 - Namespace file management: list, get, upload, delete
 - Other command groups, such as triggers, KV entries, and blueprints, and the Enterprise Edition groups for policies, apps, users, groups, and roles
-- Production guardrails: validate before deploy, confirm destructive actions, avoid exposing credentials
+- Edition awareness: it stops and says so when a request needs an Enterprise Edition command group on an OSS instance, instead of running it to see what happens
+- Production guardrails: validate before deploy, ask for a separate explicit yes before an overwrite or recursive delete, avoid exposing credentials
+- Hands Kestra upgrade requests to `upgrading-instances`
 
 **Example prompt:**
 
@@ -109,7 +113,8 @@ Generate a GitOps pipeline that validates flows on every pull or merge request a
 - GitHub Actions, GitLab CI, and Jenkins templates. On GitHub, the skill installs `kestractl` directly by default, and offers the official Kestra actions only after it explains that they install `kestractl` through an unpinned script.
 - One deploy job per environment, with production behind a manual gate: a GitHub Environment with required reviewers, a GitLab `when: manual` job, or a Jenkins `input` step
 - `kestractl` pinned to a release and checked against the release checksums
-- Credentials read from the CI secret store as `KESTRACTL_*` environment variables, with separate read-only credentials for pull request validation
+- Credentials read from the CI secret store as `KESTRACTL_*` environment variables, with separate read-only credentials for pull request validation and a separate token per environment
+- One deploy at a time per environment, so out-of-order approvals can't roll an environment back
 - The [`system.readOnly`](../../06.concepts/system-labels/index.md#systemreadonly) label added to the flows that the pipeline manages, so the UI editor is turned off for them
 
 **Example prompt:**
@@ -135,6 +140,8 @@ Provision and configure a self-hosted Kestra server on a standalone host, with D
 - Enterprise Edition license setup through `.env` files or Kubernetes Secrets, never written into a file in plain text
 - Health checks, the first admin user and a `kestractl` context, and a `kestractl` smoke test
 - First-run maintenance and hardening, and in-place version upgrades
+- A choice of major version, Kestra 2.0 or 1.3 (LTS), tested on 2.0.x. An existing install stays on its major.
+- The Docker socket mount in the Compose recipes is opt-in: the skill asks whether any flow runs Docker tasks, and removes the mount if none does
 
 The skill doesn't provision managed databases or cloud infrastructure with Terraform or Pulumi, and it doesn't plan what an upgrade breaks. To plan an upgrade, or for a 1.3 to 2.0 upgrade, use `upgrading-instances`.
 
@@ -161,6 +168,8 @@ Plan a Kestra server or plugin upgrade, then carry it out once you accept the pl
 - A severity-ranked plan (Blocker, High, Medium, Low) with the order of operations
 - On `apply`: flow migration with `kestra-migrate` and guided rewrites, the server upgrade (in place or side by side), plugin bumps pinned to an exact version, and verification. Reply `apply 1,3` to run only part of the plan.
 - For 1.3 to 2.0: a readiness report with a complexity rating, a migration ledger that tracks every flow, and guided rewrites for `ForEach` and `ForEachItem` to `Loop`, trigger `conditions` to `when` and `dependsOn`, and `pluginDefaults` to Policies
+- One-way door warning: Kestra 2.0 drops the JDBC queue tables on first start and rehashes BasicAuth passwords, so a verified backup is the only way back
+- A smoke-test checklist after the upgrade for silent behavior changes, and, on Enterprise, a check of migrated roles and Policies
 - Backup guardrails: the skill confirms every irreversible step and doesn't run `kestra migrate run` or bump an image or Helm chart without a verified backup
 
 **Example prompt:**
@@ -199,7 +208,9 @@ Migrate an Apache Airflow DAG to a production-ready Kestra flow, preserving task
 
 **Covers:**
 - Reading and analysing the Airflow DAG structure, tasks, and dependencies
-- Fetching the live Kestra schema from `https://api.kestra.io/v1/plugins/schemas/flow`
+- Mapping dynamic task mapping, branching, sensors, Datasets, and `default_args` retries and timeouts, which are set on each task because Kestra 2.0 has no `pluginDefaults`
+- Fetching the schema of each task type from your instance, or from the [Docs MCP server](../02.kestra-mcp-resources/index.md) when you have no instance
+- Never emitting constructs removed in Kestra 2.0, such as `ForEach` or `pluginDefaults`
 - Extracting Python business logic into namespace files
 - Generating schema-validated Kestra flow YAML with correct task ordering and parallelism
 - Mapping Airflow XCom data passing to Kestra `outputFiles`/`inputFiles`
@@ -235,9 +246,8 @@ Use migrating-from-camunda to migrate processes/order.bpmn from Camunda to Kestr
 
 ## Prerequisites
 
-- **AI coding agent**: Claude Code, Cursor, Windsurf, OpenAI Codex, OpenCode, or any agent that supports skill files
-- **For authoring-flows, migrating-from-camunda, and upgrading-instances**: the [Docs MCP server](../02.kestra-mcp-resources/index.md) connected to your agent. Installing the skills as a [plugin](#install-as-a-plugin) connects it. Installing them with skills.sh or copying them manually doesn't, so add the server to your agent yourself.
-- **For hardening-flows and migrating-from-airflow**: `curl` and network access to `https://api.kestra.io`
+- **AI coding agent**: Claude Code, Cursor, Windsurf, OpenAI Codex, Gemini CLI, GitHub Copilot, OpenCode, or any agent that supports skill files
+- **For authoring-flows, hardening-flows, migrating-from-airflow, migrating-from-camunda, and upgrading-instances**: the [Docs MCP server](../02.kestra-mcp-resources/index.md) connected to your agent. The first four can use your own instance's schema instead. `migrating-from-airflow` also needs `python3`. Installing the skills as a [plugin](#install-as-a-plugin) connects it. Installing them with skills.sh or copying them manually doesn't, so add the server to your agent yourself.
 - **For operating-instances**: a Kestra tenant and an API token, or a username and password. The skill needs [`kestractl`](../../kestra-cli/kestractl/index.md) 3.0.0 or later. If it's missing or older, the skill shows an install plan. Once you approve it, the skill downloads a pinned `kestractl` release, checks it against the release checksums, and installs it into `~/.local/bin`. The install step supports Linux and macOS only.
 - **For upgrading-instances**: to carry out a plan, a shell, access to your instance, `kestra-migrate`, [`kestractl`](../../kestra-cli/kestractl/index.md), and Docker or Helm for the server upgrade. Planning needs only the Docs MCP server.
 - **For setting-up-cicd**: no Kestra instance is needed to generate the pipeline. The generated pipeline needs network access from the CI runner to your Kestra API.
@@ -281,6 +291,10 @@ In Cursor, add the plugin, then check that the skills appear under **Settings �
 
 Kestra isn't in the ChatGPT plugin directory yet. To try the plugin in the ChatGPT desktop app, clone the [repository](https://github.com/kestra-io/agent-skills), add it as a repository marketplace, restart the app, and install **Kestra** from the Plugins directory. Workspace admins can then publish it to the workspace from **Plugins → Personal**. In ChatGPT, `authoring-flows`, `hardening-flows`, `migrating-from-airflow`, and `migrating-from-camunda` work when web access is on, `setting-up-cicd` works since it only writes files, and `upgrading-instances` can plan an upgrade but can't carry it out. `operating-instances` and `installing-instances` aren't available, since they need a shell.
 
+### Claude.ai and Claude Desktop
+
+Zip each skill folder, with the folder at the root of the zip and `SKILL.md` inside it. In Claude, open **Settings → Capabilities → Skills**, select **Upload skill**, upload each zip, and turn the skills on.
+
 ### Manual installation
 
 You can also manually download skill files from the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills) repository. Each skill is a `skills/<skill-name>/` directory with a `SKILL.md` file.
@@ -294,6 +308,16 @@ curl -sL https://raw.githubusercontent.com/kestra-io/agent-skills/main/skills/au
 ```
 
 Repeat for any other skill you need, and use the skills directory your agent documents. `setting-up-cicd`, `hardening-flows`, `installing-instances`, `operating-instances`, and `upgrading-instances` ship supporting files next to `SKILL.md`, in `references/` or `scripts/`. For these skills, copy the whole skill directory so the agent can read them.
+
+### Update the skills
+
+| Installed with | Update with |
+|---|---|
+| skills.sh | `npx skills update` (add `-g` for user-wide installs) |
+| Claude Code plugin | `/plugin marketplace update kestra-agent-skills` |
+| Manual copy | Pull the repository, then copy the skill folders again |
+
+Install commands follow the `main` branch. The repository is versioned as one unit and tagged `vX.Y.Z`, so to pin a version, clone a [release tag](https://github.com/kestra-io/agent-skills/releases).
 
 ## Usage data
 
