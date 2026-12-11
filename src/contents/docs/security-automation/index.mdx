@@ -10,7 +10,7 @@ import ChildCard from "~/components/docs/ChildCard.astro"
 
 Run your security team's detection, response, and remediation work as Kestra flows, with plugins for the tools you already use.
 
-Each plugin calls the vendor's API for you, so a flow can pull alerts and findings, triage them, and act on them without hand-written API calls. Many of them also start a flow when a new alert, incident, or finding appears. Running this work as a flow adds an [approval step](../05.workflow-components/23.approvals/index.md) before a disruptive action, retries, a record of every execution, and connections to the rest of your stack.
+Each plugin wraps the vendor's API, so a flow can pull alerts and findings, triage them, and act on them without writing API calls. Many of them also start a flow when a new alert, incident, or finding appears. Running this work as a flow adds an [approval step](../05.workflow-components/23.approvals/index.md) before a disruptive action, retries, a record of every execution, and connections to the rest of your stack.
 
 This section is about security work that your flows do. To secure your Kestra instance itself, see [Security hardening](../security-hardening/index.md) and [Security and secrets configuration](../configuration/05.security-and-secrets/index.md).
 
@@ -66,7 +66,7 @@ Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
 
 **Gate a deployment on scan findings.** A flow in your release process runs Trivy, or reads open issues from Aikido or Snyk, and fails on critical findings. See [Gate deployments on Trivy scan findings](./01.trivy-scan-gate/index.md) for image and Terraform examples.
 
-**Track findings as tickets.** A flow opens a ticket in [Jira](/plugins/plugin-jira) or [ServiceNow](/plugins/plugin-servicenow) for each new finding. In the Enterprise Edition, [Cases](../07.enterprise/02.governance/cases/index.md) track the incident in Kestra and link it to that ticket.
+**Track findings as tickets.** A flow opens a ticket in [Jira](/plugins/plugin-jira) or [ServiceNow](/plugins/plugin-servicenow) for each new finding. In the Enterprise Edition, a [Case](../07.enterprise/02.governance/cases/index.md) tracks the finding in Kestra and links to that ticket.
 
 **Check hosts against a compliance benchmark.** A parent flow runs one subflow per CIS benchmark control over SSH, records which hosts pass, and remediates the ones that don't. See [Build SecOps workflows with Kestra](../15.how-to-guides/secops-with-kestra/index.md).
 
@@ -74,7 +74,7 @@ Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
 
 ## Credentials, access, and audit
 
-Security flows hold keys to sensitive systems and take disruptive actions, so set up these parts of Kestra with them:
+Security flows use keys to sensitive systems and take disruptive actions. Set up these Kestra features alongside them:
 
 - **API keys and tokens.** Store vendor API keys as [secrets](../06.concepts/04.secret/index.md), or in your own [secrets manager](../07.enterprise/02.governance/secrets-manager/index.md) in the Enterprise Edition, and read them with `{{ secret('NAME') }}`. For an API that issues short-lived OAuth 2.0 tokens, [Credentials](../07.enterprise/03.auth/credentials/index.md) (EE) mint and refresh the token for you. See [Credentials vs. secrets vs. the KV store](../14.best-practices/10.credentials-vs-secrets-vs-kv-store/index.md) to choose.
 - **Shared configuration.** In the Enterprise Edition, a namespace [Policy](../07.enterprise/02.governance/policies/index.md) adds connection settings, such as a server address or a pinned tool version, to every task of a plugin, so flows don't repeat them. The [OPA guide](./02.opa-policy-check/index.md) uses one.

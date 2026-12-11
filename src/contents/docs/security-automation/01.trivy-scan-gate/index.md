@@ -12,7 +12,7 @@ description: Scan a container image or Terraform code with Trivy in a Kestra flo
 
 Scan a container image or infrastructure-as-code files with [Trivy](https://trivy.dev/), and fail the flow when the scan finds critical issues.
 
-Put one of these flows in front of a deployment, run it from your CI pipeline, or schedule it against the images you already run. Each flow has three main tasks:
+Put one of these flows in front of a deployment, run it from your CI pipeline, or schedule it against the images you already run. Both flows are built on three tasks:
 
 1. [`TrivyCLI`](/plugins/plugin-trivy) runs the scan and saves the JSON report as an output file.
 2. [`OutputValues`](/plugins/core/output/io.kestra.plugin.core.output.outputvalues) counts the findings in the report with the [`jq`](../../expressions/03.filters/01.json/index.mdx#jq) filter.
@@ -109,7 +109,7 @@ What each part adds:
 - **[`concurrency`](../../05.workflow-components/14.concurrency/index.md)** runs one scan at a time. Each scan downloads the vulnerability database, so parallel scans multiply that download.
 - **[`searchable: true`](../../05.workflow-components/05.inputs/index.md#searchable-inputs)** on the input lets you find every scan of an image from the **Executions** list.
 - **The [`Labels`](/plugins/core/execution/io.kestra.plugin.core.execution.labels) task** records the critical count on the execution, so you can filter the **Executions** list for scans that found critical vulnerabilities.
-- **Flow [`outputs`](../../05.workflow-components/06.outputs/index.md)** keep the counts on the execution, also when the gate fails, so the pipeline or flow that started the scan can read them.
+- **Flow [`outputs`](../../05.workflow-components/06.outputs/index.md)** keep the counts on the execution, even when the gate fails, so the pipeline or flow that started the scan can read them.
 - **[`errors`](../../05.workflow-components/11.errors/index.md)** runs the alert only when a task fails.
 
 `OutputValues` stores each value as a string, so the condition converts the count with the [`number`](../../expressions/03.filters/02.collections/index.mdx#number) filter before comparing it.
@@ -178,7 +178,7 @@ The `nightly` [Schedule trigger](../../05.workflow-components/07.triggers/01.sch
 
 ## Things to know
 
-- Trivy downloads its vulnerability database, about 150 MiB, at the start of every run because each task runs in a new container. On a local test instance, an image scan took about 13 seconds.
+- Trivy downloads its vulnerability database, about 150 MiB, at the start of every run, because each task runs in a new container.
 - `--severity` limits both the report and the count to the severities you list. To report every finding but fail only on critical ones, drop `--severity` and keep the `select(.Severity == "CRITICAL")` filter in the `jq` expression.
 
 <!-- Live-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT, :8092) with plugin-trivy 1.4.4 and trivy 0.77.0: trivy_image_gate (pinned containerImage, retry, concurrency, searchable input, Labels, flow outputs, errors, Schedule) fails on alpine:3.10 ("1 critical and 0 high", label critical_vulnerabilities=1, outputs {critical:1, high:0}, alert log text as quoted) and succeeds on alpine:3.21 (outputs {critical:0, high:3}); trivy_iac_gate fails with the 5 misconfigurations listed above; scan 11-13 s, DB 147.14 MiB per run. `== 0` without `| number` fails on strings. Not exercised: retry and concurrency behavior (syntax accepted), Schedule firing. -->

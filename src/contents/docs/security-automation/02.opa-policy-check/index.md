@@ -18,7 +18,7 @@ This guide uses a firewall change request as the example: a source network, a po
 1. `publish_firewall_policy` uploads the Rego policy to OPA with the [`Upload`](/plugins/plugin-ee-opa) task. Run it whenever the policy changes.
 2. `check_firewall_change` evaluates each request with the [`Evaluate`](/plugins/plugin-ee-opa) task and fails with the policy's reasons when the request is denied. An allowed request then waits for a reviewer's [approval](../../05.workflow-components/23.approvals/index.md) before the change is applied.
 
-OPA policies and Kestra [Policies](../../07.enterprise/02.governance/policies/index.md) are different things. The OPA policy decides whether a change request is allowed. A Kestra Policy governs how flows are configured: this guide uses one to give every OPA task the server's address.
+OPA policies and Kestra [Policies](../../07.enterprise/02.governance/policies/index.md) are different things. The OPA policy decides whether a change request is allowed. A Kestra Policy governs how flows are configured. This guide uses one to give every OPA task the server's address.
 
 ## Prerequisites
 
@@ -78,7 +78,7 @@ tasks:
 
 ## Check a change request
 
-This flow takes the change request as inputs, asks OPA for the `deny` messages of the `firewall.change` package, and fails when there's at least one. When there's none, it waits for a reviewer before applying the change:
+This flow takes the change request as inputs, asks OPA for the `deny` messages of the `firewall.change` package, and fails when OPA returns any. When OPA returns none, the flow waits for a reviewer before applying the change:
 
 ```yaml
 id: check_firewall_change
@@ -137,7 +137,7 @@ Select **Review**, then **Approve**. A comment is only required to deny, because
 
 ![The Review dialog of the approve task, with a comment field and Deny and Approve buttons](./opa-approval-review.png)
 
-The `apply` task runs and logs who approved the change. In a real flow, replace it with the task that makes the change, for example the Palo Alto Networks or Fortinet policy tasks listed in [Security Automation](../index.mdx#network-security). Reviewers can also find the pending request on the [**Approvals**](../../07.enterprise/02.governance/approvals/index.md) page, where its timeline records who decided and when. The [audit logs](../../07.enterprise/02.governance/06.audit-logs/index.md) also record the decision and the reviewer.
+The `apply` task runs and logs who approved the change. In a real flow, replace it with the task that makes the change, for example the Palo Alto Networks or Fortinet policy tasks listed in [Security Automation](../index.mdx#network-security). Reviewers can also find the pending request on the [**Approvals**](../../07.enterprise/02.governance/approvals/index.md) page, where its timeline records who decided and when, and in the [audit logs](../../07.enterprise/02.governance/06.audit-logs/index.md).
 
 To start the check from a form instead of the **Execute** dialog, put the flow behind an [App](../../07.enterprise/04.scalability/apps/index.md).
 
