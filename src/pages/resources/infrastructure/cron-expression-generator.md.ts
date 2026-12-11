@@ -43,7 +43,7 @@ export const GET: APIRoute = ({ site }) => {
             CHARACTER_ROWS.map((r) => [`\`${r.character}\``, r.meaning, toMd(r.example)]),
         )}`,
         `### Nicknames\n\n${NICKNAMES.map((n) => `- \`${n.nickname}\` equals \`${n.equals}\``).join("\n")}`,
-        "### Two rules that catch people out\n\n- **Day of month and day of week combine with OR.** When both are restricted, a day matches if either one does: `0 9 1 * 1` runs on the 1st and on every Monday. If one of them starts with `*`, both must match.\n- **Steps restart at each boundary.** `*/45` in the minute field fires at :00 and :45, so the gap alternates between 45 and 15 minutes.",
+        "### Two rules that catch people out\n\n- **Day of month and day of week combine with OR.** When both are restricted, a day matches if either one does: `0 9 1 * 1` runs on the 1st and on every Monday. Kestra applies this rule whenever neither field is `*`. Classic crontab (Vixie cron) also requires both to match when a field starts with `*`, as in `*/2`.\n- **Steps restart at each boundary.** `*/45` in the minute field fires at :00 and :45, so the gap alternates between 45 and 15 minutes.",
         `## Cron formats by scheduler\n\n${table(
             ["Scheduler", "Fields", "What changes"],
             FORMAT_ROWS.map((r) => [toMd(r.scheduler), toMd(r.fields), toMd(r.differences)]),

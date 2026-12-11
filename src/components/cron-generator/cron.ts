@@ -6,10 +6,9 @@
  * time zone, and rewrites it for the schedulers that use other dialects
  * (Quartz, Spring, AWS EventBridge).
  *
- * Semantics follow Vixie cron, which is also what Kestra's Schedule trigger
- * accepts: day-of-week 0 and 7 are both Sunday, names (JAN, MON) are allowed,
- * and when both day-of-month and day-of-week are restricted a day matches if
- * EITHER field matches.
+ * Semantics follow Kestra's Schedule trigger (cron-utils): day-of-week 0 and
+ * 7 are both Sunday, names (JAN, MON) are allowed, and when neither day field
+ * is `*` a day matches if EITHER field matches.
  */
 
 export type FieldKey = "minute" | "hour" | "dayOfMonth" | "month" | "dayOfWeek"
@@ -73,8 +72,6 @@ export interface ParsedField {
     values: Set<number>
     /** The field is `*` or `?`: no restriction at all. */
     any: boolean
-    /** Vixie cron treats a field starting with `*` as unrestricted for the day-of-month / day-of-week OR rule. */
-    starLike: boolean
 }
 
 export type ParsedCron = Record<FieldKey, ParsedField>
@@ -155,7 +152,7 @@ const parseField = (raw: string, spec: FieldSpec): ParsedField => {
     }
 
     const any = raw === "*" || raw === "?"
-    return { raw, parts, values, any, starLike: raw.startsWith("*") || raw.startsWith("?") }
+    return { raw, parts, values, any }
 }
 
 export const parseCron = (input: string): CronResult => {
@@ -206,9 +203,7 @@ const matchesDay = (fields: ParsedCron, dayOfMonth: number, month: number, dayOf
     if (!fields.month.values.has(month)) return false
     const domMatch = fields.dayOfMonth.values.has(dayOfMonth)
     const dowMatch = fields.dayOfWeek.values.has(dayOfWeek)
-    // Vixie cron: if either day field starts with "*", both must match
-    // (the "*" one always does); otherwise one match is enough.
-    if (fields.dayOfMonth.starLike || fields.dayOfWeek.starLike) return domMatch && dowMatch
+    if (fields.dayOfMonth.any || fields.dayOfWeek.any) return domMatch && dowMatch
     return domMatch || dowMatch
 }
 
@@ -489,7 +484,7 @@ export const describeCron = (fields: ParsedCron): string => {
     const pieces = [timePhrase(fields)]
     const dom = fields.dayOfMonth
     const dow = fields.dayOfWeek
-    if (!dom.any && !dow.any && !dom.starLike && !dow.starLike) {
+    if (!dom.any && !dow.any) {
         pieces.push(`${dayOfMonthPhrase(dom)}, or ${dayOfWeekPhrase(dow)}`)
     } else {
         if (!dom.any) pieces.push(dayOfMonthPhrase(dom))

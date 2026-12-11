@@ -65,6 +65,7 @@ describe("describeCron", () => {
         ["0 0 1 */3 *", "At 00:00, on the 1st of the month, every 3 months (January, April, July and October)."],
         ["0 0 1,15 * 1", "At 00:00, on the 1st and 15th of the month, or on Monday."],
         ["0 8 * * SAT,SUN", "At 08:00, on Saturday and Sunday."],
+        ["0 0 */2 * 1", "At 00:00, on every 2nd day of the month, or on Monday."],
     ])("%s", (expression, text) => {
         expect(describeCron(parse(expression))).toBe(text)
     })
@@ -93,13 +94,17 @@ describe("nextRuns", () => {
         expect(runs).toEqual(["2026-12-04T00:00:00.000Z", "2026-12-11T00:00:00.000Z", "2026-12-18T00:00:00.000Z"])
     })
 
-    it("uses AND when a day field starts with *", () => {
-        // Odd days of the month that are also Mondays.
-        const runs = nextRuns(parse("0 0 */2 * 1"), from, 3, "UTC")
-        for (const run of runs) {
-            expect(run.getUTCDay()).toBe(1)
-            expect(run.getUTCDate() % 2).toBe(1)
-        }
+    it("uses OR when a restricted day field starts with *", () => {
+        // Odd days of the month, and Mondays (14 December).
+        expect(iso(nextRuns(parse("0 0 */2 * 1"), from, 7, "UTC"))).toEqual([
+            "2026-12-03T00:00:00.000Z",
+            "2026-12-05T00:00:00.000Z",
+            "2026-12-07T00:00:00.000Z",
+            "2026-12-09T00:00:00.000Z",
+            "2026-12-11T00:00:00.000Z",
+            "2026-12-13T00:00:00.000Z",
+            "2026-12-14T00:00:00.000Z",
+        ])
     })
 
     it("finds the next 29 February", () => {

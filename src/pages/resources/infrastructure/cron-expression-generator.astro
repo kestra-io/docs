@@ -154,8 +154,10 @@ const webApplication = {
                         <strong>Day of month and day of week combine with OR.</strong>
                         When both are restricted, a day matches if either one
                         does: <code>0 9 1 * 1</code> runs on the 1st and on every
-                        Monday. If one of them starts with <code>*</code>, both
-                        must match.
+                        Monday. Kestra applies this rule whenever neither field
+                        is <code>*</code>. Classic crontab (Vixie cron) also
+                        requires both to match when a field starts with
+                        <code>*</code>, as in <code>*/2</code>.
                     </li>
                     <li>
                         <strong>Steps restart at each boundary.</strong>

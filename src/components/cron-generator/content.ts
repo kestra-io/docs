@@ -161,7 +161,7 @@ export const FAQ = [
     },
     {
         question: "Why does my cron job run on days I did not expect?",
-        answer: "<p>When both day of month and day of week are restricted, cron runs on a day that matches either one. <code>0 9 1 * 1</code> runs on the 1st of the month and on every Monday, not only on Mondays that fall on the 1st. If one of the two fields starts with <code>*</code>, both must match.</p>",
+        answer: "<p>When both day of month and day of week are restricted, cron runs on a day that matches either one. <code>0 9 1 * 1</code> runs on the 1st of the month and on every Monday, not only on Mondays that fall on the 1st. Kestra applies this rule whenever neither field is <code>*</code>; classic crontab (Vixie cron) also requires both to match when a field starts with <code>*</code>, as in <code>*/2</code>.</p>",
     },
     {
         question: "What time zone does a cron expression use?",
