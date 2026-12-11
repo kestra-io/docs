@@ -94,6 +94,9 @@
         filteredResources.value.slice(visibleCount.value),
     )
 
+    const tagPath = (tag: string) =>
+        tag === ALL_RESOURCES ? "/resources" : `/resources/${tag}`
+
     const syncHead = (tag: string) => {
         const metaTitle = props.metaTitles[tag]
         if (metaTitle) document.title = `${metaTitle} | Kestra`
@@ -101,8 +104,7 @@
             'link[rel="canonical"]',
         )
         if (canonical) {
-            const path = tag === ALL_RESOURCES ? "/resources" : `/resources/${tag}`
-            canonical.href = new URL(path, canonical.href).href
+            canonical.href = new URL(tagPath(tag), canonical.href).href
         }
     }
 
@@ -114,7 +116,7 @@
         }
         visibleCount.value = PAGE_SIZE
         if (!fromHistory) {
-            window.history.pushState(null, "", `/resources/${tag}`)
+            window.history.pushState(null, "", tagPath(tag))
         }
         fromHistory = false
         window.dispatchEvent(new CustomEvent("resources-tag", { detail: tag }))
