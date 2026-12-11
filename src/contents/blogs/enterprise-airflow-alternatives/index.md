@@ -27,6 +27,8 @@ So what are your actual options in 2026?
 | **AWS Step Functions** | AWS-native shops orchestrating serverless and microservices |
 | **Azure Data Factory** | Microsoft-centric enterprises with hybrid on-prem/cloud data movement |
 
+Looking for a free, self-hosted option? See our guide to [open-source Airflow alternatives](https://kestra.io/resources/data/airflow-alternatives).
+
 :::alert{type="info"}
 📘 **Airflow 2 reached end of life on April 22, 2026.** For a structured framework to decide between upgrading to Airflow 3, going managed, or switching to declarative orchestration, download our free [Airflow 2 end-of-life guide](/resources/airflow-2-eol-whitepaper). For a technical breakdown of the Airflow 3 changes, see our [Airflow 3 vs Airflow 2](../airflow-3-vs-airflow-2/index.md) guide.
 :::
@@ -141,7 +143,7 @@ But here's the question most comparisons don't ask: what happens when your orche
 
 The reality of 2026 is that workloads are converging. [AI workflows](../../docs/ai-orchestration/01.ai-agents/index.md#call-an-llm-as-a-task) don't respect the boundaries between data engineering, ML ops, and application development. The same platform that orchestrates your [ETL pipelines](../../docs/15.how-to-guides/etl-pipelines/index.md) might need to coordinate model training, API calls, and business process automation. If you choose a Python-only orchestrator today, you're betting that Python will remain the center of gravity for every workflow your organization needs to run. That's a big bet.
 
-This is where Kestra's language-agnostic approach pays off. You can start with [data pipelines](../../docs/use-cases/01.data-pipelines/index.md), migrate off Airflow without rewriting everything, and then expand to orchestrate workloads across teams and languages as your needs evolve. No silos,  second orchestrator for non-Python work, or rearchitecting when requirements change.
+This is where Kestra's language-agnostic approach pays off. You can start with [data pipelines](/data), migrate off Airflow without rewriting everything, and then expand to orchestrate workloads across teams and languages as your needs evolve. No silos,  second orchestrator for non-Python work, or rearchitecting when requirements change.
 
 We're obviously biased, but we'd make this case: the right orchestration platform isn't just about solving today's problems. It's about having room to grow. Tools that are cutting-edge today may feel limiting in a few years as the landscape shifts. A platform that doesn't lock you into a single language or paradigm gives you options.
 

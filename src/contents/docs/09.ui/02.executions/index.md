@@ -152,6 +152,6 @@ For the plugins that provide artifacts, see [Plugin artifacts and assets](../../
 
 ## Dependencies
 
-The **Dependencies** tab shows the relationship between other flows and the selected execution, including extra execution metadata such as state.
+The **Dependencies** tab shows the flows linked to this execution's flow, colored by the state of the executions in the same chain, such as the subflows and triggered flows it started. See [Flow dependencies](../../06.concepts/flow-dependencies/index.md).
 
 ![Execution Dependencies](./executions-dependencies-1-0.png)

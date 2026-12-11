@@ -39,7 +39,7 @@ jobs:
       - name: Delete versions of the alias
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ACCOUNT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_ACCOUNT_TOKEN }}
           ALIAS: ${{ steps.preview-url.outputs.slug }}
         run: node scripts/prune-worker-versions.mjs --alias "$ALIAS" --apply
 
@@ -64,7 +64,7 @@ jobs:
       - name: Delete versions
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ACCOUNT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_ACCOUNT_TOKEN }}
           APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
         run: |
           node scripts/prune-worker-versions.mjs --no-alias --older-than-days 1 \

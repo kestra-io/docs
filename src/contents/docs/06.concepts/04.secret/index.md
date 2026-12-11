@@ -142,7 +142,7 @@ Only the full JSON value is registered for masking, so the token appears in the 
 You can see my secret token ["SUPER_SECRET"]
 ```
 
-The **Debug Expression** tool on an execution's **Outputs** tab never reveals secrets: `secret()` returns `******` there.
+The **Debug Expression** tool on an execution's **Input/Output** tab never reveals secrets: `secret()` returns `******` there.
 
 To limit exposure:
 

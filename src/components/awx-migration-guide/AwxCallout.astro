@@ -1,0 +1,79 @@
+---
+import { Icon } from "astro-icon/components"
+
+interface Props {
+    icon: string
+    title: string
+}
+
+const { icon, title } = Astro.props
+---
+
+<aside class="callout">
+    <Icon name={icon} />
+    <div class="body">
+        <p class="callout-title">{title}</p>
+        <slot />
+    </div>
+</aside>
+
+<style lang="scss">
+    .callout {
+        --accent: #7a5cf5;
+
+        display: flex;
+        align-items: flex-start;
+        gap: 0.875rem;
+        padding: 1.125rem 1.25rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 10px;
+        background: var(--ks-background-secondary);
+        text-align: left;
+
+        :global(html.dark) & {
+            --accent: #a796ff;
+        }
+
+        > :global(svg) {
+            flex: none;
+            box-sizing: content-box;
+            width: 1.125rem;
+            height: 1.125rem;
+            padding: 0.3125rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 7px;
+            background: var(--ks-background-body);
+            color: var(--accent);
+        }
+    }
+
+    // The body is slotted, so it carries the parent's scope.
+    .body {
+        min-width: 0;
+
+        :global(p),
+        :global(li) {
+            margin: 0;
+            font-size: 0.9375rem;
+            line-height: 1.55;
+            color: var(--ks-content-secondary);
+        }
+
+        :global(ul) {
+            display: grid;
+            gap: 0.375rem;
+            margin: 0;
+            padding-left: 1.125rem;
+        }
+
+        :global(strong) {
+            color: var(--ks-content-primary);
+        }
+
+        .callout-title {
+            margin: 0.25rem 0 0.25rem;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+</style>

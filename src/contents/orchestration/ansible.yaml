@@ -324,6 +324,10 @@ faq:
 resources:
   title: "More on Ansible and Kestra"
   items:
+    - kind: "resource"
+      title: "AWX and AAP migration guide"
+      description: "Move job templates, surveys, workflows and schedules from AWX, Tower or AAP to Kestra, and keep your playbooks."
+      href: "/resources/migration/awx"
     - kind: "blog"
       title: "Automate infrastructure with Kestra, Ansible and Terraform"
       description: "The AnsibleCLI task end to end, with a Terraform handoff for a full provision-and-configure flow."
@@ -332,7 +336,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates Docker, Terraform, OpenTofu, Terragrunt, Ansible, and cloud CLIs in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Top alternatives to Ansible for modern DevOps"
       description: "Where Ansible fits among Puppet, Chef, Salt, Terraform, and Kestra, and when each one is the right tool."

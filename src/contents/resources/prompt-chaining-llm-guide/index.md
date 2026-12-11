@@ -45,7 +45,7 @@ Prompt chaining matters because it directly addresses these challenges:
 *   **Enhances Control and Predictability:** By breaking down the process, you gain granular control over the workflow. You can validate, transform, or inject data between steps, ensuring the process stays on track.
 *   **Mitigates Context Window Limitations:** Instead of feeding a massive context to the LLM all at once, you can pass refined summaries or extracted data between prompts, making more efficient use of the available context.
 
-This structured approach is fundamental to moving beyond simple Q&A bots and toward robust, automated systems. It's a foundational concept for any [AI pipeline](/resources/ai/ai-pipeline) and is a key reason [why Kestra](https://kestra.io/docs/why-kestra) is designed to handle sequential, stateful workflows.
+This structured approach is fundamental to moving beyond simple Q&A bots and toward robust, automated systems. It's a foundational concept for any [AI pipeline](/resources/ai/ai-pipeline) and is a key reason [why Kestra](https://kestra.io/overview) is designed to handle sequential, stateful workflows.
 
 ## How does prompt chaining work?
 
@@ -151,7 +151,7 @@ Prompt chaining is the engine behind many of the most advanced generative AI app
 ### Building generative AI workflows
 
 From content creation to data processing, prompt chains automate multi-step processes. For example, a workflow could:
-1.  Monitor an RSS feed for new articles.
+1.  Monitor an [RSS feed](/resources/data/rss-integrations) for new articles.
 2.  For each article, use a prompt to summarize it.
 3.  Use a second prompt to determine the sentiment of the summary.
 4.  If the sentiment is positive, use a third prompt to draft a social media post about it.

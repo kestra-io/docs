@@ -1,7 +1,9 @@
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
-import { entryCacheKey } from "~/utils/incrementalCacheKey"
+import { collectionContentDigest, entryCacheKey } from "~/utils/incrementalCacheKey"
 import { buildDocMarkdown } from "~/utils/docMarkdown"
+import { latestDocComponentsScope, loadLatestDocComponents } from "~/utils/latestDocComponents"
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
 import { resolveDocsPagePath, resolvePageUrl } from "~/utils/markdown-actions"
 import {
     docAssetUrlsDigest,
@@ -12,17 +14,24 @@ import {
 export async function getStaticPaths() {
     const docsPages = await getCollection("docs")
     const assetsDigest = docAssetUrlsDigest()
+    const siblingsDigest = collectionContentDigest(docsPages)
+    const totalPlugins = await fetchTotalPluginsCount()
     return docsPages.map((doc) => ({
         params: { docsPath: doc.id },
         props: {
             title: doc.data.title,
             h1: doc.data.h1,
             description: doc.data.description,
+            pagePath: resolveDocsPagePath(doc.id),
             url: resolvePageUrl(resolveDocsPagePath(doc.id)),
             filePath: doc.filePath,
             source: doc.body,
         },
-        cacheKey: entryCacheKey(doc, assetsDigest),
+        cacheKey: entryCacheKey(
+            doc,
+            assetsDigest,
+            ...latestDocComponentsScope(doc.body, siblingsDigest, totalPlugins),
+        ),
     }))
 }
 
@@ -31,13 +40,22 @@ export async function getStaticPaths() {
  * real H1, then the source body with its relative links resolved.
  * to be used by AI or other tools that want to consume the markdown content directly.
  */
-export const GET: APIRoute = ({ props }) => {
-    const { title, h1, description, url, filePath, source } = props
+export const GET: APIRoute = async ({ props }) => {
+    const { title, h1, description, pagePath, url, filePath, source } = props
     const resolveLink = filePath ? latestDocLinkResolver(url, docSourceFile(filePath)) : undefined
-    return new Response(buildDocMarkdown({ title, h1, description, url }, source ?? "", resolveLink), {
-        status: 200,
-        headers: {
-            "Content-Type": "text/markdown; charset=utf-8",
+    const components = await loadLatestDocComponents(source, pagePath)
+    return new Response(
+        buildDocMarkdown(
+            { title, h1, description, url },
+            source ?? "",
+            resolveLink,
+            components,
+        ),
+        {
+            status: 200,
+            headers: {
+                "Content-Type": "text/markdown; charset=utf-8",
+            },
         },
-    })
+    )
 }

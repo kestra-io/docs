@@ -355,3 +355,5 @@ triggers:
 ```
 
 By default, the trigger checks all schedules in the current Tenant ([Multi-tenancy](../../../07.enterprise/02.governance/tenants/index.md) is an Enterprise feature) if no Namespace or Flow is specified.
+
+A Schedule trigger also gets stuck when the execution it started is ignored, with a Kill Switch of type **IGNORE** or an `--ignore-*` executor flag. The trigger stays locked until you unlock it by hand. See [Unlock triggers after ignoring executions](../index.mdx#unlock-triggers-after-ignoring-executions).

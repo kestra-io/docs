@@ -61,7 +61,9 @@ Kestra Cloud runs outside your cloud account, so it has no ambient identity ther
 2. Give your team the user's access key. They store it as secrets and set `accessKeyId`, `secretKeyId`, `stsRoleArn`, and `stsRoleExternalId` on the tasks, so each task run gets short-lived credentials for that role.
 3. Optionally, restrict the role to Kestra Cloud's IP addresses.
 
-Keyless access through OIDC federation is not available. Details: [Running from Kestra Cloud](../../../task-runners/04.types/04.aws-batch-task-runner/index.md#running-from-kestra-cloud) and the [AWS plugin](https://kestra.io/plugins/plugin-aws).
+Details: [Running from Kestra Cloud](../../../task-runners/04.types/04.aws-batch-task-runner/index.md#running-from-kestra-cloud) and the [AWS plugin](https://kestra.io/plugins/plugin-aws).
+
+**Keyless access:** Kestra can act as an [OIDC issuer](../../03.auth/oidc-issuer/index.md), so flows get short-lived AWS or Google Cloud credentials with no access key or service account key stored in Kestra. Available on request: [contact sales](https://kestra.io/demo).
 
 **Google Cloud:** create a service account with the roles the flows need, and give your team a JSON key for it. They store the key as a secret and set it as `serviceAccount` on the tasks. To act as another service account, they can also set `impersonatedServiceAccount`. Details: the [Google Cloud plugin](https://kestra.io/plugins/plugin-gcp).
 
@@ -69,12 +71,9 @@ Keyless access through OIDC federation is not available. Details: [Running from 
 
 ## Set up single sign-on
 
-Kestra Cloud supports single sign-on over OpenID Connect with Google, Microsoft Entra ID, Okta, and Keycloak. Other OpenID Connect providers are available on request.
+Kestra Cloud supports single sign-on over OpenID Connect. Google and Microsoft Entra ID (formerly Azure AD) can be set up in Console without Kestra's help. Okta, Keycloak, and other OpenID Connect providers are available on request: contact [Kestra support](mailto:support@kestra.io).
 
-**What you do:** contact [Kestra support](mailto:support@kestra.io) to set up single sign-on. Kestra sets it up with you in a short call. Before the call:
-
-1. Create an OpenID Connect application in your identity provider. Kestra gives you the redirect URL for your instance.
-2. Have the client ID, the client secret, and the issuer URL ready.
+**What you do:** create an OpenID Connect application in your identity provider, with `https://<your-instance>.kestra.cloud/oauth/callback/<provider>` as the redirect URL, where `<provider>` is `google` or `microsoft`. Then enter the client ID, client secret, and issuer URL in Console, or give them to the admin who manages your Kestra Cloud instance. See [Set up single sign-on](../06.console/index.md#set-up-single-sign-on).
 
 ### Users and roles
 

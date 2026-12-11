@@ -27,7 +27,7 @@ Modern [orchestration tools](../2024-09-18-what-is-an-orchestrator/index.md), ev
 
 **This is a fundamental architectural limitation.** These tools were designed around the assumption that orchestration means scheduling SQL transformations, so they track what happens between databases, not what happens between systems.
 
-This works well enough for transformation-heavy workflows where every step reads a table and writes another table. But production [data pipelines](../../docs/use-cases/01.data-pipelines/index.md) rarely stay that clean. A typical analytics workflow might:
+This works well enough for transformation-heavy workflows where every step reads a table and writes another table. But production [data pipelines](/data) rarely stay that clean. A typical analytics workflow might:
 
 1. Pull raw data from an external API
 2. Land it in a cloud storage bucket
@@ -123,7 +123,7 @@ If the external source schema changes, you can trace the impact downstream. If a
 
 ### 2. Infrastructure provisioning with resource tracking
 
-Many data teams do more than transform data; they also [provision the infrastructure](../../docs/use-cases/04.infrastructure/index.md) that holds it. When your platform team creates S3 buckets for different domains, those buckets become dependencies for downstream workflows.
+Many data teams do more than transform data; they also [provision the infrastructure](/infra-automation) that holds it. When your platform team creates S3 buckets for different domains, those buckets become dependencies for downstream workflows.
 
 ```yaml
 id: provision_team_buckets

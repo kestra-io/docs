@@ -154,6 +154,7 @@ Use the shared HTTP client for all outbound requests.
 - Must use Kestra's internal HTTP client from `io.kestra.core.http.client`, unless an official or well-maintained SDK is explicitly required — prefer the SDK over raw HTTP calls when one is specified.
 - Handle timeouts, non-2xx responses, and partial failures explicitly.
 - Guard against a null or empty response body before typed deserialization: a `200` with an empty body still reaches the mapper and throws a raw, unhelpful error. Default to an empty collection or fail with a clear `"empty response from <Service> API"` message, applied consistently across every call site that parses the same endpoint shape.
+- Never hand-roll a retry loop or use `io.kestra.core.utils.RetryUtils`. Tasks that expose `HttpConfiguration` get retry through `options.retry` (constant, exponential or random policy, plus `retryOn*` status codes and transport failures), available from Kestra 1.3.42 and 2.1. Core has no `Retry-After` hook, so a plugin that needs one documents the exception in its PR.
 - Log meaningful context without leaking secrets.
 
 ---
@@ -210,6 +211,25 @@ Keep new packages aligned with project conventions and metadata.
   - Implement it on the ticket-creating task **only**: tasks that comment on, search, update, or transition a ticket are not ticketing tasks.
   - The interface ships from Kestra `1.3.42` and `2.0.5`: bump `kestraVersion` in `gradle.properties` to at least that patch of the plugin's line if it is older, or the build fails to resolve the import.
   - Add no test asserting the class implements the interface — the catalog behavior is covered by the Kestra core tests.
+
+### Agent context files
+
+Every plugin, storage and secret repository carries three files at its root so AI agents get immediate context:
+
+- `AGENTS.md`: the real content, described below.
+- `CLAUDE.md` and `GEMINI.md`: identical, containing the single line `@AGENTS.md`.
+
+Write `AGENTS.md` for agents, not for people browsing docs: concise and factual, with real class names and package paths and no pasted blocks of source code. Never include real credentials, use `{{ secret('SECRET_NAME') }}` placeholders. Use this structure:
+
+1. `# <Repository Display Name>`
+2. `## What`: what the repository provides. For a plugin, the packages, the key tasks, triggers and conditions, and the external system it integrates with. For a storage or secret repository, the backend it implements.
+3. `## Why`: 1 to 3 sentences on the problem it solves and the Kestra use case it enables.
+4. `## How`: `### Architecture` (submodules, source packages, external APIs or SDKs, infrastructure and credential requirements), `### Key Plugin Classes` (fully qualified class names and their role), `### Project Structure` (a tree of the important directories and files). Add `### Important Commands` and `### Configuration` when they help an agent navigate the repository.
+5. `## Local rules`: repository-specific rules for agents, based on the implemented packages and classes and not on template README text.
+6. `## References`: the plugin developer guide and these contribution guidelines.
+7. `## Agents`: states that the repository is a Kestra plugin repository (prefixed `plugin-`, `storage-` or `secret-`) and that coding tasks must be delegated to the `kestra-plugins:developer` agent.
+
+Regenerate an outdated `AGENTS.md` instead of patching around it, and keep `CLAUDE.md` and `GEMINI.md` pointing to `@AGENTS.md`.
 
 ---
 

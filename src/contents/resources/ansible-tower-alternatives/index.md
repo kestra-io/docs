@@ -24,10 +24,10 @@ faq:
   - question: "How much does Red Hat Ansible Automation Platform cost?"
     answer: "Red Hat doesn't publish list prices for Ansible Automation Platform. Its pricing page says pricing varies with sizing and subscription choices and points to a quote, with Standard (9 AM to 5 PM) or Premium (24x7) support, and subscriptions are counted per managed node. As a public reference, Red Hat's listing on AWS Marketplace prices Ansible Automation Platform Premium at $19,250 for 12 months per pack of 100 managed nodes (November 2026). Kestra Enterprise isn't priced per managed node, and Kestra's open-source edition is free under Apache 2.0."
 resourceCtaOverride:
-  href: /blueprints/ansible-playbook-from-git
-  label: See your playbook run in Kestra
-  action: playbook
-  tagline: "Running Tower or the automation controller? Your playbooks run unchanged in Kestra."
+  href: /resources/migration/awx
+  label: Read the migration guide
+  action: guide
+  tagline: "Running Tower or the automation controller? Move your job templates to Kestra and keep your playbooks."
   taglineEnd: "Keep your playbooks. Replace the controller."
 ---
 
@@ -119,6 +119,8 @@ Ansible Tower concepts map to Kestra as follows:
 *   **Inventory → Files or Built at Run Time:** Inventories live in Git or Namespace Files, or are built inside the flow from NetBox or a Terraform output.
 *   **Workflow Template → Composable Flows:** Complex workflows are built using subflows, conditional logic (`If`, `Switch`), and `Pause` tasks for manual approvals.
 *   **Instance Groups → Worker Groups:** In the Enterprise Edition, worker groups route tasks to workers in a given network zone or data center.
+
+The [migration guide for Tower, AWX and AAP](/resources/migration/awx) shows how to move each of these objects, with both controllers running until cutover.
 
 Here is a Kestra flow that clones a Git repository and runs a playbook in check mode, waits for a manual approval when a person launches it, then applies the same playbook. The nightly schedule skips the approval step.
 

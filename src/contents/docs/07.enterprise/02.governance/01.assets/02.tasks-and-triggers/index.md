@@ -68,6 +68,7 @@ Filters such as `assetType` and `types` compare the full type string exactly. To
 | `namespace` | No | Only react to assets in this exact namespace. Child namespaces and Global assets don't match. |
 | `assetType` | No | Only react to assets of this exact type. |
 | `metadataQuery` | No | Only react to assets whose metadata matches. See [Metadata queries](#metadata-queries). |
+| `onlyOnChange` | No | Only react when `metadataQuery` is matched after a write and wasn't before it. Defaults to `false`. See [Start a flow only on a change](#start-a-flow-only-on-a-change). |
 
 Kestra emits each event in these situations:
 
@@ -78,7 +79,7 @@ Kestra emits each event in these situations:
 | `DELETED` | An asset is deleted or purged. |
 | `USED` | A task declares the asset as an input or an output. Kestra emits `USED` for every such task run, including failed ones. |
 
-An `UPDATED` event from a task carries the asset as the task declared it, not the merged stored asset. If the task leaves out `namespace` or a metadata key, the event doesn't have it either, so a trigger that filters on `namespace` or `metadataQuery` doesn't match. Declare the filtered fields on every output that should start the flow.
+An `UPDATED` event includes the asset as it's stored after the write, with its namespace and every metadata key, even when the task declared only some of them. An asset declared as a task output is written twice: when its task run starts, with the status `pending` or `updating`, and when it ends. Kestra emits an event both times, so without `onlyOnChange`, a flow can be started twice by one task run.
 
 The execution exposes the asset that matched as `trigger.asset`:
 
@@ -94,6 +95,7 @@ The execution exposes the asset that matched as `trigger.asset`:
 | `trigger.asset.updated` | When the asset was last written |
 | `trigger.asset.event` | Event that started the execution |
 | `trigger.asset.eventTime` | When the event occurred |
+| `trigger.asset.previous` | The asset before the write, with the same fields. Only set with `onlyOnChange`, and empty on `CREATED` |
 
 This flow starts whenever a staging `Table` asset in `company.data` is created or updated:
 
@@ -120,7 +122,42 @@ triggers:
         value: staging
 ```
 
-For a complete walkthrough, see [Run a flow when a table changes](../../../../15.how-to-guides/asset-event-triggers/index.md).
+For complete walkthroughs, see [Run a flow when a table changes](../../../../15.how-to-guides/asset-event-triggers/index.md) and [Trigger flows on each phase of a VM's lifecycle](../../../../15.how-to-guides/asset-vm-lifecycle-phases/index.md).
+
+### Start a flow only on a change
+
+:::badge{version=">=2.2" editions="EE,Cloud"}
+:::
+
+With `onlyOnChange: true`, the flow is started when `metadataQuery` is matched after a write and wasn't before it. Kestra doesn't start it again on later writes with the same matching values, such as an owner change or a TTL extension.
+
+- A task that declares the asset as an output is compared once, when its task run ends, with the asset from before the task run. Kestra doesn't start the flow on the write at the start of the task run, after a failed task run that restored the asset, or after a failed creation.
+- A write outside a task run, such as an update through the API, is compared with the asset before that write.
+- Two updates of the same asset at the same moment outside a task run, such as two API updates, are each compared with the same asset from before, so the flow can be started twice.
+
+It applies to `CREATED` and `UPDATED`. With `UPDATED` in `events`, `metadataQuery` is required. The asset from before the write is available as `trigger.asset.previous`. In [Trigger Flows on Each Phase of a VM's Lifecycle](../../../../15.how-to-guides/asset-vm-lifecycle-phases/index.md), a flow is started this way for each lifecycle phase.
+
+```yaml
+id: post_provisioning
+namespace: company.infra
+
+tasks:
+  - id: log_transition
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ trigger.asset.id }}: {{ trigger.asset.previous.metadata.phase }} → {{ trigger.asset.metadata.phase }}"
+
+triggers:
+  - id: phase_changed
+    type: io.kestra.plugin.ee.assets.EventTrigger
+    assetType: io.kestra.plugin.ee.assets.VM
+    events:
+      - UPDATED
+    metadataQuery:
+      - field: phase
+        type: EQUAL_TO
+        value: post-provisioning
+    onlyOnChange: true
+```
 
 ## FreshnessTrigger
 
@@ -293,7 +330,7 @@ Deleting an asset also deletes its asset-level TTL flows, `ttl_expiring_asset_<a
 
 ## Set
 
-[`io.kestra.plugin.kestra.ee.assets.Set`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.set) creates an asset.
+[`io.kestra.plugin.kestra.ee.assets.Set`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.set) creates an asset, or updates it when it already exists.
 
 | Property | Required | Description |
 | --- | --- | --- |
@@ -303,8 +340,11 @@ Deleting an asset also deletes its asset-level TTL flows, `ttl_expiring_asset_<a
 | `displayName` | No | Human-readable name |
 | `assetDescription` | No | Markdown description |
 | `metadata` | No | Map of metadata key-value pairs |
+| `failIfExists` | No | Defaults to `true`: the task fails when an asset with the same ID already exists. Set it to `false` to update the existing asset instead. |
 
-`Set` fails if an asset with the same ID already exists. To create or update an asset as part of the work that produces it, declare it in the producing task's [`assets.outputs`](../01.declare-assets/index.md#declare-inputs-and-outputs) instead. That path updates existing assets and records lineage, which `Set` doesn't.
+With `failIfExists: false`, `Set` creates the asset when it's missing and updates it otherwise, so the flow can run more than once. On an update, the fields you set replace the stored ones, the fields you omit keep their stored values, and metadata is merged key by key. A warning lists the metadata keys whose stored value changed. A [locked](../03.manage-assets/index.md#lock-an-asset) asset can't be updated, and the task fails until the lock is released.
+
+To create or update an asset as part of the work that produces it, declare it in the producing task's [`assets.outputs`](../01.declare-assets/index.md#declare-inputs-and-outputs) instead. That path also records lineage, which `Set` doesn't.
 
 ```yaml
 id: register_customers_table
@@ -313,6 +353,7 @@ namespace: company.data
 tasks:
   - id: register
     type: io.kestra.plugin.kestra.ee.assets.Set
+    failIfExists: false
     namespace: company.data
     assetId: analytics.customers_by_country
     assetType: io.kestra.plugin.ee.assets.Table
@@ -363,10 +404,13 @@ tasks:
 
 [`io.kestra.plugin.kestra.ee.assets.Delete`](/plugins/plugin-kestra/kestra-assets/io.kestra.plugin.kestra.ee.assets.delete) deletes one asset by its required `assetId`. Deleting an asset emits a `DELETED` event and removes the asset from the dependencies graph.
 
+By default, `Delete` fails when the asset doesn't exist. Set `failIfNotExists: false` to accept a missing asset: the task logs a warning and succeeds. Use it in cleanup flows that can run more than once.
+
 ```yaml
 - id: delete_asset
   type: io.kestra.plugin.kestra.ee.assets.Delete
   assetId: analytics.customers_by_country
+  failIfNotExists: false
 ```
 
 ## PurgeAssets
