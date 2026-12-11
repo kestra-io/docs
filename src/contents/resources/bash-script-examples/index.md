@@ -455,8 +455,9 @@ set -euo pipefail
 
 # Usage: ./single-instance.sh <command> [args...]
 # Skips the run if the previous one is still going.
-# /run/lock instead of /tmp, where any user can create the file first;
-# set LOCK_DIR if your user cannot write to /run/lock
+# Any user can create files in /tmp, and in /run/lock on Debian/Ubuntu.
+# On a shared server, or if your user cannot write to /run/lock (RHEL,
+# Fedora), set LOCK_DIR to a directory only your user can write
 lock_file="${LOCK_DIR:-/run/lock}/$(basename "$1").lock"
 
 exec 9>"$lock_file"
