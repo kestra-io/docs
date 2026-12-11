@@ -1,7 +1,16 @@
 ---
 import ResourceGrid from "~/components/resources/ResourceGrid.vue"
+import type { ResourceListItem } from "~/components/resources/getResources"
 
-const { resources, tag, metaTitles, hubTags, navigate } = Astro.props
+interface Props {
+    resources: (Omit<ResourceListItem, "date"> & { date?: string })[]
+    tag: string
+    metaTitles?: Record<string, string>
+    hubTags?: string[]
+    navigate?: boolean
+}
+
+const { resources, tag, metaTitles, hubTags, navigate }: Props = Astro.props
 ---
 
 <div class="resource-list">
