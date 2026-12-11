@@ -1,0 +1,82 @@
+---
+title: "Build a Self-Service Catalog in Kestra Infra with OpenTofu, Terraform, and Ansible"
+h1: Build Your Catalog with the Tools You Already Use
+description: Build the flows behind a Kestra Infra catalog entry with OpenTofu, Terraform, and Ansible, choose plugins for provisioning, configuration, networks, and storage, and follow one resource from request to decommission.
+sidebarTitle: Build Your Catalog
+icon: /src/contents/docs/icons/admin.svg
+editions: ["EE"]
+version: ">= 2.1.0"
+---
+
+import ChildCard from "~/components/docs/ChildCard.astro"
+
+Build the flows behind your catalog entries with the infrastructure tools you already use, and give teams a deployment they can manage on their own.
+
+A catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. The flow does the provisioning with a plugin, such as OpenTofu, Terraform, or Ansible, and declares what it created as a [deployment](../03.deployments/index.md) and its resources. From then on, its owners run day-2 actions and manage its lease from the deployment's page.
+
+## How the guides fit together
+
+The guides follow one PostgreSQL database through its life. Each guide builds on the flows of the one before:
+
+1. **Provision from the Catalog.** A team requests a database from the Catalog. OpenTofu plans it, the platform team approves the plan, and OpenTofu applies it. Kestra records a deployment with a lease. See [Provision a database from the Catalog with OpenTofu](./01.provision-from-the-catalog/index.md).
+2. **Run day-2 actions.** The owners give a user access to the database from the deployment's page, through an Ansible playbook. See [Run a day-2 action with Ansible](./02.day-2-actions-with-ansible/index.md).
+3. **Detect and fix drift.** A nightly flow compares each database with its configuration, opens a Case when they differ, and enables a **Reconcile drift** action. See [Detect and fix drift with OpenTofu](./03.detect-and-fix-drift/index.md).
+4. **Decommission on lease expiry.** Kestra reminds the owners before the lease ends, then destroys the database and marks the deployment destroyed. See [Decommission a deployment when its lease expires](./04.decommission-on-lease-expiry/index.md).
+
+A database keeps the examples small enough to run against one PostgreSQL server. The same flows work for VMs, clusters, or full environments: change the OpenTofu configuration and the asset types. Each guide ends with **Use your own tools**, which shows where to swap in the plugins below.
+
+## Choose a plugin by job
+
+Plugins marked EE require the [Enterprise Edition](../../07.enterprise/index.mdx).
+
+### Provision and configure
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [OpenTofu](/plugins/plugin-opentofu) | Run `tofu` commands in a container: `init`, `plan`, `apply`, `destroy`, and `show` |
+| [Terraform](/plugins/plugin-terraform) | Run `terraform` commands in a container |
+| [Terragrunt](/plugins/plugin-terragrunt) | Run `terragrunt` commands in a container |
+| [Spacelift](/plugins/plugin-spacelift) | Create, update, lock, and run stacks, and confirm, discard, or retry their runs. A trigger starts a flow when a stack's run reaches a state. |
+| [Ansible](/plugins/plugin-ansible) | Run playbooks with their Galaxy collections and Python packages, and capture each task's result as outputs |
+
+### Virtual machines and private cloud
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [VMware](/plugins/plugin-ee-vmware) (EE) | Create, clone, update, start, stop, and delete vCenter and ESXi VMs, manage snapshots, and convert between VMs and templates. Triggers start a flow on VM lifecycle events. |
+| [Nutanix](/plugins/plugin-ee-nutanix) (EE) | Create, clone, update, start, stop, and delete AHV VMs, manage snapshots, and convert between VMs and templates |
+| [Proxmox](/plugins/plugin-proxmox) | Manage VMs, containers, templates, snapshots, and backups, and read cluster resources and firewall rules |
+| [OpenStack](/plugins/plugin-openstack) | Create, clone, update, start, stop, and delete servers, and manage their snapshots |
+| [KVM](/plugins/plugin-kvm) | Create, update, start, stop, and delete VMs, and start a flow with a VM's state on each poll |
+| [HPE Morpheus](/plugins/plugin-ee-hpe) (EE) | Create, snapshot, and delete VMs, and read their status |
+| [Canonical MAAS](/plugins/plugin-ee-canonical) (EE) | Enlist, commission, deploy, and power on or off bare-metal machines |
+
+### Public cloud and containers
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [AWS](/plugins/plugin-aws) | Create and delete CloudFormation stacks, and run any `aws` CLI command |
+| [Google Cloud](/plugins/plugin-gcp) | Create, start, stop, and delete Compute Engine instances, and run any `gcloud` command |
+| [Azure](/plugins/plugin-azure) | Run any `az` CLI command |
+| [Kubernetes](/plugins/plugin-kubernetes) | Apply, patch, get, delete, and restart resources, and run a pod |
+| [Helm](/plugins/plugin-helm) | Upgrade, roll back, render, and uninstall releases, and start a flow when a release changes |
+| [Argo CD](/plugins/plugin-argocd) | Create, patch, sync, and delete applications, and read their status |
+
+### Networks, storage, and records
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [Infoblox](/plugins/plugin-ee-infoblox) (EE) | Allocate and release IP addresses, and manage DNS records and zones, DHCP reservations, and address blocks |
+| [phpIPAM](/plugins/plugin-phpipam) | Find the first free address or subnet, and manage addresses, subnets, VLANs, and VRFs |
+| [NetBox](/plugins/plugin-ee-netbox) (EE) | Create and update devices, assign IP addresses, and list sites, roles, and platforms |
+| [NetApp ONTAP](/plugins/plugin-ee-netapp) (EE) | Create, resize, and delete volumes, manage snapshots, and control replication |
+| [Pure Storage](/plugins/plugin-ee-purestorage) (EE) | Create, resize, and delete volumes, manage snapshots and pods, and start a flow on array alerts |
+| [Dell PowerStore](/plugins/plugin-ee-dellemc) (EE) | Create, resize, and delete volumes, manage snapshots and replication, and start a flow on array alerts |
+| [Veeam](/plugins/plugin-ee-veeam) (EE) | Start and stop backup jobs, mount restore points for file-level restore, start instant VM restores, and start a flow when a job completes |
+| [ServiceNow](/plugins/plugin-servicenow) | Create incidents, and create, read, update, or delete records in any table, such as change requests or configuration items |
+
+To bring existing infrastructure into the tenant instead of provisioning it, see [Import an existing inventory](../04.inventory/index.md#import-an-existing-inventory).
+
+## Guides
+
+<ChildCard />
