@@ -143,6 +143,9 @@ const parseField = (raw: string, spec: FieldSpec): ParsedField => {
             if (!/^\d+$/.test(stepPart) || Number(stepPart) === 0) {
                 throw new Error(`"/${stepPart}" is not a valid step in the ${spec.label} field`)
             }
+            if (Number(stepPart) > spec.max) {
+                throw new Error(`the step "/${stepPart}" is larger than the ${spec.label} field allows (${spec.max})`)
+            }
             step = Number(stepPart)
         }
 
@@ -159,9 +162,14 @@ const parseField = (raw: string, spec: FieldSpec): ParsedField => {
         } else if (rangePart.includes("-")) {
             const [a, b, more] = rangePart.split("-")
             if (more !== undefined || a === "" || b === "") throw new Error(`"${rangePart}" is not a valid range`)
-            start = resolveValue(a, spec)
-            end = resolveValue(b, spec)
-            if (start > end) throw new Error(`range "${rangePart}" goes backwards in the ${spec.label} field`)
+            const rangeValue = (token: string) =>
+                spec.key === "dayOfWeek" && token.toUpperCase() === "SUN" ? 7 : resolveValue(token, spec)
+            start = rangeValue(a)
+            end = rangeValue(b)
+            if (start > end) {
+                const hint = spec.key === "dayOfWeek" && a.toUpperCase() === "SUN" ? ": SUN counts as 7 in a range, use 0" : ""
+                throw new Error(`range "${rangePart}" goes backwards in the ${spec.label} field${hint}`)
+            }
         } else {
             start = resolveValue(rangePart, spec)
             // `5/15` means "from 5 to the end of the range, every 15".

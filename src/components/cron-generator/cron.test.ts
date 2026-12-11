@@ -23,6 +23,11 @@ describe("parseCron", () => {
         expect([...parse("0 0 * * 7").dayOfWeek.values]).toEqual([0])
     })
 
+    it("reads SUN as 7 in a day-of-week range", () => {
+        expect([...parse("0 0 * * FRI-SUN").dayOfWeek.values].sort()).toEqual([0, 5, 6])
+        expect(parseCron("0 0 * * SUN-TUE").error).toMatch(/SUN counts as 7/)
+    })
+
     it("expands nicknames", () => {
         const result = parseCron("@weekly")
         expect(result.ok).toBe(true)
@@ -46,6 +51,12 @@ describe("parseCron", () => {
         ["0 0 LW * *", 2],
         ["0 0 * * L", 4],
         ["0 0 * * 5#3", 4],
+        ["*/60 * * * *", 0],
+        ["0 */24 * * *", 1],
+        ["0 0 */32 * *", 2],
+        ["0 0 * */13 *", 3],
+        ["0 0 * * */8", 4],
+        ["0 0 * * SUN-TUE", 4],
     ])("rejects %s in field %i", (expression, field) => {
         const result = parseCron(expression)
         expect(result.ok).toBe(false)
