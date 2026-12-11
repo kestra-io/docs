@@ -129,6 +129,20 @@ tasks:
       **Owners to notify:** {{ outputs.map_impact.vars.owners | join(', ') }}
 
       **Flows that read these assets:** {{ outputs.map_impact.vars.flows | join(', ') }}
+
+outputs:
+  - id: case
+    type: STRING
+    value: "{{ outputs.open_case.url }}"
+  - id: locked_assets
+    type: STRING
+    value: "{{ outputs.map_impact.vars.downstream | join(', ') }}"
+  - id: owners
+    type: STRING
+    value: "{{ outputs.map_impact.vars.owners | join(', ') }}"
+  - id: reading_flows
+    type: STRING
+    value: "{{ outputs.map_impact.vars.flows | join(', ') }}"
 ```
 
 How it works:
@@ -137,6 +151,7 @@ How it works:
 - **`map_impact`** follows the asset's outbound `UPSTREAM_OF` relations, one level at a time, until it has every downstream asset. For each asset it reaches, it also collects the flows that read it, from its `CONSUMED_BY` relations, and reads the asset's `owner`. The Assets API returns one level of relations per call, which is why the walk runs in a script.
 - **`lock_downstream`** locks each downstream asset with [`Acquire`](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#acquire-and-release) for two hours. The affected asset itself isn't locked, so you can still repair it.
 - **`open_case`** links every affected asset to the Case and writes the owners and flows in its description.
+- **The flow `outputs`** keep the Case link, the locked assets, the owners, and the reading flows on the execution, for the App in [Start containment from an App](#start-containment-from-an-app).
 
 ## Run it
 
@@ -150,6 +165,71 @@ A lock protects Kestra's record of the asset. What it does to a task that writes
 - With the default `WARN`, the task still runs, so its query can change the table. Only the asset record isn't updated, and the task ends in `WARNING` with a log line saying the asset is already locked for writing.
 
 Once the source is repaired, release the locks so the pipelines can write again: unlock the assets from their detail page or with `DELETE /api/v1/{tenant}/assets/{id}/lock`, or let the two hours run out.
+
+## Start containment from an App
+
+During an incident, the person who has to contain it, such as an incident commander or an on-call engineer, may not use Kestra every day. An [App](../../07.enterprise/04.scalability/apps/index.md) gives them a single form: pick the asset and click **Contain**. Create this App in `company.ops`:
+
+```yaml
+id: contain-incident
+namespace: company.ops
+type: io.kestra.plugin.ee.apps.Execution
+flowId: assess_blast_radius
+displayName: Contain an incident
+description: Pick the asset at the center of an incident. Kestra locks everything downstream of it and opens a Case with the owners to notify.
+access:
+  type: PRIVATE
+
+layout:
+  - on: OPEN
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
+        content: "## Contain an incident\nPick the asset that received bad data or is being restored. Everything downstream of it is locked for two hours."
+      - type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionForm
+      - type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionButton
+        text: Contain
+
+  - on: CREATED
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Loading
+      - type: io.kestra.plugin.ee.apps.core.blocks.AutoRefresh
+
+  - on: RUNNING
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
+        content: Finding the downstream assets and locking them.
+      - type: io.kestra.plugin.ee.apps.core.blocks.Loading
+      - type: io.kestra.plugin.ee.apps.core.blocks.AutoRefresh
+
+  - on: SUCCESS
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Alert
+        style: SUCCESS
+        content: The downstream assets are locked for two hours, and a Case is open. Notify the owners below.
+      - type: io.kestra.plugin.ee.apps.execution.blocks.Outputs
+
+  - on: FAILURE
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Alert
+        style: ERROR
+        content: Containment failed. Check the errors below, or contact the platform team.
+      - type: io.kestra.plugin.ee.apps.execution.blocks.Logs
+        filter:
+          logLevel: ERROR
+```
+
+Each layout matches a stage of the execution:
+
+- **`OPEN`** shows the `asset` input, so the form offers the same searchable list of assets as the **Execute** dialog.
+- **`CREATED` and `RUNNING`** show progress while the flow walks the lineage and takes the locks. `AutoRefresh` switches the page when the stage changes.
+- **`SUCCESS`** shows the flow's outputs. The Case link appears as an **Open** button, next to the owners to notify and the assets that are now locked.
+- **`FAILURE`** shows only the error logs, so the responder sees what went wrong without the debug output.
+
+Open the App from **Apps**, pick `orders_db.public.orders`, and click **Contain**. Once the flow ends, the App shows the result:
+
+![The Contain an incident App after a run: a success message, the owners group:data-platform and group:finance, the reading flows, an Open button for the Case, and the locked assets warehouse.raw.orders and warehouse.mart.revenue](./ir-contain-incident-app.png)
+
+The `Assets` App block lists only the assets an execution declares in `assets.outputs`. This flow locks and links assets instead of declaring them, so the App shows them from the flow outputs.
 
 ## Use your own tools
 
@@ -165,4 +245,4 @@ Once the source is repaired, release the locks so the pipelines can write again:
 - [Prevent concurrent changes to a resource](../../15.how-to-guides/asset-locks/index.md): use locks during maintenance.
 - [Detect and refresh stale data](../../15.how-to-guides/asset-freshness/index.md): alert when an asset stops being updated.
 
-<!-- Live-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT, :8092): orders_pipeline (Log tasks with the assets block above) and refresh_revenue_dashboard created the lineage; assess_blast_radius on orders_db.public.orders returned downstream [warehouse.raw.orders, warehouse.mart.revenue], owners [group:data-platform, group:finance], flows [orders_pipeline, refresh_revenue_dashboard]; both downstream assets got EXECUTION locks for PT2H; the Case linked 3 assets. A rerun of orders_pipeline (default WARN, Log tasks) ended in WARNING with "asset is already locked until … for writing"; with assetFailureBehavior FAIL the task doesn't run (verified in the fail-early test). WARN still runs the task body, so the lock alone does not stop a real query. DELETE /assets/{id}/lock unlocked them. The test used an internal API URL, basic auth, and a Docker networkMode so the script container could reach Kestra, and a test-only Policy for kestraUrl/auth on Acquire and CreateCase. /relations and /dependencies both return one level per call. -->
+<!-- Live-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT, :8092): orders_pipeline (Log tasks with the assets block above) and refresh_revenue_dashboard created the lineage; assess_blast_radius on orders_db.public.orders returned downstream [warehouse.raw.orders, warehouse.mart.revenue], owners [group:data-platform, group:finance], flows [orders_pipeline, refresh_revenue_dashboard]; both downstream assets got EXECUTION locks for PT2H; the Case linked 3 assets. A rerun of orders_pipeline (default WARN, Log tasks) ended in WARNING with "asset is already locked until … for writing"; with assetFailureBehavior FAIL the task doesn't run (verified in the fail-early test). WARN still runs the task body, so the lock alone does not stop a real query. DELETE /assets/{id}/lock unlocked them. The test used an internal API URL, basic auth, and a Docker networkMode so the script container could reach Kestra, and a test-only Policy for kestraUrl/auth on Acquire and CreateCase. /relations and /dependencies both return one level per call. App re-verified 2026-12-11: the contain-incident App picked orders_db.public.orders from the ASSET input, the run succeeded, and the SUCCESS layout showed the four flow outputs, with the Case URL rendered as an Open button. The FAILURE layout wasn't exercised. Task outputs aren't available in App block content, hence the flow outputs. -->
