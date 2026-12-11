@@ -70,7 +70,7 @@ export interface ParsedField {
     raw: string
     parts: Part[]
     values: Set<number>
-    /** The field is `*` or `?`: no restriction at all. */
+    /** The field is `*`: no restriction at all. */
     any: boolean
 }
 
@@ -128,10 +128,10 @@ const parseField = (raw: string, spec: FieldSpec): ParsedField => {
         let start: number
         let end: number
         let all = false
-        if (rangePart === "*" || rangePart === "?") {
-            if (rangePart === "?" && spec.key !== "dayOfMonth" && spec.key !== "dayOfWeek") {
-                throw new Error(`"?" is only allowed in the day fields`)
-            }
+        if (rangePart === "?") {
+            throw new Error(`"?" is a Quartz and AWS extension, use * instead`)
+        }
+        if (rangePart === "*") {
             start = spec.min
             end = top
             all = true
@@ -151,8 +151,7 @@ const parseField = (raw: string, spec: FieldSpec): ParsedField => {
         for (let v = start; v <= end; v += step) values.add(spec.key === "dayOfWeek" && v === 7 ? 0 : v)
     }
 
-    const any = raw === "*" || raw === "?"
-    return { raw, parts, values, any }
+    return { raw, parts, values, any: raw === "*" }
 }
 
 export const parseCron = (input: string): CronResult => {
@@ -530,7 +529,7 @@ const questionMarkDays = (fields: ParsedCron): { dom: string; dow: string } | nu
     // Only one of the two day fields can carry a restriction.
     if (!dom.any && !dow.any) return null
     if (!dow.any) return { dom: "?", dow: dayOfWeekAsNames(dow) }
-    return { dom: dom.raw === "?" ? "*" : dom.raw, dow: "?" }
+    return { dom: dom.raw, dow: "?" }
 }
 
 const OR_NOTE =
