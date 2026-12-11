@@ -12,6 +12,8 @@ Operationalize SecOps benchmarks with Kestra.
 
 This how-to shows how to operationalize SecOps benchmarks with Kestra. You will download a CIS benchmark, store control recommendations as settings, and orchestrate compliance scans and automated remediation across multiple controls and teams.
 
+For the security plugins you can add to these flows, such as alert triggers and scanners, see [Security Automation](../../security-automation/index.mdx).
+
 ## Prerequisites
 
 - Access to the CIS benchmark for your target operating system (Ubuntu 24.04 LTS in this example)

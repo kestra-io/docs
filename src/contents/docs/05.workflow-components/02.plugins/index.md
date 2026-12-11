@@ -9,6 +9,8 @@ docId: plugins
 
 Plugins are the integrations that let flows connect to databases, APIs, file systems, queues, and runtime environments. Every task and trigger in Kestra is provided by a plugin. Browse the full catalog at [kestra.io/plugins](/plugins).
 
+For the security plugins grouped by job, such as detection and response or code scanning, see [Security Automation](../../security-automation/index.mdx).
+
 ## Plugin categories
 
 Plugins come in three categories:

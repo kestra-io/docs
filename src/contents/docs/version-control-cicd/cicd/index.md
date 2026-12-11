@@ -186,3 +186,4 @@ terraform apply -auto-approve   # Deploy your flows automatically
 - [Azure DevOps](./05-azure-devops/index.md)
 - [Bitbucket Pipes](./06.bitbucket-pipes/index.md)
 - [`kestractl` reference](../../kestra-cli/kestractl/index.md)
+- [Gate deployments on Trivy scan findings](../../security-automation/01.trivy-scan-gate/index.md)
