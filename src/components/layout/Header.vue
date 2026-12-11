@@ -1413,8 +1413,8 @@
                 }
             }
 
-            // Pages that set body[data-header-clean] (the homepage) get a
-            // quieter menu: a plain opaque bar, with a hairline once scrolled
+            // The clean menu (body[data-header-clean], every page unless it
+            // opts out): a plain opaque bar, with a hairline once scrolled
             // instead of the blur, a smaller logo, flat buttons and a bare
             // GitHub star count.
             // The even menu icon is the clean menu's only.
