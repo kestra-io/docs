@@ -9,6 +9,8 @@ version: ">= 1.2.0"
 
 Checks are flow-level assertions evaluated against inputs before an execution is created. Each check defines a boolean `when` expression and a `message` to display when the expression evaluates to false.
 
+For checks combined with assertions and asset failure behavior to stop bad runs, see [Fail early to prevent incidents](../../incident-response/04.fail-early/index.md).
+
 ## Properties
 
 | Property | Required | Default | Description |
