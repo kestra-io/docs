@@ -10,11 +10,13 @@ author:
 image: ./main.webp
 ---
 
+An engineer at TotalEnergies who runs Kestra Enterprise asked me a question this week: can new internal APIs reach their agents without someone writing an MCP tool for each endpoint, and only after a person approves them?
+
 Teams that give agents access to internal APIs usually start by writing MCP tools by hand, one per endpoint. That holds up for five endpoints. The API teams keep shipping though, and after a few releases nobody can say which operations agents can call, who agreed to it, or whether each tool still matches the API.
 
-New APIs and new operations should show up as candidates without anyone writing them. Each candidate runs in dev before a person looks at it, and an agent can call it only after that person approves, with the decision kept on record.
+New APIs and new operations should show up as candidates without anyone writing them. Each candidate runs in dev before a person looks at it, and an agent can call it only after that person approves, with the decision kept on record. This post builds that loop.
 
-This post builds that loop with [MCP Flows](/docs/ai-orchestration/mcp-server), [MCP tool triggers](/docs/workflow-components/triggers/mcp-tool-trigger), [Approvals](/docs/enterprise/governance/approvals), and [Assets](/docs/enterprise/governance/assets) in Kestra Enterprise. The API is an internal Platform API with a service catalog, deployments, incidents, on-call rotations, and certificates. The agent is Claude, connected over MCP. The rules are the ones a platform team would write down:
+It uses [MCP Flows](/docs/ai-orchestration/mcp-server), [MCP tool triggers](/docs/workflow-components/triggers/mcp-tool-trigger), [Approvals](/docs/enterprise/governance/approvals), and [Assets](/docs/enterprise/governance/assets) in Kestra Enterprise. The API is an internal Platform API with a service catalog, deployments, incidents, on-call rotations, and certificates. The agent is Claude, connected over MCP. The rules are the ones a platform team would write down:
 
 - a new API in the company's API registry joins the catalog only after a reviewer approves it
 - a new operation, or one whose contract changed, becomes a candidate tool within the hour
