@@ -124,7 +124,7 @@ Each customer instance is isolated from the others. Traffic to the UI and API is
 - [Security overview](https://hs.kestra.io/hubfs/kestra-security-overview-enterprise-edition.pdf) (2-page PDF)
 - [Kestra security](https://kestra.io/security)
 
-To report a vulnerability, email [security@kestra.io](mailto:security@kestra.io).
+To report a vulnerability, open a [GitHub security advisory](https://github.com/kestra-io/kestra/security/advisories/new) or email [security@kestra.io](mailto:security@kestra.io).
 
 ## Get help
 
