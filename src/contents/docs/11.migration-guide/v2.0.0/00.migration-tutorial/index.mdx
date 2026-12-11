@@ -423,7 +423,7 @@ After `kestra-migrate`, grep for patterns the tool does not rewrite and fix them
 :::alert{type="info"}
 Two AI options can help with the manual rewrites in this step:
 
-- **[`kestra-upgrade` agent skill](../../../develop-with-ai/03.agent-skills/index.md#kestra-upgrade)**: runs a pre-flight audit and writes a readiness report and an upgrade plan without changing anything. After you reply `apply`, it runs `kestra-migrate`, then shows each rewrite the CLI can't make (`ForEach` and `ForEachItem`, trigger `conditions`, `pluginDefaults`) as a diff and applies it after you confirm. Install it from [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills), open your coding agent in your flows directory, and ask: "Scan ./flows and migrate what is needed before upgrading to Kestra 2.0."
+- **[`upgrading-instances` agent skill](../../../develop-with-ai/03.agent-skills/index.md#upgrading-instances)**: runs a pre-flight audit and writes a readiness report and an upgrade plan without changing anything. After you reply `apply`, it runs `kestra-migrate`, then shows each rewrite the CLI can't make (`ForEach` and `ForEachItem`, trigger `conditions`, `pluginDefaults`) as a diff and applies it after you confirm. Install it from [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills), open your coding agent in your flows directory, and ask: "Scan ./flows and migrate what is needed before upgrading to Kestra 2.0."
 
 - **[AI Copilot](../../../develop-with-ai/01.ai-copilot/index.md)** — available directly in the Kestra UI. Open the flow editor, switch to Edit mode, and describe the migration: "Rewrite this flow to replace ForEach with Loop". The Copilot rewrites the YAML in place and waits for your confirmation before saving.
 :::

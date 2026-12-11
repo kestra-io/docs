@@ -138,7 +138,7 @@ GitLab CI and Bitbucket Pipelines run `kestractl` in the `kestra/kestractl` imag
 
 ### Generate a pipeline with a coding agent
 
-The [`kestra-cicd` agent skill](../../develop-with-ai/03.agent-skills/index.md#kestra-cicd) has your coding agent write a GitHub Actions, GitLab CI, or Jenkins pipeline for your repository. The pipeline validates flows on pull requests, deploys them on merge, and keeps production behind a manual approval.
+The [`setting-up-cicd` agent skill](../../develop-with-ai/03.agent-skills/index.md#setting-up-cicd) has your coding agent write a GitHub Actions, GitLab CI, or Jenkins pipeline for your repository. The pipeline validates flows on pull requests, deploys them on merge, and keeps production behind a manual approval.
 
 ### Deploy flows with Terraform
 
