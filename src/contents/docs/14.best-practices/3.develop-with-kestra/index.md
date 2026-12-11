@@ -6,101 +6,92 @@ icon: /src/contents/docs/icons/best-practices.svg
 description: Choose how to isolate development from production in Kestra, connect your coding agent, editor, or the UI to a remote dev instance or tenant, then test and promote flows.
 ---
 
-Build and test flows on a remote development instance or tenant, from a coding agent, an editor, or the Kestra UI, then move them to production.
+Grow your development setup in three stages, from one shared instance to separate environments with a promotion step, and connect a coding agent, an editor, or the Kestra UI at every stage.
 
-You develop on your own machine, but you connect to a Kestra instance that your team shares instead of a local install, so everyone tests against the same plugins and configuration.
+Each stage adds one capability to the one before. Start simple, and move up only when a stage fixes a problem you actually have. A regulated company that keeps development and production fully apart and a small team that works on one instance can both follow this guide.
 
-This guide helps you choose a setup. It doesn't impose one: a regulated company that keeps development and production fully apart and a small team that works close to production can both follow it.
+## Choose a stage
+
+| Stage | What you add | Git | Tenants or instances | Editions |
+|---|---|---|---|---|
+| [1. Shared namespace hierarchy](#stage-1-shared-namespace-hierarchy) | Personal and team namespaces, revisions and drafts, and namespace permissions | No | 1 | All. Namespace permissions need the Enterprise Edition. |
+| [2. Add Git sync](#stage-2-add-git-sync) | Git as the source of truth, with review in pull requests | Yes | 1 | All |
+| [3. Add promotion across environments](#stage-3-add-promotion-across-environments) | A separate development tenant or instance, a read-only production, and a promotion step | Yes, or Promote | 2 or more | All. Tenants need the Enterprise Edition or Cloud, and Promote the Enterprise Edition. |
+
+You can skip a stage. A team that already runs separate environments can start at stage 3.
+
+### Stage 1: Shared namespace hierarchy
+
+Everyone works on one instance. Each developer gets a personal namespace, such as `dev.alex`, and finished flows move to a team namespace, such as `company.payments`.
+
+Keep personal namespaces outside the team namespaces. In the Enterprise Edition, a child namespace inherits the [secrets](../../06.concepts/04.secret/index.md#namespace-inheritance), [variables](../../07.enterprise/02.governance/07.namespace-management/index.md), and [Policies](../../07.enterprise/02.governance/policies/index.md) of its parents, so a flow in `company.payments.alex` would read the production secrets of `company.payments`. Put shared settings on the team namespace, where every flow of the team inherits them.
+
+Two features make changes safer on a shared instance:
+
+- **Revisions.** Kestra keeps every [revision](../../06.concepts/03.revision/index.md) of a flow, so you can compare a change and restore an earlier version.
+- **Drafts.** To change a flow that's already in production, click **Save draft** in the flow editor. A draft revision isn't live: triggers, other flows, and the **Execute** button keep running the published revision while you test the draft in the [Playground](../../09.ui/10.playground/index.md). Click **Publish** when the change is ready. While the latest revision is a draft, [Flow triggers](../../05.workflow-components/07.triggers/02.flow-trigger/index.md) don't start the flow, so publish soon after you test.
+
+In the Enterprise Edition, use [RBAC](../../07.enterprise/03.auth/rbac/index.md) to limit who can change each namespace. Bind each group to its namespaces with the Launcher role or a custom role that only holds namespace-level permissions. See [Namespace bindings](../../07.enterprise/03.auth/rbac/index.md#namespace-bindings). [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) limit which flows can call a namespace.
+
+**Move up when:**
+
+- A change saved to a team namespace broke a running schedule, or you want a review before a change reaches a team namespace.
+- You need an audit trail and a backup of your flows outside Kestra.
+- You want to edit flows in an editor or with a coding agent, and keep them in a repository.
+
+### Stage 2: Add Git sync
+
+Git keeps the history of every change to the team namespaces, outside Kestra. Choose where people edit:
+
+- **In the UI.** A [system flow](../../06.concepts/system-flows/index.md) with the [`PushFlows`](../../version-control-cicd/04.git/index.md#git-pushflows-and-pushnamespacefiles) task commits the changes of a namespace to a branch on a schedule. Every change gets a reviewable history, but it's already live when the pull request opens.
+- **In Git.** Git is the source of truth, and a pull request is the review before a change goes live. People edit in an editor or with a coding agent and open a pull request. When it merges, CI deploys the flows with `kestractl flows deploy`, or a flow with the [`SyncFlows`](../../version-control-cicd/04.git/index.md#git-syncflows-and-syncnamespacefiles) task applies them from Git. Run `kestractl flows validate` on each pull request. The [GitHub Actions](../../version-control-cicd/cicd/01.github-action/index.md) for Kestra run `kestractl` for you, and the [CI/CD](../../version-control-cicd/cicd/index.md) pages cover GitLab, Azure DevOps, Bitbucket, and Terraform.
+
+To sync namespace files, such as scripts, use `SyncNamespaceFiles` and `PushNamespaceFiles`. To sync flows and namespace files together, use [`NamespaceSync`](../../version-control-cicd/04.git/index.md#git-tenantsync-and-namespacesync).
+
+When Git is the source of truth, deploy flows with the [`system.readOnly`](../../06.concepts/system-labels/index.md#systemreadonly) label. Nobody can then edit them in the UI and lose the change at the next deployment.
+
+**Move up when:**
+
+- Production must be isolated from development: different secrets, workers, or network.
+- Your compliance rules require a change gate that nobody can bypass from the UI.
+- You want to test a Kestra upgrade, a plugin version, or a configuration change before production gets it.
+
+### Stage 3: Add promotion across environments
+
+Development and testing happen in a separate environment. Production is read-only in the UI, and it changes only through a promotion step.
+
+**Choose the development environment:**
+
+- **A development tenant** (Enterprise Edition, Cloud). A [tenant](../../07.enterprise/02.governance/tenants/index.md) has its own flows, namespaces, roles, secrets, and settings, and flows in one tenant can't call flows or read secrets in another. Because each tenant has its own namespaces, a flow keeps the same namespace in development and production. Tenants share their instance, so an outage of the instance stops every tenant on it. Keep production on its own instance when you can.
+- **A development instance** (all editions). A separate Kestra instance shares no database, workers, or secrets with production. Deploy it on infrastructure your team can reach, such as a [Kubernetes cluster](../../02.installation/03.kubernetes/index.md), and keep its Kestra version, plugins, and configuration in step with production. Inside it, use the namespace hierarchy from stage 1.
+
+**Lock down production:**
+
+- In the Enterprise Edition, give people the Viewer role on the production tenant, so they can follow executions but not change flows, and let CI deploy with an [API token](../../07.enterprise/03.auth/api-tokens/index.md) of a [service account](../../07.enterprise/03.auth/service-accounts/index.md).
+- In the open-source edition, restrict access to the production instance to administrators and your CI system.
+- Don't run a `PushFlows` system flow in production. Changes come from Git.
+
+**Choose the promotion step:**
+
+- **A pull request between branches.** Development deploys from `main`, and production from a protected `prod` branch with required reviews. Merging a pull request from `main` into `prod` promotes the change, and CI deploys it with `kestractl` to the production tenant or instance.
+- **[`TenantSync`](../../version-control-cicd/04.git/index.md#git-tenantsync-and-namespacesync).** Sync a whole tenant with Git, and promote environments through pull requests.
+- **[Promote](../../07.enterprise/02.governance/promote/index.md)** (Enterprise Edition). Move flows to production from the UI, with a diff review and a confirmation.
+
+## Stages by edition
+
+- **Open-source edition:** all three stages, with a separate instance for each environment at stage 3. Namespace permissions, tenants, and Promote need the Enterprise Edition. Secrets are [environment variables](../../06.concepts/04.secret/index.md#secrets-in-open-source) shared by the whole instance, so personal namespaces don't isolate them.
+- **Self-hosted Enterprise Edition:** one development instance is included with your license at no extra cost. Use it at stage 3, as a separate development instance or to host development tenants.
+- **Kestra Cloud:** stages 1 and 2 work on your tenant. At stage 3, develop on an additional tenant or an additional instance. Each Cloud instance includes one tenant, and you can add tenants in your plan. See [Billing](../../07.enterprise/06.cloud/05.billing/index.md). Additional instances are available from sales. Cloud has no local development option.
 
 ## Choose how you work
 
-Pick the path that matches how you build flows. Each one connects to the same development environment.
+Each way of working fits every stage. Connect it to the namespace, tenant, or instance you develop on, with an [API token](../../07.enterprise/03.auth/api-tokens/index.md) for each environment, or basic authentication in the open-source edition.
 
 | You work... | Main tools | Start with |
 |---|---|---|
 | With a coding agent, such as Claude Code, Cursor, or Codex | Agent Skills, the Docs MCP Server, the Kestra MCP Server, `kestractl` | [Coding agent](#with-a-coding-agent) |
 | In an editor, such as VS Code or a JetBrains IDE | The Kestra extension or plugin, `kestractl` | [Editor](#in-an-editor) |
 | In the Kestra UI | The flow editor, Playground, and AI Copilot | [Kestra UI](#in-the-kestra-ui) |
-
-## Choose a stage
-
-Set up development in stages. Each stage adds one capability to the one before. Move to the next stage when the **Move on when** criteria of your current stage apply to you, and stop at the one that covers your needs.
-
-| Stage | What you add | Git | Separate development environment | Editions |
-|---|---|---|---|---|
-| [1. One instance, separate namespaces](#stage-1-one-instance-separate-namespaces) | Development namespaces next to production, with draft and published revisions | No | No | All |
-| [2. Git and CI/CD](#stage-2-git-and-cicd) | Flows in Git, deployed by CI, and read-only in production | Yes | No | All |
-| [3. Development tenant](#stage-3-development-tenant) | Separate flows, secrets, and roles for development | Optional | A tenant | Enterprise Edition, Cloud |
-| [4. Development instance](#stage-4-development-instance) | Nothing shared between development and production | Optional | An instance | All |
-
-A team can skip a stage. For example, a team that keeps strict separation for compliance can start at stage 4, and a team with one developer can stay at stage 1.
-
-### Stage 1: One instance, separate namespaces
-
-Give each developer or project its own namespace, such as `company.team.dev_alex`, on the instance where you work, and move flows to the production namespace when they're ready. Small teams often start this way on their production instance.
-
-This is the lightest setup. It isn't isolation: other users can see the namespace, and a flow or [system flow](../../06.concepts/system-flows/index.md) can interact with flows in it by mistake. Kestra keeps every [revision](../../06.concepts/03.revision/index.md) of a flow, so you can compare a change and restore an earlier version.
-
-To change a flow that's already in production, click **Save draft** in the flow editor. A draft revision isn't live: triggers, other flows, and the **Execute** button keep running the published revision while you test the draft in the [Playground](../../09.ui/10.playground/index.md). Click **Publish** when the change is ready. While the latest revision is a draft, [Flow triggers](../../05.workflow-components/07.triggers/02.flow-trigger/index.md) don't start the flow, so publish soon after you test. In the Enterprise Edition, [RBAC](../../07.enterprise/03.auth/rbac/index.md) bindings and [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) limit who can see a namespace and which flows can call it.
-
-**Move on when:**
-
-- Someone changed a production flow by mistake, or you want a review before a change reaches production.
-- You want the history of your flows outside Kestra, for audit or backup.
-- You want to edit flows in an editor or with a coding agent, and keep them in a repository.
-
-### Stage 2: Git and CI/CD
-
-Keep flows in a Git repository, and let your CI system deploy them. A pull request becomes the review step, and once production is read-only, the CI pipeline is the only way to change it.
-
-- **Validate and deploy from CI.** On each pull request, run `kestractl flows validate`. When it merges, run `kestractl flows deploy`. The [GitHub Actions](../../version-control-cicd/cicd/01.github-action/index.md) for Kestra run `kestractl` for you, and the [CI/CD](../../version-control-cicd/cicd/index.md) pages cover GitLab, Azure DevOps, Bitbucket, and Terraform.
-- **Keep production read-only.** Deploy flows with the [`system.readOnly`](../../06.concepts/system-labels/index.md#systemreadonly) label to disable editing in the UI. In the Enterprise Edition, give developers a role that can't edit the production namespaces, and let a [service account](../../07.enterprise/03.auth/service-accounts/index.md) used by CI deploy to them.
-- **Author in the UI if you prefer.** Developers can keep building in the UI, and a flow with the [`PushFlows` or `NamespaceSync`](../../version-control-cicd/04.git/index.md) task commits their changes to Git, where the pull request starts.
-
-At this stage, development and production can still share one instance, with development in its own namespaces.
-
-**Move on when:**
-
-- Flows under development must not reach production secrets, data, or systems.
-- Developers or teams need their own roles and settings.
-- You want a flow to keep the same namespace in development and production.
-
-### Stage 3: Development tenant
-
-Create a development tenant, or one tenant per developer. A [tenant](../../07.enterprise/02.governance/tenants/index.md) has its own flows, namespaces, roles, secrets, and settings, and users only see the tenants they're added to. Flows in one tenant can't call flows or read secrets in another. Because each tenant has its own namespaces, a flow keeps the same namespace in development and production.
-
-Tenants share the resources of their instance, so if it goes down, every tenant goes down with it. Keep production on its own instance when you can, and use tenants to separate developers or teams on the development instance.
-
-To move flows to production, keep the Git and CI/CD setup from stage 2 with one deployment per tenant, or use [Promote](../../07.enterprise/02.governance/promote/index.md) to move flows with a diff review and a confirmation.
-
-**Move on when:**
-
-- An outage of, or load on, the development environment must never affect production.
-- Your security or compliance rules require separate infrastructure for production.
-- You want to test a Kestra upgrade, a plugin version, or a configuration change before production gets it.
-
-### Stage 4: Development instance
-
-Run a separate Kestra instance for development. It shares no database, workers, or secrets with production. This is the strictest setup. Deploy it on infrastructure your team can reach, such as a [Kubernetes cluster](../../02.installation/03.kubernetes/index.md), and keep it apart from production workloads. Inside it, you can still give developers their own namespaces, or their own tenants in the Enterprise Edition.
-
-A second instance is more to run: keep its Kestra version, plugins, and configuration in step with production, so a flow that works in development works in production.
-
-To move flows to production:
-
-- **One branch per environment.** CI deploys the `dev` branch to the development instance and the `main` branch to production, so merging into `main` is the promotion step.
-- **[`TenantSync`](../../version-control-cicd/04.git/index.md#git-tenantsync-and-namespacesync).** Back up a whole tenant to Git, and promote environments through pull requests.
-- **[Promote](../../07.enterprise/02.governance/promote/index.md)** (Enterprise Edition). Move flows to the production instance from the UI, with a diff review and a confirmation.
-
-## Self-hosted Enterprise Edition and Cloud
-
-The setups available to you depend on how you run Kestra:
-
-- **Self-hosted Enterprise Edition:** one development instance is included with your license at no extra cost. Use it for stage 3 or 4: as a separate development instance, or to host development tenants.
-- **Kestra Cloud:** develop on a development tenant or on an additional instance. Each Cloud instance includes one tenant, and you can add tenants in your plan. See [Billing](../../07.enterprise/06.cloud/05.billing/index.md). Additional instances are available from sales. Cloud has no local development option.
-
-## Connect your tools to the development environment
-
-Each path below connects to the development environment of your stage. Create an [API token](../../07.enterprise/03.auth/api-tokens/index.md) for each environment, or use basic authentication in the open-source edition.
 
 ### With a coding agent
 
@@ -109,9 +100,9 @@ A coding agent writes flows, validates them against your instance, deploys them,
 1. Install [Agent Skills](../../develop-with-ai/03.agent-skills/index.md) in your agent. They teach it to write valid flows and to operate Kestra with `kestractl`.
 2. Connect the [Docs MCP Server](../../develop-with-ai/02.kestra-mcp-resources/index.md) so the agent looks up plugin schemas and docs instead of guessing.
 3. Configure [`kestractl`](../../kestra-cli/kestractl/index.md) with a context for each environment, as shown in [In an editor](#in-an-editor).
-4. To let the agent read and change resources on your instance directly, connect it to the [Kestra MCP Server](../../develop-with-ai/05.kestra-mcp-server/index.md) of the development instance. An administrator enables the server in the instance configuration.
+4. To let the agent read and change resources on your instance directly, connect it to the [Kestra MCP Server](../../develop-with-ai/05.kestra-mcp-server/index.md) of the instance you develop on. An administrator enables the server in the instance configuration.
 
-The typical loop uses one connection to development and one to production. The agent iterates on development until the flow works, then deploys it to production through the [path to production](#move-to-production) of your stage. Use the Kestra MCP Server `instructions` setting to tell the agent what it may do on each instance.
+The agent iterates in your development namespace, tenant, or instance until the flow works, then the flow reaches production through the [path to production](#move-to-production) of your stage. From stage 2, that path is a pull request, so the agent can open it instead of deploying. Use the Kestra MCP Server `instructions` setting to tell the agent what it may do on each instance.
 
 To expose your own flows to an agent as tools, see [MCP Flows](../../ai-orchestration/03.mcp-server/index.md). For a full walkthrough, see the [Claude Code quickstart](../../claude-code-quickstart/index.mdx).
 
@@ -130,36 +121,33 @@ kestractl flows deploy ./flows --namespace company.team
 kestractl config use prod
 ```
 
-The `dev` context is the default, so commands run against the development instance. `config use prod` makes `prod` the default for later commands.
+The `dev` context is the default, so commands run against development. `config use prod` makes `prod` the default for later commands.
 
 ### In the Kestra UI
 
-Open the development instance or tenant in your browser and build flows in the [flow editor](../../09.ui/01.flows/index.md). [AI Copilot](../../develop-with-ai/01.ai-copilot/index.md) drafts flows from a description, and [Playground](../../09.ui/10.playground/index.md) runs them task by task.
+Open the instance or tenant you develop on and build flows in the [flow editor](../../09.ui/01.flows/index.md). [AI Copilot](../../develop-with-ai/01.ai-copilot/index.md) drafts flows from a description, and [Playground](../../09.ui/10.playground/index.md) runs them task by task.
 
 ## Test and debug
 
-Test on the development environment before anything reaches production:
+Test before anything reaches production:
 
 - **[Playground](../../09.ui/10.playground/index.md):** run a flow up to any task, inspect its outputs, and rerun one task without rerunning the ones before it.
 - **[Replay](../../15.how-to-guides/replay/index.md):** rerun a failed execution from the task that failed, after you fix the flow.
 - **[Unit tests](../../07.enterprise/02.governance/unit-tests/index.md) (Enterprise Edition):** check a flow's behavior with fixtures and assertions, and run the tests in CI.
 
-### Secrets and credentials in development
+### Keep environment values out of flows
 
-Keep development and production secrets apart. Give the development environment its own secrets, pointing to test systems, so a flow under development can't write to production systems. See [Choosing where to store sensitive and shared values](../10.credentials-vs-secrets-vs-kv-store/index.md).
-
-Reproducing a production failure sometimes needs the production context: the same inputs, files, and access to the same systems.
+A flow should run unchanged in development and production. Read the values that differ between environments with [`secret()`](../../06.concepts/04.secret/index.md), the [KV Store](../../06.concepts/05.kv-store/index.md), or [namespace variables](../../07.enterprise/02.governance/07.namespace-management/index.md) in the Enterprise Edition, and give each environment its own values, pointing to test systems in development. A flow under development then can't write to production systems. See [Choosing where to store sensitive and shared values](../10.credentials-vs-secrets-vs-kv-store/index.md).
 
 ## Move to production
 
-Each stage moves flows to production its own way. See [Dev to Prod](../1.from-dev-to-prod/index.md) for the details of each path.
-
 | Stage | Paths to production |
 |---|---|
-| 1. One instance, separate namespaces | Copy or move the flow to the production namespace, or deploy it with `kestractl` |
-| 2. Git and CI/CD | A pull request, then CI deploys with `kestractl` |
-| 3. Development tenant | Git and CI/CD, one deployment per tenant, or [Promote](../../07.enterprise/02.governance/promote/index.md) |
-| 4. Development instance | One branch per environment, [`TenantSync`](../../version-control-cicd/04.git/index.md#git-tenantsync-and-namespacesync), or [Promote](../../07.enterprise/02.governance/promote/index.md) |
+| 1. Shared namespace hierarchy | Publish the draft, or move the flow from your personal namespace to the team namespace |
+| 2. Add Git sync | A pull request, then CI deploys with `kestractl` or `SyncFlows` applies it |
+| 3. Add promotion across environments | A pull request into the `prod` branch, `TenantSync`, or [Promote](../../07.enterprise/02.governance/promote/index.md) |
+
+See [Dev to Prod](../1.from-dev-to-prod/index.md) for the details of each path.
 
 ## Edit in production
 
