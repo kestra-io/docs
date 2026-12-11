@@ -84,7 +84,13 @@
             </div>
             <div v-if="builder.mode === 'weekly'" class="days" role="group" aria-label="Days of the week">
                 <label v-for="(day, index) in WEEKDAYS" :key="day" :class="{ checked: builder.days.includes(index) }">
-                    <input v-model="builder.days" type="checkbox" :value="index" @change="applyBuilder" />
+                    <input
+                        v-model="builder.days"
+                        type="checkbox"
+                        :value="index"
+                        :disabled="builder.days.length === 1 && builder.days.includes(index)"
+                        @change="applyBuilder"
+                    />
                     {{ day }}
                 </label>
             </div>
@@ -594,6 +600,10 @@
             &:has(input:focus-visible) {
                 outline: 2px solid var(--ks-border-active);
                 outline-offset: 2px;
+            }
+
+            &:has(input:disabled) {
+                cursor: default;
             }
         }
 
