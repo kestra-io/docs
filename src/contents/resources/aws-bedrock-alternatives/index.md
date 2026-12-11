@@ -167,7 +167,7 @@ tasks:
           type: io.kestra.plugin.ai.provider.GoogleVertexAI
           projectId: "{{ secret('GCP_PROJECT_ID') }}"
           serviceAccount: "{{ secret('GCP_SERVICE_ACCOUNT_JSON') }}"
-          location: us-central1
+          location: global
           modelName: gemini-3.8-flash
         messages:
           - type: SYSTEM
@@ -222,7 +222,7 @@ tasks:
         - type: io.kestra.plugin.ai.provider.GoogleVertexAI
           projectId: "{{ secret('GCP_PROJECT_ID') }}"
           serviceAccount: "{{ secret('GCP_SERVICE_ACCOUNT_JSON') }}"
-          location: us-central1
+          location: global
           modelName: gemini-3.8-flash
     messages:
       - type: SYSTEM
