@@ -45,6 +45,11 @@ export const CHARACTER_ROWS = [
         meaning: "A step, counted from the start of the range",
         example: "<code>*/15</code> in minute: 0, 15, 30, 45. <code>5/15</code>: 5, 20, 35, 50",
     },
+    {
+        character: "L",
+        meaning: "The last day of the month, in day of month only. Kestra, Quartz, Spring and AWS accept it, crontab does not",
+        example: "<code>L</code>: the last day. <code>L-2</code>: two days before it",
+    },
 ]
 
 export const NICKNAMES = [
@@ -59,7 +64,7 @@ export const FORMAT_ROWS = [
     {
         scheduler: "Kestra Schedule trigger",
         fields: "5, or 6 with <code>withSeconds: true</code> (seconds first)",
-        differences: "A <code>timezone</code> per trigger, nicknames, and a <code>when</code> condition for rules cron cannot express.",
+        differences: "A <code>timezone</code> per trigger, nicknames, <code>L</code> for the last day of the month, and a <code>when</code> condition for rules cron cannot express.",
     },
     {
         scheduler: "crontab (Linux, macOS)",

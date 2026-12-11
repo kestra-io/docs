@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { describeCron, nextRuns, parseCron, resolveWallTime, toAws, toQuartz, toSpring } from "./cron"
+import { buildFormats } from "./formats"
 
 const parse = (expression: string) => {
     const result = parseCron(expression)
@@ -39,12 +40,21 @@ describe("parseCron", () => {
         ["? * * * *", 0],
         ["0 0 ? * MON", 2],
         ["0 0 * * ?", 4],
-        ["0 0 L * *", 2],
+        ["0 0 1,L * *", 2],
+        ["0 0 L-0 * *", 2],
+        ["0 0 L-31 * *", 2],
+        ["0 0 LW * *", 2],
+        ["0 0 * * L", 4],
         ["0 0 * * 5#3", 4],
     ])("rejects %s in field %i", (expression, field) => {
         const result = parseCron(expression)
         expect(result.ok).toBe(false)
         expect(result.errorField).toBe(field)
+    })
+
+    it("accepts L and L-n in day of month", () => {
+        expect(parse("0 0 L * *").dayOfMonth.lastOffset).toBe(0)
+        expect(parse("0 0 l-3 * *").dayOfMonth.lastOffset).toBe(3)
     })
 
     it("explains a six-field expression", () => {
@@ -67,6 +77,8 @@ describe("describeCron", () => {
         ["0 0 1 */3 *", "At 00:00, on the 1st of the month, every 3 months (January, April, July and October)."],
         ["0 0 1,15 * 1", "At 00:00, on the 1st and 15th of the month, or on Monday."],
         ["0 8 * * SAT,SUN", "At 08:00, on Saturday and Sunday."],
+        ["0 0 L * *", "At 00:00, on the last day of the month."],
+        ["0 0 L-2 * *", "At 00:00, on the 3rd-to-last day of the month."],
         ["0 0 */2 * 1", "At 00:00, on every 2nd day of the month, or on Monday."],
     ])("%s", (expression, text) => {
         expect(describeCron(parse(expression))).toBe(text)
@@ -106,6 +118,19 @@ describe("nextRuns", () => {
             "2026-12-11T00:00:00.000Z",
             "2026-12-13T00:00:00.000Z",
             "2026-12-14T00:00:00.000Z",
+        ])
+    })
+
+    it("runs on the last day of the month with L", () => {
+        expect(iso(nextRuns(parse("0 0 L * *"), from, 3, "UTC"))).toEqual([
+            "2026-12-31T00:00:00.000Z",
+            "2027-01-31T00:00:00.000Z",
+            "2027-02-28T00:00:00.000Z",
+        ])
+        expect(iso(nextRuns(parse("0 0 L-2 * *"), from, 3, "UTC"))).toEqual([
+            "2026-12-29T00:00:00.000Z",
+            "2027-01-29T00:00:00.000Z",
+            "2027-02-26T00:00:00.000Z",
         ])
     })
 
@@ -174,6 +199,21 @@ describe("dialects", () => {
     it("refuses both day fields for Quartz and AWS", () => {
         expect(toQuartz(parse("0 0 1 * 1")).ok).toBe(false)
         expect(toAws(parse("0 0 1 * 1")).ok).toBe(false)
+    })
+
+    it("keeps L for Quartz and AWS", () => {
+        expect(toQuartz(parse("0 0 L * *")).expression).toBe("0 0 0 L * ?")
+        expect(toAws(parse("0 0 L * *")).expression).toBe("cron(0 0 L * ? *)")
+    })
+
+    it("explains L instead of a snippet where it is not supported", () => {
+        const formats = buildFormats("0 0 L * *", parse("0 0 L * *"), "UTC")
+        for (const id of ["crontab", "kubernetes", "github"]) {
+            const format = formats.find((f) => f.id === id)
+            expect(format?.code).toBeUndefined()
+            expect(format?.note).toMatch(/does not support L/)
+        }
+        expect(formats.find((f) => f.id === "kestra")?.code).toContain('cron: "0 0 L * *"')
     })
 
     it("adds a seconds field for Spring", () => {

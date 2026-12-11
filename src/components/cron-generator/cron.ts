@@ -7,8 +7,9 @@
  * (Quartz, Spring, AWS EventBridge).
  *
  * Semantics follow Kestra's Schedule trigger (cron-utils): day-of-week 0 and
- * 7 are both Sunday, names (JAN, MON) are allowed, and when neither day field
- * is `*` a day matches if EITHER field matches.
+ * 7 are both Sunday, names (JAN, MON) are allowed, `L` and `L-n` in day of
+ * month count back from the last day, and when neither day field is `*` a day
+ * matches if EITHER field matches.
  */
 
 export type FieldKey = "minute" | "hour" | "dayOfMonth" | "month" | "dayOfWeek"
@@ -72,6 +73,7 @@ export interface ParsedField {
     values: Set<number>
     /** The field is `*`: no restriction at all. */
     any: boolean
+    lastOffset?: number
 }
 
 export type ParsedCron = Record<FieldKey, ParsedField>
@@ -106,7 +108,26 @@ const resolveValue = (token: string, spec: FieldSpec): number => {
     return value
 }
 
+const parseLast = (raw: string): ParsedField | null => {
+    const match = /^L(?:-(\d+))?$/i.exec(raw)
+    if (!match) {
+        if (/L/i.test(raw) && !/[W#]/i.test(raw)) {
+            throw new Error(`"L" must stand alone in the day (month) field, as L or L-3`)
+        }
+        return null
+    }
+    const offset = match[1] === undefined ? 0 : Number(match[1])
+    if (match[1] !== undefined && (offset < 1 || offset > 30)) {
+        throw new Error(`"${raw}": the offset after L- must be between 1 and 30`)
+    }
+    return { raw, parts: [], values: new Set(), any: false, lastOffset: offset }
+}
+
 const parseField = (raw: string, spec: FieldSpec): ParsedField => {
+    if (spec.key === "dayOfMonth") {
+        const last = parseLast(raw)
+        if (last) return last
+    }
     const parts: Part[] = []
     const values = new Set<number>()
     // Day-of-week 7 is Sunday; the value range stops at 6 once normalised.
@@ -198,9 +219,15 @@ export const parseCron = (input: string): CronResult => {
 /* Matching and next run times                                                */
 /* -------------------------------------------------------------------------- */
 
-const matchesDay = (fields: ParsedCron, dayOfMonth: number, month: number, dayOfWeek: number): boolean => {
+const daysInMonth = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate()
+
+const matchesDay = (fields: ParsedCron, year: number, month: number, dayOfMonth: number, dayOfWeek: number): boolean => {
     if (!fields.month.values.has(month)) return false
-    const domMatch = fields.dayOfMonth.values.has(dayOfMonth)
+    const { lastOffset } = fields.dayOfMonth
+    const domMatch =
+        lastOffset === undefined
+            ? fields.dayOfMonth.values.has(dayOfMonth)
+            : dayOfMonth === daysInMonth(year, month) - lastOffset
     const dowMatch = fields.dayOfWeek.values.has(dayOfWeek)
     if (fields.dayOfMonth.any || fields.dayOfWeek.any) return domMatch && dowMatch
     return domMatch || dowMatch
@@ -309,7 +336,7 @@ export const nextRuns = (fields: ParsedCron, from: Date, count: number, timeZone
         const year = cursor.getUTCFullYear()
         const month = cursor.getUTCMonth() + 1
         const day = cursor.getUTCDate()
-        if (matchesDay(fields, day, month, cursor.getUTCDay())) {
+        if (matchesDay(fields, year, month, day, cursor.getUTCDay())) {
             const midnight = cursor.getTime()
             // Same offset a day before and a day and a half after local
             // midnight: no transition today, so skip the per-time checks.
@@ -442,6 +469,10 @@ const timePhrase = (fields: ParsedCron) => {
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 const dayOfMonthPhrase = (field: ParsedField) => {
+    if (field.lastOffset === 0) return "on the last day of the month"
+    if (field.lastOffset !== undefined) {
+        return `on the ${ordinal(field.lastOffset + 1)}-to-last day of the month`
+    }
     const step = isEvery(field)
     if (step) return `on every ${ordinal(step)} day of the month`
     if (isSingleList(field)) return `on the ${joinList(field.parts.map((part) => ordinal(part.start)))} of the month`

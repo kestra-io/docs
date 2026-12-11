@@ -10,6 +10,8 @@ export interface FormatOutput {
 
 const isUtc = (timeZone: string) => ["UTC", "Etc/UTC", "Etc/GMT", "GMT"].includes(timeZone)
 
+const NO_LAST_DAY = ["crontab", "kubernetes", "github"]
+
 /**
  * Snippets that put the expression to work in each scheduler. `expression` is
  * what the visitor typed (a nickname stays a nickname where it is supported).
@@ -25,7 +27,7 @@ export const buildFormats = (
     const aws = toAws(fields)
     const spring = toSpring(fields)
 
-    return [
+    const formats: FormatOutput[] = [
         {
             id: "kestra",
             label: "Kestra",
@@ -115,4 +117,14 @@ export const buildFormats = (
             note: "Spring's cron has a leading seconds field and keeps the Unix weekday numbers.",
         },
     ]
+    if (fields.dayOfMonth.lastOffset === undefined) return formats
+    return formats.map((format) =>
+        NO_LAST_DAY.includes(format.id)
+            ? {
+                  ...format,
+                  code: undefined,
+                  note: `${format.label} does not support L in the day-of-month field. Use 28-31 and check for the last day in the job, or schedule it in Kestra.`,
+              }
+            : format,
+    )
 }
