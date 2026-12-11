@@ -1,6 +1,6 @@
 ---
 title: "A Governed Tool Catalog for AI Agents: From OpenAPI Spec to Approved MCP Tool"
-description: "Discover new API operations from OpenAPI specs, run each one as a tool in dev, get a human approval, and expose only approved tools to agents over MCP, with every tool recorded as an asset in Kestra Enterprise."
+description: "Discover new internal APIs and new API operations from OpenAPI specs, run each one as a tool in dev, get a human approval, and expose only approved tools to agents over MCP, with every tool recorded as an asset in Kestra Enterprise."
 date: 2026-12-10T00:00:00
 category: Solutions
 author:
@@ -12,11 +12,11 @@ image: ./main.webp
 
 Teams that give agents access to internal APIs usually start by writing MCP tools by hand, one per endpoint. That holds up for five endpoints. The API teams keep shipping though, and after a few releases nobody can say which operations agents can call, who agreed to it, or whether each tool still matches the API.
 
-New API operations should show up as candidate tools without anyone writing them. Each candidate runs in dev before a person looks at it, and an agent can call it only after that person approves, with the decision kept on record.
+New APIs and new operations should show up as candidates without anyone writing them. Each candidate runs in dev before a person looks at it, and an agent can call it only after that person approves, with the decision kept on record.
 
 This post builds that loop with [MCP Flows](/docs/ai-orchestration/mcp-server), [MCP tool triggers](/docs/workflow-components/triggers/mcp-tool-trigger), [Approvals](/docs/enterprise/governance/approvals), and [Assets](/docs/enterprise/governance/assets) in Kestra Enterprise. The API is an internal Platform API with a service catalog, deployments, incidents, on-call rotations, and certificates. The agent is Claude, connected over MCP. The rules are the ones a platform team would write down:
 
-- every API registers once, with the URL of its OpenAPI spec
+- a new API in the company's API registry joins the catalog only after a reviewer approves it
 - a new operation, or one whose contract changed, becomes a candidate tool within the hour
 - a candidate is deployed to a dev namespace and run against the dev API before review
 - an operation that writes runs on a throwaway record the dev API creates and removes, and its review is marked high severity
@@ -32,6 +32,8 @@ Two flows in the `platform.tools` namespace run the loop, and the tools they pro
 
 | Piece | Where | What it does |
 |---|---|---|
+| `discover_api_sources` | `platform.tools` | Daily. Compares the company's API registry with the APIs already in the catalog. |
+| `register_api_source` | `platform.tools` | One execution per new API: reads its spec, checks dev, asks for approval, adds it to the catalog. |
 | `discover_api_tools` | `platform.tools` | Hourly. Compares each OpenAPI spec with the approved assets. |
 | `onboard_api_tool` | `platform.tools` | One execution per candidate: describe, deploy to dev, run, review, promote. Python reads the spec and writes the YAML. Deploying, running, and recording are tasks. |
 | Candidate tools | `platform.tools.dev`, on the `tools-dev` MCP server | Call the dev API. Platform engineers only. |
@@ -90,9 +92,56 @@ triggers:
 
 The base URL comes from the KV store and the API key from a secret, both scoped to the namespace. The same YAML in `platform.tools.dev` calls the dev API with the dev key, and in `platform.tools.prod` it calls production. Promotion deploys the same file to another namespace, and the namespace and the MCP server are the only two lines that change.
 
+## Finding new APIs
+
+Most companies already keep a list of their internal APIs somewhere: an API gateway, a developer portal, a service catalog. In the lab it's a registry endpoint that returns each API with its owner, lifecycle, spec URL, and dev and production base URLs.
+
+The `discover_api_sources` flow reads that list every morning and compares it with the `API_SOURCES` KV entry, the APIs already in the catalog. A production API that isn't there yet starts `register_api_source`. Experimental APIs are skipped and logged.
+
+```yaml
+tasks:
+  - id: registry
+    type: io.kestra.plugin.core.http.Request
+    uri: "{{ kv('API_REGISTRY_URL') }}/apis"
+
+  - id: sources
+    type: io.kestra.plugin.core.kv.Get
+    key: API_SOURCES
+
+  - id: diff
+    type: io.kestra.plugin.scripts.python.Commands
+    env:
+      REGISTRY: "{{ outputs.registry.body }}"
+      API_SOURCES: "{{ outputs.sources.value | toJson }}"
+    commands:
+      - python3 find_sources.py
+
+  - id: register_each
+    type: io.kestra.plugin.core.flow.Loop
+    parseValues: true
+    runIf: "{{ outputs.diff.vars.candidates | length > 0 }}"
+    values: "{{ outputs.diff.vars.candidates }}"
+    tasks:
+      - id: register
+        type: io.kestra.plugin.core.flow.Subflow
+        namespace: platform.tools
+        flowId: register_api_source
+        wait: false
+        inputs:
+          api: "{{ item.value }}"
+```
+
+`register_api_source` fetches the spec, lists the operations, and calls one read operation on the dev API with the dev key, to check that the key the API team provisioned works. Then it opens an approval:
+
+![An approval request in Kestra titled Add Billing API to the tool catalog, with the owner group, spec URL, three read operations, and a dev check that returned HTTP 200](./approval-source.webp)
+
+Approving it gives agents nothing yet. The flow appends the API to `API_SOURCES`, stores its dev and production base URLs in the KV store of each namespace, records it as an `API_SOURCE` asset with the approver, and starts `discover_api_tools` right away. In the lab, the registry listed a Billing API owned by finance. Once it was approved, discovery picked up its three operations, ran each one in dev, and opened three more reviews, one per tool.
+
+The API key itself stays with the API team. They create the secret in the dev and production namespaces, and the dev check fails if they haven't.
+
 ## Finding new and changed operations
 
-The `discover_api_tools` flow runs every hour. It reads the list of registered APIs from the KV store, fetches each OpenAPI spec, and lists the approved tools with the `assets.List` task. A Python task then compares the two.
+The `discover_api_tools` flow runs every hour. It reads the APIs in the catalog from the KV store, fetches each OpenAPI spec, and lists the approved tools with the `assets.List` task. A Python task then compares the two.
 
 Each operation gets a fingerprint, a hash of its method, path, parameters, request body, and response type. The comparison has three outcomes:
 
