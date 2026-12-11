@@ -4,11 +4,15 @@ import { getImage } from "astro:assets"
 import Layout from "~/components/layout.astro"
 import BlogToc from "~/components/blogs/BlogToc.vue"
 import BlogSocials from "~/components/blogs/BlogSocials.vue"
-import ResourceDetails from "~/components/resources/ResourceDetails.vue"
-import ResourceHero from "~/components/resources/ResourceHero.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import Breadcrumb from "~/components/layout/Breadcrumb.vue"
+import MarkdownActionsMenu from "~/components/docs/MarkdownActionsMenu.vue"
+import PixelEdges from "~/components/about/PixelEdges.astro"
+import ClosingCta from "~/components/common/ClosingCta.astro"
+import { tagLabel } from "~/components/resources/tags"
 import SimilarResources from "~/components/resources/SimilarResources.astro"
 import TwoColumnStickyLayout from "~/components/layouts/TwoColumnStickyLayout.vue"
-import Faq from "~/components/common/Faq.vue"
+import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
 import ResourceCtaPair from "~/components/resources/ResourceCtaPair.vue"
 import LivePluginCount from "~/components/content/LivePluginCount.astro"
 import ResourceList from "~/components/resources/ResourceList.astro"
@@ -83,6 +87,14 @@ const jsonLinkedData = {
     description: metaDescription,
 }
 
+const formattedDate = lastUpdated
+    ? new Intl.DateTimeFormat("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+      }).format(new Date(lastUpdated))
+    : ""
+
 const faqItems = await resolveTotalPluginsPlaceholder(page.faq ?? [])
 const faqSchema =
     faqItems.length > 0
@@ -103,76 +115,135 @@ const faqSchema =
     description={metaDescription}
     image={staticImage?.src}
     noindex={page.noindex}
+    breadcrumbTitle={page.title}
+    headerClean
 >
-    <section>
-        <Fragment slot="head">
-            <meta property="og:type" content="article" />
-            {date && (
-                <meta
-                    property="article:published_time"
-                    content={new Date(date).toISOString()}
-                />
-            )}
+    <Fragment slot="head">
+        <meta property="og:type" content="article" />
+        {date && (
+            <meta
+                property="article:published_time"
+                content={new Date(date).toISOString()}
+            />
+        )}
+        <script
+            is:inline
+            type="application/ld+json"
+            set:html={JSON.stringify(jsonLinkedData)}
+        />
+        {page.schema && (
             <script
                 is:inline
                 type="application/ld+json"
-                set:html={JSON.stringify(jsonLinkedData)}
+                set:html={JSON.stringify(page.schema)}
             />
-            {page.schema && (
-                <script
-                    is:inline
-                    type="application/ld+json"
-                    set:html={JSON.stringify(page.schema)}
-                />
-            )}
-            {faqSchema && (
-                <script
-                    is:inline
-                    type="application/ld+json"
-                    set:html={JSON.stringify(faqSchema)}
-                />
-            )}
-        </Fragment>
-        <ResourceHero
-            tag={page.tag}
-            title={page.title}
-            description={page.description}
-        />
-        <TwoColumnStickyLayout>
-            <div slot="sidebar" class="resource-sidebar">
-                <ResourceDetails resource={post as any} />
-                <BlogToc client:load links={links} />
-                <div class="socials-desktop">
-                    <BlogSocials
-                        client:load
-                        post={{ editUrl, title: metaTitle, url: Astro.url.href }}
-                    />
+        )}
+        {faqSchema && (
+            <script
+                is:inline
+                type="application/ld+json"
+                set:html={JSON.stringify(faqSchema)}
+            />
+        )}
+    </Fragment>
+    <PageShell>
+        <section class="resource-article">
+            <div class="hero-band">
+                <PixelEdges left="cluster" right="tall" />
+                <div class="container-xl">
+                    <div class="header-content">
+                        <PixelEdges left="tall" right="wide" />
+                        <div class="header-left">
+                            <Breadcrumb
+                                items={[
+                                    { label: "Home", href: "/" },
+                                    { label: "Resources", href: "/resources" },
+                                    {
+                                        label: tagLabel[page.tag],
+                                        href: `/resources/${page.tag}`,
+                                    },
+                                ]}
+                            />
+                            <h1 class="header-title" set:html={page.title} />
+                            {page.description && (
+                                <p class="header-description">
+                                    {page.description}
+                                </p>
+                            )}
+                            <div class="meta">
+                                {formattedDate && (
+                                    <span class="meta-date">
+                                        Updated {formattedDate}
+                                    </span>
+                                )}
+                                <a
+                                    href={`/resources/${page.tag}`}
+                                    class="meta-category"
+                                >
+                                    {tagLabel[page.tag]}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="bd-content">
-                <LivePluginCount body={post.body}>
-                    <Content />
-                </LivePluginCount>
-                {page.cta && (
-                    <ResourceCtaPair
-                        client:load
-                        heading={page.cta.heading}
-                        text={page.cta.text}
-                        eventPrefix={page.cta.eventPrefix}
-                        formLabel={page.cta.formLabel}
-                        assetLabel={page.cta.assetLabel}
-                        hubspotFormId={page.cta.hubspotFormId}
-                        pageUri={`resources/${post.id}`}
-                    />
-                )}
+            <div class="container-xl">
+                <div class="rails">
+                    <TwoColumnStickyLayout wide>
+                        <div slot="sidebar" class="resource-sidebar">
+                            <BlogToc client:load links={links} />
+                            <div class="socials-desktop">
+                                <BlogSocials
+                                    client:load
+                                    post={{
+                                        editUrl,
+                                        title: metaTitle,
+                                        url: Astro.url.href,
+                                    }}
+                                />
+                            </div>
+                        </div>
+                        <div class="page-actions">
+                            <MarkdownActionsMenu
+                                client:idle
+                                pagePath={Astro.url.pathname}
+                                pageTitle={page.title}
+                                pageUrl={Astro.url.href}
+                                lazyMarkdown
+                                excludeActions={["edit"]}
+                            />
+                        </div>
+                        <div class="bd-content">
+                            <LivePluginCount body={post.body}>
+                                <Content />
+                            </LivePluginCount>
+                            {page.cta && (
+                                <ResourceCtaPair
+                                    client:load
+                                    heading={page.cta.heading}
+                                    text={page.cta.text}
+                                    eventPrefix={page.cta.eventPrefix}
+                                    formLabel={page.cta.formLabel}
+                                    assetLabel={page.cta.assetLabel}
+                                    hubspotFormId={page.cta.hubspotFormId}
+                                    pageUri={`resources/${post.id}`}
+                                />
+                            )}
+                        </div>
+                        <div class="socials-mobile">
+                            <BlogSocials
+                                client:load
+                                post={{
+                                    editUrl,
+                                    title: metaTitle,
+                                    url: Astro.url.href,
+                                }}
+                            />
+                        </div>
+                    </TwoColumnStickyLayout>
+                </div>
             </div>
-            <div class="socials-mobile">
-                <BlogSocials
-                    client:load
-                    post={{ editUrl, title: metaTitle, url: Astro.url.href }}
-                />
-            </div>
-        </TwoColumnStickyLayout>
+        </section>
         {hubResources ? (
             <ResourceList resources={hubResources} tag={page.tag} navigate />
         ) : (
@@ -182,25 +253,236 @@ const faqSchema =
                 relatedIds={page.related}
             />
         )}
-        {faqItems.length > 0 && (
-            <div class="resource-faq">
-                <Faq
-                    title="Frequently asked questions"
-                    items={faqItems}
-                    client:visible
-                />
-            </div>
-        )}
-    </section>
+        {faqItems.length > 0 && <BuyerQuestions items={faqItems} />}
+        <ClosingCta
+            title="Ready to try Kestra?"
+            primary={{ text: "Get Started", href: "/get-started" }}
+            secondary={{ text: "Book a Demo", href: "/demo" }}
+        >
+            Spin up the open-source edition in minutes, or talk to our team about
+            Enterprise and Cloud options for production workloads.
+        </ClosingCta>
+    </PageShell>
 </Layout>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
+    .resource-article {
+        --gutter: clamp(1.5rem, 4vw, 3.5rem);
+        --hero-inset: max(
+            0px,
+            calc(var(--gutter) - max(0px, (100vw - 1520px) / 2))
+        );
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .hero-band {
+        position: relative;
+
+        > .container-xl {
+            @include media-breakpoint-down(xl) {
+                padding-inline: 0;
+            }
+        }
+
+        > :global(.pixel-edges .edge.right) {
+            display: none;
+        }
+
+        @media (width < 1700px) {
+            > :global(.pixel-edges) {
+                display: none;
+            }
+        }
+    }
+
+    .header-content {
+        position: relative;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 100vw;
+            border-top: 1px solid var(--ks-border-primary);
+            translate: -50% 0;
+        }
+
+        &::before {
+            top: 0;
+            bottom: auto;
+        }
+
+        :global(.edge.left) {
+            display: none;
+        }
+    }
+
+    .header-left {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-width: calc(54rem + var(--hero-inset));
+        padding: 4rem var(--gutter) 4rem var(--hero-inset);
+
+        @include media-breakpoint-down(xl) {
+            padding: 4.5rem var(--gutter) 4.75rem;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 3rem;
+        }
+
+        :global(nav.slug) {
+            width: auto;
+            margin: 0;
+        }
+
+        :global(.breadcrumb) {
+            margin-bottom: 0;
+        }
+    }
+
+    .header-title {
+        @include title;
+        font-size: clamp(2.25rem, 3vw, 3rem);
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        color: var(--ks-content-primary);
+    }
+
+    .header-description {
+        @include lead;
+        margin-top: 0.25rem;
+        font-size: $font-size-md;
+    }
+
+    .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+    }
+
+    .meta-date {
+        color: var(--ks-content-primary);
+        font-size: $font-size-xs;
+        white-space: nowrap;
+    }
+
+    .meta-category {
+        background: var(--ks-background-tag-category);
+        color: var(--ks-content-tag-category);
+        padding: 0.125rem 0.5rem;
+        border-radius: 40px;
+        font-size: $font-size-xs;
+        font-weight: 600;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .rails {
+        position: relative;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            left: 0;
+        }
+
+        &::after {
+            right: 0;
+        }
+
+        @include media-breakpoint-down(xl) {
+            &::before,
+            &::after {
+                display: none;
+            }
+        }
+    }
+
+    div.bd-content {
+        max-width: 46rem;
+
+        :global(p),
+        :global(li) {
+            font-size: 1.125rem;
+            line-height: 1.7;
+        }
+    }
+
+    div.page-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
+
+        @include media-breakpoint-up(xl) {
+            margin-top: -2.75rem;
+            margin-right: calc(1.25rem + 1px - var(--gutter));
+        }
+
+        :global(.markdown-actions) {
+            padding: 0;
+        }
+
+        :global(.markdown-actions-menu) {
+            inset-inline: auto 0;
+        }
+    }
+
     .resource-sidebar {
         display: flex;
         flex-direction: column;
         gap: 2rem;
+
         @include media-breakpoint-down(lg) {
             gap: 1rem;
+        }
+
+        @include media-breakpoint-up(lg) {
+            --reach: 1rem;
+            --cell: 1.5rem;
+
+            gap: 0;
+            margin-top: calc(var(--cell) - 2rem);
+
+            :global(.toc),
+            .socials-desktop :global(.socials > *) {
+                padding-bottom: var(--cell);
+            }
+
+            .socials-desktop :global(.socials) {
+                gap: 0;
+            }
+
+            .socials-desktop,
+            .socials-desktop :global(.socials > * + *) {
+                margin-inline: calc(-1 * var(--gutter)) calc(-1 * var(--reach));
+                padding-top: var(--cell);
+                padding-inline: var(--gutter) var(--reach);
+                border-top: 1px solid var(--ks-border-primary);
+            }
+        }
+
+        @include media-breakpoint-up(xl) {
+            --reach: 3rem;
+
+            margin-top: calc(var(--cell) - 4rem);
         }
     }
 
@@ -212,14 +494,11 @@ const faqSchema =
 
     .socials-mobile {
         display: none;
+
         @include media-breakpoint-down(md) {
             display: block;
             margin-top: 4rem;
         }
-    }
-
-    .resource-faq :global(section.faq) {
-        background: var(--ks-background-secondary);
     }
 </style>
 
