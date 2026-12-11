@@ -110,7 +110,7 @@
                 </ol>
                 <p v-else-if="result.ok" class="muted">This schedule never runs: the date it describes does not exist.</p>
                 <p v-else class="muted">Fix the expression to see its next runs.</p>
-                <p class="muted small">Daylight-saving changes are applied the way Kestra's Schedule trigger handles them.</p>
+                <p class="muted small">Daylight-saving changes are applied the way Kestra's Schedule trigger handles them (Kestra 2.1 and later).</p>
             </section>
 
             <section class="panel output" aria-labelledby="cron-output-title">

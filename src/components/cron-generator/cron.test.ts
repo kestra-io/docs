@@ -176,6 +176,31 @@ describe("nextRuns", () => {
         expect(runs).toEqual(["2026-10-25T00:30:00.000Z", "2026-10-26T01:30:00.000Z"])
     })
 
+    it("runs at each occurrence of a repeated hour when several minutes match", () => {
+        const runs = iso(nextRuns(parse("*/30 2 * * *"), new Date("2026-10-24T12:00:00Z"), 4, "Europe/Paris"))
+        expect(runs).toEqual([
+            "2026-10-25T00:00:00.000Z",
+            "2026-10-25T00:30:00.000Z",
+            "2026-10-25T01:00:00.000Z",
+            "2026-10-25T01:30:00.000Z",
+        ])
+    })
+
+    it("runs at each occurrence of a repeated hour when the next hour also matches", () => {
+        const runs = iso(nextRuns(parse("15 1-3 * * *"), new Date("2026-10-24T12:00:00Z"), 4, "Europe/Paris"))
+        expect(runs).toEqual([
+            "2026-10-24T23:15:00.000Z",
+            "2026-10-25T00:15:00.000Z",
+            "2026-10-25T01:15:00.000Z",
+            "2026-10-25T02:15:00.000Z",
+        ])
+    })
+
+    it("runs once in a repeated hour when the next hour does not match", () => {
+        const runs = iso(nextRuns(parse("0 */2 * * *"), new Date("2026-10-24T23:30:00Z"), 2, "Europe/Paris"))
+        expect(runs).toEqual(["2026-10-25T00:00:00.000Z", "2026-10-25T03:00:00.000Z"])
+    })
+
     it("runs an hourly schedule at each occurrence of a repeated hour", () => {
         const runs = iso(nextRuns(parse("0 * * * *"), new Date("2026-10-24T23:30:00Z"), 3, "Europe/Paris"))
         // 02:00 CEST, 02:00 CET, 03:00 CET.

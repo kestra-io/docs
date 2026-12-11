@@ -324,8 +324,9 @@ export const resolveWallTime = (wall: WallTime, timeZone: string): ResolvedTime 
  *
  * Daylight-saving transitions follow Kestra's Schedule trigger: matches in a
  * skipped hour run once, moved forward by the gap (and not at all if that
- * lands on a regular run); in a repeated hour, a schedule whose hour field is
- * `*` runs at each occurrence and any other schedule runs once.
+ * lands on a regular run); in a repeated hour, matches run at both
+ * occurrences when several minutes match inside the repeated span or the
+ * hour field also has the next hour, and once otherwise.
  */
 export const nextRuns = (fields: ParsedCron, from: Date, count: number, timeZone: string): Date[] => {
     const runs: Date[] = []
@@ -333,7 +334,6 @@ export const nextRuns = (fields: ParsedCron, from: Date, count: number, timeZone
     const start = wallTimeAt(last, timeZone)
     const hours = [...fields.hour.values].sort((a, b) => a - b)
     const minutes = [...fields.minute.values].sort((a, b) => a - b)
-    const everyHour = fields.hour.any
 
     // Walk calendar days in the target zone. 28 years covers every
     // day-of-week / leap-day combination, so a schedule that never fires
@@ -366,7 +366,10 @@ export const nextRuns = (fields: ParsedCron, from: Date, count: number, timeZone
                         gapUsed = true
                     } else {
                         epochs.push(resolved.epochs[0])
-                        if (everyHour) epochs.push(resolved.epochs[1])
+                        const [first, second] = resolved.epochs
+                        const windowStart = 60 - (second - first) / 6e4
+                        const repeatedMinutes = minutes.filter((m) => m >= windowStart).length
+                        if (repeatedMinutes > 1 || fields.hour.values.has((hour + 1) % 24)) epochs.push(second)
                     }
                 }
             }
