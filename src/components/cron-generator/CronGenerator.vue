@@ -117,25 +117,33 @@
                 <header>
                     <p id="cron-output-title" class="panel-title">Copy for your scheduler</p>
                 </header>
-                <div class="tabs" role="tablist" aria-label="Scheduler format">
+                <div class="tabs" role="tablist" aria-label="Scheduler format" @keydown="onTabKeydown">
                     <button
                         v-for="format in formats"
+                        :id="`cron-tab-${format.id}`"
                         :key="format.id"
                         type="button"
                         role="tab"
+                        aria-controls="cron-tabpanel"
                         :aria-selected="format.id === activeFormat"
+                        :tabindex="format.id === activeFormat ? 0 : -1"
                         @click="activeFormat = format.id"
                     >
                         {{ format.label }}
                     </button>
                 </div>
-                <template v-if="current">
+                <div
+                    v-if="current"
+                    id="cron-tabpanel"
+                    role="tabpanel"
+                    :aria-labelledby="`cron-tab-${current.id}`"
+                >
                     <div v-if="current.code" class="code">
                         <pre><code>{{ current.code }}</code></pre>
                         <button type="button" class="copy" @click="copy(current)">{{ copied === current.id ? "Copied" : "Copy" }}</button>
                     </div>
                     <p v-if="current.note" class="muted small">{{ current.note }}</p>
-                </template>
+                </div>
                 <p v-else class="muted">Fix the expression to get the snippets.</p>
             </section>
         </div>
@@ -196,6 +204,23 @@
         return buildFormats(nickname ?? input.value.trim().replace(/\s+/g, " "), fields, timeZone.value, nickname)
     })
     const current = computed(() => formats.value.find((format) => format.id === activeFormat.value))
+
+    const onTabKeydown = (event: KeyboardEvent) => {
+        const ids = formats.value.map((format) => format.id)
+        const i = ids.indexOf(activeFormat.value)
+        const n = ids.length
+        const moves: Record<string, number> = {
+            ArrowRight: (i + 1) % n,
+            ArrowLeft: (i - 1 + n) % n,
+            Home: 0,
+            End: n - 1,
+        }
+        const next = moves[event.key]
+        if (next === undefined) return
+        event.preventDefault()
+        activeFormat.value = ids[next]
+        document.getElementById(`cron-tab-${ids[next]}`)?.focus()
+    }
 
     const setExpression = (cron: string) => {
         input.value = cron
@@ -564,6 +589,11 @@
                 border-color: var(--ks-border-active);
                 background: var(--ks-background-secondary);
                 color: var(--ks-content-primary);
+            }
+
+            &:has(input:focus-visible) {
+                outline: 2px solid var(--ks-border-active);
+                outline-offset: 2px;
             }
         }
 
