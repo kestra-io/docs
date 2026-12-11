@@ -154,6 +154,7 @@ Use the shared HTTP client for all outbound requests.
 - Must use Kestra's internal HTTP client from `io.kestra.core.http.client`, unless an official or well-maintained SDK is explicitly required — prefer the SDK over raw HTTP calls when one is specified.
 - Handle timeouts, non-2xx responses, and partial failures explicitly.
 - Guard against a null or empty response body before typed deserialization: a `200` with an empty body still reaches the mapper and throws a raw, unhelpful error. Default to an empty collection or fail with a clear `"empty response from <Service> API"` message, applied consistently across every call site that parses the same endpoint shape.
+- Never hand-roll a retry loop or use `io.kestra.core.utils.RetryUtils`. Tasks that expose `HttpConfiguration` get retry through `options.retry` (constant, exponential or random policy, plus `retryOn*` status codes and transport failures), available from Kestra 1.3.42 and 2.1. Core has no `Retry-After` hook, so a plugin that needs one documents the exception in its PR.
 - Log meaningful context without leaking secrets.
 
 ---
