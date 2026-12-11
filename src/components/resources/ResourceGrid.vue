@@ -4,7 +4,8 @@
             <div class="rails">
                 <div class="tabs-band">
                     <Tabs
-                        v-model="activeTag"
+                        :model-value="activeTag"
+                        @update:model-value="selectTag"
                         :categories="resourceTabs"
                         root-href="/resources"
                         :navigate="navigate"
@@ -108,12 +109,16 @@
         }
     }
 
-    watch(activeTag, (tag) => {
-        if (props.navigate) return
+    const selectTag = (tag: string) => {
         if (props.hubTags.includes(tag)) {
-            window.location.assign(`/resources/${tag}`)
+            window.location.assign(tagPath(tag))
             return
         }
+        activeTag.value = tag
+    }
+
+    watch(activeTag, (tag) => {
+        if (props.navigate) return
         visibleCount.value = PAGE_SIZE
         if (!fromHistory) {
             window.history.pushState(null, "", tagPath(tag))
