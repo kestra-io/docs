@@ -3,10 +3,10 @@ title: "Trust a Custom CA in Kestra: Docker and Kubernetes"
 h1: Trust an internal CA for outbound HTTPS connections
 sidebarTitle: Custom CA Certificates
 icon: /src/contents/docs/icons/padlock.svg
-description: Add an internal or self-signed root CA to the Kestra JVM truststore on Docker, Docker Compose, or Kubernetes, and keep it current across upgrades.
+description: Add an internal, self-signed, or TLS-inspecting proxy CA to the Kestra JVM truststore on Docker, Docker Compose, or Kubernetes, and keep it current across upgrades.
 ---
 
-Add your internal root certificate authority (CA) to the Kestra JVM truststore so tasks can call HTTPS services signed by that CA.
+Add your internal root certificate authority (CA) to the Kestra JVM truststore so Kestra can install plugins and tasks can call HTTPS services signed by that CA, including when a corporate proxy inspects TLS traffic.
 
 Without it, tasks that connect to those services fail with:
 
@@ -14,10 +14,19 @@ Without it, tasks that connect to those services fail with:
 javax.net.ssl.SSLHandshakeException: PKIX path building failed: unable to find valid certification path to requested target
 ```
 
+Plugin installation fails with the same cause, for example when a flow uses a plugin that isn't installed yet:
+
+```plaintext
+WARN  i.k.c.plugins.PluginCatalogService Failed to retrieve available plugins from Kestra API. Cause: Connect Error: (certificate_unknown) PKIX path building failed
+ERROR i.k.c.p.PluginInstallJobRegistry Async plugin install job ... failed
+WARN  i.k.c.p.PluginAutoInstallService Plugin auto-install did not succeed within PT30S for artifacts [io.kestra.plugin:plugin-script-python:jar:LATEST]
+```
+
 ## When you need a custom truststore
 
 You need this setup when Kestra connects over HTTPS to an endpoint whose certificate chains to a CA that the JVM doesn't ship with:
 
+- **A TLS-inspecting proxy or endpoint security agent.** Products such as Zscaler, Netskope, or Forcepoint (Websense) decrypt outbound HTTPS traffic and re-sign it with their own CA, including traffic to public services. Kestra then fails to reach Maven Central to install plugins, the Kestra API to list available plugins, and every public endpoint your tasks call. See [Identify the CA to trust](#identify-the-ca-to-trust) to find which CA to add.
 - **Internal services.** APIs, artifact registries, or object storage whose certificates are signed by a private or self-signed CA.
 - **The Kestra API itself.** Tasks in the [Kestra plugin](/plugins/plugin-kestra) call the Kestra API at `kestraUrl`, which defaults to the [`kestra.url`](../webserver-url/index.md) setting. If `kestra.url` is served with a certificate from an internal CA, these tasks fail with the same `PKIX path building failed` error, even though they run inside Kestra. See [Kestra plugin tasks](#kestra-plugin-tasks) for an alternative that avoids the truststore.
 - **Your identity provider (Enterprise Edition).** The webserver fetches the OpenID Connect discovery document from the issuer URL at startup. If that fetch fails, Kestra still starts, but SSO login returns HTTP 500 with `Failed to retrieve OpenID configuration`.
@@ -42,15 +51,48 @@ Don't point `javax.net.ssl.trustStore` at a file that holds only your internal C
 
 Import your internal **root** CA, not the server certificates it signs. Server certificates are renewed often, and each renewal would break trust; the root CA stays valid for years and covers every certificate it issues.
 
+## Identify the CA to trust
+
+The CA to add is the one at the top of the chain that Kestra actually receives, which isn't always your organization's root CA. A TLS-inspecting proxy or endpoint agent usually re-signs traffic with a dedicated CA, separate from the company PKI. Importing the company root CA then changes nothing, and the error stays the same.
+
+Check the chain from the machine or network where Kestra runs. Add `-proxy <host>:<port>` if you use an explicit proxy:
+
+```bash
+openssl s_client -connect repo.maven.apache.org:443 -showcerts </dev/null 2>/dev/null | grep -E "s:|i:"
+```
+
+Each certificate shows its subject (`s:`) and its issuer (`i:`). The last issuer is the CA to trust. Behind a TLS-inspecting endpoint agent, the output looks like this:
+
+```plaintext
+ 0 s:O=Websense, Inc., ..., CN=repo.maven.apache.org
+   i:O=Websense, Inc., ..., CN=Websense Public Primary Certificate Authority
+ 1 s:O=Websense, Inc., ..., CN=Websense Public Primary Certificate Authority
+   i:O=Websense, Inc., ..., CN=Websense Public Primary Certificate Authority
+```
+
+Here, the CA to trust is `Websense Public Primary Certificate Authority`, not the company root CA. Ask your IT team for that certificate. When the proxy sends its CA in the chain, as in this example where certificate `1` is self-signed, you can also extract it:
+
+```bash
+openssl s_client -connect repo.maven.apache.org:443 -showcerts </dev/null 2>/dev/null \
+  | awk '/BEGIN CERTIFICATE/{n++} n==2{print} n==2 && /END CERTIFICATE/{exit}' > proxy-ca.pem
+openssl x509 -in proxy-ca.pem -noout -subject -fingerprint -sha256
+```
+
+A certificate taken from the network is only as trustworthy as the network itself. Compare its fingerprint with the one in your operating system's certificate store or with the one your IT team provides before you trust it.
+
 ## Prerequisites
 
-- The root CA certificate in PEM format. The examples use `internal-root-ca.pem`.
+- The root CA certificate in PEM format, a text file whose first line contains `BEGIN CERTIFICATE`. The examples use `internal-root-ca.pem`. You don't need to convert it to PKCS12. A `.cer` file is either PEM or binary DER: if its first line doesn't contain `BEGIN CERTIFICATE`, convert it with `openssl x509 -inform der -in internal-root-ca.cer -out internal-root-ca.pem`.
 - Docker, to read `cacerts` from the Kestra image and run `keytool`. The Kestra image ships `keytool`, so you don't need a local JDK.
 - For Kubernetes: `kubectl` and `helm` access to the namespace where Kestra runs.
 
+:::alert{type="info"}
+On Docker and Docker Compose, the quickest option is to [add the CA at container start](#alternative-add-the-ca-at-container-start-docker-and-docker-compose): you mount the PEM file and skip the truststore steps below.
+:::
+
 ## Build the truststore
 
-Build the truststore from the same Kestra image tag that you deploy. The steps are the same for Docker, Docker Compose, and Kubernetes.
+Build the truststore from the same Kestra image tag that you deploy. The steps are the same for Docker, Docker Compose, and Kubernetes. They create `ssl/truststore.p12` from your PEM file: you don't need to provide a truststore yourself.
 
 1. **Set the image** to the exact tag you run, and place your root CA in a working directory:
 
@@ -208,6 +250,8 @@ tasks:
 
 - If `internal_endpoint` fails with `PKIX path building failed`, the JVM isn't using your truststore, or the truststore doesn't hold the CA that signed the server certificate. Check the value inside the container, for example with `docker compose exec kestra sh -c 'echo $JAVA_OPTS'`, and check the alias with the verification command in [Build the truststore](#build-the-truststore).
 - If `public_endpoint` fails, the truststore holds only your CA. Rebuild it from `cacerts`. Other features that call public services, such as community blueprints, fail the same way.
+- If both fail with `PKIX path building failed` while the truststore holds your CA, it may not be the CA that signs the traffic. See [Identify the CA to trust](#identify-the-ca-to-trust).
+- Check that the files you mount exist on the host. When the source of a bind mount (`-v` or `volumes:`) doesn't exist, Docker creates an empty directory in its place, and Kestra starts without your truststore or certificate. Run `ls -l` on the host path from the directory where you start the container.
 
 ## Kestra plugin tasks
 
@@ -258,6 +302,31 @@ tasks:
 - Create the bundle before any command that downloads packages, such as `pip install`: the variables apply to `beforeCommands` too.
 - The system bundle path depends on the image. `/etc/ssl/certs/ca-certificates.crt` applies to Debian, Ubuntu, and Alpine images.
 - For `curl`, pass the bundle with `--cacert ca-bundle.pem`.
+
+### Python dependencies and versions installed by uv
+
+When a Python task sets `dependencies`, the worker uses [`uv`](https://docs.astral.sh/uv/) to download Python and the packages before the task runs, whatever the task runner. With the Process task runner, setting `pythonVersion` also makes the worker download Python with `uv`. `uv` uses its own list of public CAs and ignores both the JVM truststore and the system CA bundle, so behind a TLS-inspecting proxy the task fails with:
+
+```plaintext
+Could not find or install Python '3.13' path
+```
+
+Tell `uv` to use the system CA bundle, and add your CA to that bundle:
+
+1. Create a `uv.toml` file that contains:
+
+   ```toml
+   native-tls = true
+   ```
+
+2. Mount it as the system-wide `uv` configuration and set `UV_NATIVE_TLS`. Both are needed: the worker runs the Python download with only a few environment variables, so it reads the setting from the file, and it installs packages with `--no-config`, so it reads the setting from the environment:
+
+   ```bash
+     -v "$PWD/uv.toml:/etc/uv/uv.toml:ro" \
+     -e UV_NATIVE_TLS=true \
+   ```
+
+3. Add your CA to the system bundle with the [container start script](#alternative-add-the-ca-at-container-start-docker-and-docker-compose), running the container as `root`. As the `kestra` user, the script only updates the JVM truststore.
 
 ## Keep the truststore current
 
@@ -313,8 +382,31 @@ services:
       # ...your existing environment variables
 ```
 
+With `docker run`, `--entrypoint` takes a single executable, so pass `docker-entrypoint.sh` as the first argument, before the Kestra command. For example, with the [single-container setup](../../02.installation/02.docker/index.md):
+
+```bash
+docker run --pull=always --rm -it -p 8080:8080 --user=root \
+  --name kestra \
+  -v kestra_data:/app/storage \
+  -v kestra_db:/app/data \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v /tmp:/tmp \
+  -v "$PWD/ssl/internal-root-ca.pem:/certificates/internal-root-ca.crt:ro" \
+  -e USE_SYSTEM_CA_CERTS=1 \
+  --entrypoint /__cacert_entrypoint.sh \
+  kestra/kestra:latest-slim docker-entrypoint.sh server local
+```
+
+At startup, the container logs a line for each certificate it adds:
+
+```plaintext
+Adding certificate with alias <CA common name> to the JVM truststore
+```
+
+If that line is missing, the certificate wasn't mounted: check that the host path in the `-v` option points to an existing file.
+
 - `USE_SYSTEM_CA_CERTS` alone has no effect: the Kestra image starts with `docker-entrypoint.sh`, so the script runs only when you set the `entrypoint` as shown.
-- The script reads only files ending in `.crt` from `/certificates`.
+- The script reads only files ending in `.crt` from `/certificates`. The file content stays in PEM format: only the name in the container changes. A file can hold several certificates, for example a root and an intermediate CA.
 - As the default `kestra` user, the script writes a copy of the truststore to `/tmp` and passes it to the JVM through `JAVA_TOOL_OPTIONS`, so only the JVM trusts your CA. When the container runs as `root`, the script also adds the CA to the operating system's CA bundle, which commands run by the Process task runner use.
 - Don't also set `-Djavax.net.ssl.trustStore` in `JAVA_OPTS`: it takes precedence over the truststore the script creates, and the JVM no longer trusts your CA.
 - The Helm chart replaces the container command, so the image entrypoint doesn't run there. On Kubernetes, use the Secret-based setup above.

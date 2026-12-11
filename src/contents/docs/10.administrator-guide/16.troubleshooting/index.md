@@ -149,6 +149,12 @@ services:
 ```
 :::
 
+## Certificate errors ("PKIX path building failed")
+
+If plugin installation or HTTPS calls fail with `PKIX path building failed: unable to find valid certification path to requested target`, the JVM doesn't trust the CA that signed the server certificate. This happens with internal services signed by a private CA, and behind proxies or endpoint agents that inspect TLS traffic and re-sign it with their own CA.
+
+Add that CA to the Kestra truststore. See [Trust a custom CA](../custom-ca/index.md), which also explains how to identify the CA your proxy uses.
+
 ## tmp directory errors ("No such file or directory")
 
 If you encounter errors such as `"No such file or directory"` related to the tmp directory, it usually means the directory is not mounted correctly.
