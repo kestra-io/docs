@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { getEntry } from "astro:content"
 import { buildDocMarkdown } from "~/utils/docMarkdown"
+import { loadLatestDocComponents } from "~/utils/latestDocComponents"
 import { resolveDocsPagePath, resolvePageUrl } from "~/utils/markdown-actions"
 import { docSourceFile, latestDocLinkResolver } from "~/utils/latestDocLinks"
 
@@ -19,7 +20,8 @@ export const GET: APIRoute = async () => {
         return new Response("Not found", { status: 404 })
     }
 
-    const url = resolvePageUrl(resolveDocsPagePath(doc.id))
+    const pagePath = resolveDocsPagePath(doc.id)
+    const url = resolvePageUrl(pagePath)
     const resolveLink = doc.filePath
         ? latestDocLinkResolver(url, docSourceFile(doc.filePath))
         : undefined
@@ -27,6 +29,7 @@ export const GET: APIRoute = async () => {
         { title: doc.data.title, h1: doc.data.h1, description: doc.data.description, url },
         doc.body ?? "",
         resolveLink,
+        await loadLatestDocComponents(doc.body, pagePath),
     )
 
     return new Response(markdown, {

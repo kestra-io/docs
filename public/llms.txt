@@ -49,6 +49,7 @@ Use this section when writing, editing, or understanding the structure of a Kest
 - [MCP Tool Trigger](https://kestra.io/docs/workflow-components/triggers/mcp-tool-trigger.md): Register a flow as a named MCP tool — `toolName`, `title`, `toolDescription`, `mcpServer`, and `annotations` properties; flow inputs/outputs auto-mapped to JSON schema
 - [Variables](https://kestra.io/docs/workflow-components/variables.md): Flow-level named values referenced as `{{ vars.name }}`; useful for values reused across multiple tasks
 - [Subflows](https://kestra.io/docs/workflow-components/subflows.md): Call another flow as a task, pass inputs, wait for completion, and consume its outputs
+- [Flow dependencies](https://kestra.io/docs/concepts/flow-dependencies.md): The dependency graph Kestra builds from `Subflow` tasks, Flow trigger `dependsOn`, and `subflow()` inputs; use it to find which flows call or react to a flow before changing or deleting it. Covers the flow, namespace, and execution Dependencies views, EE permissions, the `/dependencies` API endpoints, and `kestractl flows dependencies`
 - [Errors](https://kestra.io/docs/workflow-components/errors.md): `errors` block for flow-level error handling tasks; `AllowFailure` for marking individual tasks as non-fatal
 - [Retries](https://kestra.io/docs/workflow-components/retries.md): Retry policies — constant, exponential, random — with `maxAttempt` and `maxDuration`
 - [Policies](https://kestra.io/docs/enterprise/governance/policies.md): Inject, validate, and enforce configuration rules across namespaces and tenants — Enterprise Edition replacement for the removed pluginDefaults feature
@@ -146,7 +147,6 @@ Use this section when deciding *how* to structure a flow or *which* pattern to u
 Use this section to find working code for a specific tool or integration, understand what Kestra is commonly used for, or get a starting-point flow template.
 
 - [How-to guides](https://kestra.io/docs/how-to-guides.md): Task-focused, example-driven guides for specific tools, languages, and integration patterns — the fastest way to produce working flow code for a given scenario
-- [Use cases](https://kestra.io/docs/use-cases.md): End-to-end solutions for data pipelines, dbt, microservices, infrastructure automation, approval workflows, and Python — useful for understanding what Kestra is built for and how teams use it in practice
 - [Blueprints](https://kestra.io/blueprints): Curated, ready-to-use flow templates searchable by tag, plugin, and use case
 - [Airflow 2 end-of-life: upgrade or replace](https://kestra.io/resources/airflow-2-eol-whitepaper.md): Decision guide for teams on Airflow 2 (EOL April 22, 2026) — what the Airflow 3 upgrade involves, when a declarative model fits better, and how to migrate incrementally with the Strangler Fig pattern
 - [Unified orchestration and agentic AI](https://kestra.io/resources/whitepapers/unified-orchestration.md): Defines unified orchestration as the coordination of data, infrastructure, application and business workflows including governed agentic AI steps on a single control plane, with its seven requirements and why agentic AI is a cross-cutting layer rather than a fifth domain
@@ -166,7 +166,6 @@ Use this section when interacting with Kestra programmatically — deploying flo
 Enterprise and Cloud features require a Kestra EE license or a Kestra Cloud account. OSS deployments do not have access to the features in this section. Use this section when setting up authentication, governance, multi-tenancy, or scale-oriented features.
 
 - [Enterprise overview](https://kestra.io/docs/enterprise.md): Full feature set, setup guidance, and migration path from OSS
-- [OSS vs Enterprise](https://kestra.io/docs/oss-vs-paid.md): Side-by-side feature comparison across Open Source, Enterprise, and Cloud editions — covers auth, governance (including Policies), scalability, and when to upgrade
 
 **Authentication and access control**
 - [RBAC](https://kestra.io/docs/enterprise/auth/rbac.md): Role-based access control — define roles with namespace-scoped permissions and assign them to users or service accounts
@@ -229,7 +228,6 @@ Use this section for definitions, architecture questions, or understanding Kestr
 
 - [Glossary](https://kestra.io/docs/glossary.md): Definitions of Kestra-specific and general orchestration terms
 - [Architecture](https://kestra.io/docs/architecture.md): How Kestra's components fit together — six server roles (Executor, Worker Controller, Worker, Scheduler, Webserver, Indexer), pluggable queue backends, and storage layers
-- [Why Kestra](https://kestra.io/docs/why-kestra.md): Positioning and market context — why Kestra is built for data, AI, and infrastructure workflows across the whole organization, not just a single team
 
 ## Getting started
 
@@ -311,6 +309,7 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Blueprints in Kestra: Reusable Workflow Templates](https://kestra.io/docs/concepts/blueprints.md)
 - [Caching in Kestra: Speed Up Repeated Tasks](https://kestra.io/docs/concepts/caching.md)
 - [File Access in Kestra: Local and Namespace Files](https://kestra.io/docs/concepts/file-access.md)
+- [Flow Dependencies in Kestra: See How Flows Connect](https://kestra.io/docs/concepts/flow-dependencies.md)
 - [KV Store in Kestra: Persist Shared State](https://kestra.io/docs/concepts/kv-store.md)
 - [Namespace Files in Kestra: Manage Project Assets](https://kestra.io/docs/concepts/namespace-files.md)
 - [Pebble Templating in Kestra: Dynamic Variables](https://kestra.io/docs/concepts/pebble.md)
@@ -662,7 +661,6 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Logout Requires POST and SSO Post-Logout Redirect Changes](https://kestra.io/docs/migration-guide/v2.1.0/sso-logout-post-only.md)
 - [Allowed Namespaces Apply to Internal Storage URIs](https://kestra.io/docs/migration-guide/v2.1.0/storage-uri-allowed-namespaces.md)
 - [Webhook Responses Without wait Now Use responseCode](https://kestra.io/docs/migration-guide/v2.1.0/webhook-response-without-wait.md)
-- [Open-Source vs. Enterprise Edition of Kestra](https://kestra.io/docs/oss-vs-paid.md)
 - [Performance in Kestra: Benchmarks and Tuning](https://kestra.io/docs/performance.md)
 - [Benchmarks: Orchestration Throughput & Latency](https://kestra.io/docs/performance/benchmark.md)
 - [Performance Tuning in Kestra: Workers, JDBC, Kafka](https://kestra.io/docs/performance/performance-tuning.md)
@@ -786,13 +784,6 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Namespaces in Kestra UI: Manage Resources](https://kestra.io/docs/ui/namespaces.md)
 - [Playground in Kestra UI: Build Flows Task by Task](https://kestra.io/docs/ui/playground.md)
 - [Settings in Kestra UI: Themes, Timezone & Editor](https://kestra.io/docs/ui/settings.md)
-- [Kestra Use Cases: Data, ETL, Infra & Microservices](https://kestra.io/docs/use-cases.md)
-- [Automate Manual Approval Processes in Kestra](https://kestra.io/docs/use-cases/approval-processes.md)
-- [Orchestrate Data Pipelines in Kestra](https://kestra.io/docs/use-cases/data-pipelines.md)
-- [Orchestrate dbt Workflows in Kestra](https://kestra.io/docs/use-cases/dbt.md)
-- [Automate Infrastructure Workflows in Kestra](https://kestra.io/docs/use-cases/infrastructure.md)
-- [Orchestrate Microservices in Kestra](https://kestra.io/docs/use-cases/microservices.md)
-- [Orchestrate Python Workflows in Kestra](https://kestra.io/docs/use-cases/python-workflows.md)
 - [Version Control & CI/CD in Kestra: GitOps and Pipelines](https://kestra.io/docs/version-control-cicd.md)
 - [CI/CD Pipelines in Kestra: Validate and Deploy Flows](https://kestra.io/docs/version-control-cicd/cicd.md)
 - [Azure DevOps for Kestra – YAML Pipelines Example](https://kestra.io/docs/version-control-cicd/cicd/05-azure-devops.md)
@@ -803,7 +794,6 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Version Control with Git: Sync, Push, and Clone Flows](https://kestra.io/docs/version-control-cicd/git.md)
 - [Push Flows and Namespace Files to Git](https://kestra.io/docs/version-control-cicd/git/push-to-git.md)
 - [Sync Flows and Namespace Files from Git](https://kestra.io/docs/version-control-cicd/git/sync-from-git.md)
-- [Why Kestra: Simpler, More Powerful Orchestration](https://kestra.io/docs/why-kestra.md)
 - [What's New in Kestra 2.0](https://kestra.io/docs/whats-new-2-0.md)
 - [Workflow Components in Kestra: Complete Reference](https://kestra.io/docs/workflow-components.md)
 - [afterExecution Tasks in Kestra – Post-Run Actions](https://kestra.io/docs/workflow-components/afterexecution.md)

@@ -78,10 +78,12 @@ Operate Kestra using `kestractl` for flow, execution, namespace, and namespace-f
 - Configuring or switching CLI contexts
 
 **Covers:**
-- Context and auth setup (`config add`, `config use`, `config show`)
+- `kestractl` install or upgrade, after you approve the plan
+- Context and auth setup (`config add`, `config use`, `config show`) with an API token, or basic auth with the `KESTRACTL_USERNAME` and `KESTRACTL_PASSWORD` environment variables
 - Flow operations: list, get, validate, deploy
 - Execution monitoring: run with `--wait`, get status
 - Namespace file management: list, get, upload, delete
+- Other command groups, such as triggers, KV entries, and blueprints, and the Enterprise Edition groups for policies, apps, users, groups, and roles
 - Production guardrails: validate before deploy, confirm destructive actions, avoid exposing credentials
 
 **Example prompt:**
@@ -187,7 +189,8 @@ Use migrate-camunda-kestra to migrate processes/order.bpmn from Camunda to Kestr
 - **AI coding agent**: Claude Code, Cursor, Windsurf, OpenAI Codex, OpenCode, or any agent that supports skill files
 - **For kestra-flow and migrate-camunda-kestra**: the [Docs MCP server](../02.kestra-mcp-resources/index.md) connected to your agent. Installing the skills as a [plugin](#install-as-a-plugin) connects it. Installing them with skills.sh or copying them manually doesn't, so add the server to your agent yourself.
 - **For kestra-flow-hardening and migrate-airflow-kestra**: `curl` and network access to `https://api.kestra.io`
-- **For kestra-ops and migrate-kestra-2**: [`kestractl`](../../kestra-cli/kestractl/index.md) installed with valid credentials
+- **For kestra-ops**: a Kestra tenant and an API token, or a username and password. The skill needs [`kestractl`](../../kestra-cli/kestractl/index.md) 3.0.0 or later. If it's missing or older, the skill shows an install plan. Once you approve it, the skill downloads a pinned `kestractl` release, checks it against the release checksums, and installs it into `~/.local/bin`. The install step supports Linux and macOS only.
+- **For migrate-kestra-2**: [`kestractl`](../../kestra-cli/kestractl/index.md) installed with valid credentials
 - **For kestra-install**: a shell on the target host, plus Docker for Docker Compose, `kubectl` and `helm` for Kubernetes, or Java 25 or later for a standalone host. The skill uses `kestractl` to install plugins and check the instance.
 
 ## Setup
@@ -230,17 +233,17 @@ Kestra isn't in the ChatGPT plugin directory yet. To try the plugin in the ChatG
 
 ### Manual installation
 
-You can also manually download skill files from the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills) repository. Each skill is a `SKILL.md` file under `skills/<skill-name>/`.
+You can also manually download skill files from the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills) repository. Each skill is a `skills/<skill-name>/` directory with a `SKILL.md` file.
 
-For example, to add the `kestra-ops` skill to Claude Code:
+For example, to add the `kestra-flow` skill to Claude Code:
 
 ```bash
-mkdir -p .claude/skills/kestra-ops
-curl -sL https://raw.githubusercontent.com/kestra-io/agent-skills/main/skills/kestra-ops/SKILL.md \
-  -o .claude/skills/kestra-ops/SKILL.md
+mkdir -p .claude/skills/kestra-flow
+curl -sL https://raw.githubusercontent.com/kestra-io/agent-skills/main/skills/kestra-flow/SKILL.md \
+  -o .claude/skills/kestra-flow/SKILL.md
 ```
 
-Repeat for any other skill you need, and use the skills directory your agent documents. Some skills ship supporting files next to `SKILL.md`, such as `references/hardening-patterns.md` in `kestra-flow-hardening`. Copy the whole skill directory so the agent can read them.
+Repeat for any other skill you need, and use the skills directory your agent documents. `kestra-flow-hardening`, `kestra-install`, `kestra-ops`, and `migrate-kestra-2` ship supporting files next to `SKILL.md`, in `references/` or `scripts/`. For these skills, copy the whole skill directory so the agent can read them.
 
 ## Usage data
 

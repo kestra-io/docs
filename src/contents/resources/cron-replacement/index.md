@@ -212,6 +212,8 @@ Four special characters cover almost every schedule:
 | `0 0 1 */3 *` | Midnight on the first day of each quarter (January, April, July, October) |
 | `0 2 * * 0` | 02:00 every Sunday, a classic backup slot and a DST trap (see below) |
 
+To check an expression against its next run times in a given time zone, paste it into the [cron expression generator](/resources/infrastructure/cron-expression-generator).
+
 ### Cron pitfalls that survive any migration
 
 - Day of month and day of week combine with OR. In standard cron, `0 9 1 * MON` runs on the 1st of the month and on every Monday, not only on Mondays that fall on the 1st. Express "first Monday of the month" with a scheduler-level condition instead (Kestra's version is shown below).

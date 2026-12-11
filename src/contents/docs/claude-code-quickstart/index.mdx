@@ -125,7 +125,7 @@ The connection works if `kestractl flows list` returns without an error. An empt
 Don't paste passwords or API tokens into a prompt, and don't commit `~/.kestractl/config.yaml`. Your agent reads credentials through `kestractl`, so it never needs to see them. For shared or production instances, use a token with only the permissions the agent needs.
 :::
 
-To manage several instances, add one context per instance and switch with `kestractl config use <name>`. See [Configuration](../kestra-cli/kestractl/index.md#configuration) for contexts and environment variables.
+To manage several instances, add one context per instance. Switch the default with `kestractl config use <name>`, or pass `--context <name>` to target one instance for a single command without changing the default. See [Configuration](../kestra-cli/kestractl/index.md#configuration) for contexts and environment variables.
 
 ## Step 6: Write, deploy, and run a flow
 

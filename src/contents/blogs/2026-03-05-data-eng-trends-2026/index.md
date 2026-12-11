@@ -116,7 +116,7 @@ Real workflows cross boundaries. An analytics workflow pulls from the [Stripe](/
 
 Orchestration is the universal layer. Now that everyone can build workflows, the tools that win will be the ones that treat the Stripe extraction, the S3 dependency, and the Braze sync as equally first-class problems, not as side effects of a "data" tool stretching past its original design.
 
-If you're building the orchestration layer for your team (whether that's [data pipelines](../../docs/use-cases/01.data-pipelines/index.md), [infrastructure automation](../../docs/use-cases/04.infrastructure/index.md), or the business processes that connect them), [Kestra](/) is worth a look. Browse the [plugin library](/plugins) to see coverage for Fivetran, dbt, Snowflake, Airbyte, and the rest of the modern data stack.
+If you're building the orchestration layer for your team (whether that's [data pipelines](/data), [infrastructure automation](/infra-automation), or the business processes that connect them), [Kestra](/) is worth a look. Browse the [plugin library](/plugins) to see coverage for Fivetran, dbt, Snowflake, Airbyte, and the rest of the modern data stack.
 
 You can have a workflow running in [under five minutes](../../docs/01.quickstart/index.md). [Book a demo](/demo) if you want to see how enterprise teams handle the governance side: namespaces, [RBAC](../../docs/07.enterprise/03.auth/rbac/index.md), [audit logs](../../docs/07.enterprise/02.governance/06.audit-logs/index.md), and [cross-stack lineage](../../docs/07.enterprise/02.governance/01.assets/index.md).
 

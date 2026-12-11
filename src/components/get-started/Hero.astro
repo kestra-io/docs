@@ -29,7 +29,7 @@ const animate = (command: string) =>
         .join("\n") + '<span class="cursor" aria-hidden="true"></span>'
 
 const SCENES = [
-    { label: "Test locally", code: animate(dockerCommand) },
+    { label: "Try locally", code: animate(dockerCommand) },
     { label: "Deploy on Kubernetes", code: animate(helmCommand) },
     { label: "Run on a VM", code: animate(composeCommand) },
 ]
@@ -38,7 +38,7 @@ const SCENES = [
 <EnterpriseHero
     headingId="get-started-hero"
     eyebrow="Get Started"
-    title="Test Locally. Run in Production Anywhere."
+    title="Try Locally. Run in Production Anywhere."
     size="tall"
     tone="blue"
     layout="inline-visual"
@@ -53,7 +53,7 @@ const SCENES = [
     ]}
 >
     <Fragment slot="lead">
-        Test your first workflow locally in 2 minutes with Docker, then deploy
+        Run your first workflow locally in 2 minutes with Docker, then deploy
         Kestra on AWS, Google Cloud, Azure, Kubernetes, or your own servers.
         Scale with Enterprise, or skip self-hosting with Kestra Cloud.
     </Fragment>

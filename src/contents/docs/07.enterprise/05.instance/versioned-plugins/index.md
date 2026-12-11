@@ -25,7 +25,7 @@ Versioned plugins support several properties that can be modified in your Kestra
 - `localRepositoryPath`: The local path where managed plugins will be synced.
 - `autoReloadEnabled`: Whether the server should periodically rescan repositories for new or removed plugins.
 - `autoReloadInterval`: How often to rescan (duration, e.g., `60s`).
-- `defaultVersion`: The version to use when none is specified in a flow. Accepted values: `LATEST`, `CURRENT`, `OLDEST`, `NONE`, or an explicit version (e.g., `0.20.0`).
+- `defaultVersion`: The version to use when none is specified in a flow. Accepted values: `LATEST`, `OLDEST`, `NONE`, or an explicit version (e.g., `0.20.0`).
 
 ```yaml
 kestra:
@@ -114,6 +114,8 @@ As the Instance Owner, you can:
 Open a plugin to see its **Versions installed** in the right-hand column, each with its source and, for official plugins, a link to its release notes. A version marked **Not loaded on this server** was installed but isn't available on this webserver yet. From there, **Install new version** adds another version, the trash icon next to an added version uninstalls it, and **Uninstall all versions** removes every added version. Versions included with the Kestra image can't be uninstalled.
 
 ![Versions installed block of the Ansible plugin, with a bundled version whose uninstall icon is disabled and an added version that can be uninstalled](./plugin-versions-installed.png)
+
+To read the documentation of another version, open a task or trigger of the plugin and pick a version from **Previous versions** in the **Overview** column. The page shows the newest installed version by default. Picking an installed version switches the page to that version's documentation. Picking a version that isn't installed opens its release notes in a new tab.
 
 Installs from **Add plugin**, **Install new version**, and **Update to {version}** run in the background. You can leave the page while a plugin downloads, and the install finishes on its own. An upload completes before its dialog closes.
 

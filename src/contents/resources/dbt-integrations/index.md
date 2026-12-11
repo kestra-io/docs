@@ -102,7 +102,7 @@ With Kestra, you can:
 - **Gain Centralized Observability:** Monitor the status, logs, and outputs of every dbt run from a single UI. Kestra provides a unified view across all your orchestrated tools, simplifying debugging and performance tuning.
 - **Compare the Two Models:** For a head-to-head look at this approach against the operator-based one, see [running dbt on Airflow vs Kestra](/resources/data/dbt-on-airflow-vs-kestra).
 
-Here is an example of how you can [orchestrate dbt workflows](/docs/use-cases/dbt) with Kestra. This flow clones a dbt project from a Git repository and runs `dbt build` against a Snowflake warehouse.
+Here is an example of how you can [orchestrate dbt workflows](/docs/how-to-guides/dbt) with Kestra. This flow clones a dbt project from a Git repository and runs `dbt build` against a Snowflake warehouse.
 
 ```yaml
 id: dbt-snowflake-pipeline

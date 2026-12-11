@@ -246,7 +246,7 @@ The discipline of using virtual environments, when scaled up with an orchestrato
 *   **Infrastructure Automation:** When using Python scripts with tools like Ansible or Terraform to manage cloud resources, isolated environments prevent conflicts between different cloud provider SDKs.
 *   **API Integrations:** Different services may require different versions of client libraries. Virtual environments allow a single workflow to interact with multiple APIs without versioning conflicts.
 
-To see these patterns in action, explore blueprints for [orchestrating Python workflows](/docs/use-cases/python-workflows) and [generating outputs from scripts](/blueprints/python-generate-outputs).
+To see these patterns in action, explore blueprints for [orchestrating Python workflows](/docs/how-to-guides/python) and [generating outputs from scripts](/blueprints/python-generate-outputs).
 
 ## Related concepts
 

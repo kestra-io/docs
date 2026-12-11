@@ -13,7 +13,7 @@ faq:
   - question: "Is Rundeck free to use?"
     answer: "Rundeck has an open-source version that is free to use and self-host. PagerDuty also offers commercial editions, PagerDuty Process Automation, which include enterprise-grade features such as enhanced security, scalability, and support, along with tighter integration into the PagerDuty platform."
   - question: "What is the difference between Ansible Tower and Rundeck?"
-    answer: "Rundeck focuses on self-service automation, allowing ops teams to run specific commands across nodes with granular access control. Ansible Tower (now Red Hat Ansible Automation Platform) is designed for broader IT automation, including configuration management, orchestration, and centralized management of Ansible Playbooks, often with predefined workflows."
+    answer: "Rundeck focuses on self-service automation, allowing ops teams to run specific commands across nodes with granular access control. Ansible Tower (now Red Hat Ansible Automation Platform) is designed for broader IT automation, including configuration management, orchestration, and centralized management of Ansible Playbooks, often with predefined workflows. Teams moving off Tower or AWX can follow our <a href='/resources/migration/awx'>AWX and AAP migration guide</a>."
   - question: "Who competes with PagerDuty?"
     answer: "PagerDuty competes with incident management platforms like Opsgenie (Atlassian), Splunk On-Call (VictorOps), and xMatters. In the broader workflow and runbook automation space (where Rundeck/PagerDuty Process Automation sits), competitors include Kestra, StackStorm, Jenkins, and other IT automation platforms."
   - question: "What language does Rundeck use?"

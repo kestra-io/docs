@@ -201,7 +201,7 @@ tasks:
       GetDockerImageDownloads("kestra/kestra");
 ```
 
-We can also preview our file directly in the Outputs tab as well.
+We can also preview our file directly in the **Input/Output** tab.
 
 ![outputs](./outputs.png)
 
