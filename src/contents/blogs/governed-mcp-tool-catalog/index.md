@@ -371,6 +371,20 @@ Reviewers approve under their own name, and need the review permission on execut
 - Decide what the [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server) accepts. It is a separate, instance-wide endpoint for operating Kestra, off by default. When it's enabled, the agent token works there too and lists the tools its role allows. In this setup that was 22, `read_flow` and `execute_flow` among them. Leave it disabled, or restrict its `auth-methods` to `OAUTH` so API tokens get a 403.
 - Review descriptions over time. If agents call a tool with the wrong inputs, the description is the first thing to fix, and a changed description should go through the same review.
 
+## Showing the catalog to everyone else
+
+The people who ask for agent tools are rarely the ones who open Kestra. Two [Apps](/docs/enterprise/scalability/apps) on the same instance give them a page each, with no access to flows or namespaces.
+
+**Agent tools** lists every approved tool with what it does, whether it changes data, and who approved it. A small flow reads the `API_TOOL` assets every 15 minutes and redraws the list, so it matches the catalog agents see.
+
+![The Agent tools app listing seven approved tools, each with its system, a Read only badge, and the approver and date, with List Invoices from the Billing API at the top](./app-agent-tools.webp)
+
+**Request an agent tool** is a form: what the agent should be able to do, which system has the data, the team, and what it's for. Sending it opens an approval for the platform team, and the requester sees the decision on the same page.
+
+![The Request an agent tool app with a request from Finance operations to list overdue invoices from the Billing API](./app-request-tool.webp)
+
+In the lab, finance asked for overdue invoices from the Billing API. The platform team accepted the request, approved the `list_invoices` tool, whose dev run had returned the two overdue invoices, and the Agent tools page went from six tools to seven.
+
 ## Try it
 
 The first half works in open-source Kestra. A flow with an `McpToolTrigger` is a tool on the `default` MCP server that every instance has, with basic authentication:
