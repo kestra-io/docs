@@ -126,10 +126,43 @@ kestra:
 | `sts-role-session-name` | string | No | — | Session name for the STS assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to AWS, STS included. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching these tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach AWS through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to AWS: Secrets Manager, STS (`sts-role-arn` and web identity tokens), and the `endpoint-override` and `sts-endpoint-override` endpoints. There is no list of hosts that bypass the proxy. Instance profile and container credentials are never fetched through the proxy. The same `proxy` block works for [AWS SSM Parameter Store](#aws-ssm-parameter-store).
+
+```yaml
+kestra:
+  secret:
+    type: aws-secret-manager
+    aws-secret-manager:
+      region: us-east-1
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme or path. |
+| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings and the `HTTP_PROXY` and `HTTPS_PROXY` environment variables. Without `proxy`, Kestra keeps using them as before.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` contains a scheme such as `http://` or a path, if `port` is missing or out of range, or if only one of `username` and `password` is set. The credentials are never logged.
 
 ### Credential resolution order
 
@@ -228,6 +261,7 @@ kestra:
 | `sts-role-session-name` | string | No | — | Session name for the assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to AWS, STS included. Same properties and rules as for [AWS Secrets Manager](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated parameter. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible parameters by matching tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by parameter name prefix. |
@@ -310,6 +344,46 @@ kestra:
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. Fields: `prefix` (string), `keep-prefix` (boolean). |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+| `proxy` | object | No | — | Proxy for every call to Azure, Microsoft Entra ID token calls included. See [Proxy](#proxy-1). |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach Azure through a proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Key Vault and to the Microsoft Entra ID token calls of the service principal, managed identity, and workload identity auth modes. Credentials are sent with the first `CONNECT` request.
+
+```yaml
+kestra:
+  secret:
+    type: azure-key-vault
+    azure-key-vault:
+      vault-name: my-vault-name
+      client-secret:
+        tenant-id: YOUR_TENANT_ID
+        client-id: YOUR_CLIENT_ID
+        client-secret: YOUR_CLIENT_SECRET
+      proxy:
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+        non-proxy-hosts: "*.internal.example.com"
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | No | `HTTP` | `HTTP` for an HTTP proxy, `SOCKS` for a SOCKS5 proxy. `DIRECT` disables the proxy. |
+| `proxy.address` | string | **Yes**, when `proxy` is set | — | Host name or IP address of the proxy. |
+| `proxy.port` | integer | **Yes**, when `proxy` is set | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+| `proxy.non-proxy-hosts` | string | No | — | Hosts that bypass the proxy, separated by `\|`, with `*` wildcards, as in the JVM `http.nonProxyHosts` property. For example, `*.internal.example.com\|10.0.0.1`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings (`http.proxyHost`, `https.proxyHost`) and the `HTTP_PROXY` and `HTTPS_PROXY` environment variables. Without `proxy`, Kestra keeps using them as before.
+- The managed identity endpoints (`169.254.*`, `localhost`, `127.0.0.1`) always bypass the proxy.
+- Credential sources that run a local command do not use the proxy: the Azure CLI, Azure PowerShell, and Azure Developer CLI steps of the Azure default credential chain.
+- `type: DIRECT`, or a `proxy` block with no value set, disables the proxy.
+- The secrets manager reports a configuration error if `address` or `port` is missing, if `port` is out of range, or if only one of `username` and `password` is set. The credentials are never logged.
 
 ### Credential resolution order
 
@@ -407,6 +481,40 @@ kestra:
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching labels. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. |
 | `excluded-tags` | map | No | — | Secrets with these labels are excluded from Kestra's view. |
+| `proxy` | object | No | — | HTTP proxy for every call to Google Secret Manager and the OAuth token endpoint. See [Proxy](#proxy-2). |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach Google Cloud through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Google Secret Manager and to the OAuth token calls. The GCE and GKE metadata server (`169.254.0.0/16`, `metadata.google.internal`, `metadata`, and the `GCE_METADATA_HOST` host) is never reached through the proxy.
+
+```yaml
+kestra:
+  secret:
+    type: google-secret-manager
+    google-secret-manager:
+      project: my-gcp-project-id
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, path, user information, or brackets. Set the port in `port`. |
+| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings and the proxy environment variables. Without `proxy`, Kestra keeps using them as before.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Environment variable placeholders resolve only in the server configuration file: a tenant's or namespace's dedicated secrets manager configuration stores the value exactly as entered.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` is not a bare host name or IP address, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail at once with `Google Secret Manager proxy: authentication failed (407), check proxy.username and proxy.password`. Other proxy errors are retried when reading secrets. The credentials are never logged.
 
 ### Credential resolution order
 
@@ -547,11 +655,49 @@ kestra:
 | `role` | string | No | — | Vault role name (used with some auth methods). |
 | `connect-timeout` | duration | No | `PT15S` | Vault API connection timeout. |
 | `read-timeout` | duration | No | `PT1M` | Vault API read timeout. |
+| `proxy` | object | No | — | HTTP proxy for every call to Vault, login included. See [Proxy](#proxy-3). |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
 
 In Vault, secrets created through Kestra are stored under `TENANT_ID/NAMESPACE_PARENT/.../NAMESPACE_CHILD/SECRET_NAME`. For a tenant `internal` and namespace `company.team`, the path would be `internal/company/team/SECRET_NAME` under the configured `root-engine`.
+
+#### Proxy
+
+Set `proxy` when Kestra must reach Vault through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Vault: the login of the `password`, `app-role`, and `kubernetes` auth methods, and reading, listing, creating, updating, and deleting secrets. Basic proxy authentication works for both `http://` and `https://` Vault addresses. The same configuration works with OpenBao.
+
+```yaml
+kestra:
+  secret:
+    type: vault
+    vault:
+      address: https://vault.example.com:8200
+      token:
+        token: ${VAULT_TOKEN}
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, or path. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`http.proxyHost`, `https.proxyHost`, `http.nonProxyHosts`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Set `proxy` in the configuration file, not with flat environment variables such as `KESTRA_SECRET_VAULT_PROXY_TYPE`: Kestra fails to start with those.
+- The secrets manager reports a configuration error if `type` is `HTTP` without an `address`, if `type` is `SOCKS`, if `address` contains a scheme such as `http://`, a path, a port, or user information, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `Vault proxy <address>:<port> rejected the credentials (407 Proxy Authentication Required)`. If the proxy refuses the connection to Vault with another status, for example an allow list that does not include Vault, they fail with `Vault proxy <address>:<port> refused the CONNECT to <vault-address>: status <code>`. The credentials are never logged.
+
+Without `proxy`, if a proxy set through the JVM proxy settings requires authentication, secret calls fail with `An HTTP proxy from the JVM settings (e.g. -Dhttps.proxyHost) requires authentication (407 Proxy Authentication Required)`. The JVM proxy settings cannot carry credentials for Vault: set `proxy` with `type: HTTP`, `address`, `port`, `username`, and `password` instead.
 
 ### Read-only mode
 
@@ -644,12 +790,60 @@ kestra:
 | `reason` | string | No | — | Reason recorded in the CyberArk audit log on CCP credential retrieval. |
 | `query-format` | enum | No | `Exact` | CCP object query matching: `Exact` or `Regexp`. Only used when `auth-method` is `CCP`. |
 | `object-property` | string | No | — | Account property to return as the secret value. Defaults to the password field. Only used when `auth-method` is `CCP`. |
-| `use-proxy` | boolean | No | — | Route API calls through the configured system proxy. |
+| `proxy` | object | No | — | HTTP proxy for every call to CyberArk. See [Proxy](#proxy-4). |
+| `use-proxy` | boolean | No | — | Turns proxy use on or off for every call to CyberArk, like CyberArk's client `UseProxy` setting. `false` connects directly. Set the proxy itself in [`proxy`](#proxy-4). See [Proxy](#proxy-4). |
 | `validate-certs` | boolean | No | `true` | Validate TLS certificates on the CyberArk endpoint. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the Safe. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by matching tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach CyberArk through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to CyberArk: PVWA logon, account operations, and CCP retrieval. Basic proxy authentication works for HTTPS endpoints.
+
+```yaml
+kestra:
+  secret:
+    type: cyberark
+    cyberark:
+      address: https://your-cyberark-host
+      username: YOUR_USERNAME
+      password: YOUR_PASSWORD
+      safe-name: YOUR_SAFE_NAME
+      proxy:
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | No | `HTTP` | `HTTP` for an HTTP proxy. `DIRECT` without `address` disables any proxy. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `proxy` is set | — | Host name or IP address of the proxy, without a scheme. |
+| `proxy.port` | integer | **Yes**, when `proxy` is set | — | Port of the proxy. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`https.proxyHost`, `https.proxyPort`, `http.nonProxyHosts`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration.
+- The secrets manager reports a configuration error if `address` or `port` is missing, if `address` contains a scheme such as `http://`, if `password` is set without `username`, if `username` or `password` is set without `address` and `port`, or if `type` is `SOCKS`. Calls fail with a `407` error if the proxy rejects the credentials.
+- The same `proxy` block works in a tenant's dedicated secrets manager configuration.
+
+`use-proxy` turns proxy use on or off, the same switch as CyberArk's client `UseProxy` setting. `proxy` holds the address, port, and credentials:
+
+| `use-proxy` | `proxy` | Calls to CyberArk |
+|---|---|---|
+| Not set | Not set | Use the JVM proxy settings, if any. |
+| Not set | Set | Go through `proxy`. |
+| `true` | Set | Go through `proxy`. |
+| `true` | Not set | Use the JVM proxy settings. If none applies to `address`, calls go direct and Kestra logs a warning at startup. |
+| `false` | Not set, or `type: DIRECT` | Go direct. The JVM proxy settings are ignored. |
+| `false` | Set to an HTTP proxy | Configuration error: remove `proxy` or set `use-proxy: true`. |
+| `true` | `type: DIRECT` | Configuration error: set `proxy.address` and `proxy.port`, or set `use-proxy: false`. |
 
 ### Read-only mode
 
@@ -699,9 +893,45 @@ kestra:
 | `secret-name-prefix` | string | No | — | Prefix added to secret keys to avoid collisions when sharing a backend. |
 | `connect-timeout` | duration | No | `PT15S` | HTTP connection timeout for Doppler API calls. |
 | `read-timeout` | duration | No | `PT60S` | HTTP read timeout for Doppler API calls. |
+| `proxy` | object | No | — | HTTP proxy for every call to the Doppler API. See [Proxy](#proxy-5). |
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach the Doppler API through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Doppler: reading, listing, creating, updating, and deleting secrets. Basic proxy authentication works for HTTPS endpoints, which Doppler always uses.
+
+```yaml
+kestra:
+  secret:
+    type: doppler
+    doppler:
+      token: YOUR_SERVICE_TOKEN
+      project: my-project
+      config: production
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, or path. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`https.proxyHost`, `https.proxyPort`, `http.nonProxyHosts`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` contains a scheme such as `http://`, a path, a port, or user information, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `Doppler proxy authentication failed at <address>:<port>: check the proxy username and password`. The credentials are never logged.
 
 ### Read-only mode
 
@@ -805,6 +1035,43 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to BeyondTrust. See [Proxy](#proxy-6). |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach BeyondTrust through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to BeyondTrust: sign-in and Secrets Safe calls. Basic proxy authentication is sent with the first request, including the `CONNECT` request of HTTPS endpoints.
+
+```yaml
+kestra:
+  secret:
+    type: beyondtrust
+    beyondtrust:
+      address: https://beyondtrust.example.com
+      api-key: YOUR_API_KEY
+      run-as: domain\\service-account
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, path, user information, or brackets. Set the port in `port`. |
+| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`http.proxyHost`, `https.proxyHost`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Environment variable placeholders resolve only in the server configuration file: a tenant's or namespace's dedicated secrets manager configuration stores the value exactly as entered.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` is not a bare host name or IP address, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `BeyondTrust proxy authentication failed at <address>:<port>: check the proxy username and password`. The credentials are never logged.
+- DEBUG logging on the `org.apache.hc.client5.http.headers` or `org.apache.hc.client5.http.wire` loggers prints the `Authorization` and `Proxy-Authorization` headers. Keep these loggers off in production.
 
 ### Read-only mode
 
@@ -856,6 +1123,45 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to Delinea, OAuth2 token included. See [Proxy](#proxy-7). |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach Delinea Secret Server through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Delinea: the OAuth2 token call and secret calls. Basic proxy authentication is sent with the first request, including the `CONNECT` request of HTTPS endpoints.
+
+```yaml
+kestra:
+  secret:
+    type: delinea
+    delinea:
+      address: https://your-delinea-instance.secretservercloud.com
+      username: YOUR_USERNAME
+      password: YOUR_PASSWORD
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, path, user information, or brackets. Set the port in `port`. |
+| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`http.proxyHost`, `https.proxyHost`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Environment variable placeholders resolve only in the server configuration file: a tenant's or namespace's dedicated secrets manager configuration stores the value exactly as entered.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` is not a bare host name or IP address, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `Delinea proxy authentication failed at <address>:<port>: check the proxy username and password`. The credentials are never logged.
+- DEBUG logging on the `org.apache.hc.client5.http.headers` or `org.apache.hc.client5.http.wire` loggers prints the `Authorization` and `Proxy-Authorization` headers. Keep these loggers off in production.
+
+Without `proxy`, if a proxy set through the JVM proxy settings requires authentication, secret calls fail with `Delinea proxy authentication required: the proxy requires authentication, configure a proxy block with username and password`.
 
 ### Reading multi-field Delinea secrets
 
@@ -925,6 +1231,43 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to Bitwarden, token exchange included. See [Proxy](#proxy-8). |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach Bitwarden through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to Bitwarden: the access token exchange on `identity-url` and the secret calls on `api-url`. Basic proxy authentication is sent with the first request, including the `CONNECT` request of HTTPS endpoints.
+
+```yaml
+kestra:
+  secret:
+    type: bitwarden
+    bitwarden:
+      access-token: YOUR_ACCESS_TOKEN
+      organization-id: YOUR_ORGANIZATION_ID
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme, port, path, user information, or brackets. Set the port in `port`. |
+| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`http.proxyHost`, `https.proxyHost`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Environment variable placeholders resolve only in the server configuration file: a tenant's or namespace's dedicated secrets manager configuration stores the value exactly as entered.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` is not a bare host name or IP address, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `Bitwarden proxy authentication failed at <address>:<port>: check the proxy username and password`. The credentials are never logged.
+- If a call times out, the error names the proxy next to Bitwarden as a host to check, and suggests raising `connect-timeout` or `read-timeout`.
+- DEBUG logging on the `org.apache.hc.client5.http.headers` or `org.apache.hc.client5.http.wire` loggers prints the `Authorization` and `Proxy-Authorization` headers. Keep these loggers off in production.
 
 ### Read-only mode
 
