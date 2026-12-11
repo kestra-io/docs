@@ -170,11 +170,11 @@ The configuration has two modes that edit the same properties, so you can switch
 
 Select **Documentation** to open the reference for the selected type.
 
-On a namespace, saved values are never shown again. Each one appears as **Set**: select **Replace** to enter a new value, or delete it to remove the property. Saving keeps every value you didn't change. Changing the storage or secret type clears the configuration, because the saved values belong to the previous backend.
+On a tenant or a namespace, saved values are never shown again. Each one appears as **Set**: select **Replace** to enter a new value, or delete it to remove the property. Saving keeps every value you didn't change. Changing the storage or secret type clears the configuration, because the saved values belong to the previous backend.
 
 ![Namespace Edit tab with a saved S3 storage configuration: bucket, accessKey, region, and secretKey each show Set with a Replace button](./namespace-dedicated-storage-saved.png)
 
-In the API, the fields are `storageType`, `storageConfiguration`, `secretType`, and `secretConfiguration`. The [Terraform `kestra_tenant` resource](../../../13.terraform/resources/tenant/index.md) exposes them as `storage_type`, `storage_configuration`, `secret_type`, and `secret_configuration`, with the configuration as a flat map of strings.
+In the API, the fields are `storageType`, `storageConfiguration`, `secretType`, and `secretConfiguration`. Responses never include the saved configuration. See [Through the API](#through-the-api). The [Terraform `kestra_tenant` resource](../../../13.terraform/resources/tenant/index.md) exposes them as `storage_type`, `storage_configuration`, `secret_type`, and `secret_configuration`, with the configuration as a flat map of strings. Use provider 2.4.1 or later: it keeps the configured values that the API no longer returns. The `kestra_tenant` data source reads both maps as empty.
 
 Keep in mind:
 
@@ -281,7 +281,16 @@ For every property of each backend, see [Runtime and Storage](../../../configura
 
 #### Through the API
 
-The namespace API never returns the saved storage or secrets configuration. `GET /api/v1/{tenant}/namespaces/{id}/stored-configuration` lists the configured properties, each with the value `__KESTRA_SET__` in place of the saved one. When you update the namespace, send `__KESTRA_SET__` back for a property to keep its saved value, or leave `storageConfiguration` or `secretConfiguration` out of the request to keep the whole configuration. This endpoint requires the `UPDATE` action on the `NAMESPACE` permission.
+The tenant and namespace APIs never return the saved storage or secrets configuration. To see which properties are set, call:
+
+- `GET /api/v1/tenants/{id}/stored-configuration` for a tenant. Only an Instance Owner can call it.
+- `GET /api/v1/{tenant}/namespaces/{id}/stored-configuration` for a namespace. It requires the `UPDATE` action on the `NAMESPACE` permission.
+
+Each configured property comes back with the value `__KESTRA_SET__` in place of the saved one. When you update the tenant or namespace, send `__KESTRA_SET__` back for a property to keep its saved value, or leave `storageConfiguration` or `secretConfiguration` out of the request to keep the whole configuration. Switching to another storage or secrets plugin drops the saved values.
+
+Tenant responses also leave out the [default credentials for SDK plugins](#default-service-account-for-sdk-plugins), and an update that leaves them out keeps the saved ones. [Audit log](../06.audit-logs/index.md) diffs of tenants and namespaces leave out all of these values.
+
+<!-- TODO(runtime test): verified against kestra-ee releases/v2.1.x source only (kestra-ee#13244 backport of #13242: TenantController redactBackendCredentials on search/get/create/update, GET /api/v1/tenants/{id}/stored-configuration with isInstanceOwnerOrThrow, restoreRedactedBackendCredentials; ApiStoredConfiguration restore/isSameBackend; AuditLogService.withoutBackendCredentials; ui-ee TenantEdit loads the stored configuration into PluginPropertyRow, labels Set/Replace) and terraform-provider-kestra v2.4.1 (= #337). Ships in the patch release after 2.1.0. -->
 
 An invalid secrets manager configuration, such as a missing required property or a property the plugin doesn't define, is rejected with a `422` error that lists the properties to fix.
 
