@@ -12,7 +12,7 @@ Create an Infrastructure tenant, or switch an existing tenant to the `INFRASTRUC
 
 ## Prerequisites
 
-- An Enterprise Edition license that includes Infrastructure tenants. Without it, the **Infrastructure** type is locked in the UI and the API rejects it. A tenant that is already of this type stays selectable.
+- An Enterprise Edition license that includes Infrastructure tenants. Without it, the UI doesn't offer the **Infrastructure** type, and the API refuses it with a `403` error. A tenant that is already of this type keeps it, and you can still switch it back to **Default**.
 - The Instance Owner role. Only an Instance Owner can create a tenant or change its type.
 
 ## Create an Infrastructure tenant
@@ -49,6 +49,16 @@ Open **Instance Owner** → **Tenants**, open the tenant's **Settings** page, an
 With kestractl, run `kestractl tenants update <tenant_id> --type INFRASTRUCTURE`.
 
 Switching the type seeds the [example environment](#example-environment) only if the tenant never received it. See [When examples are seeded](#when-examples-are-seeded).
+
+## Licenses that allow only Infrastructure tenants
+
+A license can allow Infrastructure tenants without Default tenants, for example for a Kestra Infra trial. Every other license allows Default tenants. With an Infrastructure-only license:
+
+- Every new tenant is an Infrastructure tenant, whether you create it on the **Tenants** page, the first-run setup page, through the API, with [`kestra tenants create`](../../kestra-cli/kestra-server/index.md#kestra-tenants-create), or from the configuration.
+- A tenant created without a type, or with a type Kestra doesn't know, such as the `STANDARD` type that the Terraform provider sends, becomes an Infrastructure tenant.
+- Creating a Default tenant, or switching a tenant back to **Default**, is refused with a `403` error. The UI offers only the **Infrastructure** type.
+- Existing Default tenants keep their type, stay editable, and can switch to **Infrastructure**.
+- The first tenant created on the setup page gets the [example environment](#example-environment).
 
 ## Example environment
 
@@ -116,3 +126,5 @@ The banner and the action are available to the Instance Owner, and to members wh
 Removed examples stay removed: switching the tenant's type doesn't seed them again. To bring them back, click **Add examples** on the tenant's settings page, or start the product tour: it needs the examples, so it asks to add them back first. Members who can't add them can't start it: the tour entries show disabled, with a tooltip saying who can, or are hidden for members who can't see the examples.
 
 To hide the examples without deleting them, turn on **Hide examples** on the Catalog, Deployments, or Inventory page. Your browser remembers the setting.
+
+<!-- Infrastructure-only licenses (kestra-ee#12855, PR #13216, develop b78f8de396) verified in source only: RBACService newTenantType/updatedTenantType, TenantController, TenantIdSelectorEEService, IamStartupService, TenantCreate.vue and their tests (TenantInfrastructureOnlyControllerTest and others). TODO(runtime test): needs a license with defaultTenants: false, which the Console doesn't issue yet. The prerequisite (type hidden without the license, 403) is kestra-ee#13303, backported to releases/v2.1.x. -->
