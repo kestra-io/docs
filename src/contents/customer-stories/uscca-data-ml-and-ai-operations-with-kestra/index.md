@@ -9,7 +9,8 @@ featuredImage: ./hero.jpg
 tasks:
   - io.kestra.plugin.dbt.cli.DbtCLI
   - io.kestra.plugin.jdbc.snowflake.Query
-  - io.kestra.plugin.fivetran.connectors.Sync
+  - io.kestra.plugin.scripts.python.Commands
+  - io.kestra.plugin.git.Clone
   - io.kestra.plugin.core.trigger.Webhook
 kpi1: |
   AI-built
@@ -42,9 +43,9 @@ cta: What could your team ship if AI did the building and every release still pa
 
 ## An AI-first data team in a risk-averse business
 
-USCCA provides self-defense education, training and liability insurance to its members across the United States. Its data team runs data engineering, machine learning operations and AI operations. The team's reports reach executives every morning, and its churn and persona models shape how USCCA speaks to its members.
+USCCA provides self-defense education, training and liability insurance to its members across the United States. Its data team runs data engineering, machine learning operations and AI operations. The team's reports reach executives every morning, and it runs USCCA's churn and persona models.
 
-The engineers build their own AI agents and do most of their work in Claude and Snowflake Cortex Code. USCCA's customer base is risk averse, so the team checks every release before it reaches production.
+The engineers build their own AI agents and do most of their work in Claude and Snowflake Cortex Code. USCCA's customer base is risk averse, so the data has to be reliable and kept safe.
 
 ## From fixed schedules to events
 
@@ -62,7 +63,7 @@ USCCA chose Kestra and runs it on Kestra Cloud.
 
 **Building through AI.** The team works in Claude and Snowflake Cortex Code, with kestractl, Kestra's command-line tool, connected to Snowflake, Kestra and its Git repositories. Most of the typing and scripting is gone. When a run fails, data scientists pass Kestra's logs to an AI assistant to find the cause, where it used to take days or weeks.
 
-**A gate for AI agents.** The next step is a proof of concept that uses Kestra as a service for AI. Agents act through Kestra flows, and Kestra decides what runs, so a runaway agent can't reach production on its own.
+**A gate for AI agents.** The next step is a proof of concept that uses Kestra as a service for AI. Agents act through Kestra flows, and Kestra decides what runs.
 
 > "We can leverage AI agents to basically control what's happening within Kestra. And Kestra is effectively a gate to prevent runaway AI agents."
 >
@@ -88,7 +89,7 @@ The team's AI operations will run through Kestra too, with its agents acting thr
 
 ## Kestra in the USCCA data stack
 
-USCCA runs Kestra Cloud. Fivetran and ingestion flows load data into Snowflake, dbt transforms it, and webhook triggers start pipelines when events happen upstream. Machine learning releases run as gated workflows. Engineers build and release through Claude, Snowflake Cortex Code and kestractl, connected to Kestra and their Git repositories.
+USCCA runs Kestra Cloud. Fivetran and ingestion scripts load data into Snowflake, dbt transforms it, and webhook triggers start pipelines when events happen upstream. Machine learning releases run as gated workflows. Engineers build and release through Claude, Snowflake Cortex Code and kestractl, connected to Kestra and their Git repositories.
 
 <div class="stack-row">
 <span class="stack-pill">Kestra Cloud</span>
