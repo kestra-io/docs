@@ -254,10 +254,10 @@ Assess a VMware vRA and vRO estate for a move to Kestra, then convert the workfl
 - Converting vRO workflows into Kestra flows
 
 **Covers:**
-- Installing a pinned release of the Migration Assistant and running it on your export. The tool only reads the export and never connects to your systems.
+- Running a pinned release of the Migration Assistant on your export through `uvx`, so nothing is installed globally. The tool only reads the export and never connects to your systems.
 - Running without a model first (`--no-model`) and checking the redaction report before any run that sends content to an external model
-- Leaving the model choice and its cost to you: the skill doesn't accept the cost prompt for you
-- Converting the workflows marked "convert" with `authoring-flows`, in wave order, validated against the live schema
+- Showing the cost estimate before any model run and leaving the go-ahead to you. The tool starts billing without asking when its estimate is under its default limit, so the skill gets the estimate with a zero limit first.
+- Converting the workflows marked "convert" with `authoring-flows`, in wave order, validated against the live schema. Secrets from configuration elements become `secret()` references, never literals in a flow.
 - A `MIGRATION.md` report of each workflow's outcome, the flow written or the reason none was, and the open questions
 
 A run without a model gives the inventory, call graph, and plugin coverage, but no recommendation for each workflow and no waves. Those need a model run, so the skill asks you before it converts anything.
@@ -272,7 +272,7 @@ Use migrating-from-vra to assess exports/acme and convert the workflows it marks
 
 - **AI coding agent**: Claude Code, Cursor, Windsurf, OpenAI Codex, Gemini CLI, GitHub Copilot, OpenCode, or any agent that supports skill files
 - **For authoring-flows, hardening-flows, migrating-from-airflow, migrating-from-camunda, and upgrading-instances**: the [Docs MCP server](../02.kestra-mcp-resources/index.md) connected to your agent. The first four can use your own instance's schema instead. `migrating-from-airflow` also needs `python3`. Installing the skills as a [plugin](#install-as-a-plugin) connects it. Installing them with skills.sh or copying them manually doesn't, so add the server to your agent yourself.
-- **For migrating-from-vra**: a shell with `uv` (or `pipx`) and `git` to install the Migration Assistant, an export of your vRA and vRO environment, and the [Docs MCP server](../02.kestra-mcp-resources/index.md) to convert flows. The tool's own README describes the export formats. The `kestra-migrate` command it installs is not the Kestra 2.0 flow migrator that `upgrading-instances` uses.
+- **For migrating-from-vra**: a shell with `uv` and `git` to run the Migration Assistant, an export of your vRA and vRO environment, and the [Docs MCP server](../02.kestra-mcp-resources/index.md) to convert flows. The tool's own README describes the export formats. Its `kestra-migrate` command is not the Kestra 2.0 flow migrator that `upgrading-instances` uses, so the skill never installs it globally.
 - **For operating-instances**: a Kestra tenant and an API token, or a username and password. The skill needs [`kestractl`](../../kestra-cli/kestractl/index.md) 3.0.0 or later. If it's missing or older, the skill shows an install plan. Once you approve it, the skill downloads a pinned `kestractl` release, checks it against the release checksums, and installs it into `~/.local/bin`. The install step supports Linux and macOS only.
 - **For upgrading-instances**: to carry out a plan, a shell, access to your instance, `kestra-migrate`, [`kestractl`](../../kestra-cli/kestractl/index.md), and Docker or Helm for the server upgrade. Planning needs only the Docs MCP server.
 - **For setting-up-cicd**: no Kestra instance is needed to generate the pipeline. The generated pipeline needs network access from the CI runner to your Kestra API.
