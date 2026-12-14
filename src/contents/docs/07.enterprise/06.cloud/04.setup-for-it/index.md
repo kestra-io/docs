@@ -36,7 +36,7 @@ Sign-in to Kestra Cloud is passwordless: each user receives a login code by emai
 
 Your team opens Kestra Cloud in a browser, and your own services may call it too: a CI pipeline deploying flows, or a system sending webhooks to start a flow.
 
-**What you do:** if your network or proxy restricts outbound traffic, allow HTTPS (port 443) to your instance URL (`<your-instance>.kestra.cloud`) and to the Kestra Cloud Console (`console.kestra.io`).
+**What you do:** if your network or proxy restricts outbound traffic, allow HTTPS (port 443) to your instance URL (`<your-instance>.kestra.cloud`) and to the Kestra Cloud Console (`console.kestra.io`). If your instance also uses a custom domain, allow that too. Custom domains are available on request: [contact sales](https://kestra.io/demo).
 
 ## Allow Kestra Cloud to reach your systems
 
@@ -63,7 +63,7 @@ Kestra Cloud runs outside your cloud account, so it has no ambient identity ther
 
 Details: [Running from Kestra Cloud](../../../task-runners/04.types/04.aws-batch-task-runner/index.md#running-from-kestra-cloud) and the [AWS plugin](https://kestra.io/plugins/plugin-aws).
 
-**Keyless access:** Kestra can act as an [OIDC issuer](../../03.auth/oidc-issuer/index.md), so flows get short-lived AWS or Google Cloud credentials with no access key or service account key stored in Kestra. Available on request: [contact sales](https://kestra.io/demo).
+**Keyless access:** Kestra can act as an [OIDC issuer](../../03.auth/oidc-issuer/index.md), so flows get short-lived AWS or Google Cloud credentials with no access key or service account key stored in Kestra. In AWS or Google Cloud, you register your instance's `kestra.cloud` URL as a trusted identity provider. Available on request: [contact sales](https://kestra.io/demo).
 
 **Google Cloud:** create a service account with the roles the flows need, and give your team a JSON key for it. They store the key as a secret and set it as `serviceAccount` on the tasks. To act as another service account, they can also set `impersonatedServiceAccount`. Details: the [Google Cloud plugin](https://kestra.io/plugins/plugin-gcp).
 
