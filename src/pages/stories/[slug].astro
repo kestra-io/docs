@@ -601,7 +601,7 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
             margin-top: 0.75rem;
         }
 
-        :global(blockquote p:has(> strong:only-child)) {
+        :global(blockquote p:last-child:not(:first-child)) {
             @include quote-author;
 
             :global(strong) {
