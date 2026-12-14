@@ -12,7 +12,10 @@
                 </div>
 
                 <div class="card-header">
-                    <div class="card-logo">
+                    <div
+                        class="card-logo"
+                        :style="story.logoBackground ? { background: story.logoBackground } : undefined"
+                    >
                         <img
                             v-if="story.logoIcon || story.logo"
                             :src="story.logoIcon ?? story.logo"

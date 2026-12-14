@@ -9,6 +9,7 @@ metaDescription: How a European government IT provider replaced Palo Alto XSOAR 
 heroImage: ../building-a-government-grade-orchestration-control-plane-with-kestra/hero.jpg
 featuredImage: ../building-a-government-grade-orchestration-control-plane-with-kestra/hero.jpg
 logoIcon: ./icon.svg
+logoBackground: "#003399"
 tasks:
   - io.kestra.plugin.elasticsearch.Search
   - io.kestra.plugin.core.http.Request

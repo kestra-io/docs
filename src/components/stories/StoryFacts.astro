@@ -23,7 +23,12 @@ const facts = [
 
 <div class="facts">
     <div class="cell identity">
-        <div class="logo">
+        <div
+            class="logo"
+            style={
+                story.logoBackground && `background: ${story.logoBackground}`
+            }
+        >
             {logo ? (
                 <img src={logo} alt={name} loading="lazy" />
             ) : (
