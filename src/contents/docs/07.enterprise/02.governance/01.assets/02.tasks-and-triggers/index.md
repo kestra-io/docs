@@ -122,6 +122,8 @@ triggers:
         value: staging
 ```
 
+To filter on an asset's [`status`, `ttl`, or `owner`](../01.declare-assets/index.md#lifecycle-fields), use the `system.` keys: `system.status`, `system.ttl`, and `system.owner`. `metadataQuery` reads keys exactly as written, so `status` alone matches nothing. For example, `system.status` with `EQUAL_TO` and `active` ignores archived assets and assets a task run is still writing. It doesn't match an asset that was never given a status, even though the UI counts it as `active`.
+
 For complete walkthroughs, see [Run a flow when a table changes](../../../../15.how-to-guides/asset-event-triggers/index.md) and [Trigger flows on each phase of a VM's lifecycle](../../../../15.how-to-guides/asset-vm-lifecycle-phases/index.md).
 
 ### Start a flow only on a change

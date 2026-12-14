@@ -27,7 +27,7 @@ If you are upgrading directly from 1.0, the [LTS migration guide (1.0 → 1.3)](
 Before scheduling a maintenance window, run `kestra-migrate --check ./flows/` against your exported flows to classify the migration effort — automated-only or manual rewrites required. Then follow the [step-by-step tutorial](./00.migration-tutorial) for the full walkthrough with real command output from a live 1.3.5 → 2.0.0 run.
 
 :::alert{type="info"}
-The [`migrate-kestra-2`](https://github.com/kestra-io/agent-skills) Claude Code skill automates the assessment and rewrite steps interactively. It runs the pre-flight audit, steps through each `⚠ ✗` pattern with a YAML diff, and applies fixes with your confirmation. Install from `kestra-io/agent-skills`, open a Claude Code session in your flows directory, and say "migrate my Kestra flows to 2.0".
+The [`upgrading-instances`](../../develop-with-ai/03.agent-skills/index.md#upgrading-instances) agent skill automates the assessment and rewrite steps. It runs the pre-flight audit and writes an upgrade plan first. Once you accept the plan, it steps through each `⚠ ✗` pattern with a YAML diff and applies each fix after you confirm. Install it from `kestra-io/agent-skills`, open your coding agent in your flows directory, and ask: "Is my instance ready for Kestra 2.0? Plan it, then migrate."
 :::
 
 ## Before you start

@@ -462,11 +462,6 @@
         useEventListener(window, "resize", syncMobileState)
         useEventListener(window, "scroll", syncScrollState, { passive: true })
         useEventListener(window, "keydown", handleShortcut)
-
-        document.documentElement.style.setProperty(
-            "--top-bar-height",
-            navbar.value?.offsetHeight + "px",
-        )
     })
 
     watch(
@@ -1418,8 +1413,8 @@
                 }
             }
 
-            // Pages that set body[data-header-clean] (the homepage) get a
-            // quieter menu: a plain opaque bar, with a hairline once scrolled
+            // The clean menu (body[data-header-clean], every page unless it
+            // opts out): a plain opaque bar, with a hairline once scrolled
             // instead of the blur, a smaller logo, flat buttons and a bare
             // GitHub star count.
             // The even menu icon is the clean menu's only.
@@ -1622,6 +1617,8 @@
             // no fill, no hairline, the hero shows through. It fills in and
             // draws its hairline as soon as the page scrolls.
             body[data-header-clear][data-header-over-dark]
+                &:not(.open):not(.scrolled),
+            body[data-header-clean][data-header-theme="dark"]
                 &:not(.open):not(.scrolled) {
                 background-color: transparent !important;
                 box-shadow: none !important;
@@ -1630,7 +1627,9 @@
             // A page section marked [data-header-dark] is under the menu: the
             // menu turns dark with it, scrolled or not.
             body[data-header-over-dark] &:not(.open),
-            body[data-header-over-dark] &.scrolled:not(.open) {
+            body[data-header-over-dark] &.scrolled:not(.open),
+            body[data-header-clean]:is([data-header-theme="dark"], [data-header-theme="darkBg"])
+                &:not(.scrolled):not(.open) {
                 background-color: #111114;
                 -webkit-backdrop-filter: none;
                 backdrop-filter: none;
@@ -1678,6 +1677,11 @@
                         }
                     }
                 }
+            }
+
+            body[data-header-clean][data-header-theme="darkBg"]
+                &:not(.scrolled):not(.open) {
+                background-color: var(--header-dark-bg, #111114);
             }
 
             html.dark & {
