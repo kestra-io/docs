@@ -6,6 +6,8 @@ metaTitle: "USCCA & Kestra: Shipping to Production Through AI, With Kestra Holdi
 metaDescription: USCCA's data team ships pipelines and models to production through Claude, Snowflake Cortex Code and kestractl, with Kestra Cloud gating every release and acting as the layer AI agents work through.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
+logo: ./logo.svg
+logoIcon: ./logo.svg
 tasks:
   - io.kestra.plugin.dbt.cli.DbtCLI
   - io.kestra.plugin.jdbc.snowflake.Query
