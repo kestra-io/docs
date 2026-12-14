@@ -29,7 +29,7 @@ const sized = (raw: string) =>
 
 const colorPattern =
     /((?:fill|stroke|stop-color)\s*[:=]\s*"?)(#[0-9a-f]{3,6}\b|black)/gi
-const luminance = (color: string) => {
+const channels = (color: string) => {
     const hex = color.toLowerCase() === "black" ? "000" : color.slice(1)
     const full =
         hex.length === 3
@@ -38,15 +38,20 @@ const luminance = (color: string) => {
                   .map((digit) => digit + digit)
                   .join("")
             : hex
-    const [r, g, b] = [0, 2, 4].map((at) => {
-        const channel = parseInt(full.slice(at, at + 2), 16) / 255
-        return channel <= 0.04045
-            ? channel / 12.92
-            : ((channel + 0.055) / 1.055) ** 2.4
-    })
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255)
 }
-const tooDark = (color: string) => luminance(color) < 0.1
+const tooDark = (color: string) => {
+    const rgb = channels(color)
+    const [r, g, b] = rgb.map((channel) =>
+        channel <= 0.04045
+            ? channel / 12.92
+            : ((channel + 0.055) / 1.055) ** 2.4,
+    )
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    const max = Math.max(...rgb)
+    const saturation = max ? (max - Math.min(...rgb)) / max : 0
+    return luminance < 0.1 && saturation < 0.5
+}
 const darkCount = (raw: string) =>
     [...raw.matchAll(colorPattern)].filter(([, , color]) => tooDark(color))
         .length + (/\sfill=/i.test(raw) ? 0 : 1)
