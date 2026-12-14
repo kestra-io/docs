@@ -1,23 +1,25 @@
 ---
+import sharp from "sharp"
 import kestraLogo from "~/assets/logo-white.svg?raw"
 import { flat } from "~/components/home/flatLogo"
 
 interface Props {
     id: string
     name: string
-    fallback?: string
 }
 
-const { id, name, fallback } = Astro.props
+const { id, name } = Astro.props
+const dir = `/src/contents/customer-stories/${id}`
 
 const svgs = import.meta.glob<string>(
     "/src/contents/customer-stories/*/{logo-dark,logo}.svg",
     { query: "?raw", import: "default", eager: true },
 )
+const rasters = import.meta.glob<ImageMetadata>(
+    "/src/contents/customer-stories/*/{logo-dark,logo}.{webp,png}",
+    { import: "default", eager: true },
+)
 
-const svg = ["logo-dark", "logo"]
-    .map((file) => svgs[`/src/contents/customer-stories/${id}/${file}.svg`])
-    .find(Boolean)
 const sized = (raw: string) =>
     /<svg[^>]*viewBox=/i.test(raw)
         ? raw
@@ -25,6 +27,24 @@ const sized = (raw: string) =>
               /<svg([^>]*?)width="([\d.]+)"([^>]*?)height="([\d.]+)"/i,
               '<svg$1width="$2"$3height="$4" viewBox="0 0 $2 $4"',
           )
+
+const svg = ["logo-dark", "logo"]
+    .map((file) => svgs[`${dir}/${file}.svg`])
+    .find((raw) => raw && !/<(image|pattern)\b/i.test(raw))
+
+const rasterPath = svg
+    ? undefined
+    : ["logo-dark.webp", "logo-dark.png", "logo.webp", "logo.png"]
+          .map((file) => `${dir}/${file}`)
+          .find((path) => rasters[path])
+const coverage = async (path: string) => {
+    const { channels } = await sharp(`${process.cwd()}${path}`).stats()
+    return channels.length === 4 ? channels[3].mean / 255 : 1
+}
+const raster =
+    rasterPath && (await coverage(rasterPath)) < 0.8
+        ? rasters[rasterPath]
+        : undefined
 ---
 
 <div class="cobrand" aria-label={`Kestra × ${name}`} role="img">
@@ -40,8 +60,8 @@ const sized = (raw: string) =>
                 '<svg fill="currentColor"',
             )}
         />
-    ) : fallback ? (
-        <img class="logo company raster" src={fallback} alt="" />
+    ) : raster ? (
+        <img class="logo company raster" src={raster.src} alt="" />
     ) : (
         <span class="company named">{name}</span>
     )}
@@ -81,11 +101,7 @@ const sized = (raw: string) =>
     .raster {
         width: auto;
         object-fit: contain;
-        filter: brightness(0);
-
-        :global(html.dark) & {
-            filter: brightness(0) invert(1);
-        }
+        filter: brightness(0) invert(1);
     }
 
     .named {
