@@ -50,13 +50,16 @@ const facts = [
             <div class="label">Tech stack</div>
             <ul class="tools">
                 <li>
-                    <span class="tool-icon kestra">
-                        <img
-                            src="/landing/usecases/stories/monograme-kestra.svg"
-                            alt="Kestra"
-                        />
-                    </span>
-                    Kestra
+                    <a href="/get-started" class="tool-link">
+                        <span class="tool-icon">
+                            <img
+                                src="/landing/usecases/stories/monograme-kestra.svg"
+                                alt=""
+                            />
+                        </span>
+                        Kestra
+                        <Icon name="mdi:arrow-right" class="hover-arrow" />
+                    </a>
                 </li>
                 {story.tasks.map((task) => (
                     <li>
@@ -275,10 +278,6 @@ const facts = [
             width: 100%;
             height: 100%;
             object-fit: contain;
-        }
-
-        &.kestra {
-            background: var(--ks-content-primary);
         }
     }
 
