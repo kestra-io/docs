@@ -112,6 +112,8 @@ On the Namespace **Edit** page, open the **Default authentication** section and 
 - **API token** (recommended), or
 - **Basic auth** (username/password)
 
+To let Kestra create these credentials for you, or to fix a task that finds none, see [Default SDK credentials](../../../configuration/07.sdk-credentials/index.md).
+
 ### Variables
 
 Variables defined at the Namespace level can be used in any flow defined under the same Namespace using the syntax: `{{ namespace.variable_name }}`.

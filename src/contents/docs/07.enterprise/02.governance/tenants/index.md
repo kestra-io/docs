@@ -322,3 +322,5 @@ SDK plugins look for credentials in this order:
 2. the [namespace's default service account](../07.namespace-management/index.md#default-service-account-for-sdk-plugins)
 3. the tenant's default credentials
 4. `kestra.tasks.sdk.authentication` in the Kestra configuration
+
+To let Kestra create these credentials for you, or to fix a task that finds none, see [Default SDK credentials](../../../configuration/07.sdk-credentials/index.md).
