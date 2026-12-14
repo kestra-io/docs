@@ -152,7 +152,7 @@ Data Factory in Microsoft Fabric is Microsoft's SaaS data integration experience
 ### Strengths compared with ADF
 
 - **No Azure resources to wire up**: Fabric is a SaaS workspace, so there are no resource groups, storage accounts, or diagnostic settings to configure for the integration layer.
-- **Dataflow Gen2**: Power Query lets analysts prepare data visually, next to pipeline activities familiar to ADF users.
+- **Dataflow Gen2**: Power Query lets analysts prepare data visually, and Mapping Data Flow transforms bring ADF's visual, Spark-based designer to Fabric (generally available since November 2026), so existing ADF data flows can move with the [built-in upgrade](https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-mapping-data-flows-transforms-upgrade).
 - **OneLake**: data lands in OneLake in Delta format, where Power BI, Fabric lakehouses, and warehouses can read it without another copy.
 
 ### Limitations
@@ -195,7 +195,7 @@ Self-managed deployments are free under ELv2. Airbyte Cloud uses credit-based pr
 | **Apache Airflow** | Apache 2.0 | Self-hosted, managed (MWAA, Astronomer) | Python DAGs | High | Large provider catalog and community | Free OSS; managed services by environment |
 | **Databricks Workflows** | Proprietary | Managed on AWS, Azure, GCP | Notebooks, SQL, declarative pipelines, UI | Medium (Databricks-bound) | Spark compute and lakehouse governance | Usage (DBUs) |
 | **AWS Glue** | Proprietary | AWS managed | Visual editor, PySpark, Python | Low (AWS-centric) | Serverless Spark on AWS | Usage (DPU-hours) |
-| **Fabric Data Factory** | Proprietary | Microsoft SaaS | Visual UI and Power Query | Low (Microsoft-bound) | OneLake and Power BI integration | Capacity (F SKUs) |
+| **Fabric Data Factory** | Proprietary | Microsoft SaaS | Visual UI, Power Query and Mapping Data Flow transforms | Low (Microsoft-bound) | OneLake and Power BI integration | Capacity (F SKUs) |
 | **Airbyte** | ELv2 (source-available) | Self-managed, managed cloud | UI, API, low-code builder | High | Connector-based ingestion | Free self-managed; credits (Cloud) |
 
 ## Choosing the right alternative for your team
