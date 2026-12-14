@@ -420,6 +420,11 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
             grid-column: 2;
             grid-row: 2 / span 2;
             border-right: 0;
+
+            &::before {
+                content: "";
+                padding-top: 56.25%;
+            }
         }
 
         @include media-breakpoint-down(lg) {
@@ -444,12 +449,13 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
         position: relative;
         display: block;
         width: 100%;
-        height: 100%;
-        min-height: 100%;
         aspect-ratio: 16 / 9;
         object-fit: cover;
 
         @include media-breakpoint-up(lg) {
+            position: absolute;
+            inset: 0;
+            height: 100%;
             aspect-ratio: auto;
         }
     }
