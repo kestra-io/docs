@@ -1,7 +1,7 @@
 ---
-title: "Provision Infrastructure from the Kestra Infra Catalog with OpenTofu"
-h1: Provision a Database from the Catalog with OpenTofu
-description: Publish a catalog entry that plans a PostgreSQL database with OpenTofu, waits for the platform team's approval, applies the plan, and records a deployment with a lease and day-2 actions.
+title: "Provision Servers from the Kestra Infra Catalog with OpenTofu"
+h1: Provision a Server Pool from the Catalog
+description: Publish a catalog entry that plans a pool of web servers with the OpenTofu Deploy task, has the platform team review the plan, and records a deployment with a lease.
 sidebarTitle: Provision from the Catalog
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
@@ -12,39 +12,43 @@ topics:
   - DevOps
 ---
 
-Publish a catalog entry that provisions a PostgreSQL database with OpenTofu after the platform team approves the plan, and records the result as a deployment with a lease.
+<!-- DRAFT for Governed Provisioning (kestra-ee#13383, plugin-ee-opentofu#3). The page now provisions a web server pool, not a database. Every YAML block is written from the PR source and needs a runtime test (TODO(runtime test)) on a 2.1.x image with the plugins. -->
 
-When a team requests a database from the Catalog, the flow in this guide:
+Publish a catalog entry that provisions a pool of web servers with OpenTofu, has the platform team review the plan, and records the result as a deployment with a lease.
 
-1. Runs `tofu plan` for the new database.
-2. Pauses on an [`Approval`](../../../05.workflow-components/23.approvals/index.md) task until the platform team reviews the plan.
-3. Runs `tofu apply` on the approved plan file, so it applies exactly what the reviewer saw.
-4. Declares a [deployment](../../03.deployments/index.md) with a lease and three day-2 actions, and the database as a resource that belongs to it.
+When a team requests a server pool from the Catalog, one [`Deploy`](/plugins/plugin-ee-opentofu) task:
 
-The later guides in [Build your catalog](../index.mdx) add the day-2 actions, drift detection, and decommissioning.
+1. Runs `tofu plan` for the pool.
+2. Opens an approval [Case](../../../07.enterprise/02.governance/cases/index.md) that shows the plan, assigned to the platform team.
+3. Applies exactly the plan the reviewer approved.
+4. Records a [deployment](../../03.deployments/index.md) with a lease, one asset per server, and the outputs of the configuration.
+
+It also holds a lock on the deployment from the plan to the apply, so only one run at a time changes the pool. Another run waits for the lock.
+
+:::alert{type="info"}
+The `Deploy` task is in beta.
+:::
+
+The later guides in [Build your catalog](../index.mdx) configure the servers with Ansible, check them for drift, and destroy them when the lease ends.
 
 ## Prerequisites
 
-- An [Infrastructure tenant](../../index.mdx), with the `platform.catalog` namespace.
-- A PostgreSQL server that your workers can reach, and an administrator login on it. The examples use the host `pg.platform.internal` and the user `kestra_admin`.
-- A PostgreSQL database for the OpenTofu state. The examples use a `tfstate` database on the same server, with the [`pg` backend](https://opentofu.org/docs/language/settings/backends/pg/). Any [remote backend](https://opentofu.org/docs/language/settings/backends/configuration/) works: declare it in the configuration, pass its credentials in `env`, and make sure every run of the flow can reach it.
-- Workers that can run Docker containers. `OpenTofuCLI` runs the `ghcr.io/opentofu/opentofu` image with the [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md) by default.
-- Two [secrets](../../../06.concepts/04.secret/index.md) in `platform.catalog`:
-  - `PG_ADMIN_PASSWORD`: the administrator's password.
-  - `TF_STATE_CONN`: the connection string of the state database, for example `postgres://kestra_admin:<password>@pg.platform.internal:5432/tfstate?sslmode=disable`.
+- An [Infrastructure tenant](../../index.mdx), with the `platform.catalog` namespace. The `Deploy` task loads only with a license that includes Infrastructure tenants.
+- An [encryption key](../../../configuration/05.security-and-secrets/index.md#encryption) (`kestra.encryption.secret-key`). Kestra keeps the OpenTofu state and the saved plan encrypted with it.
+- Workers that can run Docker containers. `Deploy` runs the `ghcr.io/opentofu/opentofu` image with the [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md) by default.
+- For the local example only: a Docker host that the OpenTofu container can reach through the Docker socket, so the [Docker provider](https://search.opentofu.org/provider/kreuzwerker/docker/latest) can create containers that stand in for servers. Mounting the socket requires `volumeEnabled: true` on the Docker task runner. See [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md).
+- A [secret](../../../06.concepts/04.secret/index.md) `WEB_POOL_SSH_PUBLIC_KEY` in `platform.catalog`, with the public key that Ansible uses in the next guide.
 
 ## Store the OpenTofu configuration as a namespace file
 
-Every flow in these guides uses the same configuration, so store it once as a [namespace file](../../../06.concepts/02.namespace-files/index.md) at `opentofu/postgres-database/main.tf` in `platform.catalog`. In the UI, open **Namespaces**, select `platform.catalog`, open **Files**, and create the file:
+Store the configuration as a [namespace file](../../../06.concepts/02.namespace-files/index.md) at `opentofu/web-pool/main.tf` in `platform.catalog`. In the UI, open **Namespaces**, select `platform.catalog`, open **Files**, and create the file:
 
 ```hcl
 terraform {
-  backend "pg" {}
-
   required_providers {
-    postgresql = {
-      source  = "cyrilgdn/postgresql"
-      version = "~> 1.25"
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.6"
     }
   }
 }
@@ -53,77 +57,52 @@ variable "name" {
   type = string
 }
 
-variable "admin_password" {
-  type      = string
-  sensitive = true
+variable "servers" {
+  type = number
 }
 
-provider "postgresql" {
-  host     = "pg.platform.internal"
-  port     = 5432
-  username = "kestra_admin"
-  password = var.admin_password
-  sslmode  = "disable"
+variable "ssh_public_key" {
+  type = string
 }
 
-resource "postgresql_role" "owner" {
-  name  = "${var.name}_owner"
-  login = false
+resource "docker_image" "server" {
+  name = "lscr.io/linuxserver/openssh-server:latest"
 }
 
-resource "postgresql_role" "readonly" {
-  name  = "${var.name}_readonly"
-  login = false
+resource "docker_container" "server" {
+  count = var.servers
+  name  = "${var.name}-${count.index + 1}"
+  image = docker_image.server.image_id
+
+  env = [
+    "PUBLIC_KEY=${var.ssh_public_key}",
+    "USER_NAME=kestra",
+    "SUDO_ACCESS=true",
+  ]
 }
 
-resource "postgresql_database" "db" {
-  name             = var.name
-  owner            = postgresql_role.owner.name
-  connection_limit = 50
-}
-
-resource "postgresql_grant" "readonly_connect" {
-  database    = postgresql_database.db.name
-  role        = postgresql_role.readonly.name
-  object_type = "database"
-  privileges  = ["CONNECT"]
-}
-
-resource "postgresql_default_privileges" "readonly_tables" {
-  database    = postgresql_database.db.name
-  role        = postgresql_role.readonly.name
-  owner       = postgresql_role.owner.name
-  schema      = "public"
-  object_type = "table"
-  privileges  = ["SELECT"]
-}
-
-output "owner_role" {
-  value = postgresql_role.owner.name
-}
-
-output "readonly_role" {
-  value = postgresql_role.readonly.name
+output "servers" {
+  value = [for s in docker_container.server : s.name]
 }
 ```
 
-Each database gets an owner role and a read-only role. Neither can log in: users get access by joining one of them, as in [Run a day-2 action with Ansible](../02.day-2-actions-with-ansible/index.md). The default privileges give the read-only role `SELECT` on every table the owner role creates.
+The configuration has no `backend` block. Without one, Kestra keeps the state itself, encrypted in the namespace's internal storage, one state per deployment.
 
-The configuration takes the database name as a variable. The flows run it in an OpenTofu [workspace](https://opentofu.org/docs/language/state/workspaces/) named after the database, so each database has its own state.
+Each container runs an SSH server and stands in for a virtual machine. In production, replace the Docker provider with your cloud or hypervisor provider. See [At production scale](#at-production-scale).
 
 ## Create the provisioning flow
 
 ```yaml
-id: provision_database
+id: provision_web_pool
 namespace: platform.catalog
-description: Create a PostgreSQL database with an owner role and a read-only role, after approval.
+description: Create a pool of web servers after the platform team reviews the plan.
 
 inputs:
   - id: name
     type: STRING
-    displayName: Database name
-    description: Lowercase letters, digits, and underscores.
-    validator: ^[a-z][a-z0-9_]{2,30}$
+    displayName: Pool name
+    description: Lowercase letters, digits, and dashes.
+    validator: ^[a-z][a-z0-9-]{2,30}$
   - id: team
     type: SELECT
     displayName: Owning team
@@ -131,6 +110,14 @@ inputs:
       - payments
       - analytics
       - platform
+  - id: servers
+    type: SELECT
+    displayName: Servers
+    values:
+      - "2"
+      - "4"
+      - "8"
+    defaults: "2"
   - id: lease_days
     type: SELECT
     displayName: Lease (days)
@@ -141,133 +128,62 @@ inputs:
     defaults: "30"
 
 tasks:
-  - id: plan
-    type: io.kestra.plugin.opentofu.cli.OpenTofuCLI
-    containerImage: ghcr.io/opentofu/opentofu:1.10
+  - id: deploy
+    type: io.kestra.plugin.ee.opentofu.Deploy
+    directory: opentofu/web-pool
     namespaceFiles:
       enabled: true
-      include:
-        - opentofu/postgres-database/**
-    env:
-      PG_CONN_STR: "{{ secret('TF_STATE_CONN') }}"
-      TF_VAR_admin_password: "{{ secret('PG_ADMIN_PASSWORD') }}"
-      TF_VAR_name: "{{ inputs.name }}"
-    commands:
-      - cd opentofu/postgres-database
-      - tofu init -input=false -no-color
-      - tofu workspace select -or-create=true {{ inputs.name }}
-      - tofu plan -input=false -no-color -out=tfplan
-    outputFiles:
-      - opentofu/postgres-database/tfplan
-
-  - id: review
-    type: io.kestra.plugin.core.flow.Approval
-    title: "Create the {{ inputs.name }} database for {{ inputs.team }}"
-    onDeny:
-      - id: delete_workspace
-        type: io.kestra.plugin.opentofu.cli.OpenTofuCLI
-        containerImage: ghcr.io/opentofu/opentofu:1.10
-        namespaceFiles:
-          enabled: true
-          include:
-            - opentofu/postgres-database/**
-        env:
-          PG_CONN_STR: "{{ secret('TF_STATE_CONN') }}"
-        commands:
-          - cd opentofu/postgres-database
-          - tofu init -input=false -no-color
-          - tofu workspace delete {{ inputs.name }}
-    onApprove:
-      - id: apply
-        type: io.kestra.plugin.opentofu.cli.OpenTofuCLI
-        containerImage: ghcr.io/opentofu/opentofu:1.10
-        namespaceFiles:
-          enabled: true
-          include:
-            - opentofu/postgres-database/**
-        inputFiles:
-          opentofu/postgres-database/tfplan: "{{ outputs.plan.outputFiles['opentofu/postgres-database/tfplan'] }}"
-        env:
-          PG_CONN_STR: "{{ secret('TF_STATE_CONN') }}"
-          TF_VAR_admin_password: "{{ secret('PG_ADMIN_PASSWORD') }}"
-          TF_VAR_name: "{{ inputs.name }}"
-        commands:
-          - cd opentofu/postgres-database
-          - tofu init -input=false -no-color
-          - tofu workspace select {{ inputs.name }}
-          - tofu apply -input=false -no-color tfplan
-        assets:
-          outputs:
-            - id: "{{ inputs.name }}"
-              type: io.kestra.plugin.ee.assets.Deployment
-              namespace: platform.catalog
-              displayName: "{{ inputs.name }} database"
-              owner: "group:{{ inputs.team }}"
-              ttl: "{{ now() | dateAdd(amount=(inputs.lease_days | number), unit='DAYS', format='iso_milli', timeZone='UTC') }}"
-              metadata:
-                provisioner: opentofu
-                module: opentofu/postgres-database
-                drift: none
-              assetActions:
-                - namespace: platform.catalog
-                  flowId: grant_database_access
-                  label: Grant access
-                  when:
-                    - field: status
-                      operator: EQUAL_TO
-                      value: active
-                - namespace: platform.catalog
-                  flowId: reconcile_drift
-                  label: Reconcile drift
-                  when:
-                    - field: metadata.drift
-                      operator: EQUAL_TO
-                      value: detected
-                - namespace: platform.catalog
-                  flowId: decommission_database
-                  label: Decommission
-                  when:
-                    - field: status
-                      operator: EQUAL_TO
-                      value: active
-            - id: "{{ inputs.name }}.postgres"
-              type: company.infra.PostgresDatabase
-              namespace: platform.catalog
-              displayName: "{{ inputs.name }}"
-              owner: "group:{{ inputs.team }}"
-              partOf:
-                id: "{{ inputs.name }}"
-              metadata:
-                host: pg.platform.internal
-                ownerRole: "{{ inputs.name }}_owner"
-                readonlyRole: "{{ inputs.name }}_readonly"
+    variables:
+      name: "{{ inputs.name }}"
+      servers: "{{ inputs.servers | number }}"
+      ssh_public_key: "{{ secret('WEB_POOL_SSH_PUBLIC_KEY') }}"
+    title: "Create the {{ inputs.name }} pool for {{ inputs.team }}"
+    assignment:
+      groups:
+        - platform
+    case:
+      description: "{{ inputs.servers }} servers requested by {{ labels.system.username }} for {{ inputs.team }}."
+    timeout: P2D
+    deployment:
+      id: "{{ inputs.name }}"
+      displayName: "{{ inputs.name }} web pool"
+      owner: "group:{{ inputs.team }}"
+      ttl: "P{{ inputs.lease_days }}D"
+      actions:
+        - namespace: platform.catalog
+          flowId: configure_web_pool
+          label: Update configuration
+    operations:
+      - DESTROY
+      - DRIFT_CHECK
+    resourceMappings:
+      docker_container:
+        metadata:
+          host: "{{ attributes.network_data[0].ip_address }}"
 ```
 
 How it works:
 
-- **The inputs** become the request form. The `validator` keeps the name to characters that PostgreSQL and OpenTofu accept. The team becomes the deployment's `owner`, and the lease sets its `ttl`.
-- **`namespaceFiles`** copies the configuration into the task's working directory. The `env` block passes the secrets to OpenTofu: `PG_CONN_STR` configures the `pg` backend, and each `TF_VAR_` variable sets a variable of the configuration.
-- **`plan`** creates or selects the workspace and saves the plan to `tfplan`. `outputFiles` keeps the plan file after the container ends.
-- **`review`** pauses the execution until someone approves or denies the request. Its `title` appears on the [Approvals](../../../07.enterprise/02.governance/approvals/index.md) page. Reviewers read the plan in the logs of the `plan` task. To restrict who can approve, add an `assignment`. If the request is denied, `onDeny` deletes the workspace that `plan` created, so it doesn't stay behind in the state database.
-- **`apply`** runs only once the request is approved. `inputFiles` puts the saved plan back in place, and `tofu apply tfplan` applies exactly that plan. If another run changed the workspace's state since the plan, OpenTofu refuses the stale plan instead of applying something else.
-- **`assets`** records the result when `apply` succeeds:
-  - The deployment has the database's name, the team as its `owner`, and a `ttl` 7, 30, or 90 days from now. The metadata records how it was provisioned, which the drift flow uses later.
-  - `assetActions` adds **Grant access**, **Reconcile drift**, and **Decommission** to the deployment's page. Each `when` condition limits when the action can run: **Reconcile drift** only while `metadata.drift` is `detected`. The flows behind them come in the next guides.
-  - The database is a resource of the custom type `company.infra.PostgresDatabase`, `partOf` the deployment, so it appears in [Inventory](../../04.inventory/index.md) and on the deployment's **Inventory** card.
+- **The inputs** become the request form. The `validator` keeps the name to characters that Docker and Kestra asset IDs accept.
+- **`directory`** and **`namespaceFiles`** point `Deploy` at the configuration. **`variables`** sets its variables, written to a variables file instead of the command line.
+- **`title`**, **`assignment`**, **`case`**, and **`timeout`** describe the review. `Deploy` is an [`Approval`](../../../05.workflow-components/23.approvals/index.md) task with a plan built in, so it takes the same properties: only members of the `platform` group can approve, and the request expires after two days.
+- **`deployment`** names the deployment and sets its owner, its lease, and an **Update configuration** action that the next guide adds.
+- **`operations`** adds **Destroy** and **Check now** to the deployment's page. Without it, the page offers neither.
+- **`resourceMappings`** gives each container a `host`, its address on the Docker network, so an Ansible `Configure` task can reach it. For the virtual machines of most clouds and hypervisors, `Deploy` records the `host` without a mapping.
 
 ## Publish it to the Catalog
 
 Create this app in `platform.catalog`:
 
 ```yaml
-id: postgres-database
+id: web-pool
 namespace: platform.catalog
 type: io.kestra.plugin.ee.apps.Execution
-flowId: provision_database
-displayName: PostgreSQL database
-description: A database with an owner role and a read-only role. The platform team approves each request.
+flowId: provision_web_pool
+displayName: Web server pool
+description: A pool of web servers with a lease. The platform team reviews each plan.
 tags:
-  - database
+  - compute
 access:
   type: PRIVATE
   catalog: true
@@ -280,61 +196,88 @@ layout:
   - on: PAUSE
     blocks:
       - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
-        content: Your request is waiting for the platform team's approval.
+        content: Your request is waiting for the platform team's review.
   - on: RUNNING
     blocks:
       - type: io.kestra.plugin.ee.apps.core.blocks.Loading
   - on: SUCCESS
     blocks:
       - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
-        content: Your database is ready.
+        content: Your servers are ready.
       - type: io.kestra.plugin.ee.apps.execution.blocks.Assets
-  - on: DENIED
-    blocks:
-      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
-        content: The platform team denied the request. Nothing was created.
   - on: FAILURE
     blocks:
       - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
         content: The request failed. Contact the platform team.
 ```
 
-`access.catalog: true` lists the app in the Catalog, under the `database` tag. The requester sees the `PAUSE` layout while the request waits for review, the `DENIED` layout if the platform team denies it, and the provisioned assets once it succeeds. See [Publish an entry to the Catalog](../../02.catalog-and-requests/index.md#publish-an-entry-to-the-catalog).
+`access.catalog: true` lists the app in the Catalog, under the `compute` tag. See [Publish an entry to the Catalog](../../02.catalog-and-requests/index.md#publish-an-entry-to-the-catalog).
 
-## Request a database
+<!-- TODO(runtime test): which app layout a denied Deploy request shows (the old guide's Approval showed DENIED; Deploy's denyBehavior defaults to CANCEL). -->
 
-1. Open **Catalog**, find **PostgreSQL database**, and click **Request**.
-2. Enter `orders_dev` as the name, select `payments` as the team, keep the 30-day lease, and click **Request**.
-3. As a member of the platform team, open the request from **Approvals**, check the plan in the logs of the `plan` task, and click **Review**, then **Approve**.
+## Request a server pool
 
-The `apply` task creates five resources and logs:
+1. Open **Catalog**, find **Web server pool**, and click **Request**.
+2. Enter `orders-web` as the name, select `payments` as the team, keep two servers and the 30-day lease, and click **Request**.
 
+The flow plans the pool, then waits for the review.
+
+## Review the plan
+
+As a member of the `platform` group, open the request from **Approvals** or from the approval Case. The Case shows the plan next to its description:
+
+- The number of changes, and the resources to create, change, replace, or destroy.
+- The variables, the outputs, and the raw `tofu plan` output.
+- The owner and the lease end date the deployment will have.
+
+Click **Review**, then **Apply**.
+
+`Deploy` applies the reviewed plan and records the result. If the state changed since the plan, the apply refuses the stale plan instead of applying something else.
+
+A denied or expired request applies nothing. The assets the plan announced go back to their previous status: a new deployment is marked `not_created`, and its lease is cleared.
+
+<!-- TODO(screenshot): the approval Case with the plan view. -->
+
+## What gets recorded
+
+`orders-web` appears in **Deployments**, owned by `payments`, with its lease. On its page:
+
+- The **Outputs** card shows `servers`, the names of the containers.
+- The **Actions** card has **Destroy**, and the **Drift** card has **Check now**.
+- The inventory lists one `docker_container` asset per server, `partOf` the deployment, each with its `host`.
+
+<!-- TODO(screenshot): the orders-web deployment page. -->
+
+Each asset lists **OpenTofu** under **Tools**. Kestra records who requested and who approved the change, and the execution that made it.
+
+## Skip the review for safe changes
+
+To let changes through without a review when they create or update resources but remove nothing, add an `autoApprove` expression to the `Deploy` task:
+
+```yaml
+autoApprove: "{{ plan.destroy == 0 and plan.replace == 0 }}"
 ```
-Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
-```
 
-The request in **Requests** shows `SUCCESS`, and `orders_dev` appears in **Deployments**, owned by `payments`, with its lease and its three actions. The database is on its **Inventory** card:
+`Deploy` renders the expression after the plan, with the plan's counts in `plan` and the recorded deployment in `deployment`. A plan with no changes never waits for a review.
 
-![The orders_dev deployment page, with the owner payments, the drift, module, and provisioner metadata, a lease that expires in 30 days, three actions configured, and the orders_dev database in its inventory](./infra-provisioned-deployment.png)
+## Adopt existing infrastructure
 
-A denied request ends in `CANCELLED`. `apply` doesn't run, so nothing is created and no deployment is recorded, and `delete_workspace` removes the empty workspace.
+To bring infrastructure that already exists under a `Deploy` task, run the task in the default `APPLY` mode against a state that matches the code. With nothing to change, it records the deployment and its resources without changing the infrastructure.
 
-## Use your own tools
+## At production scale
 
-**Provision something else.** Replace the configuration and the asset types. For a VM, use your cloud or hypervisor provider in `main.tf` and declare the VM as `io.kestra.plugin.ee.assets.VM`. The plan, approval, and apply steps stay the same.
+The flow doesn't change at scale. What changes is the configuration and how much you review:
 
-**Use Terraform or Terragrunt.** Replace `io.kestra.plugin.opentofu.cli.OpenTofuCLI` with `io.kestra.plugin.terraform.cli.TerraformCLI` and `tofu` with `terraform` in the commands, or use [Terragrunt](/plugins/plugin-terragrunt). With Terraform, set the `pg` backend's connection string the same way, through `PG_CONN_STR`.
-
-**Call a provider's API directly.** Without an infrastructure-as-code tool, provision with a plugin task, such as the [VMware](/plugins/plugin-ee-vmware) `vcenter.CloneTemplate` or [Proxmox](/plugins/plugin-proxmox) `vm.Clone` tasks, and declare the resulting VM in that task's `assets`.
-
-**Reserve an IP address first.** Before `plan`, allocate the next free IP address with [Infoblox](/plugins/plugin-ee-infoblox) or [phpIPAM](/plugins/plugin-phpipam), and pass it to the configuration as a `TF_VAR_` variable.
-
-**Record the change in ServiceNow.** Add a [ServiceNow](/plugins/plugin-servicenow) `Post` task in `onApprove` to create a change request, or to update the configuration item.
+- **Real servers.** Replace the Docker provider with your cloud or hypervisor provider, such as `aws_instance`, `google_compute_instance`, `azurerm_linux_virtual_machine`, `vsphere_virtual_machine`, or a Proxmox or OpenStack VM. `Deploy` records the `host` of these types without `resourceMappings`.
+- **Your own state backend.** Declare a backend in the code, and pass its `key` and settings in `state`, so that tools outside Kestra can read the state.
+- **Credentials.** Pass provider credentials in `env`, from secrets.
+- **Terraform instead of OpenTofu.** Use `io.kestra.plugin.ee.terraform.Deploy`. It takes the same properties.
+- **Several environments.** Add an environment input, use it in the deployment `id` and in `case.severity`, and require a review only for production with `autoApprove`.
 
 ## Next steps
 
-- [Run a day-2 action with Ansible](../02.day-2-actions-with-ansible/index.md): the **Grant access** action.
+- [Configure the servers with Ansible](../02.day-2-actions-with-ansible/index.md): the **Update configuration** action.
 - [Limit how many resources a namespace can have](../../02.catalog-and-requests/index.md#limit-how-many-resources-a-namespace-can-have): cap the requests with a check.
 - [App templates](../../05.app-templates/index.md): publish more entries like this one from a template.
 
-<!-- Live-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT, :8092), Infrastructure tenant, ghcr.io/opentofu/opentofu:1.10, cyrilgdn/postgresql 1.27.0, pg backend: orders_dev plan, approval (review API), apply created 5 resources and the deployment (owner, ttl, 3 actions) plus the partOf database asset. The app showed the PAUSE layout after Request and the DENIED layout after a denial; the denied execution ended CANCELLED, created no asset or database, and onDeny deleted the workspace. The stale-plan refusal is OpenTofu's documented behavior, not exercised. The test added a Docker task runner with the compose network. -->
+<!-- Drafted 2026-12-14 from PR heads: plugin-ee-opentofu#3 ee63fb1 (Deploy, examples), plugin-ee-deploy-lib#3 1ad5edd (DeploymentSpec, StateSettings, ResourceMapping, AbstractDeployment, deploy.md), kestra#23625 3f25d3b (Approval properties), kestra-ee#13383 35b2c74 (deployment page labels). TODO(runtime test): every YAML block; the docker_container network_data host mapping and reachability from the Ansible container; ttl as an ISO duration string from a SELECT input; the stale-plan refusal; the Case plan view contents. -->

@@ -61,6 +61,7 @@ tasks:
 | `case.description` | Markdown description of the approval case. |
 | `case.sla` | Deadline of the approval case. Defaults to the task's `timeout`. |
 | `case.id` | ID of an existing approval case of the same execution to add this request to. See [Chain several sign-offs](#chain-several-sign-offs). |
+| `case.deduplicationKey` | Key that lets a later request, from any execution, take over the open approval case created with the same key. Ignored when `case.id` is set. See [Keep one open case per key](#keep-one-open-case-per-key). |
 | `inAppNotification` | Whether to send in-app notifications when the request has no approval case. Defaults to `true`. |
 
 If `assignment` names a user or a group that doesn't exist, the task fails instead of waiting for a review nobody can give, for example with `The assignment of approval 'approve_deploy' names the user 'release-manager@company.com', which does not exist.` Replace the users and groups in these examples with ones that exist on your instance.
@@ -94,6 +95,23 @@ An approval case follows its request, so its status can't be changed by hand. Th
 The resolution note is the reviewer's comment. The timeline records an `APPROVAL_DECIDED` event with the decision, the reviewer, and the comment. When the execution is killed or deleted, the timeline also records who did it, if your license includes audit logs.
 
 Approval cases keep the other case features: comments, watchers, linked assets, custom fields, and [`CaseEvent` triggers](../cases/index.md#react-to-case-events). For example, a flow with a `CaseEvent` trigger on `APPROVAL_DECIDED` can post every decision to a channel.
+
+### Keep one open case per key
+
+When the same flow can ask for the same review many times, for example a drift check that runs every night, set `case.deduplicationKey` so that reviewers see only the latest request:
+
+```yaml
+case:
+  deduplicationKey: "drift-{{ inputs.deployment }}"
+```
+
+When a request opens and an approval case created with the same key is still open, the request takes it over instead of opening a new one:
+
+- The case gets the new request's title and description, and its assignees.
+- The case is linked to the new execution only. Its timeline records an `EXECUTION_UNLINKED` event for each execution it leaves.
+- Kestra kills the executions that were waiting on the case, so only the latest request can be decided.
+
+Without an open case for the key, the request opens a new case with it. The OpenTofu and Terraform `Deploy` tasks use this to keep one open drift review per deployment.
 
 Set `case.enabled: false` to skip the approval case. The request then doesn't appear on the Approvals page, and the `url` output links to the execution.
 
@@ -292,3 +310,5 @@ The App needs a layout for each stage the execution goes through:
 `ApprovalReview` checks `REVIEW` and the `assignment` the same way as the Kestra UI.
 
 <!-- Approvals list sort and disabled Review (kestra-ee#12786, PR #13123) live-verified 2026-12-14 on EE develop (:8092, image 2026-12-08), tenant docs-infra: Deadline header sorted by default; an approval assigned to another user showed Review disabled with "Only <user> can review this approval."; reviewable/by-ids returned the refusal as shown (assignee masked). Reasons NO_REVIEW_PERMISSION and UNAVAILABLE from CasesController and en.json. -->
+
+<!-- case.deduplicationKey drafted 2026-12-14 from kestra#23625 3f25d3b (Approval.CaseConfig) and kestra-ee#13383 35b2c74 (ApprovalCaseDeduplication, EEApprovalRequestHandler: case.id wins, reassign on takeover). TODO(runtime test) on a 2.1.x image. -->

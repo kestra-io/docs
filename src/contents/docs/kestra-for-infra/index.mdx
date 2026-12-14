@@ -13,7 +13,7 @@ import ChildCard from "~/components/docs/ChildCard.astro"
 
 An Infrastructure tenant turns a Kestra tenant into a self-service portal for infrastructure. Kestra Infra is available in Kestra Enterprise Edition only.
 
-Platform teams publish request forms to a **Catalog**. Other teams request a VM, a database, or a full environment from a form, follow their request, and manage what they received: extend a lease, resize a machine, or decommission it. Platform teams keep every request, resource, and lease in one place.
+Platform teams publish request forms to a **Catalog**. Other teams request a VM, a database, or a full environment from a form, follow their request, and manage what they received: extend a lease, resize a machine, check it for drift, or destroy it. Platform teams keep every request, resource, and lease in one place.
 
 An Infrastructure tenant runs on the same engine as any other tenant. It doesn't add a separate product: it puts self-service screens first and builds them from Kestra features you already know.
 
@@ -22,21 +22,21 @@ An Infrastructure tenant runs on the same engine as any other tenant. It doesn't
 | **Home** | What needs attention for your role: failed requests, approvals waiting, open Cases, and leases that end soon | [Executions](../05.workflow-components/03.execution/index.md), [approvals](../07.enterprise/02.governance/approvals/index.md), [Cases](../07.enterprise/02.governance/cases/index.md), and deployments. See [Home](./02.home/index.md). |
 | **Catalog** | The forms teams can request resources from | [Apps](../07.enterprise/04.scalability/apps/index.md) published to the catalog |
 | **Requests** | Every request made from the Catalog, and its state | The [executions](../05.workflow-components/03.execution/index.md) those apps started |
-| **Deployments** | The environments teams received, with a lease on each | [Assets](../07.enterprise/02.governance/01.assets/index.md) of type `io.kestra.plugin.ee.assets.Deployment` |
+| **Deployments** | The environments teams received, with a lease on each, their drift status, and **Destroy** | [Assets](../07.enterprise/02.governance/01.assets/index.md) of type `io.kestra.plugin.ee.assets.Deployment` |
 | **Inventory** | The individual resources inside those deployments | Every other asset in the tenant |
 | **Templates** | Reusable definitions that publish new catalog entries | [App templates](./05.app-templates/index.md) |
 
-To build the flows behind the Catalog with OpenTofu, Terraform, or Ansible, see [Build your catalog](./06.build-your-catalog/index.mdx).
+To build the flows behind the Catalog with the governed OpenTofu, Terraform, and Ansible tasks, which have each change reviewed before it's applied, see [Build your catalog](./06.build-your-catalog/index.mdx).
 
 A request runs a flow, so everything a flow can do applies, such as an [approval](../07.enterprise/02.governance/approvals/index.md) before provisioning. [Policies](../07.enterprise/02.governance/policies/index.md) apply to the flows behind the Catalog, and [audit logs](../07.enterprise/02.governance/06.audit-logs/index.md) record who requested what.
 
 ## How a request flows through the tenant
 
-1. A platform team writes a flow that provisions a resource and declares the result as assets: a deployment, and the resources that are `partOf` it.
+1. A platform team writes a flow that provisions a resource, for example with a `Deploy` task, and records the result as assets: a deployment, and the resources that are `partOf` it.
 2. They publish an app that runs the flow to the Catalog, either by writing it or by using an [app template](./05.app-templates/index.md).
 3. A user opens the Catalog, clicks **Request**, and fills in the form. Kestra starts an execution of the flow.
-4. The request appears in **Requests**. When the flow finishes, the deployment appears in **Deployments** with its lease, and its resources appear in **Inventory**.
-5. Later, the user or the platform team extends the lease or runs a day-2 action, such as a resize, from the deployment's page.
+4. The request appears in **Requests**. If the flow has a change reviewed, the request waits on an approval Case. When the flow finishes, the deployment appears in **Deployments** with its lease, and its resources appear in **Inventory**.
+5. Later, the user or the platform team extends the lease, runs a day-2 action such as a resize, checks the deployment for drift, or destroys it, from the deployment's page.
 
 ## Navigation
 

@@ -126,7 +126,7 @@ triggers:
 
 The same pattern splits an audit into two steps. One flow checks each server and stamps the result as metadata. Another flow selects only the servers that failed.
 
-This audit flow checks every running VM and records `compliance_status` on each one. The check runs in a script, so the script emits the asset itself with an [asset log line](../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#emit-assets-from-a-script), and the task sets `assets.enableAuto: true` to accept it:
+This audit flow checks every running VM and records `compliance_status` on each one. The check runs in a script, so the script emits the asset itself with an [asset log line](../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#emit-assets-from-a-script), which Kestra records by default:
 
 ```yaml
 id: audit_security_agent
@@ -146,8 +146,6 @@ tasks:
           - |
             STATUS=compliant
             echo "::{\"assets\": {\"outputs\": [{\"id\": \"{{ item.value }}\", \"type\": \"io.kestra.plugin.ee.assets.VM\", \"metadata\": {\"compliance_status\": \"$STATUS\"}}]}}::"
-        assets:
-          enableAuto: true
 ```
 
 The emitted asset carries only `compliance_status`, so the merge keeps every other metadata key on the server.

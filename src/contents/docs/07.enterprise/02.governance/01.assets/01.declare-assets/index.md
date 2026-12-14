@@ -20,7 +20,7 @@ Every task accepts an `assets` property:
 | --- | --- | --- | --- |
 | `inputs` | List of asset references | — | Assets the task reads. Each entry needs an `id`. Add `type` to type an asset that doesn't exist yet. |
 | `outputs` | List of assets | — | Assets the task creates or updates. Each entry needs an `id`. Add `type` to create a new asset with a real type. |
-| `enableAuto` | Boolean | `false` | Accept assets emitted by the plugin or by script log lines. See [Automatic emission](#automatic-emission). |
+| `enableAuto` | Boolean | `true` | Accept assets emitted by the plugin or by script log lines. See [Automatic emission](#automatic-emission). |
 | `assetFailureBehavior` | `WARN`, `FAIL`, or `IGNORE` | `WARN` | What happens to the task state when an asset can't be written. See [Failure behavior](#failure-behavior). Tasks only: a trigger accepts the property but ignores it. |
 
 Asset declarations are an Enterprise Edition feature. In the open-source edition, a flow with an `assets` property fails validation with the message `assets are only available in Enterprise Edition`.
@@ -204,11 +204,12 @@ assets:
 
 ## Relate assets
 
-Lineage edges come from what tasks read and write. To record other connections, add `partOf` and `related` to an output asset:
+Lineage edges come from what tasks read and write. To record other connections, add `partOf`, `dependsOn`, and `related` to an output asset:
 
 | Field | Description |
 | --- | --- |
 | `partOf` | One parent asset, such as the deployment a VM belongs to. Creates a **Part of** relation. |
+| `dependsOn` | Up to 50 assets this one depends on without being part of them, such as a database a team creates in its own deployment, on a server another team owns. Use it when the asset already has a parent in `partOf`. Creates **Depends on** relations. |
 | `related` | Up to 50 assets connected without a direction, such as a VM and its load balancer. Creates **Related** relations. |
 
 Each entry takes an `id`, an optional `namespace`, and an optional `role` of up to 100 characters that describes the connection:
@@ -283,17 +284,17 @@ You can also use any custom string as a type, such as `AWS_BUCKET` or `company.i
 
 ## Automatic emission
 
-Some plugins detect the resources a task reads and writes and emit assets themselves. Script tasks can do the same by printing a special log line. In both cases, set `assets.enableAuto: true` on the task. Without it, Kestra discards emitted assets.
+Some plugins detect the resources a task reads and writes and emit assets themselves. Script tasks can do the same by printing a special log line. Kestra records them by default. To discard a task's emitted assets, set `assets.enableAuto: false` on it.
 
 Kestra writes an emitted asset when the plugin or the log line emits it, while the task is still running, so the asset page and [asset triggers](../02.tasks-and-triggers/index.md) see it before the task ends.
 
 :::alert{type="warning"}
-Some plugins log that they emitted assets even when `enableAuto` is off, while Kestra records nothing. If a task logs asset emission but no asset appears, check that the task has `assets.enableAuto: true`.
+Some plugins log that they emitted assets even when `enableAuto` is `false`, while Kestra records nothing. If a task logs asset emission but no asset appears, check that the task doesn't set `assets.enableAuto: false`.
 :::
 
 Plugins emit assets without a namespace, so a new emitted asset is a [Global asset](#namespace-and-global-assets). To move it into a namespace, declare the same ID in a task's `outputs` with a `namespace`. Later emissions keep that namespace.
 
-Emitted assets and declared assets combine. You can turn on `enableAuto` and also declare `inputs` or `outputs`, for example to connect a plugin's outputs to upstream assets the plugin can't see.
+Emitted assets and declared assets combine. You can also declare `inputs` or `outputs` on a task that emits assets, for example to connect a plugin's outputs to upstream assets the plugin can't see.
 
 ### Plugins that emit assets
 
@@ -320,7 +321,6 @@ Plugins that only emit outputs, such as Hex and Qlik Cloud, can't see their upst
   apiKey: "{{ secret('QLIK_API_KEY') }}"
   appId: 60f2e3b1a1b2c3d4e5f6a7b8
   assets:
-    enableAuto: true
     inputs:
       - id: analytics.marts.fct_orders
         type: io.kestra.plugin.ee.assets.Table
@@ -336,7 +336,7 @@ A script task can emit assets by printing a line in this format to standard outp
 ::{"assets": {"inputs": [{"id": "<input id>"}], "outputs": [{"id": "<output id>", "type": "<type>"}]}}::
 ```
 
-The task must have `assets.enableAuto: true`. Each output entry accepts the same [fields](#asset-fields) as a declared output.
+Kestra records the line unless the task sets `assets.enableAuto: false`. Each output entry accepts the same [fields](#asset-fields) as a declared output.
 
 This Shell task writes a CSV export and emits it as an asset that reads from `crm.contacts`:
 
@@ -355,8 +355,6 @@ tasks:
       - printf 'id,email\n1,ada@example.com\n' > contacts.csv
       - |
         echo '::{"assets": {"inputs": [{"id": "crm.contacts"}], "outputs": [{"id": "exports.contacts_csv", "type": "io.kestra.plugin.ee.assets.File", "metadata": {"path": "contacts.csv"}}]}}::'
-    assets:
-      enableAuto: true
 ```
 
 In Python, the Kestra library sends the same structure with `Kestra.assets()`. Add `kestra` to the task's dependencies:
@@ -366,8 +364,6 @@ In Python, the Kestra library sends the same structure with `Kestra.assets()`. A
   type: io.kestra.plugin.scripts.python.Script
   dependencies:
     - kestra
-  assets:
-    enableAuto: true
   script: |
     from kestra import Kestra
 
@@ -415,3 +411,5 @@ If tasks that declare assets start ending in `WARNING`, their asset writes were 
 - [Asset tasks and triggers reference](../02.tasks-and-triggers/index.md)
 - [Manage assets in the UI, API, and CLI](../03.manage-assets/index.md)
 - [Asset best practices](../../../../14.best-practices/13.assets/index.md)
+
+<!-- enableAuto default true and dependsOn drafted 2026-12-14 from kestra#23625 3f25d3b (AssetsDeclaration, TriggerAssetsDeclaration, Asset.dependsOn). TODO(runtime test): the relation label shown in the UI for DEPENDS_ON; whether any task text elsewhere still tells readers to turn enableAuto on. -->

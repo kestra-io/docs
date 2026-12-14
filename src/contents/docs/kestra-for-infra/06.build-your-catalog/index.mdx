@@ -1,7 +1,7 @@
 ---
 title: "Build a Self-Service Catalog in Kestra Infra with OpenTofu, Terraform, and Ansible"
-h1: Build Your Catalog with the Tools You Already Use
-description: Build the flows behind a Kestra Infra catalog entry with OpenTofu, Terraform, and Ansible, choose plugins for provisioning, configuration, networks, and storage, and follow one resource from request to decommission.
+h1: Build Your Catalog with Governed Provisioning
+description: Build Kestra Infra catalog entries with the governed OpenTofu, Terraform, and Ansible tasks, and follow a server pool from request to drift checks and decommission.
 sidebarTitle: Build Your Catalog
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
@@ -12,24 +12,42 @@ import ChildCard from "~/components/docs/ChildCard.astro"
 
 Build the flows behind your catalog entries with the infrastructure tools you already use, and give teams a deployment they can manage on their own.
 
-A catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. The flow does the provisioning with a plugin, such as OpenTofu, Terraform, or Ansible, and declares what it created as a [deployment](../03.deployments/index.md) and its resources. From then on, its owners run day-2 actions and manage its lease from the deployment's page.
+A catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. The flow provisions with a governed task, such as the OpenTofu or Terraform `Deploy` task, and configures with the Ansible `Configure` task. Each one plans the change, has it reviewed on an approval Case, applies exactly what was reviewed, and records the result as a [deployment](../03.deployments/index.md) and its resources. From then on, its owners run day-2 actions, drift checks, and **Destroy** from the deployment's page.
 
 ## How the guides fit together
 
-The guides follow one PostgreSQL database through its life. Each guide builds on the flows of the one before:
+The guides follow one pool of web servers through its life. Each guide builds on the flows of the one before:
 
-1. **Provision from the Catalog.** A team requests a database from the Catalog. OpenTofu plans it, the platform team approves the plan, and OpenTofu applies it. Kestra records a deployment with a lease. See [Provision a database from the Catalog with OpenTofu](./01.provision-from-the-catalog/index.md).
-2. **Run day-2 actions.** The owners give a user access to the database from the deployment's page, through an Ansible playbook. See [Run a day-2 action with Ansible](./02.day-2-actions-with-ansible/index.md).
-3. **Detect and fix drift.** A nightly flow compares each database with its configuration, opens a Case when they differ, and enables a **Reconcile drift** action. See [Detect and fix drift with OpenTofu](./03.detect-and-fix-drift/index.md).
-4. **Decommission on lease expiry.** Kestra reminds the owners before the lease ends, then destroys the database and marks the deployment destroyed. See [Decommission a deployment when its lease expires](./04.decommission-on-lease-expiry/index.md).
+1. **Provision from the Catalog.** A team requests a server pool from the Catalog. `Deploy` plans it, the platform team reviews the plan on its Case, and `Deploy` applies it and records a deployment with a lease. See [Provision a server pool from the Catalog](./01.provision-from-the-catalog/index.md).
+2. **Configure the servers.** The owners change the pool's configuration from the deployment's page. `Configure` checks the change on every server, has it reviewed, and rolls it out one batch at a time. See [Configure the servers with Ansible](./02.day-2-actions-with-ansible/index.md).
+3. **Detect and fix drift.** A drift check, on a schedule or with **Check now**, compares the pool with its code. The reviewer reverts the drift or keeps it. See [Detect and fix drift](./03.detect-and-fix-drift/index.md).
+4. **Decommission on lease expiry.** Kestra reminds the owners before the lease ends, then starts the deployment's **Destroy** operation. See [Decommission a deployment when its lease expires](./04.decommission-on-lease-expiry/index.md).
 
-A database keeps the examples small enough to run against one PostgreSQL server. The same flows work for VMs, clusters, or full environments: change the OpenTofu configuration and the asset types. Each guide ends with **Use your own tools**, which shows where to swap in the plugins below.
+The examples create Docker containers that stand in for servers, so they run on one Docker host. Each guide ends with **At production scale**, which shows what changes for cloud or on-premises VMs and large fleets.
+
+## What the governed tasks handle for you
+
+- **Review.** The plan, or the Ansible check, is shown on the approval Case, and only the reviewed change is applied.
+- **Locks.** One run at a time changes a deployment. Another run waits, and logs who holds the lock.
+- **State.** Without a backend in the code, Kestra keeps the OpenTofu or Terraform state encrypted in the namespace's storage.
+- **Records.** The deployment, its resources, its outputs, who requested and who approved each change, and the tools that wrote it.
+- **Operations.** **Check now**, scheduled drift checks, and **Destroy** on the deployment's page, which run the flow of the last apply again with its inputs.
+
+The `Deploy` task is in beta. The governed tasks load only with a license that includes Infrastructure tenants.
 
 ## Choose a plugin by job
 
-Plugins marked EE require the [Enterprise Edition](../../07.enterprise/index.mdx).
+Plugins marked EE require the [Enterprise Edition](../../07.enterprise/index.mdx). The guides use the governed tasks. The other plugins cover the jobs around them.
 
-### Provision and configure
+### Governed provisioning and configuration
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [OpenTofu Deploy](/plugins/plugin-ee-opentofu) (EE, beta) | Plan, review, and apply an OpenTofu project, record the deployment and its resources, check it for drift, and destroy it |
+| [Terraform Deploy](/plugins/plugin-ee-terraform) (EE, beta) | The same with Terraform |
+| [Ansible Configure](/plugins/plugin-ee-ansible) (EE) | Check a playbook on every host, have the change reviewed, and roll it out in batches with a smoke test |
+
+### Other provisioning and configuration tools
 
 | Plugin | What a flow can do |
 | --- | --- |
@@ -75,8 +93,10 @@ Plugins marked EE require the [Enterprise Edition](../../07.enterprise/index.mdx
 | [Veeam](/plugins/plugin-ee-veeam) (EE) | Start and stop backup jobs, mount restore points for file-level restore, start instant VM restores, and start a flow when a job completes |
 | [ServiceNow](/plugins/plugin-servicenow) | Create incidents, and create, read, update, or delete records in any table, such as change requests or configuration items |
 
-To bring existing infrastructure into the tenant instead of provisioning it, see [Import an existing inventory](../04.inventory/index.md#import-an-existing-inventory).
+To bring existing infrastructure into the tenant instead of provisioning it, see [Import an existing inventory](../04.inventory/index.md#import-an-existing-inventory), or adopt it with `Deploy`. See [Adopt existing infrastructure](./01.provision-from-the-catalog/index.md#adopt-existing-infrastructure).
 
 ## Guides
 
 <ChildCard />
+
+{/* DRAFT for Governed Provisioning. TODO(runtime test): plugin page slugs plugin-ee-opentofu, plugin-ee-terraform, plugin-ee-ansible once published. */}

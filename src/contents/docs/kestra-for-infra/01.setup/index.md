@@ -13,6 +13,8 @@ Create an Infrastructure tenant, or switch an existing tenant to the `INFRASTRUC
 ## Prerequisites
 
 - An Enterprise Edition license that includes Infrastructure tenants. Without it, the UI doesn't offer the **Infrastructure** type, and the API refuses it with a `403` error. A tenant that is already of this type keeps it, and you can still switch it back to **Default**.
+
+  The same license feature enables the governed provisioning tasks: the OpenTofu and Terraform `Deploy` and `ManagedState` tasks and the Ansible `Configure` task. Without it, Kestra doesn't load them, so their types don't exist in flows, and the server logs at startup how many installed plugins the license disables. Drift checks and deployment operations also run only in Infrastructure tenants.
 - The Instance Owner role. Only an Instance Owner can create a tenant or change its type.
 
 ## Create an Infrastructure tenant
@@ -128,3 +130,5 @@ Removed examples stay removed: switching the tenant's type doesn't seed them aga
 To hide the examples without deleting them, turn on **Hide examples** on the Catalog, Deployments, or Inventory page. Your browser remembers the setting.
 
 <!-- Infrastructure-only licenses (kestra-ee#12855, PR #13216, develop b78f8de396) verified in source only: RBACService newTenantType/updatedTenantType, TenantController, TenantIdSelectorEEService, IamStartupService, TenantCreate.vue and their tests (TenantInfrastructureOnlyControllerTest and others). TODO(runtime test): needs a license with defaultTenants: false, which the Console doesn't issue yet. The prerequisite (type hidden without the license, 403) is kestra-ee#13303, backported to releases/v2.1.x. -->
+
+<!-- Governed tasks licence gate: @RequiresLicenseFeature("infrastructureTenants") on the deploy-lib bases (plugin-ee-deploy-lib#3 1ad5edd) and EEPluginRegistry handling plus startup warning (kestra-ee#13383 35b2c74). TODO(runtime test): the warning text on a license without the feature. -->
