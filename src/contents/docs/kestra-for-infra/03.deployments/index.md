@@ -53,7 +53,13 @@ The lease is the deployment's `ttl`, a UTC instant in the format `yyyy-MM-dd'T'H
 
 ## Deployments page
 
-The list has **New from catalog**, which opens the [Catalog](../02.catalog-and-requests/index.md), and **Import**, which brings existing infrastructure in as a deployment. See [Import an existing inventory](../04.inventory/index.md#import-an-existing-inventory).
+The page shows only the buttons you can use:
+
+- **New from catalog** opens the [Catalog](../02.catalog-and-requests/index.md), for anyone who can open it.
+- **Import** brings existing infrastructure in as a deployment, for people who can create assets. See [Import an existing inventory](../04.inventory/index.md#import-an-existing-inventory).
+- The delete icon on each row shows only to people who can delete that deployment.
+
+While the list is empty, the buttons move from the header to the empty state, as **New from catalog** and **Import existing**.
 
 - **Filters**: **Status**, and **Expiry**, which offers **Expires ≤ 7 days**, **Expires ≤ 30 days**, **Expired**, and **No expiry**.
 - **Deployment leases** banner: counts the deployments that expire within 7 days and those already expired. Destroyed deployments aren't counted. If you dismiss the banner, it comes back when the counts change.

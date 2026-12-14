@@ -17,8 +17,10 @@ The Inventory lists the resources inside your deployments: VMs, databases, bucke
 - **Filters**: by status.
 - **Deployment** column: the deployment the resource is `partOf`. Click it to open the deployment.
 - **Source** column, hidden by default: where an imported resource came from: `terraform`, `csv`, `json`, or `yaml`. Add it from the column settings.
-- **Create**: declare a single asset by hand.
+- **Add a resource**: declare a single asset by hand.
 - **Import**: import a file. See [Import an existing inventory](#import-an-existing-inventory).
+
+**Add a resource** and **Import** show only to people who can create assets, so a requester sees neither.
 - **Hide examples**: hide the [example environment](../01.setup/index.md#example-environment).
 
 Click a resource to open its page, with its metadata, its day-2 actions, the executions that touched it, and its dependencies. To run an action on it, see [Run a day-2 action](../03.deployments/index.md#run-a-day-2-action).

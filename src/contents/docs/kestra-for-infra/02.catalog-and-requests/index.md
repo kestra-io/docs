@@ -10,7 +10,7 @@ version: ">= 2.1.0"
 
 The Catalog is where teams request infrastructure, and Requests is where everyone follows what was asked for.
 
-Each catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. A request is the execution that app starts. Requesters land on the Catalog when they open an [Infrastructure tenant](../index.mdx). It also shows their requests in progress and their leases that end soon. See [Home](../02.home/index.md#what-a-requester-sees-on-the-catalog).
+Each catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. A request is the execution that app starts. Requesters land on the Catalog when they open an [Infrastructure tenant](../index.mdx). For them, the Catalog also shows their requests in progress and their leases that end soon. See [Home](../02.home/index.md#what-a-requester-sees-on-the-catalog).
 
 ## Request a resource
 
@@ -19,7 +19,7 @@ Each catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md)
 3. Click **Request** on its card. The request form opens in a new tab.
 4. Fill in the form and submit it.
 
-The form shows the app's progress while the flow runs. When the flow finishes, the form shows the result, for example the resources that were provisioned. To follow the request later, click **Request history** on the Catalog, or open **Requests**.
+The form shows the app's progress while the flow runs. When the flow finishes, the form shows the result, for example the resources that were provisioned. To follow the request later, open **Requests**, right below the Catalog in the sidebar.
 
 <div style="position: relative; padding-bottom: calc(56.4617% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/3DXLsMaDFuodZH72jPAC?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="Provision a Virtual Machine Using the Self-Service Catalog" frameborder="0" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write; autoplay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
 
@@ -60,7 +60,15 @@ layout:
 
 The `tags` become filters on the Catalog. The `Assets` block shows the resources the request provisioned once the flow succeeds. See [Assets emitted by an execution](../../07.enterprise/04.scalability/apps/index.md#assets-emitted-by-an-execution).
 
-For a complete entry that provisions with OpenTofu after an approval, see [Provision a database from the Catalog with OpenTofu](../06.build-your-catalog/01.provision-from-the-catalog/index.md). To create an entry and the flow behind it in one step, use an [app template](../05.app-templates/index.md). To manage apps that are already published, click **Manage apps** on the Catalog.
+For a complete entry that provisions with OpenTofu after an approval, see [Provision a database from the Catalog with OpenTofu](../06.build-your-catalog/01.provision-from-the-catalog/index.md).
+
+Other ways to create an entry:
+
+- **From a template:** an [app template](../05.app-templates/index.md) creates the entry and the flow behind it in one step.
+- **From a flow:** open the flow's ⋮ menu and select **Create a catalog item**.
+- **Without a flow yet:** in the app wizard, select **Create a new flow**. The flow editor opens in a new tab, and the wizard picks the flow you save there when you come back.
+
+To manage published entries, click **Manage apps** on the Catalog. It opens **Apps**, the first entry of the **Automation** group.
 
 ## Limit how many resources a namespace can have
 
@@ -98,7 +106,7 @@ The count has these limits:
 
 ## Catalog page
 
-![The Catalog of an Infrastructure tenant, showing four example entries with tags and Request buttons, the tag filters, Hide examples, Group by namespace, and Request history](./infra-catalog.png)
+![The Catalog of an Infrastructure tenant for a platform engineer, with Manage apps in the header, the examples banner, the tag filters, Hide examples, Group by namespace, and example entries with tags and Request buttons](./infra-catalog.png)
 
 | Control | What it does |
 |---|---|
@@ -107,10 +115,11 @@ The count has these limits:
 | **Hide examples** | Hide the [example environment](../01.setup/index.md#example-environment). Your browser remembers the setting. |
 | **Group by namespace** | Group the entries under their namespace. |
 | **Gallery** / **List** | Switch between cards and a table. |
-| **Request history** | Open the 10 most recent requests, yours (**Mine**) or everyone's (**Everyone**). **Full view** opens Requests. |
-| **Manage apps** | Open the list of apps in the tenant. |
+| **Manage apps** | Open **Apps**, the list of apps in the tenant. Shown only to people who can create, update, or delete apps. |
 
-The menu in the page header also has **Copy catalog URL** and **Open standalone page**. The standalone page shows the Catalog without the Kestra sidebar, for teams that only request resources.
+A card shortens a long description. Hover over it to read all of it.
+
+The menu in the page header also has **Copy catalog URL** and **Open standalone page**. The standalone page shows the Catalog without the Kestra sidebar, for teams that only request resources. Because it has no sidebar to reach Requests, it keeps a **Request history** button: it shows the 10 most recent requests, yours (**Mine**) or everyone's (**Everyone**).
 
 ### Brand the standalone Catalog
 
@@ -121,6 +130,8 @@ The branding applies only to the standalone page. The Catalog inside the tenant 
 ## Follow requests
 
 **Requests** lists the executions started from a catalog app. Day-2 actions run from a deployment's page don't appear here. Find them on the deployment's **Executions** tab.
+
+**Browse the catalog** opens the Catalog. While nothing has been requested yet, the page shows an empty state with that button.
 
 | Column | Shows |
 |---|---|
@@ -156,3 +167,5 @@ curl -g "https://kestra.example.com/api/v1/<tenant>/executions/search?filters[la
 ```
 
 Each request also carries `system.app`, the ID of the app, and `system.username`, the requester. See [System labels](../../06.concepts/system-labels/index.md).
+
+<!-- Verified 2026-12-14 for kestra-ee#12842 (PR #13066) on EE develop (:8092, tenant docs-infra), as an Instance Owner and as a user with the managed Requester role: no Request history in the tenant Catalog, kept on /apps/catalog; Manage apps for the platform engineer only; Requests has Browse the catalog; Deployments shows Import and New from catalog to the admin and only New from catalog to the requester; Inventory shows Import and Add a resource to the admin and nothing to the requester; a flow ⋮ menu offers Create a catalog item. Create a new flow in the app wizard and the empty states are verified in source (AppSetupWizard.createFlow.spec.ts, ee_translations/en.json, infrastructure en.json). -->
