@@ -5,10 +5,10 @@ sidebarTitle: Protected Expression Variables
 icon: /src/contents/docs/icons/migration-guide.svg
 release: 2.1.0
 editions: ["OSS", "EE", "Cloud"]
-description: From the patch release after 2.1.0, a set tag, for loop, or macro argument can't use the name of a variable Kestra provides, such as flow, task, or labels. Rename the variable in the expression.
+description: From Kestra 2.1.1, a set tag, for loop, or macro argument can't use the name of a variable Kestra provides, such as flow, task, or labels. Rename the variable in the expression.
 ---
 
-From the patch release after Kestra 2.1.0, an expression can't redefine a variable that Kestra provides. A `set` tag, a `for` loop, a `macro` argument, or a named argument in a macro call that uses one of these names makes the expression fail to render:
+From Kestra 2.1.1, an expression can't redefine a variable that Kestra provides. A `set` tag, a `for` loop, a `macro` argument, or a named argument in a macro call that uses one of these names makes the expression fail to render:
 
 `flow`, `execution`, `task`, `taskrun`, `trigger`, `inputs`, `outputs`, `tasks`, `labels`, `files`, `envs`, `globals`, `kestra`
 
@@ -46,4 +46,4 @@ Rename the variable in the expression:
 
 To find affected flows, search the flow source for `set flow`, `for task in`, and the other names with [Source search](../../../09.ui/01.flows/index.md#source-search).
 
-<!-- TODO(runtime test): documented from kestra releases/v2.1.x (5fcc8f366f, backport of kestra#23436), not yet in a release. Source read in full: core/.../pebble/ProtectedVariables.java (NAMES, errorMessage, the for/set/macro parsers, the call-site check in ProtectedMacroNode), ExtensionCustomizer.java (replaces the For/Set/Macro token parsers), PebbleEngineFactory.java (every engine is built with newPebbleEngineBuilder, which registers ExtensionCustomizer). NAMES also holds the internal __kestra_render_depth, left out on purpose. Verify on the release: the error text, and whether a flow with such an expression is refused on save or only fails at render. -->
+<!-- TODO(runtime test): documented from kestra releases/v2.1.x (5fcc8f366f, backport of kestra#23436), confirm it is in the v2.1.1 tag before merging. Source read in full: core/.../pebble/ProtectedVariables.java (NAMES, errorMessage, the for/set/macro parsers, the call-site check in ProtectedMacroNode), ExtensionCustomizer.java (replaces the For/Set/Macro token parsers), PebbleEngineFactory.java (every engine is built with newPebbleEngineBuilder, which registers ExtensionCustomizer). NAMES also holds the internal __kestra_render_depth, left out on purpose. Verify on the release: the error text, and whether a flow with such an expression is refused on save or only fails at render. -->
