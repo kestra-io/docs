@@ -270,6 +270,10 @@ export default defineConfig({
             "/docs/migration-guide/v0.24.0/retries-maxattempts",
     },
     server: {
+        // Inside a devcontainer / Codespace, listen on every interface of the container so port forwarding
+        // reaches it. On a laptop, stay on localhost: a dev server open to the network gives file read and
+        // code execution to anyone on it (CVE-2026-140097). Need the LAN? `npm run dev -- --host`.
+        host: process.env.REMOTE_CONTAINERS || process.env.CODESPACES ? "::" : "localhost",
         port: 4321,
     },
     vite: {
