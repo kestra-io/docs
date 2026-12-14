@@ -131,7 +131,7 @@ The branding applies only to the standalone page. The Catalog inside the tenant 
 
 **Requests** lists the executions started from a catalog app. Day-2 actions run from a deployment's page don't appear here. Find them on the deployment's **Executions** tab.
 
-**Browse the catalog** opens the Catalog. While nothing has been requested yet, the page shows an empty state with that button.
+**Browse the catalog** opens the Catalog. While nothing has been requested yet, the page shows an empty state with that button. When the Catalog has no item either, the empty state says **Requests start from the Catalog** instead, with **Create your first catalog item** for people who can create apps. When requests exist but your filters match none, the page says **No requests match your filters**.
 
 | Column | Shows |
 |---|---|
@@ -169,3 +169,5 @@ curl -g "https://kestra.example.com/api/v1/<tenant>/executions/search?filters[la
 Each request also carries `system.app`, the ID of the app, and `system.username`, the requester. See [System labels](../../06.concepts/system-labels/index.md).
 
 <!-- Verified 2026-12-14 for kestra-ee#12842 (PR #13066) on EE develop (:8092, tenant docs-infra), as an Instance Owner and as a user with the managed Requester role: no Request history in the tenant Catalog, kept on /apps/catalog; Manage apps for the platform engineer only; Requests has Browse the catalog; Deployments shows Import and New from catalog to the admin and only New from catalog to the requester; Inventory shows Import and Add a resource to the admin and nothing to the requester; a flow ⋮ menu offers Create a catalog item. Create a new flow in the app wizard and the empty states are verified in source (AppSetupWizard.createFlow.spec.ts, ee_translations/en.json, infrastructure en.json). -->
+
+<!-- Requests empty states (kestra-ee#13289, PR #13305) verified in source: AppRequests.vue, AppRequests.browseCatalog.spec.ts, ee_translations/en.json (emptyCatalogTitle, createCatalogItem, noMatch). Not checked live: the test tenant's Catalog isn't empty. -->
