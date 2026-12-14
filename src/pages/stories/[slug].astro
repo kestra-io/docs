@@ -118,6 +118,15 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
                         </div>
                         <div class="cell media">
                             <Image
+                                class="ambient"
+                                src={data.heroImage}
+                                alt=""
+                                aria-hidden="true"
+                                width={160}
+                                height={90}
+                                loading="eager"
+                            />
+                            <Image
                                 class="header-image"
                                 src={data.heroImage}
                                 alt={data.companyName}
@@ -270,6 +279,9 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
         --ks-content-link: #{$base-primary-200};
         --ks-border-primary: rgba(255, 255, 255, 0.1);
 
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
         margin-top: -67px;
         padding-top: 60px;
         background: #111114;
@@ -400,6 +412,7 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
     }
 
     .media {
+        position: relative;
         display: flex;
         padding: 0;
 
@@ -414,7 +427,21 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
         }
     }
 
+    .ambient {
+        position: absolute;
+        top: -20%;
+        left: -20%;
+        z-index: -1;
+        width: 140%;
+        height: 140%;
+        object-fit: cover;
+        filter: blur(80px) saturate(1.6);
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
     .header-image {
+        position: relative;
         display: block;
         width: 100%;
         height: 100%;
