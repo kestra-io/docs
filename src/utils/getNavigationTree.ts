@@ -41,10 +41,12 @@ export const navigationTree = {
     "Kestra Infra": [
         "Infrastructure Tenant",
         "Set Up an Infrastructure Tenant",
+        "Home",
         "Catalog and Requests",
         "Deployments",
         "Inventory",
         "App Templates",
+        "Roles",
         "Build Your Catalog",
     ],
     "Manage Kestra": ["Administrator Guide", "Migration Guide", "Performance", "Security"],

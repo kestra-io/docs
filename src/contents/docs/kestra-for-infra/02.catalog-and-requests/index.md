@@ -10,7 +10,7 @@ version: ">= 2.1.0"
 
 The Catalog is where teams request infrastructure, and Requests is where everyone follows what was asked for.
 
-Each catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. A request is the execution that app starts. The Catalog is the home page of an [Infrastructure tenant](../index.mdx).
+Each catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. A request is the execution that app starts. Requesters land on the Catalog when they open an [Infrastructure tenant](../index.mdx). It also shows their requests in progress and their leases that end soon. See [Home](../02.home/index.md#what-a-requester-sees-on-the-catalog).
 
 ## Request a resource
 

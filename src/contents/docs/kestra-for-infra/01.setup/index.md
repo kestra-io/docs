@@ -23,7 +23,7 @@ Create an Infrastructure tenant, or switch an existing tenant to the `INFRASTRUC
 4. Complete **Worker & namespace**, **Internal storage**, **Secrets manager**, and **Retention policy**. The storage and secrets steps appear only when your license includes dedicated storage and secrets.
 5. On **Review**, check the settings and click **Create**.
 
-Switch to the new tenant with the tenant switcher. The Catalog opens as its home page.
+Switch to the new tenant with the tenant switcher. Its [Home](../02.home/index.md) page opens.
 
 To create the tenant through the API, add `"type": "INFRASTRUCTURE"` to the body of `POST /api/v1/tenants`:
 

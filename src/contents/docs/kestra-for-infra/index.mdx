@@ -19,6 +19,7 @@ An Infrastructure tenant runs on the same engine as any other tenant. It doesn't
 
 | Screen | What it shows | Built on |
 |---|---|---|
+| **Home** | What needs attention for your role: failed requests, approvals waiting, open Cases, and leases that end soon | [Executions](../05.workflow-components/03.execution/index.md), [approvals](../07.enterprise/02.governance/approvals/index.md), [Cases](../07.enterprise/02.governance/cases/index.md), and deployments. See [Home](./02.home/index.md). |
 | **Catalog** | The forms teams can request resources from | [Apps](../07.enterprise/04.scalability/apps/index.md) published to the catalog |
 | **Requests** | Every request made from the Catalog, and its state | The [executions](../05.workflow-components/03.execution/index.md) those apps started |
 | **Deployments** | The environments teams received, with a lease on each | [Assets](../07.enterprise/02.governance/01.assets/index.md) of type `io.kestra.plugin.ee.assets.Deployment` |
@@ -39,20 +40,20 @@ A request runs a flow, so everything a flow can do applies, such as an [approval
 
 ## Navigation
 
-When a tenant's type is `INFRASTRUCTURE`, every member of the tenant sees the Catalog as the home page and this sidebar:
+When a tenant's type is `INFRASTRUCTURE`, platform engineers and approvers land on **Home**, and requesters land on the **Catalog**. See [Where each person lands](./02.home/index.md#where-each-person-lands). The sidebar has these entries:
 
 | Group | Entries |
 |---|---|
-| **Self-Service** | Catalog, Requests, Deployments, Inventory, Approvals, Cases, Dashboards |
-| **Automation** | Templates, AI Copilot, Flows, Promote, Executions, System Flows, Logs, Tests, Triggers, MCP Servers, Plugins, Blueprints |
+| **Self-Service** | Home, Catalog, Requests, Deployments, Inventory, Approvals, Cases, Dashboards |
+| **Automation** | Apps, Templates, AI Copilot, Flows, Promote, Executions, System Flows, Logs, Tests, Triggers, MCP Servers, Plugins, Blueprints |
 | **Infrastructure** | Namespaces |
 | **Tenant** | System Overview, Policies, KV Store, Secrets, Credentials, Audit Logs, IAM |
 
 Entries appear only when your license and permissions allow them, as in any tenant. **Templates** appears only in Infrastructure tenants.
 
-**Apps**, **Assets**, and **Concurrency Limits** aren't in this sidebar. Open the apps list with **Manage apps** on the Catalog, or reach any of these pages by its URL.
+**Assets** and **Concurrency Limits** aren't in this sidebar. Reach them by their URL.
 
-The Catalog, Deployments, Inventory, and Templates pages exist only in Infrastructure tenants. Opening one of them in a tenant of another type redirects to that tenant's home page.
+The Home, Catalog, Deployments, Inventory, and Templates pages exist only in Infrastructure tenants. Opening one of them in a tenant of another type redirects to that tenant's home page.
 
 ## Requirements
 
