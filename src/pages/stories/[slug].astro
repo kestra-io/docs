@@ -9,6 +9,7 @@ import { Icon } from "astro-icon/components"
 import TwoColumnStickyLayout from "~/components/layouts/TwoColumnStickyLayout.vue"
 import StoryFacts from "~/components/stories/StoryFacts.astro"
 import StoryCobrand from "~/components/stories/StoryCobrand.astro"
+import PixelEdges from "~/components/about/PixelEdges.astro"
 import Card from "~/components/stories/Card.vue"
 import {
     collectionContentDigest,
@@ -88,6 +89,7 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
     <PageShell>
         <section class="story">
             <div class="hero-band" data-header-dark>
+                <PixelEdges left="tall" right="wide" />
                 <div class="container-xl">
                     <div class="bento">
                         <nav class="cell crumbs" aria-label="breadcrumb">
@@ -197,6 +199,7 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
                             <h2>Similar Kestra Stories</h2>
                             <a href="/stories" class="related-link">
                                 See all stories
+                                <Icon name="mdi:arrow-right" class="arrow" />
                             </a>
                         </div>
                         <div class="related-grid">
@@ -288,9 +291,15 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
         color: var(--ks-content-primary);
 
         > .container-xl {
+            position: relative;
+
             @include media-breakpoint-down(xl) {
                 padding-inline: 0;
             }
+        }
+
+        :global(.pixel-edges .edge) {
+            background: rgba(190, 176, 255, 0.16);
         }
     }
 
@@ -821,6 +830,17 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
 
     .related-link {
         @include text-link;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-weight: 500;
+        text-decoration-color: transparent;
+
+        :global(.arrow) {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
     }
 
     .related-grid {
