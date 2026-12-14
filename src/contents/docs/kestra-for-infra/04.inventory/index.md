@@ -22,7 +22,7 @@ The list opens with the newest resource first.
 - **Add a resource**: declare a single asset by hand.
 - **Import**: import a file. See [Import an existing inventory](#import-an-existing-inventory).
 
-**Add a resource** and **Import** show only to people who can create assets, so a requester sees neither.
+**Add a resource** and **Import** show only to people who can create assets, so a requester sees neither. The checkboxes that select several resources to delete at once show only to people who can delete assets, and only on the rows they can delete.
 - **Hide examples**: hide the [example environment](../01.setup/index.md#example-environment).
 
 Click a resource to open its page, with its metadata, its day-2 actions, the executions that touched it, and its dependencies. To run an action on it, see [Run a day-2 action](../03.deployments/index.md#run-a-day-2-action).

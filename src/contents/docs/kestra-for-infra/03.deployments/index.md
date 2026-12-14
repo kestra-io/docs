@@ -58,6 +58,7 @@ The page shows only the buttons you can use:
 - **New from catalog** opens the [Catalog](../02.catalog-and-requests/index.md), for anyone who can open it.
 - **Import** brings existing infrastructure in as a deployment, for people who can create assets. See [Import an existing inventory](../04.inventory/index.md#import-an-existing-inventory).
 - The delete icon on each row shows only to people who can delete that deployment.
+- The checkboxes that select several deployments to delete at once show only to people who can delete assets, and only on the rows they can delete.
 
 While the list is empty, the buttons move from the header to the empty state, as **New from catalog** and **Import existing**.
 
@@ -123,3 +124,5 @@ Deleting a deployment removes its record from Kestra. It doesn't deprovision any
 When you delete a deployment from the list or its page, **Also remove the N linked resources** is selected by default. Clear it to keep the resources in Inventory, detached from the deployment.
 
 Through the API, call `DELETE /api/v1/<tenant>/assets/<id>` with `children=DELETE` to delete the linked resources, or `children=DETACH`, the default, to keep them.
+
+<!-- Row selection (kestra-ee#13208, PR #13211, merged 2026-12-10) verified in source and the PR's tests only: the local develop image (2026-12-08) predates it. TODO(runtime test): as a Requester, no row checkboxes on Deployments or Inventory; as a Platform engineer, checkboxes only on rows in namespaces where they can delete. -->
