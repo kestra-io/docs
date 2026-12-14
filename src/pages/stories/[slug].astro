@@ -534,6 +534,18 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
     }
 
     .story :global(.layout-wrapper .left) {
+        @include media-breakpoint-up(lg) {
+            top: calc(
+                var(--top-bar-height, 67px) + var(--announce-height) + 3.5rem
+            );
+        }
+
+        @include media-breakpoint-up(xl) {
+            top: calc(
+                var(--top-bar-height, 67px) + var(--announce-height) + 5.5rem
+            );
+        }
+
         @include media-breakpoint-down(lg) {
             order: 1;
             margin: 4rem 0 0;
@@ -725,10 +737,14 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
 
         :global(.results-list) {
             display: grid;
-            grid-template-columns: max-content 1fr;
+            grid-template-columns: fit-content(45%) minmax(0, 1fr);
             gap: 0 1.5rem;
             margin-bottom: 1.5rem;
             border-top: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         :global(.result-item) {
@@ -738,13 +754,16 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
             align-items: baseline;
             padding: 1.125rem 0;
             border-bottom: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(md) {
+                row-gap: 0.25rem;
+            }
         }
 
         :global(.result-metric) {
             font-size: $font-size-lg;
             font-weight: 600;
             letter-spacing: -0.02em;
-            white-space: nowrap;
             color: var(--ks-content-primary);
         }
 

@@ -399,6 +399,7 @@
     }
 
     .card-kpi-label {
+        min-height: 2.5rem;
         margin: 0;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -417,8 +418,8 @@
     }
 
     .card-plugins-label {
-        font-family: $font-family-monospace;
         font-size: 0.75rem;
+        font-weight: 600;
         line-height: 1rem;
         color: var(--ks-content-secondary);
         white-space: nowrap;
