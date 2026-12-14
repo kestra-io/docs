@@ -4,10 +4,10 @@ h1: Rename Expression Variables That Reuse a Kestra Variable Name
 sidebarTitle: Protected Expression Variables
 icon: /src/contents/docs/icons/migration-guide.svg
 release: 1.3.0
-description: From the patch release after 1.3.50, a set tag, for loop, or macro argument can't use the name of a variable Kestra provides, such as flow, task, or labels. Rename the variable in the expression.
+description: From Kestra 1.3.51, a set tag, for loop, or macro argument can't use the name of a variable Kestra provides, such as flow, task, or labels. Rename the variable in the expression.
 ---
 
-From the patch release after Kestra 1.3.50, an expression can't redefine a variable that Kestra provides. A `set` tag, a `for` loop, a `macro` argument, or a named argument in a macro call that uses one of these names makes the expression fail to render:
+From Kestra 1.3.51, an expression can't redefine a variable that Kestra provides. A `set` tag, a `for` loop, a `macro` argument, or a named argument in a macro call that uses one of these names makes the expression fail to render:
 
 `flow`, `execution`, `task`, `taskrun`, `trigger`, `inputs`, `outputs`, `tasks`, `labels`, `files`, `envs`, `globals`, `kestra`
 
@@ -43,4 +43,4 @@ Rename the variable in the expression:
 {{ row(flow_id="orders") }}
 ```
 
-<!-- TODO(runtime test): documented from kestra releases/v1.3.x (7052406e53, backport of kestra#23436), not yet in a release. Source read in full: core/.../pebble/ProtectedVariables.java (NAMES, errorMessage, the for/set/macro parsers, the call-site check in ProtectedMacroNode), ExtensionCustomizer.java (replaces the For/Set/Macro token parsers), PebbleEngineFactory.java (every engine is built with newPebbleEngineBuilder, which registers ExtensionCustomizer). NAMES also holds the internal __kestra_render_depth, left out on purpose. Verify on the release: the error text, and whether a flow with such an expression is refused on save or only fails at render. -->
+<!-- TODO(runtime test): documented from kestra releases/v1.3.x (7052406e53, backport of kestra#23436), confirmed in the v1.3.51 tag. Source read in full: core/.../pebble/ProtectedVariables.java (NAMES, errorMessage, the for/set/macro parsers, the call-site check in ProtectedMacroNode), ExtensionCustomizer.java (replaces the For/Set/Macro token parsers), PebbleEngineFactory.java (every engine is built with newPebbleEngineBuilder, which registers ExtensionCustomizer). NAMES also holds the internal __kestra_render_depth, left out on purpose. Verify on the release: the error text, and whether a flow with such an expression is refused on save or only fails at render. -->
