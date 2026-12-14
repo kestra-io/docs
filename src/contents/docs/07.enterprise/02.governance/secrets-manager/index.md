@@ -975,9 +975,45 @@ kestra:
 | `vault-id` | string | **Yes** | — | ID of the vault containing the secrets. |
 | `validate-certs` | boolean | No | — | Validate TLS certificates on the Connect server. |
 | `secret-path-prefix` | string | No | `""` | Path prefix for secrets in the vault. |
+| `proxy` | object | No | — | HTTP proxy for every call to the 1Password Connect server. See [Proxy](#proxy-6). |
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+
+#### Proxy
+
+Set `proxy` when Kestra must reach the 1Password Connect server through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every call to the Connect server: reading, listing, creating, updating, and deleting secrets. Basic proxy authentication works whether the Connect server's `address` uses `http://` or `https://`.
+
+```yaml
+kestra:
+  secret:
+    type: 1password
+    1password:
+      address: https://connect.example.com
+      token: YOUR_CONNECT_TOKEN
+      vault-id: YOUR_VAULT_ID
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme or path. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings. Without `proxy`, Kestra keeps using the JVM proxy settings (`http.proxyHost`, `https.proxyHost`) as before, without authentication.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file.
+- The secrets manager reports a configuration error if `type` is `SOCKS`, if `address` contains a scheme such as `http://` or a path, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- If the proxy rejects the credentials, secret calls fail with `1Password secret proxy: authentication failed (407) at <address>:<port>, check proxy.username and proxy.password`. The credentials are never logged.
 
 ### Read-only mode
 
@@ -1035,7 +1071,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
-| `proxy` | object | No | — | HTTP proxy for every call to BeyondTrust. See [Proxy](#proxy-6). |
+| `proxy` | object | No | — | HTTP proxy for every call to BeyondTrust. See [Proxy](#proxy-7). |
 
 #### Proxy
 
@@ -1123,7 +1159,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
-| `proxy` | object | No | — | HTTP proxy for every call to Delinea, OAuth2 token included. See [Proxy](#proxy-7). |
+| `proxy` | object | No | — | HTTP proxy for every call to Delinea, OAuth2 token included. See [Proxy](#proxy-8). |
 
 #### Proxy
 
@@ -1231,7 +1267,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
-| `proxy` | object | No | — | HTTP proxy for every call to Bitwarden, token exchange included. See [Proxy](#proxy-8). |
+| `proxy` | object | No | — | HTTP proxy for every call to Bitwarden, token exchange included. See [Proxy](#proxy-9). |
 
 #### Proxy
 
@@ -1664,3 +1700,5 @@ Kestra will attempt to resolve those secret keys against the new external backen
 Switching backends requires exporting all existing secrets from the current backend, re-creating them in the new external backend with the correct tags (`namespace`, `key`, `prefix`), and then updating the backend configuration in Kestra.
 
 This also applies when adding a dedicated external backend to a namespace that previously used the instance-level JDBC or Elasticsearch backend.
+
+<!-- 1Password proxy (kestra-io/secret-1password#58, PR #61, 12941c75c) verified in source: OnePasswordConfig.proxy, internals/OnePasswordProxySettings (validation and DIRECT warning), OnePasswordClient (Apache HttpClient 5, 407 message), and the PR's tests; the PR's own QA ran behind an authenticating squid proxy. Not live-tested here. -->
