@@ -30,7 +30,7 @@ On a fresh installation with no `basic-auth` credentials configured, the Setup p
 
 By design, Kestra allows arbitrary HTTP calls and script execution. To prevent misuse of link-local metadata services (IMDS), isolate and block access at the network layer:
 
-- Network ACLs or security groups: configure your VPC or firewall to deny all requests to link-local ranges (e.g., `169.254.169.254/32`).
+- Network ACLs or security groups: configure your VPC or firewall to deny all requests to link-local ranges (for example, `169.254.169.254/32`).
 - Dedicated orchestration subnet: place Kestra workers in a private subnet with no route to management or metadata services.
 - Egress proxy or NAT gateway filtering: route all outbound traffic through a proxy or gateway that can enforce allow-lists and block link-local IPs.
 
@@ -44,7 +44,7 @@ Running workflows in isolated environments reduces the impact of potentially mal
 
 ## Worker isolation
 
-In Kestra 2.0, workers do not connect to the database. A worker opens an outbound gRPC stream to a Worker Controller, receives jobs on that stream, and sends results, logs, and metrics back on it. The database repositories are not on the worker classpath, so there is no worker-side setting that can re-enable direct database access. See [worker communication](../08.architecture/index.mdx#worker-communication) for how the stream works.
+Workers do not connect to the database. A worker opens an outbound gRPC stream to a Worker Controller, receives jobs on that stream, and sends results, logs, and metrics back on it. The database repositories are not on the worker classpath, so there is no worker-side setting that can re-enable direct database access. See [worker communication](../08.architecture/index.mdx#worker-communication) for how the stream works.
 
 This changes what a compromised worker can reach:
 
@@ -95,8 +95,8 @@ See [gRPC basic authentication](../configuration/05.security-and-secrets/index.m
 
 Enterprise Edition encrypts the channel with TLS and can verify each worker's identity:
 
-- **One-way TLS** — the controller presents a certificate; workers verify it. Encrypts the channel without requiring worker certificates.
-- **Mutual TLS (mTLS)** — both controller and worker present certificates. Use this when you need strong identity verification between components, not just encryption.
+- **One-way TLS**: the controller presents a certificate, and workers verify it. Encrypts the channel without requiring worker certificates.
+- **Mutual TLS (mTLS)**: both controller and worker present certificates. Use this when you need strong identity verification between components, not just encryption.
 
 See [gRPC TLS/mTLS configuration](../configuration/06.enterprise-and-advanced/index.md#grpc-tlsmtls-ee-only) for setup instructions and a full property reference. With mTLS (`kestra.grpc.tls.client-auth: REQUIRE`), a worker without a certificate signed by the controller's trusted CA is refused at the handshake.
 
@@ -158,7 +158,7 @@ Host matching is exact by default. The scheme and port must also match when spec
 
 **Resolved addresses**: when an HTTP task connects to a hostname, Kestra checks every address the name resolves to against the IP and CIDR entries of the denied list, and connects only to the addresses it checked. A hostname that resolves to `169.254.169.254` is blocked by a `169.254.0.0/16` entry, even though the hostname itself matches no entry.
 
-**Underscore hostnames**: hosts containing underscores (e.g. `kestra_internal_db`) are matched correctly.
+**Underscore hostnames**: hosts containing underscores (for example, `kestra_internal_db`) are matched correctly.
 
 When a URI is blocked, the task fails with an error that identifies the matching config key:
 
@@ -236,14 +236,30 @@ See [Encryption configuration](../configuration/05.security-and-secrets/index.md
 
 ## Plugin restrictions (EE)
 
-Plugin restrictions control which task runners and plugins flow authors can use. At minimum, the Process task runner should be restricted in multi-tenant or untrusted environments — it executes directly on the worker host with no container isolation.
+Plugin restrictions control which task runners and plugins flow authors can use. At minimum, restrict the Process task runner in multi-tenant or untrusted environments: it runs directly on the worker host with no container isolation.
 
 Configure plugin restrictions and worker isolation under [Worker Isolation](../07.enterprise/02.governance/worker-isolation/index.md). For finer-grained policy enforcement across namespaces and tenants, use [Policies](../07.enterprise/02.governance/policies/index.md) to inject, validate, or reject plugin and flow configuration at save or execution time.
+
+### Exclude local storage
+
+A namespace administrator can give a namespace [dedicated internal storage](../07.enterprise/02.governance/07.namespace-management/index.md#dedicated-storage-and-secrets-manager). With the `local` storage type, they can point it at any path on the filesystem of the Kestra servers, and Kestra reads and writes files there. If you don't need local storage, exclude its plugin:
+
+```yaml
+kestra:
+  plugins:
+    security:
+      excludes:
+        - io.kestra.storage.local.LocalStorage
+```
+
+Kestra then can't use local storage. A namespace can still be saved with the `local` type, but every read or write of its files fails with `No storage interface can be found for 'kestra.storage.type=local'`, and nothing is written to the path.
+
+The exclusion removes local storage everywhere, not only for namespaces: an instance whose internal storage is `local` fails to start. Use it only when the instance's own internal storage, every tenant's dedicated storage, and every namespace's dedicated storage use another type, such as S3, GCS, or Azure Blob Storage. See [Plugin security and management](../configuration/04.plugins-and-execution/index.md#plugin-security-and-management) for the `includes` and `excludes` settings.
 
 ## Plugin and code validation
 
 - Plugin configuration: use Kestra’s plugin architecture, including [Plugin Versioning](../07.enterprise/05.instance/versioned-plugins/index.md), to control which plugins are allowed and [which should be prohibited](../07.enterprise/02.governance/worker-isolation/index.md).
-- CI/CD validation: add a [Flow Validation step in your CI/CD pipeline](../version-control-cicd/cicd/index.md) to scan task definitions for disallowed patterns (e.g., `169.254.169.254`) and block merging if detected.
+- CI/CD validation: add a [Flow Validation step in your CI/CD pipeline](../version-control-cicd/cicd/index.md) to scan task definitions for disallowed patterns (for example, `169.254.169.254`) and block merging if detected.
 
 ## Security response headers
 
@@ -257,9 +273,9 @@ See [Security response headers](../configuration/03.observability-and-networking
 
 Kestra exposes internal endpoints on a separate management port (default `8081`). These include health checks, metrics (`/metrics`), and runtime log level inspection (`/loggers`). This port is unauthenticated by default.
 
-The primary protection is network isolation: do not expose port `8081` outside the internal network. Firewall or security-group rules should restrict access to the management port to trusted internal hosts only (monitoring agents, load balancer health checkers, operations tooling).
+The primary protection is network isolation: do not expose port `8081` outside the internal network. Use firewall or security-group rules to restrict the management port to trusted internal hosts, such as monitoring agents, load balancer health checkers, and operations tooling.
 
-When network isolation alone is insufficient, Basic Auth can be added to the management port and the port can be moved from its default by configuring `endpoints.all` in your `application.yml`:
+When network isolation alone isn't enough, add Basic Auth to the management port and move it from its default by configuring `endpoints.all` in your `application.yml`:
 
 ```yaml
 endpoints:
@@ -306,9 +322,10 @@ Both `max-number-of-entries` and `max-entry-size` are required when `enabled: tr
 The protection applies only to user-uploaded ZIPs (flow import and namespace file upload). Internal Kestra archives used for task execution caching are not affected.
 :::
 
-
 ## Related configuration
 
-- [Encryption and secrets configuration](../configuration/05.security-and-secrets/index.md) — encryption key setup, secret backend configuration, and auth security settings.
-- [External Secrets Manager](../07.enterprise/02.governance/secrets-manager/index.md) — integrate with AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, HashiCorp Vault, and others to avoid storing credentials in Kestra directly.
-- [Policies](../07.enterprise/02.governance/policies/index.md) — enforce governance rules that inject, validate, or reject plugin and flow configuration across namespaces and tenants.
+- [Encryption and secrets configuration](../configuration/05.security-and-secrets/index.md): encryption key setup, secret backend configuration, and auth security settings.
+- [External Secrets Manager](../07.enterprise/02.governance/secrets-manager/index.md): integrate with AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, HashiCorp Vault, and others to avoid storing credentials in Kestra directly.
+- [Policies](../07.enterprise/02.governance/policies/index.md): enforce governance rules that inject, validate, or reject plugin and flow configuration across namespaces and tenants.
+
+<!-- Local storage exclusion. Verified in kestra-ee develop source: PluginSecurityConfig (kestra.plugins.security) feeds EEPluginRegistry, which filters storages with isPluginNotExcluded; StorageInterfaceFactory resolves kestra.storage.type through the plugin registry, so an excluded LocalStorage also breaks an instance that uses local storage. Class io.kestra.storage.local.LocalStorage (kestra storage-local). Live-tested 2026-12-14 on a throwaway EE develop instance (image 2026-12-08) on SeaweedFS storage: without the exclusion, a namespace with storageType local and basePath /tmp/ns-local wrote an uploaded namespace file under /tmp/ns-local; with the exclusion, saving the namespace still returned 200 but the upload failed (500, the quoted message) and nothing was written; with the exclusion and kestra.storage.type local, the server exited at startup with the same message. -->
