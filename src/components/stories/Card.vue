@@ -308,6 +308,9 @@
         display: flex;
         gap: 1rem;
         align-items: center;
+        padding: 0;
+        background: none;
+        border: 0;
     }
 
     .card-logo {
@@ -408,6 +411,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
+        padding: 0;
+        background: none;
+        border: 0;
     }
 
     .card-plugins-label {

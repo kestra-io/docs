@@ -13,7 +13,7 @@ featuredImage: ./hero.jpg
 logo: ./logo.webp
 tasks:
   - io.kestra.plugin.airbyte.cloud.jobs.Sync
-  - io.kestra.plugin.singer.taps.Shopify
+  - io.kestra.plugin.shopify.orders.List
   - io.kestra.plugin.googleworkspace.sheets.Read
   - io.kestra.plugin.gcp.bigquery.Load
   - io.kestra.plugin.dbt.cloud.TriggerRun
