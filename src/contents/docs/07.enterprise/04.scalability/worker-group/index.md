@@ -759,7 +759,8 @@ Published by each worker process — the worker-side view of capacity and throug
 | `worker.queued.duration` | timer | Time a task spent waiting before a thread was available |
 | `worker.started.count` | counter | Total tasks started |
 | `worker.ended.count` | counter | Total tasks completed (any terminal state) |
-| `worker.ended.duration` | timer | Task run duration as measured by the worker |
+| `worker.task.duration` | timer | Time the worker spent processing a task attempt, without queue time |
+| `worker.ended.duration` | timer | Task run duration from the task run's creation, including queue time and earlier attempts |
 | `worker.timeout.count` | counter | Tasks that exceeded their configured timeout |
 | `worker.killed.count` | counter | Kill events received from the controller |
 | `worker.queue.enqueued` | counter | Total items put into a buffer |
