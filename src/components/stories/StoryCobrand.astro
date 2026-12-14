@@ -1,0 +1,113 @@
+---
+import kestraLogo from "~/assets/logo-white.svg?raw"
+import { flat } from "~/components/home/flatLogo"
+
+interface Props {
+    id: string
+    name: string
+    fallback?: string
+}
+
+const { id, name, fallback } = Astro.props
+
+const svgs = import.meta.glob<string>(
+    "/src/contents/customer-stories/*/{logo-dark,logo}.svg",
+    { query: "?raw", import: "default", eager: true },
+)
+
+const svg = ["logo-dark", "logo"]
+    .map((file) => svgs[`/src/contents/customer-stories/${id}/${file}.svg`])
+    .find(Boolean)
+const sized = (raw: string) =>
+    /<svg[^>]*viewBox=/i.test(raw)
+        ? raw
+        : raw.replace(
+              /<svg([^>]*?)width="([\d.]+)"([^>]*?)height="([\d.]+)"/i,
+              '<svg$1width="$2"$3height="$4" viewBox="0 0 $2 $4"',
+          )
+---
+
+<div class="cobrand" aria-label={`Kestra × ${name}`} role="img">
+    <span class="logo kestra" set:html={kestraLogo} />
+    <span class="times" aria-hidden="true">
+        ×
+    </span>
+    {svg ? (
+        <span
+            class="logo company"
+            set:html={flat(sized(svg)).replace(
+                "<svg",
+                '<svg fill="currentColor"',
+            )}
+        />
+    ) : fallback ? (
+        <img class="logo company raster" src={fallback} alt="" />
+    ) : (
+        <span class="company named">{name}</span>
+    )}
+</div>
+
+<style lang="scss">
+    .cobrand {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        color: var(--ks-content-primary);
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+
+        :global(svg) {
+            width: auto;
+            height: 100%;
+        }
+    }
+
+    .kestra {
+        height: 1.875rem;
+    }
+
+    .company {
+        height: 2.25rem;
+        max-width: 11rem;
+
+        :global(svg) {
+            max-width: 100%;
+        }
+    }
+
+    .raster {
+        width: auto;
+        object-fit: contain;
+        filter: brightness(0);
+
+        :global(html.dark) & {
+            filter: brightness(0) invert(1);
+        }
+    }
+
+    .named {
+        height: auto;
+        max-width: none;
+        font-size: $font-size-xl;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .times {
+        font-size: $font-size-xl;
+        color: var(--ks-content-tertiary);
+    }
+
+    @include media-breakpoint-down(md) {
+        .kestra {
+            height: 1.5rem;
+        }
+
+        .company {
+            height: 1.75rem;
+        }
+    }
+</style>
