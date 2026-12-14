@@ -159,7 +159,7 @@ const TRACKING_PARAMS = new Set([
     "igshid",
     "_hsenc",
     "_hsmi",
-    // emailing personalisation token, see the GA4 Direct-traffic notes
+    // emailing personalisation token, read in src/scripts/cookieconsent.ts
     "ke",
 ])
 
