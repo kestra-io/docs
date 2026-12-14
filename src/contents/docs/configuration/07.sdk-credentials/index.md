@@ -27,7 +27,7 @@ A task uses the first of these levels that sets credentials:
 
 Namespace credentials apply only to flows in exactly that namespace. Child namespaces do not inherit them.
 
-Each level replaces the next one as a whole. A namespace that sets only a **Kestra URL** hides the tenant credentials, so tasks in that namespace find no credentials.
+A level that sets any property hides the levels below it. A namespace that sets only a **Kestra URL**, or only a username or a password, hides the tenant credentials, so tasks in that namespace find no credentials.
 
 When a task sets no `kestraUrl`, it uses the URL stored at the same level as the default credentials, then the `kestra.url` configuration. If your workers run apart from the webserver, set this URL so that tasks reach the webserver.
 
@@ -46,7 +46,7 @@ Kestra creates nothing until you turn on **Create default SDK credentials** in a
 
 The dialog appears only to instance owners, and to users who can update the system namespace and create service accounts, roles, and bindings.
 
-When the configuration file already sets `kestra.tasks.sdk.authentication`, Kestra keeps it. The setup and wizard steps create nothing, and the dialog does not open. Kestra reads the webserver configuration for this check. If only your workers set these properties, the dialog still opens, and tenant credentials created there take precedence over the worker configuration.
+When the configuration file already sets `kestra.tasks.sdk.authentication`, Kestra keeps it. The setup and wizard steps create nothing, and the dialog does not open, also when the properties are only partly set. Fix them in the configuration file. Kestra reads the webserver configuration for this check. If only your workers set these properties, the dialog still opens, and tenant credentials created there take precedence over the worker configuration.
 
 ### Choose the tenant or a namespace
 
@@ -54,7 +54,7 @@ The dialog preselects the system namespace. Namespace credentials cover only flo
 
 Instance owners can choose **The whole tenant** instead. Choose it when Git sync writes flows across namespaces. The setup and wizard steps always create tenant credentials.
 
-:::alert{type="warning"}
+:::alert{type="info"}
 Tenant credentials apply to every flow of the tenant that sets no credentials of its own. Any flow author can then use the token's permissions in every namespace through the Kestra plugin tasks.
 :::
 
@@ -62,7 +62,7 @@ Tenant credentials apply to every flow of the tenant that sets no credentials of
 
 For the chosen scope, Kestra creates:
 
-- A service account named `kestra-sdk-tasks` for the tenant, or `kestra-sdk-tasks-<namespace>` for a namespace, such as `kestra-sdk-tasks-system`.
+- A service account named `kestra-sdk-tasks` for the tenant, or `kestra-sdk-tasks-<namespace>` for a namespace, such as `kestra-sdk-tasks-system`. For a namespace ID that contains dots or capital letters, Kestra replaces them with hyphens and lowercase letters and appends a short hash, such as `kestra-sdk-tasks-company-team-1a2b3c4d`.
 - The `SDK_TASKS` role, unless the tenant already has it.
 - A binding of the service account to the role. For a namespace, the binding covers only that namespace.
 - An API token with no expiry, stored as the default credentials of the tenant or the namespace.
@@ -77,13 +77,15 @@ The `SDK_TASKS` role grants these permissions:
 | `EXECUTION` | `VIEW`, `LIST` |
 | `TRIGGER` | `VIEW` |
 
-To grant other permissions, select **Use one of my roles instead** in the dialog and pick a role. If a task fails with a permission error, add the missing permission to the role.
+To grant other permissions, select **Use one of my roles instead** in the dialog and pick a role. For namespace credentials, the role can hold namespace-level permissions only. If a task fails with a permission error, add the missing permission to the role.
 
-To replace the token, clear **Default authentication credentials** in the tenant or namespace settings. Then call `POST /api/v1/{tenant}/sdk-credentials` with `{"scope": "TENANT"}`, or with `{"scope": "NAMESPACE", "namespace": "system"}`. Kestra reuses the service account and revokes its previous token.
+To replace the token, clear **Default authentication credentials** in the tenant or namespace settings. Then call `POST /api/v1/{tenant}/sdk-credentials` with `{"scope": "TENANT"}`, or with `{"scope": "NAMESPACE", "namespace": "system"}`. Kestra reuses the service account and revokes the default token it created before. The call returns `409 Conflict` while the scope still holds credentials.
+
+The tenant scope requires an instance owner. The namespace scope requires the `NAMESPACE` `UPDATE` permission, plus `CREATE` on service accounts and bindings, `CREATE` on roles (`VIEW` when the request names a `roleId`), and `UPDATE` on service accounts when the service account already exists.
 
 ## Set the credentials manually
 
-### Tenant or namespace settings
+### Set the credentials in tenant or namespace settings
 
 :::badge{editions="EE,Cloud"}
 :::
@@ -97,7 +99,7 @@ Use an API token of a service account that has the permissions your tasks need. 
 3. If your workers cannot reach the webserver at its default URL, enter the **Kestra URL**.
 4. Save the settings.
 
-### Configuration file
+### Set the credentials in the configuration file
 
 The `kestra.tasks.sdk.authentication` properties are the last fallback in every edition. In the open-source edition, they are the only default, and they take the username and password of `kestra.server.basic-auth` unless you set them. See [SDK default authentication](../01.configuration-basics/index.md#sdk-default-authentication).
 
@@ -123,20 +125,20 @@ A task fails with this error when it finds no credentials at any level:
 No Kestra API credentials found for this task.
 ```
 
-Earlier plugin versions report the same problem as `401 Unauthorized`.
+The Kestra plugin triggers report the same error. The `KestraFlow` tool of AI agents reports `No Kestra API credentials found for this tool.` and has the same fix.
 
 To fix it, set credentials at one level:
 
-- In Enterprise Edition, [let Kestra create them](#let-kestra-create-the-credentials), or enter them in the [tenant or namespace settings](#tenant-or-namespace-settings).
-- In the open-source edition, set `kestra.server.basic-auth` or the [configuration properties](#configuration-file).
+- In Enterprise Edition, [let Kestra create them](#let-kestra-create-the-credentials), or enter them in the [tenant or namespace settings](#set-the-credentials-in-tenant-or-namespace-settings).
+- In the open-source edition, set `kestra.server.basic-auth` or the [configuration properties](#set-the-credentials-in-the-configuration-file).
 - For a single task, set its `auth` property.
 
 If credentials are set and the error persists, check these causes:
 
-- The namespace sets only a **Kestra URL**. Add credentials to it, or clear it so that the tenant credentials apply.
+- The namespace sets only a **Kestra URL**, or an incomplete username and password. Add full credentials to it, or clear it so that the tenant credentials apply.
 - The credentials are set on a parent namespace. Namespace credentials do not apply to child namespaces.
 
-### Call a Kestra API that requires no authentication
+## Call a Kestra API that requires no authentication
 
 Set `auth.auto` to `false` on the task. The task then ignores every default, including the default URL, and calls the API with no credentials:
 

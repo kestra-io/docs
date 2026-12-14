@@ -52,7 +52,7 @@ Tenants are created and managed through the **Instance Owner console**. Only use
 
 ### Creating a tenant from the UI
 
-Go to **Instance Owner → Tenants → All tenants** and click **Create**. The wizard steps through identity (ID and name), type, worker selector, optionally storage and secrets, and the retention policy. Click **Create** on the final review step.
+Go to **Instance Owner → Tenants → All tenants** and click **Create**. The wizard steps through identity (ID and name), type, worker selector, optionally storage and secrets, and the retention policy, then an optional **SDK credentials** step. Click **Create** on the final review step.
 
 On the **Retention policy** step, set how long the tenant keeps finished executions and logs, and whether it keeps `FAILED` executions forever. The form starts from the default policy chosen at [instance setup](../../01.overview/02.setup/index.md#step-3-choose-a-retention-policy), or from 90 days for both when there is none. Kestra generates a daily `retention` flow in the tenant's system flows namespace from these values. Click **Skip**, or keep both executions and logs forever, to create the tenant without the flow. See [Default retention flow](../../../10.administrator-guide/purge/index.md#default-retention-flow).
 
