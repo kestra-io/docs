@@ -61,6 +61,8 @@ The page shows only the buttons you can use:
 
 While the list is empty, the buttons move from the header to the empty state, as **New from catalog** and **Import existing**.
 
+The list opens with the newest deployment first, so the one you just requested is at the top.
+
 - **Filters**: **Status**, and **Expiry**, which offers **Expires ≤ 7 days**, **Expires ≤ 30 days**, **Expired**, and **No expiry**.
 - **Deployment leases** banner: counts the deployments that expire within 7 days and those already expired. Destroyed deployments aren't counted. If you dismiss the banner, it comes back when the counts change.
 - **Row expansion**: expand a deployment to see the resources linked to it.

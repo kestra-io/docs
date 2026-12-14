@@ -14,6 +14,8 @@ The Inventory lists the resources inside your deployments: VMs, databases, bucke
 
 ## Inventory page
 
+The list opens with the newest resource first.
+
 - **Filters**: by status.
 - **Deployment** column: the deployment the resource is `partOf`. Click it to open the deployment.
 - **Source** column, hidden by default: where an imported resource came from: `terraform`, `csv`, `json`, or `yaml`. Add it from the column settings.
