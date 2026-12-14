@@ -120,6 +120,31 @@ export function adoptPreviewAssets({
     }
 }
 
+export function loadStylesheet(href: string) {
+    return new Promise<void>((resolve) => {
+        const existing = document.querySelector<HTMLLinkElement>(
+            `link[rel="stylesheet"][href="${href}"]`,
+        )
+        if (existing?.sheet) return resolve()
+        const link =
+            existing ??
+            Object.assign(document.createElement("link"), {
+                rel: "stylesheet",
+                href,
+            })
+        link.addEventListener("load", () => resolve(), { once: true })
+        link.addEventListener(
+            "error",
+            () => {
+                link.remove()
+                resolve()
+            },
+            { once: true },
+        )
+        if (!existing) document.head.appendChild(link)
+    })
+}
+
 function sanitize(content: Element) {
     content
         .querySelectorAll("link, script, style")
