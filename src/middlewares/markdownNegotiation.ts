@@ -1,3 +1,5 @@
+import { isAssetShapedDocPath } from "../utils/versionedDocs"
+
 // Content negotiation for the pages that have an authored Markdown twin
 // (`/docs/x` -> `/docs/x.md`, see the `*.md.ts` routes and the versioned-docs
 // `.md` branch in src/middleware.ts). Without it, an agent sending
@@ -10,8 +12,6 @@
 // without a twin (index pages, tag lists) fall back to the normal response:
 // the Worker only serves the twin when it answers 200 with a non-HTML body.
 const NEGOTIATED_SECTIONS = ["/docs/", "/blogs/", "/resources/", "/orchestration/"]
-
-const VERSION_HOME = /^\/docs\/\d+\.\d+$/
 
 /** Quality value of `type` in an Accept header, 0 when absent. */
 function acceptQuality(accept: string, type: string): number {
@@ -45,9 +45,10 @@ export function markdownTwinPath(pathname: string): string | null {
     if (pathname.length > 1 && pathname.endsWith("/")) {
         pathname = pathname.slice(0, -1)
     }
-    // Static files and the `.md` URLs themselves are served as they are. A
-    // version home (`/docs/1.3`) ends like a file name but is a docs page.
-    if (/\.[a-zA-Z0-9]+$/.test(pathname) && !VERSION_HOME.test(pathname)) {
+    // Static files and the `.md` URLs themselves are served as they are. An
+    // extension needs a letter, so `/docs/1.3` and `/docs/migration-guide/v2.0.0`
+    // count as docs pages.
+    if (isAssetShapedDocPath(pathname)) {
         return null
     }
     if (pathname === "/docs") {
@@ -73,4 +74,16 @@ export function withVaryAccept(response: Response): Response {
         varied.headers.set("vary", `${vary}, Accept`)
     }
     return varied
+}
+
+/**
+ * The twin as sent to the client: `Vary: Accept`, the twin's path as
+ * `Content-Location`, and an explicit UTF-8 charset (static `.md` files are
+ * served as `text/markdown` without one).
+ */
+export function markdownTwinResponse(twin: Response, twinPath: string): Response {
+    const response = withVaryAccept(twin)
+    response.headers.set("content-type", "text/markdown; charset=utf-8")
+    response.headers.set("content-location", twinPath)
+    return response
 }

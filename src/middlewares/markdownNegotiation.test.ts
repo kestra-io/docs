@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
     isNegotiatedPath,
     markdownTwinPath,
+    markdownTwinResponse,
     prefersMarkdown,
     withVaryAccept,
 } from "./markdownNegotiation"
@@ -41,6 +42,16 @@ describe("markdownTwinPath", () => {
         expect(markdownTwinPath("/docs/1.3/quickstart")).toBe("/docs/1.3/quickstart.md")
         // A version home looks like a file name (`1.3`) but is a docs page.
         expect(markdownTwinPath("/docs/1.3")).toBe("/docs/1.3.md")
+        // Release pages end in a version number such as v2.0.0.
+        expect(markdownTwinPath("/docs/migration-guide/v2.0.0")).toBe(
+            "/docs/migration-guide/v2.0.0.md",
+        )
+        expect(markdownTwinPath("/docs/releases/changelog/v2.1.0")).toBe(
+            "/docs/releases/changelog/v2.1.0.md",
+        )
+        expect(markdownTwinPath("/docs/1.3/migration-guide/v0.20.0")).toBe(
+            "/docs/1.3/migration-guide/v0.20.0.md",
+        )
         expect(markdownTwinPath("/docs/workflow-components/")).toBe(
             "/docs/workflow-components.md",
         )
@@ -60,6 +71,7 @@ describe("markdownTwinPath", () => {
         expect(markdownTwinPath("/docsearch")).toBeNull()
         expect(markdownTwinPath("/docs/quickstart.md")).toBeNull()
         expect(markdownTwinPath("/docs/logo.svg")).toBeNull()
+        expect(markdownTwinPath("/docs/1.3/quickstart.md")).toBeNull()
         expect(isNegotiatedPath("/pricing")).toBe(false)
         expect(isNegotiatedPath("/docs/quickstart")).toBe(true)
     })
@@ -75,5 +87,15 @@ describe("withVaryAccept", () => {
     it("does not repeat Accept", () => {
         const res = new Response("x", { headers: { vary: "accept-encoding, accept" } })
         expect(withVaryAccept(res).headers.get("vary")).toBe("accept-encoding, accept")
+    })
+})
+
+describe("markdownTwinResponse", () => {
+    it("sets the UTF-8 charset, Content-Location and Vary", () => {
+        const twin = new Response("# Outputs", { headers: { "content-type": "text/markdown" } })
+        const res = markdownTwinResponse(twin, "/docs/workflow-components/outputs.md")
+        expect(res.headers.get("content-type")).toBe("text/markdown; charset=utf-8")
+        expect(res.headers.get("content-location")).toBe("/docs/workflow-components/outputs.md")
+        expect(res.headers.get("vary")).toBe("Accept")
     })
 })

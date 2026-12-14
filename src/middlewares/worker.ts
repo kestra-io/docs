@@ -9,6 +9,7 @@ import { VERSIONED_DOCS_PATH } from "../utils/versionedDocs";
 import {
     isNegotiatedPath,
     markdownTwinPath,
+    markdownTwinResponse,
     prefersMarkdown,
     withVaryAccept,
 } from "./markdownNegotiation";
@@ -264,9 +265,7 @@ export default {
             )
             const contentType = twin.headers.get("content-type") || ""
             if (twin.status === 200 && !contentType.includes("text/html")) {
-                const response = withVaryAccept(twin)
-                response.headers.set("content-location", twinPath)
-                return response
+                return markdownTwinResponse(twin, twinPath)
             }
             // No twin for this page: fall through to the HTML response.
         }
@@ -279,7 +278,7 @@ export default {
 
         // Serve static assets directly without middleware overhead
         if (/\.[a-zA-Z0-9]+$/.test(url.pathname)) {
-            return handle(request, env, ctx)
+            return varyIfNegotiated(await handle(request, env, ctx))
         }
 
         // Edge-cache the rendered HTML of the SSR plugin & blueprint pages.
