@@ -219,15 +219,19 @@ const facts = [
         align-items: center;
         gap: 0.75rem;
         min-width: 0;
-        padding-right: 1.5rem;
+        margin: -0.375rem -0.5rem;
+        padding: 0.375rem 2rem 0.375rem 0.5rem;
+        border-radius: $border-radius-lg;
         color: inherit;
         text-decoration: none;
-        transition: color 0.15s ease;
+        transition:
+            color 0.15s ease,
+            background-color 0.15s ease;
 
         :global(.hover-arrow) {
             position: absolute;
             top: 50%;
-            right: 0;
+            right: 0.5rem;
             width: 1rem;
             height: 1rem;
             margin-top: -0.5rem;
@@ -242,6 +246,11 @@ const facts = [
         &:hover,
         &:focus-visible {
             color: var(--ks-content-primary);
+            background: color-mix(
+                in srgb,
+                var(--ks-content-primary) 4%,
+                transparent
+            );
 
             :global(.hover-arrow) {
                 opacity: 1;
