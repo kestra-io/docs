@@ -323,7 +323,7 @@ tasks:
         maxLinesPerFile: 1000000
 ```
 
-If the Kestra Worker reaches Azure through a forward proxy, both Azure exporters (`io.kestra.plugin.ee.azure.monitor.LogExporter` and `io.kestra.plugin.ee.azure.storage.LogExporter`) accept an optional `proxy` property, which also covers the Entra ID token calls:
+If the Kestra Worker reaches Azure through a forward proxy, both Azure exporters (`io.kestra.plugin.ee.azure.monitor.LogExporter` and `io.kestra.plugin.ee.azure.storage.LogExporter`) accept an optional `proxy` property. It also covers the Entra ID token calls when the exporter authenticates with Entra ID, and the managed-identity endpoints are always reached directly:
 
 ```yaml
 proxy:

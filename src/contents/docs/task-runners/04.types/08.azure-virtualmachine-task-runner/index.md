@@ -123,7 +123,7 @@ proxy:
 
 Set `type` to `HTTP` or `SOCKS`. `username` and `password` are optional; store them as secrets. The managed-identity endpoints (`169.254.169.254` and `localhost`) are always reached directly, never through the proxy.
 
-The proxy applies only to calls made from the Kestra Worker. The VM itself still needs its own outbound access to blob storage, as described in [File handling](#file-handling).
+The proxy applies only to calls made from the Kestra Worker, not to the VM. When files are staged, the VM downloads and uploads them with `curl` using a short-lived SAS token, so its subnet needs its own outbound access to Blob Storage (see [File handling](#file-handling)).
 
 ## Azure RBAC requirements
 
