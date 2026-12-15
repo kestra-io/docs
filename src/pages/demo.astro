@@ -35,19 +35,20 @@ const description = heading
                         <div class="details">
                             <ul class="list">
                                 <li>
-                                    <b>Your Pains:</b> Are you struggling with
-                                    unreliable pipelines, legacy fatigue, or
-                                    lack of visibility?
+                                    <span class="label">Your Pains</span> Are
+                                    you struggling with unreliable pipelines,
+                                    legacy fatigue, or lack of visibility?
                                 </li>
                                 <li>
-                                    <b>Your Needs:</b> We’ll discuss your
-                                    requirements for security, scale, and
-                                    language agnostic support.
+                                    <span class="label">Your Needs</span> We’ll
+                                    discuss your requirements for security,
+                                    scale, and language agnostic support.
                                 </li>
                                 <li>
-                                    <b>The Resolution:</b> See exactly how
-                                    Kestra’s architecture resolves these
-                                    friction points in your stack.
+                                    <span class="label">The Resolution</span>{" "}
+                                    See exactly how Kestra’s architecture
+                                    resolves these friction points in your
+                                    stack.
                                 </li>
                             </ul>
                         </div>
@@ -218,13 +219,27 @@ const description = heading
     }
 
     .list {
-        font-size: 1.15rem;
-        list-style-type: disc;
-        padding-left: 1.5rem;
-        margin: 2rem 0 0;
+        margin: 2.5rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 1.125rem;
+        line-height: 1.5;
+        color: var(--ks-content-primary);
 
-        li + li {
-            margin-top: 1.5rem;
+        li {
+            padding-block: 1.25rem;
+            border-top: var(--rule);
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-family: $font-family-monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ks-content-tertiary);
         }
     }
 
