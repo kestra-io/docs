@@ -233,7 +233,7 @@
         :class="
             variant === 'plain'
                 ? 'meeting-plain'
-                : 'col-12 col-lg-6 d-flex meeting-container'
+                : 'col-12 col-lg-6 align-items-center d-flex meeting-container'
         "
     >
         <div
@@ -415,8 +415,6 @@
 </template>
 
 <style lang="scss" scoped>
-    $select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237e7e9b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
-
     /* The parent supplies the card, so the form itself is chrome-free. */
     .meeting-plain {
         width: 100%;
@@ -502,7 +500,7 @@
                  * <select>; the landing-page design shows one. */
                 appearance: none;
                 padding-right: 2.25rem;
-                background-image: $select-caret;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237e7e9b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
                 background-repeat: no-repeat;
                 background-position: right 0.625rem center;
                 background-size: 1.25rem 1.25rem;
@@ -520,7 +518,6 @@
 
     .meeting-container {
         position: relative;
-        align-items: center;
         background-color: #151515;
         --back-blue-color: #2da4ff;
         background-image:
@@ -584,18 +581,10 @@
                 left: 12rem;
             }
         }
-        @include media-breakpoint-up(lg) {
-            align-items: flex-start;
-            padding-block: 5%;
-        }
-        @include media-breakpoint-only(md) {
-            padding-block: 2rem;
-        }
         @include media-breakpoint-down(md) {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding-inline: 2rem;
         }
         .custom-meetings-iframe-container {
             width: 100%;
@@ -684,17 +673,6 @@
                 .form-label {
                     opacity: 0;
                 }
-                .agree {
-                    opacity: 1;
-                }
-                select.form-control {
-                    appearance: none;
-                    padding-right: 2.25rem;
-                    background-image: $select-caret;
-                    background-repeat: no-repeat;
-                    background-position: right 0.625rem center;
-                    background-size: 1.25rem 1.25rem;
-                }
                 select.form-control:invalid {
                     color: var(--ks-secondary-color);
                 }
@@ -707,10 +685,6 @@
                 }
             }
         }
-    }
-
-    html.dark .meeting-container .agree a {
-        color: var(--ks-content-link-inverse);
     }
 
     form {

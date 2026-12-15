@@ -1,5 +1,6 @@
 ---
 import Layout from "~/components/layout.astro"
+import PageShell from "~/components/home/PageShell.astro"
 import Meeting from "~/components/demo/Meeting.vue"
 import Quotes from "~/components/common/Quotes.vue"
 import Logos from "~/components/demo/Logos.astro"
@@ -18,135 +19,159 @@ const quotes = [
 ---
 
 <Layout title={title} description={description}>
-    <section class="demo">
-        <div class="demo-left">
-            <h1>Discuss your <span>Orchestration</span> Strategy</h1>
-            <p class="subtitle">Your Architecture is Unique.</p>
-            <p class="subtitle">Your Challenges are Specific.</p>
-            <ul class="list">
-                <li>
-                    <b>Your Pains:</b> Are you struggling with unreliable pipelines,
-                    legacy fatigue, or lack of visibility?
-                </li>
-                <li>
-                    <b>Your Needs:</b> We’ll discuss your requirements for security,
-                    scale, and language agnostic support.
-                </li>
-                <li>
-                    <b>The Resolution:</b> See exactly how Kestra’s architecture resolves
-                    these friction points in your stack.
-                </li>
-            </ul>
-            <p class="shadow-card">
-                Get a clear understanding of how Kestra fits your platform and a
-                roadmap to solve your current orchestration headaches.
-            </p>
-        </div>
-        <Meeting routePath="/demo" client:idle />
-    </section>
-    <Logos />
-    <Quotes quotes={quotes} />
+    <PageShell>
+        <section class="demo" aria-labelledby="demo-title">
+            <div class="container-xl">
+                <div class="rails">
+                    <div class="grid">
+                        <div class="intro">
+                            <h1 id="demo-title">
+                                Discuss your <span>Orchestration</span> Strategy
+                            </h1>
+                            <p class="subtitle">Your Architecture is Unique.</p>
+                            <p class="subtitle">
+                                Your Challenges are Specific.
+                            </p>
+                        </div>
+                        <div class="form-cell">
+                            <Meeting
+                                routePath="/demo"
+                                variant="plain"
+                                client:idle
+                            />
+                        </div>
+                        <div class="details">
+                            <ul class="list">
+                                <li>
+                                    <b>Your Pains:</b> Are you struggling with
+                                    unreliable pipelines, legacy fatigue, or
+                                    lack of visibility?
+                                </li>
+                                <li>
+                                    <b>Your Needs:</b> We’ll discuss your
+                                    requirements for security, scale, and
+                                    language agnostic support.
+                                </li>
+                                <li>
+                                    <b>The Resolution:</b> See exactly how
+                                    Kestra’s architecture resolves these
+                                    friction points in your stack.
+                                </li>
+                            </ul>
+                            <p class="shadow-card">
+                                Get a clear understanding of how Kestra fits
+                                your platform and a roadmap to solve your
+                                current orchestration headaches.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <Logos />
+        <Quotes quotes={quotes} />
+    </PageShell>
 </Layout>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .demo {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        font-size: 0.9rem;
-        overflow: visible;
-        --background-grid-cell-size: 72px;
-        --background-grid-line-color: var(--ks-border-primary);
-        // a grey square grid of 72ps with 1px lines and no spacing.
-        background-image:
-            //only show the top right corner of the grid with a radial gradient
+        --rule: 1px solid var(--ks-border-primary);
+        --inset: clamp(1.5rem, 4vw, 3.5rem);
 
-            radial-gradient(
-                farthest-corner at top center,
-                transparent 0.5%,
-                var(--ks-background-primary) 40%
-            ),
-            linear-gradient(
-                to right,
-                transparent calc(var(--background-grid-cell-size) / 2 - 1px),
-                var(--background-grid-line-color)
-                    calc(var(--background-grid-cell-size) / 2 - 1px),
-                var(--background-grid-line-color)
-                    calc(var(--background-grid-cell-size) / 2),
-                transparent 1px
-            ),
-            linear-gradient(
-                to bottom,
-                var(--background-grid-line-color) 1px,
-                transparent 1px
-            );
+        position: relative;
+        background: var(--ks-background-body);
+    }
 
-        background-size:
-            150% 100%,
-            var(--background-grid-cell-size) var(--background-grid-cell-size),
-            var(--background-grid-cell-size) var(--background-grid-cell-size);
-        background-repeat: no-repeat, repeat, repeat;
-        background-position:
-            center top,
-            50% 0,
-            100% 0;
-        @include media-breakpoint-up(lg) {
-            flex-direction: row;
-            justify-content: center;
+    .rails {
+        padding-block: 4.5rem;
+        border-inline: var(--rule);
+
+        @include media-breakpoint-down(lg) {
+            padding-block: 3rem;
+        }
+
+        @include media-breakpoint-down(md) {
+            border-inline: 0;
+        }
+    }
+
+    .grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: 4fr 3fr;
+        grid-template-areas:
+            "intro form"
+            "details form";
+        grid-template-rows: auto 1fr;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            width: 100vw;
+            border-top: var(--rule);
+            translate: -50% 0;
+        }
+
+        &::before {
+            top: 0;
+        }
+
+        &::after {
+            top: 100%;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "intro"
+                "form"
+                "details";
+            grid-template-rows: none;
+        }
+    }
+
+    .intro {
+        grid-area: intro;
+        padding: var(--inset) var(--inset) 0;
+    }
+
+    .details {
+        grid-area: details;
+        padding: 0 var(--inset) var(--inset);
+
+        @include media-breakpoint-down(lg) {
+            padding-top: 1rem;
+        }
+    }
+
+    .form-cell {
+        grid-area: form;
+        padding: var(--inset);
+        border-left: var(--rule);
+        background: #f4f4f6;
+
+        @include media-breakpoint-down(lg) {
+            margin-top: 2rem;
+            border-left: 0;
+            border-block: var(--rule);
         }
     }
 
     h1 {
+        @include title;
         margin-bottom: 2rem;
-        font-size: 3rem;
-        @include media-breakpoint-down(sm) {
-            font-size: 2.5rem;
-        }
+        color: var(--ks-content-primary);
+
         span {
-            // force a return before this element and not after it
             &:before {
                 content: "\A";
                 white-space: pre;
             }
             color: var(--ks-content-color-highlight);
-        }
-    }
-
-    .demo-left {
-        flex: 1;
-        padding: 2rem;
-        @include media-breakpoint-down(lg) {
-            display: contents;
-            > * {
-                margin-inline: 2rem;
-            }
-            h1 {
-                margin-top: 2rem;
-            }
-            .list,
-            .shadow-card {
-                order: 1;
-            }
-            .shadow-card {
-                margin-bottom: 3rem;
-            }
-        }
-        @include media-breakpoint-up(lg) {
-            padding: 5%;
-            border-right: 1px solid var(--ks-border-primary);
-        }
-        @include media-breakpoint-up(xl) {
-            display: flex;
-            flex-direction: column;
-            align-items: end;
-            > * {
-                width: 95%;
-            }
-        }
-        @include media-breakpoint-up(xxl) {
-            > * {
-                max-width: 600px;
-            }
         }
     }
 
@@ -160,12 +185,14 @@ const quotes = [
         list-style-type: disc;
         padding-left: 1.5rem;
         margin: 2rem 0;
+
         li {
             margin-bottom: 1.5rem;
         }
     }
 
     .shadow-card {
+        margin: 0;
         background-color: var(--ks-background-primary);
         color: var(--ks-content-primary);
         padding: 1rem 1.5rem;
