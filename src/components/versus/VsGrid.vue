@@ -14,9 +14,13 @@
                     <li v-for="entry in filtered" :key="entry.path">
                         <a :href="entry.path" class="vs-card">
                             <div class="pictos">
-                                <div class="picto ks" v-html="kestraIcon"></div>
-                                <div class="vs-badge" v-html="vsBadge"></div>
-                                <div class="picto" v-html="entry.monogram"></div>
+                                <div class="picto ks">
+                                    <img :src="kestraIcon" alt="" />
+                                </div>
+                                <img class="vs-badge" :src="vsBadge" alt="" />
+                                <div class="picto">
+                                    <img :src="entry.monogram" alt="" loading="lazy" />
+                                </div>
                             </div>
                             <p class="meta">{{ entry.category }}</p>
                             <h3 class="name">Kestra vs. {{ entry.competitorName }}</h3>
@@ -199,18 +203,17 @@
         border-radius: 0.5rem;
         background: $white;
 
-        :deep(svg) {
+        img {
+            display: block;
             max-width: 100%;
             max-height: 100%;
-            width: auto;
-            height: auto;
         }
 
         &.ks {
             padding: 0.25rem;
             overflow: hidden;
 
-            :deep(svg) {
+            img {
                 width: 100%;
                 height: 100%;
             }
@@ -218,13 +221,9 @@
     }
 
     .vs-badge {
-        display: flex;
-        align-items: center;
-
-        :deep(svg) {
-            width: 1.75rem;
-            height: auto;
-        }
+        display: block;
+        width: 1.75rem;
+        height: auto;
     }
 
     .name {

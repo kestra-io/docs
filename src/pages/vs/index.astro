@@ -7,8 +7,8 @@ import ClosingCta from "~/components/common/ClosingCta.astro"
 import BuyerQuestions from "~/components/enterprise/BuyerQuestions.astro"
 import VsHero from "~/components/versus/VsHero.astro"
 import VsGrid from "~/components/versus/VsGrid.vue"
-import kestraIcon from "~/components/versus/assets/ks-icon.svg?raw"
-import vsBadgeSvg from "~/components/versus/assets/vs-badge.svg?raw"
+import kestraIcon from "~/components/versus/assets/ks-icon.svg?no-inline"
+import vsBadge from "~/components/versus/assets/vs-badge.svg?no-inline"
 import {
     fetchTotalPluginsCount,
     replaceTotalPluginsPlaceholder,
@@ -20,13 +20,13 @@ const vsEntries = await getCollection("vs")
 
 const monogramModules = import.meta.glob<string>(
     "~/components/versus/assets/*-monograme.svg",
-    { query: "?raw", import: "default", eager: true },
+    { query: "?no-inline", import: "default", eager: true },
 )
 
 const monogramMap: Record<string, string> = {}
-for (const [path, svg] of Object.entries(monogramModules)) {
+for (const [path, url] of Object.entries(monogramModules)) {
     const filename = path.split("/").pop()?.replace("-monograme.svg", "") ?? ""
-    monogramMap[filename] = svg
+    monogramMap[filename] = url
 }
 
 const entries = vsEntries
@@ -76,11 +76,15 @@ const faqItems = [
 >
     <SchemaFAQ items={faqItems} slot="head" />
     <PageShell>
-        <VsHero monograms={entries.map((entry) => entry.monogram)} />
+        <VsHero
+            kestraIcon={kestraIcon}
+            vsBadge={vsBadge}
+            monograms={entries.map((entry) => entry.monogram)}
+        />
         <VsGrid
             entries={entries}
             kestraIcon={kestraIcon}
-            vsBadge={vsBadgeSvg}
+            vsBadge={vsBadge}
             client:idle
         />
         <BuyerQuestions
