@@ -8,6 +8,8 @@
         plugin: PluginInformation
     }>()
 
+    const formatNumber = new Intl.NumberFormat("en-US").format
+
     const iconSrc = computed(() => {
         if (props.plugin.className) {
             return `/icons/${props.plugin.className}.svg`
@@ -70,7 +72,7 @@
                             {{ props.plugin.elementCounts }} <span>tasks</span>
                         </p>
                         <p v-if="props.plugin.blueprints">
-                            {{ props.plugin.blueprints }}
+                            {{ formatNumber(props.plugin.blueprints) }}
                             <span>blueprints</span>
                         </p>
                     </div>

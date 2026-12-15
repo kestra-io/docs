@@ -78,6 +78,8 @@ const tags = await $fetchApiCached<BlueprintTag[]>(
 )
 const { categoryTags, patternTags } = splitTagsByAxis(visibleTags(tags))
 
+const formatNumber = new Intl.NumberFormat("en-US").format
+
 async function fetchTagCount(tagId?: string): Promise<number> {
     if (!tagId) return 0
     return $fetchApiCached<{ total: number }>(
@@ -472,7 +474,7 @@ const description =
                                         <p class="tile-blurb">{meta.blurb}</p>
                                     )}
                                     <span class="tile-count">
-                                        {categoryCounts[i]}+ blueprints
+                                        {formatNumber(categoryCounts[i])}+ blueprints
                                     </span>
                                 </a>
                             )
@@ -513,7 +515,7 @@ const description =
                                             {pattern.description}
                                         </p>
                                         <span class="tile-count">
-                                            {patternCounts[i]}+ blueprints
+                                            {formatNumber(patternCounts[i])}+ blueprints
                                         </span>
                                     </a>
                                 )
