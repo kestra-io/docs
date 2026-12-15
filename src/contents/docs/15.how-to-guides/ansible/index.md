@@ -474,7 +474,7 @@ tasks:
 
 Ansible extra variables take precedence over the `vars` block in the playbook, so this run checks Python against `3.12.0` instead of `3.11.0`. Files listed in `extraVarsFiles` accept JSON or YAML from the working directory, Namespace Files (`nsfile://company.team/vars/audit.yml`), or internal storage (`kestra:///...`). Kestra merges them in order, and inline `runnerEnv.extraVars` values override keys from the files. Values under sensitive key names such as `token`, `secret`, or `vault` are masked in logs.
 
-`runnerEnv` also holds `envVars`, `passwords`, `sshKey`, and `vaultPassword`. The task-level `env` property sets the container's environment variables. In plugin-ansible versions before 3.0.0, these runner options were nested under `env` instead.
+`runnerEnv` also holds `envVars`, `passwords`, `sshKey`, and `vaultPassword` (plugin-ansible 3.1.0 or later). The task-level `env` property sets the container's environment variables. In plugin-ansible versions before 3.0.0, these runner options were nested under `env` instead.
 
 `inventory.file` also accepts a Namespace File URI, so the task can read the inventory without `namespaceFiles`, including an inventory shared from another namespace:
 
@@ -500,6 +500,8 @@ By default, the task fails when the run status is not `successful`. Set `failOnE
 As with the Ansible CLI task, each playbook task appears as its own task run in the execution's **Gantt** and **Logs** tabs, with its duration, its status, and the results of each host.
 
 #### Use Ansible Vault
+
+This section requires plugin-ansible 3.1.0 or later.
 
 `extraVarsFiles` doesn't accept Ansible Vault content. The task parses these files itself and can't decrypt them, so it fails before the run starts if a file is encrypted as a whole (it starts with `$ANSIBLE_VAULT`) or holds inline `!vault` values. Pass those values through `runnerEnv.extraVars` with the [`secret()` function](../../expressions/04.functions/02.data-access/index.mdx#secret) instead, or let Ansible decrypt the file with `runnerEnv.vaultPassword`.
 
