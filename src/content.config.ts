@@ -153,6 +153,7 @@ export const collections = {
                 logoDark: image().optional(),
                 logoIcon: image().optional(),
                 logoBackground: z.string().optional(),
+                logoScale: z.number().optional(),
                 rank: z.number(),
                 tasks: z.array(z.string()),
                 kpi1: z.string(),

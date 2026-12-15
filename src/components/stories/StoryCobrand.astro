@@ -5,9 +5,10 @@ import kestraLogo from "~/assets/logo-white.svg?raw"
 interface Props {
     id: string
     name: string
+    scale?: number
 }
 
-const { id, name } = Astro.props
+const { id, name, scale } = Astro.props
 const dir = `/src/contents/customer-stories/${id}`
 
 const svgs = import.meta.glob<string>(
@@ -105,7 +106,12 @@ const raster = rasterPick && rasters[rasterPick.path]
 const rasterInverted = rasterPick && rasterPick.brightness < 0.5
 ---
 
-<div class="cobrand" aria-label={`Kestra × ${name}`} role="img">
+<div
+    class="cobrand"
+    aria-label={`Kestra × ${name}`}
+    role="img"
+    style={scale && `--logo-scale: ${scale}`}
+>
     <span class="logo kestra" set:html={kestraLogo} />
     <span class="times" aria-hidden="true">
         ×
@@ -146,7 +152,7 @@ const rasterInverted = rasterPick && rasterPick.brightness < 0.5
     }
 
     .company {
-        height: 2.25rem;
+        height: calc(2.25rem * var(--logo-scale, 1));
         max-width: 11rem;
 
         :global(svg) {
@@ -182,7 +188,7 @@ const rasterInverted = rasterPick && rasterPick.brightness < 0.5
         }
 
         .company {
-            height: 1.75rem;
+            height: calc(1.75rem * var(--logo-scale, 1));
         }
     }
 </style>
