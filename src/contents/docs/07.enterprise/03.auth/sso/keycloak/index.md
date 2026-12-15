@@ -99,7 +99,7 @@ Depending on your Keycloak configuration, you may need to adjust the issuer URL.
 
 For more configuration details, refer to the [Keycloak OIDC configuration guide](https://guides.micronaut.io/latest/micronaut-oauth2-keycloak-gradle-java.html).
 
-If Kestra and Keycloak can start at the same time, set `kestra.security.oidc.validate-issuers` to `true` so that Kestra doesn't start without a working Keycloak login. See [Stop startup when the identity provider is unreachable](../index.md#stop-startup-when-the-identity-provider-is-unreachable).
+If Kestra and Keycloak can start at the same time, set `kestra.security.oidc.validate-issuers` to `true` and give Kestra a restart policy, so that Kestra keeps restarting until Keycloak responds instead of starting without a working login. See [Stop startup when the identity provider is unreachable](../index.md#stop-startup-when-the-identity-provider-is-unreachable).
 
 ## Logout and session termination
 
