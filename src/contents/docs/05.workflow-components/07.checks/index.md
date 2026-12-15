@@ -53,7 +53,7 @@ A blocked execution fails with an error that lists the messages of the failed ch
 Flow execution blocked: one or more condition checks evaluated to false. Failed checks: Sorry, this flow can only be executed with 'Kestra'.
 ```
 
-For webhook and MCP tool calls, a condition that can't be evaluated reports `Failed to evaluate check condition.` without the cause, since the caller may not be a Kestra user.
+For webhook and MCP tool calls, a condition that can't be evaluated reports `Failed to evaluate check condition.` without the cause, so the response doesn't reveal what the expression read.
 
 ## Examples
 

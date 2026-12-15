@@ -80,7 +80,7 @@ A flow can be registered on exactly one MCP server at a time via the `mcpServer`
 
 <!-- TODO(runtime test): verified against kestra releases/v2.1.x source only (43df566cdc: McpToolService draft rejection and checks, findWithNoAcl on the last non-draft revision). Verify on a 2.1.1 image. -->
 
-A tool call evaluates the flow's [checks](../../07.checks/index.md) against the tool inputs. A blocking check returns its error to the agent instead of starting an execution.
+Kestra evaluates the flow's [checks](../../07.checks/index.md) against the inputs of each tool call. A blocking check returns its error to the agent instead of starting an execution.
 
 The tool always comes from the last published revision of the flow. When the latest revision is a draft, agents see and call the tool as it is in the last published revision. A flow with only draft revisions exposes no tool.
 
