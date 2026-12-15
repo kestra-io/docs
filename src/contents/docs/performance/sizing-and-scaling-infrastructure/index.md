@@ -115,7 +115,8 @@ To improve Executor throughput:
 The queue backend sets the throughput ceiling and the latency of the deployment. See [Deployment architecture](../../08.architecture/03.deployment-architecture/index.md) to compare the options.
 
 - **Database queue (Postgres or MySQL, Open Source and Enterprise Edition)**: the simplest option, and enough for most production workloads. Postgres sustains about 10,000 task runs/min in the simple-flow benchmark. Tune it with the JDBC queue polling settings and Executor threads described in [Performance tuning](../performance-tuning/index.md).
-- **RabbitMQ or Redis (Enterprise Edition)**: lower latency and a higher throughput ceiling than the database queue. RabbitMQ is the recommended broker.
+- **AMQP, Redis, or NATS (Enterprise Edition)**: lower latency and a higher throughput ceiling than the database queue. RabbitMQ is the recommended broker.
+- **GCP Pub/Sub, Amazon SQS and SNS, or Azure Event Hubs (Enterprise Edition)**: the cloud provider's managed messaging service, for platforms that already run on Google Cloud, AWS, or Azure and don't want to operate a broker.
 - **Kafka (Enterprise Edition)**: the highest throughput, with every server component scaling independently. Allocate at least as many partitions as the largest number of instances of one component, such as Executors or Workers, to keep them all busy.
 
 ## Scale the Webserver for many UI users
