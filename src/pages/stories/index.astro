@@ -2,37 +2,36 @@
 import { getCollection } from "astro:content"
 
 import Layout from "~/components/layout.astro"
-import SeeHow from "~/components/common/SeeHow.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import ClosingCta from "~/components/common/ClosingCta.astro"
 import StoriesList from "~/components/stories/StoriesList.vue"
-import StoryGallery from "~/components/stories/StoryGallery.astro"
-import {
-    featuredEntries,
-    HIGHLIGHTED_IDS,
-    sortForGrid,
-    toStoryCard,
-} from "~/utils/stories"
+import StoriesHero from "~/components/stories/StoriesHero.astro"
+import StoryLogos from "~/components/stories/StoryLogos.astro"
+import { featuredEntries, sortForGrid, toStoryCard } from "~/utils/stories"
 
 const title = "Kestra Stories"
 const description =
     "See how engineering teams use Kestra to orchestrate everything — from real-time AI pipelines to enterprise-scale ERP integrations."
 
-const allEntries = sortForGrid(await getCollection("customerStories"))
-
-const stories = allEntries.map(toStoryCard)
-const featuredStories = featuredEntries(allEntries).map(toStoryCard)
+const allEntries = await getCollection("customerStories")
+const featured = featuredEntries(allEntries)
+const stories = [
+    ...featured,
+    ...sortForGrid(allEntries).filter((entry) => !featured.includes(entry)),
+].map(toStoryCard)
 ---
 
-<Layout title={title} description={description} headerTheme="lightText">
-    <StoryGallery featuredStories={featuredStories}>
-        <StoriesList
-            slot="stories"
-            stories={stories}
-            highlightedIds={HIGHLIGHTED_IDS}
-            client:idle
-        />
-    </StoryGallery>
-    <SeeHow cta={{ text: "Get Started", href: "/docs/quickstart" }}>
-        <Fragment slot="title">Getting started with Kestra</Fragment>
-        Start building with Kestra — Automate Everything Everywhere All at Once.
-    </SeeHow>
+<Layout title={title} description={description}>
+    <PageShell>
+        <StoriesHero />
+        <StoryLogos />
+        <StoriesList stories={stories} client:idle />
+        <ClosingCta
+            title="Getting started with Kestra"
+            primary={{ text: "Get Started", href: "/docs/quickstart" }}
+        >
+            Start building with Kestra — Automate Everything Everywhere All at
+            Once.
+        </ClosingCta>
+    </PageShell>
 </Layout>

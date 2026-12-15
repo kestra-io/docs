@@ -1,0 +1,124 @@
+---
+import { Image } from "astro:assets"
+import jpmorgan from "~/components/home/assets/companies/jpmorgan.svg"
+import apple from "~/components/home/assets/companies/apple.svg"
+import bloomberg from "~/components/home/assets/companies/bloomberg.svg"
+import amdocs from "~/components/home/assets/companies/amdocs.svg"
+import tsystems from "~/components/home/assets/companies/t-system.svg"
+import fila from "~/components/home/assets/companies/fila.svg"
+import dataport from "~/components/enterprise/assets/logos/DATAPORT.svg"
+import xiaomi from "~/components/home/assets/companies/xiaomi.svg"
+import brainlab from "~/components/home/assets/companies/brainlab.svg"
+import bundesagentur from "~/components/home/assets/companies/bundesagentur.svg"
+
+const COMPANIES: {
+    logo: ImageMetadata
+    name: string
+    scale: number
+    lift?: number
+}[] = [
+    {
+        logo: jpmorgan,
+        name: "JPMorgan Chase",
+        scale: 1.12,
+    },
+    { logo: apple, name: "Apple", scale: 1, lift: 0.12 },
+    { logo: bloomberg, name: "Bloomberg", scale: 0.86 },
+    { logo: amdocs, name: "Amdocs", scale: 0.9 },
+    { logo: tsystems, name: "T-Systems", scale: 0.86 },
+    { logo: fila, name: "FILA", scale: 0.72 },
+    { logo: dataport, name: "Dataport", scale: 1.9 },
+    { logo: xiaomi, name: "Xiaomi", scale: 0.95 },
+    { logo: brainlab, name: "Brainlab", scale: 1.1 },
+    { logo: bundesagentur, name: "Bundesagentur für Arbeit", scale: 1 },
+]
+
+const height = (logo: ImageMetadata, scale: number) =>
+    (
+        Math.min(1.75, 1.3 / Math.sqrt(logo.width / logo.height / 4.5)) * scale
+    ).toFixed(3)
+---
+
+<section
+    class="story-logos"
+    aria-label="Companies running Kestra in production"
+>
+    <div class="container-xl">
+        <div class="rails">
+            <ul>
+                {COMPANIES.map((company) => (
+                    <li>
+                        <Image
+                            src={company.logo}
+                            alt={company.name}
+                            class="brand-logo"
+                            style={`--h: ${height(company.logo, company.scale)}rem; translate: 0 ${-(company.lift ?? 0)}rem`}
+                        />
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    .story-logos {
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .rails {
+        padding: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 1.5rem;
+        }
+    }
+
+    ul {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        gap: 1.5rem 2rem;
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 0;
+        list-style: none;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 2.25rem 1.5rem;
+        }
+
+        > li {
+            display: flex;
+            justify-content: center;
+            min-width: 0;
+        }
+    }
+
+    .brand-logo {
+        flex-shrink: 0;
+        width: auto;
+        max-width: 100%;
+        height: var(--h);
+        object-fit: contain;
+        filter: brightness(0);
+
+        :global(html.dark) & {
+            filter: brightness(0) invert(1);
+        }
+
+        @include media-breakpoint-down(md) {
+            height: calc(var(--h) * 0.8);
+        }
+    }
+</style>

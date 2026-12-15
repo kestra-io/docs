@@ -1,99 +1,138 @@
 <template>
-    <section class="stories-section">
-        <div class="stories-inner">
-            <div class="filter-bar">
-                <span class="stories-count">
-                    {{ filteredStories.length }}
-                    {{ filteredStories.length === 1 ? "story" : "stories" }}
-                </span>
-                <div class="filters">
-                    <select
-                        v-model="activeIndustry"
-                        class="filter-select"
-                        :class="{ 'is-active': activeIndustry }"
-                        aria-label="Filter by industry"
-                    >
-                        <option value="">Industries</option>
-                        <option v-for="ind in industries" :key="ind" :value="ind">{{ ind }}</option>
-                    </select>
-                    <select
-                        v-model="activeUseCase"
-                        class="filter-select"
-                        :class="{ 'is-active': activeUseCase }"
-                        aria-label="Filter by use case"
-                    >
-                        <option value="">Use case</option>
-                        <option v-for="uc in useCases" :key="uc" :value="uc">{{ uc }}</option>
-                    </select>
-                    <select
-                        v-model="activeRegion"
-                        class="filter-select"
-                        :class="{ 'is-active': activeRegion }"
-                        aria-label="Filter by region"
-                    >
-                        <option value="">Region</option>
-                        <option v-for="reg in regions" :key="reg" :value="reg">{{ reg }}</option>
-                    </select>
-                    <select
-                        v-model="activeCompanySize"
-                        class="filter-select"
-                        :class="{ 'is-active': activeCompanySize }"
-                        aria-label="Filter by company size"
-                    >
-                        <option value="">Company size</option>
-                        <option value="1–50">1–50</option>
-                        <option value="51–500">51–500</option>
-                        <option value="501–5,000">501–5,000</option>
-                        <option value="5,000+">5,000+</option>
-                    </select>
-                    <button
-                        v-if="hasActiveFilter"
-                        type="button"
-                        class="filter-clear"
-                        @click="clearFilters"
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            aria-hidden="true"
+    <section class="stories-filters">
+        <div class="container-xl">
+            <div class="rails">
+                <div class="filter-bar">
+                    <span class="stories-count">
+                        {{ filteredStories.length }}
+                        {{ filteredStories.length === 1 ? "story" : "stories" }}
+                    </span>
+                    <div class="filters">
+                        <select
+                            v-model="activeIndustry"
+                            class="filter-select"
+                            :class="{ 'is-active': activeIndustry }"
+                            aria-label="Filter by industry"
                         >
-                            <path d="M18 6 6 18M6 6l12 12" />
-                        </svg>
-                        Clear all
-                    </button>
+                            <option value="">Industries</option>
+                            <option v-for="ind in industries" :key="ind" :value="ind">{{ ind }}</option>
+                        </select>
+                        <select
+                            v-model="activeUseCase"
+                            class="filter-select"
+                            :class="{ 'is-active': activeUseCase }"
+                            aria-label="Filter by use case"
+                        >
+                            <option value="">Use case</option>
+                            <option v-for="uc in useCases" :key="uc" :value="uc">{{ uc }}</option>
+                        </select>
+                        <select
+                            v-model="activeRegion"
+                            class="filter-select"
+                            :class="{ 'is-active': activeRegion }"
+                            aria-label="Filter by region"
+                        >
+                            <option value="">Region</option>
+                            <option v-for="reg in regions" :key="reg" :value="reg">{{ reg }}</option>
+                        </select>
+                        <select
+                            v-model="activeCompanySize"
+                            class="filter-select"
+                            :class="{ 'is-active': activeCompanySize }"
+                            aria-label="Filter by company size"
+                        >
+                            <option value="">Company size</option>
+                            <option value="1–50">1–50</option>
+                            <option value="51–500">51–500</option>
+                            <option value="501–5,000">501–5,000</option>
+                            <option value="5,000+">5,000+</option>
+                        </select>
+                        <button
+                            v-if="hasActiveFilter"
+                            type="button"
+                            class="filter-clear"
+                            @click="clearFilters"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M18 6 6 18M6 6l12 12" />
+                            </svg>
+                            Clear all
+                        </button>
+                    </div>
                 </div>
             </div>
+        </div>
+    </section>
 
-            <div class="stories-grid">
-                <StoryCard
-                    v-for="story in filteredStories"
+    <section class="stories-section">
+        <div class="container-xl">
+            <div class="rails list">
+                <article
+                    v-for="(story, i) in filteredStories"
                     :key="story.id"
-                    :story="story"
-                    :highlighted="highlightedSet.has(story.id)"
-                />
-            </div>
+                    class="story"
+                    :class="{ lead: i % 5 === 0, right: i % 5 === 2 || i % 5 === 4 }"
+                >
+                    <div class="body">
+                        <div class="brand">
+                            <span
+                                class="tile"
+                                :style="story.logoBackground ? { background: story.logoBackground } : undefined"
+                            >
+                                <img
+                                    v-if="story.logoIcon || story.logo"
+                                    :src="story.logoIcon ?? story.logo"
+                                    alt=""
+                                    loading="lazy"
+                                />
+                            </span>
+                            {{ story.companyName || story.title }}
+                        </div>
+                        <p class="meta">{{ meta(story) }}</p>
+                        <h2 class="headline">
+                            <span v-if="kpis.get(story.id)" class="kpi">
+                                <span v-html="kpis.get(story.id)!.value"></span>
+                                {{ kpis.get(story.id)!.label }}.
+                            </span>
+                            {{ " " }}
+                            <span class="title">{{ story.title }}</span>
+                        </h2>
+                        <a class="read stretched-link" :href="`/stories/${story.slug}`">
+                            Read story <span class="arrow">→</span>
+                        </a>
+                    </div>
+                    <div v-if="i % 5 === 0" class="media">
+                        <img :src="story.heroImage" alt="" decoding="async" />
+                    </div>
+                </article>
 
-            <p v-if="filteredStories.length === 0" class="no-results">
-                No stories match the selected filters.
-            </p>
+                <p v-if="filteredStories.length === 0" class="no-results">
+                    No stories match the selected filters.
+                </p>
+            </div>
         </div>
     </section>
 </template>
 
 <script lang="ts" setup>
     import { ref, computed } from "vue"
-    import StoryCard from "~/components/stories/Card.vue"
+    import { parseKpi } from "~/utils/stories"
 
     const props = defineProps<{
         stories: Story[]
-        /** ids of stories rendered as flipping image + quote cards */
-        highlightedIds?: string[]
     }>()
 
-    const highlightedSet = computed(() => new Set(props.highlightedIds ?? []))
+    const kpis = computed(() => new Map(props.stories.map((s) => [s.id, parseKpi(s.kpi1)])))
+
+    const meta = (story: Story) =>
+        [story.industry, story.useCaseShort].filter(Boolean).join(" / ")
 
     const activeIndustry = ref("")
     const activeRegion = ref("")
@@ -152,20 +191,43 @@
 </script>
 
 <style scoped lang="scss">
-    .stories-inner {
-        max-width: 1180px;
-        margin: 0 auto;
-        padding: 3rem 1rem 4.5rem;
+    @use "/src/assets/styles/color-palette" as *;
+
+    .stories-filters,
+    .stories-section {
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .container-xl {
+        @include media-breakpoint-down(xl) {
+            padding-inline: 0;
+        }
+    }
+
+    .rails {
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
     }
 
     .filter-bar {
         display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        margin-bottom: 2rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
+
+        @include media-breakpoint-down(md) {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
     }
 
     .stories-count {
+        flex-shrink: 0;
         font-size: 1.0625rem;
         font-weight: 600;
         color: var(--ks-content-primary);
@@ -175,11 +237,17 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
+        justify-content: flex-end;
         gap: 0.75rem;
 
         @include media-breakpoint-down(sm) {
-            flex-direction: column;
-            align-items: stretch;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.5rem;
+
+            .filter-select {
+                min-width: 0;
+            }
         }
     }
 
@@ -244,24 +312,173 @@
         }
     }
 
-    .stories-grid {
+    .list {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.25rem;
+        margin-bottom: -1px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
 
         @include media-breakpoint-down(lg) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        @include media-breakpoint-down(md) {
             grid-template-columns: minmax(0, 1fr);
         }
     }
 
-    .no-results {
-        text-align: center;
+    .story {
+        position: relative;
+        border-bottom: 1px solid var(--ks-border-primary);
+        transition: background-color 0.2s;
+
+        &.right {
+            border-left: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(lg) {
+                border-left: 0;
+            }
+        }
+
+        &:hover,
+        &:has(.stretched-link:focus-visible) {
+            background: var(--ks-background-secondary);
+        }
+
+        &:has(.stretched-link:focus-visible) {
+            outline: 2px solid var(--ks-border-active);
+            outline-offset: -2px;
+        }
+    }
+
+    .lead {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .body {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        margin-bottom: auto;
+        padding-bottom: 3rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--ks-content-primary);
+    }
+
+    .tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        flex-shrink: 0;
+        overflow: hidden;
+        border-radius: 0.5rem;
+        background: $base-grey-800;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 4px;
+        }
+    }
+
+    .meta {
+        margin: 0;
+        font-family: $font-family-monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
         color: var(--ks-content-tertiary);
-        padding: 3rem 0;
+    }
+
+    .headline {
+        margin: 0;
+        max-width: 34rem;
+        font-size: clamp(1.5rem, 2.2vw, 2rem);
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+        text-wrap: pretty;
+
+        .kpi {
+            color: var(--ks-content-primary);
+        }
+
+        .title {
+            color: var(--ks-content-tertiary);
+        }
+    }
+
+    .read {
+        align-self: flex-start;
+        margin-top: 0.5rem;
         font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+        text-decoration: underline;
+        text-decoration-color: transparent;
+        text-underline-offset: 0.25em;
+        transition: text-decoration-color 0.2s ease;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+        }
+
+        &:focus-visible {
+            outline: none;
+        }
+
+        .arrow {
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+
+        .story:hover &,
+        &:focus-visible {
+            text-decoration-color: var(--ks-content-link);
+
+            .arrow {
+                transform: translateX(0.25em);
+            }
+        }
+    }
+
+    .media {
+        align-self: center;
+        padding: clamp(1.5rem, 3vw, 2.5rem);
+
+        @include media-breakpoint-down(lg) {
+            padding-top: 0;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+    }
+
+    .no-results {
+        grid-column: 1 / -1;
+        margin: 0;
+        padding: 4.5rem 0;
+        text-align: center;
+        font-size: 0.9375rem;
+        color: var(--ks-content-tertiary);
     }
 </style>
