@@ -1,78 +1,168 @@
 ---
-const logos = [
-    {
-        name: "Fila",
-        Logo: await import("./assets/logos/fila.svg").then(
-            (module) => module.default,
-        ),
-    },
-    {
-        name: "Deutsche Telekom",
-        Logo: await import("./assets/logos/deutsche-telekom.svg").then(
-            (module) => module.default,
-        ),
-    },
-    {
-        name: "BrainLab",
-        Logo: await import("./assets/logos/brainlab.svg").then(
-            (module) => module.default,
-        ),
-    },
-    {
-        name: "Bloomberg",
-        Logo: await import("./assets/logos/bloomberg.svg").then(
-            (module) => module.default,
-        ),
-    },
-    {
-        name: "Amdocs",
-        Logo: await import("./assets/logos/amdocs.svg").then(
-            (module) => module.default,
-        ),
-    },
-    {
-        name: "Apple",
-        Logo: await import("./assets/logos/apple.svg").then(
-            (module) => module.default,
-        ),
-    },
-    {
-        name: "Apotek",
-        Logo: await import("./assets/logos/apotek.svg").then(
-            (module) => module.default,
-        ),
-    },
+import { Image } from "astro:assets"
+import { getCollection } from "astro:content"
+import { toSlug } from "~/utils/stories"
+
+const CUSTOMERS = [
+    { file: "fila", name: "FILA", scale: 0.72, story: "Fila" },
+    { file: "deutsche-telekom", name: "Deutsche Telekom", scale: 1 },
+    { file: "brainlab", name: "Brainlab", scale: 1 },
+    { file: "bloomberg", name: "Bloomberg", scale: 0.86 },
+    { file: "amdocs", name: "Amdocs", scale: 0.9, story: "Amdocs" },
+    { file: "apple", name: "Apple", scale: 1, story: "Apple" },
+    { file: "apotek", name: "Apotek", scale: 1 },
 ]
+const stories = await getCollection("customerStories")
+const storyHref = (company?: string) => {
+    const entry = company && stories.find((e) => e.data.companyName === company)
+    return entry ? `/stories/${toSlug(entry)}` : undefined
+}
+
+const companyLogos = import.meta.glob<{ default: ImageMetadata }>(
+    "/src/components/demo/assets/logos/*.svg",
+    { eager: true },
+)
 ---
 
-<div class="logo-banner">
-    {
-        logos.map((logo) => (
-            <div title={logo.name} role="img" aria-label={logo.name}>
-                <logo.Logo />
-            </div>
-        ))
-    }
-</div>
+<ul class="customers" aria-label="Companies running Kestra in production">
+    {CUSTOMERS.map((company) => {
+        const logo =
+            companyLogos[
+                `/src/components/demo/assets/logos/${company.file}.svg`
+            ].default
+        const height = Math.min(
+            1.75,
+            1.3 / Math.sqrt(logo.width / logo.height / 4.5),
+        )
+        const href = storyHref(company.story)
+        const image = (
+            <Image
+                src={logo}
+                alt={company.name}
+                class="brand-logo"
+                style={`--h: ${(height * (company.scale ?? 1)).toFixed(3)}rem; translate: 0 ${-(company.lift ?? 0)}rem`}
+            />
+        )
+        return (
+            <li>
+                {href ? (
+                    <a class="has-story" href={href}>
+                        {image}
+                        <span class="read">
+                            Read story <span class="arrow">→</span>
+                        </span>
+                    </a>
+                ) : (
+                    image
+                )}
+            </li>
+        )
+    })}
+</ul>
 
 <style lang="scss">
-    .logo-banner {
-        display: flex;
-        border: 1px solid var(--ks-border-primary);
-        border-left: none;
-        border-right: none;
-        justify-content: space-around;
+    .customers {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: center;
-        padding: 2rem 0;
-        background-color: #fff;
-        color: #151515;
-        > div {
-            flex: 1;
-            text-align: center;
+        gap: 1.75rem clamp(0.75rem, 3vw, 2.5rem);
+        max-width: 92rem;
+        margin: 0 auto;
+        padding: clamp(2.5rem, 4vw, 3.5rem) var(--bs-gutter-x, 1.5rem);
+        list-style: none;
+
+        > li {
+            display: flex;
+            justify-content: center;
+            min-width: 0;
         }
-        svg {
-            height: 30px;
-            max-width: 70%;
+
+        :global(.brand-logo) {
+            max-width: 100%;
+            object-fit: contain;
+
+            @include media-breakpoint-down(xl) {
+                height: calc(var(--h) * 0.85);
+            }
+
+            @include media-breakpoint-down(md) {
+                height: calc(var(--h) * 0.62);
+            }
+        }
+
+        @include media-breakpoint-up(xl) {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 108rem;
+            padding-inline: clamp(2.5rem, 6.4vw, 7rem);
+        }
+    }
+
+    .has-story {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        color: inherit;
+        text-decoration: none;
+
+        .read {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            padding-top: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+            color: var(--ks-content-secondary);
+            opacity: 0;
+            translate: -50% -4px;
+            transition:
+                opacity 0.2s ease,
+                translate 0.2s ease;
+        }
+
+        .arrow {
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+
+        &:hover .read,
+        &:focus-visible .read {
+            opacity: 1;
+            translate: -50% 0;
+        }
+
+        &:hover .arrow {
+            transform: translateX(0.2em);
+        }
+
+        &:hover .read {
+            color: var(--ks-content-primary);
+        }
+
+        @media (hover: none) {
+            .read {
+                display: none;
+            }
+        }
+
+        @include media-breakpoint-down(md) {
+            .read {
+                display: none;
+            }
+        }
+    }
+
+    .brand-logo {
+        flex-shrink: 0;
+        width: auto;
+        height: var(--h);
+        filter: brightness(0);
+
+        :global(html.dark) & {
+            filter: brightness(0) invert(1);
         }
     }
 </style>

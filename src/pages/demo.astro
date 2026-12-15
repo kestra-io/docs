@@ -4,21 +4,22 @@ import PageShell from "~/components/home/PageShell.astro"
 import Meeting from "~/components/demo/Meeting.vue"
 import Customers from "~/components/home/Customers.astro"
 import Logos from "~/components/demo/Logos.astro"
+import PixelEdges from "~/components/about/PixelEdges.astro"
 
 const title = "Book a Demo"
-const description = "Discuss your Orchestration Strategy"
+const heading = "Discuss your Orchestration Strategy"
+const description = heading
 ---
 
 <Layout title={title} description={description}>
     <PageShell>
         <section class="demo" aria-labelledby="demo-title">
+            <PixelEdges left="tall" right="wide" />
             <div class="container-xl">
                 <div class="rails">
                     <div class="grid">
                         <div class="intro">
-                            <h1 id="demo-title">
-                                Discuss your <span>Orchestration</span> Strategy
-                            </h1>
+                            <h1 id="demo-title">{heading}</h1>
                             <p class="subtitle">Your Architecture is Unique.</p>
                             <p class="subtitle">
                                 Your Challenges are Specific.
@@ -56,16 +57,30 @@ const description = "Discuss your Orchestration Strategy"
                         platform and a roadmap to solve your current
                         orchestration headaches.
                     </p>
+                    <div class="logos">
+                        <Logos />
+                    </div>
                 </div>
             </div>
         </section>
-        <Logos />
         <Customers />
     </PageShell>
 </Layout>
 
 <style lang="scss">
     @use "/src/components/about/style/section" as *;
+
+    :global(html:not(.dark) body:has(section.demo)) {
+        --ks-border-primary: #e2e2e8;
+    }
+
+    :global(.home-page:has(section.demo)) {
+        overflow: clip visible;
+    }
+
+    :global(body:has(section.demo) #top-bar:not(.open)) {
+        box-shadow: 0 1px 0 var(--ks-border-primary);
+    }
 
     .demo {
         --rule: 1px solid var(--ks-border-primary);
@@ -76,8 +91,16 @@ const description = "Discuss your Orchestration Strategy"
     }
 
     .rails {
+        position: relative;
         padding-top: 4.5rem;
         border-inline: var(--rule);
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -100vh -1px 100%;
+            border-inline: var(--rule);
+        }
 
         @include media-breakpoint-down(lg) {
             padding-top: 3rem;
@@ -145,6 +168,28 @@ const description = "Discuss your Orchestration Strategy"
         border-left: var(--rule);
         background: #f4f4f6;
 
+        @include media-breakpoint-up(lg) {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        &:has(iframe) {
+            position: relative;
+            min-height: 40rem;
+            padding: 0;
+
+            :global(.iframe-wrapper) {
+                position: absolute;
+                inset: 0;
+            }
+
+            :global(iframe) {
+                height: 100%;
+                min-height: 0 !important;
+            }
+        }
+
         @include media-breakpoint-down(lg) {
             margin-top: 2rem;
             border-left: 0;
@@ -157,12 +202,13 @@ const description = "Discuss your Orchestration Strategy"
         margin-bottom: 2rem;
         color: var(--ks-content-primary);
 
-        span {
-            &:before {
-                content: "\A";
-                white-space: pre;
-            }
-            color: var(--ks-content-color-highlight);
+        &::after {
+            content: "";
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+            background: #fe0071;
         }
     }
 
@@ -193,6 +239,29 @@ const description = "Discuss your Orchestration Strategy"
 
         @include media-breakpoint-down(lg) {
             padding-block: 2.5rem;
+        }
+    }
+
+    .logos {
+        position: relative;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            width: 100vw;
+            border-top: var(--rule);
+            translate: -50% 0;
+        }
+
+        &::before {
+            top: 0;
+        }
+
+        &::after {
+            top: 100%;
+            z-index: 1;
         }
     }
 </style>
