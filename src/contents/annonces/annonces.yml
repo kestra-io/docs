@@ -1,13 +1,13 @@
+- id: 5
+  tag: "🎙️ Live on Dec 15"
+  linkText: "Beyond glue scripts: orchestrating Terraform, Ansible and Kubernetes."
+  tail: "Reserve your spot"
+  href: "https://platformengineering.org/events/beyond-glue-scripts-orchestrating-tf-ansible-k8s-self-service-infra-2026-12-15"
 - id: 4
   tag: "🎉 Kestra 2.1"
   linkText: "Kestra 2.1 is out: Kestra itself is now an MCP server."
   tail: "Read the release post"
   href: "/blogs/release-2-1"
-- id: 3
-  tag: "🎉 30k stars"
-  linkText: "Kestra just crossed 30,000 GitHub stars, thank you."
-  tail: "Star us on GitHub"
-  href: "https://github.com/kestra-io/kestra"
 - id: 1
   tag: "Kestra Academy"
   linkText: "Become Kestra Certified:"

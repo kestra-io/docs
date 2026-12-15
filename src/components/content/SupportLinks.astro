@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components"
+import { SUPPORT_LINKS } from "~/utils/docMarkdownComponents"
 
 interface Props {
     title: string
@@ -7,26 +8,7 @@ interface Props {
 
 const { title } = Astro.props
 
-const buttons = [
-    {
-        label: "Community Slack",
-        description: "Discuss topics with other users and kestra Team",
-        href: "https://kestra.io/slack",
-        icon: "mdi:slack",
-    },
-    {
-        label: "GitHub",
-        description: "Give our open-source project a star",
-        href: "https://github.com/kestra-io/kestra",
-        icon: "mdi:github",
-    },
-    {
-        label: "Help Center",
-        description: "Contact support for help with your Enterprise account",
-        href: "https://kestra.io/demo",
-        icon: "mdi:lifebuoy",
-    },
-]
+const buttons = SUPPORT_LINKS
 ---
 
 <h2 class="support-title">{title}</h2>

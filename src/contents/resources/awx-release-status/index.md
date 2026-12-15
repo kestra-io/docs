@@ -16,7 +16,7 @@ faq:
   - question: "Is AWX still maintained?"
     answer: "AWX receives commits on its devel branch, including dependency updates, but it is not maintained through stable releases or backported bug fixes. Teams running AWX 24.6.1 do not receive security patches unless they build custom container images directly from untagged development commits."
   - question: "How do I move AWX job templates to Kestra?"
-    answer: "Each job template becomes a Kestra flow with an AnsibleCLI task that runs the same playbook. Surveys become flow inputs, schedules become Schedule triggers, credentials become secrets and approval nodes become Pause tasks. Your playbooks, roles and inventories do not change."
+    answer: "Each job template becomes a Kestra flow with an AnsibleCLI task that runs the same playbook. Surveys become flow inputs, schedules become Schedule triggers, credentials become secrets and approval nodes become Pause tasks. Your playbooks, roles and inventories do not change. The <a href='/resources/migration/awx'>AWX migration guide</a> walks through each step."
   - question: "Does Kestra still ship security fixes?"
     answer: "Yes. Kestra publishes patch releases every week: eight 2.0 patch releases came out between October 13 and November 24, 2026, and the 1.3 line is still maintained. Every release is listed on <a href='https://github.com/kestra-io/kestra/releases'>GitHub</a>."
   - question: "Can I keep my playbooks if I move off AWX?"
@@ -24,10 +24,10 @@ faq:
   - question: "What does AWX stand for?"
     answer: "AWX is a recursive acronym standing for 'AWX Is Not X'. It was introduced in 2017 when Red Hat open-sourced the web management and API layer originally developed for the proprietary Ansible Tower product."
 resourceCtaOverride:
-  href: /blueprints/ansible-playbook-from-git
-  label: See your playbook run in Kestra
-  action: playbook
-  tagline: "Still on AWX? Run the playbooks you already have in Kestra."
+  href: /resources/migration/awx
+  label: Read the AWX migration guide
+  action: guide
+  tagline: "Still on AWX? Move your job templates to Kestra and keep your playbooks."
   taglineEnd: "Keep your playbooks. Replace the controller."
 ---
 
@@ -129,7 +129,7 @@ Teams with deep investments in AWX-specific workflows can wait in case packaged 
 
 ### Option 3: Keep your playbooks, replace the controller with Kestra
 
-Kestra is an open-source orchestrator (Apache 2.0) that runs your existing playbooks with its [Ansible plugin](/plugins/plugin-ansible). Each playbook runs unchanged with `ansible-core` in a container. Kestra handles what AWX did around it: schedules, inputs, approvals, retries and a log of every run.
+Kestra is an open-source orchestrator (Apache 2.0) that runs your existing playbooks with its [Ansible plugin](/plugins/plugin-ansible). Each playbook runs unchanged with `ansible-core` in a container. Kestra handles what AWX did around it: schedules, inputs, approvals, retries and a log of every run. The [step-by-step migration guide](/resources/migration/awx) shows how to move your job templates.
 
 Unlike AWX, Kestra still ships. It published eight 2.0 patch releases between October 13 and November 24, 2026, and still maintains its 1.3 line.
 

@@ -20,10 +20,10 @@ faq:
   - question: "Is Kestra a suitable alternative to AWX for infrastructure automation?"
     answer: "Yes. Kestra runs your existing playbooks and replaces what AWX held around them: job templates, surveys, schedules and workflow templates become YAML flows that can also run Terraform, scripts and approvals. Kestra Enterprise tracks the hosts your playbooks run against as assets, and the inventory file lives in Git or is built inside the flow."
 resourceCtaOverride:
-  href: /blueprints/ansible-playbook-from-git
-  label: See your playbook run in Kestra
-  action: playbook
-  tagline: "Still on AWX? Run the playbooks you already have in Kestra."
+  href: /resources/migration/awx
+  label: Read the AWX migration guide
+  action: guide
+  tagline: "Still on AWX? Move your job templates to Kestra and keep your playbooks."
   taglineEnd: "Keep your playbooks. Replace the controller."
 ---
 
@@ -98,6 +98,8 @@ Here's where each AWX concept goes:
 | **Workflow template** | A flow, with subflows, If and Switch |
 | **Approval node** | Pause task |
 | **Instance group** | Worker group (Enterprise) |
+
+The [AWX migration guide](/resources/migration/awx) takes each of these objects from an `awx export` to a running Kestra flow, with both controllers running side by side until cutover.
 
 Here is a Kestra flow that clones a Git repository and runs a playbook in check mode, waits for a manual approval when a person launches it, then applies the same playbook. The nightly schedule skips the approval step.
 

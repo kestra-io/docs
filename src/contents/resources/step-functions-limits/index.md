@@ -130,7 +130,7 @@ When the limitations of a single-vendor, serverless-focused tool become a bottle
 
 ### Overcoming AWS-Specific Constraints with a Vendor-Agnostic Platform
 
-Unlike Step Functions, Kestra is not tied to any specific cloud provider. It provides a single control plane to orchestrate tasks across AWS, Google Cloud, Azure, on-premise servers, and SaaS applications. This allows you to build workflows that seamlessly integrate your entire tech stack, not just your AWS services. This is a core reason [why teams choose Kestra](/docs/why-kestra) for their infrastructure automation needs.
+Unlike Step Functions, Kestra is not tied to any specific cloud provider. It provides a single control plane to orchestrate tasks across AWS, Google Cloud, Azure, on-premise servers, and SaaS applications. This allows you to build workflows that seamlessly integrate your entire tech stack, not just your AWS services. This is a core reason [why teams choose Kestra](/overview) for their infrastructure automation needs.
 
 ### Declarative YAML for Complex, Polyglot Workflows
 

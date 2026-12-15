@@ -1,0 +1,7 @@
+title: "Beyond glue scripts: Orchestrating TF, K8s & self-service infra | Diego Arias & Faizan Qazi, Kestra"
+description: "Every platform team already has the tools: Terraform for infrastructure, Ansible for configuration, Docker and Kubernetes for workloads, Prometheus and Grafana to watch it all. And it already has ways to run workflows around them: cron jobs, Argo Workflows on the cluster, AWX for playbooks, CI pipelines bent into schedulers. Each one works. The problem is that they're spread across tools, so no single place shows what ran, what failed or what depends on what."
+category: "Webinar"
+author: "Kestra"
+url: "https://www.youtube.com/watch?v=8X06QIvTblo"
+publicationDate: "2026-12-15T00:00:00.000"
+contentType: "Webinar"

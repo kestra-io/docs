@@ -16,6 +16,8 @@ export const JONATHAN_MEETING_LINK =
     "https://meetings-eu1.hubspot.com/jonathan-lowe?embed=true"
 export const MARCUS_MEETING_LINK =
     "https://meetings-eu1.hubspot.com/marcus-urbatschek?embed=true"
+export const LUKE_BJORK_MEETING_LINK =
+    "https://meetings-eu1.hubspot.com/luke-bjork?embed=true"
 
 export interface MeetingOptions {
     fallback?: string
@@ -38,21 +40,18 @@ function americasMeetingUrl(territory: VisitorTerritory) {
     return undefined
 }
 
-function regionalMeetingUrl(territory: VisitorTerritory) {
-    if (territory === "dach") return MARCUS_MEETING_LINK
-    return americasMeetingUrl(territory)
-}
-
 export function getGeoMeetingUrl(territory: VisitorTerritory = visitorTerritory()) {
-    return regionalMeetingUrl(territory) ?? DAVID_MEETING_LINK
+    if (territory === "dach") return MARCUS_MEETING_LINK
+    return americasMeetingUrl(territory) ?? DAVID_MEETING_LINK
 }
 
 export function getMeetingUrl(
     tier?: Tier,
-    { fallback = CONNOR_MEETING_LINK, territory }: MeetingOptions = {},
+    { fallback = CONNOR_MEETING_LINK, territory = visitorTerritory() }: MeetingOptions = {},
 ) {
     if (tier === "T1") return getGeoMeetingUrl(territory)
-    if (tier === "T2") return regionalMeetingUrl(territory ?? visitorTerritory()) ?? fallback
+    if (tier === "T2" && territory === "dach") return MARCUS_MEETING_LINK
+    if (americasMeetingUrl(territory)) return LUKE_BJORK_MEETING_LINK
     return fallback
 }
 

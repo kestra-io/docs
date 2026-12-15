@@ -1,0 +1,269 @@
+title: "Kestra vs Spacelift for Infrastructure Orchestration"
+description: "Compare Kestra and Spacelift: a SaaS IaC management platform vs open-source orchestration for Terraform, OpenTofu, Ansible and the workflow around them. Features, setup, migration and pricing models."
+competitorName: "Spacelift"
+category: Infrastructure Automation
+shortDescription: "SaaS IaC management platform vs. open-source orchestration for infrastructure changes and everything around them."
+
+brandColor:
+  color: "#5B4FE9"
+
+intro:
+  title: "Kestra vs. Spacelift"
+  description: "Spacelift is a SaaS platform for running and governing Terraform, OpenTofu, Pulumi and Ansible stacks. Kestra is an open-source orchestration platform that runs those same tools as steps in larger workflows: tickets, approvals, configuration, checks and notifications, in YAML you version in Git and run wherever you need."
+
+choose:
+  title: "Spacelift or Kestra?"
+  lead: "It's common to see Spacelift for IaC, AWX or Rundeck for playbooks, and n8n or scripts for the rest. Kestra covers infrastructure, data, AI and business workflows in one platform, with one RBAC model and one audit trail."
+  competitor:
+    title: "Spacelift is the better fit if"
+    list:
+      - "Your main need is a managed GitOps workflow for many Terraform or OpenTofu stacks, with managed state, stack dependencies and a private module registry."
+      - "Rego policies on every plan and apply are central to your governance, and built-in drift detection matters more than steps outside IaC."
+      - "A SaaS control plane fits your security and data residency requirements."
+  kestra:
+    title: "Choose Kestra if"
+    list:
+      - "Infrastructure changes are steps in longer processes: tickets, approvals, configuration, checks and notifications."
+      - "You run Ansible, scripts and cloud APIs alongside Terraform and want them in one workflow, without restructuring playbooks."
+      - "The platform must run in your own network or air-gapped, with secrets read from the vault you already use."
+
+table:
+  title: "How do Spacelift and Kestra compare, feature by feature?"
+  rows:
+    - label: "Primary purpose"
+      competitor: "IaC run management and governance"
+      kestra: "Workflow orchestration across infrastructure, data, AI and business processes"
+    - label: "Workflow definition"
+      competitor: "Stacks configured in the UI or with the Spacelift Terraform provider; Spacelift Flows on a visual canvas"
+      kestra: "Declarative YAML, versioned in Git"
+    - label: "IaC tools"
+      competitor: "Terraform, OpenTofu, Terragrunt, Pulumi, CloudFormation, Kubernetes, Ansible"
+      kestra: "Terraform, OpenTofu, Terragrunt, Ansible, Helm and any CLI in a container, such as Pulumi"
+    - label: "State management"
+      competitor: "Managed state or your own backend"
+      kestra: "Your own backend (S3, GCS, Azure Blob, HCP Terraform)"
+    - label: "Steps outside IaC"
+      competitor: "Hooks and webhooks; Spacelift Flows for day 2 automation"
+      kestra: "Native: {totalPlugins}+ plugins for ITSM, cloud APIs, databases, chat and AI"
+    - label: "Event-driven triggers"
+      competitor: "Version control events, schedules, API and webhooks"
+      kestra: "Webhooks, Git, schedules, Kafka, SQS, file arrivals and flow triggers"
+    - label: "Policy as code"
+      competitor: "Native Rego policies on plans, approvals, pushes and access"
+      kestra: "OPA plugin, namespace RBAC and approvals in the workflow"
+    - label: "Drift detection"
+      competitor: "Built in, on the Business and Enterprise tiers"
+      kestra: "Scheduled plans that alert or open a ticket"
+    - label: "External secrets managers"
+      competitor: "Contexts with secret environment variables; external vaults through hooks or OIDC"
+      kestra: "Vault, AWS, Azure, GCP, CyberArk, Delinea, 1Password, Doppler and more (Kestra Enterprise)"
+    - label: "Deployment model"
+      competitor: "SaaS; private workers from the Business tier; self-hosted edition on request"
+      kestra: "Self-hosted anywhere, including air-gapped, or Kestra Cloud"
+    - label: "License"
+      competitor: "Proprietary"
+      kestra: "Apache 2.0; Kestra Enterprise and Kestra Cloud are commercial"
+
+proof:
+  title: "Which infrastructure teams orchestrate their changes on Kestra?"
+  stories:
+    - story: scaling-secure-infrastructure-at-credit-agricole-with-kestra
+      industry: "Banking"
+      stat: "100+"
+      label: "managed clusters automated with Kestra flows that tie Terraform, Git and scripts together, shared by seven teams."
+    - story: securing-hybrid-cloud-automation-across-it-and-ot-with-kestra
+      industry: "Heavy industry"
+      stat: "30×"
+      label: "faster delivery of hybrid cloud automations, with Ansible, Python and ServiceNow in each flow."
+    - story: amdocs-delivers-integration-environments-as-a-service-with-kestra
+      industry: "Telecom"
+      stat: "2 months"
+      label: "from evaluation to production for a platform that delivers provisioned, tested integration environments."
+
+architecture:
+  title: "How are Spacelift and Kestra built?"
+  lead: "Spacelift wraps each IaC root in a stack and governs its runs. Kestra runs the IaC tools as tasks inside a workflow that also covers the steps before and after them."
+  competitor:
+    title: "Spacelift: stacks wired with dependencies and policies"
+    text: "Each Terraform root and each Ansible playbook is its own stack, linked to a repository and a project root. Stacks are chained with dependencies, gated with Rego policies and configured in the UI or with the Spacelift Terraform provider."
+    list:
+      - "Runs start from version control events, schedules or the API"
+      - "Contexts hold environment variables and secrets shared across stacks"
+      - "Steps outside IaC go through hooks, webhooks or Spacelift Flows"
+      - "The control plane is SaaS; private workers run inside your network from the Business tier"
+  kestra:
+    title: "Kestra: the whole change in one flow"
+    text: "A flow is a YAML file whose tasks run Terraform, OpenTofu, Ansible, scripts and API calls. The plan file passes from the plan task to the approval and the apply, so what was reviewed is what gets deployed."
+    list:
+      - "Triggers include webhooks, Git pushes, tickets, alerts, schedules and queues"
+      - "Approvals, retries, timeouts and error handling are written in the same YAML"
+      - "Workers connect to the control plane over gRPC, so they can run inside your network"
+      - "The same engine runs data, AI and business workflows"
+
+compare:
+  title: "What does the same infrastructure change look like in each?"
+  lead: "Provision a network with Terraform, wait for an approval, then configure the hosts with Ansible. In Spacelift that is two stacks, a dependency and an approval policy; in Kestra it is one flow."
+  cta:
+    label: "Get started with Kestra"
+    href: "/get-started"
+  competitor:
+    label: "Spacelift Terraform provider"
+    file: "spacelift.tf"
+    lang: hcl
+    code: |
+      resource "spacelift_stack" "network" {
+        name              = "network-prod"
+        repository        = "infra"
+        branch            = "main"
+        project_root      = "network"
+        terraform_version = "1.9.0"
+      }
+
+      resource "spacelift_stack" "config" {
+        name         = "config-prod"
+        repository   = "infra"
+        branch       = "main"
+        project_root = "ansible"
+        ansible {
+          playbook = "site.yml"
+        }
+      }
+
+      resource "spacelift_stack_dependency" "config_after_network" {
+        stack_id            = spacelift_stack.config.id
+        depends_on_stack_id = spacelift_stack.network.id
+      }
+
+      resource "spacelift_policy" "approval" {
+        name = "require-approval"
+        type = "APPROVAL"
+        body = file("policies/approval.rego")
+      }
+
+      resource "spacelift_policy_attachment" "network_approval" {
+        policy_id = spacelift_policy.approval.id
+        stack_id  = spacelift_stack.network.id
+      }
+  kestra:
+    code: |
+      id: provision_and_configure
+      namespace: infra.platform
+
+      inputs:
+        - id: environment
+          type: SELECT
+          values: [staging, prod]
+
+      tasks:
+        - id: plan
+          type: io.kestra.plugin.terraform.cli.TerraformCLI
+          beforeCommands:
+            - terraform init -input=false
+          commands:
+            - terraform plan -out=tfplan -var env={{ inputs.environment }}
+          outputFiles:
+            - tfplan
+
+        - id: approve
+          type: io.kestra.plugin.core.flow.Pause
+          pauseDuration: PT8H
+          behavior: CANCEL
+
+        - id: apply
+          type: io.kestra.plugin.terraform.cli.TerraformCLI
+          inputFiles:
+            tfplan: "{{ outputs.plan.outputFiles.tfplan }}"
+          beforeCommands:
+            - terraform init -input=false
+          commands:
+            - terraform apply tfplan
+            - terraform output -json > outputs.json
+          outputFiles:
+            - outputs.json
+
+        - id: configure
+          type: io.kestra.plugin.ansible.cli.AnsibleCLI
+          commands:
+            - ansible-playbook -i inventory.ini site.yml
+
+        - id: notify
+          type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+          url: "{{ secret('SLACK_WEBHOOK') }}"
+          payload: |
+            {"text": "{{ inputs.environment }} provisioned and configured"}
+
+setup:
+  title: "What does it take to get Spacelift and Kestra running?"
+  lead: "Spacelift is SaaS, so there is nothing to install, but each stack needs configuring before its first run. Kestra starts from a Docker Compose file."
+  competitor:
+    title: "Spacelift"
+    tag: "SaaS"
+    text: "Each stack needs a connection to your version control system (GitHub, GitLab, Bitbucket or Azure DevOps), a cloud integration and run settings before the first plan. Running inside your network adds a private worker pool, which starts on the Business tier."
+    code: |
+      # 1. Sign up at spacelift.io
+      # 2. Install the GitHub / GitLab integration
+      # 3. Create a stack: repo, branch, project root
+      # 4. Attach an AWS / Azure / GCP integration
+      # 5. Add contexts for env vars and secrets
+      # 6. Trigger the first run, confirm the apply
+  kestra:
+    title: "Kestra"
+    tag: "Database included"
+    text: "One Compose file starts Kestra and its Postgres database. Open localhost:8080, pick a Terraform or Ansible blueprint and run it. Terraform runs in a container with no extra setup."
+    code: |
+      curl -o docker-compose.yml https://raw.githubusercontent.com/kestra-io/kestra/develop/docker-compose.yml
+      docker compose up
+
+pairs:
+  - title: "How hard is it to move from Spacelift to Kestra?"
+    columns:
+      - label: "Leaving Spacelift"
+        brand: competitor
+        text: "Your Terraform, OpenTofu and Ansible code does not change. Stacks, contexts, dependencies and Rego policies are Spacelift concepts, so each one needs a new home: state stays in your own backend, and secrets move to the vault you use."
+      - label: "Moving to Kestra"
+        brand: kestra
+        text: "Each stack becomes a task or subflow that clones the repository and runs the same commands against the same state backend. Stack dependencies become task order or flow triggers, and approval policies become Pause tasks with RBAC. While stacks move, the <a href='/plugins/plugin-spacelift'>Spacelift plugin</a> starts and confirms runs on the stacks still in Spacelift, from the same flows."
+  - title: "How do Spacelift and Kestra compare on licensing, pricing and self-hosting?"
+    columns:
+      - label: "Spacelift"
+        brand: competitor
+        text: "Proprietary. As of December 2026, Spacelift's free plan covers up to 2 users, and paid tiers are listed on its <a href='https://spacelift.io/pricing'>pricing page</a>. Drift detection and private workers start on the Business tier, and the self-hosted edition is available on request with Enterprise."
+      - label: "Kestra"
+        brand: kestra
+        text: "Apache 2.0 and free to self-host, with no limits on flows or executions. Kestra Cloud is billed on usage, and Kestra Enterprise is licensed per instance. Both are on the <a href='/pricing'>pricing page</a>."
+
+faqTitle: "Questions from Spacelift teams"
+
+commonQuestions:
+  - question: "How is Kestra different from Spacelift?"
+    answer: "Spacelift is an IaC management platform: it runs Terraform, OpenTofu, Pulumi and Ansible stacks from your version control system, manages state, chains stacks and enforces Rego policies on runs. Kestra is a general orchestration platform: it runs those same tools as tasks inside YAML workflows that also handle tickets, approvals, configuration, checks, notifications, data pipelines and AI steps. Spacelift governs the IaC run; Kestra orchestrates the process the run belongs to."
+  - question: "Can Kestra replace Spacelift?"
+    answer: "For teams whose Terraform runs are part of larger workflows, yes. Kestra plans, waits for approval, applies the reviewed plan file, runs Ansible and notifies, all in one flow, with state in your own backend. Kestra does not ship a managed state backend, a private module registry or native Rego policies on every plan, so teams that rely on those can keep Spacelift and orchestrate around it."
+  - question: "Can Kestra and Spacelift work together?"
+    answer: "Yes, with the Spacelift plugin. A Kestra workflow can start from a ServiceNow ticket, a webhook or an alert, run a Spacelift stack and wait for the result, confirm the planned changes after an approval, then continue with Ansible, CMDB updates, tests and notifications. The plugin's trigger also starts a flow when a Spacelift run finishes or waits for confirmation."
+  - question: "How does Kestra compare to Spacelift Flows?"
+    answer: "Spacelift Flows, launched in October 2026, adds day 2 automation to Spacelift: workflows built on a visual canvas or with an AI assistant, with apps for AWS, Kubernetes, Datadog, PagerDuty, ServiceNow, Jira and Slack, and custom apps written in TypeScript. Kestra workflows are declarative YAML, with {totalPlugins}+ plugins and scripts in any language, and the same engine runs data, AI and business workflows."
+  - question: "How do secrets work compared to Spacelift?"
+    answer: "In Spacelift, secrets usually live in contexts as secret environment variables or mounted files, or are fetched from a cloud provider through OIDC or hooks. Kestra Enterprise reads secrets directly from HashiCorp Vault, AWS Secrets Manager, Azure Key Vault, Google Secret Manager, CyberArk, Delinea, 1Password, Doppler and others, scoped per namespace, so credentials stay in the vault you already govern."
+  - question: "Does Kestra support Ansible without restructuring our playbooks?"
+    answer: "Yes. The Ansible plugin runs ansible-playbook or Ansible Runner in a container against your existing repository layout, inventories and roles. Each playbook run is one task in a workflow, so you can run it after a Terraform apply, in parallel across inventories, or behind an approval, without reorganizing playbooks into a stack model."
+  - question: "How does Kestra handle drift detection?"
+    answer: "In Kestra, drift detection is a scheduled workflow: run terraform plan -detailed-exitcode on a cron, and when drift is found, alert Slack, open a ticket or start a reviewed remediation apply. You choose the response per environment. See the <a href='/resources/infrastructure/terraform-drift-detection'>Terraform drift detection guide</a>."
+  - question: "Is Kestra open source like Atlantis?"
+    answer: "Yes, Kestra is open source under Apache 2.0. Atlantis is a focused pull-request bot for Terraform and OpenTofu plans and applies. Kestra covers IaC runs plus the workflow around them: approvals, configuration, ITSM, data and AI steps, with a UI, execution history and event triggers. Spacelift is proprietary."
+
+guideCta:
+  eyebrow: "Comparison guide"
+  title: "Comparing IaC platforms?"
+  description: "The Spacelift alternatives guide compares HCP Terraform, env0, Scalr, Pulumi Cloud, Atlantis, Terrateam and Kestra by scope, deployment model and policy support."
+  cta:
+    label: "Read the guide"
+    href: "/resources/infrastructure/spacelift-alternatives"
+
+related:
+  alternatives: spacelift-alternatives
+  comparisons:
+    - ansible-automation-platform
+    - rundeck
+    - puppet
+    - chef

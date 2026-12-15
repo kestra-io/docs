@@ -9,6 +9,10 @@ editions: ["EE", "Cloud"]
 
 Single Sign-On (SSO) lets users authenticate to Kestra using an external identity provider such as Google, Microsoft, Okta, or Keycloak.
 
+:::alert{type="info"}
+**On Kestra Cloud**, skip the configuration file: set up SSO for each instance in Console. Follow the provider guide below to create the application, using your instance URL in place of `http://localhost:8080`. See [Set up single sign-on](../../06.cloud/06.console/index.md#set-up-single-sign-on).
+:::
+
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/avb90NfNdTc?si=G-pzFMy8zxzsgynm" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>

@@ -225,7 +225,10 @@ To delete the IP address and remove it from the inventory, add a [`Delete`](../.
   - id: delete_ip_asset
     type: io.kestra.plugin.kestra.ee.assets.Delete
     assetId: "{{ inputs.vm_id }}-public-ip"
+    failIfNotExists: false
 ```
+
+`failIfNotExists: false` lets the teardown run again after the IP address is already gone: the task logs a warning instead of failing.
 
 `Delete` calls the Kestra API with the credentials configured for SDK tasks. See [Connection properties](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#connection-properties-for-api-based-tasks).
 
