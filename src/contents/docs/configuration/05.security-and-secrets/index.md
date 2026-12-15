@@ -479,6 +479,19 @@ kestra:
 
 See [Passwordless (OTP)](../../07.enterprise/03.auth/04.authentication/index.md#passwordless-one-time-password) for setup prerequisites and full property details.
 
+## SSO provider check at startup
+
+Set `kestra.security.oidc.validate-issuers` to `true` to stop the webserver from starting when an OIDC [SSO](../../07.enterprise/03.auth/sso/index.md) provider is unreachable. The default is `false`, which lets Kestra start but leaves login with that provider broken until the next restart. Enterprise Edition only.
+
+```yaml
+kestra:
+  security:
+    oidc:
+      validate-issuers: true
+```
+
+This setting concerns the identity providers that users log in with, not the [OIDC issuer](#oidc-issuer) that Kestra runs itself. Pair it with a restart policy so Kestra comes up once the provider responds. See [Stop startup when the identity provider is unreachable](../../07.enterprise/03.auth/sso/index.md#stop-startup-when-the-identity-provider-is-unreachable).
+
 ## OIDC issuer
 
 Enable the OIDC issuer so executions can exchange a short-lived token, minted with `oidcToken()`, for AWS, Google Cloud, or JFrog credentials instead of static keys. Enterprise Edition only, not yet available on Kestra Cloud.
