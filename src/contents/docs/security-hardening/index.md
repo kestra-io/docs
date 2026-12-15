@@ -202,7 +202,7 @@ The Host header 'internal.example.com' does not match the host of the URI https:
 
 When a list is configured but the URI has no parseable host, the request is rejected rather than passing through silently.
 
-<!-- TODO(runtime test): path parameter rule (aa6285f6b3) and the task proxy's resolved addresses against the denied list are verified against source only. Verify on the patch image. Task proxy allowed-list rejection, invalid address error, and an allowed authenticated proxy were live-verified on a kestra-ee develop image built 2026-12-13 (2026-12-15). -->
+<!-- TODO(runtime test): only the task proxy's resolved addresses against the denied list is source-only. Live-verified 2026-12-15: path parameters for allowed and denied entries (2.1.x QA image kestra-ee-pr:13318, kestra aa6285f6b3 on 2.0.x is the same code), and the task proxy allowed-list rejection, invalid address error, and an allowed authenticated proxy (kestra-ee develop image built 2026-12-13). -->
 
 **Task proxy**: when either list is set, Kestra checks the proxy that a task sets in `options.proxy` against the lists as the URI `http://<address>:<port>`. With an allowed list, add an entry for the proxy, such as `http://proxy.example.com:3128`. When the proxy address is a hostname, Kestra also checks the addresses it resolves to against the denied list. A proxy address that contains `@`, `/`, `?`, `#`, a backslash, or whitespace fails with:
 
