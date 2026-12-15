@@ -51,7 +51,7 @@ kestra:
       validate-issuers: true
 ```
 
-With the setting on, the webserver requests the discovery document of every enabled provider that has an `openid.issuer`. If a request fails or returns a status of 400 or higher, the webserver stops with `Unable to validate OIDC issuer <url>`. The check runs in the `webserver` and `standalone` server commands only, and it checks the status code, not the content of the document.
+With the setting on, the webserver requests the discovery document of every enabled provider that has an `openid.issuer`. If a request fails or returns a status of 400 or higher, the webserver stops with `Unable to validate OIDC issuer <url>`. The check runs in the `webserver` and `standalone` server commands only. It looks at the status code, not at the content of the document.
 
 Pair the setting with a restart policy, such as `restart: on-failure` in Docker Compose. In Kubernetes, the pods of a Deployment restart on their own. Kestra restarts until the provider responds, then comes up with a working login.
 
