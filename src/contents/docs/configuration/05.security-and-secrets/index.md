@@ -378,6 +378,19 @@ kestra:
 Keep the external process manager timeout longer than Kestra's own termination grace period. Otherwise Kubernetes, Docker, or systemd can kill the process before graceful shutdown finishes.
 :::
 
+## SSO provider check at startup
+
+Set `kestra.security.oidc.validate-issuers` to `true` to stop the webserver from starting when an OIDC [SSO](../../07.enterprise/03.auth/sso/index.md) provider is unreachable. The default is `false`, which lets Kestra start but leaves login with that provider broken until the next restart. Enterprise Edition only.
+
+```yaml
+kestra:
+  security:
+    oidc:
+      validate-issuers: true
+```
+
+Pair it with a restart policy so Kestra comes up once the provider responds. See [Stop startup when the identity provider is unreachable](../../07.enterprise/03.auth/sso/index.md#stop-startup-when-the-identity-provider-is-unreachable).
+
 ## Related docs
 
 - Secrets manager concepts: [External Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md)
