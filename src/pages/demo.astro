@@ -2,20 +2,11 @@
 import Layout from "~/components/layout.astro"
 import PageShell from "~/components/home/PageShell.astro"
 import Meeting from "~/components/demo/Meeting.vue"
-import Quotes from "~/components/common/Quotes.vue"
+import Customers from "~/components/home/Customers.astro"
 import Logos from "~/components/demo/Logos.astro"
-import AppleLogo from "~/components/demo/assets/logos/apple.svg?raw"
 
 const title = "Book a Demo"
 const description = "Discuss your Orchestration Strategy"
-
-const quotes = [
-    {
-        quote: "We switched from Airflow to Kestra because we want engineers solving problems, not coding orchestration. Kestra delivers end-to-end automation with the robustness we need at our scale. Few companies operate at this level, especially in AI/ML.",
-        author: "Senior Engineering Manager @ <strong>Apple</strong> (ML team)",
-        smallLogoSvg: AppleLogo,
-    },
-]
 ---
 
 <Layout title={title} description={description}>
@@ -69,7 +60,7 @@ const quotes = [
             </div>
         </section>
         <Logos />
-        <Quotes quotes={quotes} />
+        <Customers />
     </PageShell>
 </Layout>
 
