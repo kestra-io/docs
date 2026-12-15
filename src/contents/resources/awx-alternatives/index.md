@@ -48,7 +48,7 @@ AWX brought structure to Ansible automation with key capabilities like:
 *   **Credential Management:** Secure storage for SSH keys and other secrets.
 *   **Inventory Management:** A centralized place to define and manage infrastructure inventories.
 
-As infrastructure has grown more complex, AWX's limits have become more visible. AWX hasn't shipped a release since 24.6.1 on July 2, 2024. Red Hat refactored it into a service-oriented architecture on the development branch, and on November 16, 2026 the maintainers removed the release pipeline, noting that AWX releases are no longer published ([AWX release status](/resources/infrastructure/awx-release-status)). Teams on 24.6.1 get no security patches unless they build their own images from development commits. That, combined with AWX's focus on a single tool, has accelerated the search for more versatile [automation](/resources/infrastructure/automation) platforms.
+As infrastructure has grown more complex, AWX's limits have become more visible. AWX hasn't shipped a release since 24.6.1 on July 2, 2024. Red Hat refactored it into a service-oriented architecture on the development branch, and on November 16, 2026 the maintainers [removed the release pipeline](/blogs/ansible-awx-options), noting that AWX releases are no longer published ([AWX release status](/resources/infrastructure/awx-release-status)). Teams on 24.6.1 get no security patches unless they build their own images from development commits. That, combined with AWX's focus on a single tool, has accelerated the search for more versatile [automation](/resources/infrastructure/automation) platforms.
 
 ### Why Teams Seek Automation Beyond AWX's Scope
 
