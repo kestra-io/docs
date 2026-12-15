@@ -13,7 +13,7 @@ Kestra supports three authentication methods: Basic Auth (enabled by default), O
   <iframe src="https://www.youtube.com/embed/MNXewBufBw0?si=CGjEVa-KEDN5N5ii" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
-JWT signing keys secure session tokens and must be identical across all Webserver instances.
+JWT signing keys secure session tokens and must be identical across all Webserver instances. When they are unset, Kestra signs sessions with `kestra.encryption.secret-key`, which the controller also sends to every worker. Give each secret its own key, as described in [signing keys](../../../security-hardening/index.md#signing-keys-ee).
 
 ```yaml
 micronaut:
