@@ -57,10 +57,10 @@ const description = heading
                         platform and a roadmap to solve your current
                         orchestration headaches.
                     </p>
-                    <div class="logos">
-                        <Logos />
-                    </div>
                 </div>
+            </div>
+            <div class="logos">
+                <Logos />
             </div>
         </section>
         <Customers />
@@ -244,24 +244,7 @@ const description = heading
 
     .logos {
         position: relative;
-
-        &::before,
-        &::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            width: 100vw;
-            border-top: var(--rule);
-            translate: -50% 0;
-        }
-
-        &::before {
-            top: 0;
-        }
-
-        &::after {
-            top: 100%;
-            z-index: 1;
-        }
+        border-block: var(--rule);
+        background: var(--ks-background-body);
     }
 </style>
