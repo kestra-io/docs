@@ -81,7 +81,7 @@ Executors scale with orchestration load, measured in task runs per minute. Each 
 
 In the [benchmarks](../benchmark/index.md), run on a single node with 4 vCPUs and 16 GB RAM:
 
-- Kestra OSS on Postgres sustains about 8,000 task runs/min with under 1 second of execution latency.
+- Kestra OSS on Postgres sustains about 10,000 task runs/min with an average execution latency of about 200 ms.
 - Kestra Enterprise Edition on RabbitMQ and Postgres sustains at least 14,000 task runs/min, the most the benchmark harness could send.
 
 The benchmark flows are deliberately simple. Production flows that use concurrency limits, SLAs, and other features add work for the Executor, so they need more capacity than these figures suggest. Size from the [baseline recommendations](#baseline-infrastructure-recommendations), and use the benchmarks as an upper bound.
@@ -96,8 +96,8 @@ The following factors affect Executor throughput, with examples from the [benchm
 
 | Factor | Effect on throughput | Example from the benchmarks |
 |---|---|---|
-| **Load** | Latency stays flat until the system reaches its limit, then rises sharply. | On OSS, average execution latency is 150 ms at 8,000 task runs/min and 10.8 s at 10,000. |
-| **Concurrency** | Unbounded concurrency in a loop adds orchestration overhead, since each iteration runs as a sub-execution. | A `Loop` with 100 unbounded iterations (101 task runs) completes in about 1.5 s, about 67 task runs/s. |
+| **Load** | Latency stays flat until the system reaches its limit, then rises sharply. | On OSS, average execution latency is about 200 ms at 10,000 task runs/min and about 47 s at 12,000. |
+| **Concurrency** | Unbounded concurrency in a loop adds orchestration overhead, since each iteration runs as a sub-execution. | A `Loop` with 100 unbounded iterations (101 task runs) completes in about 1.2 s, about 84 task runs/s. |
 | **System resources** | Fixed CPU and RAM cap throughput. More resources, or more Executors and Workers, raise capacity. | All benchmarks run on 4 vCPUs and 16 GB RAM. |
 | **Queue backend** | A message broker lowers latency and raises the throughput ceiling compared to the database queue. | The Enterprise Edition on RabbitMQ has 55% lower latency than OSS on Postgres and sustains more task runs per minute. |
 
@@ -106,6 +106,7 @@ The following factors affect Executor throughput, with examples from the [benchm
 To improve Executor throughput:
 
 - Keep **tasks per execution low** where you can. With fewer tasks in each execution, the same Executors handle more executions per minute.
+- Use `Loop` to repeat tasks over many items, since each iteration runs in its own sub-execution, and set `fetchType: STORE` on loops with many iterations.
 - Apply **concurrency limits** in your flows to avoid orchestration bottlenecks.
 - Scale horizontally with more Executors and Workers for higher loads.
 
@@ -113,7 +114,7 @@ To improve Executor throughput:
 
 The queue backend sets the throughput ceiling and the latency of the deployment. See [Deployment architecture](../../08.architecture/03.deployment-architecture/index.md) to compare the options.
 
-- **Database queue (Postgres or MySQL, Open Source and Enterprise Edition)**: the simplest option, and enough for most production workloads. Postgres sustains about 8,000 task runs/min in the simple-flow benchmark. Tune it with the JDBC queue polling settings and Executor threads described in [Performance tuning](../performance-tuning/index.md).
+- **Database queue (Postgres or MySQL, Open Source and Enterprise Edition)**: the simplest option, and enough for most production workloads. Postgres sustains about 10,000 task runs/min in the simple-flow benchmark. Tune it with the JDBC queue polling settings and Executor threads described in [Performance tuning](../performance-tuning/index.md).
 - **RabbitMQ or Redis (Enterprise Edition)**: lower latency and a higher throughput ceiling than the database queue. RabbitMQ is the recommended broker.
 - **Kafka (Enterprise Edition)**: the highest throughput, with every server component scaling independently. Allocate at least as many partitions as the largest number of instances of one component, such as Executors or Workers, to keep them all busy.
 

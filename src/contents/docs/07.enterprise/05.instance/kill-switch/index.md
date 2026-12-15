@@ -27,11 +27,15 @@ Kill Switches are managed under **Instance Owner → Instance → Kill Switch**.
 
 | Type | Behavior |
 |------|----------|
-| **KILL** | Kills running executions after the current task completes; any remaining tasks in the execution will not run. New executions are transitioned to `KILLED` state instantly. |
-| **CANCEL** | Blocks new executions; lets current task runs finish before marking the execution `CANCELLED`. |
-| **IGNORE** | Ignores all messages for matching executions—use as a last resort when an execution cannot be killed or cancelled. |
+| **KILL** | Kills running executions: Workers stop their running tasks, and remaining tasks don't run. New executions are saved as `KILLED` without running. |
+| **CANCEL** | Marks running executions `CANCELLED` immediately, without stopping tasks already running on Workers; their results are discarded. New executions are saved as `CANCELLED` without running. |
+| **IGNORE** | Ignores all messages for matching executions. Use it as a last resort when an execution can't be killed or canceled. |
 
-For **KILL** and **CANCEL**, executions receive a [system label](../../../06.concepts/system-labels/index.md) identifying which Kill Switch applied.
+Matching executions receive the `system.killSwitch` [system label](../../../06.concepts/system-labels/index.md), set to the action applied: `killed` or `cancelled`. New executions that match **IGNORE** are labeled `ignored`.
+
+:::alert{type="danger"}
+An execution ignored by an **IGNORE** Kill Switch never ends, so a trigger that started it, such as a Schedule trigger, stays locked and stops firing. Kestra doesn't release the lock on its own, even after you disable the Kill Switch. [Unlock the affected triggers](../../../05.workflow-components/07.triggers/index.mdx#unlock-triggers-after-ignoring-executions) once the incident is over, and expect each one to run every schedule it missed.
+:::
 
 ### Scope
 
@@ -81,7 +85,7 @@ The `kestra server executor` and `kestra server standalone` commands accept thes
 | Flag | Ignores |
 |---|---|
 | `--ignore-executions` | Execution IDs |
-| `--ignore-flows` | Flows, as `namespace.flowId` |
+| `--ignore-flows` | Flows, as `tenant\|namespace\|flowId` |
 | `--ignore-namespaces` | Namespaces, as `tenant\|namespace` |
 | `--ignore-tenants` | Tenant IDs |
 | `--ignore-queue-records` | Queue record keys. Also available on the `controller`, `indexer`, and `webserver` commands. |

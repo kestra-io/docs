@@ -34,9 +34,11 @@ interface Props {
     headerTheme?: "lightText" | "darkText" | "darkHeader"
     headerBg?: string
     /**
-     * Header states the homepage's scripts set on `<body>`. Rendering them here
-     * puts them in the first paint; the scripts keep them in step afterwards.
-     * - `headerClean` — the quieter menu (`data-header-clean`).
+     * Header states set on `<body>`. Rendering them here puts them in the
+     * first paint; the scripts keep `headerClear` and `headerOverDark` in step
+     * afterwards.
+     * - `headerClean` — the clean menu (`data-header-clean`), on by default;
+     *   `false` brings back the old transparent one.
      * - `headerClear` — no fill at the very top of a dark hero (`data-header-clear`).
      * - `headerOverDark` — the page opens on a dark section (`data-header-over-dark`).
      */
@@ -348,7 +350,7 @@ const organizationSchema = {
             lightText: "dark",
             darkText: "light",
         }[props.headerTheme!]}
-        data-header-clean={props.headerClean ? "" : undefined}
+        data-header-clean={props.headerClean === false ? undefined : ""}
         data-header-clear={props.headerClear ? "" : undefined}
         data-header-over-dark={props.headerOverDark ? "" : undefined}
         style={props.headerBg

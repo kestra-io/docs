@@ -10,7 +10,7 @@ const HUBSPOT_SUBMIT_BASE =
 const FORM_GUID_RE =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const UPSTREAM_TIMEOUT_MS = 8_000
-const ROUTING_BUDGET_MS = 2_000
+const ROUTING_BUDGET_MS = 3_500
 
 function json(data: unknown, status: number) {
     return new Response(JSON.stringify(data), {

@@ -31,15 +31,18 @@ Depending on the internal queue and repository implementation, there may be a ha
 
 ## Tasks in the same execution
 
-While a flow can contain many tasks, it’s not recommended to include a large number of tasks within a single execution.
-
-A flow can contain either manually defined tasks or dynamically generated ones. While the [Loop task](/plugins/core/flow/io.kestra.plugin.core.flow.loop) runs each iteration as an isolated sub-execution, a deeply nested loop can still generate a large number of sub-executions. For example, a nested loop of 20 × 20 tasks results in **400 sub-executions**.
+Every task run of an execution lives in the same execution context, so the more task runs an execution has, the more work the Executor does on each state change.
 
 :::alert{type="warning"}
-Flows with **over 100 tasks** tend to experience performance degradation and longer execution times.
+Flows with **over 100 tasks** in a single execution tend to experience performance degradation and longer execution times.
 :::
 
-To avoid this, consider breaking the workflow into subflows using the [Subflow task](../../05.workflow-components/10.subflows/index.md). Since a `Subflow` task creates a new execution, its tasks are **isolated** and do not affect the parent flow’s performance.
+This guidance applies to one execution, not to the size of the workload. To run thousands of tasks, spread them across executions:
+
+- To repeat the same tasks for many items, use the [Loop task](/plugins/core/flow/io.kestra.plugin.core.flow.loop). Each iteration runs as its own sub-execution, so the parent execution holds the `Loop` task run and its outputs, not every task of every iteration. A `Loop` over 5,000 items with five tasks each runs 25,000 tasks while the parent execution stays small. By default, every iteration starts at once, so set `concurrencyLimit` to cap how many run in parallel, and use `fetchType: STORE` to keep iteration outputs out of the execution context. See [Loop best practices](../11.loop/index.md).
+- To split a long pipeline into stages, use the [Subflow task](../../05.workflow-components/10.subflows/index.md). A `Subflow` task creates a new execution, so its tasks are isolated and don't affect the parent flow's performance.
+
+Nested loops multiply: a `Loop` over 20 items inside another `Loop` over 20 items creates 400 sub-executions. Each one stays small, but they all add to your instance's execution load, so set `concurrencyLimit` on both.
 
 ## Managing output data volume
 

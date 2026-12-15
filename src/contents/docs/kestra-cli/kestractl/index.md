@@ -95,6 +95,7 @@ kestractl flows list my.namespace --output json
 - `dashboards`: list, get, create, update, and delete dashboards. Requires Kestra EE.
 - `apps`: list, get, deploy, update, and delete apps. Requires Kestra EE.
 - `assets`: list, get, create, and delete assets. Requires Kestra EE.
+- `policies`: list, get, create, update, delete, validate, and export policies. Requires Kestra EE; tenant-scoped.
 - `blueprints`: search and retrieve community blueprints; manage internal flow blueprints (EE).
 - `test-suites`: create, run, validate, and manage test suites and their results. Requires Kestra EE.
 - `users`: list, get, create, update, delete, set group membership, set passwords, and manage API tokens for users. Requires Kestra EE; operates at the instance level (not tenant-scoped).
@@ -190,8 +191,11 @@ kestractl flows export            --namespace my.namespace --output-file flows.z
 kestractl flows export-by-ids     my.namespace/flow-a my.namespace/flow-b --output-file export.zip
 kestractl flows export-by-query   --namespace my.namespace --output-file export.zip
 
-# Sync an entire namespace from a YAML file (deletes flows absent from the file)
-kestractl flows namespace-sync my.namespace flows.yaml --delete --override
+# Sync an entire namespace from a YAML file (flows missing from the file are deleted only with --delete)
+kestractl flows namespace-sync my.namespace flows.yaml
+
+# Sync an entire namespace from a directory (one flow per .yaml/.yml file) and delete missing flows
+kestractl flows namespace-sync my.namespace flows/ --delete
 
 # Manage flow revisions
 kestractl flows revisions        my.namespace my-flow
@@ -253,12 +257,12 @@ kestractl executions restart   2TLGqHrXC9k8BczKJe5djX
 kestractl executions force-run 2TLGqHrXC9k8BczKJe5djX
 kestractl executions unqueue   2TLGqHrXC9k8BczKJe5djX
 
-# Replay an execution
-kestractl executions replay             2TLGqHrXC9k8BczKJe5djX
+# Replay an execution with its original inputs
+kestractl executions replay 2TLGqHrXC9k8BczKJe5djX
 
-# Replay from a specific task run (optionally targeting a revision or setting breakpoints)
-kestractl executions replay-with-inputs 2TLGqHrXC9k8BczKJe5djX --task-run-id <taskRunId>
-kestractl executions replay-with-inputs 2TLGqHrXC9k8BczKJe5djX --revision 3
+# Replay from a specific task run, optionally on another flow revision
+kestractl executions replay 2TLGqHrXC9k8BczKJe5djX --task-run-id <taskRunId>
+kestractl executions replay 2TLGqHrXC9k8BczKJe5djX --task-run-id <taskRunId> --revision 3
 
 # Bulk operations by IDs (positional execution IDs)
 kestractl executions kill-bulk        id1 id2 id3
@@ -625,21 +629,18 @@ kestractl assets delete <id>
 # Show an asset's dependency graph
 kestractl assets dependencies <id>
 kestractl assets dependencies <id> --expand-all --output json
-kestractl assets dependencies <id> --destination-only --output json
 
 # Bulk-delete assets by IDs or by query filters
 kestractl assets delete-by-ids id1 id2 id3
 kestractl assets delete-by-query --namespace my.namespace
 kestractl assets delete-by-query --filter NAMESPACE:EQUALS:my.namespace --purge
 
-# Inspect and manage lineage events
-kestractl assets lineage-events list --output json
-kestractl assets lineage-events delete-by-query --namespace my.namespace
-
 # Inspect and manage asset usages
 kestractl assets usages list --output json
 kestractl assets usages delete-by-query --namespace my.namespace
 ```
+
+Kestra 2.1 removed asset lineage events, so the `assets lineage-events` commands and the `--destination-only` flag of `assets dependencies` don't work against a 2.1 server. To manage asset relations, asset actions, or bulk imports, use the [Assets API](../../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#automate-with-the-api).
 
 ## Blueprints
 
@@ -747,9 +748,40 @@ kestractl reusable-inputs delete my.namespace my-inputs-block
 kestractl reusable-inputs namespaces
 ```
 
+## Policies (Enterprise Edition)
+
+[Policies](../../07.enterprise/02.governance/policies/index.md) are created from YAML files, like flows. The `policies` commands manage tenant-scoped policies in the active tenant.
+
+```bash
+# List policies (alias: ls)
+kestractl policies list
+kestractl policies list --output json
+
+# Get a policy and its YAML source (aliases: show, describe)
+kestractl policies get prod-cost-controls
+
+# Validate a policy file without saving it
+kestractl policies validate --file prod-cost-controls.yml
+
+# Create a policy, or update an existing one, from a YAML file
+kestractl policies create --file prod-cost-controls.yml
+kestractl policies update prod-cost-controls --file prod-cost-controls.yml
+
+# Delete a policy (alias: rm); prompts for confirmation unless --yes is set
+kestractl policies delete prod-cost-controls --yes
+
+# Export every policy in the tenant, or only the given IDs, to a YAML file
+kestractl policies export --output-file policies.yml
+kestractl policies export prod-cost-controls cost-alerts --output-file policies.yml
+```
+
+`validate` exits with code `1` when the policy is invalid, such as a rule with an unknown `type`, so a CI job that runs it fails. `create` accepts a file written by `export` that holds a single policy, so you can copy a policy to another tenant or instance.
+
+The `policies` commands only work with tenant-scoped policies. Manage namespace-scoped policies in the UI or through the API. `kestractl` has no command for importing several policies at once, evaluating a policy against saved flows, or previewing a flow's policies.
+
 ## MCP servers
 
-A [flow MCP server](../../ai-orchestration/03.mcp-server/index.md) exposes every flow with an MCP Tool trigger as a tool that AI agents can call. Every tenant has a `default` server, which you cannot delete. The `mcp-servers` commands act on the active tenant from your context.
+An MCP server in [MCP Flows](../../ai-orchestration/03.mcp-server/index.md) exposes every flow with an MCP Tool trigger as a tool that AI agents can call. Every tenant has a `default` server, which you cannot delete. The `mcp-servers` commands act on the active tenant from your context.
 
 ```bash
 # List MCP servers (alias: ls)
@@ -882,7 +914,8 @@ kestractl users delete-auth-method <user_id> BASIC_AUTH
 # Passing no --group clears all group memberships for that tenant
 kestractl users set-groups <user_id> --group <group_id>
 
-# Impersonate a user (returns an impersonation token)
+# Impersonate a user or service account (Instance Owner only)
+# Prints a JWT and its lifetime in seconds (expiresIn)
 kestractl users impersonate <user_id>
 
 # Revoke all refresh tokens for a user
@@ -1320,11 +1353,25 @@ When deploying a standalone worker, you also need to download the core infrastru
 - `--output` / `-o` - Output format (`table` or `json`)
 - `--header` - Extra HTTP header to include in all requests, in `Key:Value` format (repeatable). Use for bearer token authentication against a private registry: `--header "Authorization:Bearer <token>"`
 - `--config` - Custom config file path (default: `~/.kestractl/config.yaml`)
-- `--verbose` / `-v` - Verbose output (warning: prints credentials in HTTP requests)
+- `--context` - Saved context to use for this command instead of the default context
+- `--verbose` / `-v` - Print HTTP requests and responses to stderr. Credential headers are masked, but request and response bodies are printed as-is
 
 ### Config file and contexts
 
 Manage contexts with `kestractl config add`, `kestractl config show`, `kestractl config use`, and `kestractl config remove`.
+
+`kestractl config use <name>` changes `default_context` in the config file, so it affects every terminal, script, and agent that uses that file. To pick a saved context for one command or one shell session without changing the default, use `--context` or `KESTRACTL_CONTEXT`:
+
+```bash
+# One command
+kestractl flows list --context prod
+
+# Every command in this shell
+export KESTRACTL_CONTEXT=prod
+kestractl flows list
+```
+
+`--context` takes precedence over `KESTRACTL_CONTEXT`, which takes precedence over `default_context`. Context names are case-insensitive. An unknown name fails and lists the saved contexts instead of falling back to the default. `kestractl config` commands ignore an unknown `KESTRACTL_CONTEXT`, so you can still add the missing context.
 
 ### Environment variables
 
@@ -1343,7 +1390,7 @@ export KESTRACTL_OUTPUT=json
 
 1. **Command-line flags** (`--host`, `--token`, etc.)
 2. **Environment variables** (`KESTRACTL_HOST`, `KESTRACTL_TOKEN`, etc.)
-3. **Config file** (`~/.kestractl/config.yaml` or custom via `--config`)
+3. **Config file** (`~/.kestractl/config.yaml` or custom via `--config`): the context selected by `--context`, `KESTRACTL_CONTEXT`, or `default_context`
 4. **Default values**
 
 ### Override per command

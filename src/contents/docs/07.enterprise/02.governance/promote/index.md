@@ -121,10 +121,10 @@ Promote uses two distinct RBAC resources.
 | Action | Required permission |
 |---|---|
 | Promote a flow | `FLOW: PROMOTE` on the flow's namespace |
-| View available targets when promoting | `PROMOTION_TARGET: VIEW` |
+| See the available targets in the Promote tab and the editor promote button | `PROMOTION_TARGET: LIST` |
+| View a single target | `PROMOTION_TARGET: VIEW` |
 | Create or edit targets | `PROMOTION_TARGET: CREATE` / `UPDATE` |
 | Delete targets | `PROMOTION_TARGET: DELETE` |
-| List all targets | `PROMOTION_TARGET: LIST` |
 
 See [RBAC](../../03.auth/rbac/index.md) for how to assign permissions to roles and groups.
 
@@ -144,4 +144,19 @@ kestra:
 ```
 
 This setting applies instance-wide. Target URL validation is enforced at create and update time.
+
+### Restrict target URLs
+
+To limit which URLs a promotion target can use, set an allowed list, a denied list, or both, under `kestra.security.http-client.promote`:
+
+```yaml
+kestra:
+  security:
+    http-client:
+      promote:
+        allowed-list:
+          - https://kestra-prod.example.com
+```
+
+Kestra checks the URL when a target is created, updated, or tested, and again before each promotion to a target in server mode. A rejected URL fails with a `422`. For the matching rules, see [Credential and Promote URL filtering](../../../security-hardening/index.md#credential-and-promote-url-filtering-ee).
 

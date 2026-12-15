@@ -100,7 +100,7 @@ tasks:
       - echo '::{"outputs":{"test":"value","int":2,"bool":true,"float":3.65}}::'
 ```
 
-All the output variables can be viewed in the Outputs tab of the execution.
+All the output variables can be viewed in the **Input/Output** tab of the execution.
 
 ![shell_outputs](./outputs.png)
 

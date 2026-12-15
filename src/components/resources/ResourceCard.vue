@@ -86,7 +86,8 @@
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
-            border-radius: 12px;
+            border: $block-border;
+            border-radius: 8px;
             overflow: hidden;
             background-size: cover;
             background-position: center;
@@ -96,7 +97,6 @@
             flex-direction: column;
             justify-content: space-between;
             align-items: flex-start;
-            transition: transform 0.3s ease;
 
             &::after {
                 content: "";
@@ -131,10 +131,6 @@
                 -webkit-box-orient: vertical;
                 overflow: hidden;
             }
-        }
-
-        &:hover .cover {
-            transform: translateY(-2px);
         }
 
         .tag {
@@ -174,6 +170,7 @@
             display: flex;
             flex-direction: column;
             gap: 0.35rem;
+            padding-top: 1rem;
 
             .meta {
                 color: var(--ks-content-tertiary);

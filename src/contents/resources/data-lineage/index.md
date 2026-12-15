@@ -133,7 +133,7 @@ A hospital needs to report patient admission rates to a public health agency. Ac
 4.  **Aggregation:** The anonymized records are loaded into a secure data mart, where they are aggregated by day, demographic group, and diagnosis code.
 5.  **Reporting:** A reporting tool generates the final admission rate report from the aggregated data.
 
-Data lineage here is crucial for auditing. It proves that the PII was correctly removed and that the aggregation logic matches the agency's specifications. This is a common pattern in many [data pipeline use cases](https://kestra.io/docs/use-cases/data-pipelines) — and a baseline expectation for [healthcare orchestration workflows](/use-cases/healthcare) — where compliance and accuracy are non-negotiable.
+Data lineage here is crucial for auditing. It proves that the PII was correctly removed and that the aggregation logic matches the agency's specifications. This is a common pattern in many [data pipeline use cases](https://kestra.io/data) — and a baseline expectation for [healthcare orchestration workflows](/use-cases/healthcare) — where compliance and accuracy are non-negotiable.
 
 ## The Tangible Benefits of Robust Data Lineage
 
@@ -250,7 +250,7 @@ Kestra parses this, understands the dependency, and automatically updates the li
 
 ### Integrating with external data catalogs and governance tools
 
-While Kestra provides powerful native lineage capabilities, it also embraces the broader ecosystem. Kestra can emit lineage events using the OpenLineage standard, allowing it to feed its operational metadata into enterprise data catalogs like Collibra, Alation, or DataHub. This provides a single pane of glass for governance, combining Kestra's real-time execution context with the business metadata managed in the catalog. This approach is beneficial for both [data pipeline](https://kestra.io/docs/use-cases/data-pipelines) and [software engineering](https://kestra.io/use-cases/software-engineers) use cases.
+While Kestra provides powerful native lineage capabilities, it also embraces the broader ecosystem. Kestra can emit lineage events using the OpenLineage standard, allowing it to feed its operational metadata into enterprise data catalogs like Collibra, Alation, or DataHub. This provides a single pane of glass for governance, combining Kestra's real-time execution context with the business metadata managed in the catalog. This approach is beneficial for both [data pipeline](https://kestra.io/data) and [software engineering](https://kestra.io/use-cases/software-engineers) use cases.
 
 ### Real-time visibility and auditability for every data transformation
 

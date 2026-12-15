@@ -68,7 +68,7 @@ kestractl flows deploy flows/ --namespace prod --override --fail-fast
 - `flows deploy` creates flows, and `--override` updates flows that already exist. Existing flows that aren't in the directory are kept.
 - `--namespace` deploys every flow to one namespace. Omit it to keep the namespace written in each flow file, or use `--namespace-prefix` to prepend a prefix such as `staging` to each flow's namespace.
 
-To make the repository the single source of truth and delete flows that aren't in it, use `kestractl flows namespace-sync`. For every command and option, see the [`kestractl` reference](../../kestra-cli/kestractl/index.md).
+To make the repository the single source of truth and delete flows that aren't in it, use `kestractl flows namespace-sync`. It takes the flows directory directly, for example `kestractl flows namespace-sync prod flows/ --delete`. For every command and option, see the [`kestractl` reference](../../kestra-cli/kestractl/index.md).
 
 ### Automate deployments within Kestra
 
@@ -135,6 +135,10 @@ with:
 ### Deploy flows with GitLab CI and Bitbucket Pipelines
 
 GitLab CI and Bitbucket Pipelines run `kestractl` in the `kestra/kestractl` image. See [GitLab CI](./02.gitlab/index.md) and [Bitbucket Pipes](./06.bitbucket-pipes/index.md) for complete pipelines.
+
+### Generate a pipeline with a coding agent
+
+The [`setting-up-cicd` agent skill](../../develop-with-ai/03.agent-skills/index.md#setting-up-cicd) has your coding agent write a GitHub Actions, GitLab CI, or Jenkins pipeline for your repository. The pipeline validates flows on pull requests, deploys them on merge, and keeps production behind a manual approval.
 
 ### Deploy flows with Terraform
 
