@@ -358,6 +358,62 @@ kestra:
 
 ---
 
+### Proxy
+
+Set `proxy` when Kestra must reach the internal storage through a proxy, for example in a network where an authenticated proxy is the only way out. The same `proxy` block works under AWS S3, Google Cloud Storage, Azure Blob Storage, and Cloudflare R2. S3-compatible storage takes the same properties under `proxy-configuration`.
+
+```yaml
+kestra:
+  storage:
+    type: s3
+    s3:
+      bucket: my-kestra-bucket
+      region: us-east-1
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored. Azure Blob Storage and Cloudflare R2 default to `HTTP`, and only Azure Blob Storage and S3-compatible storage support `SOCKS`: see [Proxy differences by backend](#proxy-differences-by-backend). |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme or path. With AWS S3 and Google Cloud Storage, an empty `address` means no proxy. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from `1` to `65535`. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Without `proxy`, Kestra keeps using those settings as before.
+- Values are read as is: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` for the password.
+- Kestra fails to start with a configuration error if `type` is `SOCKS` on a backend that does not support it, if `port` is missing or out of range, or if only one of `username` and `password` is set. The password is never logged.
+
+#### What goes through the proxy
+
+- **AWS S3**: every client of the storage: S3, S3 CRT transfers, and STS (`sts-role-arn` and web identity tokens). There is no list of hosts that bypass the proxy, so a custom `endpoint` also goes through it.
+- **Google Cloud Storage**: the storage calls and the credential calls: token refresh, default credentials, and IAM `signBlob`. The GCE metadata server (`169.254.169.254`, `metadata.google.internal`, `metadata`, and the `GCE_METADATA_HOST` host), used by the default credentials on GCE and GKE, is always reached directly.
+- **Azure Blob Storage**: Blob Storage calls and Microsoft Entra ID token calls. `169.254.169.254`, `localhost`, and `127.0.0.1` always bypass the proxy, so managed identity and workload identity keep reaching their local token endpoints.
+- **S3-compatible storage**: the S3 endpoint, and the STS credential calls when `access-key` and `secret-key` are not set. Instance metadata endpoints (EC2 IMDS, ECS and EKS container credentials) are always reached directly.
+- **Cloudflare R2**: every R2 call, from both the synchronous and the asynchronous client. Hosts listed in `NO_PROXY` or the JVM `http.nonProxyHosts` setting still go direct.
+
+#### Proxy differences by backend
+
+- **Google Cloud Storage**: Kestra sends the credentials after the proxy answers `407` with a `Proxy-Authenticate` challenge. A proxy that rejects an unauthenticated request without this challenge is not supported.
+- **Azure Blob Storage**:
+  - `type` defaults to `HTTP`, and `SOCKS` selects a SOCKS5 proxy. `DIRECT` disables the proxy.
+  - `address` and `port` are required: Kestra fails to start if either is missing.
+  - `proxy.non-proxy-hosts` lists hosts that bypass the proxy, separated by `|`, with `*` wildcards. For example, `"*.internal.example.com|10.0.0.1"`.
+  - Kestra sends the credentials on the first connection to the proxy, and fails to start with a `407 Proxy Authentication Required` error if the proxy rejects them.
+- **S3-compatible storage**:
+  - The block is named `proxy-configuration`, and `type` accepts `SOCKS`.
+  - `username` and `password` are used only with an `HTTP` proxy.
+  - `proxy-configuration` takes precedence over the JVM proxy settings (`http.proxyHost`, `https.proxyHost`).
+  - If the proxy rejects the credentials, the call fails after one authenticated attempt instead of retrying.
+- **Cloudflare R2**: `type` defaults to `HTTP`, so `address` and `port` are required as soon as `proxy` is set. `address` must not contain user information. With `type: DIRECT`, Kestra keeps using the environment and JVM proxy settings.
+
 ### Local
 
 ```yaml
@@ -437,39 +493,6 @@ kestra:
       secret-key: YOUR_SECRET_KEY
 ```
 
-#### Proxy
-
-Set `proxy` when Kestra must reach S3 through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every client of the storage: S3, S3 CRT transfers, and STS (`sts-role-arn` and web identity tokens). There is no list of hosts that bypass the proxy, so a custom `endpoint` also goes through it.
-
-```yaml
-kestra:
-  storage:
-    type: s3
-    s3:
-      bucket: my-kestra-bucket
-      region: us-east-1
-      proxy:
-        type: HTTP
-        address: proxy.example.com
-        port: 3128
-        username: kestra
-        password: ${S3_PROXY_PASSWORD}
-```
-
-| Property | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
-| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy. An empty `address` means no proxy. |
-| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from `1` to `65535`. |
-| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
-| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
-
-When `proxy` is set:
-
-- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Without `proxy`, Kestra keeps using those settings as before.
-- Values are read as is: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${S3_PROXY_PASSWORD}` for the password.
-- Kestra fails to start with a configuration error if `type` is `SOCKS`, if `port` is missing or out of range, or if only one of `username` and `password` is set. The password is never logged.
-
 #### Credential resolution order
 
 1. `access-key` / `secret-key` in config.
@@ -543,41 +566,7 @@ kestra:
 | `project-id` | string | No | — | GCP project ID. |
 | `service-account` | string | No | — | Service account JSON key. Falls back to `GOOGLE_APPLICATION_CREDENTIALS` or ambient credentials (GKE Workload Identity, GCE metadata) if omitted. |
 | `path` | string | No | — | Object prefix within the bucket (e.g. `kestra/`). |
-| `proxy` | object | No | — | HTTP proxy for every call to GCS and the Google authentication endpoints. See [Proxy](#proxy-1). |
-
-#### Proxy
-
-Set `proxy` when Kestra must reach Google Cloud through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to the storage calls and to the credential calls: token refresh, default credentials, and IAM `signBlob`. The GCE metadata server (`169.254.169.254`, `metadata.google.internal`, `metadata`, and the `GCE_METADATA_HOST` host), used by the default credentials on GCE and GKE, is always reached directly.
-
-```yaml
-kestra:
-  storage:
-    type: gcs
-    gcs:
-      bucket: my-kestra-bucket
-      project-id: my-gcp-project
-      proxy:
-        type: HTTP
-        address: proxy.example.com
-        port: 3128
-        username: kestra
-        password: ${GCS_PROXY_PASSWORD}
-```
-
-| Property | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. SOCKS is not supported. |
-| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy. An empty `address` means no proxy. |
-| `proxy.port` | integer | **Yes**, when `address` is set | — | Port of the proxy, from `1` to `65535`. |
-| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
-| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
-
-When `proxy` is set:
-
-- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Without `proxy`, Kestra keeps using those settings as before.
-- Kestra sends the credentials after the proxy answers `407` with a `Proxy-Authenticate` challenge. A proxy that rejects an unauthenticated request without this challenge is not supported.
-- Values are read as is: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${GCS_PROXY_PASSWORD}` for the password.
-- Kestra fails to start with a configuration error if `type` is `SOCKS`, if `port` is missing or out of range, or if only one of `username` and `password` is set. The password is never logged.
+| `proxy` | object | No | — | HTTP proxy for every call to GCS and the Google authentication endpoints. See [Proxy](#proxy). |
 
 #### Credential resolution order
 
@@ -650,7 +639,7 @@ kestra:
 |---|---|---|---|---|
 | `endpoint` | string | **Yes** | — | Azure Blob service endpoint (e.g. `https://<account>.blob.core.windows.net`). |
 | `container` | string | **Yes** | — | Container name used for internal storage. |
-| `proxy` | object | No | — | HTTP or SOCKS proxy for Blob Storage and Microsoft Entra ID token calls. See [Proxy](#proxy-2). |
+| `proxy` | object | No | — | HTTP or SOCKS proxy for Blob Storage and Microsoft Entra ID token calls. Also accepts `non-proxy-hosts`. See [Proxy](#proxy). |
 
 **Connection string auth**
 
@@ -696,40 +685,6 @@ kestra:
 2. `shared-key-account-name` + `shared-key-account-access-key`.
 3. `sas-token`.
 4. `DefaultAzureCredential` chain — environment variables (`AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID`), then managed identity (honoring `managed-identity-client-id` / `managed-identity-resource-id`), then workload identity (honoring `workload-identity-client-id`), then Azure CLI.
-
-#### Proxy
-
-Set `proxy` when Kestra must reach Azure through an HTTP or SOCKS proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to both Blob Storage calls and Microsoft Entra ID token calls, and Kestra sends the credentials on the first connection to the proxy.
-
-```yaml
-kestra:
-  storage:
-    type: azure
-    azure:
-      endpoint: https://myaccount.blob.core.windows.net
-      container: kestra-storage
-      proxy:
-        address: proxy.example.com
-        port: 3128
-        username: kestra
-        password: ${PROXY_PASSWORD}
-        non-proxy-hosts: "*.internal.example.com"
-```
-
-| Property | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `proxy.type` | string | No | `HTTP` | `HTTP` for an HTTP proxy, `SOCKS` for a SOCKS5 proxy, `DIRECT` to disable the proxy. |
-| `proxy.address` | string | **Yes**, when `proxy` is set | — | Host name or IP address of the proxy. |
-| `proxy.port` | integer | **Yes**, when `proxy` is set | — | Port of the proxy, from `1` to `65535`. |
-| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
-| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
-| `proxy.non-proxy-hosts` | string | No | — | Hosts that bypass the proxy, separated by `\|`, with `*` wildcards, for example `*.internal.example.com\|10.0.0.1`. |
-
-When `proxy` is set:
-
-- `169.254.169.254`, `localhost`, and `127.0.0.1` always bypass the proxy, so managed identity and workload identity keep reaching their local token endpoints.
-- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Without `proxy`, the Azure SDK keeps using those settings as before.
-- Kestra fails to start with a `407 Proxy Authentication Required` error if the proxy rejects the credentials, and with a configuration error if `address` or `port` is missing or if only one of `username` and `password` is set.
 
 #### Permissions
 
@@ -786,42 +741,10 @@ kestra:
 | `http-read-timeout` | duration | No | — | HTTP read timeout. |
 | `http-write-timeout` | duration | No | — | HTTP write timeout. |
 | `http-connection-keep-alive` | duration | No | — | HTTP keep-alive duration. |
-| `proxy-configuration` | object | No | — | Proxy used to reach the S3 endpoint and the STS credential calls. See [Proxy](#proxy-3). |
+| `proxy-configuration` | object | No | — | HTTP or SOCKS proxy used to reach the S3 endpoint and the STS credential calls. Same properties as `proxy`. See [Proxy](#proxy). |
 | `ssl-options` | object | No | — | Advanced SSL/TLS options (protocols, cipher suites, trust manager). |
 
 If your object store requires virtual-hosted style addressing, set `vhost: true` and point `endpoint` at the base domain rather than `bucket.domain`.
-
-#### Proxy
-
-Set `proxy-configuration` when Kestra must reach the S3-compatible endpoint through a proxy, for example in a network where an authenticated proxy is the only way out. When `access-key` and `secret-key` are not set, the STS credential calls also go through the proxy. Instance metadata endpoints (EC2 IMDS, ECS and EKS container credentials) are always reached directly.
-
-```yaml
-kestra:
-  storage:
-    type: minio
-    minio:
-      endpoint: s3.example.com
-      bucket: my-bucket
-      proxy-configuration:
-        type: HTTP
-        address: proxy.example.com
-        port: 3128
-        username: kestra
-        password: ${PROXY_PASSWORD}
-```
-
-| Property | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `proxy-configuration.type` | string | **Yes**, `HTTP` or `SOCKS` | `DIRECT` | `HTTP` for an HTTP proxy, `SOCKS` for a SOCKS proxy. The default `DIRECT` means no proxy. |
-| `proxy-configuration.address` | string | **Yes**, when `type` is not `DIRECT` | — | Host name or IP address of the proxy. |
-| `proxy-configuration.port` | integer | **Yes**, when `type` is not `DIRECT` | — | Port of the proxy. |
-| `proxy-configuration.username` | string | No | — | Username for Basic proxy authentication. Used only with an `HTTP` proxy, and only when `password` is also set. |
-| `proxy-configuration.password` | string | No | — | Password for Basic proxy authentication. Used only with an `HTTP` proxy, and only when `username` is also set. |
-
-When `proxy-configuration` is set:
-
-- It takes precedence over the JVM proxy settings (`http.proxyHost`, `https.proxyHost`).
-- If the proxy rejects the credentials, the call fails after one authenticated attempt instead of retrying.
 
 #### Permissions
 
@@ -894,40 +817,7 @@ kestra:
 | `secret-access-key` | string | No | — | R2 API token secret access key. |
 | `path` | string | No | — | Object key prefix within the bucket. |
 | `endpoint-override` | string | No | — | Override the R2 endpoint URL (used for testing with S3-compatible services). |
-| `proxy` | object | No | — | HTTP proxy for every R2 call. See [Proxy](#proxy-4). |
-
-#### Proxy
-
-Set `proxy` when Kestra must reach Cloudflare R2 through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The proxy applies to every R2 call, from both the synchronous and the asynchronous client.
-
-```yaml
-kestra:
-  storage:
-    type: cloudflare
-    cloudflare:
-      account-id: YOUR_CLOUDFLARE_ACCOUNT_ID
-      bucket: kestra-storage
-      access-key-id: YOUR_R2_ACCESS_KEY_ID
-      secret-access-key: YOUR_R2_SECRET_ACCESS_KEY
-      proxy:
-        address: proxy.example.com
-        port: 3128
-        username: kestra
-        password: ${PROXY_PASSWORD}
-```
-
-| Property | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `proxy.type` | string | No | `HTTP` | `HTTP` routes R2 calls through the proxy, `DIRECT` disables it. SOCKS is not supported. |
-| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme or path. For example, `proxy.example.com`. |
-| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from `1` to `65535`. |
-| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
-| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
-
-When `proxy` is set:
-
-- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Hosts listed in `NO_PROXY` or the JVM `http.nonProxyHosts` setting still go direct. Without `proxy`, or with `type: DIRECT`, Kestra keeps using the environment and JVM settings as before.
-- Kestra fails to start with a configuration error if `type` is `SOCKS`, if `address` is missing or contains a scheme, a path, or user information, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+| `proxy` | object | No | — | HTTP proxy for every R2 call. See [Proxy](#proxy). |
 
 #### Permissions
 
