@@ -33,18 +33,25 @@ const height = (logo: ImageMetadata, scale: number) =>
 >
     <div class="container-xl">
         <div class="rails">
-            <ul>
-                {COMPANIES.map((company) => (
-                    <li>
-                        <Image
-                            src={company.logo}
-                            alt={company.name}
-                            class="brand-logo"
-                            style={`--h: ${height(company.logo, company.scale)}rem; translate: 0 ${-(company.lift ?? 0)}rem`}
-                        />
-                    </li>
+            <div class="track">
+                {[false, true].map((clone) => (
+                    <ul
+                        class:list={{ clone }}
+                        aria-hidden={clone ? "true" : undefined}
+                    >
+                        {COMPANIES.map((company) => (
+                            <li>
+                                <Image
+                                    src={company.logo}
+                                    alt={clone ? "" : company.name}
+                                    class="brand-logo"
+                                    style={`--h: ${height(company.logo, company.scale)}rem; translate: 0 ${-(company.lift ?? 0)}rem`}
+                                />
+                            </li>
+                        ))}
+                    </ul>
                 ))}
-            </ul>
+            </div>
         </div>
     </div>
 </section>
@@ -55,6 +62,7 @@ const height = (logo: ImageMetadata, scale: number) =>
     }
 
     .rails {
+        overflow: hidden;
         padding: 3rem clamp(1.5rem, 4vw, 3.5rem);
         border-inline: 1px solid var(--ks-border-primary);
 
@@ -62,34 +70,70 @@ const height = (logo: ImageMetadata, scale: number) =>
             border-inline: 0;
         }
 
+        @include media-breakpoint-down(lg) {
+            padding-inline: 0;
+            mask: linear-gradient(
+                90deg,
+                transparent,
+                #000 12%,
+                #000 88%,
+                transparent
+            );
+        }
+
         @include media-breakpoint-down(md) {
             padding-block: 2.25rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            overflow-x: auto;
+        }
+    }
+
+    .track {
+        display: flex;
+        justify-content: center;
+
+        @include media-breakpoint-down(lg) {
+            justify-content: flex-start;
+            width: max-content;
+            animation: story-logos-scroll 28s linear infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
         }
     }
 
     ul {
         display: flex;
         align-items: center;
-        justify-content: center;
         gap: clamp(2rem, 5vw, 4.5rem);
         margin: 0;
         padding: 0;
         list-style: none;
 
         @include media-breakpoint-down(lg) {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 2rem;
-        }
-
-        @include media-breakpoint-down(sm) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 3rem;
+            padding-right: 3rem;
         }
 
         > li {
             display: flex;
+            flex-shrink: 0;
             justify-content: center;
-            min-width: 0;
+        }
+    }
+
+    .clone {
+        display: none;
+
+        @include media-breakpoint-down(lg) {
+            display: flex;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            display: none;
         }
     }
 
@@ -107,6 +151,12 @@ const height = (logo: ImageMetadata, scale: number) =>
 
         @include media-breakpoint-down(md) {
             height: calc(var(--h) * 0.8);
+        }
+    }
+
+    @keyframes story-logos-scroll {
+        to {
+            transform: translateX(-50%);
         }
     }
 </style>
