@@ -1,20 +1,26 @@
 import { $fetchApiCached } from "~/utils/fetch"
 
+const blueprintCountFormatter = new Intl.NumberFormat("en-US")
+
+export function formatBlueprintCount(count: number): string {
+    return blueprintCountFormatter.format(Math.floor(count / 10) * 10)
+}
+
 // Un-memoized: for per-request (prerender = false) pages, where the memo
 // below freezes the count for the Worker isolate's lifetime.
 export async function loadTotalBlueprintsCount(): Promise<string> {
     const { total } = await $fetchApiCached<{ total?: number }>(
         "/blueprints/versions/latest?size=1&page=1",
     )
-    const rounded = Math.floor((total ?? 0) / 10) * 10
+    const count = total ?? 0
     // A 200 carrying a missing or nonsensical total is as wrong as a failed
     // request, so it takes the same fallback rather than shipping "0+ Blueprints".
-    if (rounded <= 0) {
+    if (count < 10) {
         throw new Error(
             `Blueprints count endpoint returned no usable total (got ${total})`,
         )
     }
-    return `${rounded}`
+    return formatBlueprintCount(count)
 }
 
 // The blueprint equivalent of PLUGIN_COUNT_FLOOR: shown only once the request
@@ -36,7 +42,7 @@ export function fetchTotalBlueprintsCount(): Promise<string> {
                 `Failed to fetch blueprints count, falling back to ${BLUEPRINT_COUNT_FLOOR}:`,
                 e,
             )
-            return `${BLUEPRINT_COUNT_FLOOR}`
+            return formatBlueprintCount(BLUEPRINT_COUNT_FLOOR)
         })
     }
     return totalBlueprintsCountPromise
