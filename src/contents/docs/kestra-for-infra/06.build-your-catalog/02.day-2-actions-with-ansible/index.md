@@ -1,8 +1,8 @@
 ---
-title: "Run Day-2 Actions with Ansible in Kestra Infra"
-h1: Run a Day-2 Action with Ansible
-description: Attach an Ansible playbook to a Kestra Infra deployment as a day-2 action, so its owners can grant a user access to their database from the deployment's page.
-sidebarTitle: Day-2 Actions with Ansible
+title: "Configure Servers with Ansible in Kestra Infra"
+h1: Configure the Servers with Ansible
+description: Let owners change a server pool's configuration from its deployment page with the Ansible Configure task: a reviewed check, a canary rollout, and a smoke test.
+sidebarTitle: Configure with Ansible
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
 version: ">= 2.1.0"
@@ -12,110 +12,140 @@ topics:
   - DevOps
 ---
 
-Let the owners of a deployment run an Ansible playbook against it from the deployment's page, without access to the flow or to Ansible.
+<!-- DRAFT for Governed Provisioning (plugin-ee-ansible#3). The guide now configures the web server pool with the Configure task. TODO(runtime test) on a 2.1.x image with the plugins. -->
 
-The **Grant access** action from [Provision a database from the Catalog with OpenTofu](../01.provision-from-the-catalog/index.md) runs the flow in this guide. It adds an existing PostgreSQL user to the database's read-only or owner role with the [`community.postgresql`](https://docs.ansible.com/ansible/latest/collections/community/postgresql/) collection.
+Let the owners of a server pool change its configuration from the deployment's page, with a check of every change before it runs and a rollout one batch at a time.
+
+The **Update configuration** action from [Provision a server pool from the Catalog](../01.provision-from-the-catalog/index.md) runs the flow in this guide. Its [`Configure`](/plugins/plugin-ee-ansible) task:
+
+1. Runs the playbook in check mode (`ansible-playbook --check --diff`) on every server of the deployment.
+2. Opens an approval Case that shows, for each host, what the playbook would change.
+3. Once approved, runs the playbook on one server first, then on the rest, and runs a smoke test after each batch.
 
 ## Prerequisites
 
-- The `orders_dev` deployment and the setup from [Provision a database from the Catalog with OpenTofu](../01.provision-from-the-catalog/index.md).
-- A PostgreSQL user to grant access to. The example uses `alice`.
-- Workers that can run Docker containers. `AnsibleCLI` runs the `cytopia/ansible:latest-tools` image with the [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md) by default.
+- The `orders-web` deployment and the setup from [Provision a server pool from the Catalog](../01.provision-from-the-catalog/index.md).
+- A [secret](../../../06.concepts/04.secret/index.md) `WEB_POOL_SSH_KEY` in `platform.catalog`, with the private key that matches `WEB_POOL_SSH_PUBLIC_KEY`.
+- Workers that can run Docker containers. `Configure` runs the `cytopia/ansible:latest-tools` image with the [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md) by default.
+
+## Store the playbooks as namespace files
+
+Store two playbooks in `platform.catalog`, under `ansible/`. The first, `ansible/web.yml`, installs and configures nginx:
+
+```yaml
+- hosts: all
+  become: true
+  tasks:
+    - name: Install nginx
+      community.general.apk:
+        name: nginx
+        state: present
+
+    - name: Set the worker connections
+      ansible.builtin.lineinfile:
+        path: /etc/nginx/nginx.conf
+        regexp: '^\s*worker_connections'
+        line: "    worker_connections {{ worker_connections }};"
+```
+
+The second, `ansible/smoke-test.yml`, checks that the configuration is valid:
+
+```yaml
+- hosts: all
+  become: true
+  tasks:
+    - name: Check the nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+```
 
 ## Create the action flow
 
-The flow's ID and namespace must match the `assetActions` entry on the deployment, here `platform.catalog` and `grant_database_access`:
+The flow's ID and namespace must match the `actions` entry of the `Deploy` task, here `platform.catalog` and `configure_web_pool`:
 
 ```yaml
-id: grant_database_access
+id: configure_web_pool
 namespace: platform.catalog
-description: Day-2 action. Give an existing PostgreSQL user read-only or owner access to a database.
+description: Day-2 action. Change the nginx configuration of a server pool, a canary server first.
 
 inputs:
-  - id: username
-    type: STRING
-    displayName: PostgreSQL user
-  - id: access
+  - id: worker_connections
     type: SELECT
-    displayName: Access
+    displayName: Worker connections
     values:
-      - readonly
-      - owner
-    defaults: readonly
+      - "512"
+      - "1024"
+      - "2048"
+    defaults: "1024"
 
 tasks:
-  - id: grant
-    type: io.kestra.plugin.ansible.cli.AnsibleCLI
-    pythonDependencies:
-      - psycopg2-binary
-    galaxyDependencies:
-      - community.postgresql
-    env:
-      PGHOST: pg.platform.internal
-      PGUSER: kestra_admin
-      PGPASSWORD: "{{ secret('PG_ADMIN_PASSWORD') }}"
-      PGDATABASE: postgres
+  - id: configure
+    type: io.kestra.plugin.ee.ansible.Configure
+    directory: ansible
+    namespaceFiles:
+      enabled: true
     inputFiles:
-      playbook.yml: |
-        - hosts: localhost
-          connection: local
-          gather_facts: false
-          tasks:
-            - name: Add {{ inputs.username }} to {{ labels.system.assetId }}_{{ inputs.access }}
-              community.postgresql.postgresql_membership:
-                groups:
-                  - "{{ labels.system.assetId }}_{{ inputs.access }}"
-                target_roles:
-                  - "{{ inputs.username }}"
-                state: present
-    commands:
-      - ansible-playbook playbook.yml
+      ansible/web-pool.key: "{{ secret('WEB_POOL_SSH_KEY') }}"
+    playbook: web.yml
+    validate: smoke-test.yml
+    hosts:
+      deployment: "{{ labels.system.assetId }}"
+    extraVars:
+      worker_connections: "{{ inputs.worker_connections }}"
+      ansible_user: kestra
+      ansible_port: 2222
+    env:
+      ANSIBLE_PRIVATE_KEY_FILE: web-pool.key
+      ANSIBLE_HOST_KEY_CHECKING: "False"
+    galaxyDependencies:
+      - community.general
+    rollout:
+      serial:
+        - "1"
+        - "100%"
+    title: "Update the configuration of {{ labels.system.assetId }}"
+    assignment:
+      groups:
+        - platform
+    timeout: P1D
 ```
 
 How it works:
 
-- **The inputs** become the action's form. The flow doesn't take the database as an input: Kestra labels the execution with the asset it runs on, and the playbook reads it as `labels.system.assetId`.
-- **`pythonDependencies`** and **`galaxyDependencies`** install the PostgreSQL driver and the `community.postgresql` collection before the playbook runs. `AnsibleCLI` caches them, so later runs don't download them again.
-- **The `PG*` variables** in `env` tell the PostgreSQL driver where and how to connect, so the playbook doesn't hold any connection details.
-- **The playbook** runs inside the task's container, with `connection: local`, because the target is a database server, not a host to log in to. Kestra renders `{{ }}` expressions before Ansible reads the file, so the playbook receives the final role and user names.
-
-Each task of the playbook becomes a task run in the execution, with its result: for example `localhost | Add alice to orders_dev_readonly`.
+- **The inputs** become the action's form. The flow doesn't take the pool as an input: Kestra labels the execution with the deployment it runs on, and `hosts.deployment` reads it as `labels.system.assetId`.
+- **`hosts.deployment`** turns every active server of the deployment into a host, from the `host` that `Deploy` recorded. Ansible needs no inventory file.
+- **`inputFiles`** and **`env`** give Ansible the SSH key, written next to the playbooks. **`extraVars`** passes the new setting and the SSH user and port of the example servers.
+- **`validate`** runs `smoke-test.yml` on the hosts each batch changed. A failure stops the rollout.
+- **`rollout.serial`** configures one server first, then the rest. The last size repeats, so `["1", "10%"]` would continue 10% at a time.
+- **`title`**, **`assignment`**, and **`timeout`** describe the review, as for `Deploy`.
 
 ## Run the action
 
-1. Open **Deployments** and select `orders_dev`.
-2. On the **Actions** card, click **Open actions**. **Reconcile drift** is disabled, and the dialog shows why: its `when` condition needs `metadata.drift` to be `detected`.
+1. Open **Deployments** and select `orders-web`.
+2. On the **Actions** card, click **Open actions**, select **Update configuration**, keep `1024`, and click **Execute**.
+3. As a member of the `platform` group, open the approval Case. It shows the check: the hosts that would change, and a diff of each task on each host. Click **Review**, then approve.
 
-   ![The Actions dialog of the orders_dev deployment, with Grant access and Decommission available and Reconcile drift disabled because metadata.drift must equal detected](./infra-actions-dialog.png)
+`Configure` runs the playbook on `orders-web-1`, runs the smoke test on it, then does the same on `orders-web-2`. Each server's asset records the last run: `ansible.configuration` is `applied`, and **Tools** lists **Ansible** next to **OpenTofu**.
 
-3. Select **Grant access**, enter `alice` as the PostgreSQL user, keep `readonly`, and click **Execute**.
+A denied request runs nothing on the servers. A failed server fails the execution and stops the rollout after its batch. Ansible has no rollback, so the servers already configured keep the change.
 
-The execution succeeds, and `alice` is now a member of `orders_dev_readonly`. The execution appears on the deployment's **Executions** tab, labeled `system.from: asset` and `system.assetId: orders_dev`. It doesn't appear in **Requests**, which lists only catalog requests.
+If the playbook, the variables, the files, or the hosts changed between the check and the approval, the run fails before it changes any server, so the playbook never runs differently from what the reviewer saw.
 
-To run the same action from a script, call the asset actions API with the flow and its inputs:
+<!-- TODO(screenshot): the approval Case with the Ansible check view. -->
 
-```bash
-curl -X POST "https://kestra.example.com/api/v1/<tenant>/assets/orders_dev/actions/run" \
-  -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{"namespace": "platform.catalog", "flowId": "grant_database_access", "inputs": {"username": "alice", "access": "readonly"}}'
-```
+The execution appears on the deployment's **Executions** tab. To run the same action from a script, call the asset actions API. See [Run a day-2 action](../../03.deployments/index.md#run-a-day-2-action).
 
-The response holds the `executionId`. To run an action, you need the `ASSET` `UPDATE` permission on the deployment's namespace and the `FLOW` `EXECUTE` permission on the flow's namespace. See [Run a day-2 action](../../03.deployments/index.md#run-a-day-2-action).
+## At production scale
 
-## Use your own tools
-
-**Configure hosts over SSH.** For a VM, add an inventory file with the VM's address to `inputFiles` instead of using `connection: local`. Read the address from the asset with the [`asset()` function](../../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#asset-pebble-function). Store the SSH key as a secret, write it to a file in `inputFiles`, and pass it with `--private-key`.
-
-**Run playbooks you keep in Git.** Clone the repository with the [Git `Clone`](/plugins/plugin-git) task in a [`WorkingDirectory`](/plugins/core/flow/io.kestra.plugin.core.flow.workingdirectory), or store the playbooks as [namespace files](../../../06.concepts/02.namespace-files/index.md), and run `ansible-playbook` on the file. See [Ansible](../../../15.how-to-guides/ansible/index.md) for more examples.
-
-**Act through a provider's API instead.** Other day-2 actions map to plugin tasks, for example resize a VM with the [VMware](/plugins/plugin-ee-vmware) `vcenter.UpdateVm` task, take a snapshot with the [Proxmox](/plugins/plugin-proxmox) `snapshot.Create` task, or grow a volume with the [NetApp ONTAP](/plugins/plugin-ee-netapp) `ontap.volumes.Resize` task.
-
-**Ask before a disruptive action.** Add an [`Approval`](../../../05.workflow-components/23.approvals/index.md) task before the playbook, so the platform team confirms a change such as a restart.
+- **A large fleet.** Roll out in steps, such as `["1", "10%", "100%"]`, and set `rollout.maxFailPercentage` to stop when too many hosts fail in a batch.
+- **Real servers.** With servers from your cloud or hypervisor, `hosts.deployment` reaches them through the `host` that `Deploy` recorded. Drop the `ansible_port` override.
+- **Hosts that Kestra didn't provision.** Use `hosts.inventory` with an inventory file instead of `hosts.deployment`. `Configure` links each host to a recorded server with the same address, or records it as a new `VM` asset.
+- **Roles and collections.** List them in `galaxyDependencies`, or in a `requirements.yml` next to the playbook. `Configure` caches them between runs.
+- **Provision and configure in one request.** Add the `Configure` task after `Deploy` in the provisioning flow, so a drift check and **Destroy** cover both.
 
 ## Next steps
 
-- [Detect and fix drift with OpenTofu](../03.detect-and-fix-drift/index.md): the **Reconcile drift** action.
-- [Asset actions](../../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#asset-actions): every operator for `when` conditions.
+- [Detect and fix drift](../03.detect-and-fix-drift/index.md): check the pool for changes made outside the code.
+- [Deployments, leases, and day-2 actions](../../03.deployments/index.md): actions, their `when` conditions, and permissions.
 
-<!-- Live-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT, :8092), plugin-ansible with cytopia/ansible:latest-tools: Grant access run through POST /assets/orders_dev/actions/run returned {executionId, assetId}; task run 'localhost | Add alice to orders_dev_readonly' succeeded and alice became a member of orders_dev_readonly; dependency cache saved. labels['system.assetId'] fails: labels are a nested map. The Actions dialog screenshot shows Reconcile drift disabled with its condition. The test added a Docker task runner with the compose network. -->
+<!-- Drafted 2026-12-14 from PR heads: plugin-ee-ansible#3 7151139 (Configure, Targets, rollout, examples, doc/io.kestra.plugin.ee.ansible.md), plugin-ee-deploy-lib#3 1ad5edd. TODO(runtime test): every YAML block; linuxserver/openssh-server listens on 2222 and may lack Python for Ansible modules (pick another image if so); apk and nginx paths on that image; the check view; whether an asset action passes labels.system.assetId to hosts.deployment as expected. -->

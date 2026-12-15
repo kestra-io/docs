@@ -60,7 +60,7 @@ layout:
 
 The `tags` become filters on the Catalog. The `Assets` block shows the resources the request provisioned once the flow succeeds. See [Assets emitted by an execution](../../07.enterprise/04.scalability/apps/index.md#assets-emitted-by-an-execution).
 
-For a complete entry that provisions with OpenTofu after an approval, see [Provision a database from the Catalog with OpenTofu](../06.build-your-catalog/01.provision-from-the-catalog/index.md).
+For a complete entry that provisions with OpenTofu after a reviewed plan, see [Provision a server pool from the Catalog](../06.build-your-catalog/01.provision-from-the-catalog/index.md).
 
 Other ways to create an entry:
 

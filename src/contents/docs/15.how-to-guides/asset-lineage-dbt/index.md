@@ -10,9 +10,9 @@ topics:
   - Integrations
 ---
 
-Turn on automatic asset emission on a dbt task so Kestra records every model as an asset with its upstream dependencies, then connect the tasks that consume those models to the same lineage graph.
+Run dbt from Kestra so it records every model as an asset with its upstream dependencies, then connect the tasks that consume those models to the same lineage graph.
 
-A dbt project already describes which models depend on which. When you run it from Kestra, that knowledge usually stays inside dbt, so nobody can see which flow refreshes a model or which report reads it. With `assets.enableAuto`, the dbt task emits each model as a `Table` asset with its parents as inputs, and you only declare the edges dbt can't see.
+A dbt project already describes which models depend on which. When you run it from Kestra, that knowledge usually stays inside dbt, so nobody can see which flow refreshes a model or which report reads it. The dbt task emits each model as a `Table` asset with its parents as inputs, so you only declare the edges dbt can't see.
 
 ## Prerequisites
 
@@ -52,11 +52,9 @@ tasks:
                 type: duckdb
                 path: dbt.duckdb
             target: dev
-        assets:
-          enableAuto: true
 ```
 
-The only asset-specific line is `assets.enableAuto: true`. Without it, Kestra discards the assets the dbt plugin emits. After `dbt build` finishes, the plugin reads dbt's `manifest.json` and emits:
+The flow has no asset-specific line: Kestra records the assets the dbt plugin emits by default. After `dbt build` finishes, the plugin reads dbt's `manifest.json` and emits:
 
 - One `io.kestra.plugin.ee.assets.Table` output per model, seed, and snapshot, with the ID `<database>.<schema>.<name>`.
 - Each model's parents as `Table` inputs, which become edges in the dependencies graph.
@@ -113,8 +111,6 @@ tasks:
                 type: duckdb
                 path: dbt.duckdb
             target: dev
-        assets:
-          enableAuto: true
 
       - id: export_report
         type: io.kestra.plugin.scripts.python.Script
