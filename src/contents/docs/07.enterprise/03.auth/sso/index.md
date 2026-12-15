@@ -34,6 +34,27 @@ Replace `oidc-provider` with your chosen provider's name, `{{ clientId }}` with 
 
 For more configuration details, refer to the [Micronaut OIDC configuration guide](https://micronaut-projects.github.io/micronaut-security/latest/guide/#openid-configuration).
 
+### Stop startup when the identity provider is unreachable
+
+When the webserver starts, it fetches each provider's discovery document at `<issuer>/.well-known/openid-configuration`. By default, if the provider can't be reached at that moment, for example because Kestra and Keycloak restart at the same time, Kestra starts anyway. Login with that provider then fails with HTTP 500 and `Failed to retrieve OpenID configuration for <provider>` until you restart Kestra, even after the provider is back.
+
+To make Kestra fail fast instead, set `kestra.security.oidc.validate-issuers` to `true`. The default is `false`.
+
+```yaml
+kestra:
+  security:
+    oidc:
+      validate-issuers: true
+```
+
+With the setting on, the webserver requests the discovery document of every enabled provider that has an `openid.issuer`. If a request fails or returns a status of 400 or higher, the webserver stops with `Unable to validate OIDC issuer <url>`. The check runs in the `webserver` and `standalone` server commands only. It looks at the status code, not at the content of the document.
+
+Pair the setting with a restart policy, such as `restart: on-failure` in Docker Compose. In Kubernetes, the pods of a Deployment restart on their own. Kestra restarts until the provider responds, then comes up with a working login.
+
+:::alert{type="info"}
+The startup error message says you can disable the check by setting `kestra.security.oidc.validate-issuers=true`. To disable it, set the property to `false` or remove it.
+:::
+
 ## Users and groups
 
 ### First login
