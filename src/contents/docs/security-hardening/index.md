@@ -180,8 +180,6 @@ Host matching is exact by default. The scheme and port must also match when spec
 - A request with more than one `Host` header fails.
 - Kestra checks the header again on every redirect, so a request that sets its own `Host` header fails when it's redirected to another host.
 
-<!-- TODO(runtime test): Host header rules verified against kestra develop source only (HttpClient.validateHostHeader/isSameAuthority at 1452c2cf, kestra#23595, runs in the ssrf-guard exec interceptor after REDIRECT for HTTP/1.1 and HTTP/2). Verify the cross-host redirect failure on a 2.2 develop image. -->
-
 When a URI is blocked, the task fails with an error that identifies the matching config key:
 
 ```
