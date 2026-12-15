@@ -90,6 +90,10 @@
     .vs-list {
         --cell: 2rem;
 
+        @include media-breakpoint-down(md) {
+            --cell: 1.5rem;
+        }
+
         border-bottom: 1px solid var(--ks-border-primary);
     }
 
@@ -170,6 +174,10 @@
         height: 100%;
         padding: 3.5rem var(--cell);
         text-decoration: none;
+
+        @include media-breakpoint-down(md) {
+            padding-block: 2rem;
+        }
     }
 
     .pictos {
