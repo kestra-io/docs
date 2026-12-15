@@ -20,7 +20,7 @@ You need this setup when Kestra connects over HTTPS to an endpoint whose certifi
 
 - **Internal services.** APIs, artifact registries, or object storage whose certificates are signed by a private or self-signed CA.
 - **The Kestra API itself.** Tasks in the [Kestra plugin](/plugins/plugin-kestra) call the Kestra API at `kestraUrl`, which defaults to the [`kestra.url`](../webserver-url/index.md) setting. If `kestra.url` is served with a certificate from an internal CA, these tasks fail with the same `PKIX path building failed` error, even though they run inside Kestra. See [Kestra plugin tasks](#kestra-plugin-tasks) for an alternative that avoids the truststore.
-- **Your identity provider (Enterprise Edition).** The webserver fetches the OpenID Connect discovery document from the issuer URL at startup. If that fetch fails, Kestra still starts, but SSO login returns HTTP 500 with `Failed to retrieve OpenID configuration`.
+- **Your identity provider (Enterprise Edition).** The webserver fetches the OpenID Connect discovery document from the issuer URL at startup. If that fetch fails, Kestra still starts, but SSO login returns HTTP 500 with `Failed to retrieve OpenID configuration`. To stop Kestra from starting in that case, see [Stop startup when the identity provider is unreachable](../../07.enterprise/03.auth/sso/index.md#stop-startup-when-the-identity-provider-is-unreachable).
 
 The JVM truststore covers outbound connections made by the Kestra JVM. Other TLS settings have their own configuration:
 

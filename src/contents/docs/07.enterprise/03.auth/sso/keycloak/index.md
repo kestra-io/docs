@@ -96,6 +96,8 @@ Depending on your Keycloak configuration, you may need to adjust the issuer URL.
 
 For more configuration details, refer to the [Keycloak OIDC configuration guide](https://guides.micronaut.io/latest/micronaut-oauth2-keycloak-gradle-java.html).
 
+If Kestra and Keycloak can start at the same time, set `kestra.security.oidc.validate-issuers` to `true` so that Kestra doesn't start without a working Keycloak login. See [Stop startup when the identity provider is unreachable](../index.md#stop-startup-when-the-identity-provider-is-unreachable).
+
 ## Logout and session termination
 
 By default, clicking logout in Kestra clears the Kestra session but does not terminate the underlying Keycloak SSO session. The next login will skip the username and password prompt and automatically re-authenticate the user via the still-active Keycloak session.
