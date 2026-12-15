@@ -310,7 +310,7 @@ In a distributed deployment, each server role needs a different subset:
 | Setting | Webserver, executor, scheduler, Worker Controller | Worker |
 |---|---|---|
 | `kestra.ee.worker.auth.enabled: true` | Required | Required |
-| `kestra.ee.worker.auth.jwt-signing-key` | Optional. Same value on every server | Not used |
+| `kestra.ee.worker.auth.jwt-signing-key` | Recommended. Same value on every server, distinct from `kestra.encryption.secret-key` | Never set |
 | `kestra.ee.worker.auth.access-token-lifetime`, `refresh-token-lifetime` | Optional | Not used |
 | `kestra.worker.auth.registration-token` | Not used | Required |
 | `kestra.worker.controllers` | Not used | Required, unless the controller runs on the same host as the worker |
@@ -331,12 +331,14 @@ kestra:
     worker:
       auth:
         enabled: true
-        jwt-signing-key: "{{ a strong shared secret, >= 32 bytes }}"  # optional, defaults to kestra.encryption.secret-key
+        jwt-signing-key: ${KESTRA_WORKER_JWT_SIGNING_KEY}  # recommended, defaults to kestra.encryption.secret-key
         access-token-lifetime: PT5M    # optional, default PT5M
         refresh-token-lifetime: P7D    # optional, default P7D
 ```
 
-If you set `jwt-signing-key`, use the same value on every server. If you leave it out, every server must share the same `kestra.encryption.secret-key`. Either way, the key must be at least 32 bytes long, or the server fails to start. If controllers use different keys, workers fail with `Invalid or expired access token`.
+Set `jwt-signing-key` to a key of its own, and use the same value on every server. Without it, Kestra signs worker access tokens with `kestra.encryption.secret-key`, which the controller also sends to every worker: a worker could then sign an access token for any Worker Group. See [signing keys](../../../security-hardening/index.md#signing-keys-ee).
+
+The key must be at least 32 bytes long, or the server fails to start. If controllers use different keys, workers fail with `Invalid or expired access token`.
 
 ### Worker-side configuration
 
@@ -346,7 +348,7 @@ Each worker needs three things to join a group:
 - a registration token that identifies the group
 - a controller endpoint that tells the worker where to connect
 
-A worker started without a controller endpoint tries `localhost` and fails. Workers do not sign tokens, so they need no `jwt-signing-key`.
+A worker started without a controller endpoint tries `localhost` and fails. Workers do not sign tokens, so never set `jwt-signing-key` on a worker.
 
 ```yaml
 kestra:

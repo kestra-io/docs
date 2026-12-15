@@ -234,6 +234,49 @@ openssl rand -base64 32
 
 See [Encryption configuration](../configuration/05.security-and-secrets/index.md#encryption) for full details.
 
+## Signing keys (EE)
+
+Enterprise Edition signs four kinds of tokens. When you leave their keys unset, each one falls back to `kestra.encryption.secret-key`:
+
+| Property | Signs |
+|---|---|
+| `kestra.ee.worker.auth.jwt-signing-key` | Worker access tokens |
+| `micronaut.security.token.jwt.signatures.secret.generator.secret` | User session tokens |
+| `micronaut.security.token.jwt.generator.refresh-token.secret` | User refresh tokens |
+| `micronaut.security.csrf.signature-key` | CSRF tokens |
+
+The controller sends the encryption key to every worker when it connects, because workers need it to decrypt `SECRET` values. With the fallback, a worker therefore also holds the keys that sign worker access tokens and user sessions. A compromised worker could then issue itself an access token for any Worker Group, or sign a session for any user.
+
+Give each of these properties its own key on every server except workers, and keep them out of the worker configuration:
+
+```yaml
+kestra:
+  ee:
+    worker:
+      auth:
+        jwt-signing-key: ${KESTRA_WORKER_JWT_SIGNING_KEY}
+
+micronaut:
+  security:
+    csrf:
+      signature-key: ${KESTRA_CSRF_SIGNATURE_KEY}
+    token:
+      jwt:
+        generator:
+          refresh-token:
+            secret: ${KESTRA_REFRESH_TOKEN_SECRET}
+        signatures:
+          secret:
+            generator:
+              secret: ${KESTRA_SESSION_SIGNING_KEY}
+```
+
+Generate each key separately with `openssl rand -base64 32`, and use the same value of a given key on every server that holds it.
+
+:::alert{type="warning"}
+Changing a signing key invalidates the tokens it signed. After a session key changes, users sign in again. After `jwt-signing-key` changes, Kestra rejects the workers' current access tokens until they refresh them. Change it on every server at the same time, since a controller rejects access tokens signed with another key.
+:::
+
 ## Plugin restrictions (EE)
 
 Plugin restrictions control which task runners and plugins flow authors can use. At minimum, restrict the Process task runner in multi-tenant or untrusted environments: it runs directly on the worker host with no container isolation.
