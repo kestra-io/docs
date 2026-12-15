@@ -67,10 +67,6 @@ USCCA chose Kestra and runs it on Kestra Cloud.
 
 **A gate for AI agents.** The next step is a proof of concept that uses Kestra as a service for AI. Agents act through Kestra flows, and Kestra decides what runs.
 
-> "We can leverage AI agents to basically control what's happening within Kestra. And Kestra is effectively a gate to prevent runaway AI agents."
->
-> **Thomas Adams**, Data Engineering Operations Manager, USCCA
-
 **Machine learning releases with gates.** Each model, including the persona and churn models, runs as about four Kestra workflows that prepare data, test, train, promote and score. A model can't reach production if the UAT run fails or it misses its thresholds. When a data scientist hits Execute, a form lets them choose what to run and how, without touching production code.
 
 **Pipelines the whole team can build.** Kestra workflows are written in YAML, which everyone knew from dbt. Pipelines now start when data lands, and ingestion, dbt and the steps after them run as one workflow. Its graph database work and data quality scans run in Kestra too. During the proof of concept, a junior engineer with no programming experience picked Kestra up and enjoyed working in it.

@@ -80,7 +80,6 @@ The team keeps its flows thin on purpose. Kestra schedules, sequences and monito
 - **Loss signals reach the claims teams** from every source Canal has connected, with telematics among them.
 - **The team builds each new integration the same way as the first**, on a pattern it designed once.
 - **Every process shows in one place.** A failure appears there, and no one checks server by server.
-- **Internal systems stay behind the firewall.** Kestra's workers go to them.
 
 ## One orchestrator for the whole company
 

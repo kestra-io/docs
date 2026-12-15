@@ -17,17 +17,17 @@ tasks:
   - io.kestra.plugin.gcp.gcs.Upload
   - io.kestra.plugin.powerbi.RefreshGroupDataset
 kpi1: |
-  6,900+
-  flows
-  up from 5,000
+  One namespace
+  for each use case
+  more than 500, each owned by a squad
 kpi2: |
-  500+
-  namespaces
-  one for each use case
+  One custom task
+  for all ingestion
+  archive, validate, track lineage, load, check quality
 kpi3: |
-  250+
-  engineers
-  building their own data products
+  One merge
+  ships a pipeline
+  where it took days and four teams
 quote: Kestra is the first tool that allowed us to develop without installation, use your browser and start to build a true business use case within a few hours.
 quotePerson: Julien Henrion
 quotePersonTitle: Head of Data, Leroy Merlin France

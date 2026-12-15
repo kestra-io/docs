@@ -1,9 +1,9 @@
 ---
 title: Dataport Automates Its Security Operations Center, With Kestra Behind Every Analyst Action
 rank: 1
-description: Dataport, the IT provider for public administration in northern Germany, builds private-cloud provisioning and runs its security operations center on self-hosted Kestra Enterprise. The security team has its own installation, separate from the cloud platform team's.
+description: Dataport's security operations center built its analyst tool on top of Kestra flows and hosts its own Kestra in Dataport's data centers. The cloud platform team builds private-cloud provisioning on the same orchestrator.
 metaTitle: "Dataport & Kestra: Private Cloud and Security Operations on One Self-Hosted Orchestrator"
-metaDescription: Dataport builds private-cloud provisioning and runs its security operations center on self-hosted Kestra Enterprise. The security team built 200 flows and runs about 72,000 executions a day.
+metaDescription: Dataport's security operations center runs every analyst action as a Kestra flow, on its own self-hosted Kestra Enterprise. The cloud platform team builds private-cloud provisioning on the same orchestrator.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
 logo: ./logo.svg
@@ -16,17 +16,17 @@ tasks:
   - io.kestra.plugin.core.trigger.Schedule
   - io.kestra.plugin.git.SyncFlows
 kpi1: |
-  200
-  security flows
-  built by the security operations team
+  Every analyst action
+  runs as a Kestra flow
+  the analyst tool only displays the data
 kpi2: |
-  72,000
-  executions a day
-  on an average day in security operations
+  Its own Kestra
+  for the security team
+  on its own servers, independent in case of an incident
 kpi3: |
-  2 teams
-  on one orchestrator
-  cloud platform and security, each with its own Kestra
+  200 flows
+  built by the security team
+  about 72,000 executions on an average day
 quote: It doesn't make sense to have two different automation engines in the same company.
 quotePerson: Security operations development team
 quotePersonTitle: Dataport
@@ -34,12 +34,12 @@ industry: Public Sector
 headquarter: Altenholz - Germany
 region: Europe
 companySize: "501–5,000"
-solution: Self-hosted orchestration for private-cloud provisioning and security operations, with a separate Kestra for each team
+solution: A security operations center where every analyst action is a flow, and private-cloud provisioning, each on its own self-hosted Kestra
 tagline: Government-owned IT service provider for German public administration
 companyName: Dataport
-intro: Dataport runs IT for public administration in northern Germany, and none of its data can leave its own data centers. Two of its teams now build on self-hosted Kestra Enterprise. The cloud platform team builds its infrastructure provisioning on it, and the security operations center runs its alert handling on it.
+intro: Dataport runs IT for public administration in northern Germany, and none of its data can leave its own data centers. Its security operations center built its analyst tool on top of Kestra flows and hosts its own Kestra. The cloud platform team builds its infrastructure provisioning on the same orchestrator.
 deployment: Self-hosted · Kestra Enterprise
-useCase: Self-hosted orchestration for private-cloud provisioning and security operations
+useCase: Security operations and private-cloud provisioning on self-hosted Kestra
 useCaseShort: Infrastructure & Security Operations
 cta: What could your teams automate if the orchestrator ran entirely inside your own data center?
 logoScale: 1.3

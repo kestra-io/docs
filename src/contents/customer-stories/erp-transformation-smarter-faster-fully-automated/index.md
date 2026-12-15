@@ -17,13 +17,13 @@ tasks:
   - io.kestra.plugin.fs.ssh.Command
   - io.kestra.plugin.scripts.python.Script
 kpi1: |
-  8 million+
-  executions a month
-  up from 2.5 million
-kpi2: |
   Auto-generated
   integration flows
   built from the database schema
+kpi2: |
+  A flag on each row
+  works as the queue
+  a row is never marked done before it is written
 kpi3: |
   4 environments
   on one platform

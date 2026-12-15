@@ -14,13 +14,13 @@ tasks:
   - io.kestra.plugin.aws.cli.AwsCLI
   - io.kestra.plugin.dbt.cli.Build
 kpi1: |
-  Billions
-  of rows processed
-  for fraud and threat intelligence
+  Analyst-built
+  threat intelligence pipelines
+  100+ users define workflows without Python
 kpi2: |
-  100+
-  users
-  defining workflows without Python
+  Five stages
+  in one workflow
+  ingest, enrich, analyze, store, distribute
 kpi3: |
   Under 3 months
   to deliver
@@ -79,8 +79,8 @@ The first alpha covered the full sequence:
 - **Thousands of API pulls run every week**, with retries and monitoring.
 - **dbt models run every six hours** and enrich new data as it arrives.
 - **Pipeline turnaround dropped from minutes to seconds.**
-- **Product owners try new data sources** without waiting weeks for an engineer.
-- **Engineers write plugins** where they used to maintain scripts.
+
+Product owners now try new data sources without waiting weeks for an engineer, and engineers write plugins where they used to maintain scripts.
 
 ## Every cyber automation on one platform
 
