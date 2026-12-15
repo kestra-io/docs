@@ -16,6 +16,7 @@ const FEATURED_ORDER = [
 // Editorial grid order. Ids missing here sort after the ordered ones by
 // `rank`, then id, so a new story lands at the end until it is added.
 const GRID_ORDER = [
+    "uscca-data-ml-and-ai-operations-with-kestra",
     "amdocs-delivers-integration-environments-as-a-service-with-kestra",
     "apple-ml-team-orchestrates-large-scale-data-pipelines-with-kestra",
     "boosted-productivity-slashed-costs-and-accelerated-delivery",
