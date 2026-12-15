@@ -89,12 +89,12 @@ The first code review is the useful column. On the first pass, the median PR sco
 
 A score is a prediction, so we also looked at what happened after the merge.
 
-We crawled the squad's own PRs, the ones written by [@jymaire](https://github.com/jymaire), [@Malaydewangan09](https://github.com/Malaydewangan09) and me, merged in the `plugin-*`, `storage-*` and `secret-*` repositories between June 25 and December 15. For each PR that closes a linked issue, we read the history of the issue's **QA Status** field and the comments of our QA engineer (Pradumna).
+We crawled the squad's own PRs, the ones written by [@jymaire](https://github.com/jymaire), [@Malaydewangan09](https://github.com/Malaydewangan09) and me, merged in the `plugin-*`, `storage-*` and `secret-*` repositories between June 25 and December 15. For each PR that closes a linked issue, we read the history of the issue's **QA Status** field and the comments of our QA engineers (Pradumna and Ziggy).
 
 We counted a merged PR as **defective** when either of these happened:
 
 1. QA moved the linked issue to "Waiting for clarification".
-2. The QA engineer commented that the change does not work, or that a task or trigger was broken.
+2. A QA engineer commented that the change does not work, or that a task or trigger was broken.
 
 | | PRs |
 |--|-----|
