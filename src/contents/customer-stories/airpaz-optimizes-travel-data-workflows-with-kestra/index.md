@@ -1,74 +1,87 @@
 ---
-title: Airpaz Optimizes Travel Data Workflows with Kestra
+title: Airpaz Brings 10 Data Sources Into One Set of Pipelines, With Kestra Orchestrating Its Python and ClickHouse Stack
 rank: 3
-description: This is the story of how Airpaz, a leading travel service provider,
-  utilized Kestra to enhance data orchestration, automate workflows, and improve
-  overall efficiency in the travel booking experience.
-metaTitle: Airpaz Optimizes Travel Data Workflows with Kestra
-metaDescription: This is the story of how Airpaz, a leading travel service
-  provider, utilized Kestra to enhance data orchestration, automate workflows,
-  and improve overall efficiency in the travel booking experience.
+description: Airpaz, a flight and hotel booking platform, automated the data pipelines that feed ClickHouse from its CRM, product databases and Google Ads. Kestra runs the team's own Python and cut manual data processing by 70%.
+metaTitle: "Airpaz & Kestra: 10 Data Sources, One Set of Pipelines"
+metaDescription: Airpaz automated the data pipelines that feed ClickHouse from its CRM, product databases and Google Ads. Kestra runs the team's own Python and cut manual data processing by 70%.
 heroImage: ./hero.webp
 featuredImage: ./hero.webp
 logo: ./logo.svg
 tasks:
   - io.kestra.plugin.scripts.python.Commands
   - io.kestra.plugin.jdbc.clickhouse.Query
-kpi1: |-
-  ##### 70%
-  reduction in manual data processing
-kpi2: |-
-  ##### Improved
-  data pipeline reliability
-kpi3: |-
-  ##### 10
-  connected sources
+kpi1: |
+  10 sources
+  in one set of pipelines
+  CRM, product databases and Google Ads among them
+kpi2: |
+  Its own Python
+  kept as it was
+  Kestra runs the scripts the team already had
+kpi3: |
+  70% less
+  manual data processing
+  pipelines that were run by hand are automated
 quote: Thank you for your hard work in creating this good software. It is
   beginner-friendly and easy to customize.
 quotePerson: Daniel Theodorus
-quotePersonTitle: ""
+quotePersonTitle: Airpaz
 industry: Travel Industry
 headquarter: Jakarta, Indonesia
 region: Asia Pacific
 companySize: "51–500"
-solution: Flights and Hotels booking solution
+solution: Data pipelines from 10 sources into ClickHouse, built on the team's own Python and orchestrated by Kestra
 tagline: Online travel platform for flight and hotel bookings
 companyName: Airpaz
-useCase: Cutting manual data processing by 70% while connecting 10 sources for a Southeast Asia flight and hotel booking platform
+useCase: Data pipelines from CRM, product databases and ad platforms into ClickHouse
 useCaseShort: Data Orchestration
-cta: "What would change if your travel data workflows ran smarter—automating the complex pipelines that power bookings, pricing, and experiences?"
+cta: "What would your data team automate if its own scripts ran as flows?"
+intro: Airpaz sells flights and hotel stays across Southeast Asia and beyond. Its data engineering team kept its own Python and ClickHouse stack and put Kestra on top to run pipelines from 10 sources.
 ---
 
-## About Airpaz
-Since its creation in 2011, Airpaz has embarked on an ambitious journey to transform the travel industry. Initially focusing on flight ticket sales, the company has evolved to encompass a broad range of travel services, including international flights and accommodation bookings. As a third-party aggregator, Airpaz has successfully facilitated travel for over 3 million people, leveraging a diverse range of airlines and accommodation partners. Their commitment to enhancing the travel booking experience is reflected in their user-centric platform, which offers features like flexible payments, effortless booking management, and best-in-class customer support.
+## A booking platform with data in many places
 
-Operating primarily in the Southeast Asia market, with a footprint extending to Australia, China, Japan, and beyond, Airpaz aims to cater to the global travel community. To achieve this, they required a robust solution to efficiently orchestrate their data workflows.
+Airpaz started in 2011 selling flight tickets and now covers international flights and accommodation. More than 3 million people have travelled through the platform. Its main market is Southeast Asia, and it also serves Australia, China and Japan.
 
-## Enhancing Data Management with Kestra
+The data team works with ClickHouse as its database and custom Python scripts for ingestion. As Airpaz added services, the sources multiplied: CRM systems, product databases and external sources such as Google Ads. Running those pipelines by hand took more and more of the team's time.
 
-Airpaz faced significant challenges with their data architecture as they expanded their services. Integrating multiple data sources, including CRM systems, product databases, and external sources like Google Ads, required a flexible and scalable solution. Their existing system, composed of ClickHouse for database management and custom Python scripts for data ingestion, struggled to keep up with the growing complexity.
+> "The challenge was orchestrating data pipelines across varied inputs efficiently without overwhelming our development team."
+>
+> **Data Engineering team**, Airpaz
 
->“We needed a tool that integrated seamlessly with our tech stack while accommodating the custom logic essential for our diverse data operations.”
+## Keeping the stack, adding an orchestrator
 
-Explained the Data Engineering team at Airpaz. 
+The team did not want to replace ClickHouse or rewrite its Python. It looked for an orchestrator that fit around both.
 
->“The challenge was orchestrating data pipelines across varied inputs efficiently without overwhelming our development team.”
+> "We needed a tool that integrated seamlessly with our tech stack while accommodating the custom logic essential for our diverse data operations."
+>
+> **Data Engineering team**, Airpaz
 
-## Discovering Kestra
+![How Airpaz uses Kestra: CRM systems, product databases and Google Ads feed flows that run the team's Python scripts and load ClickHouse](./architecture.webp)
 
-The search for an optimal data orchestration tool led Airpaz to Kestra. Unlike other platforms, Kestra stood out for its simplicity, developer-friendly environment, and visual interface for flow design. The YAML-like configuration of Kestra resonated with Airpaz's preference for straightforward, manageable workflows.
+**The team's Python runs inside flows.** Kestra runs the ingestion scripts Airpaz already had, so the custom logic for each source stays in code the team owns.
 
->" We could see how straightforward it was to integrate Kestra into our existing systems. Its developer-friendly environment and visual interface for flow design made it the ideal choice for us."
+**ClickHouse stays the destination.** Flows load the data into ClickHouse.
 
-## Simpler Integration and Workflow Design
+**Flows are written in YAML and read in the interface.** Developers and data engineers design a flow, test it and deploy it from the same place.
 
-With Kestra, Airpaz transformed its data orchestration processes, automating previously manual data pipelines and establishing greater control over data flows. Kestra's visual interface streamlined the workflow design process, making it accessible for developers and data engineers to conceptualize, implement, and manage data flows.
+> "Kestra's visual interface and YAML configurations significantly reduced the learning curve and operational complexity, we could easily design, test, and deploy workflows without extensive scripting."
+>
+> **Data Engineering team**, Airpaz
 
->“Kestra's visual interface and YAML configurations significantly reduced the learning curve and operational complexity, we could easily design, test, and deploy workflows without extensive scripting.”
+## What changed for the data team
 
+- **10 sources are connected** through the same pipelines.
+- **Manual data processing dropped by 70%.**
+- **Pipelines that were run by hand are automated**, and the team reports better pipeline reliability.
+- **The existing Python and ClickHouse stack stayed in place.**
 
-## What’s Next for Airpaz
+## Kestra in the Airpaz stack
 
-Kestra has become an indispensable tool for Airpaz, transforming how they manage and orchestrate their data workflows. The platform's simplicity, powerful YAML-based configurations, and intuitive visual interface have empowered Airpaz to automate complex processes and maintain robust data pipelines. 
-
-
+<div class="stack-row">
+<span class="stack-pill">Kestra</span>
+<span class="stack-pill">Python</span>
+<span class="stack-pill">ClickHouse</span>
+<span class="stack-pill">Google Ads</span>
+<span class="stack-pill">YAML flows</span>
+</div>

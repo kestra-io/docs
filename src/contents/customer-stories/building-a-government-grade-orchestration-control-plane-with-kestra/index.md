@@ -1,9 +1,9 @@
 ---
-title: Dataport Automates Its Security Operations Center, With Kestra Behind Every Analyst Action
+title: Dataport's Security Team Builds Its Own Replacement for Palo Alto XSOAR, With Kestra Behind Every Analyst Action
 rank: 1
-description: Dataport's security operations center built its analyst tool on top of Kestra flows and hosts its own Kestra in Dataport's data centers. The cloud platform team builds private-cloud provisioning on the same orchestrator.
-metaTitle: "Dataport & Kestra: Private Cloud and Security Operations on One Self-Hosted Orchestrator"
-metaDescription: Dataport's security operations center runs every analyst action as a Kestra flow, on its own self-hosted Kestra Enterprise. The cloud platform team builds private-cloud provisioning on the same orchestrator.
+description: Dataport's security operations center replaced Palo Alto XSOAR with a platform it built itself, where every analyst action runs as a Kestra flow on its own self-hosted Kestra. The cloud platform team builds private-cloud provisioning on the same orchestrator.
+metaTitle: "Dataport Replaces Palo Alto XSOAR With Self-Hosted Kestra"
+metaDescription: Dataport's security operations center replaced Palo Alto XSOAR with its own platform, where every analyst action runs as a Kestra flow on self-hosted Kestra Enterprise. The cloud platform team builds private-cloud provisioning on the same orchestrator.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
 logo: ./logo.svg
@@ -20,9 +20,9 @@ kpi1: |
   runs as a Kestra flow
   the analyst tool only displays the data
 kpi2: |
-  Its own Kestra
-  for the security team
-  on its own servers, independent in case of an incident
+  Palo Alto XSOAR replaced
+  by a platform the team built
+  its own analyst tool on self-hosted Kestra
 kpi3: |
   200 flows
   built by the security team
@@ -34,12 +34,12 @@ industry: Public Sector
 headquarter: Altenholz - Germany
 region: Europe
 companySize: "501–5,000"
-solution: A security operations center where every analyst action is a flow, and private-cloud provisioning, each on its own self-hosted Kestra
+solution: A self-built replacement for Palo Alto XSOAR where every analyst action is a flow, and private-cloud provisioning, each on its own self-hosted Kestra
 tagline: Government-owned IT service provider for German public administration
 companyName: Dataport
-intro: Dataport runs IT for public administration in northern Germany, and its security data has to stay in its own data centers. Its security operations center built its analyst tool on top of Kestra flows and hosts its own Kestra. The cloud platform team builds its infrastructure provisioning on the same orchestrator.
+intro: Dataport runs IT for public administration in northern Germany, and its security data has to stay in its own data centers. Its security operations center replaced Palo Alto XSOAR with a platform it built itself: its own analyst tool on top of Kestra flows, on its own Kestra. The cloud platform team builds its infrastructure provisioning on the same orchestrator.
 deployment: Self-hosted · Kestra Enterprise
-useCase: Security operations and private-cloud provisioning on self-hosted Kestra
+useCase: Replacing Palo Alto XSOAR in the security operations center, and private-cloud provisioning, on self-hosted Kestra
 useCaseShort: Infrastructure & Security Operations
 cta: What could your teams automate if the orchestrator ran entirely inside your own data center?
 logoScale: 1.3
@@ -57,7 +57,9 @@ Dataport designs and operates shared digital platforms for federal states and go
 
 The cloud platform team was building a private cloud service portal that exposes infrastructure through APIs. Scripts and CI pipelines could start a provisioning job, but they could not show who triggered it, what ran, or how far it had got.
 
-The security operations center was on a security automation product whose on-premises version kept falling behind its cloud version. The team reviewed general workflow engines and dedicated security suites. Kestra was on its shortlist when it learned the cloud platform team already ran it.
+The security operations center ran Palo Alto XSOAR, which combines a ticketing system and an automation engine. Most new features arrived in the vendor's cloud service first and reached the on-premises version six to nine months later, and the vendor was pushing its customers toward the cloud. Dataport's security data cannot go there, so the team was stuck on an old version.
+
+It wanted a solution it could customise to its own needs, and decided to build one. The team reviewed dedicated security suites and general workflow engines paired with a front end of its own. Kestra was on its shortlist when it learned the cloud platform team already ran it.
 
 ## One orchestrator, a separate Kestra for each team
 
@@ -69,7 +71,7 @@ Both teams run Kestra Enterprise in Dataport's own data centers. The security te
 
 **Security alert handling.** Flows collect alerts in batches every few minutes, extract the fields that matter, enrich them with threat intelligence, validate them against a schema and store them for analysts. From there, flows start the response.
 
-**The analyst tool is a screen on top of flows.** The security team built its own analyst front end. Every action an analyst takes in it runs as a Kestra flow.
+**The analyst tool is a screen on top of flows.** Where XSOAR held tickets and automation in one product, the team built the pieces itself: an Elasticsearch back end with its own data model, its own analyst front end, and Kestra for the automation. Every action an analyst takes in the front end runs as a Kestra flow.
 
 > "The complete logic is implemented in Kestra. Our solution is basically just a display of the data and tunnels everything through to Kestra."
 >
@@ -79,6 +81,7 @@ Both teams run Kestra Enterprise in Dataport's own data centers. The security te
 
 ## 200 security flows in production
 
+- **Palo Alto XSOAR is replaced** by a platform the security team built and runs itself.
 - **The security operations center has built 200 flows** and has been in production since May.
 - **About 72,000 executions ran in a day** the team called fairly average, with a peak of 7,500 in one hour.
 - **Every analyst action runs as a flow.**
@@ -99,6 +102,7 @@ Dataport runs Kestra Enterprise, self-hosted. The cloud platform team runs it on
 <span class="stack-pill">Kestra Enterprise</span>
 <span class="stack-pill">OpenShift</span>
 <span class="stack-pill">Kafka</span>
+<span class="stack-pill">Elasticsearch</span>
 <span class="stack-pill">PostgreSQL</span>
 <span class="stack-pill">Git</span>
 <span class="stack-pill">Prometheus</span>

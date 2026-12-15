@@ -1,93 +1,102 @@
 ---
-title: Scaling Secure Infrastructure at Crédit Agricole with Kestra
+title: Crédit Agricole's Data Team Turns Its Infrastructure Scripts Into One Shared Platform, With Kestra Running It for Seven Teams
 rank: 1
 featured: true
-description: This is the story of how CAGIP, the IT production arm of Crédit
-  Agricole, transformed infrastructure operations and scaled data workflows
-  across more than 100 clusters using Kestra.
-metaTitle: Scaling Secure Infrastructure at Crédit Agricole with Kestra
-metaDescription: This is the story of how CAGIP, the IT production arm of Crédit
-  Agricole, transformed infrastructure operations and scaled data workflows
-  across more than 100 clusters using Kestra.
+description: CAGIP, the IT production arm of Crédit Agricole, rebuilt the automation behind more than 100 clusters as reusable Kestra flows, with Vault, Git and alerting wired in before any team was onboarded.
+metaTitle: "Crédit Agricole & Kestra: One Automation Platform for Seven Data Teams"
+metaDescription: CAGIP, the IT production arm of Crédit Agricole, rebuilt the automation behind more than 100 clusters as reusable Kestra flows, with Vault, Git and alerting wired in first.
 heroImage: ./hero.jpeg
 featuredImage: ./hero.jpeg
 logo: ./logo.svg
 logoDark: ./logo-dark.svg
-tasks:
-  - io.kestra.plugin.terraform.cli.TerraformCLI
-  - io.kestra.plugin.jdbc.postgresql.CopyOut
+tasks: 
   - io.kestra.plugin.git.SyncFlows
+  - io.kestra.plugin.core.flow.Subflow
   - io.kestra.plugin.scripts.python.Script
-kpi1: |+
-  ##### 7
-  data teams unified
-
-
-kpi2: |-
-  ##### 100+
-  managed clusters
-kpi3: |-
-  ##### Security-First
-  orchestration
-quote: Kestra allowed us to move from fragmented automation to a unified control
-  plane—secure, scalable, and manageable by all our teams.
+  - io.kestra.plugin.core.http.Request
+  - io.kestra.plugin.mongodb.Find
+kpi1: |
+  One platform
+  for seven data teams
+  reusable subflows and templates
+kpi2: |
+  100+ clusters
+  managed with Kestra flows
+  backups, tests, billing and security checks
+kpi3: |
+  Security first
+  set up before onboarding
+  Vault, Git and access rules
+quote: We're not just automating tasks anymore. We're building a platform that any of our teams can use to operate independently and with confidence.
 quotePerson: Julien Legrand
 quotePersonTitle: Data Product Owner
 industry: Banking
 headquarter: Paris, France
 region: Europe
 companySize: "5,000+"
-solution: CAGIP manage the whole infrastructure ecosystem for the Credit Agricole Group
+solution: Infrastructure automation for the Crédit Agricole group's data services, rebuilt as reusable Kestra flows shared by seven teams
 tagline: Infrastructure arm of France's largest retail banking group
 companyName: Crédit Agricole
-useCase: Automating infrastructure operations across 100+ clusters for France's largest banking group
+useCase: Infrastructure automation across 100+ clusters, built as reusable flows for seven data teams
 useCaseShort: Infrastructure Orchestration
-cta: "What would change if your bank's infrastructure scaled securely—automated across every team, with governance built into every workflow?"
+cta: "What would your teams automate themselves if the secure path was already built?"
+intro: CAGIP runs IT production for the Crédit Agricole group. Its data team rebuilt its Jenkins and Ansible automation as reusable Kestra flows, and set up secrets, Git and access rules before opening the platform to seven teams.
+deployment: Self-hosted · private cloud
 ---
 
-CAGIP is the central IT production provider for Crédit Agricole, one of Europe’s largest banking groups. Within the data team, the challenge was clear: keep up with the rising demand from internal entities while maintaining the group’s high standards for security, availability, and compliance.
+## More than 50 MongoDB clusters, on Jenkins and Ansible
 
-Legacy automation, largely built on Jenkins and Ansible, had served well for years. But scale was becoming a problem. The team was now managing over 50 MongoDB clusters, alongside critical services in MLOps, streaming, and analytics. Infrastructure tasks were becoming slower to coordinate, harder to monitor, and more painful to secure.
+CAGIP is the central IT production provider for Crédit Agricole, one of Europe's largest banking groups. Its data team serves the group's entities with managed services, under the bank's standards for security, availability and compliance.
 
-> “We had to scale horizontally, but our tools weren’t designed for that kind of elasticity. They were showing their limits.”
-> 
+The team's automation was built on Jenkins and Ansible. It had worked for years, but the team now managed more than 50 MongoDB clusters, next to services for MLOps, streaming and analytics. Infrastructure tasks had become slower to coordinate, harder to monitor and harder to secure.
 
-Kestra entered as an experiment. A lightweight test deployment was enough to convince the team. YAML-based flows made orchestration legible. The UI was intuitive. And Kestra’s API-first architecture meant they could enforce strict CI/CD pipelines and secret management practices from day one.
-
-### Building a Shared Platform for Seven Data Teams
-
-Rather than roll it out all at once, the team chose to build Kestra the right way: defining access rules, building reusable subflows, and integrating it tightly with HashiCorp Vault, Git, and their internal alerting stack.
-
-Flows are first designed and tested in isolated namespaces. Once validated, they’re committed to Git, and synced automatically to production. Vault provides secret rotation at scale. Alerting hooks provide immediate feedback when something breaks.
-
-> “It took us time to set things up properly. But we wanted to be confident that what we put in place was scalable and secure enough to be used across all seven data teams.”
-> 
-
-Now, Kestra runs in production as a shared orchestration backbone—self-hosted on their private cloud infrastructure, managing hundreds of parallel workflows across clusters, services, and tenants.
-
-### Infrastructure Automation Without the Scripting Overhead
-
-What used to be scripted in Ansible and chained manually with Jenkins has now been translated into modular Kestra flows. Instead of rebuilding logic each time, teams use templates to deploy, update, test, and monitor infrastructure at scale.
-
-Backups, configuration tests, billing jobs, security checks—all now run as declarative, API-triggered pipelines. When something breaks, alerting flows kick in. When a new cluster is added, its workflows are instantly integrated.
-
-> “We’re not just automating tasks anymore. We’re building a platform that any of our teams can use to operate independently and with confidence.”
-> 
-
-One of the early use cases being replaced: Kubernetes cron jobs calculating billing. Those are now replaced with Kestra flows orchestrating Python scripts, HTTP calls, and MongoDB queries—cleaner, traceable, and easier to evolve.
-
-### What’s Next: Expanding Coverage, Increasing Resilience
-
-CAGIP’s adoption of Kestra is far from finished. The team is now rolling it out more widely across data and infra pipelines. Certificate management, event-driven deployments, integration testing—these are the next steps.
-
-And because everything runs in Kestra, it’s observable by default. The team can track executions across services, identify bottlenecks, and ensure policies are enforced—without needing to stitch together dashboards manually.
-
-> “We used to spend too much time on orchestration itself. Now we focus on delivering features and keeping the platform stable. That’s where we create value.”
-> 
-
-### A Foundation for Reliable Infrastructure at Scale
-
-For an organization as large and complex as Crédit Agricole, orchestration is about trust, auditability, and long-term maintainability. With Kestra, CAGIP now operates with more visibility, more structure, and less manual effort.
-
-> “Kestra gave us a foundation to scale infrastructure and data operations without compromise. It’s become part of how we deliver critical services to the group.”
+> "We had to scale horizontally, but our tools weren't designed for that kind of elasticity. They were showing their limits."
 >
+> **Julien Legrand**, Data Product Owner, CAGIP
+
+## Security and access rules before the first team
+
+Kestra started as an experiment, on a small test deployment. YAML flows made the orchestration readable, and the API let the team enforce its CI/CD and secret management practices from the first day.
+
+The team then took the slow route on purpose. Before onboarding anyone, it defined access rules, built reusable subflows, and connected Kestra to HashiCorp Vault, Git and its internal alerting.
+
+> "It took us time to set things up properly. But we wanted to be confident that what we put in place was scalable and secure enough to be used across all seven data teams."
+>
+> **Julien Legrand**, Data Product Owner, CAGIP
+
+## One flow library for every cluster
+
+CAGIP runs Kestra self-hosted on its private cloud.
+
+![How CAGIP uses Kestra: flows are designed in isolated namespaces, committed to Git and synced, then run backups, configuration tests, billing jobs and security checks across the team's clusters](./architecture.webp)
+
+**From a test namespace to Git.** A flow is designed and tested in an isolated namespace. Once validated, it is committed to Git and synced automatically.
+
+**Templates in place of scripts.** What was scripted in Ansible and chained by hand in Jenkins is now a set of modular flows. Teams use templates to deploy, update, test and monitor infrastructure, and a new cluster picks up the same workflows as the others.
+
+**Secrets from Vault, alerts on failure.** Vault handles secret rotation. When a flow fails, an alerting flow tells the team.
+
+**Billing moved off Kubernetes cron jobs.** One of the first replacements was the cron jobs that calculated billing. Kestra flows now run the Python scripts, HTTP calls and MongoDB queries behind it, and every run is traceable.
+
+## What the data team runs on Kestra
+
+- **Backups, configuration tests, billing jobs and security checks** run as declarative pipelines triggered through the API.
+- **Hundreds of workflows run in parallel** across clusters, services and tenants.
+- **Seven data teams share one platform**, with the same access rules and the same subflows.
+- **Certificate management, event-driven deployments and integration testing** are the next workloads the team plans to move.
+
+> "We used to spend too much time on orchestration itself. Now we focus on delivering features and keeping the platform stable. That's where we create value."
+>
+> **Julien Legrand**, Data Product Owner, CAGIP
+
+## Kestra in the CAGIP stack
+
+<div class="stack-row">
+<span class="stack-pill">Kestra</span>
+<span class="stack-pill">Private cloud</span>
+<span class="stack-pill">HashiCorp Vault</span>
+<span class="stack-pill">Git</span>
+<span class="stack-pill">MongoDB</span>
+<span class="stack-pill">Python</span>
+<span class="stack-pill">Kubernetes</span>
+</div>

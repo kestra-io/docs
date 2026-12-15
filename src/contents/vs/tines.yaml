@@ -64,10 +64,10 @@ proof:
       industry: "Banking"
       stat: "4,000+"
       label: "API pulls a week feed threat intelligence to more than 100 cybersecurity users at JPMorgan Chase."
-    - story: government-soc-team
+    - story: building-a-government-grade-orchestration-control-plane-with-kestra
       industry: "Government"
-      stat: "100+"
-      label: "SOC workflows replaced Palo Alto XSOAR, self-hosted with no cloud dependencies."
+      stat: "200"
+      label: "security flows replaced Palo Alto XSOAR at Dataport, self-hosted with no cloud dependencies."
 
 architecture:
   title: "How are Tines and Kestra built?"
