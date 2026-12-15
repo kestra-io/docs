@@ -40,6 +40,7 @@ companyName: Reglo
 useCase: Triggering Airbyte ingestion and dbt transformations from a single Slack command for a French premium pet nutrition e-commerce brand
 useCaseShort: Business Automation
 cta: "What would change if your ETL processes triggered automatically from a single command—no manual pipeline runs, just results?"
+logoScale: 1.19
 ---
 
 ## About Reglo
