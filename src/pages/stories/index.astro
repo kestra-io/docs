@@ -3,10 +3,12 @@ import { getCollection } from "astro:content"
 
 import Layout from "~/components/layout.astro"
 import PageShell from "~/components/home/PageShell.astro"
+import PixelEdges from "~/components/about/PixelEdges.astro"
 import ClosingCta from "~/components/common/ClosingCta.astro"
 import StoriesList from "~/components/stories/StoriesList.vue"
 import StoriesHero from "~/components/stories/StoriesHero.astro"
 import StoryLogos from "~/components/stories/StoryLogos.astro"
+import StoryReviews from "~/components/stories/StoryReviews.astro"
 import { featuredEntries, sortForGrid, toStoryCard } from "~/utils/stories"
 
 const title = "Kestra Stories"
@@ -25,7 +27,11 @@ const stories = [
     <PageShell>
         <StoriesHero />
         <StoryLogos />
-        <StoriesList stories={stories} client:idle />
+        <div class="patterned">
+            <PixelEdges left="wide" right="tall" />
+            <StoriesList stories={stories} client:idle />
+        </div>
+        <StoryReviews />
         <ClosingCta
             title="Getting started with Kestra"
             primary={{ text: "Get Started", href: "/docs/quickstart" }}
@@ -35,3 +41,15 @@ const stories = [
         </ClosingCta>
     </PageShell>
 </Layout>
+
+<style lang="scss">
+    .patterned {
+        position: relative;
+        isolation: isolate;
+
+        :global(.stories-filters),
+        :global(.stories-section) {
+            position: relative;
+        }
+    }
+</style>
