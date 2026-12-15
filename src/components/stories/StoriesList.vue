@@ -254,7 +254,7 @@
     .filter-select {
         appearance: none;
         background: var(--ks-background-input);
-        border: 1px solid var(--ks-border-secondary);
+        border: 1px solid var(--ks-border-primary);
         border-radius: 0.5rem;
         padding: 0.6rem 2.5rem 0.6rem 1rem;
         font-size: 0.9375rem;

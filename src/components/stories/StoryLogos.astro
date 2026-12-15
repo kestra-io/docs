@@ -2,14 +2,10 @@
 import { Image } from "astro:assets"
 import jpmorgan from "~/components/home/assets/companies/jpmorgan.svg"
 import apple from "~/components/home/assets/companies/apple.svg"
-import bloomberg from "~/components/home/assets/companies/bloomberg.svg"
 import amdocs from "~/components/home/assets/companies/amdocs.svg"
-import tsystems from "~/components/home/assets/companies/t-system.svg"
 import fila from "~/components/home/assets/companies/fila.svg"
 import dataport from "~/components/enterprise/assets/logos/DATAPORT.svg"
-import xiaomi from "~/components/home/assets/companies/xiaomi.svg"
-import brainlab from "~/components/home/assets/companies/brainlab.svg"
-import bundesagentur from "~/components/home/assets/companies/bundesagentur.svg"
+import gorgias from "~/contents/customer-stories/gorgias-using-declarative-data-engineering-orchestration-with-kestra/logo.svg"
 
 const COMPANIES: {
     logo: ImageMetadata
@@ -17,20 +13,12 @@ const COMPANIES: {
     scale: number
     lift?: number
 }[] = [
-    {
-        logo: jpmorgan,
-        name: "JPMorgan Chase",
-        scale: 1.12,
-    },
+    { logo: jpmorgan, name: "JPMorgan Chase", scale: 1.12 },
     { logo: apple, name: "Apple", scale: 1, lift: 0.12 },
-    { logo: bloomberg, name: "Bloomberg", scale: 0.86 },
     { logo: amdocs, name: "Amdocs", scale: 0.9 },
-    { logo: tsystems, name: "T-Systems", scale: 0.86 },
     { logo: fila, name: "FILA", scale: 0.72 },
     { logo: dataport, name: "Dataport", scale: 1.9 },
-    { logo: xiaomi, name: "Xiaomi", scale: 0.95 },
-    { logo: brainlab, name: "Brainlab", scale: 1.1 },
-    { logo: bundesagentur, name: "Bundesagentur für Arbeit", scale: 1 },
+    { logo: gorgias, name: "Gorgias", scale: 1 },
 ]
 
 const height = (logo: ImageMetadata, scale: number) =>
@@ -67,7 +55,7 @@ const height = (logo: ImageMetadata, scale: number) =>
     }
 
     .rails {
-        padding: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
+        padding: 3rem clamp(1.5rem, 4vw, 3.5rem);
         border-inline: 1px solid var(--ks-border-primary);
 
         @include media-breakpoint-down(xl) {
@@ -75,27 +63,27 @@ const height = (logo: ImageMetadata, scale: number) =>
         }
 
         @include media-breakpoint-down(md) {
-            padding-block: 1.5rem;
+            padding-block: 2.25rem;
         }
     }
 
     ul {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        display: flex;
         align-items: center;
-        gap: 1.5rem 2rem;
-        max-width: 64rem;
-        margin: 0 auto;
+        justify-content: center;
+        gap: clamp(2rem, 5vw, 4.5rem);
+        margin: 0;
         padding: 0;
         list-style: none;
 
         @include media-breakpoint-down(lg) {
+            display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 2rem;
         }
 
-        @include media-breakpoint-down(md) {
+        @include media-breakpoint-down(sm) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 2.25rem 1.5rem;
         }
 
         > li {
