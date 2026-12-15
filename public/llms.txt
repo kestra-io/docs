@@ -683,7 +683,7 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Working Directory Task – Share Files Across Scripts](https://kestra.io/docs/scripts/working-directory.md)
 - [Read the Execution Context from Your Scripts](https://kestra.io/docs/scripts/execution-context.md)
 - [Security Automation in Kestra: SecOps, AppSec, and Network Security Plugins](https://kestra.io/docs/security-automation.md)
-- [Gate Deployments on Trivy Scan Findings in Kestra](https://kestra.io/docs/security-automation/trivy-scan-gate.md)
+- [Gate Deployments and Audit Clusters with Trivy in Kestra](https://kestra.io/docs/security-automation/trivy-scan-gate.md)
 - [Check Changes Against an OPA Policy in Kestra](https://kestra.io/docs/security-automation/opa-policy-check.md)
 - [Security Hardening for Kestra: Network and Process Isolation](https://kestra.io/docs/security-hardening.md)
 - [Task Runners in Kestra: Offload & Isolate Compute](https://kestra.io/docs/task-runners.md)

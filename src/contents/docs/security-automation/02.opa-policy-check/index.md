@@ -78,7 +78,7 @@ tasks:
 
 ## Check a change request
 
-This flow takes the change request as inputs, asks OPA for the `deny` messages of the `firewall.change` package, and fails when OPA returns any. When OPA returns none, the flow waits for a reviewer before applying the change:
+This flow takes the change request as inputs, asks OPA for the `deny` messages of the `firewall.change` package, and fails when OPA returns any, or when OPA has no such rule. When OPA returns none, the flow waits for a reviewer before applying the change:
 
 ```yaml
 id: check_firewall_change
@@ -103,9 +103,10 @@ tasks:
 
   - id: gate
     type: io.kestra.plugin.core.execution.Assert
-    errorMessage: "Policy denied the change: {{ outputs.check.result | join('; ') }}"
+    errorMessage: "{{ outputs.check.defined ? 'Policy denied the change: ' ~ (outputs.check.result | join('; ')) : 'OPA returned no result for firewall/change/deny. Check policyPath and that the policy is published.' }}"
     conditions:
-      - "{{ outputs.check.result | length == 0 }}"
+      - "{{ outputs.check.defined }}"
+      - "{{ (outputs.check.result ?? []) | length == 0 }}"
 
   - id: approve
     type: io.kestra.plugin.core.flow.Approval
@@ -119,10 +120,10 @@ tasks:
 outputs:
   - id: denial_reasons
     type: STRING
-    value: "{{ outputs.check.result | join('; ') }}"
+    value: "{{ (outputs.check.result ?? []) | join('; ') }}"
 ```
 
-`policyPath` is the path under OPA's `/v1/data` API: the package `firewall.change` and its rule `deny`, joined with slashes. The `result` output holds the rule's value, here the list of deny messages. The `denial_reasons` flow output joins them into one line, so an App can show them to the requester. Kestra sets flow outputs even when the execution fails.
+The `denial_reasons` flow output joins the deny messages into one line, so an App can show them to the requester. Kestra sets flow outputs even when the execution fails.
 
 The flow editor shows two warnings for this flow, `Missing property "url"` and `Incorrect type. Expected "Input document"`. Both are expected: the Policy adds `url` when the flow runs, and `input` is a JSON expression instead of a map, as explained in [Keep number types in the input](#keep-number-types-in-the-input). To see the `url` the Policy adds, open **Policies** in the editor and turn on **Mutation preview**:
 
@@ -143,6 +144,20 @@ Select **Review**, then **Approve**. A comment is only required to deny, because
 ![The Review dialog of the approve task, with a comment field and Deny and Approve buttons](./opa-approval-review.png)
 
 The `apply` task runs and logs who approved the change. In a real flow, replace it with the task that makes the change, for example the Palo Alto Networks or Fortinet policy tasks listed in [Security Automation](../index.mdx#network-security). Reviewers can also find the pending request on the [**Approvals**](../../07.enterprise/02.governance/approvals/index.md) page, where its timeline records who decided and when, and in the [audit logs](../../07.enterprise/02.governance/06.audit-logs/index.md).
+
+### How the check reads the policy
+
+`policyPath` tells `Evaluate` which value to ask OPA for. It's the package name with its dots replaced by slashes, followed by the rule name: the package `firewall.change` and its rule `deny` give `firewall/change/deny`. `Evaluate` sends the request to `/v1/data/firewall/change/deny` on the OPA server, with `input` as the request's input document.
+
+The `check` task's outputs depend on what OPA returns:
+
+| Case | `result` | `defined` |
+|---|---|---|
+| The policy denies the change | `["port 22 must not be open to the internet", "the change needs a CHG ticket"]` | `true` |
+| The policy allows the change | `[]` | `true` |
+| No rule at `policyPath`, for example a typo or a policy that was never published | Not set | `false` |
+
+A `deny contains msg` rule builds a set of messages, so `result` is empty when no rule matches, and the `gate` task lets the change through to review. When OPA has no rule at the path, it returns no `result` at all. The first condition of `gate` catches that case, so a mistyped `policyPath` stops the flow with a message that names the cause, instead of an error about a missing `result`. `outputs.check.response` holds OPA's full response, including `decision_id` when OPA logs decisions.
 
 ### Keep number types in the input
 
@@ -253,3 +268,5 @@ As a reviewer, click **Approve**. The App confirms `Port 443 is open from 10.0.0
 The OPA plugin also lists and deletes policies, and compiles a query with partial evaluation. See the [plugin documentation](/plugins/plugin-ee-opa) for every property.
 
 <!-- Live-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT, :8092) with plugin-ee-opa 1.3.5 against openpolicyagent/opa:latest on the compose network (http://docs-opa-test:8181 in the test, shown as http://opa:8181 here and masked in the mutation-preview screenshot). Namespace Policy opa-server (POST /api/v1/dev/namespaces/company.security/policies, x-yaml, 201) injected url into Upload and Evaluate (flows saved and ran without url). Results: default inputs denied with both messages; 10.0.0.0/8:443 CHG-1042 paused on approve, approved via POST .../actions/review?decision=APPROVE, apply logged "approved by"; 0.0.0.0/0:3389 CHG-7 denied for the port only (earlier run). Per-value map sent port as "22". read('firewall-change.rego') from a namespace file verified. Editor warnings observed as quoted. Not tested: token injection (test OPA had no auth), audit log entry. App re-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT) with openpolicyagent/opa:latest as alias opa: default request -> FAILURE layout with the denial_reasons flow output (flow outputs are set on failure); 10.0.0.0/8:443 CHG-1042 -> PAUSE layout with Inputs and ApprovalReview, Approve -> SUCCESS alert text as quoted. Task outputs aren't available in App block content (Application Error), hence the flow output. -->
+
+<!-- gate rework live-verified 2026-12-15 on EE develop (:8092, dev tenant) with plugin-ee-opa against openpolicyagent/opa:latest (alias opa), url set per task (token lacks POLICY). Wrong policyPath: Evaluate outputs {"defined":false,"response":{}}; the old gate already failed closed but with "Unable to find `result`"; the new gate fails with the defined message, denial_reasons renders empty. Denied and allowed outputs as in the table (captured with a Log of outputs.check | toJson). Allowed request passes the gate. Screenshots predate the change but show the same task ids. -->

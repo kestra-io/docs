@@ -34,7 +34,7 @@ Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
 | Plugin | What a flow can do | Starts a flow on |
 | --- | --- | --- |
 | [Aikido](/plugins/plugin-aikido) | List, export, snooze, and unsnooze open issues, scan repositories, containers, and domains, export SBOMs, list cloud assets, and get compliance reports | New open issues |
-| [Snyk](/plugins/plugin-snyk) | List issues | New critical issues |
+| [Snyk](/plugins/plugin-snyk) | List issues | New issues, optionally filtered by severity. One execution per polling interval (default 15 minutes), so a backlog is processed one issue per interval. |
 | [Trivy](/plugins/plugin-trivy) | Run Trivy CLI commands in a container, such as image scans (`trivy image`) and infrastructure-as-code scans (`trivy config`) | No trigger |
 | [GitGuardian](/plugins/plugin-gitguardian) | Scan content and sources for leaked secrets, manage secret incidents (assign, resolve, ignore, add notes), manage honeytokens, and read audit logs | New incidents, honeytoken events, audit logs, health checks |
 
@@ -45,7 +45,7 @@ Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
 | [Palo Alto Networks](/plugins/plugin-ee-paloalto) (EE) | Manage PAN-OS security policies and objects such as addresses, diff, apply, commit, and roll back configuration, and push from Panorama | No trigger |
 | [Fortinet](/plugins/plugin-ee-fortinet) (EE) | Manage FortiGate firewall policies and objects, diff, apply, and restore configuration, list sessions, and install FortiManager policy packages | No trigger |
 | [F5 BIG-IP](/plugins/plugin-ee-f5) (EE) | Manage nodes, pools, pool members, virtual servers, and monitors, and manage APM access policies, profiles, and user sessions | A node, pool, pool member, or virtual server reaching a given state, and new APM sessions |
-| [Cisco](/plugins/plugin-ee-cisco) (EE) | Manage Identity Services Engine endpoints, endpoint groups, and internal users, and manage IOS and IOS XE device configuration | Membership changes in an ISE endpoint identity group |
+| [Cisco](/plugins/plugin-ee-cisco) (EE) | Manage Identity Services Engine (ISE) endpoints, endpoint groups, internal users, network devices, and network device groups. Disconnect or reauthenticate ISE sessions to contain a device, and list policy sets and authorization rules. Manage IOS, IOS XE, and NX-OS device configuration | Membership changes in an ISE endpoint identity group, and running configuration changes on an NX-OS switch |
 | [Tufin](/plugins/plugin-ee-tufin) (EE) | Read SecureTrack devices, rules, zones, network objects, and revisions, and read SecureChange tickets | No trigger |
 | [Cloudflare](/plugins/plugin-cloudflare) | Create, list, and delete IP access rules, alongside DNS, cache, and Workers tasks | No trigger |
 
@@ -54,7 +54,7 @@ Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
 | Plugin | What a flow can do |
 | --- | --- |
 | [Open Policy Agent](/plugins/plugin-ee-opa) (EE) | Upload, list, and delete Rego policies, and evaluate or compile a policy against input data |
-| [Crypto](/plugins/plugin-crypto) | Encrypt, decrypt, and sign files with OpenPGP |
+| [Crypto](/plugins/plugin-crypto) | Encrypt files with OpenPGP, optionally signing them, and decrypt them |
 | [Splunk](/plugins/plugin-ee-splunk) (EE) | Search Splunk events and send events to Splunk |
 | [Log shipper](../07.enterprise/02.governance/logshipper/index.md) (EE) | Ship Kestra's own execution logs to a SIEM, such as [Splunk](../07.enterprise/02.governance/logshipper/index.md#splunk), [Graylog](../07.enterprise/02.governance/logshipper/index.md#graylog), or any SIEM that reads [Syslog in CEF format](../07.enterprise/02.governance/logshipper/index.md#syslog-cef) |
 
@@ -64,7 +64,7 @@ Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
 
 **Start a flow from your SIEM.** When the alert comes from Splunk, the Kestra Add-on for Splunk starts a flow from a saved search. See [Trigger Kestra flows from Splunk alerts](../15.how-to-guides/splunk-alert-trigger/index.md).
 
-**Gate a deployment on scan findings.** A flow in your release process runs Trivy, or reads open issues from Aikido or Snyk, and fails on critical findings. See [Gate deployments on Trivy scan findings](./01.trivy-scan-gate/index.md) for image and Terraform examples.
+**Gate a deployment on scan findings.** A flow in your release process runs Trivy, or reads open issues from Aikido or Snyk, and fails on critical findings. See [Gate deployments on Trivy scan findings](./01.trivy-scan-gate/index.md) for image and Terraform examples, and a weekly audit of every image running in a Kubernetes cluster with a report per team.
 
 **Track findings as tickets.** A flow opens a ticket in [Jira](/plugins/plugin-jira) or [ServiceNow](/plugins/plugin-servicenow) for each new finding. In the Enterprise Edition, a [Case](../07.enterprise/02.governance/cases/index.md) tracks the finding in Kestra and links to that ticket.
 
