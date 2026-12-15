@@ -7,7 +7,20 @@
                         {{ filteredStories.length }}
                         {{ filteredStories.length === 1 ? "story" : "stories" }}
                     </span>
-                    <div class="filters">
+                    <button
+                        type="button"
+                        class="filter-toggle"
+                        :aria-expanded="filtersOpen"
+                        aria-controls="story-filters"
+                        @click="filtersOpen = !filtersOpen"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M4 7h16M7 12h10M10 17h4" />
+                        </svg>
+                        Filters
+                        <span v-if="activeFilterCount" class="filter-badge">{{ activeFilterCount }}</span>
+                    </button>
+                    <div id="story-filters" class="filters" :class="{ 'is-open': filtersOpen }">
                         <select
                             v-model="activeIndustry"
                             class="filter-select"
@@ -139,15 +152,16 @@
     const activeUseCase = ref("")
     const activeCompanySize = ref("")
 
-    const hasActiveFilter = computed(
+    const filtersOpen = ref(false)
+
+    const activeFilterCount = computed(
         () =>
-            !!(
-                activeIndustry.value ||
-                activeRegion.value ||
-                activeUseCase.value ||
-                activeCompanySize.value
-            ),
+            [activeIndustry, activeRegion, activeUseCase, activeCompanySize].filter(
+                (filter) => filter.value,
+            ).length,
     )
+
+    const hasActiveFilter = computed(() => activeFilterCount.value > 0)
 
     function clearFilters() {
         activeIndustry.value = ""
@@ -214,16 +228,11 @@
 
     .filter-bar {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 1.5rem;
+        gap: 1rem 1.5rem;
         padding: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
-
-        @include media-breakpoint-down(md) {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 1rem;
-        }
     }
 
     .stories-count {
@@ -233,6 +242,52 @@
         color: var(--ks-content-primary);
     }
 
+    .filter-toggle {
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--ks-background-input);
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--ks-content-primary);
+        cursor: pointer;
+
+        svg {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        &[aria-expanded="true"],
+        &:hover {
+            border-color: var(--ks-content-link);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ks-border-active);
+            outline-offset: 2px;
+        }
+
+        @include media-breakpoint-down(md) {
+            display: inline-flex;
+        }
+    }
+
+    .filter-badge {
+        display: inline-grid;
+        place-items: center;
+        min-width: 1.25rem;
+        height: 1.25rem;
+        padding-inline: 0.25rem;
+        border-radius: 999px;
+        background: var(--ks-content-link);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
     .filters {
         display: flex;
         flex-wrap: wrap;
@@ -240,13 +295,28 @@
         justify-content: flex-end;
         gap: 0.75rem;
 
-        @include media-breakpoint-down(sm) {
+        @include media-breakpoint-down(xl) {
+            flex-basis: 100%;
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 0.5rem;
 
             .filter-select {
                 min-width: 0;
+            }
+
+            .filter-clear {
+                grid-column: 1 / -1;
+                justify-self: start;
+            }
+        }
+
+        @include media-breakpoint-down(md) {
+            display: none;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            &.is-open {
+                display: grid;
             }
         }
     }
