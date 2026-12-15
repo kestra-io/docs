@@ -6,6 +6,8 @@ metaTitle: "Canal Insurance & Kestra: First Notice of Loss From Any Data Source"
 metaDescription: Canal Insurance polls about 40 endpoints for accident signals on Kestra Enterprise, with workers inside its own network, and plans to move its legacy scheduled jobs onto the same platform.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
+logo: ./logo.svg
+logoIcon: ./icon.svg
 tasks:
   - io.kestra.plugin.core.trigger.Schedule
   - io.kestra.plugin.scripts.shell.Commands
