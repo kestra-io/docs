@@ -1,5 +1,5 @@
 ---
-title: Leroy Merlin France Runs Its Data Platform as a Service Every Squad Can Build On
+title: Leroy Merlin France Runs Kestra as a Service Every Squad Can Build Data Products On
 rank: 1
 description: Leroy Merlin France's data platform team offers Kestra as an internal service. Product squads build their own data products on one shared pattern, across more than 6,900 flows and 500 namespaces.
 metaTitle: "Leroy Merlin France & Kestra: A Data Platform Every Squad Can Build On"
@@ -81,7 +81,7 @@ Leroy Merlin France has run Kestra since 2020, self-hosted on its own Kubernetes
 - **A pipeline ships with a merge**, where it used to take days and four teams.
 - **Squads reuse one pattern**, so the platform team gets few requests for help.
 
-## Next: AI in the engineers' hands
+## AI in the engineers' hands
 
 Data engineers at Leroy Merlin France work with GitHub Copilot connected to the tools they use every day. The team also asks a language model for a first set of data quality indicators, then takes them to business teams to adjust, where it used to wait for the business to supply them.
 

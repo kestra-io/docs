@@ -1,5 +1,5 @@
 ---
-title: Dataport Builds Its Private Cloud and Runs Its Security Operations on One Self-Hosted Orchestrator
+title: Dataport's Cloud and Security Teams Each Run Their Own Kestra, Inside Dataport's Data Centers
 rank: 1
 description: Dataport, the IT provider for public administration in northern Germany, builds private-cloud provisioning and runs its security operations center on self-hosted Kestra Enterprise. The security team has its own installation, separate from the cloud platform team's.
 metaTitle: "Dataport & Kestra: Private Cloud and Security Operations on One Self-Hosted Orchestrator"
@@ -85,7 +85,7 @@ Both teams run Kestra Enterprise in Dataport's own data centers. The security te
 - **Private-cloud provisioning is built on the same orchestrator**, and other Dataport teams already use some of its flows.
 - **Two teams use one orchestrator** and keep their data apart on separate installations.
 
-## Next: more security work and Kestra 2
+## More security work, and Kestra 2
 
 The security team expects its volume to grow by about half as new task areas move from test to production. It plans to connect its threat intelligence platform and to move to Kestra 2.
 

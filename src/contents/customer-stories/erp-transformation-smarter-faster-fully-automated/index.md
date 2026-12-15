@@ -1,5 +1,5 @@
 ---
-title: Fila Keeps Its Online Shops and Its ERP in Sync Through Kestra
+title: Fila Runs 8 Million Kestra Executions a Month to Keep Its Shops and ERP in Sync
 rank: 1
 description: Fila runs the integrations between its product lifecycle system, its online shops and its ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 8 million executions a month.
 metaTitle: "Fila & Kestra: Online Shops and ERP in Sync, With Flows Built From the Schema"
@@ -84,7 +84,7 @@ Fila runs Kestra Enterprise, self-hosted.
 - **Four ERP environments run on one platform**, each in its own tenant.
 - **A failed execution is replayed once the data is fixed.**
 
-## Next: Kubernetes, the United States and AI
+## Kubernetes, the United States and AI
 
 Fila is moving its infrastructure to Kubernetes, and Kestra is one of the first services to go.
 

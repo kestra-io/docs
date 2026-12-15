@@ -83,7 +83,7 @@ USCCA chose Kestra and runs it on Kestra Cloud.
 - **Engineers with no programming background build pipelines.**
 - **Pipelines run end to end in under two hours**, down from four to six.
 
-## Next: every team and every agent on Kestra
+## Every team and every agent on Kestra
 
 USCCA plans to make Kestra the orchestration tool for the whole organization. A second team already builds in Kestra, and marketing technology joins next, so that every team works from the same data and member data stays safe.
 

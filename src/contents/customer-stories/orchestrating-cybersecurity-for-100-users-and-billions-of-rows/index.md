@@ -1,13 +1,9 @@
 ---
-title: Orchestrating Cybersecurity for 100 Users and Billions of Rows
+title: JPMorgan Chase Analysts Stopped Waiting for Engineering and Built Their Cybersecurity Workflows in Kestra
 rank: 1
-description: In under 3 months, JPMorgan Chase empowered 100+
-  users, ran thousands of API pulls weekly, and processed billions of rows
-  securely with Trino, dbt, and AWS thanks to Kestra.
-metaTitle: "JPMorgan Chase & Kestra: Orchestrating Cybersecurity for 100+ Users and Billions of Rows"
-metaDescription: In under 3 months, JPMorgan Chase empowered
-  100+ users, ran thousands of API pulls weekly, and processed billions of rows
-  securely with Trino, dbt, and AWS thanks to Kestra.
+description: JPMorgan Chase's cybersecurity division put 100+ users on Kestra in under three months, with thousands of API pulls a week and billions of rows processed through Trino, dbt and AWS.
+metaTitle: "JPMorgan Chase & Kestra: Cybersecurity Workflows for 100+ Users and Billions of Rows"
+metaDescription: JPMorgan Chase's cybersecurity division put 100+ users on Kestra in under three months, with thousands of API pulls a week and billions of rows processed through Trino, dbt and AWS.
 heroImage: ./hero.jpeg
 featuredImage: ./hero.jpeg
 logo: ./logo.svg
@@ -17,140 +13,90 @@ tasks:
   - io.kestra.plugin.jdbc.trino.Query
   - io.kestra.plugin.aws.cli.AwsCLI
   - io.kestra.plugin.dbt.cli.Build
-kpi1: |-
-  ##### Billions
-  of cybersecurity records processed
-kpi2: |-
-  ##### 100+
-  users empowered to run secure workflows
-kpi3: |-
-  ##### 4,000+
-  API pulls per week orchestrated 
-quote: For the first time, with Kestra, our analysts weren’t waiting for
-  engineering to catch up. They could define the workflows themselves. That
-  changed everything.
+kpi1: |
+  Billions
+  of rows processed
+  for fraud and threat intelligence
+kpi2: |
+  100+
+  users
+  defining workflows without Python
+kpi3: |
+  Under 3 months
+  to deliver
+  for the whole cybersecurity data lifecycle
+quote: For the first time, with Kestra, our analysts weren't waiting for engineering to catch up. They could define the workflows themselves. That changed everything.
 quotePerson: Product Owner
-quotePersonTitle: ""
+quotePersonTitle: Cybersecurity, JPMorgan Chase
 industry: Banking
 industry2: Investment
 headquarter: New York City, USA
 region: Americas
 companySize: "5,000+"
-solution: Helping power economic growth by creating opportunities for all through business and community investments, local collaborations and policy advocacy.
+solution: Threat intelligence and fraud detection data ingested, enriched, analyzed and distributed through one orchestration layer
 tagline: Global financial services and investment banking leader
 companyName: JPMorgan Chase
-useCase: Processing billions of cybersecurity records and 4,000+ weekly API pulls for 100+ JPMorgan Chase analysts fighting fraud and threat intelligence
+useCase: Threat intelligence and fraud detection data for 100+ analysts, product owners and engineers
 useCaseShort: Security Automation
-cta: "What would change if your cybersecurity workflows orchestrated billions of rows automatically—protecting your organization at financial-industry scale?"
+cta: "What would your analysts build if they did not have to wait for engineering?"
 logoScale: 1.3
+intro: JPMorgan Chase's cybersecurity division collects threat intelligence and fraud detection data for the whole bank. Its analysts and product owners now define those workflows themselves on Kestra.
 ---
 
-For **JPMorgan Chase**, protecting customers against fraud and malicious activity is not simply an IT challenge; **it is the backbone of trust**. As one of the world’s largest and most influential banks, the stakes could not be higher. Every day, billions of transactions pass through its systems, and behind each one is the constant threat of cyberattacks, fraud, and data breaches.
+## Threat intelligence for one of the world's largest banks
 
-Within JPMorgan Chase, the cybersecurity and technology division was given the responsibility to rethink how threat intelligence and fraud detection data were collected, enriched, analyzed, and disseminated across the enterprise. The mission was ambitious: **create a secure and scalable data orchestration environment** capable of supporting hundreds of users, dozens of external data sources, and multiple business-critical products, all under strict compliance rules and aggressive deadlines.
+JPMorgan Chase's cybersecurity and technology division was asked to rethink how threat intelligence and fraud detection data is collected, enriched, analyzed and distributed across the bank. The environment had to serve hundreds of users, dozens of outside data sources and several business-critical products, under strict compliance rules.
 
-> “We needed more than a workflow engine. We needed a backbone, something to move data seamlessly so our teams could focus on fighting fraud, not writing scripts.”, Cybersecurity Product Owner
-> 
+The division had more than 100 active users: product owners, analysts and engineers. Many were technical, and not all of them wrote Python. The bank set one rule for the orchestration layer: it should not depend on Python.
 
-## A Program in Motion
+## Dozens of feeds, billions of rows, no Python
 
-The division counted more than **100 active users**, split between product owners, analysts, and engineers. Many were highly technical, but not all were comfortable writing Python or maintaining custom code bases. JPMorgan Chase had made the directive clear: **the orchestration layer should not depend on Python**.
+The data came from two directions. Dozens of vendor feeds delivered millions of records a day on malicious domains, leaked credentials and dark web intelligence, some pulled every hour, some every six hours, some daily. Internal datasets held billions of rows of logs on suspicious transactions and user activity.
 
-The teams wanted a **middle ground** between no-code drag-and-drop interfaces and heavy code-first frameworks. They needed something expressive enough for engineers, yet accessible to cybersecurity specialists who worked closer to the data.
+The division already ran Trino for queries, dbt for transformations and AWS for infrastructure, with S3 for storage. It needed something to run them together, with role-based access for more than 100 users, credentials kept in AWS Secrets Manager, and an audit record of every execution. The bank also required a design that could move to its private cloud or another public cloud, with one hot environment running at all times and warm environments ready for failover.
 
-The challenge became clearer:
+> "If one pipeline breaks, the risk is measured in millions. Reliability wasn't optional, it was the entire point."
+>
+> **Engineering Lead**, JPMorgan Chase
 
-- **External APIs:** dozens of vendor feeds delivering millions of records daily (malicious domains, leaked credentials, dark web intelligence).
-- **Internal datasets:** billions of rows of logs on suspicious transactions and user activity.
-- **Scheduling needs:** some feeds pulled every hour, others every six hours, others daily.
+The teams had tried open-source orchestrators before. Some forced every workflow into Python. Others only covered specific automation tasks. Kestra's flows are declarative YAML that engineers can still extend.
 
-Their stack was already sophisticated:
+## Five stages in one workflow
 
-- **Trino** for querying massive datasets.
-- **dbt** for modeling and transformations.
-- **AWS** for infrastructure, with S3 as the storage layer.
+![How JPMorgan Chase's cybersecurity division uses Kestra: vendor feeds and internal logs are ingested, enriched with dbt, analyzed with Trino, stored in S3 and sent to products, dashboards and business units](./architecture.webp)
 
-What was missing was the **glue**. JPMorgan Chase needed something to orchestrate the ingestion of APIs, the transformation of data, and the dissemination of intelligence. And it had to be secure, resilient, and fast enough to handle thousands of workflows a week.
+The first alpha covered the full sequence:
 
-## The Challenge of Scale and Compliance
+- **Ingestion.** Hourly API pulls, declared in a flow where they used to be scripted.
+- **Enrichment.** dbt transformations add geolocation, categories and context to the raw feeds.
+- **Analysis.** Trino queries match suspicious activity against the logs.
+- **Storage.** Raw and curated datasets are pushed to S3.
+- **Dissemination.** Results go to dashboards, applications and outside partners.
 
-The cybersecurity and fraud detection workflows followed a clear sequence:
+## Delivered in under three months
 
-1. **Ingestion**: APIs, vendor feeds, and internal data sources.
-2. **Enrichment**: dbt transformations, cleansing, schema alignment.
-3. **Analysis**: Trino queries to detect anomalies or threats.
-4. **Storage**: secure long-term repositories, compliant with regulations.
-5. **Dissemination**: results routed to products, dashboards, or business units.
+- **100+ users define and run workflows** without relying on Python.
+- **Thousands of API pulls run every week**, with retries and monitoring.
+- **dbt models run every six hours** and enrich new data as it arrives.
+- **Pipeline turnaround dropped from minutes to seconds.**
+- **Product owners try new data sources** without waiting weeks for an engineer.
+- **Engineers write plugins** where they used to maintain scripts.
 
-Each stage required different technologies. The orchestration had to tie them together without slowing anyone down.
+## Every cyber automation on one platform
 
-The scale was daunting:
+The division plans to bring more teams, more feeds and more use cases onto Kestra.
 
-- **Millions of URLs and IPs** ingested from external feeds.
-- **Billions of rows** processed in internal datasets.
-- **Hundreds of ingestion jobs per day**, each needing retries, monitoring, and low latency.
+> "Pretty much all of our cyber automations and analytics jobs should eventually run through this platform. It's not just a tool, it's becoming part of how we work."
+>
+> **Cybersecurity team**, JPMorgan Chase
 
-And because this is **JPMorgan Chase**, security was paramount:
+## Kestra in the JPMorgan Chase cybersecurity stack
 
-- Role-Based Access Control (RBAC) for over 100 users.
-- Integration with **AWS Secrets Manager** to protect credentials.
-- Full **auditability** of every workflow execution.
-
-They also mandated a **multi-cloud strategy**. AWS was the first step, but the system needed to be ready for JPMorgan Chase’s private cloud and even future deployments on GCP or Azure. Disaster recovery requirements were uncompromising: at least one **hot** environment running continuously, with multiple **warm** environments ready for failover.
-
-> “If one pipeline breaks, the risk is measured in millions. Reliability wasn’t optional , it was the entire point.” , Engineering Lead
-> 
-
-## Building the Orchestration Layer
-
-The teams had tried open-source orchestrators before. Some were too **code-heavy**, forcing every workflow into Python. Others were too **rigid**, limited to specific automation tasks. JPMorgan Chase needed something in between: a **declarative, YAML-first approach** that remained extensible.
-
-That’s when **Kestra** entered the picture.
-
-For product owners and analysts, Kestra became the **“wizard behind the curtain”** , a system that handled ingestion, enrichment, analysis, and dissemination invisibly, without requiring Python. For engineers, it offered the flexibility to integrate with Trino, dbt, and internal APIs.
-
-The first alpha mapped directly to JPMorgan Chase’s milestones:
-
-- **Ingestion**: hourly API pulls, defined declaratively instead of scripted.
-- **Enrichment**: dbt transformations adding geolocation, categories, and context to raw feeds.
-- **Analysis**: Trino queries run through Kestra workflows to match suspicious activity against logs.
-- **Storage**: automated pushes to S3 for raw and curated datasets.
-- **Dissemination**: results routed to dashboards, apps, or external partners.
-
-The orchestration wasn’t just about technology , it was about people.
-
-- **Product owners** could experiment with new data sources without waiting weeks.
-- **Analysts** could run and test transformations independently.
-- **Engineers** could focus on higher-value tasks like writing plugins instead of maintaining brittle scripts.
-
-## Results and Impact
-
-Despite the complexity, the results were delivered in **under three months. Kestra** unified every stage of the cybersecurity data lifecycle while meeting compliance and resilience demands.
-
-The impact was measurable:
-
-- **100+ users empowered**: workflows defined and executed without relying on Python.
-- **Thousands of API pulls per week** executed reliably, with retries and monitoring.
-- **dbt models ran every 6 hours**, enriching new data continuously.
-- **Minutes reduced to seconds**: pipeline turnaround times dropped dramatically thanks to Trino + dbt orchestration.
-- **Data stored securely in S3**, satisfying compliance and audit requirements.
-- **Intelligence disseminated faster**, reaching fraud detection products and business units in near real-time.
-
-The cultural shift was just as significant as the technical one.
-
-> “For the first time, our analysts weren’t waiting for engineering to catch up. They could define the workflows themselves. That changed everything.”  Product Owner
-> 
-
-Product owners no longer had to rely on engineers to code ingestion jobs. Analysts could enrich and test data directly. Engineers could dedicate their time to extending the system, confident that the orchestration layer would keep running.
-
-## Looking Ahead
-
-The vision is to scale this orchestration backbone across **more divisions, more feeds, and more use cases**.
-
-The team summarized it best:
-
-> “Pretty much all of our cyber automations and analytics jobs should eventually run through this platform. It’s not just a tool , it’s becoming part of how we work.”
-> 
-
-For JPMorgan Chase, Kestra is the backbone of cybersecurity data.
-Fraud and threat detection decisions now run on reliable, compliant workflows that deliver intelligence at scale and on time.
+<div class="stack-row">
+<span class="stack-pill">Kestra</span>
+<span class="stack-pill">Trino</span>
+<span class="stack-pill">dbt</span>
+<span class="stack-pill">AWS</span>
+<span class="stack-pill">Amazon S3</span>
+<span class="stack-pill">AWS Secrets Manager</span>
+</div>
