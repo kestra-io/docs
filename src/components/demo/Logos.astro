@@ -40,7 +40,7 @@ const companyLogos = import.meta.glob<{ default: ImageMetadata }>(
                 src={logo}
                 alt={company.name}
                 class="brand-logo"
-                style={`--h: ${(height * (company.scale ?? 1)).toFixed(3)}rem; translate: 0 ${-(company.lift ?? 0)}rem`}
+                style={`--h: ${(height * company.scale).toFixed(3)}rem`}
             />
         )
         return (
