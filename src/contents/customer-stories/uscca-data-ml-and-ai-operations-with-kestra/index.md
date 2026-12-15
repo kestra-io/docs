@@ -51,7 +51,7 @@ The engineers build their own AI agents and do most of their work in Claude and 
 
 ## From fixed schedules to events
 
-Data used to move on fixed schedules, through scripts on a single EC2 server, Fivetran syncs and dbt models. Failures landed around 2 a.m., took about four hours to trace across systems, and left executives with stale reports. Airflow, tried first, needed Python engineers the team didn't have.
+Data used to move on fixed schedules, through scripts on a single EC2 server, Fivetran syncs and dbt models. Failures landed around 2 a.m., took about four hours to trace across systems, and left executives with stale reports. Another team at USCCA had tried Airflow, and it needed Python engineers the data team didn't have.
 
 > "If we had a bump in the night, it took a very long time to diagnose what that problem was to start everything back up. And it just wasn't sustainable long term."
 >
@@ -76,7 +76,7 @@ USCCA chose Kestra and runs it on Kestra Cloud.
 - **AI writes the pipelines, and they reach production.** The team took a graph network it had built over four months and promoted it through Claude and kestractl, opening Kestra once.
 - **A model ships to production in an hour**, down from weeks, and only after it passes UAT and its thresholds.
 - **Data scientists release their own models.**
-- **Engineers with no programming background build pipelines.**
+- **A junior engineer with no programming background built pipelines** during the proof of concept.
 - **Pipelines run end to end in under two hours**, down from four to six.
 
 ## Every team and every agent on Kestra

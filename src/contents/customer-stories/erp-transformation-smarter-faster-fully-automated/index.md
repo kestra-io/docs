@@ -1,9 +1,9 @@
 ---
 title: Fila Generates Its ERP Integrations From the Database Schema, With Kestra Running Them
 rank: 1
-description: Fila runs the integrations between its product lifecycle system, its online shops and its ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 8 million executions a month.
+description: Fila runs the integrations between its product lifecycle system, its online shops and its ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 7 million executions a month.
 metaTitle: "Fila & Kestra: Online Shops and ERP in Sync, With Flows Built From the Schema"
-metaDescription: Fila runs the integrations between its product lifecycle system, online shops and ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 8 million executions a month.
+metaDescription: Fila runs the integrations between its product lifecycle system, online shops and ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 7 million executions a month.
 heroImage: ./hero.jpeg
 featured: true
 featuredImage: ./hero.jpeg
@@ -76,9 +76,9 @@ Fila runs Kestra Enterprise, self-hosted.
 
 **Every run can be replayed.** Logs for every integration sit in one place, and a failed execution is replayed after the data is fixed.
 
-## Eight million executions a month
+## Seven million executions a month
 
-- **More than 8 million executions run each month**, up from 2.5 million.
+- **More than 7 million executions run each month**, up from 2.5 million.
 - **Integration flows are generated from the schema.**
 - **Online shops in Korea and Hong Kong feed the ERP through Kestra.**
 - **Four ERP environments run on one platform**, each in its own tenant.
@@ -88,7 +88,7 @@ Fila runs Kestra Enterprise, self-hosted.
 
 Fila is moving its infrastructure to Kubernetes, and Kestra is one of the first services to go.
 
-The Shopify integration for the United States comes next, along with the ERP rollout there and a move to Kestra 2. Fila also wants more people on the platform, and plans to use Kestra's AI Copilot so that people without a development background can build flows.
+The Shopify integration for the United States comes next, along with a move to Kestra 2. Fila also wants more people on the platform, and plans to use Kestra's AI Copilot so that people without a development background can build flows.
 
 ## Kestra in the Fila stack
 

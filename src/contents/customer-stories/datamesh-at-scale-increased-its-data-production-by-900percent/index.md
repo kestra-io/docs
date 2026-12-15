@@ -19,7 +19,7 @@ tasks:
 kpi1: |
   One namespace
   for each use case
-  more than 500, each owned by a squad
+  more than 500 in production
 kpi2: |
   One custom task
   for all ingestion
@@ -77,9 +77,9 @@ Leroy Merlin France has run Kestra since 2020, self-hosted on its own Kubernetes
 
 - **More than 6,900 flows run across more than 500 namespaces.**
 - **250+ engineers build their own data products** without waiting on a central team.
-- **135 different task types are in use**, from BigQuery and Cloud Storage to Oracle, SFTP and Power BI.
+- **About 130 different task types are in use**, from BigQuery and Cloud Storage to Oracle, SFTP and Power BI.
 - **A pipeline ships with a merge**, where it used to take days and four teams.
-- **Squads reuse one pattern**, so the platform team gets few requests for help.
+- **Squads reuse one pattern** for ingestion, defined by the platform team.
 
 ## AI in the engineers' hands
 

@@ -26,7 +26,7 @@ kpi2: |
 kpi3: |
   200 flows
   built by the security team
-  about 72,000 executions on an average day
+  about 72,000 executions on a typical day
 quote: It doesn't make sense to have two different automation engines in the same company.
 quotePerson: Security operations development team
 quotePersonTitle: Dataport
@@ -37,7 +37,7 @@ companySize: "501–5,000"
 solution: A security operations center where every analyst action is a flow, and private-cloud provisioning, each on its own self-hosted Kestra
 tagline: Government-owned IT service provider for German public administration
 companyName: Dataport
-intro: Dataport runs IT for public administration in northern Germany, and none of its data can leave its own data centers. Its security operations center built its analyst tool on top of Kestra flows and hosts its own Kestra. The cloud platform team builds its infrastructure provisioning on the same orchestrator.
+intro: Dataport runs IT for public administration in northern Germany, and its security data has to stay in its own data centers. Its security operations center built its analyst tool on top of Kestra flows and hosts its own Kestra. The cloud platform team builds its infrastructure provisioning on the same orchestrator.
 deployment: Self-hosted · Kestra Enterprise
 useCase: Security operations and private-cloud provisioning on self-hosted Kestra
 useCaseShort: Infrastructure & Security Operations
@@ -75,19 +75,19 @@ Both teams run Kestra Enterprise in Dataport's own data centers. The security te
 >
 > **DevOps lead, security operations**, Dataport (translated from German)
 
-**Evaluated on open source first.** The security team tested on the open-source edition for about a year, then moved to Enterprise for production. It names the release pace, built-in error handling and Prometheus monitoring among the reasons it chose Kestra.
+**Evaluated on open source first.** The security team tested on the open-source edition for about a year, then moved to Enterprise for production. The team says it likes how fast Kestra develops and its built-in error handling, and it monitors Kestra with Prometheus.
 
 ## 200 security flows in production
 
 - **The security operations center has built 200 flows** and has been in production since May.
-- **About 72,000 executions run on an average day** in security operations, with peaks of 7,500 in an hour.
+- **About 72,000 executions ran in a day** the team called fairly average, with a peak of 7,500 in one hour.
 - **Every analyst action runs as a flow.**
 - **Private-cloud provisioning is built on the same orchestrator**, and other Dataport teams already use some of its flows.
 - **Two teams use one orchestrator** and keep their data apart on separate installations.
 
 ## More security work, and Kestra 2
 
-The security team expects its volume to grow by about half as new task areas move from test to production. It plans to connect its threat intelligence platform and to move to Kestra 2.
+The security team expects its data volume to grow by about half as new task areas move from test to production. It plans to connect its threat intelligence platform and to move to Kestra 2.
 
 The team expects AI to come later, and only on infrastructure Dataport operates itself.
 
