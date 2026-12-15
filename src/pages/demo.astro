@@ -99,6 +99,9 @@ const quotes = [
     h1 {
         margin-bottom: 2rem;
         font-size: 3rem;
+        @include media-breakpoint-down(sm) {
+            font-size: 2.5rem;
+        }
         span {
             // force a return before this element and not after it
             &:before {
@@ -112,6 +115,22 @@ const quotes = [
     .demo-left {
         flex: 1;
         padding: 2rem;
+        @include media-breakpoint-down(lg) {
+            display: contents;
+            > * {
+                margin-inline: 2rem;
+            }
+            h1 {
+                margin-top: 2rem;
+            }
+            .list,
+            .shadow-card {
+                order: 1;
+            }
+            .shadow-card {
+                margin-bottom: 3rem;
+            }
+        }
         @include media-breakpoint-up(lg) {
             padding: 5%;
             border-right: 1px solid var(--ks-border-primary);
