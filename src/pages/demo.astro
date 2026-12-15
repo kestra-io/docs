@@ -58,13 +58,13 @@ const quotes = [
                                     friction points in your stack.
                                 </li>
                             </ul>
-                            <p class="shadow-card">
-                                Get a clear understanding of how Kestra fits
-                                your platform and a roadmap to solve your
-                                current orchestration headaches.
-                            </p>
                         </div>
                     </div>
+                    <p class="closing">
+                        Get a clear understanding of how Kestra fits your
+                        platform and a roadmap to solve your current
+                        orchestration headaches.
+                    </p>
                 </div>
             </div>
         </section>
@@ -85,11 +85,11 @@ const quotes = [
     }
 
     .rails {
-        padding-block: 4.5rem;
+        padding-top: 4.5rem;
         border-inline: var(--rule);
 
         @include media-breakpoint-down(lg) {
-            padding-block: 3rem;
+            padding-top: 3rem;
         }
 
         @include media-breakpoint-down(md) {
@@ -184,20 +184,23 @@ const quotes = [
         font-size: 1.15rem;
         list-style-type: disc;
         padding-left: 1.5rem;
-        margin: 2rem 0;
+        margin: 2rem 0 0;
 
-        li {
-            margin-bottom: 1.5rem;
+        li + li {
+            margin-top: 1.5rem;
         }
     }
 
-    .shadow-card {
+    .closing {
+        max-width: 52rem;
         margin: 0;
-        background-color: var(--ks-background-primary);
-        color: var(--ks-content-primary);
-        padding: 1rem 1.5rem;
-        border-radius: 0.5rem;
-        font-size: 1.15rem;
-        box-shadow: 0px 0px 15px var(--ks-shadows-light);
+        padding: 3.5rem var(--inset);
+        font-size: $font-size-lg;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+
+        @include media-breakpoint-down(lg) {
+            padding-block: 2.5rem;
+        }
     }
 </style>
