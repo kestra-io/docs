@@ -387,6 +387,27 @@ Set `requireImdsv2: true` to enforce session-token (IMDSv2) requests on the inst
 
 Secure Boot is not a runner property — choose an AMI that already has UEFI Secure Boot enabled via `amiId`.
 
+## Behind a proxy
+
+<!-- TODO(runtime test): verified against plugin-ee-aws#283 and plugin-aws-lib v1.2.1 source only; test behind an authenticated proxy once plugin-ee-aws releases it. -->
+
+If the Kestra Worker reaches AWS through a forward proxy, set the optional `proxy` property on the task runner. It routes every AWS call the runner makes from the worker through the proxy, including STS and the S3 file staging. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+Set `type` to `HTTP` and set `port`: the runner rejects `DIRECT` and `SOCKS` when `address` is set. `username` and `password` are optional, and the runner sends them with Basic authentication. Store them as secrets. With `proxy` set, the runner ignores the worker's JVM proxy properties and its `HTTP_PROXY` and `NO_PROXY` environment variables.
+
+Without `accessKeyId` and `secretKeyId`, the runner also fetches web identity credentials (EKS IRSA) through the proxy. Instance metadata and container credentials (EKS Pod Identity) are link-local and stay direct. Profile-based role assumption, SSO, and `credential_process` don't use `proxy`; set the worker's `-Dhttps.proxyHost` and `-Dhttps.proxyPort` JVM properties for them.
+
+The proxy applies only to calls made from the Kestra Worker. The instance reaches SSM and copies files to and from S3 with `aws s3` itself, so its subnet needs its own access (see `associatePublicIp` in [Key properties](#key-properties)).
+
 ## Key properties
 
 | Property | Required | Default | Description |
@@ -405,5 +426,6 @@ Secure Boot is not a runner property — choose an AMI that already has UEFI Sec
 | `completionCheckInterval` | No | `PT5S` | How often to poll SSM for command completion. Increase (e.g. `PT1M`) for long-running tasks to reduce API calls if you hit rate limits. |
 | `instanceReadyTimeout` | No | `PT5M` | Maximum time to wait for the instance and SSM Agent to become ready. |
 | `resume` | No | `true` | Reattach to an existing instance and command if the Kestra Worker restarts. |
+| `proxy` | No | — | HTTP proxy (`type`, `address`, `port`, `username`, `password`) for the AWS calls the runner makes from the worker. See [Behind a proxy](#behind-a-proxy). |
 
 For the full property reference, see the [plugin documentation](/plugins/plugin-ee-aws/aws-task-runners/io.kestra.plugin.ee.aws.runner.ec2).
