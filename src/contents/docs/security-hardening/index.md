@@ -148,7 +148,7 @@ Host matching is exact by default. The scheme and port must also match when spec
 - `https://api.example.com/v1/reports` matches `/v1/reports` and `/v1/reports/daily`, but not `/v1/reports-admin` or `/V1/reports`.
 - A request path that a server could read in more than one way never matches an allowed entry with a path, and always matches a denied entry with a path on the same host. This covers a `.` or `..` segment, a backslash, and a `%` that remains after the path is decoded. For example, `/50%25off` decodes to `/50%off`, so an allowed entry `https://shop.example.com/sales` rejects `https://shop.example.com/sales/50%25off`.
 - A denied entry reads a backslash as `/` and ignores repeated slashes, so `https://api.example.com/admin` also blocks `https://api.example.com//admin`.
-- Path parameters, such as `;x=1`, are part of the segment they follow for an allowed entry, and are ignored for a denied entry. An allowed entry `https://api.example.com/v1/reports` matches `/v1/reports/daily;x=1` but not `/v1/reports;x=1`, and a denied entry `https://api.example.com/admin` blocks `/admin;x=1`.
+- For an allowed entry, a path parameter such as `;x=1` stays part of the segment it follows, so `https://api.example.com/v1/reports` matches `/v1/reports/daily;x=1` but not `/v1/reports;x=1`. A denied entry ignores path parameters, so `https://api.example.com/admin` blocks `/admin;x=1`.
 
 **Wildcard subdomain matching**: prefix an entry with `*.` to match all subdomains of a hostname. Wildcards do not apply to IP addresses.
 
@@ -202,9 +202,9 @@ The Host header 'internal.example.com' does not match the host of the URI https:
 
 When a list is configured but the URI has no parseable host, the request is rejected rather than passing through silently.
 
-<!-- TODO(runtime test): path parameter and task proxy rules verified against kestra source only (a9a80ce812, b4479162ce on the release branch). Verify on the patch image. -->
+<!-- TODO(runtime test): path parameter rule (a9a80ce812) and the task proxy's resolved addresses against the denied list are verified against source only. Verify on the patch image. Task proxy allowed-list rejection, invalid address error, and an allowed authenticated proxy were live-verified on a kestra-ee develop image built 2026-12-13 (2026-12-15). -->
 
-**Task proxy**: when either list is set, the proxy that a task sets in `options.proxy` must pass the lists like a request URI, as `http://<address>:<port>`. With an allowed list, add an entry for the proxy, such as `http://proxy.example.com:3128`. When the proxy address is a hostname, its resolved addresses are also checked against the denied list. A proxy address that contains `@`, `/`, `?`, `#`, a backslash, or whitespace fails with:
+**Task proxy**: when either list is set, Kestra checks the proxy that a task sets in `options.proxy` against the lists as the URI `http://<address>:<port>`. With an allowed list, add an entry for the proxy, such as `http://proxy.example.com:3128`. When the proxy address is a hostname, Kestra also checks the addresses it resolves to against the denied list. A proxy address that contains `@`, `/`, `?`, `#`, a backslash, or whitespace fails with:
 
 ```
 The proxy address 'user@proxy.example.com' is not valid (options.proxy.address).
