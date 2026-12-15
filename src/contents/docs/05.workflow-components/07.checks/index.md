@@ -35,7 +35,7 @@ The following rules govern `when` expression evaluation:
 
 ## Where checks apply
 
-<!-- TODO(runtime test): entry points verified against kestra releases/v2.1.x source only (43df566cdc: WebhookService, McpToolService; ExecutionCreationService, ExecutionCommandMessageHandler for restart and replay; kestra-ee Apps CreateExecution). Verify the webhook 422 and the MCP tool error on a 2.1.1 image. -->
+<!-- TODO(runtime test): MCP tool calls, Apps, restart, and replay are verified against kestra releases/v2.1.x source only (43df566cdc: McpToolService; ExecutionCommandMessageHandler for restart and replay; kestra-ee Apps CreateExecution). Live-verified 2026-12-15 on the 2.1.x QA image kestra-ee-pr:13318: webhook BLOCK_EXECUTION returns 422 with the documented message and creates no execution, FAIL_EXECUTION creates a FAILED execution, and an unevaluatable check reports the condition without its cause. -->
 
 Kestra evaluates checks each time it creates an execution from inputs it receives, and when it runs an execution again:
 
