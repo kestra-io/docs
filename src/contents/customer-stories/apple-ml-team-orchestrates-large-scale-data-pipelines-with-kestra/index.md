@@ -1,5 +1,5 @@
 ---
-title: Apple's ML Team Replaced Airflow With Kestra So 200 Engineers Can Code on ML
+title: Apple's ML Team Feeds Its Models at App Store Scale, With Kestra Running the Pipelines
 rank: 1
 description: Apple's 200-engineer ML team replaced Airflow with Kestra to run the ETL pipelines that feed its ML platform from the App Store, Apple Music and device data.
 metaTitle: "Apple & Kestra: 200 ML Engineers on Declarative Data Pipelines"

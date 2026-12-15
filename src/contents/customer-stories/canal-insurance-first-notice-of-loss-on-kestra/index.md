@@ -1,5 +1,5 @@
 ---
-title: Canal Insurance Wants No Truck Accident to Go Unnoticed, and Kestra Collects the Signals
+title: Canal Insurance Goes Looking for Truck Accidents in Its Data, With Kestra Collecting Every Signal
 rank: 4
 description: Canal Insurance, a trucking insurer since 1939, built a first notice of loss system that accepts accident data from any source. It runs on Kestra, the first tool Canal chose for its data modernization.
 metaTitle: "Canal Insurance & Kestra: First Notice of Loss From Any Data Source"

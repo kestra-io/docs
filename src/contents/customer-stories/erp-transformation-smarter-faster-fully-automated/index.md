@@ -1,5 +1,5 @@
 ---
-title: Fila Runs 8 Million Kestra Executions a Month to Keep Its Shops and ERP in Sync
+title: Fila Generates Its ERP Integrations From the Database Schema, With Kestra Running Them
 rank: 1
 description: Fila runs the integrations between its product lifecycle system, its online shops and its ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 8 million executions a month.
 metaTitle: "Fila & Kestra: Online Shops and ERP in Sync, With Flows Built From the Schema"

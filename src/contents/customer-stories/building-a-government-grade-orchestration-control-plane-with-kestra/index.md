@@ -1,5 +1,5 @@
 ---
-title: Dataport's Cloud and Security Teams Each Run Their Own Kestra, Inside Dataport's Data Centers
+title: Dataport Automates Its Security Operations Center, With Kestra Behind Every Analyst Action
 rank: 1
 description: Dataport, the IT provider for public administration in northern Germany, builds private-cloud provisioning and runs its security operations center on self-hosted Kestra Enterprise. The security team has its own installation, separate from the cloud platform team's.
 metaTitle: "Dataport & Kestra: Private Cloud and Security Operations on One Self-Hosted Orchestrator"
