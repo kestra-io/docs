@@ -1,142 +1,106 @@
 ---
-title: Building a Government-Grade Orchestration Control Plane with Kestra
+title: Dataport Builds Its Private Cloud and Runs Its Security Operations on One Self-Hosted Orchestrator
 rank: 1
-description: How Dataport, Germany's public-sector IT services provider, standardized API-driven cloud orchestration on private cloud using Kestra.
-metaTitle: "Dataport & Kestra: Building a Government-Grade Orchestration Control Plane"
-metaDescription: How Dataport, Germany's public-sector IT services provider, standardized API-driven cloud orchestration on private cloud using Kestra.
+description: Dataport, the IT provider for public administration in northern Germany, builds private-cloud provisioning and runs its security operations center on self-hosted Kestra Enterprise. The security team has its own installation, separate from the cloud platform team's.
+metaTitle: "Dataport & Kestra: Private Cloud and Security Operations on One Self-Hosted Orchestrator"
+metaDescription: Dataport builds private-cloud provisioning and runs its security operations center on self-hosted Kestra Enterprise. The security team built 200 flows and runs about 72,000 executions a day.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
 logo: ./logo.svg
 logoDark: ./logo-dark.svg
 logoIcon: ./icon.svg
 tasks:
-  - io.kestra.plugin.ee.kubernetes.runner.Kubernetes
-  - io.kestra.plugin.kafka.Trigger
-  - io.kestra.plugin.core.http.Trigger
-  - io.kestra.plugin.scripts.python.Script
-  - io.kestra.plugin.scripts.shell.Script
-  - io.kestra.plugin.jdbc.postgresql.Trigger
-kpi1: |-
-  ##### 1 Control Plane
-  for private-cloud automation
-kpi2: |-
-  ##### 3 Weeks
-  to validate compliancy
-kpi3: |-
-  ##### 0 Dependency
-  fully self-hosted by design
-quote: Kestra gives us a modern orchestration platform we can run ourselves
-  without compromising on governance.
-quotePerson: Platform Architect
-quotePersonTitle: ""
+  - io.kestra.plugin.kafka.Produce
+  - io.kestra.plugin.core.http.Request
+  - io.kestra.plugin.scripts.shell.Commands
+  - io.kestra.plugin.core.trigger.Schedule
+  - io.kestra.plugin.git.SyncFlows
+kpi1: |
+  200
+  security flows
+  built by the security operations team
+kpi2: |
+  72,000
+  executions a day
+  on an average day in security operations
+kpi3: |
+  2 teams
+  on one orchestrator
+  cloud platform and security, each with its own Kestra
+quote: It doesn't make sense to have two different automation engines in the same company.
+quotePerson: Security operations development team
+quotePersonTitle: Dataport
 industry: Public Sector
 headquarter: Altenholz - Germany
 region: Europe
 companySize: "501–5,000"
-solution: Build a government-grade cloud service portal
+solution: Self-hosted orchestration for private-cloud provisioning and security operations, with a separate Kestra for each team
 tagline: Government-owned IT service provider for German public administration
 companyName: Dataport
-useCase: Building a fully self-hosted, auditable private-cloud control plane for Germany's public-sector IT services provider Dataport
-useCaseShort: Infrastructure Orchestration
-cta: "What would change if your public-sector cloud automation ran through a self-hosted orchestration control plane, built for governance, visibility, and scale?"
+intro: Dataport runs IT for public administration in northern Germany, and none of its data can leave its own data centers. Two of its teams now build on self-hosted Kestra Enterprise. The cloud platform team builds its infrastructure provisioning on it, and the security operations center runs its alert handling on it.
+deployment: Self-hosted · Kestra Enterprise
+useCase: Self-hosted orchestration for private-cloud provisioning and security operations
+useCaseShort: Infrastructure & Security Operations
+cta: What could your teams automate if the orchestrator ran entirely inside your own data center?
 logoScale: 1.3
 ---
 
-## The context
+## Public-sector IT that stays on its own infrastructure
 
-Dataport is one of Germany's leading public-sector IT services providers, designing, operating, and evolving shared digital platforms for federal states and government institutions across northern Germany.
+Dataport designs and operates shared digital platforms for federal states and government institutions across northern Germany. Its systems hold sensitive public data, so every tool it adopts has to run on Dataport's own infrastructure and leave an audit trail.
 
-As part of a broader cloud initiative, the team was building a **private cloud service portal**, a platform that would expose infrastructure services through APIs while meeting strict public-sector requirements.
+> "We need to have our security solutions on prem and it will be impossible for the next at least 10 years or so to put any of our data into cloud systems because it's quite sensitive data."
+>
+> **Security operations development team**, Dataport
 
-Automation was essential. But in this environment, automation must be **controlled, auditable, and self-hosted**. External SaaS platforms were not an option, and ad-hoc scripting could not meet governance expectations.
+## Two teams had outgrown their tools
 
-They needed an orchestration layer that could act as a **reliable control plane** for long-running infrastructure workflows.
+The cloud platform team was building a private cloud service portal that exposes infrastructure through APIs. Scripts and CI pipelines could start a provisioning job, but they could not show who triggered it, what ran, or how far it had got.
 
-## The tension: automation is required, but control cannot be delegated
+The security operations center was on a security automation product whose on-premises version kept falling behind its cloud version. The team reviewed general workflow engines and dedicated security suites. Kestra was on its shortlist when it learned the cloud platform team already ran it.
 
-The team faced a familiar public-sector dilemma.
+## One orchestrator, a separate Kestra for each team
 
-On one side, demand for cloud services was increasing. On the other, execution had to remain compliant with internal standards, security requirements, and operational boundaries between teams.
+Both teams run Kestra Enterprise in Dataport's own data centers. The security team hosts its own Kestra on its own servers, separate from the cloud platform team's, so it stays independent from the rest of the company in case of an incident.
 
-Script-based automation and CI pipelines could trigger actions, but they didn’t provide a clear answer to fundamental questions:
+![How Dataport uses Kestra: the cloud platform team and the security operations center each run their own self-hosted Kestra Enterprise, one for private-cloud provisioning and one for security alert handling](./architecture.webp)
 
-- Who triggered this?
-- What exactly ran?
-- How is progress tracked?
-- Where is the audit trail?
+**Private-cloud provisioning.** The first use case is provisioning virtual machines. An external system creates and tracks each request. Kestra runs the long-running provisioning workflow, publishes events to Kafka and reports state and results back. Flows are versioned in Git.
 
-Automation without visibility quickly becomes operational risk.
+**Security alert handling.** Flows collect alerts in batches every few minutes, extract the fields that matter, enrich them with threat intelligence, validate them against a schema and store them for analysts. From there, flows start the response.
 
+**The analyst tool is a screen on top of flows.** The security team built its own analyst front end. Every action an analyst takes in it runs as a Kestra flow.
 
-## Why Kestra
+> "The complete logic is implemented in Kestra. Our solution is basically just a display of the data and tunnels everything through to Kestra."
+>
+> **DevOps lead, security operations**, Dataport (translated from German)
 
-Kestra stood out because it aligned with how the organization already operates.
+**Evaluated on open source first.** The security team tested on the open-source edition for about a year, then moved to Enterprise for production. It names the release pace, built-in error handling and Prometheus monitoring among the reasons it chose Kestra.
 
-It can be **fully self-hosted**, deployed on **OpenShift**, and integrated with enterprise identity systems. Governance features like role-based access, separation between teams, and execution traceability are built in, not bolted on.
+## 200 security flows in production
 
-> “Being able to build and manage workflows directly in the UI, while keeping everything on our own infrastructure, was a key differentiator.”
-> 
-> 
-> *Platform Architect*
-> 
+- **The security operations center has built 200 flows** and has been in production since May.
+- **About 72,000 executions run on an average day** in security operations, with peaks of 7,500 in an hour.
+- **Every analyst action runs as a flow.**
+- **Private-cloud provisioning is built on the same orchestrator**, and other Dataport teams already use some of its flows.
+- **Two teams use one orchestrator** and keep their data apart on separate installations.
 
-Another decisive factor was usability. Workflows can be authored and evolved directly in the portal experience, reducing friction for platform teams while keeping execution controlled.
+## Next: more security work and Kestra 2
 
-Kestra provided a balance that was difficult to achieve with scripts or traditional CI tooling: **modern automation with enforceable governance**.
+The security team expects its volume to grow by about half as new task areas move from test to production. It plans to connect its threat intelligence platform and to move to Kestra 2.
 
-## The solution: a self-hosted orchestration control plane
+The team expects AI to come later, and only on infrastructure Dataport operates itself.
 
-Kestra was adopted as the orchestration layer for the private cloud platform.
+## Kestra in the Dataport stack
 
-The initial use case focuses on **API-driven VM provisioning**, but the architecture is designed to scale beyond a single workflow type. The team validated a pattern where:
+Dataport runs Kestra Enterprise, self-hosted. The cloud platform team runs it on OpenShift with Kafka for events, PostgreSQL as the backend, S3-compatible object storage and OIDC for identity. The security operations center runs its own instance on PostgreSQL, with flows on schedules and webhooks and monitoring in Prometheus.
 
-- An external system creates and tracks a request
-- Kestra orchestrates the long-running workflow
-- Execution state and results are reported back for traceability
-
-This keeps systems of record outside Kestra, while Kestra provides reliable execution, visibility, and control.
-
-Event-driven integration plays a central role as well, with Kafka treated as a foundational requirement for triggering and connecting workflows.
-
-## What they run on the platform
-
-Today, the platform is built around:
-
-- **API-driven orchestration workflows**
-- **Kafka-based event handling**
-- **Kubernetes-native execution on OpenShift**
-- **PostgreSQL** as the workflow backend
-- **S3-compatible internal object storage**
-- **OIDC-based enterprise identity integration**
-
-This setup allows workflows to scale safely while maintaining clear operational boundaries between teams and services.
-
-## The outcome: controlled automation that can grow
-
-The benefits are clear:
-
-- The organization now has a **single orchestration control plane** aligned with public-sector constraints.
-- Automation is **observable and traceable by default**, reducing operational ambiguity.
-- Platform teams can deliver new workflows without bypassing governance.
-- The foundation is in place to expand orchestration beyond VM provisioning without re-architecting later.
-
-Or as the team summarized the win:
-
-> “Kestra lets us move forward with cloud automation, while staying fully in control.”
-> 
-> 
-> *Platform Team*
-> 
-
----
-
-## What’s next
-
-After validating the core orchestration patterns, the team plans to extend Kestra to additional workflows within the private cloud platform.
-
-The long-term goal is clear: a **standardized orchestration control plane** that government teams can rely on for secure, auditable cloud operations.
-
-**What would change if your public-sector cloud automation ran through a self-hosted orchestration control plane, built for governance, visibility, and scale?**
-
-→ [Explore governed automation with Kestra.](https://kestra.io/demo)
-
+<div class="stack-row">
+<span class="stack-pill">Kestra Enterprise</span>
+<span class="stack-pill">OpenShift</span>
+<span class="stack-pill">Kafka</span>
+<span class="stack-pill">PostgreSQL</span>
+<span class="stack-pill">Git</span>
+<span class="stack-pill">Prometheus</span>
+<span class="stack-pill">OIDC</span>
+</div>
