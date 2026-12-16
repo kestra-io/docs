@@ -43,7 +43,7 @@
                                 <thead>
                                     <tr>
                                         <th class="rank">#</th>
-                                        <th>
+                                        <th class="contributor">
                                             <button
                                                 type="button"
                                                 class="sort"
@@ -58,7 +58,7 @@
                                             </button>
                                         </th>
                                         <th class="hide-md">League</th>
-                                        <th class="num">
+                                        <th class="num hide-sm">
                                             <button
                                                 type="button"
                                                 class="sort"
@@ -74,7 +74,7 @@
                                         </th>
                                         <th
                                             v-if="period !== 'season'"
-                                            class="num hide-md"
+                                            class="num hide-lg"
                                         >
                                             <button
                                                 type="button"
@@ -89,7 +89,7 @@
                                                 }}</span>
                                             </button>
                                         </th>
-                                        <th class="num hide-md">
+                                        <th class="num hide-lg">
                                             <button
                                                 type="button"
                                                 class="sort"
@@ -145,7 +145,7 @@
                                         >
                                             {{ position(row) }}
                                         </td>
-                                        <td>
+                                        <td class="contributor">
                                             <a
                                                 class="who"
                                                 :href="profileHref(row.login)"
@@ -184,12 +184,12 @@
                                                 {{ row.league }}
                                             </span>
                                         </td>
-                                        <td class="num">
+                                        <td class="num hide-sm">
                                             {{ formatNumber(row.merged) }}
                                         </td>
                                         <td
                                             v-if="period !== 'season'"
-                                            class="num hide-md"
+                                            class="num hide-lg"
                                         >
                                             <span
                                                 class="rate"
@@ -207,7 +207,7 @@
                                                 }}
                                             </span>
                                         </td>
-                                        <td class="num hide-md">
+                                        <td class="num hide-lg">
                                             {{ formatNumber(row.repos) }}
                                         </td>
                                         <td class="num xp">
@@ -512,6 +512,10 @@
             width: auto;
             margin: 0;
             padding: 0;
+
+            @include media-breakpoint-down(md) {
+                width: 100%;
+            }
         }
     }
 
@@ -565,7 +569,9 @@
         }
 
         @include media-breakpoint-down(md) {
-            width: 100%;
+            flex: 1;
+            width: auto;
+            min-width: 0;
         }
     }
 
@@ -733,12 +739,25 @@
 
     .who-text {
         display: grid;
+        min-width: 0;
         line-height: 1.3;
     }
 
     .handle {
+        @include media-breakpoint-down(sm) {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         font-weight: 600;
         color: var(--ks-content-primary);
+    }
+
+    .contributor {
+        @include media-breakpoint-down(sm) {
+            width: 100%;
+            max-width: 0;
+        }
     }
 
     .area {
@@ -1026,6 +1045,18 @@
 
     .hide-md {
         @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .hide-lg {
+        @include media-breakpoint-down(lg) {
+            display: none;
+        }
+    }
+
+    .hide-sm {
+        @include media-breakpoint-down(sm) {
             display: none;
         }
     }
