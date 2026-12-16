@@ -1,17 +1,19 @@
 <template>
-    <span
+    <img
         class="league-icon"
-        :style="{ width: `${size}px`, height: `${size}px` }"
+        :src="ART[league]"
+        :width="size"
+        :height="size"
+        alt=""
         aria-hidden="true"
-        v-html="ART[league]"
     />
 </template>
 
 <script setup lang="ts">
-    import rookie from "./assets/leagues/rookie.svg?raw"
-    import pro from "./assets/leagues/pro.svg?raw"
-    import expert from "./assets/leagues/expert.svg?raw"
-    import legend from "./assets/leagues/legend.svg?raw"
+    import rookie from "./assets/leagues/rookie.svg?url"
+    import pro from "./assets/leagues/pro.svg?url"
+    import expert from "./assets/leagues/expert.svg?url"
+    import legend from "./assets/leagues/legend.svg?url"
     import type { LeagueName } from "./types"
 
     withDefaults(defineProps<{ league: LeagueName; size?: number }>(), {
@@ -30,11 +32,5 @@
     .league-icon {
         display: block;
         flex-shrink: 0;
-
-        :deep(svg) {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
     }
 </style>
