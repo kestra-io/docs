@@ -362,10 +362,19 @@
                                         v-for="p in data.promoted.slice(0, 8)"
                                         :key="p.login"
                                     >
-                                        <LeagueIcon
-                                            :league="p.league"
-                                            :size="20"
-                                        />
+                                        <span class="promo-avatar">
+                                            <img
+                                                :src="`https://avatars.githubusercontent.com/${p.login}?s=64`"
+                                                alt=""
+                                                width="28"
+                                                height="28"
+                                                loading="lazy"
+                                            />
+                                            <LeagueIcon
+                                                :league="p.league"
+                                                :size="16"
+                                            />
+                                        </span>
                                         <a
                                             :href="profileHref(p.login)"
                                             >{{ p.login }}</a
@@ -921,6 +930,10 @@
         list-style: none;
     }
 
+    .promoted {
+        gap: 0.75rem;
+    }
+
     .trophy {
         display: grid;
         grid-template-columns: 3rem minmax(0, 1fr) auto;
@@ -1065,8 +1078,29 @@
     .promoted li {
         display: flex;
         align-items: center;
-        gap: 0.625rem;
+        gap: 0.75rem;
         font-size: $font-size-sm;
+
+        .promo-avatar {
+            position: relative;
+            flex: none;
+            width: 1.75rem;
+            height: 1.75rem;
+
+            img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                border-radius: 50%;
+                border: 1px solid var(--ks-border-primary);
+            }
+
+            :deep(.league-icon) {
+                position: absolute;
+                right: -0.375rem;
+                bottom: -0.25rem;
+            }
+        }
 
         a {
             font-weight: 600;
