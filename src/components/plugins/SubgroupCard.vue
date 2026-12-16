@@ -15,7 +15,7 @@
                 <div class="bottom-row">
                     <div class="left">
                         <p v-if="props.totalCount">{{ props.totalCount ?? 0 }} <span>Tasks</span></p>
-                        <p v-if="props.blueprintsCount">{{ props.blueprintsCount ?? 0 }} <span>Blueprints</span></p>
+                        <p v-if="props.blueprintsCount">{{ formatNumber(props.blueprintsCount) }} <span>Blueprints</span></p>
                     </div>
                     <ChevronRight />
                 </div>
@@ -49,6 +49,8 @@
     const emit = defineEmits<{
         (e: "navigate", url: string): void
     }>();
+
+    const formatNumber = new Intl.NumberFormat("en-US").format;
 
     const hrefWithDefault = computed(() => props.href === undefined
         ? `${props.routePath}/${slugify(props.text)}`

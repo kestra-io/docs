@@ -111,7 +111,6 @@ const tutorialVideoResults = allTutorialVideos
     canonical={category === ALL_NEWS ? "/blogs" : undefined}
     title="Kestra Blog: Orchestration Insights & Product Updates"
     description="Explore the Kestra Blog for the latest articles, product updates, engineering deep dives, and workflow orchestration insights."
-    headerClean
 >
     <PageShell>
         <section class="blog-hero">
@@ -135,7 +134,10 @@ const tutorialVideoResults = allTutorialVideos
             <PixelEdges left="cluster" right="tall" />
             <div class="container-xl">
                 <div class="rails">
-                    <SubscribeToNewsletter client:visible />
+                    <SubscribeToNewsletter
+                        client:visible
+                        buttonClass="btn-solid"
+                    />
                 </div>
             </div>
         </div>
@@ -267,7 +269,7 @@ const tutorialVideoResults = allTutorialVideos
             background: none;
         }
 
-        :global(section form .btn) {
+        :global(section form .btn-solid) {
             width: 100%;
             margin-top: 0.5rem;
         }

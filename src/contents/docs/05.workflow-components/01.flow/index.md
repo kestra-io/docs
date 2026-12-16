@@ -92,7 +92,7 @@ triggers:
 
 Every change to a flow creates a new revision. Kestra automatically manages revisions, similar to version control, and you can view them in the **Revisions** tab.
 
-**Save as draft** stages changes without affecting running executions. Draft revisions are not executed: any trigger or manual run falls back to the last published revision until you publish the draft. See [Draft revisions](../../06.concepts/03.revision/index.md#draft-revisions) for details.
+**Save draft** saves your changes as a draft revision without making them live, and **Publish** makes them live. Triggers, other flows, and the **Execute** button only run published revisions. See [Draft revisions](../../06.concepts/03.revision/index.md#draft-revisions) for details.
 
 ## Flow variable expressions
 

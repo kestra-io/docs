@@ -27,7 +27,7 @@ If you are upgrading directly from 1.0, the [LTS migration guide (1.0 → 1.3)](
 Before scheduling a maintenance window, run `kestra-migrate --check ./flows/` against your exported flows to classify the migration effort — automated-only or manual rewrites required. Then follow the [step-by-step tutorial](./00.migration-tutorial) for the full walkthrough with real command output from a live 1.3.5 → 2.0.0 run.
 
 :::alert{type="info"}
-The [`migrate-kestra-2`](https://github.com/kestra-io/agent-skills) Claude Code skill automates the assessment and rewrite steps interactively. It runs the pre-flight audit, steps through each `⚠ ✗` pattern with a YAML diff, and applies fixes with your confirmation. Install from `kestra-io/agent-skills`, open a Claude Code session in your flows directory, and say "migrate my Kestra flows to 2.0".
+The [`upgrading-instances`](../../develop-with-ai/03.agent-skills/index.md#upgrading-instances) agent skill automates the assessment and rewrite steps. It runs the pre-flight audit and writes an upgrade plan first. Once you accept the plan, it steps through each `⚠ ✗` pattern with a YAML diff and applies each fix after you confirm. Install it from `kestra-io/agent-skills`, open your coding agent in your flows directory, and ask: "Is my instance ready for Kestra 2.0? Plan it, then migrate."
 :::
 
 ## Before you start
@@ -141,6 +141,7 @@ Changes to deployment, Helm charts, and server configuration. Relevant primarily
 |---|---|---|
 | [Database migrations](./database-migrations) | OSS, EE | How to run the 2.0 schema migrations, including the upgrade sequence, Docker Compose and Kubernetes examples, and key scripts. |
 | [MySQL isolation level](./mysql-read-committed) | OSS, EE | Kestra now requires the `READ COMMITTED` transaction isolation level on MySQL. Set it on the MySQL server or the Kestra datasource before upgrading, or Kestra raises `Isolation level must be READ COMMITTED`. |
+| [Queue message protection](./queue-message-protection) | OSS, EE | Message protection is now on by default with a 1 MiB limit, under the new `kestra.queue.message-protection` key. Tasks whose outputs exceed the limit fail with `has exceeded the configured limit of 1048576`. Store large data in internal storage or raise the limit. |
 | [Helm gRPC worker-controller](./helm-grpc-worker-controller) | OSS, EE | Port 50051 is now exposed by default on all pods, and a dedicated controller deployment is added to the Helm chart. The `workerGroup.key` property is removed; migrate to `workerSelector.tags`. The `fallback` default changes from `WAIT` to `FAIL`. Review before upgrading. |
 | [Management endpoint hardening](./management-endpoint-hardening) | OSS, EE | Several management endpoints that were open without authentication in 1.x now require explicit opt-in. Review before upgrading in production. |
 
