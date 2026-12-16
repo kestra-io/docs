@@ -1,4 +1,4 @@
-title: "Who Owns This VM? Build an Inventory That Updates Itself"
+title: "Build an IT Inventory That Updates Itself"
 description: "Every platform team has a `do-not-delete`. Something running in your cloud account that nobody will admit to creating, and that nobody will delete because they cannot prove what depends on it."
 category: "Infrastructure"
 author: "Kestra"
