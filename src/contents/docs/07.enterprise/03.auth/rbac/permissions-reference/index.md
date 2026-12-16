@@ -170,8 +170,6 @@ KILL
 - `DELETE /api/v1/{tenant}/executions/kill/by-query`
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/interrupt` (interrupt a running task run)
 
-<!-- TODO(runtime test): kestra-ee#13166 verified against source only (kestra-ee releases/v2.1.x f38a23d7ab: ExecutionController.interruptTaskRun checks Action.KILL instead of Action.UPDATE; kestra Interrupt.vue already gates the button on KILL). Ships in the first 2.1 patch release. -->
-
 REPLAY
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/replay`
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/replay-with-inputs`
