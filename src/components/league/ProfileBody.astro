@@ -512,22 +512,22 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         color: var(--ks-content-primary);
         text-decoration: none;
 
-        &::after {
-            content: "";
-            position: absolute;
-            inset: 0;
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+
+            .ext {
+                opacity: 1;
+            }
         }
     }
 
     .ext {
         margin-left: 0.375rem;
         vertical-align: -0.05em;
-        fill: var(--ks-content-tertiary);
-        transition: fill 0.2s ease;
-
-        li:hover & {
-            fill: var(--ks-content-primary);
-        }
+        opacity: 0;
+        fill: var(--ks-content-secondary);
+        transition: opacity 0.2s ease;
     }
 
     .label {
