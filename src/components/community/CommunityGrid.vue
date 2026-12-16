@@ -101,8 +101,13 @@
         display: flex;
         flex-direction: column;
         gap: 32px;
-        padding-top: 90px;
-        padding-bottom: 140px;
+        padding: 7rem 0;
+        border-top: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(md) {
+            padding: 4.5rem 0;
+        }
+
         background: var(--ks-background-primary-inverse);
 
         .container {
@@ -119,6 +124,13 @@
             gap: 16px;
             position: relative;
             z-index: 1;
+
+            h2 {
+                font-size: clamp(2rem, 3.6vw, 3rem);
+                font-weight: 600;
+                letter-spacing: -0.02em;
+                line-height: 1.1;
+            }
 
             h2,
             p {

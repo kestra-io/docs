@@ -9,7 +9,7 @@ interface Props {
 const { ambassadorHref } = Astro.props
 
 const MASK =
-    "radial-gradient(ellipse 32% 42% at 50% 50%, rgba(0, 0, 0, 0.35) 30%, #000 100%)"
+    "radial-gradient(ellipse 50% 70% at 50% 55%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
 ---
 
 <section class="hero surface-dark" data-header-dark>
@@ -26,14 +26,14 @@ const MASK =
         <div class="actions">
             <a
                 href={ambassadorHref}
-                class="btn btn-primary"
+                class="btn-solid"
                 target="_blank"
                 rel="noopener"
             >
                 Join the Ambassadors Program
                 <Icon name="mdi:send" />
             </a>
-            <a href="/get-started" class="btn btn-secondary">
+            <a href="/get-started" class="btn-ghost">
                 Install Kestra Open Source
             </a>
         </div>
@@ -54,14 +54,12 @@ const MASK =
         position: relative;
         overflow: hidden;
         margin-top: -67px;
-        padding: calc(6.25rem + 67px) 0 6.25rem;
+        --pad: clamp(4rem, 7vw, 6.25rem);
+
+        padding: calc(var(--pad) + 67px) 0 var(--pad);
         color: #fff;
         text-align: center;
         background: #111114;
-
-        @include media-breakpoint-down(md) {
-            padding: calc(4rem + 67px) 0 4rem;
-        }
 
         .container {
             position: relative;
@@ -72,20 +70,32 @@ const MASK =
     }
 
     .eyebrow {
+        margin-bottom: 0.75rem;
         font-size: $font-size-sm;
-        font-weight: 700;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: $base-primary-300;
     }
 
     h1 {
         max-width: 9em;
         margin: 0 0 1.5rem;
-        font-size: clamp(2.75rem, 5vw, 4rem);
+        font-size: clamp(2.5rem, 5.2vw, 4.25rem);
         font-weight: 600;
-        letter-spacing: -0.02em;
-        line-height: 1.06;
+        letter-spacing: -0.03em;
+        line-height: 1.04;
         color: inherit;
         text-wrap: balance;
+
+        &::after {
+            content: "";
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+            background: #fe0071;
+        }
     }
 
     p {
@@ -101,12 +111,6 @@ const MASK =
         justify-content: center;
         gap: 1rem;
         margin-top: 2rem;
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.625rem;
-        }
 
         :global(svg) {
             width: 1rem;

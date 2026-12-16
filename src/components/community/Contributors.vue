@@ -116,11 +116,20 @@
 
 <style lang="scss" scoped>
     section {
-        padding: 7.5rem $rem-1;
+        padding: 7rem 0;
+        border-top: 1px solid var(--ks-border-primary);
         background: var(--ks-background-secondary);
+
+        @include media-breakpoint-down(md) {
+            padding: 4.5rem 0;
+        }
 
         h2 {
             margin-bottom: 3rem;
+            font-size: clamp(2rem, 3.6vw, 3rem);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
         }
     }
 
@@ -132,6 +141,8 @@
     }
 
     .contributors {
+        max-width: 66.75rem;
+        margin-inline: auto;
         height: 100%;
         max-height: 100%;
         overflow: hidden;
