@@ -1,6 +1,7 @@
 ---
 import LinkedIn from "vue-material-design-icons/Linkedin.vue"
 import Reddit from "vue-material-design-icons/Reddit.vue"
+import ContentCopy from "vue-material-design-icons/ContentCopy.vue"
 import TwitterX from "~/components/icons/TwitterXIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
@@ -434,19 +435,44 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                     href={href}
                                     target="_blank"
                                     rel="noopener"
-                                    aria-label={`Share on ${name}`}
-                                    title={`Share on ${name}`}
                                 >
-                                    <ShareIcon />
+                                    <ShareIcon title="" />
+                                    {name}
+                                    <span class="visually-hidden">
+                                        (opens in a new tab)
+                                    </span>
                                 </a>
                             ))
                         }
                     </div>
-                    <div class="readme">
-                        <span>Show it on your GitHub README</span>
-                        <code data-readme>{readmeBadge}</code>
-                        <button type="button" class="copy" data-copy-readme>
-                            Copy Markdown
+                    <div class="share-field">
+                        <span class="field-label">Profile link</span>
+                        <div class="field">
+                            <span class="field-value">
+                                {pageUrl.replace("https://", "")}
+                            </span>
+                            <button
+                                type="button"
+                                class="copy-icon"
+                                data-copy={pageUrl}
+                                aria-label="Copy profile link"
+                                title="Copy profile link"
+                            >
+                                <ContentCopy title="" />
+                            </button>
+                        </div>
+                    </div>
+                    <div class="share-field">
+                        <span class="field-label">Badge for your GitHub README</span>
+                        <div class="readme-preview" aria-hidden="true">
+                            <span>Kestra League</span>
+                            <span>
+                                {profile.league} · {formatNumber(profile.league_xp)} XP
+                            </span>
+                        </div>
+                        <button type="button" class="copy-md" data-copy={readmeBadge}>
+                            <ContentCopy title="" />
+                            <span data-copy-label>Copy Markdown</span>
                         </button>
                     </div>
                 </div>
@@ -458,24 +484,25 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 
 <script>
     function wireCopy() {
-        const button = document.querySelector<HTMLButtonElement>(
-            "[data-copy-readme]:not([data-wired])",
-        )
-        const code = document.querySelector<HTMLElement>("[data-readme]")
-        if (!button || !code) return
-        button.dataset.wired = "true"
-        button.addEventListener("click", async () => {
-            try {
-                await navigator.clipboard.writeText(code.textContent ?? "")
-                button.textContent = "Copied"
-            } catch {
-                const range = document.createRange()
-                range.selectNodeContents(code)
-                getSelection()?.removeAllRanges()
-                getSelection()?.addRange(range)
-                button.textContent = "Selected, press ⌘C"
-            }
-        })
+        document
+            .querySelectorAll<HTMLButtonElement>("[data-copy]:not([data-wired])")
+            .forEach((button) => {
+                button.dataset.wired = "true"
+                button.addEventListener("click", async () => {
+                    const label = button.querySelector("[data-copy-label]")
+                    try {
+                        await navigator.clipboard.writeText(button.dataset.copy!)
+                        button.classList.add("done")
+                        if (label) label.textContent = "Copied"
+                        setTimeout(() => {
+                            button.classList.remove("done")
+                            if (label) label.textContent = "Copy Markdown"
+                        }, 2000)
+                    } catch {
+                        if (label) label.textContent = "Copy failed"
+                    }
+                })
+            })
     }
 
     function wireFeed() {
@@ -964,67 +991,152 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
     }
 
     .share {
-        display: flex;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0.5rem;
     }
 
     .social {
-        display: grid;
-        place-items: center;
-        width: 2.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
         height: 2.5rem;
         border: 1px solid var(--ks-border-primary);
         border-radius: 0.5rem;
+        background: var(--ks-background-body);
+        font-size: $font-size-sm;
+        font-weight: 600;
         color: var(--ks-content-primary);
-        transition: border-color 0.2s ease;
+        text-decoration: none;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease;
 
         &:hover {
-            border-color: var(--ks-content-link);
-            color: var(--ks-content-link);
-        }
-
-        :global(svg) {
-            width: 1.125rem;
-            height: 1.125rem;
+            border-color: var(--ks-border-secondary);
+            background: var(--ks-background-secondary);
+            color: var(--ks-content-primary);
         }
 
         :global(.material-design-icon) {
             display: flex;
         }
-    }
 
-    .readme {
-        display: grid;
-        gap: 0.5rem;
-        margin-top: 1.25rem;
-        font-size: 0.8125rem;
-        color: var(--ks-content-tertiary);
-
-        code {
-            display: block;
-            padding: 0.625rem 0.75rem;
-            overflow-x: auto;
-            border: 1px solid var(--ks-border-primary);
-            border-radius: 0.375rem;
-            background: var(--ks-background-secondary);
-            white-space: nowrap;
-            font-size: 0.6875rem;
-            color: var(--ks-content-secondary);
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
         }
     }
 
-    .copy {
-        justify-self: start;
-        padding: 0.375rem 0.875rem;
+    .share-field {
+        display: grid;
+        gap: 0.5rem;
+        margin-top: 1.25rem;
+    }
+
+    .field-label {
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    .field {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        height: 2.5rem;
+        padding-left: 0.75rem;
         border: 1px solid var(--ks-border-primary);
-        border-radius: 0.375rem;
+        border-radius: 0.5rem;
+        background: var(--ks-background-secondary);
+    }
+
+    .field-value {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.8125rem;
+        color: var(--ks-content-secondary);
+    }
+
+    .copy-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 2.5rem;
+        height: 100%;
+        border: 0;
+        border-left: 1px solid var(--ks-border-primary);
+        background: none;
+        color: var(--ks-content-secondary);
+
+        &:hover,
+        &.done {
+            color: var(--ks-content-primary);
+        }
+
+        :global(.material-design-icon) {
+            display: flex;
+        }
+
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    .readme-preview {
+        display: flex;
+        justify-self: start;
+        border-radius: 0.25rem;
+        overflow: hidden;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        line-height: 1.75rem;
+        text-transform: uppercase;
+        color: #fff;
+
+        span {
+            padding: 0 0.625rem;
+            background: #555;
+        }
+
+        span + span {
+            background: #631bf3;
+        }
+    }
+
+    .copy-md {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        height: 2.5rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
         background: var(--ks-background-body);
         color: var(--ks-content-primary);
         font-size: $font-size-sm;
         font-weight: 600;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease;
 
         &:hover {
             border-color: var(--ks-border-secondary);
+            background: var(--ks-background-secondary);
+        }
+
+        :global(.material-design-icon) {
+            display: flex;
+        }
+
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
         }
     }
 

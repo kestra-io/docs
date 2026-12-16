@@ -59,6 +59,7 @@ export interface FeedItem {
     title: string
     day: string
     xp: number
+    area: string
     status: "scored" | "capped" | "no_score"
     reason: string
     security?: boolean
@@ -83,6 +84,7 @@ export interface Profile {
     first_merged: string | null
     repos: string[]
     streak_months: number
+    bugs: number
     pending: {
         repo: string
         number: number
