@@ -242,7 +242,6 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                                                     ? "Capped"
                                                                     : "No XP"}
                                                             </span>
-                                                            {whyNote(item)}
                                                         </span>
                                                     )}
                                                 </div>
@@ -257,13 +256,22 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                             </span>
                                             <span
                                                 class:list={["gain", item.status]}
-                                                title={
+                                                tabindex={
                                                     item.status === "scored"
                                                         ? undefined
-                                                        : `Worth +${item.xp} XP, not counted`
+                                                        : 0
                                                 }
                                             >
                                                 <PixelText text={`+${item.xp}`} />
+                                                {item.status !== "scored" && (
+                                                    <span class="tip" role="tooltip">
+                                                        <b>
+                                                            +{item.xp} XP not
+                                                            counted
+                                                        </b>
+                                                        {whyNote(item)}
+                                                    </span>
+                                                )}
                                             </span>
                                         </li>
                                     ))}
@@ -695,6 +703,8 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         &:not(.scored) {
             position: relative;
             color: var(--ks-content-tertiary);
+            cursor: help;
+            outline: none;
 
             &::after {
                 content: "";
@@ -702,6 +712,68 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                 inset: 50% -2px auto;
                 height: 2px;
                 background: currentColor;
+            }
+
+            &:hover,
+            &:focus-visible {
+                color: var(--ks-content-primary);
+
+                .tip {
+                    opacity: 1;
+                    transform: translateY(0);
+                    visibility: visible;
+                }
+            }
+        }
+    }
+
+    .tip {
+        position: absolute;
+        right: -0.5rem;
+        bottom: calc(100% + 0.625rem);
+        z-index: 2;
+        display: grid;
+        gap: 0.125rem;
+        width: max-content;
+        max-width: 16rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        background: #111114;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        text-align: left;
+        white-space: normal;
+        color: rgba(255, 255, 255, 0.75);
+        opacity: 0;
+        transform: translateY(4px);
+        visibility: hidden;
+        transition:
+            opacity 0.15s ease,
+            transform 0.15s ease,
+            visibility 0.15s;
+        pointer-events: none;
+
+        b {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: 1rem;
+            top: 100%;
+            border: 6px solid transparent;
+            border-top-color: #111114;
+        }
+
+        :global(html.dark) & {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #26262b;
+
+            &::after {
+                border-top-color: #26262b;
             }
         }
     }
