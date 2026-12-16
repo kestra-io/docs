@@ -9,10 +9,6 @@
                         root-href="/community/league#"
                     />
                     <div class="band-actions">
-                        <button type="button" class="xp-btn" data-open-xp>
-                            <PixelText text="XP" />
-                            How XP works
-                        </button>
                         <label class="search">
                             <Magnify class="search-icon" />
                             <input
@@ -348,10 +344,15 @@
                                 <p class="rail-note">
                                     Your league is set by your XP over the last
                                     12 months.
-                                    <a href="#how-xp" data-open-xp
-                                        >See how XP is scored</a
-                                    >
                                 </p>
+                                <button
+                                    type="button"
+                                    class="xp-btn"
+                                    data-open-xp
+                                >
+                                    <PixelText text="XP" />
+                                    How XP works
+                                </button>
                             </div>
                             <div v-if="data.promoted.length" class="rail-block">
                                 <div class="rail-head">
@@ -1005,11 +1006,10 @@
         font-size: 0.8125rem;
         color: var(--ks-content-tertiary);
 
-        a {
-            display: block;
-            margin-top: 0.25rem;
-            font-weight: 600;
-            color: var(--ks-content-link);
+        + .xp-btn {
+            justify-content: center;
+            width: 100%;
+            margin-top: 0.75rem;
         }
     }
 
@@ -1019,12 +1019,10 @@
         gap: 0.75rem;
 
         @include media-breakpoint-down(md) {
-            flex-wrap: wrap;
             width: 100%;
 
             .search {
-                flex: 1 1 12rem;
-                width: auto;
+                width: 100%;
             }
         }
     }
