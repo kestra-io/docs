@@ -110,7 +110,7 @@ Generate a GitOps pipeline that validates flows on every pull or merge request a
 - Moving from manual `kestractl` deploys to an automated pipeline
 
 **Covers:**
-- GitHub Actions, GitLab CI, and Jenkins templates. On GitHub, the skill installs `kestractl` directly by default, and offers the official Kestra actions only after it explains that they install `kestractl` through an unpinned script.
+- GitHub Actions, GitLab CI, and Jenkins templates. Each template has an install step for `kestractl` that you fill with your runner's method: a pinned release, checked against the release checksums, never a piped installer. On GitHub, the skill offers the official Kestra actions only after it explains that they install `kestractl` through an unpinned script.
 - One deploy job per environment, with production behind a manual gate: a GitHub Environment with required reviewers, a GitLab `when: manual` job, or a Jenkins `input` step
 - `kestractl` pinned to a release and checked against the release checksums
 - Credentials read from the CI secret store as `KESTRACTL_*` environment variables, with separate read-only credentials for pull request validation and a separate token per environment
@@ -255,7 +255,7 @@ Assess a VMware vRA and vRO estate for a move to Kestra, then convert the workfl
 - Converting vRO workflows into Kestra flows
 
 **Covers:**
-- Running a pinned release of the Migration Assistant on your export through `uvx`, so nothing is installed globally. The tool only reads the export and never connects to your systems.
+- Running a pinned release of the Migration Assistant on your export in an isolated `uv` tool environment, so nothing is installed globally. The tool only reads the export and never connects to your systems.
 - Running without a model first (`--no-model`) and checking the redaction report before any run that sends content to an external model
 - Showing the cost estimate before any model run and leaving the go-ahead to you. The tool starts billing without asking when its estimate is under its default limit, so the skill gets the estimate with a zero limit first.
 - Converting the workflows marked "convert" with `authoring-flows`, in wave order, validated against the live schema. Secrets from configuration elements become `secret()` references, never literals in a flow.
