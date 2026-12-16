@@ -66,7 +66,7 @@ A modern infrastructure tool must be built for automation. Look for a solution w
 
 ## The Best NetBox Alternatives for Network and Platform Teams
 
-Here are five leading alternatives to NetBox, each suited for different use cases, from pure orchestration to lightweight IPAM and enterprise-grade DCIM.
+Here are six alternatives to NetBox, each suited for different use cases, from pure orchestration to lightweight IPAM and enterprise-grade DCIM.
 
 ### 1. Kestra (Declarative Orchestration & NetBox Automation)
 
@@ -128,6 +128,14 @@ It's not a direct NetBox replacement, as it doesn't serve as a manually curated 
 
 **Best for:** Network operations teams that need a free, open-source tool to automatically discover, map, and inventory network devices.
 
+### 6. Cofferdam
+
+Cofferdam is a commercial DCIM and IPAM platform from the Australian company Trificta, available self-hosted or as a managed single-tenant instance. It covers racks, devices, cables, and IP space, with a focus on the physical layer: power drawn as a single-line diagram, fiber polarity checks on proposed cable routes, and, in the paid editions, thermal maps fed by SNMP probes.
+
+It imports most NetBox inventory and exposes a NetBox-compatible API, but that compatibility is described for IPAM only. Scripts that call NetBox's DCIM endpoints or rely on its plugins need testing before a switch. NetBox also has a much larger community and plugin ecosystem. The free Community edition is proprietary and, as of December 2026, limited to one site, 250 assets, and five users.
+
+**Best for:** Data center and comms room teams that want power, cabling, and cooling records next to their IPAM, and for whom an open-source license is not a requirement.
+
 ## Comparison of Top NetBox Alternatives
 
 | Tool | License | Core Focus | Automation Support | Best For |
@@ -137,6 +145,7 @@ It's not a direct NetBox replacement, as it doesn't serve as a manually curated 
 | **phpIPAM** | GPLv3 | IPAM | Basic (REST API) | Small teams needing simple IP tracking |
 | **Device42** | Commercial | DCIM, IPAM, ITAM | Good (API, Webhooks) | Enterprises needing auto-discovery |
 | **NetDisco** | BSD | Network Discovery | N/A (provides data for automation) | Discovering and inventorying network devices |
+| **Cofferdam** | Commercial (limited free edition) | DCIM & IPAM | Moderate (NetBox-compatible IPAM API, read-only GraphQL) | Data centers needing power and cabling detail |
 
 ## How to Choose the Right Tool for Your Network Stack
 
