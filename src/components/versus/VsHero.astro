@@ -49,17 +49,9 @@ const { kestraIcon, vsBadge, monograms } = Astro.props
 <script>
     let dispose: (() => void) | undefined
 
-    function wireHero() {
+    function wireCarousel() {
         dispose?.()
         dispose = undefined
-
-        const input =
-            document.querySelector<HTMLInputElement>("[data-vs-search]")
-        input?.addEventListener("input", () => {
-            window.dispatchEvent(
-                new CustomEvent("vs-search", { detail: input.value }),
-            )
-        })
 
         const carousel =
             document.querySelector<HTMLElement>("[data-vs-carousel]")
@@ -93,8 +85,17 @@ const { kestraIcon, vsBadge, monograms } = Astro.props
         sync()
     }
 
-    wireHero()
-    document.addEventListener("astro:page-load", wireHero)
+    document.addEventListener("input", (event) => {
+        const input = event.target
+        if (!(input instanceof HTMLInputElement)) return
+        if (!input.matches("[data-vs-search]")) return
+        window.dispatchEvent(
+            new CustomEvent("vs-search", { detail: input.value }),
+        )
+    })
+
+    wireCarousel()
+    document.addEventListener("astro:page-load", wireCarousel)
     document.addEventListener("astro:before-swap", () => {
         dispose?.()
         dispose = undefined

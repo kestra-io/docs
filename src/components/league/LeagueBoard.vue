@@ -141,14 +141,6 @@
                                                     arrow("xp")
                                                 }}</span>
                                             </button>
-                                            <button
-                                                type="button"
-                                                class="xp-help"
-                                                data-open-xp
-                                                aria-label="How XP works"
-                                            >
-                                                ?
-                                            </button>
                                         </th>
                                         <th
                                             v-if="period === 'month'"
@@ -183,15 +175,9 @@
                                                     width="32"
                                                     height="32"
                                                 />
-                                                <span class="who-text">
-                                                    <span class="handle">{{
-                                                        row.login
-                                                    }}</span>
-                                                    <span class="area">{{
-                                                        AREAS[row.area] ??
-                                                        "tools"
-                                                    }}</span>
-                                                </span>
+                                                <span class="handle">{{
+                                                    row.login
+                                                }}</span>
                                             </a>
                                         </td>
                                         <td class="hide-md">
@@ -422,13 +408,6 @@
         ["season", "Season"],
         ["all", "12 months"],
     ])
-    const AREAS: Record<string, string> = {
-        core: "core",
-        plugin: "plugins",
-        blueprint: "blueprints",
-        docs: "docs",
-        community: "community",
-    }
 
     type SortKey = "login" | "merged" | "rate" | "repos" | "xp"
 
@@ -793,16 +772,14 @@
         flex-shrink: 0;
     }
 
-    .who-text {
-        display: grid;
-        min-width: 0;
-        line-height: 1.3;
-    }
 
     .handle {
+        min-width: 0;
+
         @include media-breakpoint-down(sm) {
             overflow: hidden;
             text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         font-weight: 600;
@@ -816,10 +793,6 @@
         }
     }
 
-    .area {
-        font-size: 0.8125rem;
-        color: var(--ks-content-tertiary);
-    }
 
     .league {
         display: inline-flex;
@@ -1073,27 +1046,6 @@
         }
     }
 
-    .xp-help {
-        display: inline-grid;
-        place-items: center;
-        width: 1.125rem;
-        height: 1.125rem;
-        margin-left: 0.375rem;
-        padding: 0;
-        border: 1px solid var(--ks-border-secondary);
-        border-radius: 50%;
-        background: transparent;
-        color: var(--ks-content-tertiary);
-        font-size: 0.6875rem;
-        font-weight: 700;
-        line-height: 1;
-        vertical-align: middle;
-
-        &:hover {
-            border-color: var(--ks-content-link);
-            color: var(--ks-content-link);
-        }
-    }
 
     .promoted li {
         display: flex;

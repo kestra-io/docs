@@ -1,6 +1,6 @@
 ---
 import Github from "vue-material-design-icons/Github.vue"
-import Breadcrumb from "~/components/layout/Breadcrumb.vue"
+import ArrowLeft from "vue-material-design-icons/ArrowLeft.vue"
 import DarkHero from "./DarkHero.astro"
 import ProgressCard from "./ProgressCard.astro"
 import StatBand from "./StatBand.astro"
@@ -72,16 +72,10 @@ const facts = [
 ---
 
 <DarkHero compact>
-    <div class="crumbs">
-        <Breadcrumb
-            items={[
-                { label: "Home", href: "/" },
-                { label: "Community", href: "/community" },
-                { label: "Contributor League", href: "/community/league" },
-                { label: profile.login, href: "" },
-            ]}
-        />
-    </div>
+    <a class="back btn-ghost" href="/community/league">
+        <ArrowLeft title="" />
+        Back to the Board
+    </a>
     <div class="identity">
         <div class="portrait">
             <img
@@ -143,34 +137,13 @@ const facts = [
 </StatBand>
 
 <style lang="scss">
-    .crumbs {
-        --ks-content-primary: #fff;
-        --ks-content-secondary: rgba(255, 255, 255, 0.85);
-        --ks-content-tertiary: rgba(255, 255, 255, 0.6);
+    .back {
+        margin-bottom: 1.5rem;
 
-        margin-bottom: 1rem;
-
-        :global(nav.slug.slug) {
-            max-width: none;
-            margin-inline: 0;
-        }
-
-        :global(.breadcrumb) {
-            margin: 0;
-        }
-
-        @include media-breakpoint-down(md) {
-            :global(.breadcrumb-item:nth-child(-n + 2)) {
-                display: none;
-            }
-
-            :global(.breadcrumb-item:nth-child(3)) {
-                padding-left: 0;
-            }
-
-            :global(.breadcrumb-item:nth-child(3)::before) {
-                display: none;
-            }
+        :global(.material-design-icon),
+        :global(svg) {
+            width: 1.125rem;
+            height: 1.125rem;
         }
     }
 
