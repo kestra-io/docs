@@ -2,6 +2,7 @@
 import LinkedIn from "vue-material-design-icons/Linkedin.vue"
 import Reddit from "vue-material-design-icons/Reddit.vue"
 import ContentCopy from "vue-material-design-icons/ContentCopy.vue"
+import kestraMark from "./assets/kestra-mark-on-dark.svg?raw"
 import TwitterX from "~/components/icons/TwitterXIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
@@ -169,7 +170,7 @@ const shares = [
     },
 ]
 
-const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_League-${encodeURIComponent(`${profile.league} · ${profile.league_xp} XP`).replace(/-/g, "--")}-631bf3?style=for-the-badge)](${pageUrl})`
+const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_League-${encodeURIComponent(`${profile.league} · ${profile.league_xp} XP`).replace(/-/g, "--")}-631bf3?style=for-the-badge&labelColor=000000&logo=${encodeURIComponent(`data:image/svg+xml;base64,${Buffer.from(kestraMark).toString("base64")}`)})](${pageUrl})`
 ---
 
 <section class="profile-body">
@@ -471,9 +472,12 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                     <div class="share-field">
                         <span class="field-label">Badge for your GitHub README</span>
                         <div class="readme-preview" aria-hidden="true">
-                            <span>Kestra League</span>
                             <span>
-                                {profile.league} · {formatNumber(profile.league_xp)} XP
+                                <span class="mark" set:html={kestraMark} />
+                                Kestra League
+                            </span>
+                            <span>
+                                {profile.league} · {profile.league_xp} XP
                             </span>
                         </div>
                         <button type="button" class="copy-md" data-copy={readmeBadge}>
@@ -1154,13 +1158,22 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         text-transform: uppercase;
         color: #fff;
 
-        span {
+        > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
             padding: 0 0.625rem;
-            background: #555;
+            background: #000;
         }
 
-        span + span {
+        > span + span {
             background: #631bf3;
+        }
+
+        .mark :global(svg) {
+            display: block;
+            width: 0.875rem;
+            height: 0.875rem;
         }
     }
 
