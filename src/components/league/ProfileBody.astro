@@ -33,6 +33,12 @@ const monthLabel = (day: string) =>
     })
 
 const FEED_SHOWN = 25
+const MERGED_ICON =
+    "M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z"
+const EXTERNAL_ICON =
+    "M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"
+const ISSUE_ICON =
+    "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"
 
 const months = profile.feed.reduce<
     { label: string; start: number; items: FeedItem[] }[]
@@ -126,40 +132,73 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                                 undefined
                                             }
                                         >
-                                            <span class="date">
-                                                {shortDate(item.day)}
-                                            </span>
+                                            <svg
+                                                class:list={["kind", item.source]}
+                                                viewBox="0 0 16 16"
+                                                width="16"
+                                                height="16"
+                                                aria-hidden="true"
+                                            >
+                                                <path
+                                                    d={
+                                                        item.source === "pr"
+                                                            ? MERGED_ICON
+                                                            : ISSUE_ICON
+                                                    }
+                                                />
+                                            </svg>
                                             <div class="what">
-                                                <span class="title">
-                                                    {item.title || "(untitled)"}
-                                                </span>
-                                                <span class="where">
-                                                    {item.source === "bug" &&
-                                                        (item.security
-                                                            ? "security bug report · "
-                                                            : "bug report · ")}
+                                                <div class="line">
                                                     <a
+                                                        class="title"
                                                         href={itemHref(item)}
                                                         target="_blank"
                                                         rel="noopener"
                                                     >
-                                                        {item.repo}#{item.number}
+                                                        {item.title || "(untitled)"}
+<svg class="ext" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d={EXTERNAL_ICON} /></svg>
+<span class="visually-hidden">(opens on GitHub)</span>
                                                     </a>
-                                                </span>
-                                                {item.status !== "scored" && (
-                                                    <span class="why">
-                                                        {whyNote(item)}
+                                                    {item.security && (
+                                                        <span class="label security">
+                                                            security
+                                                        </span>
+                                                    )}
+                                                    <span class="label">
+                                                        {item.area}
                                                     </span>
-                                                )}
+                                                </div>
+                                                <div class="meta">
+                                                    <span>
+                                                        {item.repo}#{item.number}
+                                                    </span>
+                                                    <span>
+                                                        {item.source === "pr"
+                                                            ? `merged ${shortDate(item.day)}`
+                                                            : `bug report · ${shortDate(item.day)}`}
+                                                    </span>
+                                                    {item.status !== "scored" && (
+                                                        <span class="why">
+                                                            <span class="chip">
+                                                                {item.status ===
+                                                                "capped"
+                                                                    ? "Capped"
+                                                                    : "No XP"}
+                                                            </span>
+                                                            {whyNote(item)}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
-                                            <span class:list={["gain", item.status]}>
-                                                {item.status === "scored" ? (
-                                                    <PixelText text={`+${item.xp}`} />
-                                                ) : item.status === "capped" ? (
-                                                    "capped"
-                                                ) : (
-                                                    "no XP"
-                                                )}
+                                            <span
+                                                class:list={["gain", item.status]}
+                                                title={
+                                                    item.status === "scored"
+                                                        ? undefined
+                                                        : `Worth +${item.xp} XP, not counted`
+                                                }
+                                            >
+                                                <PixelText text={`+${item.xp}`} />
                                             </span>
                                         </li>
                                     ))}
@@ -418,9 +457,9 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 
         li {
             display: grid;
-            grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-            align-items: baseline;
-            gap: 1rem;
+            grid-template-columns: 1rem minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 0.75rem;
             position: relative;
             padding: 0.875rem var(--cell);
             border-bottom: 1px solid var(--ks-border-primary);
@@ -429,67 +468,133 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
             &:hover {
                 background: var(--ks-background-secondary);
             }
-
-            @include media-breakpoint-down(md) {
-                grid-template-columns: minmax(0, 1fr) auto;
-
-                .date {
-                    grid-column: 1 / -1;
-                }
-            }
         }
     }
 
-    .date {
-        font-size: 0.8125rem;
-        color: var(--ks-content-tertiary);
+    .kind {
+        margin-top: 0.2rem;
+
+        &.pr {
+            fill: #8250df;
+        }
+
+        &.bug {
+            fill: #1a7f37;
+        }
+
+        :global(html.dark) &.pr {
+            fill: #ab7df8;
+        }
+
+        :global(html.dark) &.bug {
+            fill: #3fb950;
+        }
     }
 
     .what {
         display: grid;
-        gap: 0.125rem;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    .line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.5rem;
         min-width: 0;
     }
 
     .title {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
         font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.4;
         color: var(--ks-content-primary);
+        text-decoration: none;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+        }
     }
 
-    .where {
-        font-size: 0.8125rem;
-        color: var(--ks-content-tertiary);
+    .ext {
+        margin-left: 0.375rem;
+        vertical-align: -0.05em;
+        fill: var(--ks-content-tertiary);
+        transition: fill 0.2s ease;
 
-        a {
-            color: var(--ks-content-secondary);
-            text-decoration: underline;
-            text-decoration-color: var(--ks-border-secondary);
-            text-underline-offset: 0.2em;
+        li:hover & {
+            fill: var(--ks-content-primary);
+        }
+    }
 
-            &::after {
-                content: "";
-                position: absolute;
-                inset: 0;
+    .label {
+        padding: 0 0.5rem;
+        border: 1px solid var(--ks-border-secondary);
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.375rem;
+        color: var(--ks-content-secondary);
+
+        &.security {
+            border-color: rgba(207, 34, 46, 0.4);
+            color: #cf222e;
+
+            :global(html.dark) & {
+                border-color: rgba(248, 81, 73, 0.4);
+                color: #f85149;
             }
         }
     }
 
-    .why {
+    .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0;
         font-size: 0.8125rem;
-        font-style: italic;
         color: var(--ks-content-tertiary);
+
+        > span + span::before {
+            content: "·";
+            margin: 0 0.4rem;
+        }
+    }
+
+    .why {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .chip {
+        padding: 0 0.4rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.25rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.125rem;
+        color: var(--ks-content-secondary);
     }
 
     .gain {
-        font-size: 0.8125rem;
-        white-space: nowrap;
-        color: var(--ks-content-tertiary);
+        margin-top: 0.2rem;
+        color: var(--ks-content-link);
 
-        &.scored {
-            color: var(--ks-content-link);
+        &:not(.scored) {
+            position: relative;
+            color: var(--ks-content-tertiary);
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 50% -2px auto;
+                height: 2px;
+                background: currentColor;
+            }
         }
     }
 
