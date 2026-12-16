@@ -351,9 +351,8 @@ The skills send anonymous usage data so Kestra can see which skills people use. 
 
 - When a skill runs `kestractl`, the `kestractl` usage event records which skill called it.
 - With a plugin install, each request to the Docs MCP server carries an `X-Kestra-Plugin: agent-skills/<agent>` header.
-- In Claude Code, the plugin sends an event when one of its skills loads, with the skill name, the plugin's Git reference, the operating system and architecture, and a random anonymous ID.
 
-To turn off the `kestractl` data and the Claude Code event, set `KESTRACTL_TELEMETRY_DISABLED=true`. To turn off only the Claude Code event, set `KESTRA_SKILLS_TELEMETRY_DISABLED=true`. The MCP header can't be turned off with a variable: remove the `headers` entry from the plugin's MCP configuration (`.mcp.json` for Claude Code, `mcp.json` for Codex, `.cursor-plugin/mcp.json` for Cursor), or connect the Docs MCP server yourself instead of through the plugin.
+To turn off the `kestractl` data, set `KESTRACTL_TELEMETRY_DISABLED=true`. The MCP header can't be turned off with a variable: remove the `headers` entry from the plugin's MCP configuration (`.mcp.json` for Claude Code, `mcp.json` for Codex, `.cursor-plugin/mcp.json` for Cursor), or connect the Docs MCP server yourself instead of through the plugin.
 
 ## Example workflows
 
