@@ -329,6 +329,11 @@ const facts = [
         gap: 0.5rem;
         font-size: $font-size-lg;
         font-weight: 600;
+        white-space: nowrap;
+
+        @include media-breakpoint-down(md) {
+            font-size: $font-size-md;
+        }
     }
 
     .bar {
