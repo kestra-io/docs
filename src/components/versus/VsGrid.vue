@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, computed, onMounted, onBeforeUnmount } from "vue"
+    import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue"
     import Tabs from "~/components/common/Tabs.vue"
     import { ALL_TOOLS, vsTabs, type VsCategory } from "./categories"
 
@@ -70,6 +70,15 @@
     const handleSearch = (e: Event) => {
         searchQuery.value = (e as CustomEvent<string>).detail ?? ""
     }
+
+    watch(activeCategory, (slug) => {
+        const { pathname, search } = window.location
+        window.history.replaceState(
+            window.history.state,
+            "",
+            slug === ALL_TOOLS ? pathname + search : `#/${slug}`,
+        )
+    })
 
     onMounted(() => {
         const hash = window.location.hash.replace(/^#\/?/, "")
