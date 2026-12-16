@@ -303,30 +303,32 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                                     <span>
                                                         {item.repo}#{item.number}
                                                     </span>
-                                                    <span>
-                                                        {item.source === "pr"
-                                                            ? `merged ${shortDate(item.day)}`
-                                                            : `bug report · ${shortDate(item.day)}`}
-                                                    </span>
-                                                    {item.status !== "scored" && (
-                                                        <span class="why">
-                                                            <span class="chip">
-                                                                {item.status ===
-                                                                "capped"
-                                                                    ? "Capped"
-                                                                    : "No XP"}
-                                                            </span>
+                                                    <span>{shortDate(item.day)}</span>
+                                                    <span class="chips">
+                                                        <span class="chip">
+                                                            {item.area}
                                                         </span>
-                                                    )}
+                                                        {item.security && (
+                                                            <span class="chip security">
+                                                                security
+                                                            </span>
+                                                        )}
+                                                    </span>
                                                 </div>
                                             </div>
                                             <span class="tags">
-                                                {item.security && (
-                                                    <span class="label security">
-                                                        security
-                                                    </span>
-                                                )}
-                                                <span class="label">{item.area}</span>
+                                                <span
+                                                    class:list={[
+                                                        "label",
+                                                        item.source === "pr"
+                                                            ? "merged-label"
+                                                            : "bug-label",
+                                                    ]}
+                                                >
+                                                    {item.source === "pr"
+                                                        ? "Merged"
+                                                        : "Bug report"}
+                                                </span>
                                             </span>
                                             <span
                                                 class:list={["gain", item.status]}
@@ -712,6 +714,26 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         color: var(--ks-content-tertiary);
     }
 
+    .merged-label.merged-label {
+        border-color: rgba(130, 80, 223, 0.4);
+        color: #8250df;
+
+        :global(html.dark) & {
+            border-color: rgba(171, 125, 248, 0.45);
+            color: #ab7df8;
+        }
+    }
+
+    .bug-label.bug-label {
+        border-color: rgba(26, 127, 55, 0.4);
+        color: #1a7f37;
+
+        :global(html.dark) & {
+            border-color: rgba(63, 185, 80, 0.45);
+            color: #3fb950;
+        }
+    }
+
     .review-label.review-label {
         border-color: rgba(154, 103, 0, 0.4);
         color: #9a6700;
@@ -738,16 +760,6 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         font-weight: 500;
         line-height: 1.375rem;
         color: var(--ks-content-secondary);
-
-        &.security {
-            border-color: rgba(207, 34, 46, 0.4);
-            color: #cf222e;
-
-            :global(html.dark) & {
-                border-color: rgba(248, 81, 73, 0.4);
-                color: #f85149;
-            }
-        }
     }
 
     .meta {
@@ -764,10 +776,9 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         }
     }
 
-    .why {
+    .chips {
         display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
+        gap: 0.25rem;
     }
 
     .chip {
@@ -778,6 +789,16 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         font-weight: 600;
         line-height: 1.125rem;
         color: var(--ks-content-secondary);
+
+        &.security {
+            border-color: rgba(207, 34, 46, 0.4);
+            color: #cf222e;
+
+            :global(html.dark) & {
+                border-color: rgba(248, 81, 73, 0.4);
+                color: #f85149;
+            }
+        }
     }
 
     .gain {
