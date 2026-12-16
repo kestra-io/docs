@@ -31,17 +31,31 @@ const ART_ID: Record<string, string> = {
     core: "core-contributor",
     "explorer-15": "cartographer",
 }
+const isEarned = (badge: Badge) => badge.earned_on !== null
 const badgeArt = (badge: Badge) =>
     BADGE_ART[
-        `./assets/badges/${ART_ID[badge.id] ?? badge.id}${badge.earned_on ? "" : "-locked"}.svg`
+        `./assets/badges/${ART_ID[badge.id] ?? badge.id}${isEarned(badge) ? "" : "-locked"}.svg`
     ]
 
-const badges = [...profile.badges].sort(
+const MERGED_TIERS = [250, 500]
+const merged = profile.badges.find((badge) => badge.id === "merged-100")
+const upcoming: Badge[] = merged
+    ? MERGED_TIERS.filter(
+          (min) => !profile.badges.some((badge) => badge.id === `merged-${min}`),
+      ).map((min) => ({
+          id: `merged-${min}`,
+          name: `${min} merged`,
+          min,
+          earned_on: merged.value >= min ? "" : null,
+          value: merged.value,
+      }))
+    : []
+const badges = [...profile.badges, ...upcoming].sort(
     (a, b) =>
-        Number(!a.earned_on) - Number(!b.earned_on) ||
+        Number(!isEarned(a)) - Number(!isEarned(b)) ||
         (b.earned_on ?? "").localeCompare(a.earned_on ?? ""),
 )
-const earnedCount = badges.filter((badge) => badge.earned_on).length
+const earnedCount = badges.filter(isEarned).length
 
 const monthLabel = (day: string) =>
     new Date(`${day.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString("en-GB", {
@@ -332,13 +346,15 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                         {
                             badges.map((badge) => (
                                 <li
-                                    class:list={["award", { off: !badge.earned_on }]}
+                                    class:list={["award", { off: !isEarned(badge) }]}
                                     title={badgeHelp(badge)}
                                 >
                                     <span class="art" set:html={badgeArt(badge)} />
                                     <b>{badge.name}</b>
-                                    {badge.earned_on ? (
-                                        <small>{shortDate(badge.earned_on)}</small>
+                                    {isEarned(badge) ? (
+                                        badge.earned_on && (
+                                            <small>{shortDate(badge.earned_on)}</small>
+                                        )
                                     ) : (
                                         <span
                                             class="meter"

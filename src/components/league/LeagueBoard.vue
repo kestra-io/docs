@@ -515,7 +515,7 @@
             --cell: 1.25rem;
         }
 
-        border-bottom: 1px solid var(--ks-border-primary);
+        border-block: 1px solid var(--ks-border-primary);
     }
 
     .rails {
