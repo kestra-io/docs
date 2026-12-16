@@ -208,6 +208,7 @@
         return getMeetingUrl(routing?.tier ?? tierFromEmployees(employees), {
             fallback: CONNOR_CLOUD_MEETING_LINK,
             territory: routing?.territory,
+            away: routing?.away,
         })
     }
 
