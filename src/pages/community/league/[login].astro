@@ -7,6 +7,7 @@ import ProfileHero from "~/components/league/ProfileHero.astro"
 import ProfileBody from "~/components/league/ProfileBody.astro"
 import league from "~/components/league/data/league.json"
 import { profiles } from "~/components/league/profiles"
+import { profileHref } from "~/components/league/types"
 import type { LeagueData, Profile } from "~/components/league/types"
 
 export const getStaticPaths = (() =>
@@ -22,6 +23,7 @@ const data = league as LeagueData
 <Layout
     title={`${profile.login} · Kestra Contributor League`}
     description={`${profile.login} is in the ${profile.league} league of the Kestra Contributor League with ${profile.league_xp} XP over the last 12 months.`}
+    image={`${profileHref(profile.login)}/card.png`}
     breadcrumbTitle={profile.login}
     headerClear
     headerOverDark
