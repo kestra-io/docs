@@ -640,6 +640,30 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
             &:hover {
                 background: var(--ks-background-secondary);
             }
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: 1rem minmax(0, 1fr) auto;
+                row-gap: 0.5rem;
+
+                .kind {
+                    grid-row: span 2;
+                }
+
+                .tags {
+                    grid-column: 2;
+                    grid-row: 2;
+                    justify-content: flex-start;
+                }
+
+                .gain {
+                    grid-column: 3;
+                    grid-row: 1;
+                }
+
+                .ext {
+                    display: none;
+                }
+            }
         }
     }
 
