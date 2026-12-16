@@ -366,6 +366,20 @@ tasks:
             - https://elastic.example.com:9200
 ```
 
+If the Kestra Worker reaches Elasticsearch through a forward proxy, add a `proxy` block under `connection`. `type` must be `HTTP` (`SOCKS` isn't supported), and `port` is required. The proxy `username` and `password` are sent only to the proxy, and the `basicAuth` credentials never are. Use `https://` hosts so the requests go through a `CONNECT` tunnel: with an `http://` host, the proxy can read the `Authorization` header.
+
+```yaml
+connection:
+  hosts:
+    - https://elastic.example.com:9200
+  proxy:
+    type: HTTP
+    address: proxy.example.com
+    port: 3128
+    username: "{{ secret('PROXY_USERNAME') }}"
+    password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
 ### New Relic
 
 This example exports logs to [New Relic](https://newrelic.com/platform):
@@ -447,6 +461,20 @@ tasks:
           hosts:
             - "http://localhost:9200/"
         indexName: "logs"
+```
+
+If the Kestra Worker reaches OpenSearch through a proxy, add a `proxy` block under `connection`. `type` is `HTTP` or `SOCKS`, and `port` is required. The `basicAuth` credentials are never sent to the proxy, and with an `HTTP` proxy, `username` and `password` authenticate to the proxy only. `address` takes a bare host name or IP address, without a scheme, credentials, or path. Prefer `https://` hosts: with an `http://` host, the proxy can read the requests, including the `Authorization` header.
+
+```yaml
+connection:
+  hosts:
+    - https://opensearch.example.com:9200
+  proxy:
+    type: HTTP
+    address: proxy.example.com
+    port: 3128
+    username: "{{ secret('PROXY_USERNAME') }}"
+    password: "{{ secret('PROXY_PASSWORD') }}"
 ```
 
 ### OpenTelemetry
