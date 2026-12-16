@@ -2,7 +2,6 @@
 import LinkedIn from "vue-material-design-icons/Linkedin.vue"
 import Reddit from "vue-material-design-icons/Reddit.vue"
 import TwitterX from "~/components/icons/TwitterXIcon.vue"
-import LeagueIcon from "./LeagueIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
     formatNumber,
@@ -11,7 +10,6 @@ import {
     type Badge,
     type FeedItem,
     type LeagueData,
-    type LeagueName,
     type Profile,
 } from "./types"
 
@@ -23,7 +21,74 @@ interface Props {
 const { data, profile } = Astro.props
 const { caps } = data
 const PENDING_SHOWN = 10
-const TIERS: LeagueName[] = ["Rookie", "Pro", "Expert", "Legend"]
+const GLYPHS: Record<string, string[]> = {
+    "first-pr": [
+        "...#...",
+        "..###..",
+        "#######",
+        ".#####.",
+        "..###..",
+        ".##.##.",
+        "##...##",
+    ],
+    core: [
+        "#...##.",
+        "#..##..",
+        "#.##...",
+        "###....",
+        "#.##...",
+        "#..##..",
+        "#...##.",
+    ],
+    explorer: [
+        "..###..",
+        ".#...#.",
+        "#...#.#",
+        "#..#..#",
+        "#.#...#",
+        ".#...#.",
+        "..###..",
+    ],
+    "explorer-15": [
+        "..###..",
+        ".#####.",
+        ".##.##.",
+        ".#####.",
+        "..###..",
+        "...#...",
+        "...#...",
+    ],
+    "bug-hunter": [
+        "#.....#",
+        ".#.#.#.",
+        "..###..",
+        "#######",
+        "..###..",
+        ".#####.",
+        "#.###.#",
+    ],
+    steady: [
+        "...#...",
+        "..##...",
+        "..###..",
+        ".####.#",
+        ".######",
+        "###.###",
+        ".#####.",
+    ],
+}
+
+const glyphCells = (id: string) =>
+    (GLYPHS[id] ?? []).flatMap((row, y) =>
+        [...row].flatMap((cell, x) => (cell === "#" ? [[x, y]] : [])),
+    )
+
+const badges = [...profile.badges].sort(
+    (a, b) =>
+        Number(!a.earned_on) - Number(!b.earned_on) ||
+        (b.earned_on ?? "").localeCompare(a.earned_on ?? ""),
+)
+const earnedCount = badges.filter((badge) => badge.earned_on).length
 
 const monthLabel = (day: string) =>
     new Date(`${day.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString("en-GB", {
@@ -220,24 +285,58 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 
             <aside class="rail">
                 <div class="block">
-                    <h2>Badges</h2>
+                    <h2>
+                        Badges
+                        <span>
+                            {earnedCount} of {badges.length} earned
+                        </span>
+                    </h2>
                     <ul class="badges">
                         {
-                            profile.badges.map((badge, i) => (
+                            badges.map((badge) => (
                                 <li
-                                    class:list={["badge", { off: !badge.earned_on }]}
+                                    class:list={["award", { off: !badge.earned_on }]}
                                     title={badgeHelp(badge)}
                                 >
-                                    <LeagueIcon
-                                        league={TIERS[Math.min(Math.floor(i / 3), 3)]}
-                                        size={30}
-                                    />
+                                    <span class="glyph">
+                                        {GLYPHS[badge.id] ? (
+                                            <svg
+                                                viewBox="0 0 7 7"
+                                                width="21"
+                                                height="21"
+                                                shape-rendering="crispEdges"
+                                                aria-hidden="true"
+                                            >
+                                                {glyphCells(badge.id).map(([x, y]) => (
+                                                    <rect
+                                                        x={x}
+                                                        y={y}
+                                                        width="1"
+                                                        height="1"
+                                                    />
+                                                ))}
+                                            </svg>
+                                        ) : (
+                                            <PixelText text={String(badge.min)} />
+                                        )}
+                                    </span>
                                     <b>{badge.name}</b>
-                                    <small>
-                                        {badge.earned_on
-                                            ? `earned ${shortDate(badge.earned_on)}`
-                                            : `${Math.min(badge.value, badge.min)} of ${badge.min}`}
-                                    </small>
+                                    {badge.earned_on ? (
+                                        <small>{shortDate(badge.earned_on)}</small>
+                                    ) : (
+                                        <span
+                                            class="meter"
+                                            role="img"
+                                            aria-label={`${Math.min(badge.value, badge.min)} of ${badge.min}`}
+                                        >
+                                            <i
+                                                style={`width:${Math.round((Math.min(badge.value, badge.min) / badge.min) * 100)}%`}
+                                            />
+                                            <small>
+                                                {Math.min(badge.value, badge.min)}/{badge.min}
+                                            </small>
+                                        </span>
+                                    )}
                                 </li>
                             ))
                         }
@@ -652,17 +751,18 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         list-style: none;
     }
 
-    .badge {
+    .award {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         justify-items: center;
+        align-content: start;
+        gap: 0.375rem;
         min-width: 0;
-        white-space: normal;
-        gap: 0.25rem;
-        padding: 0.875rem 0.5rem;
+        padding: 0.875rem 0.5rem 0.75rem;
         border: 1px solid var(--ks-border-primary);
         border-radius: 0.5rem;
         background: var(--ks-background-body);
+        white-space: normal;
         text-align: center;
         cursor: help;
 
@@ -675,15 +775,60 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 
         small {
             font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
             color: var(--ks-content-tertiary);
         }
 
-        &.off > :global(*) {
-            opacity: 0.45;
+        &.off {
+            border-style: dashed;
+            background: none;
+
+            b {
+                color: var(--ks-content-secondary);
+            }
+
+            .glyph {
+                background: none;
+                color: var(--ks-content-tertiary);
+            }
+        }
+    }
+
+    .glyph {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--ks-background-secondary);
+        color: var(--ks-content-link);
+
+        svg {
+            display: block;
+            fill: currentColor;
+        }
+    }
+
+    .meter {
+        display: grid;
+        gap: 0.25rem;
+        width: 100%;
+        padding: 0 0.25rem;
+
+        &::before {
+            content: "";
+            grid-area: 1 / 1;
+            height: 0.25rem;
+            border-radius: 99px;
+            background: var(--ks-border-primary);
         }
 
-        &.off :global(.league-icon) {
-            filter: grayscale(1);
+        i {
+            grid-area: 1 / 1;
+            height: 0.25rem;
+            border-radius: 99px;
+            background: var(--ks-content-tertiary);
         }
     }
 
