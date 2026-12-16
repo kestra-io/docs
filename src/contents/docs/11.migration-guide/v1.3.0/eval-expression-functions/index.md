@@ -38,4 +38,4 @@ The same error appears when the function is called through `render()`, for examp
 
 Nothing changes for your flows. To test an expression that calls one of these functions, run it in a flow, for example with a [Log](/plugins/core/log/io.kestra.plugin.core.log.log) task, and check the task's output or logs.
 
-<!-- TODO(runtime test): verified from source only (kestra releases/v1.3.x backport + kestra-ee backport, both in v1.3.52); run the four expressions on Debug Expression against a v1.3.52 image, then remove this marker. -->
+<!-- TODO(runtime test): verified from source only (kestra releases/v1.3.x backport + kestra-ee backport, both in v1.3.52); run http(), subflow() and credential() on Debug Expression against a v1.3.52 image, then remove this marker. -->
