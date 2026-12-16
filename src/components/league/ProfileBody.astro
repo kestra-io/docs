@@ -8,7 +8,9 @@ import proArt from "./assets/leagues/pro.svg?raw"
 import expertArt from "./assets/leagues/expert.svg?raw"
 import legendArt from "./assets/leagues/legend.svg?raw"
 import PixelText from "./PixelText.vue"
-import Share from "~/components/common/Share.vue"
+import Linkedin from "vue-material-design-icons/Linkedin.vue"
+import Reddit from "vue-material-design-icons/Reddit.vue"
+import TwitterXIcon from "~/components/icons/TwitterXIcon.vue"
 import {
     formatNumber,
     profileHref,
@@ -54,11 +56,16 @@ const upcoming: Badge[] = merged
           value: merged.value,
       }))
     : []
-const badges = [...profile.badges, ...upcoming].sort(
-    (a, b) =>
-        Number(!isEarned(a)) - Number(!isEarned(b)) ||
-        (b.earned_on ?? "").localeCompare(a.earned_on ?? ""),
+const catalog = [...profile.badges]
+catalog.splice(
+    catalog.findIndex((badge) => badge.id === "merged-100") + 1,
+    0,
+    ...upcoming,
 )
+const badges = [
+    ...catalog.filter(isEarned),
+    ...catalog.filter((badge) => !isEarned(badge)),
+]
 const earnedCount = badges.filter(isEarned).length
 
 const monthLabel = (day: string) =>
@@ -173,6 +180,30 @@ const cardStats = [
 
 const pageUrl = `https://kestra.io${profileHref(profile.login)}`
 const shareText = `I'm in the ${profile.league} league of the Kestra Contributor League with ${formatNumber(profile.league_xp)} XP${profile.season ? `, ranked #${profile.season.rank} in Season ${data.season.id}` : ""}. Come contribute to Kestra, the open-source orchestration platform!`
+
+const SOCIALS = [
+    {
+        label: "X",
+        Icon: TwitterXIcon,
+        href: (text: string) =>
+            `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(pageUrl)}`,
+    },
+    {
+        label: "LinkedIn",
+        Icon: Linkedin,
+        href: (text: string) =>
+            `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${text} ${pageUrl}`)}`,
+    },
+    {
+        label: "Reddit",
+        Icon: Reddit,
+        href: (text: string) =>
+            `https://www.reddit.com/submit?url=${encodeURIComponent(pageUrl)}&title=${encodeURIComponent(text)}`,
+    },
+]
+
+const badgeShareText = (badge: Badge) =>
+    `I earned the ${badge.name} badge in the Kestra Contributor League. Come contribute to Kestra, the open-source orchestration platform!`
 
 const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_League-${encodeURIComponent(`${profile.league} · ${profile.league_xp} XP`).replace(/-/g, "--")}-631bf3?style=for-the-badge&labelColor=000000&logo=${encodeURIComponent(`data:image/svg+xml;base64,${Buffer.from(kestraMark).toString("base64")}`)})](${pageUrl})`
 ---
@@ -388,11 +419,35 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                             badges.map((badge) => (
                                 <li
                                     class:list={["award", { off: !isEarned(badge) }]}
-                                    tabindex="0"
+                                    tabindex={isEarned(badge) ? undefined : "0"}
                                 >
                                     <span class="tip" role="tooltip">
                                         {badgeHelp(badge)}
                                     </span>
+                                    {isEarned(badge) && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                class="award-hit"
+                                                aria-expanded="false"
+                                                aria-label={`Share the ${badge.name} badge`}
+                                                data-badge-share
+                                            />
+                                            <span class="badge-share">
+                                                <span class="badge-share-label">Share on</span>
+                                                {SOCIALS.map(({ label, Icon, href }) => (
+                                                    <a
+                                                        href={href(badgeShareText(badge))}
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                        aria-label={`Share on ${label}`}
+                                                    >
+                                                        <Icon title="" />
+                                                    </a>
+                                                ))}
+                                            </span>
+                                        </>
+                                    )}
                                     <span class="art" set:html={badgeArt(badge)} />
                                     <b>{badge.name}</b>
                                     {isEarned(badge) ? (
@@ -504,8 +559,20 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                             </span>
                         </button>
                     </div>
-                    <div class="share-field socials">
-                        <Share title={shareText} url={pageUrl} titleText="Share on" />
+                    <div class="share-field">
+                        <span class="field-label">Share on</span>
+                        <div class="social-links">
+                            {SOCIALS.map(({ label, Icon, href }) => (
+                                <a
+                                    href={href(shareText)}
+                                    target="_blank"
+                                    rel="noopener"
+                                    aria-label={`Share on ${label}`}
+                                >
+                                    <Icon title="" />
+                                </a>
+                            ))}
+                        </div>
                     </div>
                     <div class="share-field">
                         <span class="field-label">Profile link</span>
@@ -692,7 +759,41 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         })
     }
 
+    function closeBadgeShares(except?: Element | null) {
+        document.querySelectorAll(".award.open").forEach((award) => {
+            if (award === except) return
+            award.classList.remove("open")
+            award
+                .querySelector("[data-badge-share]")
+                ?.setAttribute("aria-expanded", "false")
+        })
+    }
+
+    function wireBadgeShare() {
+        document
+            .querySelectorAll<HTMLButtonElement>(
+                "[data-badge-share]:not([data-wired])",
+            )
+            .forEach((button) => {
+                button.dataset.wired = "true"
+                button.addEventListener("click", () => {
+                    const award = button.closest(".award")!
+                    closeBadgeShares(award)
+                    const open = award.classList.toggle("open")
+                    button.setAttribute("aria-expanded", String(open))
+                })
+            })
+    }
+
+    document.addEventListener("click", (event) => {
+        if (!(event.target as Element).closest(".award")) closeBadgeShares()
+    })
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeBadgeShares()
+    })
+
     function wireAll() {
+        wireBadgeShare()
         wireCopy()
         wireFeed()
         wireDownload()
@@ -1225,6 +1326,40 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
             color: var(--ks-content-tertiary);
         }
 
+        &:not(.off) {
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+
+            &:hover {
+                border-color: var(--ks-border-secondary);
+            }
+        }
+
+        &:nth-child(3n + 1) .badge-share {
+            left: 0;
+            transform: none;
+        }
+
+        &:nth-child(3n) .badge-share {
+            left: auto;
+            right: 0;
+            transform: none;
+        }
+
+        &.open {
+            z-index: 4;
+            border-color: var(--ks-content-link);
+
+            .tip {
+                opacity: 0 !important;
+                visibility: hidden !important;
+            }
+
+            .badge-share {
+                display: flex;
+            }
+        }
+
         &.off {
             border-style: dashed;
             background: none;
@@ -1233,6 +1368,53 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                 color: var(--ks-content-secondary);
             }
         }
+    }
+
+    .award-hit {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding: 0;
+        border: 0;
+        border-radius: inherit;
+        background: none;
+        cursor: pointer;
+    }
+
+    .badge-share {
+        position: absolute;
+        top: calc(100% + 0.375rem);
+        left: 50%;
+        z-index: 3;
+        display: none;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        background: #111114;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        transform: translateX(-50%);
+        white-space: nowrap;
+
+        a {
+            display: flex;
+            color: #ffffff;
+
+            &:hover {
+                color: #b48cff;
+            }
+        }
+
+        :global(.material-design-icon),
+        :global(svg) {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+    }
+
+    .badge-share-label {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
     }
 
     .art {
@@ -1497,11 +1679,26 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         margin-top: 2rem;
     }
 
-    .socials :global(.title) {
-        margin-bottom: 0.75rem;
-        font-size: 0.8125rem;
-        font-weight: 400;
-        color: var(--ks-content-tertiary);
+    .social-links {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+
+        a {
+            display: flex;
+            color: var(--ks-content-primary);
+            transition: color 0.2s ease;
+
+            &:hover {
+                color: var(--ks-content-link);
+            }
+        }
+
+        :global(.material-design-icon),
+        :global(svg) {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
     }
 
     .field-label {
