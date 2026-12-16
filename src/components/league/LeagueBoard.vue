@@ -842,7 +842,27 @@
         }
 
         &.new {
-            color: var(--ks-content-link);
+            position: relative;
+            display: inline-block;
+            padding: 1px 7px;
+            font-size: 0.6875rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--ks-content-primary);
+
+            &::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                padding: 1px;
+                border-radius: 6px;
+                background: linear-gradient(90deg, #f62e76, #8405ff 55%, #2bc6ff);
+                mask:
+                    linear-gradient(#000 0 0) content-box,
+                    linear-gradient(#000 0 0);
+                mask-composite: exclude;
+            }
         }
 
         &.same {
