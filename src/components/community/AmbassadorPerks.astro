@@ -81,6 +81,7 @@ const PERKS = [
         position: relative;
         border-inline: var(--rule);
         background: var(--ks-background-body);
+        padding-bottom: clamp(3rem, 6vw, 5rem);
 
         @include media-breakpoint-down(xl) {
             border-inline: 0;
@@ -142,18 +143,26 @@ const PERKS = [
         grid-template-columns: repeat(3, minmax(0, 1fr));
         margin: 0;
         padding: 0;
-        border-top: var(--rule);
+        border-block: var(--rule);
         list-style: none;
 
-        &::before {
+        &::before,
+        &::after {
             content: "";
             position: absolute;
-            top: -1px;
             left: -100vw;
             right: -100vw;
             height: 1px;
             background: var(--ks-border-primary);
             pointer-events: none;
+        }
+
+        &::before {
+            top: -1px;
+        }
+
+        &::after {
+            bottom: -1px;
         }
 
         @include media-breakpoint-down(lg) {
