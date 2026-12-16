@@ -457,6 +457,7 @@ namespace: company.team
 tasks:
   - id: system_info
     type: io.kestra.plugin.ansible.runner.AnsibleRunner
+    containerImage: ghcr.io/ansible/community-ansible-dev-tools:v26.11.1
     namespaceFiles:
       enabled: true
     project:
