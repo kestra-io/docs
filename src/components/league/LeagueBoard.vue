@@ -1059,7 +1059,7 @@
             width: 1.75rem;
             height: 1.75rem;
 
-            img {
+            img:not(.league-icon) {
                 display: block;
                 width: 100%;
                 height: 100%;
