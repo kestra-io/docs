@@ -138,10 +138,17 @@ When both lists are set, the allowed-list is checked first. A URI that matches a
 
 ### Matching rules
 
-Host matching is exact by default. The scheme and port must also match when specified. The path is prefix-matched.
+Host matching is exact by default. The scheme and port must also match when specified. An entry without a path matches every path on its host.
 
 - `https://api.example.com` matches `https://api.example.com/v1/data` but not `https://sub.api.example.com/v1/data`.
 - `http://169.254.169.254` blocks `http://169.254.169.254/latest/meta-data/...`.
+
+**Entries with a path**: the path matches whole segments and is case-sensitive. The entry matches that path and every path under it.
+
+- `https://api.example.com/v1/reports` matches `/v1/reports` and `/v1/reports/daily`, but not `/v1/reports-admin` or `/V1/reports`.
+- A request path that a server could read in more than one way never matches an allowed entry with a path, and always matches a denied entry with a path on the same host. This covers a `.` or `..` segment, a backslash, and a `%` that remains after the path is decoded. For example, `/50%25off` decodes to `/50%off`, so an allowed entry `https://shop.example.com/sales` rejects `https://shop.example.com/sales/50%25off`.
+- A denied entry reads a backslash as `/` and ignores repeated slashes, so `https://api.example.com/admin` also blocks `https://api.example.com//admin`.
+- For an allowed entry, a path parameter such as `;x=1` stays part of the segment it follows, so `https://api.example.com/v1/reports` matches `/v1/reports/daily;x=1` but not `/v1/reports;x=1`. A denied entry ignores path parameters, so `https://api.example.com/admin` blocks `/admin;x=1`.
 
 **Wildcard subdomain matching**: prefix an entry with `*.` to match all subdomains of a hostname. Wildcards do not apply to IP addresses.
 
@@ -156,9 +163,22 @@ Host matching is exact by default. The scheme and port must also match when spec
 
 **IP canonicalization**: all textual representations of the same address match the same entry. `2852039166`, `169.254.43518`, and `169.254.169.254` are equivalent. Matching an entry never performs a DNS lookup.
 
+**Other forms of a denied address**: when the denied list has at least one entry, Kestra also blocks these IP addresses, whether a request uses them directly or a hostname resolves to them:
+
+- The unspecified address, `0.0.0.0` or `::`, even when no entry covers it.
+- An IPv6 address that carries an IPv4 address matched by an IP or CIDR entry: IPv4-compatible (`::a.b.c.d`), NAT64 (`64:ff9b::/96`), and 6to4 (`2002::/16`) addresses.
+- A host that some proxies read as a denied IPv4 address written in hexadecimal or octal, such as `0x7f.0.0.1` or `0177.0.0.1` for `127.0.0.1`.
+
 **Resolved addresses**: when an HTTP task connects to a hostname, Kestra checks every address the name resolves to against the IP and CIDR entries of the denied list, and connects only to the addresses it checked. A hostname that resolves to `169.254.169.254` is blocked by a `169.254.0.0/16` entry, even though the hostname itself matches no entry.
 
 **Underscore hostnames**: hosts containing underscores (for example, `kestra_internal_db`) are matched correctly.
+
+**`Host` header**: when either list is set and a task sets its own `Host` header, the header must name the host of the URI.
+
+- Host names are compared case-insensitively, and IP addresses in their canonical form.
+- A port in the header must match the port of the URI. A header without a port matches any port.
+- A request with more than one `Host` header fails.
+- Kestra checks the header again on every redirect, so a request that sets its own `Host` header fails when it's redirected to another host.
 
 When a URI is blocked, the task fails with an error that identifies the matching config key:
 
@@ -166,7 +186,27 @@ When a URI is blocked, the task fails with an error that identifies the matching
 The URI http://169.254.169.254/... is in the configured denied list (kestra.tasks.http.denied-list).
 ```
 
+When a hostname resolves to a denied address, the error names the host but not the address. Kestra logs the address at `DEBUG` level on the `io.kestra.core.http.client.HttpClient` logger:
+
+```
+The host 'metadata.internal' resolves to an address that is in the configured denied list (kestra.tasks.http.denied-list).
+```
+
+A `Host` header that doesn't match the URI fails with:
+
+```
+The Host header 'internal.example.com' does not match the host of the URI https://api.example.com/v1/data.
+```
+
 When a list is configured but the URI has no parseable host, the request is rejected rather than passing through silently.
+
+**Task proxy**: when either list is set, Kestra checks the proxy that a task sets in `options.proxy` against the lists as the URI `http://<address>:<port>`. With an allowed list, add an entry for the proxy, such as `http://proxy.example.com:3128`. When the proxy address is a hostname, Kestra also checks the addresses it resolves to against the denied list. A proxy address that contains `@`, `/`, `?`, `#`, a backslash, or whitespace fails with:
+
+```
+The proxy address 'user@proxy.example.com' is not valid (options.proxy.address).
+```
+
+The JVM proxy that HTTP tasks use with [`kestra.tasks.http.use-system-proxy`](../configuration/04.plugins-and-execution/index.md#http-tasks-behind-a-forward-proxy) isn't checked against the lists.
 
 :::alert{type="info"}
 This filter applies to HTTP plugin tasks and the `http()` Pebble expression function.
@@ -211,7 +251,7 @@ The token endpoint is rejected by the configured kestra.security.http-client.cre
 A promotion target whose URL is rejected can't be saved or tested. The request fails with a `422` and a message that gives the reason, for example:
 
 ```
-Promote target URL is rejected by kestra.security.http-client.promote: The host 'localhost' resolves to the address '127.0.0.1', which is in the denied list.
+Promote target URL is rejected by kestra.security.http-client.promote: The host 'localhost' resolves to an address that is in the denied list.
 ```
 
 A target saved before you set the lists fails when you promote to it in server mode.
