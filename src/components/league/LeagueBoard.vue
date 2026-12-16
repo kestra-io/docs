@@ -248,7 +248,9 @@
                                             v-if="period === 'month'"
                                             class="num hide-md"
                                         >
+                                            <NewTag v-if="trend(row).cls === 'new'" />
                                             <span
+                                                v-else
                                                 class="trend"
                                                 :class="trend(row).cls"
                                                 >{{ trend(row).label }}</span
@@ -384,6 +386,7 @@
     import Tabs from "~/components/common/Tabs.vue"
     import LeagueIcon from "./LeagueIcon.vue"
     import PixelText from "./PixelText.vue"
+    import NewTag from "~/components/common/NewTag.vue"
     import {
         formatNumber,
         profileHref,
@@ -839,30 +842,6 @@
 
         &.down {
             color: var(--ks-content-alert-danger);
-        }
-
-        &.new {
-            position: relative;
-            display: inline-block;
-            padding: 1px 7px;
-            font-size: 0.6875rem;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--ks-content-primary);
-
-            &::before {
-                content: "";
-                position: absolute;
-                inset: 0;
-                padding: 1px;
-                border-radius: 6px;
-                background: linear-gradient(90deg, #f62e76, #8405ff 55%, #2bc6ff);
-                mask:
-                    linear-gradient(#000 0 0) content-box,
-                    linear-gradient(#000 0 0);
-                mask-composite: exclude;
-            }
         }
 
         &.same {

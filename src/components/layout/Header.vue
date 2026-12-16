@@ -187,10 +187,11 @@
                                                     v-if="item.external"
                                                     class="external-link-icon"
                                                 />
+                                                <NewTag v-if="item.tag === 'New'" />
                                                 <strong
-                                                    v-if="item.tag"
+                                                    v-else-if="item.tag"
                                                     class="tag"
-                                                    :class="{ hiring: item.tag === 'Hiring!', new: item.tag === 'New' }"
+                                                    :class="{ hiring: item.tag === 'Hiring!' }"
                                                     >{{ item.tag }}</strong
                                                 >
                                             </div>
@@ -312,10 +313,11 @@
                                                         <span class="item-text">
                                                             <span class="item-title">
                                                                 {{ item.title }}
+                                                                <NewTag v-if="item.tag === 'New'" />
                                                                 <strong
-                                                                    v-if="item.tag"
+                                                                    v-else-if="item.tag"
                                                                     class="tag"
-                                                                    :class="{ hiring: item.tag === 'Hiring!', new: item.tag === 'New' }"
+                                                                    :class="{ hiring: item.tag === 'Hiring!' }"
                                                                     >{{ item.tag }}</strong
                                                                 >
                                                                 <ArrowTopRight
@@ -380,6 +382,7 @@
     import MenuIcon from "vue-material-design-icons/Menu.vue"
     import Slack from "vue-material-design-icons/Slack.vue"
     import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
+    import NewTag from "~/components/common/NewTag.vue"
     import { menus, nav } from "~/utils/menu-items"
     import { openModal } from "~/utils/modal"
     import LogoBlack from "~/assets/logo-black.svg?raw"
@@ -817,23 +820,6 @@
         &:focus-visible :deep(.hover-arrow) {
             opacity: 1;
             transform: none;
-        }
-    }
-
-    @mixin new-tag {
-        &.new {
-            padding: 1px 7px;
-            border: 1px solid transparent;
-            border-radius: 6px;
-            background:
-                linear-gradient(var(--ks-background-primary), var(--ks-background-primary)) padding-box,
-                linear-gradient(90deg, #f62e76, #8405ff 55%, #2bc6ff) border-box;
-            color: var(--ks-content-primary);
-            font-family: $font-family-monospace;
-            font-size: 0.6875rem;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
         }
     }
 
@@ -1282,8 +1268,10 @@
                                 &:not(.hiring) {
                                     @include neutral-tag;
                                 }
+                            }
 
-                                @include new-tag;
+                            .new-tag {
+                                margin-left: 0.25rem;
                             }
 
                             :deep(.material-design-icon__svg) {
@@ -1858,8 +1846,6 @@
                                             &:not(.hiring) {
                                                 @include neutral-tag;
                                             }
-
-                                            @include new-tag;
                                         }
                                     }
 
