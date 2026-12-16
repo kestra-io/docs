@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import PixelGrid from "~/components/common/PixelGrid.astro"
 import firstPr from "~/components/league/assets/badges/first-pr.svg?url"
 import bugHunter from "~/components/league/assets/badges/bug-hunter.svg?url"
@@ -69,7 +70,7 @@ const MASK =
                     30 days, then find your own rank.
                 </p>
                 <a href="/community/league" class="btn-solid">
-                    See the full ranking
+                    See the full ranking <Icon name="mdi:chevron-right" />
                 </a>
             </div>
             <div class="board">
@@ -263,7 +264,7 @@ const MASK =
         font-variant-numeric: tabular-nums;
     }
 
-    li img {
+    li img:not(.league-icon) {
         flex: none;
         width: 2rem;
         height: 2rem;

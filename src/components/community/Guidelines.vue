@@ -8,7 +8,7 @@
                 </div>
                 <div class="actions">
                     <a href="/slack" target="_blank" rel="noopener" class="btn-solid">
-                        Join our Slack <ArrowRight />
+                        Join our Slack <ChevronRight />
                     </a>
                     <a href="https://www.reddit.com/r/kestra_io/" target="_blank" rel="noopener" class="btn-ghost">
                         Join our Reddit
@@ -48,7 +48,7 @@
     import Plus from "vue-material-design-icons/Plus.vue";
     import Minus from "vue-material-design-icons/Minus.vue";
     import OpenInNew from "vue-material-design-icons/OpenInNew.vue";
-    import ArrowRight from "vue-material-design-icons/ArrowRight.vue";
+    import ChevronRight from "vue-material-design-icons/ChevronRight.vue";
 
     const FAQ_ITEMS = [
         {
@@ -135,11 +135,6 @@
                 flex-wrap: wrap;
                 gap: 1rem;
                 flex-shrink: 0;
-            }
-
-            .btn-solid :deep(svg) {
-                width: 1rem;
-                height: 1rem;
             }
         }
 

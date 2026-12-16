@@ -243,7 +243,7 @@
         position: relative;
         display: block;
 
-        img {
+        img:not(.league-icon) {
             display: block;
             width: 4rem;
             height: 4rem;
