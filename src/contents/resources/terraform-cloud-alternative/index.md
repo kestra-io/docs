@@ -41,6 +41,19 @@ The conversation around Terraform Cloud alternatives intensified for several key
 
 *   **Need for Broader Orchestration:** Many teams find that IaC is just one part of a larger automation landscape. A dedicated Terraform Cloud platform can become another silo. The need to coordinate Terraform with Ansible playbooks, Kubernetes jobs, data pipelines, and custom scripts drives teams toward more general-purpose orchestration tools that can manage the entire workflow end-to-end. This is a key consideration when deciding to [build vs. buy an orchestration platform](/resources/infrastructure/build-vs-buy-orchestration).
 
+### December 2026: HCP Terraform suspended after a security incident
+
+On December 9, 2026, HashiCorp suspended HCP Terraform after finding unauthorized access within the service's environment. Two days earlier, security bulletin [HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844) had reported malicious activity in HashiCorp's CI systems, detected on December 5. HashiCorp tracks both events in the same bulletin but has not said whether they are connected. Service was fully restored on December 15, according to the [HashiCorp status page](https://status.hashicorp.com/incidents/01M9DS6RZCX399J3JDHHHVJ65W).
+
+What HashiCorp had published as of December 15, 2026:
+
+*   The status page lists HCP Terraform and HCP Waypoint as affected. Self-managed products, including Terraform and Vault, were not affected.
+*   HashiCorp verified its published releases, including the Terraform providers it maintains, as authentic, and found no evidence that its signing keys were compromised.
+*   A small subset of customers was impacted and notified directly. HashiCorp has not said which data was involved.
+*   Auto-apply was turned off on all runs and workspaces when service resumed. Each team has to turn auto-approve back on before runs apply automatically again.
+
+For almost six days, teams that relied on HCP Terraform lost remote runs, access to state through the service, and policy checks at the same time. The alternatives below differ mainly on two points: where your state lives and who operates the control plane.
+
 ## What HCP Terraform Does That You Must Replace
 
 Migrating from HCP Terraform requires a clear understanding of the features you rely on and how you will replace them. It's not a single tool but a bundle of services.
