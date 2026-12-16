@@ -1239,6 +1239,10 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         }
     }
 
+    .badges:has(.open) .tip {
+        display: none;
+    }
+
     .badges {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1349,11 +1353,6 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         &.open {
             z-index: 4;
             border-color: var(--ks-content-link);
-
-            .tip {
-                opacity: 0 !important;
-                visibility: hidden !important;
-            }
 
             .badge-share {
                 display: flex;
