@@ -43,6 +43,8 @@ Each tenant has its own user access, groups, roles, service accounts, invitation
 
 Inside a tenant, a flow can reach every namespace with tenant-wide tasks. For example, [`PurgeExecutions`](../../10.administrator-guide/purge/index.md#namespace-scoping) and [`PurgeLogs`](../../10.administrator-guide/purge/index.md) without a `namespace` purge every namespace of the tenant, and the [Log Shipper](../../07.enterprise/02.governance/logshipper/index.md) without a `namespace` ships the logs of every namespace. These tasks fail only when a namespace's Allowed Namespaces excludes the flow's namespace.
 
+### Reserved workers
+
 A namespace's [default worker selector](../../07.enterprise/04.scalability/worker-group/index.md#flow-namespace-and-tenant-level-routing-defaults) is a default, not a reservation: any flow in the tenant can send its tasks to other workers by naming their tags in `workerSelector`. To reserve workers, the Instance Owner restricts a [Worker Queue](../../07.enterprise/04.scalability/worker-group/index.md#creating-worker-queues) to one or more tenants. A task from another tenant can't use that queue.
 
 :::alert{type="info"}

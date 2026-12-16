@@ -25,9 +25,10 @@ Every resource in Kestra belongs to exactly one tenant. The following are fully 
 | [RBAC](../../07.enterprise/03.auth/rbac/index.md) — roles, users, groups, service accounts | Access control is fully scoped to the tenant |
 | [Secrets](../../07.enterprise/02.governance/secrets-manager/index.md) | Secret keys and values are never shared across tenants |
 | [Policies](../../07.enterprise/02.governance/policies/index.md) | Governance rules (injection, validation, enforcement) are scoped to tenant and namespace |
-| [Worker Queues](../../07.enterprise/04.scalability/worker-group/index.md) | An Instance Owner can restrict a Worker Queue to specific tenants |
 | [Audit logs](../../07.enterprise/02.governance/06.audit-logs/index.md) | Activity logs are isolated and queryable per tenant |
 | [Internal storage](../data-components/index.md#internal-storage) | Execution outputs and task data are stored in tenant-specific paths |
+
+[Worker Queues](../../07.enterprise/04.scalability/worker-group/index.md) are instance-level: an Instance Owner can restrict a Worker Queue to specific tenants, so tasks from other tenants can't use it.
 
 Instance-level resources — configuration, license, static policies, and instance owner banners — sit above the tenant layer and require Instance Owner access.
 
