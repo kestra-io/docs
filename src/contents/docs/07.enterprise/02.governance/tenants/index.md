@@ -142,7 +142,7 @@ The tenant API never returns the saved configuration either. `GET /api/v1/tenant
 
 With Terraform, use provider 2.4.1 or later: it keeps the configured values that the API no longer returns. The `kestra_tenant` data source reads both maps as empty.
 
-<!-- TODO(runtime test): verified against kestra-ee releases/v2.0.x source only (kestra-ee#13245 backport of #13242: TenantController redactBackendCredentials, GET /api/v1/tenants/{id}/stored-configuration with isInstanceOwnerOrThrow, restoreRedactedBackendCredentials; ApiStoredConfiguration; AuditLogService.withoutBackendCredentials; ui-ee TenantEdit fills storageConfiguration/secretConfiguration from the stored configuration) and terraform-provider-kestra v2.4.1 (= #337). The YAML editor showing __KESTRA_SET__ is inferred from TenantEdit, not seen live. Ships in the patch release after 2.0.15. -->
+<!-- TODO(runtime test): live-verified on kestra-ee v2.1.1 on 2026-12-16 (v2.0.16 has the same TenantController redaction code): create/get/update responses leave out storageConfiguration and sdkDefaultAuthentication; GET /tenants/{id}/stored-configuration returns __KESTRA_SET__ for an Instance Owner and 403 for others; __KESTRA_SET__ and an omitted configuration keep the saved values, a new value replaces them; an update without sdkDefaultAuthentication keeps it; audit log entries carry none of the values. Still source-only: dropping saved values on a storage or secrets type switch (can't save a cloud backend without credentials), the tenant UI Set/Replace labels, and terraform-provider-kestra v2.4.1. -->
 
 Keep in mind:
 
