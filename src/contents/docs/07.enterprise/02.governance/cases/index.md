@@ -15,6 +15,8 @@ When an execution fails, it is often an incident. Cases lets you track and resol
 
 Cases are not limited to failures; you can open one for successful executions that produced unexpected outputs. Requests from the `Approval` task open their own approval cases, which are listed on the **Approvals** page instead of Cases; see [Approvals](../approvals/index.md).
 
+For complete incident flows that open and deduplicate Cases from monitoring alerts and flow failures, see [Incident Response](../../../incident-response/index.mdx).
+
 The `CreateCase` task lets you open cases automatically from your flow YAML:
 
 - in the `errors`, `finally`, or `afterExecution` blocks, to auto-create custom cases when the execution moves to a terminal state like Failed, Killed, Warning, or Success
