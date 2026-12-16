@@ -229,6 +229,10 @@ const facts = [
             @include media-breakpoint-down(md) {
                 font-size: clamp(2rem, 9vw, 2.5rem);
             }
+
+            &::after {
+                content: none;
+            }
         }
     }
 

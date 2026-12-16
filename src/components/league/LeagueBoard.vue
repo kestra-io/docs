@@ -48,7 +48,7 @@
                                 <LeagueIcon :league="tier.name" :size="18" />
                                 {{ tier.name }}
                                 <span class="chip-count">{{
-                                    formatNumber(data.league_counts[tier.name])
+                                    formatNumber(counts[tier.name] ?? 0)
                                 }}</span>
                             </button>
                         </div>
@@ -330,9 +330,7 @@
                                             </span>
                                             <span class="count">{{
                                                 formatNumber(
-                                                    data.league_counts[
-                                                        tier.name
-                                                    ],
+                                                    counts[tier.name] ?? 0,
                                                 )
                                             }}</span>
                                         </button>
@@ -442,6 +440,13 @@
     const limit = ref(PAGE)
 
     const tiers = computed(() => props.data.leagues.slice().reverse())
+
+    const counts = computed(() =>
+        props.data.standings[period.value].reduce(
+            (acc, row) => ({ ...acc, [row.league]: (acc[row.league] ?? 0) + 1 }),
+            {} as Partial<Record<LeagueName, number>>,
+        ),
+    )
 
     const rows = computed(() => {
         const q = query.value.trim().toLowerCase()
