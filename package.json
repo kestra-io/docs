@@ -84,6 +84,7 @@
     "remark-stringify": "^11.0.0",
     "sass": "^1.107.0",
     "sass-embedded": "^1.107.0",
+    "satori": "^0.66.0",
     "sharp": "^0.35.5",
     "shiki": "^4.5.0",
     "slugify": "^1.6.9",
