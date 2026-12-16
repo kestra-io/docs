@@ -36,7 +36,7 @@ Prerequisite: you're comfortable enough with YAML to read a config file, and you
 
 A workflow orchestrator isn't a fancy scheduler. The scheduling part is almost incidental.
 
-What an orchestrator actually does: coordinates multi-step workflows in the right order, monitors for errors and handles them gracefully, triggers work based on schedules and events, and provides visibility into what's running and what went wrong. That applies whether you're building [data pipelines](../../docs/use-cases/01.data-pipelines/index.md), automating [infrastructure](../../docs/use-cases/04.infrastructure/index.md), or running business processes and AI workflows. When a task fails, an orchestrator tells you which task failed, why it failed, what its inputs were, and what it produced before it died. A scheduler tells you nothing.
+What an orchestrator actually does: coordinates multi-step workflows in the right order, monitors for errors and handles them gracefully, triggers work based on schedules and events, and provides visibility into what's running and what went wrong. That applies whether you're building [data pipelines](/data), automating [infrastructure](/infra-automation), or running business processes and AI workflows. When a task fails, an orchestrator tells you which task failed, why it failed, what its inputs were, and what it produced before it died. A scheduler tells you nothing.
 
 The first module makes that distinction concrete. You build a workflow from scratch, break it on purpose, and see exactly what you can recover when things go wrong.
 

@@ -67,7 +67,7 @@ tasks:
       password: "{{ secret('DB_PASSWORD') }}"
 ```
 
-Execute the flow and check the output values in the Outputs tab in the UI. You should see the values `admin` and `password`.
+Execute the flow and check the output values in the **Input/Output** tab in the UI. You should see the values `admin` and `password`.
 
 ---
 

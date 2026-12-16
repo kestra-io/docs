@@ -629,21 +629,18 @@ kestractl assets delete <id>
 # Show an asset's dependency graph
 kestractl assets dependencies <id>
 kestractl assets dependencies <id> --expand-all --output json
-kestractl assets dependencies <id> --destination-only --output json
 
 # Bulk-delete assets by IDs or by query filters
 kestractl assets delete-by-ids id1 id2 id3
 kestractl assets delete-by-query --namespace my.namespace
 kestractl assets delete-by-query --filter NAMESPACE:EQUALS:my.namespace --purge
 
-# Inspect and manage lineage events
-kestractl assets lineage-events list --output json
-kestractl assets lineage-events delete-by-query --namespace my.namespace
-
 # Inspect and manage asset usages
 kestractl assets usages list --output json
 kestractl assets usages delete-by-query --namespace my.namespace
 ```
+
+Kestra 2.1 removed asset lineage events, so the `assets lineage-events` commands and the `--destination-only` flag of `assets dependencies` don't work against a 2.1 server. To manage asset relations, asset actions, or bulk imports, use the [Assets API](../../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#automate-with-the-api).
 
 ## Blueprints
 
@@ -784,7 +781,7 @@ The `policies` commands only work with tenant-scoped policies. Manage namespace-
 
 ## MCP servers
 
-A [flow MCP server](../../ai-orchestration/03.mcp-server/index.md) exposes every flow with an MCP Tool trigger as a tool that AI agents can call. Every tenant has a `default` server, which you cannot delete. The `mcp-servers` commands act on the active tenant from your context.
+An MCP server in [MCP Flows](../../ai-orchestration/03.mcp-server/index.md) exposes every flow with an MCP Tool trigger as a tool that AI agents can call. Every tenant has a `default` server, which you cannot delete. The `mcp-servers` commands act on the active tenant from your context.
 
 ```bash
 # List MCP servers (alias: ls)
@@ -917,7 +914,8 @@ kestractl users delete-auth-method <user_id> BASIC_AUTH
 # Passing no --group clears all group memberships for that tenant
 kestractl users set-groups <user_id> --group <group_id>
 
-# Impersonate a user (returns an impersonation token)
+# Impersonate a user or service account (Instance Owner only)
+# Prints a JWT and its lifetime in seconds (expiresIn)
 kestractl users impersonate <user_id>
 
 # Revoke all refresh tokens for a user
@@ -1355,11 +1353,25 @@ When deploying a standalone worker, you also need to download the core infrastru
 - `--output` / `-o` - Output format (`table` or `json`)
 - `--header` - Extra HTTP header to include in all requests, in `Key:Value` format (repeatable). Use for bearer token authentication against a private registry: `--header "Authorization:Bearer <token>"`
 - `--config` - Custom config file path (default: `~/.kestractl/config.yaml`)
-- `--verbose` / `-v` - Verbose output (warning: prints credentials in HTTP requests)
+- `--context` - Saved context to use for this command instead of the default context
+- `--verbose` / `-v` - Print HTTP requests and responses to stderr. Credential headers are masked, but request and response bodies are printed as-is
 
 ### Config file and contexts
 
 Manage contexts with `kestractl config add`, `kestractl config show`, `kestractl config use`, and `kestractl config remove`.
+
+`kestractl config use <name>` changes `default_context` in the config file, so it affects every terminal, script, and agent that uses that file. To pick a saved context for one command or one shell session without changing the default, use `--context` or `KESTRACTL_CONTEXT`:
+
+```bash
+# One command
+kestractl flows list --context prod
+
+# Every command in this shell
+export KESTRACTL_CONTEXT=prod
+kestractl flows list
+```
+
+`--context` takes precedence over `KESTRACTL_CONTEXT`, which takes precedence over `default_context`. Context names are case-insensitive. An unknown name fails and lists the saved contexts instead of falling back to the default. `kestractl config` commands ignore an unknown `KESTRACTL_CONTEXT`, so you can still add the missing context.
 
 ### Environment variables
 
@@ -1378,7 +1390,7 @@ export KESTRACTL_OUTPUT=json
 
 1. **Command-line flags** (`--host`, `--token`, etc.)
 2. **Environment variables** (`KESTRACTL_HOST`, `KESTRACTL_TOKEN`, etc.)
-3. **Config file** (`~/.kestractl/config.yaml` or custom via `--config`)
+3. **Config file** (`~/.kestractl/config.yaml` or custom via `--config`): the context selected by `--context`, `KESTRACTL_CONTEXT`, or `default_context`
 4. **Default values**
 
 ### Override per command

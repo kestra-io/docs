@@ -9,6 +9,10 @@ editions: ["EE", "Cloud"]
 
 Single Sign-On (SSO) lets users authenticate to Kestra using an external identity provider such as Google, Microsoft, Okta, or Keycloak.
 
+:::alert{type="info"}
+**On Kestra Cloud**, skip the configuration file: set up SSO for each instance in Console. Follow the provider guide below to create the application, using your instance URL in place of `http://localhost:8080`. See [Set up single sign-on](../../06.cloud/06.console/index.md#set-up-single-sign-on).
+:::
+
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/avb90NfNdTc?si=G-pzFMy8zxzsgynm" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
@@ -33,6 +37,27 @@ micronaut:
 Replace `oidc-provider` with your chosen provider's name, `{{ clientId }}` with your client ID, `{{ clientSecret }}` with your client secret, and `{{ issuerUrl }}` with your issuer URL.
 
 For more configuration details, refer to the [Micronaut OIDC configuration guide](https://micronaut-projects.github.io/micronaut-security/latest/guide/#openid-configuration).
+
+### Stop startup when the identity provider is unreachable
+
+When the webserver starts, it fetches each provider's discovery document at `<issuer>/.well-known/openid-configuration`. By default, if the provider can't be reached at that moment, for example because Kestra and Keycloak restart at the same time, Kestra starts anyway. Login with that provider then fails with HTTP 500 and `Failed to retrieve OpenID configuration for <provider>` until you restart Kestra, even after the provider is back.
+
+To make Kestra fail fast instead, set `kestra.security.oidc.validate-issuers` to `true`. The default is `false`.
+
+```yaml
+kestra:
+  security:
+    oidc:
+      validate-issuers: true
+```
+
+With the setting on, the webserver requests the discovery document of every enabled provider that has an `openid.issuer`. If a request fails or returns a status of 400 or higher, the webserver stops with `Unable to validate OIDC issuer <url>`. The check runs in the `webserver` and `standalone` server commands only. It looks at the status code, not at the content of the document.
+
+Pair the setting with a restart policy, such as `restart: on-failure` in Docker Compose. In Kubernetes, the pods of a Deployment restart on their own. Kestra restarts until the provider responds, then comes up with a working login.
+
+:::alert{type="info"}
+The startup error message says you can disable the check by setting `kestra.security.oidc.validate-issuers=true`. To disable it, set the property to `false` or remove it.
+:::
 
 ## Users and groups
 
@@ -64,6 +89,10 @@ After group sync, a returning user must still have access to a tenant, or the lo
 Before 2.0.9, SSO logins created every group of the groups claim in every tenant, and a new user needed a default role or an invitation. See the [migration guide](../../../11.migration-guide/v2.0.0/idp-groups-existing-only/index.md).
 :::
 
+## SAML 2.0
+
+Kestra Enterprise Edition also supports SSO with a SAML 2.0 identity provider, including group sync and Single Logout. See [SAML 2.0](./saml/index.md).
+
 ## Provider guides
 
 Provider-specific setup guides:
@@ -73,3 +102,4 @@ Provider-specific setup guides:
 - [Okta](/docs/enterprise/auth/sso/okta)
 - [authentik](/docs/enterprise/auth/sso/authentik)
 - [LDAP](/docs/enterprise/auth/sso/ldap)
+- [SAML 2.0](/docs/enterprise/auth/sso/saml)

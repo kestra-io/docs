@@ -112,7 +112,7 @@ Choose dbt Cloud if your team:
 - **Wants to move fast and reduce operational overhead**: Prefers to focus on building models rather than managing infrastructure.
 - **Is growing or has mixed technical skills**: Benefits from a user-friendly web IDE and integrated tools that simplify onboarding.
 - **Needs robust collaboration features**: Requires a centralized platform for development, code reviews, and documentation.
-- **Prioritizes integrated CI/CD and observability**: Wants out-of-the-box continuous integration checks and job monitoring. For more details, see how to [orchestrate dbt workflows](/docs/use-cases/dbt).
+- **Prioritizes integrated CI/CD and observability**: Wants out-of-the-box continuous integration checks and job monitoring. For more details, see how to [orchestrate dbt workflows](/docs/how-to-guides/dbt).
 
 ## Making your decision: key factors to consider
 

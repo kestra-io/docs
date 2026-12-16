@@ -1,0 +1,394 @@
+---
+import Rails from "~/components/platform/Rails.astro"
+import ExecutionRun from "~/components/platform/ExecutionRun.astro"
+import ShipTerminal from "~/components/core/ShipTerminal.astro"
+import FlowTyper from "~/components/platform/FlowTyper.astro"
+import PluginMarquee from "~/components/platform/PluginMarquee.astro"
+import pixelCluster from "~/components/about/assets/patterns/cluster.svg?url"
+
+const ROWS = [
+    {
+        id: "code",
+        title: "Write flows as code, with help as you type.",
+        text: "Declarative YAML with a visual editor, schema-aware autocompletion and validation. Every save is a revision you can diff and roll back. Edit in the UI, VS Code or JetBrains.",
+    },
+    {
+        id: "observe",
+        title: "See every execution, end to end.",
+        text: "Topology, logs, outputs and artifacts in one view, and replay from any task. Dashboards, Prometheus metrics, OpenTelemetry and alerting cover the platform itself.",
+    },
+    {
+        id: "ship",
+        title: "Ship flows like the rest of your code.",
+        text: "Validate and deploy from Git with GitHub Actions, GitLab CI, Terraform or kestractl. Everything in the UI is in the API, with SDKs for Python, Java, JavaScript and Go.",
+    },
+    {
+        id: "connect",
+        title: "Connect anything, in any language.",
+        text: "Plugins for databases, clouds, Terraform, Ansible, dbt and AI. Run Python, Node, Go, Shell and more in Process or Docker task runners.",
+    },
+]
+---
+
+<section class="core-features" aria-labelledby="core-features">
+    <Rails bottom="none">
+        <header class="intro">
+            <h2 id="core-features">
+                Core features
+                <span>to build, run and observe workflows.</span>
+            </h2>
+            <p>
+                Flows as code, a view of every execution, deployment from Git
+                and plugins for the tools you already run.
+            </p>
+        </header>
+
+        <div class="rows">
+            {ROWS.map((row, idx) => (
+                <article class:list={["feature", { flip: idx % 2 === 1 }]}>
+                    <div class="copy">
+                        <h3>{row.title}</h3>
+                        <p>{row.text}</p>
+                    </div>
+                    <div
+                        class:list={["visual", row.id]}
+                        aria-hidden={row.id === "connect" ? undefined : "true"}
+                        data-typer-area={row.id === "code" ? "" : undefined}
+                        data-exec-area={row.id === "observe" ? "" : undefined}
+                        style={`--pixels: url("${pixelCluster}")`}
+                    >
+                        <span class="pixels" />
+                        {row.id === "code" && (
+                            <div class="embed">
+                                <FlowTyper />
+                            </div>
+                        )}
+                        {row.id === "observe" && (
+                            <div class="embed">
+                                <ExecutionRun />
+                            </div>
+                        )}
+                        {row.id === "ship" && (
+                            <div class="embed">
+                                <ShipTerminal />
+                            </div>
+                        )}
+                        {row.id === "connect" && (
+                            <div class="embed">
+                                <PluginMarquee />
+                            </div>
+                        )}
+                    </div>
+                </article>
+            ))}
+        </div>
+    </Rails>
+</section>
+
+<script>
+    import { makeExec } from "~/components/platform/execRun"
+    import { makeTyper } from "~/components/platform/flowTyper"
+
+    const PAUSE_MS = 4000
+
+    function wireFeatureTyper() {
+        const area = document.querySelector<HTMLElement>(
+            "[data-typer-area]:not([data-wired])",
+        )
+        const box = area?.querySelector<HTMLElement>("[data-typer]")
+        if (!area || !box) return
+        area.dataset.wired = ""
+        if (
+            matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            matchMedia("(max-width: 767.98px)").matches
+        )
+            return
+        const typer = makeTyper(box, area)
+        let loop = 0
+        let timer: number | undefined
+
+        const play = async (id: number) => {
+            await typer.run()
+            if (id !== loop) return
+            timer = window.setTimeout(() => play(id), PAUSE_MS)
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            clearTimeout(timer)
+            if (entry.isIntersecting && !document.hidden) void play(++loop)
+            else {
+                loop++
+                typer.stop()
+            }
+        })
+        observer.observe(area)
+
+        document.addEventListener(
+            "astro:before-swap",
+            () => {
+                observer.disconnect()
+                clearTimeout(timer)
+                loop++
+                typer.stop()
+            },
+            { once: true },
+        )
+    }
+
+    function wireFeatureExec() {
+        const area = document.querySelector<HTMLElement>(
+            "[data-exec-area]:not([data-wired])",
+        )
+        const box = area?.querySelector<HTMLElement>("[data-exec]")
+        if (!area || !box) return
+        area.dataset.wired = ""
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        const exec = makeExec(box)
+
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting && !document.hidden) void exec.run()
+            else exec.stop()
+        })
+        observer.observe(area)
+
+        document.addEventListener(
+            "astro:before-swap",
+            () => {
+                observer.disconnect()
+                exec.stop()
+            },
+            { once: true },
+        )
+    }
+
+    function wireFeatures() {
+        wireFeatureTyper()
+        wireFeatureExec()
+    }
+
+    document.addEventListener("astro:page-load", wireFeatures)
+    wireFeatures()
+</script>
+
+<style lang="scss">
+    @use "/src/components/enterprise/mocks/tokens" as *;
+
+    .core-features {
+        border-bottom: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-body);
+    }
+
+    .intro {
+        display: grid;
+        justify-items: center;
+        row-gap: 1.25rem;
+        padding-bottom: 4rem;
+        text-align: center;
+
+        @include media-breakpoint-down(md) {
+            padding-bottom: 3rem;
+        }
+
+        h2 {
+            max-width: 12em;
+            margin: 0;
+            font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            color: var(--ks-content-primary);
+            text-wrap: balance;
+
+            span {
+                display: block;
+                color: var(--ks-content-tertiary);
+            }
+        }
+
+        p {
+            max-width: 40rem;
+            margin: 0;
+            font-size: 1.125rem;
+            line-height: 1.55;
+            color: var(--ks-content-tertiary);
+            text-wrap: balance;
+        }
+    }
+
+    .rows {
+        display: flex;
+        flex-direction: column;
+        margin-inline: calc(-1 * var(--inset));
+    }
+
+    .feature {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem 0;
+        align-items: stretch;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            top: 0;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+        }
+
+        &.flip {
+            .copy {
+                order: 2;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            &,
+            &.flip {
+                grid-template-columns: minmax(0, 1fr);
+
+                .copy {
+                    order: 0;
+                }
+            }
+        }
+    }
+
+    .copy {
+        align-self: center;
+        padding-block: clamp(3rem, 6vw, 5rem);
+        padding-inline: var(--inset) clamp(2rem, 5vw, 5rem);
+
+        .flip & {
+            padding-inline: clamp(2rem, 5vw, 5rem) var(--inset);
+        }
+
+        @include media-breakpoint-down(lg) {
+            &,
+            .flip & {
+                padding-inline: var(--inset);
+                padding-bottom: 0;
+            }
+        }
+
+        h3 {
+            margin: 0 0 1rem;
+            font-size: clamp(1.375rem, 2vw, 1.75rem);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            color: var(--ks-content-primary);
+        }
+
+        p {
+            margin: 0;
+            font-size: $font-size-md;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .visual {
+        @include tokens;
+
+        --tint: #8405ff;
+
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 30rem;
+        padding: clamp(1.5rem, 4vw, 3.5rem);
+        isolation: isolate;
+        overflow: hidden;
+        border-left: 1px solid var(--ks-border-primary);
+        background:
+            radial-gradient(
+                80% 90% at 100% 0%,
+                color-mix(in srgb, var(--tint) 20%, transparent),
+                transparent 70%
+            ),
+            radial-gradient(
+                60% 70% at 0% 100%,
+                color-mix(in srgb, var(--tint) 10%, transparent),
+                transparent 70%
+            ),
+            color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
+
+        .flip & {
+            border-left: 0;
+            border-right: 1px solid var(--ks-border-primary);
+        }
+
+        @include media-breakpoint-down(lg) {
+            &,
+            .flip & {
+                border-inline: 0;
+            }
+        }
+
+        :global(html.dark) & {
+            --tint: #9869f7;
+
+            background:
+                radial-gradient(
+                    80% 90% at 100% 0%,
+                    color-mix(in srgb, var(--tint) 12%, transparent),
+                    transparent 70%
+                ),
+                radial-gradient(
+                    60% 70% at 0% 100%,
+                    color-mix(in srgb, var(--tint) 6%, transparent),
+                    transparent 70%
+                ),
+                color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
+        }
+
+        > :not(.pixels) {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            max-width: 34rem;
+        }
+
+        &.code > :not(.pixels),
+        &.observe > :not(.pixels) {
+            max-width: 40rem;
+        }
+
+        &.connect {
+            padding-inline: 0;
+
+            > :not(.pixels) {
+                max-width: none;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            min-height: 0;
+            padding: 2.5rem 1.25rem;
+        }
+    }
+
+    .pixels {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        width: 96px;
+        aspect-ratio: 194 / 168;
+        background: var(--tint);
+        mask: var(--pixels) no-repeat center / contain;
+        opacity: 0.3;
+
+        .flip & {
+            right: auto;
+            left: 1.5rem;
+        }
+
+        @include media-breakpoint-down(lg) {
+            width: 64px;
+        }
+    }
+</style>
