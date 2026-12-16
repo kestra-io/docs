@@ -439,7 +439,11 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                     rel="noopener"
                                 >
                                     <ShareIcon title="" />
-                                    {name}
+                                    {name === "X" ? (
+                                        <span class="visually-hidden">X</span>
+                                    ) : (
+                                        name
+                                    )}
                                     <span class="visually-hidden">
                                         (opens in a new tab)
                                     </span>
