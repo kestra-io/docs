@@ -23,7 +23,7 @@
                                 </div>
                             </div>
                             <p class="meta">{{ entry.category }}</p>
-                            <h3 class="name">Kestra vs. {{ entry.competitorName }}</h3>
+                            <h2 class="name">Kestra vs. {{ entry.competitorName }}</h2>
                             <p class="desc">{{ entry.shortDescription }}</p>
                             <span class="read">
                                 Read comparison <span class="arrow">→</span>
