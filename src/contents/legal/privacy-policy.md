@@ -95,13 +95,13 @@ We implement appropriate technical and organizational measures to safeguard your
 
 ---
 
-## 8. How long do we retain your data?**
+## 8. How long do we retain your data?
 
 We retain personal data only as long as necessary for the purposes outlined in this Privacy Policy, or as required to comply with legal obligations or resolve disputes. The exact retention period depends on the nature of the information and its use.
 
 ---
 
-## 9. Your rights and choices**
+## 9. Your rights and choices
 
 Depending on your country of residence, you may have the following rights regarding your personal data:
 

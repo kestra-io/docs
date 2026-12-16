@@ -21,7 +21,7 @@ Add this dependency to your `pom.xml`:
 <dependency>
   <groupId>io.kestra</groupId>
   <artifactId>kestra-api-client</artifactId>
-  <version>2.0.1</version>
+  <version>2.1.1</version>
   <scope>compile</scope>
 </dependency>
 <!-- required at compile time by followExecution and followLogsFromExecution -->
@@ -37,7 +37,7 @@ Add this dependency to your `pom.xml`:
 Add this dependency to your `build.gradle`:
 
 ```groovy
-implementation "io.kestra:kestra-api-client:2.0.1"
+implementation "io.kestra:kestra-api-client:2.1.1"
 // required at compile time by followExecution and followLogsFromExecution
 implementation "io.projectreactor:reactor-core:3.7.12"
 ```
@@ -96,6 +96,30 @@ Pass `Duration.ZERO` or omit the call to keep the default (infinite). Both metho
 :::alert{type="warning"}
 In `kestra-api-client` 2.0.4, 1.3.3, and earlier versions, an unset read timeout isn't infinite: calls that take longer than 3 minutes fail with `SocketTimeoutException: Read timed out`. On these versions, set `readTimeout` explicitly for long-running calls.
 :::
+
+---
+
+## Connect through an HTTP proxy
+
+To reach Kestra through an HTTP proxy, pass it to the builder. This requires `kestra-api-client` 2.1.1 or later.
+
+```java
+import io.kestra.sdk.KestraClient;
+
+KestraClient client = KestraClient.builder()
+    .url("https://kestra.example.com")
+    .tokenAuth(System.getenv("KESTRA_TOKEN"))
+    .proxy("proxy.example.com", 3128, System.getenv("PROXY_USER"), System.getenv("PROXY_PASSWORD"))
+    .build();
+```
+
+Use `.proxy("proxy.example.com", 3128)` for a proxy without authentication. The proxy applies to this client only: the SDK ignores the JVM `http.proxyHost` and `https.proxyHost` system properties.
+
+- The SDK sends the proxy credentials with Basic authentication, as `Proxy-Authorization`, and only to the proxy. Kestra still receives its own `Authorization` header.
+- The credentials are sent with the first request, so there's no extra `407` round trip. If the proxy rejects them, the call fails with an `ApiException` whose code is `407`.
+- HTTPS targets are tunneled with `CONNECT`, and a custom `sslContext` still applies to the Kestra server.
+- The host must be a host name or an IP address only. A value with a scheme, credentials, a port, or a path, such as one copied from `HTTP_PROXY`, is rejected with an `IllegalArgumentException`.
+- NTLM and Kerberos proxy authentication aren't supported.
 
 ---
 

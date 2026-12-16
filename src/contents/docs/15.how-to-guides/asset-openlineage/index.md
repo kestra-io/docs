@@ -18,11 +18,11 @@ Kestra's dependencies graph shows lineage for the flows Kestra runs. If your org
 
 - Kestra Enterprise Edition or Kestra Cloud.
 - Flows that already record assets. If you have none yet, follow [Track lineage across a dbt pipeline](../asset-lineage-dbt/index.md) first.
-- An OpenLineage HTTP endpoint that Kestra can reach without authentication. For local testing, run [Marquez](https://marquezproject.ai/) with its quickstart. Its API listens on port `5000`.
+- An OpenLineage HTTP endpoint that Kestra can reach. If it requires authentication, store its token as a [secret](../../06.concepts/04.secret/index.md). For local testing, run [Marquez](https://marquezproject.ai/) with its quickstart. Its API listens on port `5000`.
 
 ## How the export works
 
-Each time a task with assets runs, Kestra stores a lineage event: the flow and task, the execution, the run state, and the input and output assets. `AssetShipper` reads the events created since its last run and passes them to one or more exporters.
+Each time a task with assets runs, Kestra records which assets it read and wrote. `AssetShipper` rebuilds one lineage event per task run from that history: the flow and task, the execution, the run state, and the input and output assets. It reads the history recorded since its last run and passes the events to one or more exporters.
 
 The `OpenLineageAssetExporter` sends one OpenLineage run event per lineage event:
 
@@ -58,7 +58,22 @@ triggers:
     cron: "@hourly"
 ```
 
-Replace `http://marquez:5000` with your endpoint's base URL. The exporter sends no authentication, so the endpoint must accept unauthenticated requests from Kestra.
+Replace `http://marquez:5000` with your endpoint. When `uri` has no path, the exporter appends `/api/v1/lineage`. When `uri` has a path, the exporter uses it as is, so give the full path for backends that expose another one, such as DataHub's `/openapi/openlineage/api/v1/lineage`. A trailing `/` alone also counts as a path: `http://marquez:5000/` sends events to `/`, not to `/api/v1/lineage`.
+
+### Authenticate to the endpoint
+
+If the endpoint requires authentication, send it in `headers`. Reference the token with the `secret()` function rather than writing it in the flow:
+
+```yaml
+assetExporters:
+  - id: datahub
+    type: io.kestra.plugin.ee.openlineage.OpenLineageAssetExporter
+    uri: https://datahub.example.com/openapi/openlineage/api/v1/lineage
+    headers:
+      Authorization: "Bearer {{ secret('OPENLINEAGE_TOKEN') }}"
+```
+
+The exporter logs header names, never their values. A header whose value renders empty is skipped with a warning. The exporter always sends `Accept` and `Content-Type` as `application/json`, so values you set for these two headers are replaced.
 
 Notice `lookbackPeriod: P7D`. The first run has no stored offset, so it exports the last seven days of events. After each run, `AssetShipper` stores the timestamp of the last exported event in the KV Store of the flow's namespace, and the next run continues from there. The KV key is `AssetShipper-state_<flow id>_<task id>`, with both IDs slugified, so underscores become hyphens. For this flow, the key is `AssetShipper-state_ship-lineage-to-marquez_ship-lineage`. Set `offsetKey` to change the `AssetShipper-state` prefix.
 
@@ -68,7 +83,7 @@ Execute the flow once to send the backlog. The `ship_lineage` task's `size` outp
 
 OpenLineage tools match datasets across producers by namespace and name. If your warehouse lineage names a table `postgres://warehouse:5432` / `analytics.public.orders`, Kestra's dataset for the same table must use the same values to merge with it.
 
-Use `mappings` to read the dataset namespace or name from asset metadata. Each key under `mappings` is an asset type. Each value maps `namespace`, `name`, or both to a metadata key:
+Use `datasetNames` to set the dataset namespace and name for each asset type. Each key under `datasetNames` is an asset type. Its `namespace` and `name` are rendered for each asset, with the asset available as the `asset` variable: `asset.id`, `asset.namespace`, `asset.type`, `asset.displayName`, `asset.description`, `asset.tenantId`, and `asset.metadata`.
 
 ```yaml
 - id: ship_lineage
@@ -77,14 +92,15 @@ Use `mappings` to read the dataset namespace or name from asset metadata. Each k
     - id: marquez
       type: io.kestra.plugin.ee.openlineage.OpenLineageAssetExporter
       uri: http://marquez:5000
-      mappings:
+      datasetNames:
         io.kestra.plugin.ee.assets.Table:
-          namespace: lineage_namespace
+          namespace: "{{ asset.metadata.lineage_namespace ?? 'postgres://warehouse:5432' }}"
+          name: "{{ asset.id }}"
 ```
 
-With this mapping, every `Table` asset uses the value of its `lineage_namespace` metadata key as the dataset namespace, and keeps its asset ID as the dataset name. Other asset types keep the defaults.
+With this configuration, every `Table` asset uses its `lineage_namespace` metadata as the dataset namespace, or `postgres://warehouse:5432` when the asset has no such key, and its asset ID as the dataset name. Other asset types keep the defaults. A fixed value works too, such as `namespace: bigquery`.
 
-Every asset of a mapped type must have the mapped metadata key, or the export fails. Add the key where the assets are declared:
+Add the metadata where the assets are declared:
 
 ```yaml
 assets:
@@ -95,6 +111,12 @@ assets:
         system: postgres
         lineage_namespace: postgres://warehouse:5432
 ```
+
+If you leave a field out, or it renders empty, the exporter uses the asset namespace for `namespace` and the asset ID for `name`. It logs a warning when a field renders empty.
+
+:::alert{type="info"}
+The older `mappings` property still works but is deprecated. It maps `namespace` and `name` to metadata keys, without templating. When an asset lacks the key, the exporter uses the default and logs a warning. When both properties set the same field, `datasetNames` takes precedence.
+:::
 
 ## Step 3: Limit what you export
 
@@ -167,6 +189,6 @@ triggers:
 ## Next steps
 
 - See every `AssetShipper` and exporter property in the [asset tasks and triggers reference](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#assetshipper).
-- Keep lineage storage under control with [PurgeAssets](../../10.administrator-guide/purge/index.md#purge-assets-and-lineage-retention).
+- Keep lineage storage under control: set `delete: true` on `AssetShipper` to delete the history it has exported, and [purge assets](../../10.administrator-guide/purge/index.md#purge-assets-and-lineage-retention) you no longer need, which deletes their lineage with them.
 - Plan asset IDs and metadata keys that match your catalog with the [asset best practices](../../14.best-practices/13.assets/index.md).
 - Learn how Kestra records lineage in [Assets](../../07.enterprise/02.governance/01.assets/index.md).

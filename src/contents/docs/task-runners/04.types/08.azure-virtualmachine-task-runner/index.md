@@ -66,7 +66,7 @@ When `vmName` is set, the runner targets an existing VM rather than creating one
 - The runner never stops or deletes the VM after the task — `stopVm` and `deleteVm` are ignored
 - The runner starts the VM if it is not already running, but leaves it running when the task finishes
 - `region`, `vmSize`, and `subnetId` are not required
-- The topology detail for the run always shows status `running`
+- The task's **Runner details** artifact always shows status `running`
 
 ## File handling
 
@@ -108,6 +108,23 @@ clientSecret: "{{ secret('AZURE_CLIENT_SECRET') }}"
 **Running on Kestra Cloud?** The Cloud control plane runs outside your Azure subscription and has no managed identity to supply. Static `tenantId` / `clientId` / `clientSecret` credentials are required.
 :::
 
+### Behind a proxy
+
+If the Kestra Worker reaches Azure through a forward proxy, set the optional `proxy` property on the task runner. It routes the Entra ID token calls, the Azure Resource Manager calls, and the Blob staging done by the worker through the proxy. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+Set `type` to `HTTP` or `SOCKS`. `username` and `password` are optional; store them as secrets. The managed-identity endpoints (`169.254.169.254` and `localhost`) are always reached directly, never through the proxy.
+
+The proxy applies only to calls made from the Kestra Worker, not to the VM. When files are staged, the VM downloads and uploads them with `curl` using a short-lived SAS token, so its subnet needs its own outbound access to Blob Storage (see [File handling](#file-handling)).
+
 ## Azure RBAC requirements
 
 The service principal or managed identity used by Kestra needs the following permissions on the resource group:
@@ -139,7 +156,7 @@ Setting `stopVm: false, deleteVm: false` keeps the VM running between task runs.
 `stopVm` and `deleteVm` have no effect when `vmName` is set. The runner never manages the lifecycle of a user-specified existing VM.
 :::
 
-The topology detail result (`AzureVmRunnerDetailResult`) reports the VM's final status:
+The runner's result (`AzureVmRunnerDetailResult`), shown in the task's **Runner details** artifact, reports the VM's final status:
 
 | Condition | Reported `status` |
 |---|---|
@@ -323,6 +340,7 @@ tasks:
 | `stopVm` | No | `true` | Deallocate the VM after the task (stops compute billing). Ignored when `vmName` is set. |
 | `deleteVm` | No | `true` | Delete the VM, NIC, and OS disk after the task. Ignored when `vmName` is set. |
 | `blobStorage` | No | — | Blob storage config (`connectionString`, `containerName`) for file staging. Required when using `inputFiles`, `outputFiles`, or `namespaceFiles`. |
+| `proxy` | No | — | Proxy configuration (`type`, `address`, `port`, `username`, `password`) for the worker's Azure calls. See [Behind a proxy](#behind-a-proxy). |
 | `resume` | No | `true` | Re-issue the Run Command against the same VM if the Kestra Worker restarts. |
 | `waitUntilCompletion` | No | `PT1H` | Maximum time to wait for the Run Command to finish. |
 | `completionCheckInterval` | No | `PT5S` | How often to poll for Run Command completion. |

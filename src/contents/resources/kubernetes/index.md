@@ -87,7 +87,7 @@ Managing applications in Kubernetes is done declaratively. You create manifest f
 
 *   **Deployments and ReplicaSets**: A Deployment ensures that a specified number of pod "replicas" are running at any given time. A ReplicaSet, managed by the Deployment, is responsible for maintaining this stable set of replica Pods.
 *   **Scaling**: The Horizontal Pod Autoscaler (HPA) automatically scales the number of pods in a replication controller, deployment, or replica set based on observed CPU utilization or other custom metrics.
-*   **Stateful Applications**: For applications that require stable network identifiers and persistent storage, Kubernetes provides **StatefulSets**.
+*   **Stateful Applications**: For applications that require stable network identifiers and [persistent storage](/resources/data/persistent-database), Kubernetes provides **StatefulSets**.
 *   **Node-level workloads**: For tasks that need to run on every node in the cluster, such as log collectors or monitoring agents, **DaemonSets** are used.
 
 ## Kubernetes vs. other container technologies

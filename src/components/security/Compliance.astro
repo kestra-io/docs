@@ -23,7 +23,8 @@ const REPORTS = [
         logo: gdprImg,
         name: "GDPR",
         description:
-            "Article 5 requirements, audited alongside SOC 2. DPA available on request.",
+            "Article 5 requirements, audited alongside SOC 2. The Kestra Cloud DPA is public.",
+        dpa: { href: "/data-processing-agreement", text: "Read the DPA" },
     },
 ]
 ---
@@ -58,6 +59,12 @@ const REPORTS = [
                                 target="_blank"
                                 rel="noopener"
                             />
+                            {report.dpa && (
+                                <Link
+                                    href={report.dpa.href}
+                                    text={report.dpa.text}
+                                />
+                            )}
                         </div>
                         <span class="status">
                             <Icon name="mdi:check-circle-outline" />

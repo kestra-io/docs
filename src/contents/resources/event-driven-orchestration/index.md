@@ -216,7 +216,7 @@ Skip event-driven orchestration when the workflow is a simple scheduled batch wi
 
 ## Real-world patterns
 
-Event-driven orchestration shows up in three recurring patterns worth recognizing:
+Event-driven orchestration shows up in four recurring patterns worth recognizing:
 
 **Data pipeline automation.** File lands in S3 or GCS, orchestrator picks it up, runs validation, loads into the warehouse, triggers dbt, and notifies stakeholders. This replaces the classic "scheduled every hour, hope the data is there" pattern.
 
@@ -224,4 +224,6 @@ Event-driven orchestration shows up in three recurring patterns worth recognizin
 
 **Infrastructure automation.** A webhook from a monitoring system triggers a remediation workflow: scale a cluster, rotate credentials, run a diagnostic, open an incident. The orchestrator ties together the cloud APIs, scripts, and notifications — a pattern covered in depth in [workflow management](/resources/infrastructure/workflow-orchestration-tools) guides.
 
-All three patterns share the same shape: an external event, a declarative workflow, and a single place to observe and debug every run.
+**Energy trading operations.** A market data publication, a nomination deadline or an upstream API call starts the chain of curve builds, valuation runs and settlement exports around an [ETRM or CTRM system](/resources/business/etrm-ctrm-software). The trading platform stays the system of record, while the orchestrator owns sequencing, retries and the audit trail.
+
+All four patterns share the same shape: an external event, a declarative workflow, and a single place to observe and debug every run.

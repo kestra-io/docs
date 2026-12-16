@@ -42,7 +42,7 @@ With a handful of flows, you can work through the [2.0 migration guide](/docs/mi
 
 ## Choosing a Kestra edition
 
-If you are still deciding how to run Kestra, Bitovi published a video on Kestra's editions, architecture, and trade-offs on their YouTube channel. You can also compare editions in our [Open Source vs. Enterprise guide](/docs/oss-vs-paid).
+If you are still deciding how to run Kestra, Bitovi published a video on Kestra's editions, architecture, and trade-offs on their YouTube channel. You can also compare editions in our [Open Source vs. Enterprise guide](/pricing).
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/M9HoRSY7lCk" title="Kestra Explained: Editions, Architecture, and Trade-offs" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>

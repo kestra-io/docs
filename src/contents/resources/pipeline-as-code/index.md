@@ -23,7 +23,7 @@ faq:
 
 > **TL;DR** — Pipeline as code is the practice of managing and defining workflows (like CI/CD, data processing, or infrastructure automation) through version-controlled, human-readable configuration files rather than manual UI setup. This brings software development best practices like peer review, versioning, and automated testing to your operational pipelines.
 
-If you have ever tried to debug a critical production deployment triggered by a shell script stored on a network drive or a complex CI server with untracked manual edits, you already understand the operational risk of undocumented automation. 
+If you have ever tried to debug a critical [production deployment](/resources/infrastructure/deploy-to-production) triggered by a shell script stored on a network drive or a complex CI server with untracked manual edits, you already understand the operational risk of undocumented automation. 
 
 Pipeline as code eliminates that ambiguity by treating workflow definitions as first-class software artifacts. By storing pipeline logic in declarative files alongside your application code in Git, engineering teams gain full version control, peer review workflows, and repeatable execution across development, staging, and production environments.
 
