@@ -42,5 +42,3 @@ Rename the variable in the expression:
 {% macro row(flow_id) %}{{ flow_id }}{% endmacro %}
 {{ row(flow_id="orders") }}
 ```
-
-<!-- TODO(runtime test): documented from kestra releases/v1.3.x (7052406e53, backport of kestra#23436), confirmed in the v1.3.51 tag. Source read in full: core/.../pebble/ProtectedVariables.java (NAMES, errorMessage, the for/set/macro parsers, the call-site check in ProtectedMacroNode), ExtensionCustomizer.java (replaces the For/Set/Macro token parsers), PebbleEngineFactory.java (every engine is built with newPebbleEngineBuilder, which registers ExtensionCustomizer). NAMES also holds the internal __kestra_render_depth, left out on purpose. Verify on the release: the error text, and whether a flow with such an expression is refused on save or only fails at render. -->
