@@ -168,6 +168,7 @@ Plan a Kestra server or plugin upgrade, then carry it out once you accept the pl
 - A severity-ranked plan (Blocker, High, Medium, Low) with the order of operations
 - On `apply`: flow migration with `kestra-migrate` and guided rewrites, the server upgrade (in place or side by side), plugin bumps pinned to an exact version, and verification. Reply `apply 1,3` to run only part of the plan.
 - For 1.3 to 2.0: a readiness report with a complexity rating, a migration ledger that tracks every flow, and guided rewrites for `ForEach` and `ForEachItem` to `Loop`, trigger `conditions` to `when` and `dependsOn`, and `pluginDefaults` to Policies
+- For 1.3 to 2.0: a bundled check for `json()` and `pluginDefaults`, which older `kestra-migrate` builds miss, replacements for the removed `Count`, `Resume` and `Toggle` tasks from `plugin-kestra`, and a reminder to configure SDK authentication for tasks that call the Kestra API
 - One-way door warning: Kestra 2.0 drops the JDBC queue tables on first start and rehashes BasicAuth passwords, so a verified backup is the only way back
 - A smoke-test checklist after the upgrade for silent behavior changes, and, on Enterprise, a check of migrated roles and Policies
 - Backup guardrails: the skill confirms every irreversible step and doesn't run `kestra migrate run` or bump an image or Helm chart without a verified backup
