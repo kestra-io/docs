@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components"
 import PixelEdges from "~/components/about/PixelEdges.astro"
+import official from "~/components/community/assets/official.svg?url"
 
 interface Props {
     href: string
@@ -39,6 +40,14 @@ const PERKS = [
         <div class="grid">
             <header class="head">
                 <div>
+                    <img
+                        class="official"
+                        src={official}
+                        alt="Official"
+                        width="671"
+                        height="176"
+                        loading="lazy"
+                    />
                     <h2>
                         Perks of being in the <span>Ambassador Program</span>
                     </h2>
@@ -103,6 +112,13 @@ const PERKS = [
         @include media-breakpoint-down(md) {
             padding-block: 4.5rem 3rem;
         }
+    }
+
+    .official {
+        display: block;
+        width: clamp(11rem, 18vw, 14rem);
+        height: auto;
+        margin: 0 0 1.5rem -0.25rem;
     }
 
     h2 {
