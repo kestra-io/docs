@@ -95,6 +95,8 @@
 </script>
 
 <style lang="scss" scoped>
+    @use "/src/components/about/style/section" as *;
+
     .vs-list {
         --cell: 2rem;
 
@@ -186,6 +188,8 @@
         @include media-breakpoint-down(md) {
             padding-block: 2rem;
         }
+
+        @include arrow-nudge;
     }
 
     .pictos {
@@ -270,18 +274,9 @@
         text-underline-offset: 0.25em;
         transition: text-decoration-color 0.2s ease;
 
-        .arrow {
-            display: inline-block;
-            transition: transform 0.2s ease;
-        }
-
         .vs-card:hover &,
         .vs-card:focus-visible & {
             text-decoration-color: var(--ks-content-link);
-
-            .arrow {
-                transform: translateX(0.25em);
-            }
         }
     }
 
