@@ -15,6 +15,12 @@
   }
 }
 
+*,
+*::before,
+*::after {
+  text-decoration-thickness: 0.0625em !important;
+}
+
 body {
   margin: 0;
   font-family: var(--ks-body-font-family);

@@ -160,7 +160,7 @@ const PUBLIC: Backer[] = [
             position: relative;
         }
 
-        > *::before {
+        > * + *::before {
             content: "";
             position: absolute;
             left: -100vw;
@@ -170,7 +170,7 @@ const PUBLIC: Backer[] = [
             pointer-events: none;
         }
 
-        > *::before {
+        > * + *::before {
             top: 0;
         }
     }

@@ -14,7 +14,7 @@ An instance is a full deployment of Kestra. A best practice is to have at least 
 
 The development instance serves as a sandbox for testing and experimentation, while the production instance supports critical operations and should only be accessible to administrators.
 
-Large organizations sometimes have three or four environments. In such cases, it's best to use the [Kestra Enterprise Edition](../../oss-vs-paid/index.md) to manage all instances effectively, benefiting from improved governance, security, and scalability.
+Large organizations sometimes have three or four environments. In such cases, it's best to use the [Kestra Enterprise Edition](../../07.enterprise/index.mdx) to manage all instances effectively, benefiting from improved governance, security, and scalability.
 
 ## When to use multiple tenants
 

@@ -30,7 +30,7 @@ Kestra supports six core trigger types:
 - [Webhook trigger](./03.webhook-trigger/index.md): runs a flow in response to an inbound HTTP request.
 - [Polling trigger](./04.polling-trigger/index.md): runs a flow when new data is detected in an external system.
 - [Realtime trigger](./05.realtime-trigger/index.md): runs a flow with millisecond latency when an event arrives from a streaming source.
-- [MCP Tool trigger](./06.mcp-tool-trigger/index.md): exposes a flow as a named tool on a Kestra MCP server, callable by AI agents such as Claude Desktop, Claude Code, and Cursor.
+- [MCP Tool trigger](./06.mcp-tool-trigger/index.md): exposes a flow as a named tool on an MCP server in [MCP Flows](../../ai-orchestration/03.mcp-server/index.md), callable by AI agents such as Claude Desktop, Claude Code, and Cursor.
 
 Many other triggers are available from the plugins, such as triggers based on file detection events, e.g. the [S3 trigger](/plugins/plugin-aws/aws-s3/io.kestra.plugin.aws.s3.trigger), or a new message arrival in a message queue, such as the [SQS](/plugins/plugin-aws/aws-sqs/io.kestra.plugin.aws.sqs.realtimetrigger) or [Kafka trigger](/plugins/plugin-kafka/io.kestra.plugin.kafka.trigger).
 
@@ -205,21 +205,41 @@ Triggers are enabled or disabled from the **Triggers** tab of the flow editor. S
 
 If a trigger is locked due to an execution in progress, the **Unlock trigger** button is available in the Triggers tab. Manually unlocking a trigger may result in duplicate executions.
 
+{/* kestra#18379 live-verified 2026-11-19 on EE develop 3d69e8a with Webhook, MCP Tool, and Flow triggers. Asset event triggers are from source only. */}
+
 :::alert{type="info"}
-Only scheduler-based triggers are visible in the Triggers tab and API. Flow Triggers (handled by the Executor) and Webhook triggers (handled by the Webserver) do not appear there.
+Webhook, MCP Tool, Flow, and asset event triggers are fired by the Webserver or the Executor, not the Scheduler. They're listed in the Triggers tab and **Tenant → Triggers**, but their toggle is unavailable, and its tooltip says to disable the trigger in the flow source. To disable one, set `disabled: true` on the trigger in the flow source. In the triggers API, these triggers have the `kind` `UNSCHEDULED`.
 :::
+
+![Tenant Triggers list with the Webhook, MCP Tool, and Flow triggers of order_events showing an unavailable toggle and its tooltip, next to a Schedule trigger with an active toggle](./unscheduled-triggers.png)
 
 ### Toggle, unlock, or delete triggers from Tenant → Triggers
 
 From **Tenant → Triggers** you can bulk manage trigger state:
 
-- **Toggle**: enable or disable one or more triggers without editing the flow code.
+- **Toggle**: enable or disable one or more triggers without editing the flow code. A bulk toggle skips triggers the Scheduler doesn't evaluate, and its confirmation says how many it skips. For those triggers, `PUT /api/v1/{tenant}/triggers/set-disabled` returns `409`.
 - **Unlock**: clear the “locked” state if a trigger is stuck waiting on a long-running execution (use carefully, as this may create duplicate executions).
 - **Delete trigger**: remove the trigger's stored state, including its lock, next evaluation date, and any backfill. The trigger definition in the flow is unchanged. For a realtime trigger, deleting the state also stops its running instance.
 
 ![triggers_administration](./triggers-administration.png)
 
 Deleting a trigger is different from deleting a backfill: removing a backfill only cancels pending catch-up runs, while deleting a trigger removes its stored state. Use **Delete backfill** to stop scheduled replays.
+
+### Unlock triggers after ignoring executions
+
+A trigger is locked while the execution it started runs, and Kestra releases the lock when that execution ends. When you ignore an execution, with a [Kill Switch](../../07.enterprise/05.instance/kill-switch/index.md) of type **IGNORE** or an `--ignore-*` [executor flag](../../10.administrator-guide/16.troubleshooting/index.md#unprocessable-execution), Kestra drops its messages and the execution never ends. The trigger that started it stays locked and stops firing.
+
+Kestra doesn't release this lock on its own, even after you disable the Kill Switch or remove the flag: a trigger unlocked while its execution can still run may start duplicate executions. Killing the stuck execution doesn't release the lock either, because the execution stays in `KILLING`.
+
+Once the executor processes executions normally again, unlock each affected trigger in one of these ways:
+
+- **UI:** in **Tenant → Triggers**, select the locked triggers and click **Unlock**, or click **Unlock trigger** in the flow's **Triggers** tab.
+- **`kestractl`:** run `kestractl triggers unlock <namespace> <flow_id> <trigger_id>`, or `kestractl triggers unlock-by-query --namespace <namespace>` for every locked trigger in a namespace. See [Trigger management](../../kestra-cli/kestractl/index.md#trigger-management).
+- **API:** send `POST /api/v1/{tenant}/triggers/{namespace}/{flowId}/{triggerId}/unlock`.
+
+After you unlock it, a Schedule trigger runs every schedule it missed while it was locked, one execution at a time, starting with the oldest. Its [`recoverMissedSchedules`](./01.schedule-trigger/index.md#recover-missed-schedules) setting doesn't skip these runs. If a trigger was locked for a long time, check what its flow does before you unlock it.
+
+In Kestra Enterprise, unlocking needs the `UNLOCK` action on the `TRIGGER` [permission](../../07.enterprise/03.auth/rbac/index.md).
 
 ## Troubleshooting a trigger from the UI
 

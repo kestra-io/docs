@@ -298,7 +298,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates VMware, Docker, Terraform, OpenTofu, Ansible, and cloud CLIs in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Hybrid cloud automation: patterns and platforms"
       description: "Where Kestra fits alongside vSphere, AWS, Azure, and GCP for hybrid cloud automation, with platform comparisons."

@@ -113,7 +113,7 @@ The sticker price of a commercial license is just one part of the equation. A co
 - **Infrastructure Costs:** What are the underlying hardware or cloud resource requirements?
 - **Migration Costs:** The effort required to move existing jobs from legacy systems to the new platform.
 
-Comparing [open-source vs. paid](/docs/oss-vs-paid) solutions requires looking at these factors. A free open-source tool might have a higher TCO if it requires significant engineering effort to operate at scale.
+Comparing [open-source vs. paid](/pricing) solutions requires looking at these factors. A free open-source tool might have a higher TCO if it requires significant engineering effort to operate at scale.
 
 ### Assessing Flexibility for Hybrid and Multi-Cloud Environments
 

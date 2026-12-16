@@ -36,7 +36,7 @@ At its core, [data orchestration](https://kestra.io/resources/data/data-orchestr
 
 The need for robust data orchestration in logistics is driven by several modern challenges. Supply chains are no longer linear; they are complex, global networks with numerous partners and systems. Data silos are rampant, with critical information locked away in proprietary applications, making end-to-end visibility nearly impossible.
 
-Furthermore, the demand for real-time responsiveness has never been higher. Customers expect instant updates, and businesses need to react immediately to disruptions, whether it's a delayed shipment, a weather event, or a sudden spike in demand. Manual processes and batch-based data updates are too slow and error-prone to meet these demands. Logistics data orchestration addresses these issues by providing an automated, resilient framework that ensures the right data gets to the right place at the right time, every time. For a deeper look into the principles behind this approach, explore [Why Kestra](https://kestra.io/docs/why-kestra).
+Furthermore, the demand for real-time responsiveness has never been higher. Customers expect instant updates, and businesses need to react immediately to disruptions, whether it's a delayed shipment, a weather event, or a sudden spike in demand. Manual processes and batch-based data updates are too slow and error-prone to meet these demands. Logistics data orchestration addresses these issues by providing an automated, resilient framework that ensures the right data gets to the right place at the right time, every time. For a deeper look into the principles behind this approach, explore [Why Kestra](https://kestra.io/overview).
 
 ## Core Benefits: Transforming Logistics Operations
 
