@@ -350,6 +350,15 @@
                                     <PixelText text="XP" />
                                     How XP works
                                 </button>
+                                <a
+                                    class="xp-btn slack-btn"
+                                    href="https://kestra.io/slack"
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    <Slack title="" />
+                                    Questions? Join our Slack
+                                </a>
                             </div>
                             <div v-if="data.promoted.length" class="rail-block">
                                 <div class="rail-head">
@@ -392,6 +401,7 @@
 <script setup lang="ts">
     import { computed, onMounted, ref, watch } from "vue"
     import Magnify from "vue-material-design-icons/Magnify.vue"
+    import Slack from "vue-material-design-icons/Slack.vue"
     import Tabs from "~/components/common/Tabs.vue"
     import LeagueIcon from "./LeagueIcon.vue"
     import PixelText from "./PixelText.vue"
@@ -1003,10 +1013,20 @@
         font-size: 0.8125rem;
         color: var(--ks-content-tertiary);
 
-        + .xp-btn {
+        ~ .xp-btn {
             justify-content: center;
             width: 100%;
             margin-top: 0.75rem;
+        }
+
+        ~ .slack-btn {
+            margin-top: 0.5rem;
+            text-decoration: none;
+
+            :deep(.material-design-icon) {
+                display: flex;
+                color: var(--ks-content-tertiary);
+            }
         }
     }
 
