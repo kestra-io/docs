@@ -22,67 +22,19 @@ interface Props {
 
 const { data, profile } = Astro.props
 const { caps } = data
-const GLYPHS: Record<string, string[]> = {
-    "first-pr": [
-        "...#...",
-        "..###..",
-        "#######",
-        ".#####.",
-        "..###..",
-        ".##.##.",
-        "##...##",
-    ],
-    core: [
-        "#...##.",
-        "#..##..",
-        "#.##...",
-        "###....",
-        "#.##...",
-        "#..##..",
-        "#...##.",
-    ],
-    explorer: [
-        "..###..",
-        ".#...#.",
-        "#...#.#",
-        "#..#..#",
-        "#.#...#",
-        ".#...#.",
-        "..###..",
-    ],
-    "explorer-15": [
-        "..###..",
-        ".#####.",
-        ".##.##.",
-        ".#####.",
-        "..###..",
-        "...#...",
-        "...#...",
-    ],
-    "bug-hunter": [
-        "#.....#",
-        ".#.#.#.",
-        "..###..",
-        "#######",
-        "..###..",
-        ".#####.",
-        "#.###.#",
-    ],
-    steady: [
-        "...#...",
-        "..##...",
-        "..###..",
-        ".####.#",
-        ".######",
-        "###.###",
-        ".#####.",
-    ],
+const BADGE_ART = import.meta.glob<string>("./assets/badges/*.svg", {
+    eager: true,
+    query: "?raw",
+    import: "default",
+})
+const ART_ID: Record<string, string> = {
+    core: "core-contributor",
+    "explorer-15": "cartographer",
 }
-
-const glyphCells = (id: string) =>
-    (GLYPHS[id] ?? []).flatMap((row, y) =>
-        [...row].flatMap((cell, x) => (cell === "#" ? [[x, y]] : [])),
-    )
+const badgeArt = (badge: Badge) =>
+    BADGE_ART[
+        `./assets/badges/${ART_ID[badge.id] ?? badge.id}${badge.earned_on ? "" : "-locked"}.svg`
+    ]
 
 const badges = [...profile.badges].sort(
     (a, b) =>
@@ -383,28 +335,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                     class:list={["award", { off: !badge.earned_on }]}
                                     title={badgeHelp(badge)}
                                 >
-                                    <span class="glyph">
-                                        {GLYPHS[badge.id] ? (
-                                            <svg
-                                                viewBox="0 0 7 7"
-                                                width="21"
-                                                height="21"
-                                                shape-rendering="crispEdges"
-                                                aria-hidden="true"
-                                            >
-                                                {glyphCells(badge.id).map(([x, y]) => (
-                                                    <rect
-                                                        x={x}
-                                                        y={y}
-                                                        width="1"
-                                                        height="1"
-                                                    />
-                                                ))}
-                                            </svg>
-                                        ) : (
-                                            <PixelText text={String(badge.min)} />
-                                        )}
-                                    </span>
+                                    <span class="art" set:html={badgeArt(badge)} />
                                     <b>{badge.name}</b>
                                     {badge.earned_on ? (
                                         <small>{shortDate(badge.earned_on)}</small>
@@ -536,6 +467,8 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 <style lang="scss">
     .profile-body {
         --cell: 2rem;
+
+        border-top: 1px solid var(--ks-border-primary);
 
         @include media-breakpoint-down(md) {
             --cell: 1.25rem;
@@ -1003,27 +936,18 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
             b {
                 color: var(--ks-content-secondary);
             }
-
-            .glyph {
-                background: none;
-                color: var(--ks-content-tertiary);
-            }
         }
     }
 
-    .glyph {
-        display: grid;
-        place-items: center;
-        width: 2.75rem;
-        height: 2.75rem;
-        border: 1px solid var(--ks-border-primary);
-        border-radius: 0.5rem;
-        background: var(--ks-background-secondary);
-        color: var(--ks-content-link);
+    .art {
+        display: block;
+        width: 3rem;
+        height: 3rem;
 
-        svg {
+        :global(svg) {
             display: block;
-            fill: currentColor;
+            width: 100%;
+            height: 100%;
         }
     }
 
