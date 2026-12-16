@@ -182,6 +182,20 @@ const facts = [
         :global(.breadcrumb) {
             margin: 0;
         }
+
+        @include media-breakpoint-down(md) {
+            :global(.breadcrumb-item:nth-child(-n + 2)) {
+                display: none;
+            }
+
+            :global(.breadcrumb-item:nth-child(3)) {
+                padding-left: 0;
+            }
+
+            :global(.breadcrumb-item:nth-child(3)::before) {
+                display: none;
+            }
+        }
     }
 
     .identity {

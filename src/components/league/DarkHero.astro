@@ -8,7 +8,7 @@ interface Props {
 const { compact = false } = Astro.props
 
 const MASK =
-    "radial-gradient(ellipse 42% 58% at 24% 58%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
+    "radial-gradient(ellipse 50% 70% at calc(50% - min(50%, 47.5rem) + 34rem) 55%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
 ---
 
 <section class:list={["dark-hero surface-dark", { compact }]} data-header-dark>
