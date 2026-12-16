@@ -20,7 +20,6 @@ const MASK =
             </div>
             <slot name="aside" />
         </div>
-        <slot name="band" />
     </div>
 </section>
 
@@ -47,6 +46,14 @@ const MASK =
         margin-top: -67px;
         background: #111114;
         color: #fff;
+
+        &.compact {
+            --gutter: 2rem;
+
+            @include media-breakpoint-down(md) {
+                --gutter: 1.25rem;
+            }
+        }
 
         > .container-xl {
             position: relative;
