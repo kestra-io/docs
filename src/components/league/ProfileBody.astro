@@ -168,7 +168,9 @@ const LEAGUE_ART = {
 const cardStats = [
     [formatNumber(profile.league_xp), "XP"],
     ...(profile.season ? [[`#${profile.season.rank}`, "season"]] : []),
-    [`${Math.round(profile.all.rate * 100)}%`, "merge rate"],
+    ...(profile.all.rate === null
+        ? []
+        : [[`${Math.round(profile.all.rate * 100)}%`, "merge rate"]]),
 ]
 
 const pageUrl = `https://kestra.io${profileHref(profile.login)}`
@@ -402,8 +404,11 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                             badges.map((badge) => (
                                 <li
                                     class:list={["award", { off: !isEarned(badge) }]}
-                                    title={badgeHelp(badge)}
+                                    tabindex="0"
                                 >
+                                    <span class="tip" role="tooltip">
+                                        {badgeHelp(badge)}
+                                    </span>
                                     <span class="art" set:html={badgeArt(badge)} />
                                     <b>{badge.name}</b>
                                     {isEarned(badge) ? (
@@ -1166,7 +1171,57 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         background: var(--ks-background-body);
         white-space: normal;
         text-align: center;
-        cursor: help;
+        position: relative;
+
+        .tip {
+            right: auto;
+            left: 50%;
+            max-width: 13rem;
+            transform: translate(-50%, 4px);
+
+            &::after {
+                right: auto;
+                left: calc(50% - 6px);
+            }
+        }
+
+        &:nth-child(3n + 1) .tip {
+            left: -0.25rem;
+            transform: translateY(4px);
+
+            &::after {
+                left: 2.5rem;
+            }
+        }
+
+        &:nth-child(3n) .tip {
+            left: auto;
+            right: -0.25rem;
+            transform: translateY(4px);
+
+            &::after {
+                left: auto;
+                right: 2.5rem;
+            }
+        }
+
+        &:hover,
+        &:focus-visible {
+            z-index: 3;
+
+            .tip {
+                opacity: 1;
+                visibility: visible;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        &:nth-child(3n + 1):hover .tip,
+        &:nth-child(3n + 1):focus-visible .tip,
+        &:nth-child(3n):hover .tip,
+        &:nth-child(3n):focus-visible .tip {
+            transform: translateY(0);
+        }
 
         b {
             font-size: 0.8125rem;
