@@ -1,5 +1,6 @@
 ---
 import Github from "vue-material-design-icons/Github.vue"
+import Breadcrumb from "~/components/layout/Breadcrumb.vue"
 import DarkHero from "./DarkHero.astro"
 import LeagueIcon from "./LeagueIcon.vue"
 import PixelText from "./PixelText.vue"
@@ -69,7 +70,16 @@ const facts = [
 ---
 
 <DarkHero compact>
-    <a class="eyebrow" href="/community/league">← Contributor League</a>
+    <div class="crumbs">
+        <Breadcrumb
+            items={[
+                { label: "Home", href: "/" },
+                { label: "Community", href: "/community" },
+                { label: "Contributor League", href: "/community/league" },
+                { label: profile.login, href: "" },
+            ]}
+        />
+    </div>
     <div class="identity">
         <div class="portrait">
             <img
@@ -157,6 +167,23 @@ const facts = [
 </section>
 
 <style lang="scss">
+    .crumbs {
+        --ks-content-primary: #fff;
+        --ks-content-secondary: rgba(255, 255, 255, 0.85);
+        --ks-content-tertiary: rgba(255, 255, 255, 0.6);
+
+        margin-bottom: 1rem;
+
+        :global(nav.slug.slug) {
+            max-width: none;
+            margin-inline: 0;
+        }
+
+        :global(.breadcrumb) {
+            margin: 0;
+        }
+    }
+
     .identity {
         display: flex;
         align-items: center;
