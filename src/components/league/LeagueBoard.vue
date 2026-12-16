@@ -134,7 +134,11 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="row in shown" :key="row.login">
+                                    <tr
+                                        v-for="row in shown"
+                                        :key="row.login"
+                                        @click="openProfile($event, row.login)"
+                                    >
                                         <td
                                             class="rank"
                                             :class="{ top: position(row) <= 3 }"
@@ -428,6 +432,14 @@
         return "Rolling 12 months, which also sets your league"
     })
 
+    const openProfile = (event: MouseEvent, login: string) => {
+        if ((event.target as HTMLElement).closest("a, button")) return
+        if (getSelection()?.toString()) return
+        const href = profileHref(login)
+        if (event.metaKey || event.ctrlKey) window.open(href, "_blank")
+        else window.location.assign(href)
+    }
+
     const position = (row: Standing) =>
         league.value ? row.league_rank : row.rank
 
@@ -647,6 +659,7 @@
     }
 
     tbody tr {
+        cursor: pointer;
         transition: background-color 0.2s ease;
 
         &:hover {

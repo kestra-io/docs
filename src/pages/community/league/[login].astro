@@ -11,7 +11,7 @@ import type { LeagueData, Profile } from "~/components/league/types"
 
 export const getStaticPaths = (() =>
     profiles.map((profile) => ({
-        params: { login: profile.login },
+        params: { login: profile.login.toLowerCase() },
         props: { profile },
     }))) satisfies GetStaticPaths
 

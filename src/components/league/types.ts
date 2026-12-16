@@ -89,4 +89,4 @@ export interface Profile {
 }
 
 export const profileHref = (login: string) =>
-    `/community/league/${encodeURIComponent(login)}`
+    `/community/league/${encodeURIComponent(login.toLowerCase())}`

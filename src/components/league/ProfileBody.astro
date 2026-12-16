@@ -6,6 +6,7 @@ import LeagueIcon from "./LeagueIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
     formatNumber,
+    profileHref,
     shortDate,
     type Badge,
     type FeedItem,
@@ -75,7 +76,7 @@ const badgeHelp = (badge: Badge) => {
     return help[badge.id] ?? `Get ${m} PRs merged across Kestra repos.`
 }
 
-const pageUrl = `https://kestra.io/community/league/${profile.login}`
+const pageUrl = `https://kestra.io${profileHref(profile.login)}`
 const shareText = `I'm in the ${profile.league} league of the Kestra Contributor League with ${formatNumber(profile.league_xp)} XP${profile.season ? `, ranked #${profile.season.rank} in Season ${data.season.id}` : ""}. Come contribute to Kestra, the open-source orchestration platform!`
 const shares = [
     {
