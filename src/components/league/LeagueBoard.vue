@@ -27,6 +27,35 @@
 
                 <div class="board">
                     <div class="table-col">
+                        <div class="league-chips" role="group" aria-label="Filter by league">
+                            <button
+                                type="button"
+                                class="chip"
+                                :class="{ active: !league }"
+                                :aria-pressed="!league"
+                                @click="league = null"
+                            >
+                                All
+                            </button>
+                            <button
+                                v-for="tier in tiers"
+                                :key="tier.name"
+                                type="button"
+                                class="chip"
+                                :class="{ active: league === tier.name }"
+                                :aria-pressed="league === tier.name"
+                                @click="
+                                    league =
+                                        league === tier.name ? null : tier.name
+                                "
+                            >
+                                <LeagueIcon :league="tier.name" :size="18" />
+                                {{ tier.name }}
+                                <span class="chip-count">{{
+                                    formatNumber(data.league_counts[tier.name])
+                                }}</span>
+                            </button>
+                        </div>
                         <div class="table-meta">
                             <span
                                 >{{ formatNumber(rows.length) }}
@@ -257,7 +286,7 @@
 
                     <aside class="rail">
                         <div class="rail-sticky">
-                            <div class="rail-block">
+                            <div class="rail-block rail-leagues">
                                 <div class="rail-head">
                                     <h2>Leagues</h2>
                                     <button
@@ -1045,6 +1074,51 @@
 
     .hide-md {
         @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .league-chips {
+        display: none;
+
+        @include media-breakpoint-down(lg) {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.875rem var(--cell);
+            border-bottom: 1px solid var(--ks-border-primary);
+            scrollbar-width: none;
+        }
+    }
+
+    .chip {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 0.375rem;
+        height: 2.25rem;
+        padding: 0 0.75rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 99px;
+        background: var(--ks-background-body);
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+
+        &.active {
+            border-color: var(--ks-content-link);
+            background: var(--ks-background-secondary);
+        }
+    }
+
+    .chip-count {
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        color: var(--ks-content-tertiary);
+    }
+
+    .rail-leagues {
+        @include media-breakpoint-down(lg) {
             display: none;
         }
     }
