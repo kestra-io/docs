@@ -260,7 +260,7 @@
             <div class="menu-shadow-container">
                 <div
                     :style="{
-                        transform: `translateX(${headerMenuTranslateX}) rotateX(-15deg)`,
+                        transform: `translateX(${headerMenuTranslateX})`,
                         width: headerMenuSize.width,
                         height: headerMenuSize.height,
                         pointerEvents: headerMenuPointerEvents,
@@ -1413,8 +1413,8 @@
                 }
             }
 
-            // Pages that set body[data-header-clean] (the homepage) get a
-            // quieter menu: a plain opaque bar, with a hairline once scrolled
+            // The clean menu (body[data-header-clean], every page unless it
+            // opts out): a plain opaque bar, with a hairline once scrolled
             // instead of the blur, a smaller logo, flat buttons and a bare
             // GitHub star count.
             // The even menu icon is the clean menu's only.
@@ -1725,7 +1725,6 @@
             top: calc(100% - 14px);
             left: 0;
             z-index: 1;
-            perspective: 2000px;
             transition: opacity 450ms;
             pointer-events: none;
 
@@ -1736,7 +1735,6 @@
                 .header-menu {
                     display: inline-block;
                     padding-top: 10px;
-                    transform-origin: 50% -50px;
                     transition:
                         height 350ms,
                         width 250ms;
