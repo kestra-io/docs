@@ -25,10 +25,10 @@
                 />
             </div>
 
-            <div class="cta">
+            <div class="cta surface-dark is-light">
                 <Link
                     href="https://github.com/kestra-io/kestra"
-                    class="btn btn-secondary"
+                    class="btn-ghost"
                     text="Follow on GitHub"
                     target="_blank"
                     rel="noopener"
