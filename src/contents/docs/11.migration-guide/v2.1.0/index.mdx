@@ -40,5 +40,6 @@ If you upgrade from a 2.0 version earlier than 2.0.8, also check the [2.0.0 migr
 | [Restart on another revision deprecated](./restart-revision-deprecated) | API clients, scripts, and `kestractl` commands that restart executions on another revision | Replay the execution on the revision you want. The deprecated parameters will be removed in 2.2. |
 | [Flow output types](./flow-output-types) | Flow outputs typed `SELECT`, `MULTISELECT`, `EMAIL`, `FORM`, or `REUSABLE_INPUTS` | Change the type to `STRING`, or `ARRAY` for a list. Existing flows still run, but saving them fails until you do. |
 | [Protected expression variables](./protected-expression-variables) | Expressions with a `set` tag, `for` loop, or `macro` argument named `flow`, `execution`, `task`, `taskrun`, `trigger`, `inputs`, `outputs`, `tasks`, `labels`, `files`, `envs`, `globals`, or `kestra` | Rename the variable in the expression. Otherwise it fails to render. Applies from Kestra 2.1.1. |
+| [Debug Expression functions](./eval-expression-functions) | Users and API clients that evaluate `http()`, `subflow()`, `credential()` (EE), `oidcToken()` (EE) in Debug Expression or through the execution eval API | Test these functions in a flow instead. Flows still run them. Applies from Kestra 2.1.1. |
 
 <ChildCard />
