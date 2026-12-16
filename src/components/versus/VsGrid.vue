@@ -5,7 +5,7 @@
                 <div class="tabs-band">
                     <Tabs
                         v-model="activeCategory"
-                        :categories="categories"
+                        :categories="vsTabs"
                         root-href="/vs#"
                     />
                 </div>
@@ -23,7 +23,7 @@
                                 </div>
                             </div>
                             <p class="meta">{{ entry.category }}</p>
-                            <h3 class="name">Kestra vs. {{ entry.competitorName }}</h3>
+                            <h2 class="name">Kestra vs. {{ entry.competitorName }}</h2>
                             <p class="desc">{{ entry.shortDescription }}</p>
                             <span class="read">
                                 Read comparison <span class="arrow">→</span>
@@ -38,16 +38,15 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, computed, onMounted, onBeforeUnmount } from "vue"
+    import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue"
     import Tabs from "~/components/common/Tabs.vue"
-
-    const ALL = "all"
+    import { ALL_TOOLS, vsTabs, type VsCategory } from "./categories"
 
     const props = defineProps<{
         entries: {
             path: string
             competitorName: string
-            category: string
+            category: VsCategory
             monogram: string
             shortDescription: string
         }[]
@@ -55,22 +54,15 @@
         vsBadge: string
     }>()
 
-    const categories = new Map([
-        [ALL, "All tools"],
-        ["infrastructure-automation", "Infrastructure Automation"],
-        ["data-orchestration", "Data Orchestration"],
-        ["business-automation", "Business Automation"],
-    ])
-
-    const activeCategory = ref(ALL)
+    const activeCategory = ref(ALL_TOOLS)
     const searchQuery = ref("")
 
     const filtered = computed(() => {
-        const label = categories.get(activeCategory.value)
+        const label = vsTabs.get(activeCategory.value)
         const q = searchQuery.value.trim().toLowerCase()
         return props.entries.filter(
             (entry) =>
-                (activeCategory.value === ALL || entry.category === label) &&
+                (activeCategory.value === ALL_TOOLS || entry.category === label) &&
                 (!q || entry.competitorName.toLowerCase().includes(q)),
         )
     })
@@ -79,9 +71,21 @@
         searchQuery.value = (e as CustomEvent<string>).detail ?? ""
     }
 
+    watch(activeCategory, (slug) => {
+        const { pathname, search } = window.location
+        window.history.replaceState(
+            window.history.state,
+            "",
+            slug === ALL_TOOLS ? pathname + search : `#/${slug}`,
+        )
+    })
+
     onMounted(() => {
         const hash = window.location.hash.replace(/^#\/?/, "")
-        if (categories.has(hash)) activeCategory.value = hash
+        if (vsTabs.has(hash)) activeCategory.value = hash
+        searchQuery.value =
+            document.querySelector<HTMLInputElement>("[data-vs-search]")
+                ?.value ?? ""
         window.addEventListener("vs-search", handleSearch)
     })
 
@@ -91,6 +95,8 @@
 </script>
 
 <style lang="scss" scoped>
+    @use "/src/components/about/style/section" as *;
+
     .vs-list {
         --cell: 2rem;
 
@@ -182,6 +188,8 @@
         @include media-breakpoint-down(md) {
             padding-block: 2rem;
         }
+
+        @include arrow-nudge;
     }
 
     .pictos {
@@ -266,18 +274,9 @@
         text-underline-offset: 0.25em;
         transition: text-decoration-color 0.2s ease;
 
-        .arrow {
-            display: inline-block;
-            transition: transform 0.2s ease;
-        }
-
         .vs-card:hover &,
         .vs-card:focus-visible & {
             text-decoration-color: var(--ks-content-link);
-
-            .arrow {
-                transform: translateX(0.25em);
-            }
         }
     }
 
