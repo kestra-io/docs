@@ -1,0 +1,99 @@
+---
+const STATS = [
+    { value: "30,000+", label: "GitHub stars" },
+    { value: "2,800+", label: "Contributors" },
+    { value: "2,900+", label: "Plugins" },
+    { value: "40,000+", label: "Organizations" },
+]
+---
+
+<section class="core-stats" aria-label="Kestra in numbers">
+    <div class="container-xl">
+        <dl class="rails">
+            {STATS.map((stat) => (
+                <div>
+                    <dt>{stat.label}</dt>
+                    <dd>
+                        <span class="value">{stat.value.replace("+", "")}</span>
+                        <span class="suffix">+</span>
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    </div>
+</section>
+
+<style lang="scss">
+    .core-stats {
+        border-bottom: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-body);
+    }
+
+    .rails {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 0;
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        div {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+            padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2rem);
+
+            & + div {
+                border-left: 1px solid var(--ks-border-primary);
+            }
+
+            @include media-breakpoint-down(md) {
+                &:nth-child(odd) {
+                    border-left: 0;
+                }
+
+                &:nth-child(n + 3) {
+                    border-top: 1px solid var(--ks-border-primary);
+                }
+            }
+        }
+    }
+
+    dt {
+        font-size: $font-size-sm;
+        font-weight: 400;
+        color: var(--ks-content-tertiary);
+    }
+
+    dd {
+        display: flex;
+        align-items: flex-end;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        color: var(--ks-content-primary);
+        white-space: nowrap;
+    }
+
+    .value {
+        font-size: clamp(2.5rem, 4.5vw, 4rem);
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        line-height: 0.9;
+    }
+
+    .suffix {
+        margin-left: 0.1em;
+        font-size: clamp(1.5rem, 2.25vw, 2rem);
+        font-weight: 500;
+        line-height: 1;
+        color: var(--ks-content-secondary);
+    }
+</style>

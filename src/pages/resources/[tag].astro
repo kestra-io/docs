@@ -3,14 +3,16 @@ import type { GetStaticPaths } from "astro"
 import { getCollection } from "astro:content"
 import ResourceArticle from "~/components/resources/ResourceArticle.astro"
 import Layout from "~/components/layout.astro"
-import Mesh from "~/components/layout/Mesh.vue"
-import SeeHow from "~/components/common/SeeHow.astro"
-import Link from "~/components/common/Link.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import ClosingCta from "~/components/common/ClosingCta.astro"
 import ResourceList from "~/components/resources/ResourceList.astro"
 import ResourceSearchHero from "~/components/resources/ResourceSearchHero.vue"
 import { ALL_RESOURCES, resourceTabs } from "~/components/resources/tags"
 import { loadResources } from "~/components/resources/getResources"
-import { getResourceSection } from "~/components/resources/resourcesContent"
+import {
+    getResourceSection,
+    resourceSections,
+} from "~/components/resources/resourcesContent"
 
 export const getStaticPaths = (() => {
     return Array.from(resourceTabs.keys()).map((tag) => ({
@@ -32,8 +34,20 @@ const section = getResourceSection(tag)
 // is the parent page of that folder (same `href` mechanism as the
 // whitepaper page). It renders as an article, followed by the folder
 // listing, instead of the bare listing.
-const hub = (await getCollection("resources")).find(
-    (entry) => entry.data.href === `/resources/${tag}`,
+const collection = await getCollection("resources")
+const hub = collection.find((entry) => entry.data.href === `/resources/${tag}`)
+const hubTags = Array.from(resourceTabs.keys()).filter((key) =>
+    collection.some((entry) => entry.data.href === `/resources/${key}`),
+)
+
+const heroSections = Object.fromEntries(
+    Object.entries(resourceSections).map(([key, s]) => [
+        key,
+        { heading: s.heading, subtitle: s.subtitle },
+    ]),
+)
+const metaTitles = Object.fromEntries(
+    Object.entries(resourceSections).map(([key, s]) => [key, s.metaTitle]),
 )
 ---
 
@@ -49,21 +63,22 @@ const hub = (await getCollection("resources")).find(
     title={section.metaTitle}
     description={section.metaDescription}
 >
-    <Mesh>
-        <ResourceSearchHero
-            heading={section.heading}
-            subtitle={section.subtitle}
-            client:load
+    <PageShell>
+        <ResourceSearchHero sections={heroSections} tag={tag} client:load />
+        <ResourceList
+            resources={resources}
+            tag={tag}
+            metaTitles={metaTitles}
+            hubTags={hubTags}
         />
-    </Mesh>
-    <ResourceList resources={resources} tag={tag} />
-    <SeeHow cta={{ text: "Get Started", href: "/get-started" }}>
-        <Fragment slot="title">Ready to try Kestra?</Fragment>
-        Spin up the open-source edition in minutes, or talk to our team about
-        Enterprise and Cloud options for production workloads.
-        <Link slot="footer" href="/demo" class="btn btn-secondary">
-            Book a Demo
-        </Link>
-    </SeeHow>
+        <ClosingCta
+            title="Ready to try Kestra?"
+            primary={{ text: "Get Started", href: "/get-started" }}
+            secondary={{ text: "Book a Demo", href: "/demo" }}
+        >
+            Spin up the open-source edition in minutes, or talk to our team about
+            Enterprise and Cloud options for production workloads.
+        </ClosingCta>
+    </PageShell>
 </Layout>
 )}
