@@ -1,0 +1,165 @@
+---
+import DarkHero from "./DarkHero.astro"
+import DashCard from "./DashCard.astro"
+import LeagueIcon from "./LeagueIcon.vue"
+import PixelText from "./PixelText.vue"
+import {
+    formatNumber,
+    shortDate,
+    type LeagueData,
+    type Profile,
+} from "./types"
+
+interface Props {
+    data: LeagueData
+    profile: Profile
+}
+
+const { data, profile } = Astro.props
+const { all, league, league_xp: xp, next } = profile
+const floor = data.leagues.find((tier) => tier.name === league)?.min ?? 0
+const promoted = data.promoted.some((p) => p.login === profile.login)
+
+const progress =
+    next.name && next.min ? ((xp - floor) / (next.min - floor)) * 100 : 100
+const scale: [string, string, string] =
+    next.name && next.min
+        ? [
+              `${league} · ${floor} XP`,
+              `${formatNumber(next.missing)} XP to ${next.name}`,
+              `${next.name} · ${next.min} XP`,
+          ]
+        : [`${league} · ${floor} XP`, "Top league", ""]
+
+const meta = [
+    profile.first_merged && `First merged PR on ${shortDate(profile.first_merged)}`,
+    profile.repos.length > 0 &&
+        `${profile.repos.length} ${profile.repos.length === 1 ? "repo" : "repos"}`,
+    profile.streak_months > 0 && `${profile.streak_months}-month streak`,
+].filter(Boolean)
+---
+
+<DarkHero>
+    <a class="eyebrow" href="/community/league">← Contributor League</a>
+    <div class="identity">
+        <img
+            class="avatar"
+            src={`https://avatars.githubusercontent.com/${profile.login}?s=144`}
+            alt=""
+            width="72"
+            height="72"
+        />
+        <h1>{profile.login}</h1>
+    </div>
+    <ul class="meta">
+        <li class="league">
+            <LeagueIcon league={league} size={18} />
+            {league} league
+        </li>
+        {meta.map((item) => <li>{item}</li>)}
+        <li>
+            <a
+                href={`https://github.com/${profile.login}`}
+                target="_blank"
+                rel="noopener">github.com/{profile.login}</a
+            >
+        </li>
+    </ul>
+    {
+        promoted && (
+            <p class="promoted">
+                Promoted to the {league} league in the last 30 days
+            </p>
+        )
+    }
+    <DashCard
+        slot="aside"
+        progress={progress}
+        scale={scale}
+        stats={[
+            [
+                profile.season ? `#${profile.season.rank}` : "–",
+                "season rank, all leagues",
+            ],
+            [
+                profile.month ? `#${profile.month.league_rank}` : "–",
+                `30-day rank, ${league}`,
+            ],
+            [
+                all.rate == null ? "–" : `${Math.round(all.rate * 100)}%`,
+                `merge rate · ${formatNumber(all.merged)} merged, ${formatNumber(all.closed)} closed`,
+            ],
+        ]}
+        footer={`Data as of ${shortDate(data.generated_for)}, updated twice a day`}
+    >
+        <span slot="title">
+            <LeagueIcon league={league} size={22} />
+            {league} league
+        </span>
+        <span slot="aside" class="xp" aria-label={`${formatNumber(xp)} XP, last 12 months`}>
+            <PixelText text={`${formatNumber(xp)} XP`} pixel={3} />
+        </span>
+    </DashCard>
+</DarkHero>
+
+<style lang="scss">
+    .identity {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        min-width: 0;
+    }
+
+    .avatar {
+        width: 4.5rem;
+        height: 4.5rem;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        margin: 1.5rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: $font-size-sm;
+        color: rgba(255, 255, 255, 0.7);
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 255, 255, 0.3);
+            text-underline-offset: 0.25em;
+
+            &:hover {
+                color: #fff;
+            }
+        }
+    }
+
+    .league {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .promoted.promoted {
+        display: inline-block;
+        margin-top: 1.25rem;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 0.5rem;
+        font-size: $font-size-sm;
+        color: #fff;
+    }
+
+    .xp {
+        color: var(--accent);
+    }
+</style>

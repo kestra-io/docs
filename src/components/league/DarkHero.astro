@@ -1,0 +1,110 @@
+---
+import PixelGrid from "~/components/common/PixelGrid.astro"
+
+const MASK =
+    "radial-gradient(ellipse 42% 58% at 24% 58%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
+---
+
+<section class="dark-hero surface-dark" data-header-dark>
+    <PixelGrid rows={40} cell={16} gap={5} mask={MASK} />
+    <div class="container-xl">
+        <div class="hero-inner">
+            <div class="copy">
+                <slot />
+            </div>
+            <slot name="aside" />
+        </div>
+    </div>
+</section>
+
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
+
+    watchDarkSections()
+    document.addEventListener("astro:page-load", watchDarkSections)
+</script>
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+    @use "/src/assets/styles/color-palette" as *;
+
+    .dark-hero {
+        --gutter: clamp(1.5rem, 4vw, 3.5rem);
+        --line: rgba(255, 255, 255, 0.11);
+        --muted: rgba(255, 255, 255, 0.6);
+        --accent: #{$base-primary-300};
+
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin-top: -67px;
+        background: #111114;
+        color: #fff;
+
+        > .container-xl {
+            position: relative;
+
+            @include media-breakpoint-down(xl) {
+                padding-inline: 0;
+            }
+        }
+    }
+
+    .hero-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+        align-items: center;
+        gap: 2.5rem 4rem;
+        padding: calc(clamp(4rem, 7vw, 6.25rem) + 67px) var(--gutter)
+            clamp(4rem, 7vw, 6.25rem);
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .copy {
+        min-width: 0;
+
+        :global(.eyebrow) {
+            display: inline-block;
+            margin: 0 0 0.75rem;
+            font-size: $font-size-sm;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        :global(a.eyebrow:hover) {
+            color: #fff;
+        }
+
+        :global(h1) {
+            @include title;
+            font-size: clamp(2.5rem, 4.6vw, 4rem);
+            letter-spacing: -0.03em;
+            line-height: 1.04;
+            color: inherit;
+            overflow-wrap: anywhere;
+        }
+
+        :global(h1::after) {
+            content: "";
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+            background: #fe0071;
+        }
+
+        :global(p) {
+            max-width: 38rem;
+            margin: 1.25rem 0 0;
+            font-size: $font-size-md;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+        }
+    }
+</style>

@@ -1,0 +1,677 @@
+---
+import LinkedIn from "vue-material-design-icons/Linkedin.vue"
+import Reddit from "vue-material-design-icons/Reddit.vue"
+import TwitterX from "~/components/icons/TwitterXIcon.vue"
+import LeagueIcon from "./LeagueIcon.vue"
+import PixelText from "./PixelText.vue"
+import {
+    formatNumber,
+    shortDate,
+    type Badge,
+    type FeedItem,
+    type LeagueData,
+    type LeagueName,
+    type Profile,
+} from "./types"
+
+interface Props {
+    data: LeagueData
+    profile: Profile
+}
+
+const { data, profile } = Astro.props
+const { caps } = data
+const PENDING_SHOWN = 10
+const TIERS: LeagueName[] = ["Rookie", "Pro", "Expert", "Legend"]
+
+const monthLabel = (day: string) =>
+    new Date(`${day.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString("en-GB", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+    })
+
+const FEED_SHOWN = 25
+
+const months = profile.feed.reduce<
+    { label: string; start: number; items: FeedItem[] }[]
+>(
+    (groups, item, index) => {
+        const label = monthLabel(item.day)
+        const last = groups.at(-1)
+        if (last?.label === label) last.items.push(item)
+        else groups.push({ label, start: index, items: [item] })
+        return groups
+    },
+    [],
+)
+
+const scored = (items: FeedItem[]) =>
+    items.reduce((sum, item) => sum + (item.status === "scored" ? item.xp : 0), 0)
+
+const whyNote = (item: FeedItem) => {
+    if (item.status === "capped")
+        return / in \S+ this month/.test(item.reason)
+            ? `Over the limit of ${caps.per_repo_per_month} scored items in this repo that month`
+            : `Over the limit of ${caps.per_month} scored items that month`
+    if (item.source === "bug" && /own PR/.test(item.reason))
+        return "You fixed this bug yourself; the XP goes to your fix PR instead"
+    return item.reason || "Did not earn XP"
+}
+
+const itemHref = (item: FeedItem) =>
+    `https://github.com/kestra-io/${item.repo}/${item.source === "pr" ? "pull" : "issues"}/${item.number}`
+
+const badgeHelp = (badge: Badge) => {
+    const m = badge.min
+    const help: Record<string, string> = {
+        "first-pr": "Get your first PR merged into any Kestra repo.",
+        core: "Get your first PR merged into the main kestra repo (Kestra core).",
+        explorer: `Get PRs merged into ${m} different plugin repos, e.g. plugin-aws, plugin-gcp and plugin-jdbc.`,
+        "explorer-15": `Get PRs merged into ${m} different plugin repos: you've mapped a big part of the plugin ecosystem.`,
+        "bug-hunter": `Report ${m} bugs that a maintainer confirms.`,
+        steady: `Earn XP ${m} months in a row: at least one scored contribution in each calendar month.`,
+    }
+    return help[badge.id] ?? `Get ${m} PRs merged across Kestra repos.`
+}
+
+const pageUrl = `https://kestra.io/community/league/${profile.login}`
+const shareText = `I'm in the ${profile.league} league of the Kestra Contributor League with ${formatNumber(profile.league_xp)} XP${profile.season ? `, ranked #${profile.season.rank} in Season ${data.season.id}` : ""}. Come contribute to Kestra, the open-source orchestration platform!`
+const shares = [
+    {
+        name: "LinkedIn",
+        icon: LinkedIn,
+        href: `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${shareText} ${pageUrl}`)}`,
+    },
+    {
+        name: "X",
+        icon: TwitterX,
+        href: `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`,
+    },
+    {
+        name: "Reddit",
+        icon: Reddit,
+        href: `https://www.reddit.com/submit?type=TEXT&title=${encodeURIComponent(`My Kestra Contributor League profile: ${profile.league} league, ${formatNumber(profile.league_xp)} XP`)}&text=${encodeURIComponent(`${shareText} ${pageUrl}`)}`,
+    },
+]
+
+const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_League-${encodeURIComponent(`${profile.league} · ${profile.league_xp} XP`).replace(/-/g, "--")}-631bf3?style=for-the-badge)](${pageUrl})`
+---
+
+<section class="profile-body">
+    <div class="container-xl">
+        <div class="rails">
+            <div class="feed-col">
+                <div class="col-head">
+                    <h2>Scored contributions</h2>
+                    <span>Last 12 months, newest first</span>
+                </div>
+                {
+                    months.length ? (
+                        months.map((month) => (
+                            <div
+                                class="month"
+                                data-extra={month.start >= FEED_SHOWN || undefined}
+                            >
+                                <div class="month-head">
+                                    <span>{month.label}</span>
+                                    <PixelText text={`+${scored(month.items)} XP`} />
+                                </div>
+                                <ul class="feed">
+                                    {month.items.map((item, i) => (
+                                        <li
+                                            data-extra={
+                                                month.start + i >= FEED_SHOWN ||
+                                                undefined
+                                            }
+                                        >
+                                            <span class="date">
+                                                {shortDate(item.day)}
+                                            </span>
+                                            <div class="what">
+                                                <span class="title">
+                                                    {item.title || "(untitled)"}
+                                                </span>
+                                                <span class="where">
+                                                    {item.source === "bug" &&
+                                                        (item.security
+                                                            ? "security bug report · "
+                                                            : "bug report · ")}
+                                                    <a
+                                                        href={itemHref(item)}
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                    >
+                                                        {item.repo}#{item.number}
+                                                    </a>
+                                                </span>
+                                                {item.status !== "scored" && (
+                                                    <span class="why">
+                                                        {whyNote(item)}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <span class:list={["gain", item.status]}>
+                                                {item.status === "scored" ? (
+                                                    <PixelText text={`+${item.xp}`} />
+                                                ) : item.status === "capped" ? (
+                                                    "capped"
+                                                ) : (
+                                                    "no XP"
+                                                )}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))
+                    ) : (
+                        <p class="empty">No scored work in the last 12 months.</p>
+                    )
+                }
+                {
+                    profile.feed.length > FEED_SHOWN && (
+                        <button type="button" class="show-all" data-show-feed>
+                            Show all {profile.feed.length} contributions
+                        </button>
+                    )
+                }
+            </div>
+
+            <aside class="rail">
+                <div class="block">
+                    <h2>Badges</h2>
+                    <ul class="badges">
+                        {
+                            profile.badges.map((badge, i) => (
+                                <li
+                                    class:list={["badge", { off: !badge.earned_on }]}
+                                    title={badgeHelp(badge)}
+                                >
+                                    <LeagueIcon
+                                        league={TIERS[Math.min(Math.floor(i / 3), 3)]}
+                                        size={30}
+                                    />
+                                    <b>{badge.name}</b>
+                                    <small>
+                                        {badge.earned_on
+                                            ? `earned ${shortDate(badge.earned_on)}`
+                                            : `${Math.min(badge.value, badge.min)} of ${badge.min}`}
+                                    </small>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+
+                <div class="block">
+                    <h2>Share</h2>
+                    <div class="share">
+                        {
+                            shares.map(({ name, icon: ShareIcon, href }) => (
+                                <a
+                                    class="social"
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener"
+                                    aria-label={`Share on ${name}`}
+                                    title={`Share on ${name}`}
+                                >
+                                    <ShareIcon />
+                                </a>
+                            ))
+                        }
+                    </div>
+                    <div class="readme">
+                        <span>Show it on your GitHub README</span>
+                        <code data-readme>{readmeBadge}</code>
+                        <button type="button" class="copy" data-copy-readme>
+                            Copy Markdown
+                        </button>
+                    </div>
+                </div>
+
+                {
+                    profile.pending.length > 0 && (
+                        <div class="block">
+                            <h2>
+                                In review <span>{profile.pending.length} open</span>
+                            </h2>
+                            <ul class="pending">
+                                {profile.pending.slice(0, PENDING_SHOWN).map((pr) => (
+                                    <li>
+                                        <a
+                                            href={`https://github.com/kestra-io/${pr.repo}/pull/${pr.number}`}
+                                            target="_blank"
+                                            rel="noopener"
+                                        >
+                                            {pr.title}
+                                        </a>
+                                        <small>
+                                            {pr.repo}#{pr.number} · +{pr.xp} XP when
+                                            merged
+                                        </small>
+                                    </li>
+                                ))}
+                            </ul>
+                            {profile.pending.length > PENDING_SHOWN && (
+                                <a
+                                    class="more"
+                                    href={`https://github.com/pulls?q=is%3Apr+is%3Aopen+org%3Akestra-io+author%3A${profile.login}`}
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    See all {profile.pending.length} on GitHub
+                                </a>
+                            )}
+                            <p class="note">
+                                XP lands when these are merged. Review times vary
+                                and are outside your control, so please don’t ping
+                                maintainers to speed things up.
+                            </p>
+                        </div>
+                    )
+                }
+            </aside>
+        </div>
+    </div>
+</section>
+
+<script>
+    function wireCopy() {
+        const button = document.querySelector<HTMLButtonElement>(
+            "[data-copy-readme]:not([data-wired])",
+        )
+        const code = document.querySelector<HTMLElement>("[data-readme]")
+        if (!button || !code) return
+        button.dataset.wired = "true"
+        button.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(code.textContent ?? "")
+                button.textContent = "Copied"
+            } catch {
+                const range = document.createRange()
+                range.selectNodeContents(code)
+                getSelection()?.removeAllRanges()
+                getSelection()?.addRange(range)
+                button.textContent = "Selected, press ⌘C"
+            }
+        })
+    }
+
+    function wireFeed() {
+        const button = document.querySelector<HTMLButtonElement>(
+            "[data-show-feed]:not([data-wired])",
+        )
+        if (!button) return
+        button.dataset.wired = "true"
+        button.addEventListener("click", () => {
+            button.closest(".feed-col")?.classList.add("open")
+            button.remove()
+        })
+    }
+
+    wireCopy()
+    wireFeed()
+    document.addEventListener("astro:page-load", wireCopy)
+    document.addEventListener("astro:page-load", wireFeed)
+</script>
+
+<style lang="scss">
+    .profile-body {
+        --cell: 2rem;
+
+        @include media-breakpoint-down(md) {
+            --cell: 1.25rem;
+        }
+
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        .container-xl {
+            @include media-breakpoint-down(xl) {
+                padding-inline: 0;
+            }
+        }
+    }
+
+    .rails {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .feed-col {
+        min-width: 0;
+
+        &:not(.open) [data-extra] {
+            display: none;
+        }
+    }
+
+    .show-all {
+        display: block;
+        width: 100%;
+        padding: 1rem var(--cell);
+        border: 0;
+        background: none;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-link);
+
+        &:hover {
+            background: var(--ks-background-secondary);
+        }
+    }
+
+    h2,
+    .col-head h2 {
+        margin: 0;
+        font-family: $font-family-monospace;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ks-content-tertiary);
+    }
+
+    .col-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.5rem var(--cell);
+        border-bottom: 1px solid var(--ks-border-primary);
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    .month-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem var(--cell);
+        border-bottom: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-secondary);
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+
+        :global(.pixel-text) {
+            color: var(--ks-content-link);
+        }
+    }
+
+    .feed {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+            align-items: baseline;
+            gap: 1rem;
+            padding: 0.875rem var(--cell);
+            border-bottom: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: minmax(0, 1fr) auto;
+
+                .date {
+                    grid-column: 1 / -1;
+                }
+            }
+        }
+    }
+
+    .date {
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    .what {
+        display: grid;
+        gap: 0.125rem;
+        min-width: 0;
+    }
+
+    .title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.9375rem;
+        color: var(--ks-content-primary);
+    }
+
+    .where {
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+
+        a {
+            color: var(--ks-content-secondary);
+            text-decoration: underline;
+            text-decoration-color: var(--ks-border-secondary);
+            text-underline-offset: 0.2em;
+
+            &:hover {
+                color: var(--ks-content-link);
+            }
+        }
+    }
+
+    .why {
+        font-size: 0.8125rem;
+        font-style: italic;
+        color: var(--ks-content-tertiary);
+    }
+
+    .gain {
+        font-size: 0.8125rem;
+        white-space: nowrap;
+        color: var(--ks-content-tertiary);
+
+        &.scored {
+            color: var(--ks-content-link);
+        }
+    }
+
+    .empty {
+        margin: 0;
+        padding: 4rem var(--cell);
+        text-align: center;
+        font-size: $font-size-sm;
+        color: var(--ks-content-secondary);
+    }
+
+    .rail {
+        border-left: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    .block {
+        padding: 1.5rem var(--cell);
+
+        & + & {
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        h2 {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+
+            span {
+                text-transform: none;
+                letter-spacing: 0;
+            }
+        }
+    }
+
+    .badges {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .badge {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        min-width: 0;
+        white-space: normal;
+        gap: 0.25rem;
+        padding: 0.875rem 0.5rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--ks-background-body);
+        text-align: center;
+        cursor: help;
+
+        b {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            line-height: 1.25;
+            color: var(--ks-content-primary);
+        }
+
+        small {
+            font-size: 0.75rem;
+            color: var(--ks-content-tertiary);
+        }
+
+        &.off > :global(*) {
+            opacity: 0.45;
+        }
+
+        &.off :global(.league-icon) {
+            filter: grayscale(1);
+        }
+    }
+
+    .share {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .social {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        color: var(--ks-content-primary);
+        transition: border-color 0.2s ease;
+
+        &:hover {
+            border-color: var(--ks-content-link);
+            color: var(--ks-content-link);
+        }
+
+        :global(svg) {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+
+        :global(.material-design-icon) {
+            display: flex;
+        }
+    }
+
+    .readme {
+        display: grid;
+        gap: 0.5rem;
+        margin-top: 1.25rem;
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+
+        code {
+            display: block;
+            padding: 0.625rem 0.75rem;
+            overflow-x: auto;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.375rem;
+            background: var(--ks-background-secondary);
+            white-space: nowrap;
+            font-size: 0.6875rem;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .copy {
+        justify-self: start;
+        padding: 0.375rem 0.875rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.375rem;
+        background: var(--ks-background-body);
+        color: var(--ks-content-primary);
+        font-size: $font-size-sm;
+        font-weight: 600;
+
+        &:hover {
+            border-color: var(--ks-border-secondary);
+        }
+    }
+
+    .pending {
+        display: grid;
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            gap: 0.125rem;
+            min-width: 0;
+        }
+
+        a {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: $font-size-sm;
+            color: var(--ks-content-primary);
+
+            &:hover {
+                color: var(--ks-content-link);
+            }
+        }
+
+        small {
+            font-size: 0.75rem;
+            color: var(--ks-content-tertiary);
+        }
+    }
+
+    .more {
+        display: inline-block;
+        margin-top: 1rem;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-link);
+    }
+
+    .note {
+        margin: 1rem 0 0;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--ks-content-tertiary);
+    }
+</style>

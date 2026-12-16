@@ -1,5 +1,6 @@
 ---
-import PixelGrid from "~/components/common/PixelGrid.astro"
+import DarkHero from "./DarkHero.astro"
+import DashCard from "./DashCard.astro"
 import { formatNumber, shortDate, type LeagueData } from "./types"
 
 interface Props {
@@ -8,292 +9,40 @@ interface Props {
 
 const { data } = Astro.props
 const { season, kpis } = data
-const daysLeft = season.length - season.day
-const progress = Math.max(
-    2,
-    Math.min(100, Math.round((season.day / season.length) * 100)),
-)
-const MASK =
-    "radial-gradient(ellipse 42% 58% at 24% 58%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
-
-const stats = [
-    [
-        formatNumber(kpis.season_contributors),
-        "community contributors this season",
-    ],
-    [formatNumber(kpis.season_merged), "external PRs merged this season"],
-    [
-        formatNumber(kpis.month_contributors),
-        "got a PR merged in the last 30 days",
-    ],
-]
 ---
 
-<section class="league-hero surface-dark" data-header-dark>
-    <PixelGrid rows={40} cell={16} gap={5} mask={MASK} />
-    <div class="container-xl">
-        <div class="hero-inner">
-            <div class="copy">
-                <span class="eyebrow">
-                    Season {season.id} · {shortDate(season.start)} –{" "}
-                    {shortDate(season.end)}
-                </span>
-                <h1>Contributor League</h1>
-                <p>
-                    Merged work earns XP. You are ranked inside your league, the
-                    30-day board always shows the last 30 days, and seasons
-                    follow the calendar: one season per quarter, starting in
-                    January.
-                </p>
-            </div>
-            <div class="season">
-                <div class="season-head">
-                    <span class="season-name">Season {season.id}</span>
-                    <span class="left">{daysLeft} days left</span>
-                </div>
-                <div class="progress">
-                    <span class="bar">
-                        <i style={`width:${progress}%`}></i>
-                    </span>
-                    <div class="progress-scale">
-                        <span>{shortDate(season.start)}</span>
-                        <span>
-                            Day {season.day} of {season.length}
-                        </span>
-                        <span>{shortDate(season.end)}</span>
-                    </div>
-                </div>
-                <dl class="stats">
-                    {stats.map(([value, label]) => (
-                        <div>
-                            <dd data-count={value}>{value}</dd>
-                            <dt>{label}</dt>
-                        </div>
-                    ))}
-                </dl>
-                <div class="freshness">
-                    Data as of {shortDate(data.generated_for)}, updated twice a
-                    day
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<script>
-    import { watchDarkSections } from "~/utils/headerDarkSections"
-
-    watchDarkSections()
-
-    function countUp() {
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
-        const format = new Intl.NumberFormat("en-US")
-        document
-            .querySelectorAll<HTMLElement>(
-                ".league-hero [data-count]:not([data-ready])",
-            )
-            .forEach((el) => {
-                el.dataset.ready = "true"
-                const end = Number(el.dataset.count!.replace(/\D/g, ""))
-                el.textContent = "0"
-                const start = performance.now()
-                const step = (now: number) => {
-                    const t = Math.min(1, (now - start) / 1400)
-                    const eased = 1 - Math.pow(1 - t, 3)
-                    el.textContent = format.format(Math.round(end * eased))
-                    if (t < 1) requestAnimationFrame(step)
-                    else el.textContent = el.dataset.count!
-                }
-                requestAnimationFrame(step)
-            })
-    }
-
-    countUp()
-    document.addEventListener("astro:page-load", countUp)
-    document.addEventListener("astro:page-load", watchDarkSections)
-</script>
-
-<style lang="scss">
-    @use "/src/components/about/style/section" as *;
-    @use "/src/assets/styles/color-palette" as *;
-
-    .league-hero {
-        --gutter: clamp(1.5rem, 4vw, 3.5rem);
-        --line: rgba(255, 255, 255, 0.11);
-        --muted: rgba(255, 255, 255, 0.6);
-        --accent: #{$base-primary-300};
-
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        margin-top: -67px;
-        background: #111114;
-        color: #fff;
-
-        > .container-xl {
-            position: relative;
-
-            @include media-breakpoint-down(xl) {
-                padding-inline: 0;
-            }
-        }
-    }
-
-    .hero-inner {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-        align-items: center;
-        gap: 2.5rem 4rem;
-        padding: calc(clamp(4rem, 7vw, 6.25rem) + 67px) var(--gutter)
-            clamp(4rem, 7vw, 6.25rem);
-
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: minmax(0, 1fr);
-        }
-    }
-
-    .eyebrow {
-        display: block;
-        margin: 0 0 0.75rem;
-        font-size: $font-size-sm;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--accent);
-    }
-
-    h1 {
-        @include title;
-        font-size: clamp(2.5rem, 4.6vw, 4rem);
-        letter-spacing: -0.03em;
-        line-height: 1.04;
-        color: inherit;
-
-        &::after {
-            content: "";
-            display: inline-block;
-            width: 0.15em;
-            height: 0.15em;
-            margin-left: 0.05em;
-            background: #fe0071;
-        }
-    }
-
-    .copy p {
-        max-width: 38rem;
-        margin: 1.25rem 0 0;
-        font-size: $font-size-md;
-        line-height: 1.6;
-        color: rgba(255, 255, 255, 0.8);
-    }
-
-    .season {
-        display: grid;
-        border: 1px solid var(--line);
-        border-radius: 0.75rem;
-        background: rgba(17, 17, 20, 0.72);
-        backdrop-filter: blur(6px);
-        overflow: hidden;
-        color: var(--muted);
-    }
-
-    .season-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1.25rem 1.5rem 0;
-    }
-
-    .season-name {
-        font-size: $font-size-md;
-        font-weight: 600;
-        color: #fff;
-    }
-
-    .left {
-        font-size: $font-size-sm;
-        color: var(--muted);
-    }
-
-    .progress {
-        padding: 1rem 1.5rem 1.5rem;
-    }
-
-    .bar {
-        display: block;
-        height: 0.5rem;
-        border-radius: 99px;
-        background: rgba(255, 255, 255, 0.1);
-        overflow: hidden;
-
-        i {
-            display: block;
-            height: 100%;
-            border-radius: inherit;
-            background: var(--accent);
-            animation: fill 1.4s cubic-bezier(0.33, 1, 0.68, 1);
-
-            @media (prefers-reduced-motion: reduce) {
-                animation: none;
-            }
-        }
-    }
-
-    @keyframes fill {
-        from {
-            width: 0;
-        }
-    }
-
-    .progress-scale {
-        display: flex;
-        justify-content: space-between;
-        gap: 0.5rem;
-        margin-top: 0.5rem;
-        font-size: 0.75rem;
-    }
-
-    .stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        margin: 0;
-        border-top: 1px solid var(--line);
-
-        div {
-            display: flex;
-            flex-direction: column;
-            gap: 0.375rem;
-            padding: 1.25rem 1rem 1.25rem 1.5rem;
-
-            & + div {
-                border-left: 1px solid var(--line);
-                padding-left: 1rem;
-            }
-        }
-
-        dd {
-            order: -1;
-            font-variant-numeric: tabular-nums;
-            margin: 0;
-            font-size: clamp(1.75rem, 2.4vw, 2rem);
-            font-weight: 600;
-            letter-spacing: -0.02em;
-            line-height: 1.05;
-            color: #fff;
-        }
-
-        dt {
-            font-size: 0.8125rem;
-            font-weight: 400;
-            line-height: 1.35;
-        }
-    }
-
-    .freshness {
-        padding: 0.75rem 1.5rem;
-        border-top: 1px solid var(--line);
-        font-size: 0.75rem;
-        color: rgba(255, 255, 255, 0.45);
-    }
-</style>
+<DarkHero>
+    <span class="eyebrow">
+        Season {season.id} · {shortDate(season.start)} – {shortDate(season.end)}
+    </span>
+    <h1>Contributor League</h1>
+    <p>
+        Merged work earns XP. You are ranked inside your league, the 30-day
+        board always shows the last 30 days, and seasons follow the calendar:
+        one season per quarter, starting in January.
+    </p>
+    <DashCard
+        slot="aside"
+        progress={(season.day / season.length) * 100}
+        scale={[
+            shortDate(season.start),
+            `Day ${season.day} of ${season.length}`,
+            shortDate(season.end),
+        ]}
+        stats={[
+            [
+                formatNumber(kpis.season_contributors),
+                "community contributors this season",
+            ],
+            [formatNumber(kpis.season_merged), "external PRs merged this season"],
+            [
+                formatNumber(kpis.month_contributors),
+                "got a PR merged in the last 30 days",
+            ],
+        ]}
+        footer={`Data as of ${shortDate(data.generated_for)}, updated twice a day`}
+    >
+        <span slot="title">Season {season.id}</span>
+        <span slot="aside">{season.length - season.day} days left</span>
+    </DashCard>
+</DarkHero>

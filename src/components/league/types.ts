@@ -51,3 +51,42 @@ export const shortDate = (day: string) =>
 
 export const formatNumber = (n: number | null | undefined) =>
     n == null ? "–" : n.toLocaleString("en-US")
+
+export interface FeedItem {
+    source: "pr" | "bug"
+    repo: string
+    number: number
+    title: string
+    day: string
+    xp: number
+    status: "scored" | "capped" | "no_score"
+    reason: string
+    security?: boolean
+}
+
+export interface Badge {
+    id: string
+    name: string
+    min: number
+    earned_on: string | null
+    value: number
+}
+
+export interface Profile {
+    login: string
+    all: Standing
+    league_xp: number
+    league: LeagueName
+    season: Standing | null
+    month: Standing | null
+    badges: Badge[]
+    first_merged: string | null
+    repos: string[]
+    streak_months: number
+    pending: { repo: string; number: number; title: string; xp: number }[]
+    feed: FeedItem[]
+    next: { name: LeagueName | null; min: number | null; missing: number | null }
+}
+
+export const profileHref = (login: string) =>
+    `/community/league/${encodeURIComponent(login)}`

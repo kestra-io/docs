@@ -144,9 +144,7 @@
                                         <td>
                                             <a
                                                 class="who"
-                                                :href="`https://github.com/${row.login}`"
-                                                target="_blank"
-                                                rel="noopener"
+                                                :href="profileHref(row.login)"
                                             >
                                                 <img
                                                     class="avatar"
@@ -332,9 +330,7 @@
                                             :size="20"
                                         />
                                         <a
-                                            :href="`https://github.com/${p.login}`"
-                                            target="_blank"
-                                            rel="noopener"
+                                            :href="profileHref(p.login)"
                                             >{{ p.login }}</a
                                         >
                                         <small>to {{ p.league }}</small>
@@ -357,6 +353,7 @@
     import PixelText from "./PixelText.vue"
     import {
         formatNumber,
+        profileHref,
         shortDate,
         type LeagueData,
         type LeagueName,
