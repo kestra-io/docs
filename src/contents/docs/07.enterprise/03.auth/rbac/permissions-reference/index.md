@@ -62,8 +62,6 @@ CREATE
 UPDATE
 - `PUT /api/v1/{tenant}/flows/{namespace}/{id}`
 - `POST /api/v1/{tenant}/flows/bulk` (also requires `CREATE` and `DELETE`)
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval`
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}`
 
 DELETE
 - `DELETE /api/v1/{tenant}/flows/{namespace}/{id}`
@@ -75,6 +73,8 @@ EXECUTE
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}` (create execution)
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}/validate`
 - `GET /api/v1/{tenant}/executions/namespaces/{namespace}/flows`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval` (also requires `EXECUTION: VIEW` on the execution)
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}` (also requires `EXECUTION: VIEW` on the execution)
 
 DISABLE
 - `POST /api/v1/{tenant}/flows/disable/by-query`
