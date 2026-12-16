@@ -98,3 +98,10 @@ const faqItems = [
         />
     </PageShell>
 </Layout>
+
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
+
+    document.addEventListener("astro:page-load", watchDarkSections)
+    watchDarkSections()
+</script>
