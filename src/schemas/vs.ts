@@ -1,4 +1,5 @@
 import { z } from "astro/zod"
+import { vsCategories } from "~/components/versus/categories"
 
 const qaItem = z.object({ question: z.string(), answer: z.string() })
 const side = z.object({ title: z.string(), list: z.array(z.string()) })
@@ -10,7 +11,7 @@ export const vsSchema = z.object({
     title: z.string(),
     description: z.string(),
     competitorName: z.string(),
-    category: z.enum(["Data Orchestration", "Infrastructure Automation", "Business Automation"]),
+    category: z.enum(vsCategories),
     shortDescription: z.string(),
     brandColor: z.object({
         color: z.string(),
