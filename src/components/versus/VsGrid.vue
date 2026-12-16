@@ -74,6 +74,9 @@
     onMounted(() => {
         const hash = window.location.hash.replace(/^#\/?/, "")
         if (vsTabs.has(hash)) activeCategory.value = hash
+        searchQuery.value =
+            document.querySelector<HTMLInputElement>("[data-vs-search]")
+                ?.value ?? ""
         window.addEventListener("vs-search", handleSearch)
     })
 
