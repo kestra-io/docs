@@ -274,10 +274,7 @@
                                 {{ Math.min(PAGE, rows.length - limit) }} more
                             </button>
                             <span
-                                >Merged work only ·
-                                <a href="#how-xp" data-open-xp
-                                    >How XP works</a
-                                > · Data as of
+                                >Merged work only · Data as of
                                 {{ shortDate(data.generated_for) }}, updated
                                 twice a day</span
                             >
