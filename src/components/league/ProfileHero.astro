@@ -1,7 +1,6 @@
 ---
 import Github from "vue-material-design-icons/Github.vue"
 import DarkHero from "./DarkHero.astro"
-import DashCard from "./DashCard.astro"
 import LeagueIcon from "./LeagueIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
@@ -34,6 +33,24 @@ const scale: [string, string, string] =
 
 const EXTERNAL_ICON =
     "M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"
+
+const keyStats = [
+    {
+        label: "Season rank",
+        value: profile.season ? `#${profile.season.rank}` : "–",
+        note: "All leagues",
+    },
+    {
+        label: "30-day rank",
+        value: profile.month ? `#${profile.month.league_rank}` : "–",
+        note: `${league} league`,
+    },
+    {
+        label: "Merge rate",
+        value: all.rate == null ? "–" : `${Math.round(all.rate * 100)}%`,
+        note: `${formatNumber(all.merged)} merged · ${formatNumber(all.closed)} closed`,
+    },
+]
 
 const facts = [
     [
@@ -85,44 +102,56 @@ const facts = [
             </div>
         </div>
     </div>
-    <dl class="facts">
+    <div class="progress" slot="aside">
+        <div class="progress-head">
+            <span class="progress-title">
+                <LeagueIcon league={league} size={22} />
+                {league} league
+            </span>
+            <span class="xp" aria-label={`${formatNumber(xp)} XP, last 12 months`}>
+                <PixelText text={`${formatNumber(xp)} XP`} pixel={3} />
+            </span>
+        </div>
+        <div
+            class="bar"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={Math.round(progress)}
+            aria-label={scale[1]}
+        >
+            <i style={`width:${Math.min(progress, 100)}%`}></i>
+        </div>
+        <div class="scale">
+            {scale.map((step) => <span>{step}</span>)}
+        </div>
+        <p class="stamp">
+            Data as of {shortDate(data.generated_for)}, updated twice a day
+        </p>
+    </div>
+    <dl class="band" slot="band">
         {
-            facts.map(([label, value]) => (
-                <div>
+            keyStats.map(({ label, value, note }) => (
+                <div class="key">
                     <dt>{label}</dt>
-                    <dd>{value}</dd>
+                    <dd>
+                        <b>{value}</b>
+                        <small>{note}</small>
+                    </dd>
                 </div>
             ))
         }
+        <div class="facts">
+            {
+                facts.map(([label, value]) => (
+                    <div>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))
+            }
+        </div>
     </dl>
-    <DashCard
-        slot="aside"
-        progress={progress}
-        scale={scale}
-        stats={[
-            [
-                profile.season ? `#${profile.season.rank}` : "–",
-                "season rank, all leagues",
-            ],
-            [
-                profile.month ? `#${profile.month.league_rank}` : "–",
-                `30-day rank, ${league}`,
-            ],
-            [
-                all.rate == null ? "–" : `${Math.round(all.rate * 100)}%`,
-                `merge rate · ${formatNumber(all.merged)} merged, ${formatNumber(all.closed)} closed`,
-            ],
-        ]}
-        footer={`Data as of ${shortDate(data.generated_for)}, updated twice a day`}
-    >
-        <span slot="title">
-            <LeagueIcon league={league} size={22} />
-            {league} league
-        </span>
-        <span slot="aside" class="xp" aria-label={`${formatNumber(xp)} XP, last 12 months`}>
-            <PixelText text={`${formatNumber(xp)} XP`} pixel={3} />
-        </span>
-    </DashCard>
 </DarkHero>
 
 <style lang="scss">
@@ -176,6 +205,7 @@ const facts = [
 
         h1 {
             margin: 0;
+            font-size: clamp(2.25rem, 6.25vw - 1.5rem, 4rem);
 
             @include media-breakpoint-down(md) {
                 font-size: clamp(2rem, 9vw, 2.5rem);
@@ -243,54 +273,188 @@ const facts = [
         transition: opacity 0.2s ease;
     }
 
-    .facts {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        max-width: 38rem;
+    .progress {
+        min-width: 0;
+    }
 
-        @include media-breakpoint-down(md) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        margin: 2rem 0 0;
-        border: 1px solid var(--line);
-        border-radius: 0.75rem;
-        background: rgba(17, 17, 20, 0.72);
-        backdrop-filter: blur(6px);
+    .progress-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .progress-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: $font-size-lg;
+        font-weight: 600;
+    }
+
+    .bar {
+        height: 0.5rem;
+        margin-top: 1.25rem;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.1);
         overflow: hidden;
 
-        div {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-            padding: 0.875rem 1.125rem;
+        i {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent);
+        }
+    }
 
-            & + div {
-                border-left: 1px solid var(--line);
-            }
+    .scale {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 0.75rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
 
-            @include media-breakpoint-down(md) {
-                &:nth-child(odd) {
-                    border-left: 0;
-                }
+        span:nth-child(2) {
+            color: #fff;
+        }
+    }
 
-                &:nth-child(n + 3) {
-                    border-top: 1px solid var(--line);
-                }
-            }
+    .stamp {
+        margin: 1.25rem 0 0;
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.45);
+    }
+
+    .band {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 22rem;
+        margin: 0;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        background: rgba(17, 17, 20, 0.72);
+        backdrop-filter: blur(6px);
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         dt {
-            font-size: 0.75rem;
-            font-weight: 400;
+            font-family: $font-family-monospace;
+            font-size: 0.6875rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
             color: var(--muted);
         }
 
         dd {
             margin: 0;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .key {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+        padding: 1.5rem 1.5rem 1.625rem;
+
+        &:first-child {
+            padding-left: var(--gutter);
+        }
+
+        & + .key {
+            border-left: 1px solid var(--line);
+        }
+
+        b {
+            display: block;
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        small {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.8125rem;
+            color: var(--muted);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding: 1.125rem 1rem 1.25rem;
+
+            &:first-child {
+                padding-left: var(--gutter);
+            }
+        }
+    }
+
+    .facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-left: 1px solid var(--line);
+
+        @include media-breakpoint-down(lg) {
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-left: 0;
+            border-top: 1px solid var(--line);
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        div {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+            padding: 1rem 1.5rem;
+
+            &:nth-child(even) {
+                border-left: 1px solid var(--line);
+            }
+
+            &:nth-child(n + 3) {
+                border-top: 1px solid var(--line);
+            }
+
+            @include media-breakpoint-up(lg) {
+                &:nth-child(even) {
+                    padding-right: var(--gutter);
+                }
+            }
+
+            @include media-breakpoint-only(lg) {
+                &:nth-child(n + 2) {
+                    border-left: 1px solid var(--line);
+                }
+
+                &:nth-child(n + 3) {
+                    border-top: 0;
+                }
+
+                &:first-child {
+                    padding-left: var(--gutter);
+                }
+            }
+
+            @include media-breakpoint-down(md) {
+                padding: 0.875rem 1rem;
+
+                &:nth-child(odd) {
+                    padding-left: var(--gutter);
+                }
+            }
+        }
+
+        dd {
             font-size: $font-size-md;
             font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            color: #fff;
         }
     }
 
