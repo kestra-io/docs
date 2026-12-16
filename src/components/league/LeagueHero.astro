@@ -1,6 +1,7 @@
 ---
 import DarkHero from "./DarkHero.astro"
-import DashCard from "./DashCard.astro"
+import ProgressCard from "./ProgressCard.astro"
+import StatBand from "./StatBand.astro"
 import { formatNumber, shortDate, type LeagueData } from "./types"
 
 interface Props {
@@ -9,6 +10,24 @@ interface Props {
 
 const { data } = Astro.props
 const { season, kpis } = data
+
+const stats = [
+    {
+        label: "Contributors",
+        value: formatNumber(kpis.season_contributors),
+        note: "community contributors this season",
+    },
+    {
+        label: "Merged PRs",
+        value: formatNumber(kpis.season_merged),
+        note: "external PRs merged this season",
+    },
+    {
+        label: "30 days",
+        value: formatNumber(kpis.month_contributors),
+        note: "got a PR merged in the last 30 days",
+    },
+]
 ---
 
 <DarkHero>
@@ -21,7 +40,7 @@ const { season, kpis } = data
         board always shows the last 30 days, and seasons follow the calendar:
         one season per quarter, starting in January.
     </p>
-    <DashCard
+    <ProgressCard
         slot="aside"
         progress={(season.day / season.length) * 100}
         scale={[
@@ -29,20 +48,22 @@ const { season, kpis } = data
             `Day ${season.day} of ${season.length}`,
             shortDate(season.end),
         ]}
-        stats={[
-            [
-                formatNumber(kpis.season_contributors),
-                "community contributors this season",
-            ],
-            [formatNumber(kpis.season_merged), "external PRs merged this season"],
-            [
-                formatNumber(kpis.month_contributors),
-                "got a PR merged in the last 30 days",
-            ],
-        ]}
-        footer={`Data as of ${shortDate(data.generated_for)}, updated twice a day`}
     >
-        <span slot="title">Season {season.id}</span>
+        <Fragment slot="title">Season {season.id}</Fragment>
         <span slot="aside">{season.length - season.day} days left</span>
-    </DashCard>
+    </ProgressCard>
 </DarkHero>
+
+<StatBand stats={stats}>
+    <div class="spacer" slot="side"></div>
+</StatBand>
+
+<style lang="scss">
+    .spacer {
+        border-left: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            display: none;
+        }
+    }
+</style>

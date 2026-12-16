@@ -2,6 +2,8 @@
 import Github from "vue-material-design-icons/Github.vue"
 import Breadcrumb from "~/components/layout/Breadcrumb.vue"
 import DarkHero from "./DarkHero.astro"
+import ProgressCard from "./ProgressCard.astro"
+import StatBand from "./StatBand.astro"
 import LeagueIcon from "./LeagueIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
@@ -112,59 +114,33 @@ const facts = [
             </div>
         </div>
     </div>
-    <div class="progress" slot="aside">
-        <div class="progress-head">
-            <span class="progress-title">
-                <LeagueIcon league={league} size={22} />
-                {league} league
-            </span>
-            <span class="xp" aria-label={`${formatNumber(xp)} XP, last 12 months`}>
-                <PixelText text={`${formatNumber(xp)} XP`} pixel={3} />
-            </span>
-        </div>
-        <div
-            class="bar"
-            role="progressbar"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow={Math.round(progress)}
-            aria-label={scale[1]}
+    <ProgressCard slot="aside" progress={progress} scale={scale}>
+        <Fragment slot="title">
+            <LeagueIcon league={league} size={22} />
+            {league} league
+        </Fragment>
+        <span
+            slot="aside"
+            class="xp"
+            aria-label={`${formatNumber(xp)} XP, last 12 months`}
         >
-            <i style={`width:${Math.min(progress, 100)}%`}></i>
-        </div>
-        <div class="scale">
-            {scale.map((step) => <span>{step}</span>)}
-        </div>
-    </div>
+            <PixelText text={`${formatNumber(xp)} XP`} pixel={3} />
+        </span>
+    </ProgressCard>
 </DarkHero>
 
-<section class="stat-band">
-    <div class="container-xl">
-        <dl class="band">
-            {
-                keyStats.map(({ label, value, note }) => (
-                    <div class="key">
-                        <dt>{label}</dt>
-                        <dd>
-                            <b>{value}</b>
-                            <small>{note}</small>
-                        </dd>
-                    </div>
-                ))
-            }
-            <div class="facts">
-                {
-                    facts.map(([label, value]) => (
-                        <div>
-                            <dt>{label}</dt>
-                            <dd>{value}</dd>
-                        </div>
-                    ))
-                }
-            </div>
-        </dl>
-    </div>
-</section>
+<StatBand stats={keyStats}>
+    <dl class="facts" slot="side">
+        {
+            facts.map(([label, value]) => (
+                <div>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                </div>
+            ))
+        }
+    </dl>
+</StatBand>
 
 <style lang="scss">
     .crumbs {
@@ -316,160 +292,10 @@ const facts = [
         transition: opacity 0.2s ease;
     }
 
-    .progress {
-        min-width: 0;
-        padding: 1.5rem 1.75rem 1.375rem;
-        border: 1px solid var(--ks-border-primary);
-        border-radius: 1rem;
-        background: var(--ks-background-body);
-        color: var(--ks-content-primary);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-
-        @include media-breakpoint-down(md) {
-            padding: 1.25rem;
-        }
-    }
-
-    .progress-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    .progress-title {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: $font-size-lg;
-        font-weight: 600;
-        white-space: nowrap;
-
-        @include media-breakpoint-down(md) {
-            font-size: $font-size-md;
-        }
-    }
-
-    .bar {
-        height: 0.5rem;
-        margin-top: 1.25rem;
-        border-radius: 99px;
-        background: var(--ks-border-primary);
-        overflow: hidden;
-
-        i {
-            display: block;
-            height: 100%;
-            border-radius: inherit;
-            background: #8440ff;
-        }
-    }
-
-    .scale {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        margin-top: 0.75rem;
-        font-size: 0.8125rem;
-        color: var(--ks-content-tertiary);
-
-        span:nth-child(2) {
-            color: var(--ks-content-primary);
-        }
-
-        @include media-breakpoint-down(md) {
-            flex-wrap: wrap;
-            gap: 0.25rem 1rem;
-            white-space: nowrap;
-
-            span:nth-child(2) {
-                order: -1;
-                width: 100%;
-            }
-        }
-    }
-
-    .stat-band {
-        --cell: 2rem;
-
-        @include media-breakpoint-down(md) {
-            --cell: 1.25rem;
-        }
-
-        border-top: 1px solid var(--ks-border-primary);
-        background: var(--ks-background-body);
-
-        .container-xl {
-            @include media-breakpoint-down(xl) {
-                padding-inline: 0;
-            }
-        }
-    }
-
-    .band {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr)) 22rem;
-        margin: 0;
-        border-inline: 1px solid var(--ks-border-primary);
-
-        @include media-breakpoint-down(xl) {
-            border-inline: 0;
-        }
-
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        dt {
-            font-family: $font-family-monospace;
-            font-size: 0.6875rem;
-            font-weight: 500;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-            color: var(--ks-content-tertiary);
-        }
-
-        dd {
-            margin: 0;
-            font-variant-numeric: tabular-nums;
-            color: var(--ks-content-primary);
-        }
-    }
-
-    .key {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        min-width: 0;
-        padding: 1.5rem var(--cell) 1.625rem;
-
-        & + .key {
-            border-left: 1px solid var(--ks-border-primary);
-        }
-
-        b {
-            display: block;
-            font-size: clamp(1.75rem, 3vw, 2.5rem);
-            font-weight: 700;
-            line-height: 1;
-            letter-spacing: -0.02em;
-        }
-
-        small {
-            display: block;
-            margin-top: 0.5rem;
-            font-size: 0.8125rem;
-            color: var(--ks-content-secondary);
-        }
-
-        @include media-breakpoint-down(md) {
-            padding: 1.125rem var(--cell) 1.25rem;
-        }
-    }
-
     .facts {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
         border-left: 1px solid var(--ks-border-primary);
 
         @include media-breakpoint-down(lg) {

@@ -281,7 +281,9 @@
                                 >Merged work only ·
                                 <a href="#how-xp" data-open-xp
                                     >How XP works</a
-                                ></span
+                                > · Data as of
+                                {{ shortDate(data.generated_for) }}, updated
+                                twice a day</span
                             >
                         </div>
                     </div>
@@ -1004,7 +1006,13 @@
         gap: 0.75rem;
 
         @include media-breakpoint-down(md) {
+            flex-wrap: wrap;
             width: 100%;
+
+            .search {
+                flex: 1 1 12rem;
+                width: auto;
+            }
         }
     }
 

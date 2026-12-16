@@ -35,7 +35,7 @@ const MASK =
     @use "/src/assets/styles/color-palette" as *;
 
     .dark-hero {
-        --gutter: clamp(1.5rem, 4vw, 3.5rem);
+        --gutter: 2rem;
         --line: rgba(255, 255, 255, 0.11);
         --muted: rgba(255, 255, 255, 0.6);
         --accent: #{$base-primary-300};
@@ -47,12 +47,8 @@ const MASK =
         background: #111114;
         color: #fff;
 
-        &.compact {
-            --gutter: 2rem;
-
-            @include media-breakpoint-down(md) {
-                --gutter: 1.25rem;
-            }
+        @include media-breakpoint-down(md) {
+            --gutter: 1.25rem;
         }
 
         > .container-xl {
