@@ -1,0 +1,226 @@
+---
+import PixelGrid from "~/components/common/PixelGrid.astro"
+import LeagueIcon from "~/components/league/LeagueIcon.vue"
+import PixelText from "~/components/league/PixelText.vue"
+import league from "~/components/league/data/league.json"
+import {
+    formatNumber,
+    profileHref,
+    type LeagueData,
+} from "~/components/league/types"
+
+const data = league as LeagueData
+const { season } = data
+const daysLeft = season.length - season.day
+const top = data.standings.month
+    .slice()
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 5)
+
+const MASK =
+    "radial-gradient(ellipse 45% 70% at calc(50% - min(50%, 47.5rem) + 22rem) 50%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
+---
+
+<section class="league-teaser surface-dark" data-header-dark>
+    <PixelGrid rows={30} cell={16} gap={5} mask={MASK} />
+    <div class="container">
+        <div class="inner">
+            <div class="copy">
+                <span class="eyebrow">
+                    Season {season.id} · {daysLeft}
+                    {daysLeft === 1 ? "day" : "days"} left
+                </span>
+                <h2>Contributor League</h2>
+                <p>
+                    Every merged contribution earns XP. See who leads the last
+                    30 days, then find your own rank.
+                </p>
+                <a href="/community/league" class="btn-solid">
+                    See the full ranking
+                </a>
+            </div>
+            <div class="board">
+                <div class="board-head">
+                    <span>Top 5</span>
+                    <span>Last 30 days</span>
+                </div>
+                <ol>
+                    {
+                        top.map((row) => (
+                            <li>
+                                <a href={profileHref(row.login)}>
+                                    <span class="rank">{row.rank}</span>
+                                    <img
+                                        src={`https://avatars.githubusercontent.com/${row.login}?s=64`}
+                                        alt=""
+                                        width="32"
+                                        height="32"
+                                        loading="lazy"
+                                    />
+                                    <span class="handle">{row.login}</span>
+                                    <LeagueIcon league={row.league} size={18} />
+                                    <span
+                                        class="xp"
+                                        aria-label={`${formatNumber(row.xp)} XP`}
+                                    >
+                                        <PixelText text={formatNumber(row.xp)} />
+                                    </span>
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
+
+    watchDarkSections()
+    document.addEventListener("astro:page-load", watchDarkSections)
+</script>
+
+<style lang="scss">
+    @use "/src/assets/styles/color-palette" as *;
+
+    .league-teaser {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border-top: 1px solid var(--ks-border-primary);
+        background: #111114;
+        color: #fff;
+
+        > .container {
+            position: relative;
+            z-index: 1;
+        }
+    }
+
+    .inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+        align-items: center;
+        gap: 3rem 4rem;
+        padding-block: 7rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 4.5rem;
+        }
+    }
+
+    .eyebrow {
+        display: block;
+        margin-bottom: 0.75rem;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: $base-primary-300;
+    }
+
+    h2 {
+        margin: 0 0 1.5rem;
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        color: inherit;
+    }
+
+    p {
+        max-width: 32rem;
+        margin: 0 0 2rem;
+        font-size: $font-size-lg;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .board {
+        min-width: 0;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 1rem;
+        background: var(--ks-background-body);
+        color: var(--ks-content-primary);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+    }
+
+    .board-head {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--ks-border-primary);
+        font-family: $font-family-monospace;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ks-content-tertiary);
+    }
+
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li + li {
+        border-top: 1px solid var(--ks-border-primary);
+    }
+
+    li a {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        color: inherit;
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+
+        &:hover {
+            background: var(--ks-background-secondary);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-inline: 1.25rem;
+        }
+    }
+
+    .rank {
+        flex: none;
+        width: 1.25rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    img {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background: var(--ks-background-tertiary);
+    }
+
+    .handle {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    .xp {
+        flex: none;
+        min-width: 3rem;
+        text-align: right;
+        color: var(--ks-content-link);
+    }
+</style>
