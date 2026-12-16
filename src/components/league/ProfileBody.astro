@@ -389,6 +389,9 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                         </button>
                     )
                 }
+                <p class="data-note">
+                    Data as of {shortDate(data.generated_for)}, updated twice a day
+                </p>
             </div>
 
             <aside class="rail">
@@ -775,6 +778,14 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         &:hover {
             background: var(--ks-background-secondary);
         }
+    }
+
+    .data-note {
+        margin: 0;
+        padding: 1rem var(--cell);
+        border-top: 1px solid var(--ks-border-primary);
+        font-size: 0.75rem;
+        color: var(--ks-content-tertiary);
     }
 
     h2,

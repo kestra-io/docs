@@ -125,9 +125,6 @@ const facts = [
         <div class="scale">
             {scale.map((step) => <span>{step}</span>)}
         </div>
-        <p class="stamp">
-            Data as of {shortDate(data.generated_for)}, updated twice a day
-        </p>
     </div>
     <dl class="band" slot="band">
         {
@@ -318,12 +315,6 @@ const facts = [
         span:nth-child(2) {
             color: #fff;
         }
-    }
-
-    .stamp {
-        margin: 1.25rem 0 0;
-        font-size: 0.75rem;
-        color: rgba(255, 255, 255, 0.45);
     }
 
     .band {
