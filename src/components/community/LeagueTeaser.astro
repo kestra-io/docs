@@ -1,5 +1,13 @@
 ---
 import PixelGrid from "~/components/common/PixelGrid.astro"
+import firstPr from "~/components/league/assets/badges/first-pr.svg?url"
+import bugHunter from "~/components/league/assets/badges/bug-hunter.svg?url"
+import explorer from "~/components/league/assets/badges/explorer.svg?url"
+import merged100 from "~/components/league/assets/badges/merged-100.svg?url"
+import steady from "~/components/league/assets/badges/steady.svg?url"
+import cartographer from "~/components/league/assets/badges/cartographer.svg?url"
+import legend from "~/components/league/assets/leagues/legend.svg?url"
+import expert from "~/components/league/assets/leagues/expert.svg?url"
 import LeagueIcon from "~/components/league/LeagueIcon.vue"
 import PixelText from "~/components/league/PixelText.vue"
 import league from "~/components/league/data/league.json"
@@ -17,6 +25,17 @@ const top = data.standings.month
     .sort((a, b) => a.rank - b.rank)
     .slice(0, 5)
 
+const BADGES = [
+    { src: legend, x: "38%", y: "8%", size: 88 },
+    { src: firstPr, x: "52%", y: "26%", size: 64 },
+    { src: merged100, x: "40%", y: "56%", size: 80 },
+    { src: expert, x: "53%", y: "72%", size: 72 },
+    { src: bugHunter, x: "10%", y: "84%", size: 56 },
+    { src: steady, x: "-3%", y: "4%", size: 48 },
+    { src: explorer, x: "70%", y: "3%", size: 48 },
+    { src: cartographer, x: "88%", y: "86%", size: 48 },
+]
+
 const MASK =
     "radial-gradient(ellipse 45% 70% at calc(50% - min(50%, 47.5rem) + 22rem) 50%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
 ---
@@ -24,6 +43,20 @@ const MASK =
 <section class="league-teaser surface-dark" data-header-dark>
     <PixelGrid rows={30} cell={16} gap={5} mask={MASK} />
     <div class="container">
+        <div class="badges" aria-hidden="true">
+            {
+                BADGES.map((badge, i) => (
+                    <img
+                        src={badge.src}
+                        alt=""
+                        width={badge.size}
+                        height={badge.size}
+                        loading="lazy"
+                        style={`left: ${badge.x}; top: ${badge.y}; --size: ${badge.size}; --delay: ${i * -0.8}s`}
+                    />
+                ))
+            }
+        </div>
         <div class="inner">
             <div class="copy">
                 <span class="eyebrow">
@@ -99,7 +132,37 @@ const MASK =
         }
     }
 
+    .badges {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        @include media-breakpoint-down(xl) {
+            display: none;
+        }
+
+        img {
+            position: absolute;
+            width: calc(var(--size) * 1px);
+            height: auto;
+            opacity: 0.55;
+            image-rendering: pixelated;
+            animation: drift 7s ease-in-out var(--delay) infinite alternate;
+
+            @media (prefers-reduced-motion: reduce) {
+                animation: none;
+            }
+        }
+    }
+
+    @keyframes drift {
+        to {
+            transform: translateY(-0.75rem);
+        }
+    }
+
     .inner {
+        position: relative;
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
         align-items: center;
@@ -200,7 +263,7 @@ const MASK =
         font-variant-numeric: tabular-nums;
     }
 
-    img {
+    li img {
         flex: none;
         width: 2rem;
         height: 2rem;
