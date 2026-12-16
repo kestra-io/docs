@@ -1,11 +1,17 @@
 ---
 import PixelGrid from "~/components/common/PixelGrid.astro"
 
+interface Props {
+    compact?: boolean
+}
+
+const { compact = false } = Astro.props
+
 const MASK =
     "radial-gradient(ellipse 42% 58% at 24% 58%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
 ---
 
-<section class="dark-hero surface-dark" data-header-dark>
+<section class:list={["dark-hero surface-dark", { compact }]} data-header-dark>
     <PixelGrid rows={40} cell={16} gap={5} mask={MASK} />
     <div class="container-xl">
         <div class="hero-inner">
@@ -55,8 +61,13 @@ const MASK =
         grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
         align-items: center;
         gap: 2.5rem 4rem;
-        padding: calc(clamp(4rem, 7vw, 6.25rem) + 67px) var(--gutter)
-            clamp(4rem, 7vw, 6.25rem);
+        --pad: clamp(4rem, 7vw, 6.25rem);
+
+        padding: calc(var(--pad) + 67px) var(--gutter) var(--pad);
+
+        .compact & {
+            --pad: clamp(2.5rem, 4.5vw, 4rem);
+        }
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: minmax(0, 1fr);
