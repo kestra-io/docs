@@ -11,8 +11,6 @@ import SupportLinks from "~/components/content/SupportLinks.astro"
 import PluginCount from "~/components/content/PluginCount.astro"
 import ChildCard from "~/components/docs/ChildCard.astro"
 
-What is Kestra?
-
 Kestra is an open-source, infinitely-scalable **orchestration platform** that enables all engineers
 to manage **business-critical workflows** declaratively in code.
 
@@ -20,14 +18,27 @@ Thanks to <PluginCount /> plugins and an embedded code editor with Git and Terra
 
 <HomePageButtons
     buttons={[
-        { label: "What's New in 2.0", href: "/docs/whats-new-2-0" },
         { label: "Quickstart →", href: "/docs/quickstart#step-1-start-the-kestra-container" },
-        { label: "Why Kestra?", href: "/docs/why-kestra" },
-        { label: "Why Enterprise Edition?", href: "/docs/oss-vs-paid" },
+        { label: "Why Kestra?", href: "/overview" },
+        { label: "Why Enterprise Edition?", href: "/pricing" },
     ]}
 />
 
-<ChildCard directory="/docs/use-cases" title="What’s possible with Kestra" />
+<ChildCard
+    title="Start here"
+    items={[
+        { id: "tutorial", title: "Tutorial" },
+        { id: "installation", title: "Installation" },
+        { id: "workflow-components", title: "Workflow Components" },
+        { id: "how-to-guides", title: "How-to Guides" },
+        { id: "develop-with-ai", title: "Develop with AI" },
+        { id: "enterprise", title: "Cloud & Enterprise Edition" },
+    ]}
+/>
+
+<div style="height: 2rem;"></div>
+
+To see what teams build with Kestra, browse the [use cases](/use-cases).
 
 <div style="height: 50px;"></div>
 <div class="video-container">

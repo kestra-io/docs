@@ -6,7 +6,7 @@ icon: /src/contents/docs/icons/dev.svg
 description: Learn how to implement the FileRenderer interface to add custom file preview support for the Kestra UI Outputs tab.
 ---
 
-Kestra previews output files directly in the **Outputs** tab. This preview is powered by `FileRenderer` implementations — one per file type. Implement `FileRenderer` to add preview support for file formats your plugin produces.
+Kestra previews output files directly in an execution's **Input/Output** tab. This preview is powered by `FileRenderer` implementations — one per file type. Implement `FileRenderer` to add preview support for file formats your plugin produces.
 
 ## What is a `FileRenderer`
 
@@ -266,7 +266,7 @@ The `@Plugin` annotation is declared on the `FileRenderer` interface itself — 
 
 - The extension is always lowercase with no leading dot. A simple `equals()` check is sufficient; `equalsIgnoreCase()` is also accepted.
 - Match the extension only — never the full filename or MIME type.
-- Kestra calls `supports()` before `render()` to select a renderer. Every file with a matching extension in the **Outputs** tab calls your `render()` method.
+- Kestra calls `supports()` before `render()` to select a renderer. Every file with a matching extension in the **Input/Output** tab calls your `render()` method.
 - When two renderers both return `true` for the same extension, the first one found wins. Avoid overlapping with built-in renderers unless you intend to replace them.
 
 ## `maxRows` and truncation

@@ -126,6 +126,7 @@ kestra:
 | `sts-role-session-name` | string | No | — | Session name for the STS assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to AWS, STS included. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching these tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. |
@@ -228,6 +229,7 @@ kestra:
 | `sts-role-session-name` | string | No | — | Session name for the assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to AWS, STS included. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated parameter. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible parameters by matching tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by parameter name prefix. |
@@ -310,6 +312,7 @@ kestra:
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. Fields: `prefix` (string), `keep-prefix` (boolean). |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+| `proxy` | object | No | — | HTTP or SOCKS proxy for every call to Azure, Microsoft Entra ID token calls included. Also accepts `non-proxy-hosts`. See [Proxy](#proxy). |
 
 ### Credential resolution order
 
@@ -407,6 +410,7 @@ kestra:
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching labels. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. |
 | `excluded-tags` | map | No | — | Secrets with these labels are excluded from Kestra's view. |
+| `proxy` | object | No | — | HTTP proxy for every call to Google Secret Manager and the OAuth token endpoint. See [Proxy](#proxy). |
 
 ### Credential resolution order
 
@@ -547,6 +551,7 @@ kestra:
 | `role` | string | No | — | Vault role name (used with some auth methods). |
 | `connect-timeout` | duration | No | `PT15S` | Vault API connection timeout. |
 | `read-timeout` | duration | No | `PT1M` | Vault API read timeout. |
+| `proxy` | object | No | — | HTTP proxy for every call to Vault, login included. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
@@ -644,12 +649,27 @@ kestra:
 | `reason` | string | No | — | Reason recorded in the CyberArk audit log on CCP credential retrieval. |
 | `query-format` | enum | No | `Exact` | CCP object query matching: `Exact` or `Regexp`. Only used when `auth-method` is `CCP`. |
 | `object-property` | string | No | — | Account property to return as the secret value. Defaults to the password field. Only used when `auth-method` is `CCP`. |
-| `use-proxy` | boolean | No | — | Route API calls through the configured system proxy. |
+| `proxy` | object | No | — | HTTP proxy for every call to CyberArk. See [Proxy](#proxy). |
+| `use-proxy` | boolean | No | — | Turns proxy use on or off for every call to CyberArk, like CyberArk's client `UseProxy` setting. `false` connects directly. Set the proxy itself in [`proxy`](#proxy). See [Turn the CyberArk proxy on or off](#turn-the-cyberark-proxy-on-or-off). |
 | `validate-certs` | boolean | No | `true` | Validate TLS certificates on the CyberArk endpoint. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the Safe. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by matching tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+
+#### Turn the CyberArk proxy on or off
+
+`use-proxy` turns proxy use on or off, the same switch as CyberArk's client `UseProxy` setting. [`proxy`](#proxy) holds the address, port, and credentials:
+
+| `use-proxy` | `proxy` | Calls to CyberArk |
+|---|---|---|
+| Not set | Not set | Use the JVM proxy settings, if any. |
+| Not set | Set | Go through `proxy`. |
+| `true` | Set | Go through `proxy`. |
+| `true` | Not set | Use the JVM proxy settings. If none applies to `address`, calls go direct and Kestra logs a warning at startup. |
+| `false` | Not set, or `type: DIRECT` | Go direct. The JVM proxy settings are ignored. |
+| `false` | Set to an HTTP proxy | Configuration error: remove `proxy` or set `use-proxy: true`. |
+| `true` | `type: DIRECT` | Configuration error: set `proxy.address` and `proxy.port`, or set `use-proxy: false`. |
 
 ### Read-only mode
 
@@ -699,6 +719,7 @@ kestra:
 | `secret-name-prefix` | string | No | — | Prefix added to secret keys to avoid collisions when sharing a backend. |
 | `connect-timeout` | duration | No | `PT15S` | HTTP connection timeout for Doppler API calls. |
 | `read-timeout` | duration | No | `PT60S` | HTTP read timeout for Doppler API calls. |
+| `proxy` | object | No | — | HTTP proxy for every call to the Doppler API. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
@@ -745,6 +766,7 @@ kestra:
 | `vault-id` | string | **Yes** | — | ID of the vault containing the secrets. |
 | `validate-certs` | boolean | No | — | Validate TLS certificates on the Connect server. |
 | `secret-path-prefix` | string | No | `""` | Path prefix for secrets in the vault. |
+| `proxy` | object | No | — | HTTP proxy for every call to the 1Password Connect server. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
@@ -805,6 +827,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to BeyondTrust. See [Proxy](#proxy). |
 
 ### Read-only mode
 
@@ -856,6 +879,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to Delinea, OAuth2 token included. See [Proxy](#proxy). |
 
 ### Reading multi-field Delinea secrets
 
@@ -925,6 +949,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to Bitwarden, token exchange included. See [Proxy](#proxy). |
 
 ### Read-only mode
 
@@ -1308,6 +1333,85 @@ Enable [gRPC TLS](../../../configuration/06.enterprise-and-advanced/index.md#grp
 
 If [secret isolation](#secret-isolation) denies the secrets manager to the server that hosts the worker controller, that server fails to start. Run the worker controller as a dedicated `CONTROLLER` server, or remove that server type from `isolation.denied-services`.
 
+### Proxy
+
+Set `proxy` when Kestra must reach the secrets manager through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The same `proxy` block works under AWS Secrets Manager, AWS SSM Parameter Store, Azure Key Vault, Google Secret Manager, HashiCorp Vault, CyberArk, Doppler, 1Password, BeyondTrust, Delinea Secret Server, and Bitwarden, in the server configuration file and in a tenant's or namespace's dedicated secrets manager configuration.
+
+```yaml
+kestra:
+  secret:
+    type: aws-secret-manager
+    aws-secret-manager:
+      region: us-east-1
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. Azure Key Vault and CyberArk default to `HTTP`: see [Backend differences](#proxy-differences-by-backend). |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme such as `http://`, port, path, or user information. Set the port in `port`. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings (`http.proxyHost`, `https.proxyHost`, `http.nonProxyHosts`) and, for AWS, Azure, and Google, over the `HTTP_PROXY` and `HTTPS_PROXY` environment variables. Without `proxy`, Kestra keeps using those settings as before. The JVM proxy settings carry no credentials: an authenticated proxy needs `proxy`.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Placeholders resolve only there: a tenant's or namespace's dedicated secrets manager configuration stores the value exactly as entered.
+- The secrets manager reports a configuration error if `type` is `SOCKS` on a backend that does not support it, if `address` is not a bare host name or IP address, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- The credentials are never logged. For BeyondTrust, Delinea Secret Server, and Bitwarden, DEBUG logging on the `org.apache.hc.client5.http.headers` or `org.apache.hc.client5.http.wire` loggers prints the `Authorization` and `Proxy-Authorization` headers: keep these loggers off in production.
+
+#### What goes through the proxy
+
+- **AWS Secrets Manager and AWS SSM Parameter Store**: every call to AWS, including STS (`sts-role-arn` and web identity tokens) and the `endpoint-override` and `sts-endpoint-override` endpoints. There is no list of hosts that bypass the proxy. Instance profile and container credentials are never fetched through the proxy.
+- **Azure Key Vault**: Key Vault and the Microsoft Entra ID token calls of the service principal, managed identity, and workload identity auth modes. The managed identity endpoints (`169.254.*`, `localhost`, `127.0.0.1`) always bypass the proxy, and so do the credential sources that run a local command: the Azure CLI, Azure PowerShell, and Azure Developer CLI steps of the Azure default credential chain.
+- **Google Secret Manager**: Secret Manager and the OAuth token calls. The GCE and GKE metadata server (`169.254.0.0/16`, `metadata.google.internal`, `metadata`, and the `GCE_METADATA_HOST` host) is never reached through the proxy.
+- **HashiCorp Vault**: the login of the `password`, `app-role`, and `kubernetes` auth methods, and reading, listing, creating, updating, and deleting secrets, for both `http://` and `https://` Vault addresses. The same configuration works with OpenBao.
+- **CyberArk**: PVWA logon, account operations, and CCP retrieval.
+- **Doppler**: every call to the Doppler API.
+- **1Password**: every call to the Connect server, whether its `address` uses `http://` or `https://`.
+- **BeyondTrust**: sign-in and Secrets Safe calls.
+- **Delinea Secret Server**: the OAuth2 token call and secret calls.
+- **Bitwarden**: the access token exchange on `identity-url` and the secret calls on `api-url`.
+
+Azure Key Vault, BeyondTrust, Delinea Secret Server, and Bitwarden send the proxy credentials with the first request, including the `CONNECT` request of HTTPS endpoints.
+
+#### Proxy differences by backend
+
+- **Azure Key Vault**:
+  - `type` defaults to `HTTP`, and `SOCKS` selects a SOCKS5 proxy. `type: DIRECT`, or a `proxy` block with no value set, disables the proxy.
+  - `proxy.non-proxy-hosts` lists hosts that bypass the proxy, separated by `|`, with `*` wildcards, as in the JVM `http.nonProxyHosts` property. For example, `"*.internal.example.com|10.0.0.1"`.
+- **CyberArk**:
+  - `type` defaults to `HTTP`. `type: DIRECT` without `address` disables any proxy.
+  - `username` can be set without `password`. Setting `username` or `password` without `address` and `port` is a configuration error.
+  - `use-proxy` turns the proxy on or off: see [Turn the CyberArk proxy on or off](#turn-the-cyberark-proxy-on-or-off).
+- **HashiCorp Vault**: set `proxy` in the configuration file, not with flat environment variables such as `KESTRA_SECRET_VAULT_PROXY_TYPE`: Kestra fails to start with those.
+
+#### Proxy errors
+
+When the proxy rejects the credentials, secret calls fail with these errors. CyberArk returns a `407` error.
+
+| Backend | Error |
+|---|---|
+| Google Secret Manager | `Google Secret Manager proxy: authentication failed (407), check proxy.username and proxy.password`. Other proxy errors are retried when reading secrets. |
+| HashiCorp Vault | `Vault proxy <address>:<port> rejected the credentials (407 Proxy Authentication Required)` |
+| Doppler | `Doppler proxy authentication failed at <address>:<port>: check the proxy username and password` |
+| 1Password | `1Password secret proxy: authentication failed (407) at <address>:<port>, check proxy.username and proxy.password` |
+| BeyondTrust | `BeyondTrust proxy authentication failed at <address>:<port>: check the proxy username and password` |
+| Delinea Secret Server | `Delinea proxy authentication failed at <address>:<port>: check the proxy username and password` |
+| Bitwarden | `Bitwarden proxy authentication failed at <address>:<port>: check the proxy username and password` |
+
+Other errors:
+
+- **HashiCorp Vault**: if the proxy refuses the connection to Vault with another status, for example an allow list that does not include Vault, calls fail with `Vault proxy <address>:<port> refused the CONNECT to <vault-address>: status <code>`. Without `proxy`, if a proxy set through the JVM proxy settings requires authentication, calls fail with `An HTTP proxy from the JVM settings (e.g. -Dhttps.proxyHost) requires authentication (407 Proxy Authentication Required)`.
+- **Delinea Secret Server**: without `proxy`, if a proxy set through the JVM proxy settings requires authentication, calls fail with `Delinea proxy authentication required: the proxy requires authentication, configure a proxy block with username and password`.
+- **Bitwarden**: if a call times out, the error names the proxy next to Bitwarden as a host to check, and suggests raising `connect-timeout` or `read-timeout`.
+
 ---
 
 ## Known limitations
@@ -1321,3 +1425,5 @@ Kestra will attempt to resolve those secret keys against the new external backen
 Switching backends requires exporting all existing secrets from the current backend, re-creating them in the new external backend with the correct tags (`namespace`, `key`, `prefix`), and then updating the backend configuration in Kestra.
 
 This also applies when adding a dedicated external backend to a namespace that previously used the instance-level JDBC or Elasticsearch backend.
+
+<!-- 1Password proxy (kestra-io/secret-1password#58, PR #61, 12941c75c) verified in source: OnePasswordConfig.proxy, internals/OnePasswordProxySettings (validation and DIRECT warning), OnePasswordClient (Apache HttpClient 5, 407 message), and the PR's tests; the PR's own QA ran behind an authenticating squid proxy. Not live-tested here. -->

@@ -1,303 +1,727 @@
 ---
+import PixelEdges from "~/components/about/PixelEdges.astro"
 import { Icon } from "astro-icon/components"
-import Snippets from "~/components/common/Snippets.astro"
-import Link from "~/components/common/Link.astro"
+import Rails from "~/components/platform/Rails.astro"
+import SectionHead from "~/components/home/SectionHead.astro"
 import { fetchTotalBlueprintsCount } from "~/utils/blueprints/blueprintCount"
+import {
+    dockerCommand,
+    helmCommand,
+    highlightCommand,
+    SHELL_SYNTAX,
+} from "./docker"
 
 const totalBlueprints = await fetchTotalBlueprintsCount()
 
-const dockerCommandUnix = `docker run --pull=always --rm -it -p 8080:8080 --user=root \\
-  --name kestra \\
-  -v kestra_data:/app/storage \\
-  -v kestra_db:/app/data \\
-  -v /var/run/docker.sock:/var/run/docker.sock \\
-  -v /tmp:/tmp \\
-  kestra/kestra:latest-slim server local`
+const STAGES = [
+    { id: "local", step: "Step 1", label: "Try Locally", icon: "mdi:console" },
+    {
+        id: "cloud",
+        step: "Step 2",
+        label: "Run in Production",
+        icon: "mdi:cloud-upload-outline",
+    },
+    {
+        id: "enterprise",
+        step: "Step 3",
+        label: "Scale with Enterprise",
+        icon: "mdi:shield-check-outline",
+    },
+]
 
-const dockerCommandWindows = `docker run --pull=always --rm -it -p 8080:8080 --user=root ^
-  --name kestra ^
-  -v kestra_data:/app/storage ^
-  -v kestra_db:/app/data ^
-  -v /var/run/docker.sock:/var/run/docker.sock ^
-  -v /tmp:/tmp ^
-  kestra/kestra:latest-slim server local`
+const prereq = `Requires <a href="https://docs.docker.com/get-docker/" target="_blank" rel="noopener">Docker Desktop</a>. On Windows, enable <a href="https://docs.docker.com/desktop/wsl/" target="_blank" rel="noopener">WSL</a> and run it in a WSL terminal.`
+
+const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>http://localhost:8080</code></a>, create your user, and build your first flow in the editor or start from <a href="/blueprints">${totalBlueprints}+ Blueprints</a>.`
 ---
 
-<section class="setup-steps">
-    <div class="container">
-        <h2 data-usal="fade-l">
-            Up and Running in <span class="highlight">3 Steps</span>
-        </h2>
+<section class="setup-steps" aria-labelledby="setup-steps-h">
+    <PixelEdges left="wide" right="cluster" />
+    <Rails>
+        <SectionHead id="setup-steps-h">
+            From Local to <span class="highlight">Production</span>
+        </SectionHead>
 
-        <div class="steps-card" data-usal="fade-up">
-            <div class="os-tabs" role="tablist">
-                <button class="os-tab active" data-os="mac" role="tab" aria-selected="true">
-                    <Icon name="mdi:apple" />
-                    <span>macOS</span>
-                </button>
-                <button class="os-tab" data-os="windows" role="tab" aria-selected="false">
-                    <Icon name="mdi:microsoft-windows" />
-                    <span>Windows</span>
-                </button>
-                <button class="os-tab" data-os="linux" role="tab" aria-selected="false">
-                    <Icon name="mdi:linux" />
-                    <span>Linux</span>
-                </button>
+        <div class="steps-card">
+            <div class="os-tabs" role="tablist" aria-label="Stages">
+                {STAGES.map((stage, idx) => (
+                    <button
+                        type="button"
+                        id={`stage-tab-${stage.id}`}
+                        class:list={["os-tab", { active: idx === 0 }]}
+                        data-stage={stage.id}
+                        role="tab"
+                        aria-selected={idx === 0 ? "true" : "false"}
+                        aria-controls={`stage-${stage.id}`}
+                        tabindex={idx === 0 ? 0 : -1}
+                    >
+                        <Icon name={stage.icon} aria-hidden="true" />
+                        {stage.label}
+                    </button>
+                ))}
             </div>
 
-            <div class="step">
-                <div class="step-header">
-                    <span class="step-number">Step 1</span>
-                    <span class="step-separator">-</span>
-                    <h4>Start Kestra</h4>
-                </div>
-                <div class="step-body">
-                    <p class="prereq prereq-mac prereq-linux">
-                        Requires <a href="https://docs.docker.com/get-docker/" target="_blank" rel="noopener">Docker Desktop</a>.
-                    </p>
-                    <p class="prereq prereq-windows" style="display: none;">
-                        Requires <a href="https://docs.docker.com/get-docker/" target="_blank" rel="noopener">Docker Desktop</a> with <a href="https://docs.docker.com/desktop/wsl/" target="_blank" rel="noopener">WSL</a> enabled. Run this in WSL or PowerShell.
-                    </p>
-                    <div class="code-mac code-linux">
-                        <Snippets code={dockerCommandUnix} lang="bash" />
+            <div class="steps">
+                <div
+                    class="step"
+                    id="stage-local"
+                    role="tabpanel"
+                    aria-labelledby="stage-tab-local"
+                >
+                    <div class="step-body">
+                        <p class="prereq" set:html={prereq} />
+                        <figure class="command">
+                            <pre tabindex="0"><code set:html={highlightCommand(dockerCommand)} /></pre>
+                            <button
+                                class="copy"
+                                type="button"
+                                title="Copy command"
+                                aria-label="Copy command"
+                                data-setup-copy
+                            >
+                                <Icon
+                                    name="mdi:content-copy"
+                                    class="icon-copy"
+                                />
+                                <Icon name="mdi:check" class="icon-check" />
+                            </button>
+                        </figure>
+                        <p class="after" set:html={afterStart} />
                     </div>
-                    <div class="code-windows" style="display: none;">
-                        <Snippets code={dockerCommandWindows} lang="bash" />
+                </div>
+
+                <div
+                    class="step"
+                    id="stage-cloud"
+                    role="tabpanel"
+                    aria-labelledby="stage-tab-cloud"
+                    hidden
+                >
+                    <div class="step-body">
+                        <p class="prereq">
+                            Run Kestra in production on AWS, Google Cloud,
+                            Azure, or your own servers, with a PostgreSQL
+                            database and object storage such as Amazon S3,
+                            Google Cloud Storage, or Azure Blob Storage. The
+                            flows you built locally run unchanged.
+                        </p>
+                        <ul class="ee-points">
+                            <li>
+                                <strong>Self-hosted.</strong> Kubernetes or VMs
+                                in your data center or your cloud account.
+                            </li>
+                            <li>
+                                <strong>Hybrid.</strong> Control plane in one
+                                place, worker groups next to the systems they
+                                act on: on-prem, in each cloud, at the edge.
+                                <span class="badge">Enterprise</span>
+                            </li>
+                            <li>
+                                <strong>Air-gapped.</strong> No outbound
+                                connection required. Plugins and updates
+                                delivered offline.
+                                <span class="badge">Enterprise</span>
+                            </li>
+                        </ul>
+                        <figure class="command">
+                            <pre tabindex="0"><code set:html={highlightCommand(helmCommand)} /></pre>
+                            <button
+                                class="copy"
+                                type="button"
+                                title="Copy command"
+                                aria-label="Copy command"
+                                data-setup-copy
+                            >
+                                <Icon
+                                    name="mdi:content-copy"
+                                    class="icon-copy"
+                                />
+                                <Icon name="mdi:check" class="icon-check" />
+                            </button>
+                        </figure>
                     </div>
                 </div>
-            </div>
 
-            <div class="step">
-                <div class="step-header">
-                    <span class="step-number">Step 2</span>
-                    <span class="step-separator">-</span>
-                    <h4>Open the UI</h4>
-                </div>
-                <div class="step-body">
-                    <p>
-                        Navigate to <a href="http://localhost:8080" target="_blank"><code>http://localhost:8080</code></a> in your browser.
-                        Create your user and take the product tour.
-                    </p>
-                </div>
-            </div>
-
-            <div class="step">
-                <div class="step-header">
-                    <span class="step-number">Step 3</span>
-                    <span class="step-separator">-</span>
-                    <h4>Build Your First Workflow</h4>
-                </div>
-                <div class="step-body">
-                    <p>
-                        Use the built-in editor to create a YAML flow, or pick from <a href="/blueprints">{totalBlueprints}+ Blueprints</a> to start instantly.
-                    </p>
+                <div
+                    class="step"
+                    id="stage-enterprise"
+                    role="tabpanel"
+                    aria-labelledby="stage-tab-enterprise"
+                    hidden
+                >
+                    <div class="step-body">
+                        <p>
+                            The Kestra experience scaled for the enterprise,
+                            self-hosted, hybrid, or air-gapped, with support
+                            SLAs.
+                        </p>
+                        <ul class="ee-points">
+                            <li>
+                                <strong>Give every team secure access.</strong>
+                                Namespaces, multi-tenancy, and role-based
+                                permissions isolate workflows, credentials, and
+                                failures.
+                            </li>
+                            <li>
+                                <strong>Answer every audit question.</strong>
+                                SSO, RBAC, audit logs, policies, and approval
+                                gates show who ran what, with which permissions.
+                            </li>
+                            <li>
+                                <strong>
+                                    Keep critical workflows running.
+                                </strong>
+                                Worker groups, backup and restore, and
+                                maintenance mode carry you through outages and
+                                upgrades.
+                            </li>
+                        </ul>
+                        <div class="guides">
+                            <a href="/enterprise">Learn more</a>
+                            <a href="/demo">Book a demo</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="setup-footer" data-usal="fade-up">
-            <Link href="/docs/quickstart" class="btn btn-secondary btn-md">
-                Full quickstart guide
-            </Link>
+        <aside class="cloud-banner" aria-labelledby="gs-cloud">
+            <Icon name="mdi:cloud-outline" class="glyph" />
+            <p>
+                <strong id="gs-cloud">Don't want to self-host?</strong>
+                Kestra Cloud takes care of hosting, scaling and upgrades, with a
+                selection of Enterprise features and usage-based pricing.
+            </p>
+            <a href="/cloud">
+                Explore Kestra Cloud <Icon name="mdi:arrow-right" />
+            </a>
+        </aside>
+
+        <div class="setup-footer">
+            <a href="/docs/installation" class="btn-ghost">
+                Installation guide <Icon name="mdi:chevron-right" />
+            </a>
         </div>
-    </div>
+    </Rails>
 </section>
 
 <script>
-    const initOsTabs = () => {
-        const tabs = document.querySelectorAll<HTMLElement>(".os-tab")
+    import { copyWithFeedback } from "~/utils/code-copy"
+
+    const initStages = () => {
         const card = document.querySelector<HTMLElement>(".steps-card")
-        if (!card) return
+        if (!card || card.dataset.wired) return
+        card.dataset.wired = "true"
+        const tabs = [...card.querySelectorAll<HTMLElement>(".os-tab")]
+        const panels = [...card.querySelectorAll<HTMLElement>(".step")]
 
-        // Auto-detect OS
-        const ua = navigator.userAgent.toLowerCase()
-        let detectedOs = "mac"
-        if (ua.includes("win")) detectedOs = "windows"
-        else if (ua.includes("linux")) detectedOs = "linux"
-
-        const switchOs = (os: string) => {
+        const show = (stage: string) => {
             tabs.forEach((t) => {
-                const isActive = t.dataset.os === os
+                const isActive = t.dataset.stage === stage
                 t.classList.toggle("active", isActive)
                 t.setAttribute("aria-selected", String(isActive))
+                t.tabIndex = isActive ? 0 : -1
             })
-
-            // Toggle code blocks
-            card.querySelectorAll<HTMLElement>(".code-mac, .code-linux").forEach(
-                (el) => (el.style.display = os === "windows" ? "none" : "block"),
-            )
-            card.querySelectorAll<HTMLElement>(".code-windows").forEach(
-                (el) => (el.style.display = os === "windows" ? "block" : "none"),
-            )
-
-            // Toggle prereqs
-            card.querySelectorAll<HTMLElement>(".prereq-mac, .prereq-linux").forEach(
-                (el) => (el.style.display = os === "windows" ? "none" : "block"),
-            )
-            card.querySelectorAll<HTMLElement>(".prereq-windows").forEach(
-                (el) => (el.style.display = os === "windows" ? "block" : "none"),
-            )
+            panels.forEach((panel) => {
+                panel.hidden = panel.id !== `stage-${stage}`
+            })
         }
 
-        // Set initial OS
-        switchOs(detectedOs)
-
-        tabs.forEach((tab) => {
+        tabs.forEach((tab, idx) => {
             tab.addEventListener("click", () => {
-                const os = tab.dataset.os
-                if (os) switchOs(os)
+                if (tab.dataset.stage) show(tab.dataset.stage)
+            })
+            tab.addEventListener("keydown", (event) => {
+                const moves: Record<string, number> = {
+                    ArrowRight: idx + 1,
+                    ArrowLeft: idx - 1,
+                    Home: 0,
+                    End: tabs.length - 1,
+                }
+                if (!(event.key in moves)) return
+                event.preventDefault()
+                const next =
+                    tabs[(moves[event.key] + tabs.length) % tabs.length]
+                next.focus()
+                if (next.dataset.stage) show(next.dataset.stage)
             })
         })
     }
 
-    initOsTabs()
-    document.addEventListener("astro:after-swap", initOsTabs)
+    const wireCopy = () => {
+        for (const button of document.querySelectorAll<HTMLButtonElement>(
+            "[data-setup-copy]",
+        )) {
+            if (button.dataset.wired) continue
+            button.dataset.wired = "true"
+            button.addEventListener("click", () => {
+                const code = button.closest(".command")?.querySelector("code")
+                void copyWithFeedback(
+                    button,
+                    code?.textContent?.trimEnd() ?? "",
+                )
+            })
+        }
+    }
+
+    initStages()
+    wireCopy()
+    document.addEventListener("astro:page-load", () => {
+        initStages()
+        wireCopy()
+    })
 </script>
 
-<style lang="scss">
+<style lang="scss" define:vars={SHELL_SYNTAX}>
     .setup-steps {
-        padding: $rem-4 0;
-        background-color: var(--ks-background-body);
+        position: relative;
+        --rule: 1px solid var(--ks-border-primary);
 
-        @include media-breakpoint-down(lg) {
-            padding: $spacer * 2 0.75rem;
-        }
-
-        .container {
-            max-width: 800px;
-            text-align: center;
-        }
-
-        .overline {
-            font-size: $font-size-sm;
-            text-transform: uppercase;
+        :global(.section-head h2 span) {
             color: var(--ks-content-tertiary);
-            font-family: var(--ks-font-monospace);
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.75rem;
+        }
+    }
+
+    .steps-card {
+        max-width: 60rem;
+        margin: 0 auto;
+        border: var(--rule);
+
+        @include media-breakpoint-down(md) {
+            margin-inline: calc(-1 * var(--inset));
+            border-inline: 0;
         }
 
-        h2 {
-            margin-bottom: 2.5rem;
+        background: var(--ks-background-body);
+        text-align: left;
+    }
+
+    .os-tabs {
+        --tint: #2f7dff;
+
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-bottom: var(--rule);
+    }
+
+    .os-tab {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.625rem;
+        padding: 1.375rem 1rem;
+        border: 0;
+        background: var(--ks-background-body);
+        font-size: 1.0625rem;
+        font-weight: 500;
+        color: var(--ks-content-primary);
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+
+        & + & {
+            border-left: var(--rule);
         }
 
-        .steps-card {
-            text-align: left;
-            border: 1px solid var(--ks-border-secondary);
-            border-radius: $border-radius-lg;
-            background: var(--ks-background-primary);
-            overflow: hidden;
+        &:hover {
+            background: color-mix(
+                in srgb,
+                var(--tint) 4%,
+                var(--ks-background-body)
+            );
         }
 
-        .os-tabs {
-            display: flex;
-            justify-content: center;
-            gap: 0;
-            border-bottom: 1px solid var(--ks-border-secondary);
+        &:focus-visible {
+            outline: 2px solid var(--ks-border-active);
+            outline-offset: -2px;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            background: var(--tint);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        &:global(.active) {
+            cursor: default;
+
+            &::after {
+                opacity: 1;
+            }
+
+            :global(svg) {
+                color: var(--ks-content-primary);
+            }
+        }
+
+        @include media-breakpoint-down(md) {
+            padding: 1rem 0.5rem;
+            font-size: 0.9375rem;
+        }
+    }
+
+    .os-tab :global(svg) {
+        width: 1.125rem;
+        height: 1.125rem;
+        color: var(--ks-content-tertiary);
+        transition: color 0.3s ease;
+    }
+
+    .steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .step {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        transition: background-color 0.3s ease;
+
+        &[hidden] {
+            display: none;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            right: 0;
+            left: 0;
+            height: 2px;
+            background: var(--ks-content-primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        &:hover {
             background: var(--ks-background-secondary);
 
-            .os-tab {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-                padding: 0.75rem 1.5rem;
-                background: none;
-                border: none;
-                border-bottom: 2px solid transparent;
-                color: var(--ks-content-secondary);
-                font-size: $font-size-sm;
-                font-weight: 500;
-                cursor: pointer;
-                transition: all 0.2s ease;
-
-                :global(svg) {
-                    font-size: 1.25rem;
-                }
-
-                &:hover {
-                    color: var(--ks-content-primary);
-                }
-
-                &.active {
-                    color: var(--ks-content-primary);
-                    border-bottom-color: var(--ks-content-link);
-                    background: var(--ks-background-primary);
-                }
+            &::before {
+                transform: none;
             }
         }
 
-        .step {
-            padding: 1.5rem 2rem;
+        &:first-child::before {
+            display: none;
+        }
 
-            & + .step {
-                border-top: 1px solid var(--ks-border-secondary);
-            }
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
 
-            .step-header {
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-                margin-bottom: 1rem;
+    .step-body {
+        padding: 2rem;
 
-                .step-number {
-                    font-family: var(--ks-font-monospace);
-                    font-size: $font-size-sm;
-                    font-weight: 600;
-                    color: var(--ks-content-link);
-                }
+        @include media-breakpoint-down(lg) {
+            padding-top: 0.75rem;
+        }
 
-                .step-separator {
-                    color: var(--ks-content-secondary);
-                }
+        @include media-breakpoint-down(md) {
+            padding-inline: var(--inset);
+        }
 
-                h4 {
-                    font-weight: 600;
-                    font-size: $font-size-md;
-                    margin: 0;
-                }
-            }
+        p {
+            margin: 0;
+            font-size: $font-size-sm;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
 
-            .step-body {
-                .prereq {
-                    font-size: $font-size-sm;
-                    color: var(--ks-content-secondary);
-                    margin-bottom: 0.75rem;
+        .prereq {
+            margin-bottom: 1rem;
+        }
 
-                    a {
-                        color: var(--ks-content-link);
-                        &:hover {
-                            color: var(--ks-content-secondary);
-                        }
-                    }
-                }
+        :global(a) {
+            color: var(--ks-content-link);
+            text-decoration: underline;
+            text-underline-offset: 3px;
 
-                p {
-                    color: var(--ks-content-secondary);
-                    font-size: $font-size-sm;
-                    margin: 0;
-
-                    code {
-                        font-family: var(--ks-font-monospace);
-                        font-size: $font-size-sm;
-                        padding: 0.1rem 0.35rem;
-                        border-radius: 4px;
-                        background: var(--ks-background-secondary);
-                        border: 1px solid var(--ks-border-secondary);
-                    }
-
-                    a {
-                        color: var(--ks-content-link);
-                        &:hover {
-                            color: var(--ks-content-secondary);
-                        }
-                    }
-                }
+            &:hover {
+                color: var(--ks-content-primary);
             }
         }
 
-        .setup-footer {
-            margin-top: 2rem;
+        p code {
+            padding: 0.125rem 0.375rem;
+            border: var(--rule);
+            border-radius: 0.25rem;
+            background: var(--ks-background-secondary);
+            font-family: $font-family-monospace;
+            font-size: 0.8125rem;
         }
+    }
+
+    .command {
+        --sh-cmd: var(--lightCmd);
+        --sh-sub: var(--lightSub);
+        --sh-flag: var(--lightFlag);
+        --sh-val: var(--lightVal);
+        --sh-cont: var(--lightCont);
+
+        position: relative;
+        margin: 0;
+        border: var(--rule);
+        border-radius: 0.5rem;
+        background: var(--ks-background-body);
+
+        :global(html.dark) & {
+            --sh-cmd: var(--darkCmd);
+            --sh-sub: var(--darkSub);
+            --sh-flag: var(--darkFlag);
+            --sh-val: var(--darkVal);
+            --sh-cont: var(--darkCont);
+        }
+    }
+
+    pre {
+        margin: 0;
+        padding: 1.25rem 3.5rem 1.25rem 1.25rem;
+        overflow-x: auto;
+        background: transparent;
+        font-family: $font-family-monospace;
+        font-size: 0.8125rem;
+        line-height: 1.85;
+
+        &:focus-visible {
+            outline: 2px solid var(--ks-border-active);
+            outline-offset: -2px;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding: 1rem 3rem 1rem 1rem;
+            font-size: 0.6875rem;
+            line-height: 1.7;
+        }
+    }
+
+    pre code {
+        display: block;
+        padding: 0;
+        background: none;
+        font: inherit;
+        white-space: pre;
+
+        @include media-breakpoint-down(md) {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        :global(.sh-cmd) {
+            color: var(--sh-cmd);
+        }
+
+        :global(.sh-sub) {
+            color: var(--sh-sub);
+        }
+
+        :global(.sh-flag) {
+            color: var(--sh-flag);
+        }
+
+        :global(.sh-val) {
+            color: var(--sh-val);
+        }
+
+        :global(.sh-cont) {
+            color: var(--sh-cont);
+        }
+    }
+
+    .copy {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        display: inline-flex;
+        padding: 0.375rem;
+        border: 0;
+        border-radius: 0.375rem;
+        background: none;
+        color: var(--ks-content-tertiary);
+        cursor: pointer;
+        transition:
+            color 0.2s ease,
+            background-color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--ks-background-body);
+            color: var(--ks-content-primary);
+        }
+
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
+            pointer-events: none;
+        }
+
+        :global(.icon-check) {
+            display: none;
+        }
+
+        &:global(.copied) :global(.icon-copy) {
+            display: none;
+        }
+
+        &:global(.copied) :global(.icon-check) {
+            display: inline-block;
+            color: $copied-green;
+        }
+    }
+
+    .after {
+        margin-top: 1rem !important;
+    }
+
+    .guides {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+
+        span {
+            min-width: 6rem;
+            font-family: var(--ks-font-monospace);
+            font-size: $font-size-xs;
+            color: var(--ks-content-tertiary);
+        }
+
+        a {
+            padding: 0.25rem 0.75rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 9999px;
+            font-size: $font-size-xs;
+            color: var(--ks-content-primary);
+            text-decoration: none;
+            transition: border-color 0.2s ease;
+
+            &:hover {
+                border-color: var(--ks-content-link);
+            }
+        }
+    }
+
+    .ee-points {
+        display: grid;
+        gap: 0.75rem;
+        margin: 1rem 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            padding-left: 1rem;
+            border-left: 2px solid var(--ks-border-primary);
+            font-size: $font-size-sm;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+
+        strong {
+            color: var(--ks-content-primary);
+            font-weight: 600;
+        }
+    }
+
+    .badge {
+        display: inline-block;
+        margin-inline: 0.25rem;
+        padding: 0.1rem 0.5rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 9999px;
+        font-family: var(--ks-font-monospace);
+        font-size: $font-size-xs;
+        color: var(--ks-content-primary);
+    }
+
+    .cloud-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1rem;
+        position: relative;
+        max-width: 60rem;
+        margin: 1.5rem auto 0;
+        padding: 2rem 2.25rem;
+        border-radius: 0.75rem;
+        background: #0d0d10;
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        transition: background-color 0.3s ease;
+
+        &:hover {
+            background: #141419;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding: 1.5rem var(--inset);
+        }
+
+        :global(.glyph) {
+            flex: none;
+            width: 1.375rem;
+            height: 1.375rem;
+            align-self: flex-start;
+            margin-top: 0.0625rem;
+            color: #b9a6ff;
+        }
+
+        p {
+            flex: 1 1 24rem;
+            margin: 0;
+            color: #9a9aa8;
+        }
+
+        strong {
+            display: block;
+            margin-bottom: 0.125rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-weight: 600;
+            color: #b9a6ff;
+            text-decoration: none;
+            white-space: nowrap;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+
+            :global([data-icon]) {
+                width: 1rem;
+                height: 1rem;
+                transition: translate 0.2s ease;
+            }
+        }
+
+        &:hover a {
+            color: #ffffff;
+
+            :global([data-icon]) {
+                translate: 0.1875rem 0;
+            }
+        }
+    }
+
+    .setup-footer {
+        display: flex;
+        justify-content: center;
+        margin-top: 2.5rem;
     }
 </style>

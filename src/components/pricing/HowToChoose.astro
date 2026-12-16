@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import BlockTitle from "~/components/enterprise/BlockTitle.astro"
 
 const DEFAULT_COLUMNS = ["Kestra Core", "Kestra Cloud", "Kestra Enterprise"]
@@ -33,6 +34,9 @@ interface Props {
     blockTitle?: string
     columns?: string[]
     rows?: { label: string; values: string[] }[]
+    more?: { label: string; href: string } | { label: string; href: string }[]
+    // Text before the links when `more` is a list.
+    moreLead?: string
 }
 
 const {
@@ -41,6 +45,8 @@ const {
     blockTitle = title.toUpperCase(),
     columns = DEFAULT_COLUMNS,
     rows = DEFAULT_ROWS,
+    more,
+    moreLead,
 } = Astro.props
 ---
 
@@ -94,6 +100,21 @@ const {
                     </li>
                 ))}
             </ul>
+            {more && !Array.isArray(more) && (
+                <a href={more.href} class="more">
+                    {more.label} <Icon name="mdi:arrow-right" />
+                </a>
+            )}
+            {Array.isArray(more) && (
+                <p class="more-links">
+                    {moreLead}
+                    {more.map((link) => (
+                        <a href={link.href}>
+                            {link.label} <Icon name="mdi:arrow-right" />
+                        </a>
+                    ))}
+                </p>
+            )}
         </div>
     </div>
 </section>
@@ -131,6 +152,32 @@ const {
             max-width: 72rem;
             margin: 0 auto;
             user-select: none;
+        }
+    }
+
+    .more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 2rem var(--inset) 0;
+        font-weight: 600;
+        color: var(--ks-content-link);
+    }
+
+    .more-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+        margin: 2rem var(--inset) 0;
+        color: var(--ks-content-secondary);
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-weight: 600;
+            color: var(--ks-content-link);
         }
     }
 
@@ -234,6 +281,7 @@ const {
         padding-bottom: 2.5rem;
     }
 
+
     .cards {
         display: none;
         margin: 0;
@@ -300,6 +348,7 @@ const {
             color: var(--ks-content-primary);
         }
     }
+
 
     @keyframes pricing-choose-glow {
         from {

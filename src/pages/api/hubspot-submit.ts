@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro"
 import { HUBSPOT_PRIVATE_APP_TOKEN } from "astro:env/server"
-import { resolveHqRouting } from "~/utils/hubspotRouting"
+import { resolveAwayOwners, resolveHqRouting } from "~/utils/hubspotRouting"
 
 export const prerender = false
 
@@ -10,7 +10,7 @@ const HUBSPOT_SUBMIT_BASE =
 const FORM_GUID_RE =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const UPSTREAM_TIMEOUT_MS = 8_000
-const ROUTING_BUDGET_MS = 2_000
+const ROUTING_BUDGET_MS = 3_500
 
 function json(data: unknown, status: number) {
     return new Response(JSON.stringify(data), {
@@ -83,6 +83,8 @@ export const POST: APIRoute = async ({ request }) => {
         ),
     })
 
+    const awayOwners = resolveAwayOwners(HUBSPOT_PRIVATE_APP_TOKEN)
+
     let upstream: Response
     let responseBody: string
 
@@ -114,15 +116,20 @@ export const POST: APIRoute = async ({ request }) => {
         return json({ ...parsed, submitted: false }, upstream.status)
     }
 
-    const resolved = await Promise.race([
-        routing,
-        new Promise<undefined>((resolve) =>
-            setTimeout(() => resolve(undefined), ROUTING_BUDGET_MS),
-        ),
+    const deadline = new Promise<undefined>((resolve) =>
+        setTimeout(() => resolve(undefined), ROUTING_BUDGET_MS),
+    )
+    const [resolved, away] = await Promise.all([
+        Promise.race([routing, deadline]),
+        Promise.race([awayOwners, deadline]),
     ])
+    const routed =
+        resolved || away?.length
+            ? { ...resolved, ...(away?.length ? { away } : {}) }
+            : undefined
 
     return json(
-        { ...parsed, submitted: true, ...(resolved && { routing: resolved }) },
+        { ...parsed, submitted: true, ...(routed && { routing: routed }) },
         200,
     )
 }

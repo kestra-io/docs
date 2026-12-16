@@ -12,6 +12,8 @@ const extractId = (url: string): string | null =>
     url.match(YOUTUBE_ID_REGEX)?.[1] ?? null
 
 const videoIds = videos.map(extractId).filter(Boolean) as string[]
+
+const columnClass = videoIds.length === 1 ? "col-12" : "col-12 col-md-6"
 ---
 
 {
@@ -21,7 +23,7 @@ const videoIds = videos.map(extractId).filter(Boolean) as string[]
 
             <div class="row g-3">
                 {videoIds.map((id) => (
-                    <div class="col-12 col-md-6 col-lg-6 col-xl-4">
+                    <div class={columnClass}>
                         <div class="video-embed">
                             <iframe
                                 src={`https://www.youtube.com/embed/${id}`}
@@ -56,7 +58,7 @@ const videoIds = videos.map(extractId).filter(Boolean) as string[]
         .video-embed {
             position: relative;
             width: 100%;
-            aspect-ratio: 430 / 245;
+            aspect-ratio: 16 / 9;
             border-radius: 8px;
             overflow: hidden;
             background: var(--ks-background-tertiary);
