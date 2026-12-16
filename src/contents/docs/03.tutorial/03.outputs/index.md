@@ -106,7 +106,7 @@ To avoid package dependency conflicts, the Python task runs in an **independent 
 
 When referencing the output from the previous task, this flow uses `jq` [language](https://en.wikipedia.org/wiki/Jq_(programming_language)) to extract the `products` array from the API response — `jq` is available in all Kestra tasks without having to install it.
 
-You can test `{{ outputs.task_id.body | jq('.products') | first }}` and any other output parsing expression using the built-in expressions evaluator on the **Outputs** page:
+You can test `{{ outputs.task_id.body | jq('.products') | first }}` and any other output parsing expression using **Debug Expression** on the execution's **Input/Output** tab:
 
 ![Debug Expression](./eval-expression-2-0.png)
 

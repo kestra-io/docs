@@ -440,7 +440,7 @@ The cache expires after `dependencyCacheTtl` (default `P7D`). Its key does not t
 
 ### Run it with Ansible Runner
 
-The [Ansible Runner task](/plugins/plugin-ansible/io.kestra.plugin.ansible.runner.ansiblerunner) runs the same playbook through `ansible-runner` inside an Ansible Execution Environment image. Use it when you want typed `project` and `inventory` properties instead of hand-written commands, and structured run results as task outputs. Set `containerImage` to the Execution Environment you want. This example uses `ghcr.io/ansible/community-ansible-dev-tools:latest`, a Fedora-based image with a current Python. The default `quay.io/ansible/ansible-runner:stable-2.12-latest` image is based on CentOS 8 with Python 3.8, so this playbook tries a `yum` upgrade there and fails against the retired CentOS 8 package mirrors.
+The [Ansible Runner task](/plugins/plugin-ansible/io.kestra.plugin.ansible.runner.ansiblerunner) runs the same playbook through `ansible-runner` inside an Ansible Execution Environment image. Use it when you want typed `project` and `inventory` properties instead of hand-written commands, and structured run results as task outputs. By default, it runs `ghcr.io/ansible/community-ansible-dev-tools`, a Fedora-based image that runs as root. Set `containerImage` to use another Execution Environment.
 
 With the same Namespace Files, point `project.playbook` and `inventory.file` at the playbook and inventory. Extra variables can come from files as well as inline values. Add a `vars/audit.yml` Namespace File that raises the minimum Python version:
 
@@ -448,7 +448,7 @@ With the same Namespace Files, point `project.playbook` and `inventory.file` at 
 python3_min_version: "3.12.0"
 ```
 
-Then load it with `env.extraVarsFiles`:
+Then load it with `runnerEnv.extraVarsFiles`:
 
 ```yaml
 id: system_report_runner
@@ -457,14 +457,14 @@ namespace: company.team
 tasks:
   - id: system_info
     type: io.kestra.plugin.ansible.runner.AnsibleRunner
-    containerImage: ghcr.io/ansible/community-ansible-dev-tools:latest
+    containerImage: ghcr.io/ansible/community-ansible-dev-tools:v26.11.1
     namespaceFiles:
       enabled: true
     project:
       playbook: system_info.yml
     inventory:
       file: inventory.ini
-    env:
+    runnerEnv:
       extraVarsFiles:
         - vars/audit.yml
     outputFiles:
@@ -472,7 +472,9 @@ tasks:
     logsMode: SUMMARY
 ```
 
-Ansible extra variables take precedence over the `vars` block in the playbook, so this run checks Python against `3.12.0` instead of `3.11.0`. Files listed in `extraVarsFiles` accept JSON or YAML from the working directory, Namespace Files (`nsfile://company.team/vars/audit.yml`), or internal storage (`kestra:///...`). Kestra merges them in order, and inline `env.extraVars` values override keys from the files. Values under sensitive key names such as `token`, `secret`, or `vault` are masked in logs.
+Ansible extra variables take precedence over the `vars` block in the playbook, so this run checks Python against `3.12.0` instead of `3.11.0`. Files listed in `extraVarsFiles` accept JSON or YAML from the working directory, Namespace Files (`nsfile://company.team/vars/audit.yml`), or internal storage (`kestra:///...`). Kestra merges them in order, and inline `runnerEnv.extraVars` values override keys from the files. Values under sensitive key names such as `token`, `secret`, or `vault` are masked in logs.
+
+`runnerEnv` also holds `envVars`, `passwords`, `sshKey`, `vaultPassword` (plugin-ansible 3.1.0 or later), and `vaultIds` and `vaultPasswordFile` (plugin-ansible 3.2.0 or later). The task-level `env` property sets the container's environment variables. In plugin-ansible versions before 3.0.0, these runner options were nested under `env` instead.
 
 `inventory.file` also accepts a Namespace File URI, so the task can read the inventory without `namespaceFiles`, including an inventory shared from another namespace:
 
@@ -496,6 +498,56 @@ Use `nsfile:///inventory.ini` for a file in the flow's own namespace. A file in 
 By default, the task fails when the run status is not `successful`. Set `failOnErrors: false` to let downstream tasks inspect `failedHosts` instead.
 
 As with the Ansible CLI task, each playbook task appears as its own task run in the execution's **Gantt** and **Logs** tabs, with its duration, its status, and the results of each host.
+
+#### Use Ansible Vault
+
+This section requires plugin-ansible 3.1.0 or later.
+
+`extraVarsFiles` doesn't accept Ansible Vault content. The task parses these files itself and can't decrypt them, so it fails before the run starts if a file is encrypted as a whole (it starts with `$ANSIBLE_VAULT`) or holds inline `!vault` values. Pass those values through `runnerEnv.extraVars` with the [`secret()` function](../../expressions/04.functions/02.data-access/index.mdx#secret) instead, or let Ansible decrypt it with one of the Vault options below.
+
+For the second option, keep the encrypted file in the project and load it from the playbook, for example with `vars_files`:
+
+```yaml
+- hosts: all
+  vars_files:
+    - vars/secrets.yml
+  tasks:
+    - name: Use a decrypted value
+      ansible.builtin.debug:
+        msg: "db_password has {{ db_password | length }} characters"
+```
+
+Then set the Vault password on the task:
+
+```yaml
+    runnerEnv:
+      vaultPassword: "{{ secret('ANSIBLE_VAULT_PASSWORD') }}"
+    idleTimeout: PT10M
+```
+
+`vaultPassword` decrypts Vault-encrypted playbooks, vars files, and inline `!vault` values that Ansible reads, and the password is masked in logs. It covers the default vault ID. Set `timeout` or `idleTimeout` on the task, because `ansible-runner` waits on an unanswered Vault prompt until the job times out.
+
+From plugin-ansible 3.2.0, two more options cover other Vault setups.
+
+For vaults encrypted with labels (`--vault-id`), map each label to its password with `vaultIds`:
+
+```yaml
+    runnerEnv:
+      vaultIds:
+        dev: "{{ secret('ANSIBLE_VAULT_DEV') }}"
+        prod: "{{ secret('ANSIBLE_VAULT_PROD') }}"
+```
+
+Labels can contain letters, digits, `_`, `.`, and `-`, and can't start with `.` or `-`. You can set `vaultIds` alongside `vaultPassword`, which still covers the default vault.
+
+To read the default vault's password from a file, set `vaultPasswordFile` to a working directory path, a Namespace File, or an internal storage URI:
+
+```yaml
+    runnerEnv:
+      vaultPasswordFile: nsfile:///vault/client.sh
+```
+
+A file whose first line starts with `#!` runs as a vault client script, for example one that fetches the password from a secret manager. Any other file is read as the password. Kestra masks a password read from a file, but it can't mask the output of a script. The container must run as root or as the worker's user, and the default image runs as root. `vaultPasswordFile` can be combined with `vaultIds` but not with `vaultPassword`: setting both fails before the run starts.
 
 ### Upload the report to S3
 

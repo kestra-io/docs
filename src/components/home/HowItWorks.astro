@@ -184,6 +184,12 @@ interface Props {
     lead?: string
     steps?: { title: string; text: string }[]
     foot?: { label: string; href: string } | null
+    // Height of the animated stage on wide screens.
+    height?: string
+    // False leaves the step list out, for a single scene.
+    showSteps?: boolean
+    // Puts the lead under the heading, full width, instead of beside it.
+    stacked?: boolean
 }
 
 const {
@@ -191,7 +197,10 @@ const {
     title = "How it works",
     lead = "Define workflows in YAML that teams review and version in Git, then run them on a schedule, on events, or through the API.",
     steps: STEPS = DEFAULT_STEPS,
-    foot = { label: "See the platform", href: "/features" },
+    foot = { label: "See the platform", href: "/overview" },
+    height,
+    showSteps = true,
+    stacked = false,
 } = Astro.props
 
 const SCENES = Astro.slots.has("scene-0")
@@ -293,13 +302,20 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
     <PixelEdges left="wide" right="cluster" />
     <div class="container-xl">
         <div class="grid">
-            <header class="head">
-                <h2 id={headingId}>{title}</h2>
+            <header class:list={["head", { stacked }]}>
+                <h2 id={headingId}><slot name="title">{title}</slot></h2>
                 <div>
-                    {lead && <p>{lead}</p>}
+                    {lead && (
+                        <p>
+                            {stacked
+                                ? lead.split("\n").map((line) => <span>{line}</span>)
+                                : lead}
+                        </p>
+                    )}
                 </div>
             </header>
 
+            {showSteps && (
             <ol class="steps">
                 {
                     STEPS.map((step, idx) => (
@@ -316,8 +332,13 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
                     ))
                 }
             </ol>
+            )}
 
-            <div class="body" data-at="0">
+            <div
+                class="body"
+                data-at="0"
+                style={height ? `--how-height: ${height}` : undefined}
+            >
                 <span
                     class="pixels"
                     aria-hidden="true"
@@ -629,7 +650,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
                 ),
             ]
             const still = matchMedia("(prefers-reduced-motion: reduce)").matches
-            let auto = !still
+            let auto = !still && steps.length > 1
             let inView = false
             let started = false
             let waiting: number | null = null
@@ -822,7 +843,21 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
         }
     }
 
+    .grid:not(:has(> .steps)) > .head::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: -100vw;
+        right: -100vw;
+        z-index: 1;
+        height: 1px;
+        padding: 0;
+        background: var(--ks-border-primary);
+        pointer-events: none;
+    }
+
     .head {
+        position: relative;
         display: grid;
         grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
         row-gap: 1.25rem;
@@ -857,6 +892,23 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
             line-height: 1.55;
             color: var(--ks-content-tertiary);
             text-wrap: pretty;
+        }
+
+        &.stacked {
+            grid-template-columns: minmax(0, 1fr);
+
+            p {
+                max-width: calc(54rem + 2 * var(--inset));
+            }
+
+            // One line of the lead per row, set close together.
+            span {
+                display: block;
+
+                & + span {
+                    margin-top: 0.25rem;
+                }
+            }
         }
     }
 
@@ -985,7 +1037,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
         --shadow: 0 12px 32px -12px rgba(43, 43, 51, 0.18);
 
         position: relative;
-        height: 36rem;
+        height: var(--how-height, 36rem);
         overflow: hidden;
         background:
             radial-gradient(

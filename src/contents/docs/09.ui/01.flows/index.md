@@ -23,7 +23,11 @@ From the main Flows page, filter flows by namespace, scope, labels, or free text
 
 ## Source search
 
-**Source search** finds a value across your flows and replaces it in bulk, for example to find every flow that uses a plugin, a property, or a secret name, and rename it everywhere. Open it from the actions menu (**⋮**) next to **Create** at the top of the Flows page, or go to `/ui/<tenant>/flows/search`.
+**Source search** finds a value across your flows and replaces it in bulk, for example to find every flow that uses a plugin, a property, or a secret name, and rename it everywhere. Open it in one of these ways:
+
+- On the Flows page, type in the search bar, then select **Search "<query>" in flow source** below it. If the list is filtered to a namespace, the search starts in that namespace.
+- In **Jump to** (`Ctrl`+`K` or `Cmd`+`K`), type a value and select **Search "<query>" in flow source**.
+- Select **Source search** in the actions menu (**⋮**) next to **Create** at the top of the Flows page, or go to `/ui/<tenant>/flows/search`.
 
 Pick what to search under **Search in**:
 
@@ -143,5 +147,5 @@ The **Revisions** tab shows the history of flow code changes. For more details, 
 
 ## Dependencies
 
-The **Dependencies** tab shows the relationship between this flow and other flows and lets you navigate between them. The **Dependencies** view on the **Namespaces** page shows all flows in the namespace and how they relate to one another; the flow-level **Dependencies** tab is scoped to the selected flow only.
+The **Dependencies** tab shows every flow upstream and downstream of this flow, through subflows, Flow triggers, and `subflow()` inputs, and lets you navigate between them. The **Dependencies** view on the **Namespaces** page shows the links of all flows in the namespace. See [Flow dependencies](../../06.concepts/flow-dependencies/index.md).
 

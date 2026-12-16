@@ -172,7 +172,7 @@ By using Kestra's declarative workflows and extensive plugin library ({totalPlug
 *   [Data Quality: Checks, Tests, and Ownership](/resources/data/data-quality)
 *   [How to Create a Data Pipeline](/resources/data/create-data-pipeline)
 *   [What is Data Ingestion?](/resources/data/what-is-data-ingestion)
-*   [Orchestrate Data Pipelines (docs)](/docs/use-cases/data-pipelines)
+*   [Orchestrate Data Pipelines (docs)](/data)
 *   [ETL Orchestration Tool Alternatives](/resources/data/etl-orchestration-tool-alternatives)
 *   [Open Source ETL Tools](/resources/data/open-source-etl-tool)
 

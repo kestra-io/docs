@@ -18,7 +18,7 @@
                         id="newsletter" @submit="checkForm" novalidate>
                         <input name="email" type="email" class="form-control" id="email"
                             placeholder="Enter your email" required />
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" :class="buttonClass">
                             Subscribe
                         </button>
                     </form>
@@ -32,6 +32,10 @@
     import logo from "~/assets/email-newsletter.svg?url"
     import { ref } from "vue"
     import newsletterSubmit from "~/utils/newsletterSubmit.js"
+
+    withDefaults(defineProps<{ buttonClass?: string }>(), {
+        buttonClass: "btn btn-primary",
+    })
 
     const valid = ref(false)
     const message = ref(null)

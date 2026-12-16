@@ -1,7 +1,7 @@
 ---
 title: "Kestra MCP Server: Let Any Coding Assistant Run Your Workflows, With Approvals Built In"
 description: "Kestra 2.1 adds the Kestra MCP Server and the Approval task. In this run, Claude Code starts a flow through the MCP server, a manager approves it in Slack, and Kestra creates, tests, and deletes a Proxmox sandbox."
-date: 2026-12-01T09:00:00
+date: 2026-12-01T11:00:00
 category: Solutions
 author:
   name: Martin-Pierre Roset
@@ -12,7 +12,7 @@ image: ./main.webp
 
 AI agents have been part of Kestra since the beginning, and each release gives them more to work with, from AI Agent tasks inside flows to [MCP Flows](/blogs/2026-09-04-kestra-2-0-flows-as-agent-tools) that turn any flow into a tool. [Kestra 2.1](/blogs/release-2-1) builds the [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server) into Kestra itself: Claude Code, Codex, Cursor, or any MCP client gets Kestra's own operations as tools, and the [Approval](/docs/workflow-components/approvals) task gives a flow a real yes or no from a person. Together, an agent starts the work and a person makes the decision.
 
-This post covers what each feature does, then shows them in one run: Claude Code gets a Proxmox VE sandbox to test an app, a manager approves it in Slack, and the sandbox is deleted with a usage report. The flow is a [blueprint](/blueprints/proxmox-app-sandbox-with-approval) you can import.
+This post covers what each feature does, then shows them in one run: Claude Code gets a Proxmox VE sandbox to test an app, a manager approves it in Slack, and the sandbox is deleted with a usage report.
 
 ![Coding agents such as Claude Code, Codex, or Cursor send tool calls to the MCP Server inside Kestra, which starts a flow. The flow waits for an approver, creates a sandbox through Kestra plugins on any system, such as Proxmox, VMware, Nutanix, AWS, Kubernetes, or Ansible, deploys and tests the app, then reports and deletes it, and the URL, test results, and usage go back to Claude Code](./mcp-server-architecture.webp)
 
@@ -139,10 +139,6 @@ Both paths report to the same Slack channel. The second message comes from the s
 
 Nothing in the cleanup depends on the agent following its instructions.
 
-## The blueprint
-
-The flow is available as the [Approved Proxmox VE Sandbox for AI Agents with Usage Report](/blueprints/proxmox-app-sandbox-with-approval) blueprint. It includes the Approval task with the Slack request, the Proxmox clone and teardown, the Ansible playbook inline, the smoke tests, and the usage report. Set six secrets for Proxmox, SSH, and Slack, adjust the template ID and network, and point your agent at it. The cleanup flow is the [Proxmox VE sandbox cleanup](/blueprints/proxmox-sandbox-cleanup) blueprint; import it in the same namespace.
-
 ## With Kestra Enterprise
 
 Kestra open source runs everything shown above. Kestra Enterprise adds what a team needs before agents touch shared infrastructure.
@@ -178,6 +174,5 @@ To keep the demo on a laptop, the setup is smaller than a production one. Proxmo
 
 - Read what else is in [Kestra 2.1](/blogs/release-2-1).
 - Turn on the [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server) and connect Claude Code, Cursor, or another MCP client.
-- Import the [Proxmox sandbox blueprint](/blueprints/proxmox-app-sandbox-with-approval) and point it at your template and network.
 
 If you build something with it, tell us in the [Kestra community on Slack](/slack).
