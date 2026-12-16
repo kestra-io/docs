@@ -62,7 +62,6 @@ const stats = metrics && {
         <Hero ambassadorHref={AMBASSADOR_PROGRAM_URL} />
         <AmbassadorPerks href={AMBASSADOR_PROGRAM_URL} />
         <LeagueTeaser />
-        {stats && <CommunityGrid metrics={stats} />}
         {
             topContributors.length > 0 && (
                 <Contributors
@@ -73,6 +72,7 @@ const stats = metrics && {
                 />
             )
         }
+        {stats && <CommunityGrid metrics={stats} />}
         <Guidelines client:load />
     </PageShell>
 </Layout>
