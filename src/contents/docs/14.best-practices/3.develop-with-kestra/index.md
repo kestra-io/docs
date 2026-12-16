@@ -39,7 +39,7 @@ Inside the development instance, give each developer a personal namespace, such 
 
 ### Second option: a development tenant
 
-Use a development [tenant](../../07.enterprise/02.governance/tenants/index.md) when a second instance isn't possible (Enterprise Edition, Cloud). A tenant is strict isolation: it has its own flows, namespaces, roles, secrets, and settings, and flows in one tenant can't call flows or read secrets in another. Only an Instance Owner can change a tenant's storage, secrets, and workers. Because each tenant has its own namespaces, a flow keeps the same namespace in development and production.
+Use a development [tenant](../../07.enterprise/02.governance/tenants/index.md) when a second instance isn't possible (Enterprise Edition, Cloud). A tenant is strict isolation: it has its own flows, namespaces, roles, secrets, and settings, and flows in one tenant can't call flows or read secrets in another. Only an Instance Owner can change a tenant's storage, secrets, and workers. Because each tenant has its own namespaces, a flow keeps the same namespace in development and production. For how tenants and namespaces compare, see [Business unit separation](../8.business-unit-separation/index.md).
 
 Tenants share their instance, so an outage of the instance stops the development and production tenants together. Each Cloud instance includes one tenant, and you can add tenants in your plan. See [Billing](../../07.enterprise/06.cloud/05.billing/index.md).
 
