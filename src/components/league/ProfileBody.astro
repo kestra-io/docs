@@ -2,7 +2,13 @@
 import LinkedIn from "vue-material-design-icons/Linkedin.vue"
 import Reddit from "vue-material-design-icons/Reddit.vue"
 import ContentCopy from "vue-material-design-icons/ContentCopy.vue"
+import Download from "vue-material-design-icons/Download.vue"
 import kestraMark from "./assets/kestra-mark-on-dark.svg?raw"
+import kestraLogo from "./assets/kestra-logo-on-dark.svg?raw"
+import rookieArt from "./assets/leagues/rookie.svg?raw"
+import proArt from "./assets/leagues/pro.svg?raw"
+import expertArt from "./assets/leagues/expert.svg?raw"
+import legendArt from "./assets/leagues/legend.svg?raw"
 import TwitterX from "~/components/icons/TwitterXIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
@@ -115,6 +121,55 @@ const badgeHelp = (badge: Badge) => {
     }
     return help[badge.id] ?? `Get ${m} PRs merged across Kestra repos.`
 }
+
+const MIX_AXES = [
+    { label: "Core", count: (item: FeedItem) => item.source === "pr" && item.area === "core" },
+    {
+        label: "Plugins",
+        count: (item: FeedItem) => item.source === "pr" && item.area === "plugin",
+    },
+    {
+        label: "Blueprints",
+        count: (item: FeedItem) => item.source === "pr" && item.area === "blueprint",
+    },
+    { label: "Bug reports", count: (item: FeedItem) => item.source === "bug" },
+]
+const MIX = { cx: 150, cy: 105, r: 62 }
+const mixCounts = MIX_AXES.map((axis) => profile.feed.filter(axis.count).length)
+const mixTotal = mixCounts.reduce((sum, n) => sum + n, 0)
+const mixMax = Math.max(...mixCounts, 1)
+const mixDirs = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+]
+const mix = MIX_AXES.map((axis, i) => {
+    const [dx, dy] = mixDirs[i]
+    const r = (mixCounts[i] / mixMax) * MIX.r
+    return {
+        label: axis.label,
+        pct: mixTotal ? Math.round((mixCounts[i] / mixTotal) * 100) : 0,
+        x: MIX.cx + dx * r,
+        y: MIX.cy + dy * r,
+        lx: MIX.cx + dx * (MIX.r + (dx ? 16 : 22)),
+        ly: MIX.cy + dy * (MIX.r + 22),
+        anchor: dx > 0 ? "start" : dx < 0 ? "end" : "middle",
+    }
+})
+const mixPoints = mix.map(({ x, y }) => `${x},${y}`).join(" ")
+
+const LEAGUE_ART = {
+    Rookie: rookieArt,
+    Pro: proArt,
+    Expert: expertArt,
+    Legend: legendArt,
+}
+const cardStats = [
+    [formatNumber(profile.league_xp), "XP"],
+    ...(profile.season ? [[`#${profile.season.rank}`, "season"]] : []),
+    [`${Math.round(profile.all.rate * 100)}%`, "merge rate"],
+]
 
 const pageUrl = `https://kestra.io${profileHref(profile.login)}`
 const shareText = `I'm in the ${profile.league} league of the Kestra Contributor League with ${formatNumber(profile.league_xp)} XP${profile.season ? `, ranked #${profile.season.rank} in Season ${data.season.id}` : ""}. Come contribute to Kestra, the open-source orchestration platform!`
@@ -375,8 +430,83 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                     </ul>
                 </div>
 
+                {
+                    mixTotal > 0 && (
+                        <div class="block">
+                            <h2>
+                                Contribution mix
+                                <span>Last 12 months</span>
+                            </h2>
+                            <svg
+                                class="mix"
+                                viewBox="0 0 300 210"
+                                role="img"
+                                aria-label={mix
+                                    .map(({ label, pct }) => `${label} ${pct}%`)
+                                    .join(", ")}
+                            >
+                                <line
+                                    class="mix-axis"
+                                    x1={MIX.cx}
+                                    y1={MIX.cy - MIX.r}
+                                    x2={MIX.cx}
+                                    y2={MIX.cy + MIX.r}
+                                />
+                                <line
+                                    class="mix-axis"
+                                    x1={MIX.cx - MIX.r}
+                                    y1={MIX.cy}
+                                    x2={MIX.cx + MIX.r}
+                                    y2={MIX.cy}
+                                />
+                                <polygon class="mix-area" points={mixPoints} />
+                                {mix.map(({ x, y }) => (
+                                    <circle class="mix-dot" cx={x} cy={y} r="3.5" />
+                                ))}
+                                {mix.map(({ label, pct, lx, ly, anchor }) => (
+                                    <text x={lx} y={ly} text-anchor={anchor}>
+                                        <tspan class="mix-pct" x={lx} dy="-0.2em">
+                                            {pct}%
+                                        </tspan>
+                                        <tspan x={lx} dy="1.2em">
+                                            {label}
+                                        </tspan>
+                                    </text>
+                                ))}
+                            </svg>
+                        </div>
+                    )
+                }
+
                 <div class="block">
                     <h2>Share</h2>
+                    <div class="card-frame">
+                        <div class="share-card" data-card={profile.login}>
+                            <span class="card-logo" set:html={kestraLogo} />
+                            <span class="card-season">Season {data.season.id}</span>
+                            <span class="card-handle">@{profile.login}</span>
+                            <span class="card-title">{profile.league} league</span>
+                            <span class="card-sub">
+                                {formatNumber(profile.all.merged)} PRs merged into Kestra
+                            </span>
+                            {
+                                cardStats.map(([value, label], i) => (
+                                    <span class="card-stat" style={`--i:${i}`}>
+                                        <b>{value}</b>
+                                        <small>{label}</small>
+                                    </span>
+                                ))
+                            }
+                            <span
+                                class="card-league"
+                                set:html={LEAGUE_ART[profile.league]}
+                            />
+                        </div>
+                    </div>
+                    <button type="button" class="download" data-download-card>
+                        <Download title="" />
+                        <span data-download-label>Download image</span>
+                    </button>
                     <div class="share">
                         {
                             shares.map(({ name, icon: ShareIcon, href }) => (
@@ -474,10 +604,116 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         })
     }
 
-    wireCopy()
-    wireFeed()
-    document.addEventListener("astro:page-load", wireCopy)
-    document.addEventListener("astro:page-load", wireFeed)
+    const CARD = { width: 1200, height: 630 }
+
+    const svgImage = (node: Element) =>
+        new Promise<HTMLImageElement>((resolve, reject) => {
+            const svg = node.querySelector("svg")!.cloneNode(true) as SVGElement
+            svg.setAttribute("xmlns", "http://www.w3.org/2000/svg")
+            const image = new Image()
+            image.onload = () => resolve(image)
+            image.onerror = reject
+            image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.outerHTML)}`
+        })
+
+    async function drawCard(card: HTMLElement) {
+        await document.fonts.ready
+        const scale = CARD.width / card.clientWidth
+        const canvas = document.createElement("canvas")
+        canvas.width = CARD.width
+        canvas.height = CARD.height
+        const ctx = canvas.getContext("2d")!
+        const box = card.getBoundingClientRect()
+        const style = getComputedStyle(card)
+        ctx.fillStyle = style.backgroundColor
+        ctx.fillRect(0, 0, CARD.width, CARD.height)
+        const glow = ctx.createRadialGradient(
+            CARD.width * 0.85,
+            CARD.height * 0.75,
+            0,
+            CARD.width * 0.85,
+            CARD.height * 0.75,
+            CARD.width * 0.6,
+        )
+        glow.addColorStop(0, "rgba(132, 64, 255, 0.45)")
+        glow.addColorStop(1, "rgba(132, 64, 255, 0)")
+        ctx.fillStyle = glow
+        ctx.fillRect(0, 0, CARD.width, CARD.height)
+        for (const node of card.querySelectorAll<HTMLElement>(".card-logo, .card-league")) {
+            const r = node.getBoundingClientRect()
+            ctx.imageSmoothingEnabled = !node.classList.contains("card-league")
+            ctx.drawImage(
+                await svgImage(node),
+                (r.left - box.left) * scale,
+                (r.top - box.top) * scale,
+                r.width * scale,
+                r.height * scale,
+            )
+        }
+        ctx.textBaseline = "alphabetic"
+        const texts = card.querySelectorAll<HTMLElement>(
+            ".card-season, .card-handle, .card-title, .card-sub, .card-stat b, .card-stat small",
+        )
+        for (const node of texts) {
+            const css = getComputedStyle(node)
+            const range = document.createRange()
+            range.selectNodeContents(node)
+            const r = range.getBoundingClientRect()
+            const size = parseFloat(css.fontSize) * scale
+            ctx.font = `${css.fontWeight} ${size}px ${css.fontFamily}`
+            ctx.letterSpacing = `${parseFloat(css.letterSpacing || "0") * scale || 0}px`
+            ctx.fillStyle = css.color
+            const text =
+                css.textTransform === "uppercase"
+                    ? node.textContent!.trim().toUpperCase()
+                    : node.textContent!.trim()
+            const metrics = ctx.measureText(text)
+            const top = (r.top - box.top) * scale
+            const height = r.height * scale
+            const baseline =
+                top +
+                (height - (metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent)) / 2 +
+                metrics.fontBoundingBoxAscent
+            ctx.fillText(text, (r.left - box.left) * scale, baseline)
+        }
+        return canvas
+    }
+
+    function wireDownload() {
+        const button = document.querySelector<HTMLButtonElement>(
+            "[data-download-card]:not([data-wired])",
+        )
+        const card = document.querySelector<HTMLElement>("[data-card]")
+        if (!button || !card) return
+        button.dataset.wired = "true"
+        const label = button.querySelector("[data-download-label]")!
+        button.addEventListener("click", async () => {
+            try {
+                const canvas = await drawCard(card)
+                const blob = await new Promise<Blob | null>((resolve) =>
+                    canvas.toBlob(resolve, "image/png"),
+                )
+                if (!blob) throw new Error("empty")
+                const link = document.createElement("a")
+                link.href = URL.createObjectURL(blob)
+                link.download = `kestra-league-${card.dataset.card!.toLowerCase()}.png`
+                link.click()
+                URL.revokeObjectURL(link.href)
+            } catch {
+                label.textContent = "Download failed"
+                setTimeout(() => (label.textContent = "Download image"), 2000)
+            }
+        })
+    }
+
+    function wireAll() {
+        wireCopy()
+        wireFeed()
+        wireDownload()
+    }
+
+    wireAll()
+    document.addEventListener("astro:page-load", wireAll)
 </script>
 
 <style lang="scss">
@@ -986,6 +1222,173 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
             height: 0.25rem;
             border-radius: 99px;
             background: var(--ks-content-tertiary);
+        }
+    }
+
+    .mix {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+
+        text {
+            font-size: 12px;
+            fill: var(--ks-content-tertiary);
+        }
+
+        .mix-pct {
+            font-family: $font-family-monospace;
+            fill: var(--ks-content-secondary);
+        }
+    }
+
+    .mix-axis {
+        stroke: var(--ks-border-primary);
+        stroke-width: 1.5;
+    }
+
+    .mix-area {
+        fill: rgba(132, 64, 255, 0.3);
+        stroke: #8440ff;
+        stroke-width: 2;
+        stroke-linejoin: round;
+    }
+
+    .mix-dot {
+        fill: var(--ks-background-body);
+        stroke: #8440ff;
+        stroke-width: 2;
+    }
+
+    .card-frame {
+        margin-bottom: 0.75rem;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        container-type: inline-size;
+    }
+
+    .share-card {
+        position: relative;
+        aspect-ratio: 1200 / 630;
+        background:
+            radial-gradient(
+                60% 60% at 85% 75%,
+                rgba(132, 64, 255, 0.45),
+                rgba(132, 64, 255, 0)
+            ),
+            #14002e;
+        background-color: #14002e;
+        color: #fff;
+        white-space: nowrap;
+
+        > * {
+            position: absolute;
+            line-height: 1;
+        }
+    }
+
+    .card-logo {
+        top: 8.5cqw;
+        left: 5.5cqw;
+        width: 12cqw;
+
+        :global(svg) {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+    }
+
+    .card-season {
+        top: 8.75cqw;
+        right: 5.5cqw;
+        font-size: 2.2cqw;
+        color: #c9b8ff;
+    }
+
+    .card-handle {
+        top: 18.5cqw;
+        left: 5.5cqw;
+        font-family: $font-family-monospace;
+        font-size: 2cqw;
+        letter-spacing: 0.1cqw;
+        text-transform: uppercase;
+        color: #b9a6f5;
+    }
+
+    .card-title {
+        top: 22.5cqw;
+        left: 5.5cqw;
+        font-size: 6.4cqw;
+        font-weight: 700;
+        letter-spacing: -0.15cqw;
+    }
+
+    .card-sub {
+        top: 30.5cqw;
+        left: 5.5cqw;
+        font-size: 2.5cqw;
+        color: #e4dcff;
+    }
+
+    .card-stat {
+        top: 40cqw;
+        left: calc(5.5cqw + var(--i) * 16cqw);
+
+        b,
+        small {
+            display: block;
+            line-height: 1;
+        }
+
+        b {
+            font-size: 4.2cqw;
+            font-weight: 700;
+        }
+
+        small {
+            margin-top: 1.25cqw;
+            font-family: $font-family-monospace;
+            font-size: 1.8cqw;
+            color: #b9a6f5;
+        }
+    }
+
+    .card-league {
+        top: 16cqw;
+        right: 6cqw;
+        width: 28cqw;
+        height: 28cqw;
+
+        :global(svg) {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .download {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        width: 100%;
+        height: 2.5rem;
+        margin-bottom: 1rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: #8440ff;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: #fff;
+        transition: background-color 0.2s ease;
+
+        &:hover {
+            background: #6d2ee6;
+        }
+
+        :global(.material-design-icon) {
+            display: inline-flex;
         }
     }
 
