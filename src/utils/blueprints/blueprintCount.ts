@@ -12,15 +12,15 @@ export async function loadTotalBlueprintsCount(): Promise<string> {
     const { total } = await $fetchApiCached<{ total?: number }>(
         "/blueprints/versions/latest?size=1&page=1",
     )
-    const count = total ?? 0
+    const formatted = formatBlueprintCount(total ?? 0)
     // A 200 carrying a missing or nonsensical total is as wrong as a failed
     // request, so it takes the same fallback rather than shipping "0+ Blueprints".
-    if (count < 10) {
+    if (formatted === "0") {
         throw new Error(
             `Blueprints count endpoint returned no usable total (got ${total})`,
         )
     }
-    return formatBlueprintCount(count)
+    return formatted
 }
 
 // The blueprint equivalent of PLUGIN_COUNT_FLOOR: shown only once the request
