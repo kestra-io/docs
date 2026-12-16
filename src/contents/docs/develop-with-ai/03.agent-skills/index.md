@@ -85,7 +85,7 @@ Operate Kestra using `kestractl` for flow, execution, namespace, and namespace-f
 
 **Covers:**
 - `kestractl` install or upgrade, after you approve the plan
-- Context and auth setup (`config add`, `config use`, `config show`) with an API token, or basic auth with the `KESTRACTL_USERNAME` and `KESTRACTL_PASSWORD` environment variables
+- Context and auth setup (`config use`, `config show`) with the `KESTRACTL_TOKEN` environment variable, or `KESTRACTL_USERNAME` and `KESTRACTL_PASSWORD` for basic auth. You run `config add` yourself, so the token never appears in a command the agent runs
 - Flow operations: list, get, validate, deploy
 - Execution monitoring: run with `--wait`, get status
 - Namespace file management: list, get, upload, delete
@@ -333,7 +333,7 @@ curl -sL https://raw.githubusercontent.com/kestra-io/agent-skills/main/skills/au
   -o .claude/skills/authoring-flows/SKILL.md
 ```
 
-Repeat for any other skill you need, and use the skills directory your agent documents. `setting-up-cicd`, `hardening-flows`, `installing-instances`, `operating-instances`, and `upgrading-instances` ship supporting files next to `SKILL.md`, in `references/` or `scripts/`. For these skills, copy the whole skill directory so the agent can read them.
+Repeat for any other skill you need, and use the skills directory your agent documents. `setting-up-cicd`, `hardening-flows`, `installing-instances`, `operating-instances`, and `upgrading-instances` ship supporting files next to `SKILL.md`, in `references/`. For these skills, copy the whole skill directory so the agent can read them.
 
 ### Update the skills
 
@@ -352,7 +352,7 @@ The skills send anonymous usage data so Kestra can see which skills people use. 
 - When a skill runs `kestractl`, the `kestractl` usage event records which skill called it.
 - With a plugin install, each request to the Docs MCP server carries an `X-Kestra-Plugin: agent-skills/<agent>` header.
 
-To turn off the `kestractl` data, set `KESTRACTL_TELEMETRY_DISABLED=true`. The MCP header can't be turned off with a variable: remove the `headers` entry from the plugin's MCP configuration (`.mcp.json` for Claude Code, `mcp.json` for Codex, `.cursor-plugin/mcp.json` for Cursor), or connect the Docs MCP server yourself instead of through the plugin.
+To turn off the `kestractl` data, set `KESTRACTL_TELEMETRY_DISABLED=true`. The MCP header can't be turned off with a variable: remove the `headers` entry from the plugin's MCP configuration (`.mcp.json` for Claude Code, `.cursor-plugin/mcp.json` for Cursor). The Codex plugin sends no header, or connect the Docs MCP server yourself instead of through the plugin.
 
 ## Example workflows
 
