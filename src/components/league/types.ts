@@ -83,7 +83,13 @@ export interface Profile {
     first_merged: string | null
     repos: string[]
     streak_months: number
-    pending: { repo: string; number: number; title: string; xp: number }[]
+    pending: {
+        repo: string
+        number: number
+        title: string
+        created: string
+        xp: number
+    }[]
     feed: FeedItem[]
     next: { name: LeagueName | null; min: number | null; missing: number | null }
 }
