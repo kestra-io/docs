@@ -36,6 +36,8 @@ Follow these baseline rules for every pull request.
 
 When a change needs a core API that differs between Kestra 1.3.x and 2.0.x, bump `kestraVersion` in `gradle.properties` to the 2.0.x line and call the 2.0 API directly. Do not keep the plugin on 1.3.x by picking the API at runtime through reflection: the code compiles against one signature, invokes another by name, and breaks silently on the next core change.
 
+Bump `kestraVersion` to the latest released patch of its current line in every plugin PR, even when the issue is unrelated (1.3.x to the latest 1.3.PATCH, 2.0.x to the latest 2.0.PATCH). Put it in its own `chore(deps): bump kestraVersion to <version>` commit. This ships core security updates without rolling out every plugin just for a bump. Skip `-SNAPSHOT` versions. If the bump breaks the build and the fix is not trivial, drop the commit and say so in the PR description.
+
 ---
 
 ## Task and Trigger Lifecycle
