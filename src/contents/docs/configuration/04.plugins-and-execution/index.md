@@ -329,6 +329,8 @@ Before enabling `use-system-proxy` on an instance that already sets JVM proxy pr
 
 Kestra is a Java application, so it does not read the `HTTP_PROXY`, `HTTPS_PROXY` or `NO_PROXY` environment variables. Use the JVM properties above instead.
 
+Plugins that call a cloud or SaaS API through their own client, such as AWS, Azure, Google Cloud, or Databricks, don't follow `use-system-proxy`. Set their `proxy` property instead: see [Plugins behind a forward proxy](../../10.administrator-guide/plugins-behind-a-proxy/index.md).
+
 Reserve `system` for background workflows, or rename it if your organization already uses that namespace for something else:
 
 ```yaml
