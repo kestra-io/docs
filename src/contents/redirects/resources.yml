@@ -22,3 +22,5 @@
   to: "/resources/infrastructure/gitops"
 - regexp: "^/resources/infrastructure/orchestration-problems-complexity/?$"
   to: "/resources/orchestration"
+- regexp: "^/resources/ai/governing-ai-generated-workflows/?$"
+  to: "/resources/ai/ai-governance-workflows"

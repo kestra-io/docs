@@ -4,7 +4,7 @@ info:
   license:
     name: Apache 2.0
     url: https://raw.githubusercontent.com/kestra-io/kestra/master/LICENSE
-  version: 2.1.0
+  version: 2.1.1
 tags:
 - name: Flows
   description: Flows API
@@ -13937,14 +13937,17 @@ components:
       type: object
       properties:
         id:
+          title: Identifier of the chart, unique within the dashboard.
           minLength: 1
           pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*
           type: string
         type:
+          title: Type of the chart, such as `io.kestra.plugin.core.dashboard.chart.TimeSeries`.
           minLength: 1
           pattern: ^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$
           type: string
         chartOptions:
+          title: Title, width and display settings of the chart.
           type: object
     Check:
       required:
@@ -15698,6 +15701,9 @@ components:
             $ref: '#/components/schemas/LoopRun.Parent'
         parseValues:
           type: boolean
+        valuesFromUri:
+          type: boolean
+          nullable: true
     LoopRun.Parent:
       type: object
       properties:
@@ -17707,8 +17713,10 @@ components:
       type: object
       properties:
         default:
+          title: Time range the charts show when the dashboard opens, such as `P7D`.
           type: string
         max:
+          title: Longest time range allowed for `default`.
           type: string
     TriggerAssetsDeclaration:
       type: object
@@ -17827,6 +17835,7 @@ components:
       - POLLING
       - REALTIME
       - UNSCHEDULED
+      - UNKNOWN
     Type:
       type: string
       enum:

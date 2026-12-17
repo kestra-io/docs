@@ -264,13 +264,14 @@ export default defineConfig({
         "/careers/cae0ad96-ff52-4f13-9d07-350037a0f7ef-open-application/apply":
             "/careers#open-application",
         "/partners/consulting": "/partners/services",
-        "/trust":
-            "https://app.drata.com/trust/0a8e867d-7c4c-4fc5-bdc7-217f9c839604",
         "/docs/migration-guide/v0.24.0/retries-maxAttempts":
             "/docs/migration-guide/v0.24.0/retries-maxattempts",
     },
     server: {
-        host: "::",
+        // Inside a devcontainer / Codespace, listen on every interface of the container so port forwarding
+        // reaches it. On a laptop, stay on localhost: a dev server open to the network gives file read and
+        // code execution to anyone on it (CVE-2026-140097). Need the LAN? `npm run dev -- --host`.
+        host: process.env.REMOTE_CONTAINERS || process.env.CODESPACES ? "::" : "localhost",
         port: 4321,
     },
     vite: {

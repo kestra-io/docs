@@ -72,7 +72,7 @@ When evaluating cloud orchestration tools, look for a core set of features that 
 
 ### Declarative Workflow Definition and Polyglot Execution
 
-The best modern orchestrators use a [declarative approach](/features/declarative-data-orchestration), where you define the "what" (the desired state of your workflow) in a configuration file (like YAML), and the engine handles the "how." This makes workflows version-controllable, reviewable, and easier to manage. The platform should also be language-agnostic, capable of running tasks written in any language—Python, Java, R, Shell, etc.—natively, without forcing everything into a single programming paradigm. This is crucial for [code in any language](/features/code-in-any-language) flexibility.
+The best modern orchestrators use a [declarative approach](/blogs/yaml-vs-python-workflow), where you define the "what" (the desired state of your workflow) in a configuration file (like YAML), and the engine handles the "how." This makes workflows version-controllable, reviewable, and easier to manage. The platform should also be language-agnostic, capable of running tasks written in any language—Python, Java, R, Shell, etc.—natively, without forcing everything into a single programming paradigm. This is crucial for [code in any language](/features/code-in-any-language) flexibility.
 
 ### Event-Driven Capabilities and Flexible Triggers
 
