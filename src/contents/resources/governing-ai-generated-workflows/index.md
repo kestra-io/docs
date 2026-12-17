@@ -130,6 +130,7 @@ These use cases show that governance is the enabler for moving AI from experimen
 
 ## Related Concepts
 
+- [Enterprise vibe coding](/resources/ai/enterprise-vibe-coding)
 - [Best Workflow Monitoring Tools for 2026](/resources/infrastructure/workflow-monitoring-tools)
 - [Top SimplyAsk Alternatives & Competitors in 2026](/resources/ai/simplyask-alternatives)
 - [Kestra Resources: Guides for Data, AI, Infrastructure & More](/resources)
