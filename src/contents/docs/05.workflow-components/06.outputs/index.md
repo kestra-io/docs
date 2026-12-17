@@ -257,4 +257,8 @@ tasks:
     message: "{{ outputs.hello['vars']['encrypted'] }}"
 ```
 
+:::alert{type="warning"}
+The script prints the value to standard output in plain text, and Kestra encrypts it only after reading the line. Kestra's own logs never show the value, but the container's output contains it, so it reaches `docker logs`, Kubernetes pod logs, node log collectors, and the cloud logging services that remote task runners write to. Restrict access to those logs, or run the task with the [Process task runner](../../task-runners/04.types/01.process-task-runner/index.md), whose output goes only to Kestra.
+:::
+
 The `encrypted` output is stored and displayed encoded. See [Script outputs and metrics](../../16.scripts/06.outputs-metrics/index.md) for full details.
