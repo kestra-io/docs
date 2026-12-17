@@ -209,6 +209,18 @@ tasks:
         logFilePrefix: kestra-log-file
         maxLinesPerFile: 1000000
 ```
+
+If the Kestra Worker reaches AWS through a forward proxy, both AWS exporters (`io.kestra.plugin.ee.aws.cloudwatch.LogExporter` and `io.kestra.plugin.ee.aws.s3.LogExporter`) accept an optional `proxy` property. It also covers the STS calls. Set `type` to `HTTP`:
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
 ### Google Operational Suite
 
 This example exports logs to [Google Cloud Observability](https://cloud.google.com/products/observability):

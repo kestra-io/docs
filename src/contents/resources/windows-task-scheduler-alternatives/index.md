@@ -65,29 +65,26 @@ Here are some of the leading alternatives, ranging from simple freeware to power
 
 ### 1. Kestra: Declarative Orchestration for Any Workflow
 
-Kestra is an open-source, event-driven orchestration platform that addresses the core limitations of traditional schedulers. It allows you to define all workflows as declarative YAML, bringing version control and collaboration to your automation. With native support for Windows, Kestra can run any PowerShell or command-line script, making it a powerful replacement for Task Scheduler.
+Kestra is an [open-source job scheduler](/resources/infrastructure/open-source-job-scheduler) and event-driven orchestration platform that addresses the core limitations of traditional schedulers. It allows you to define all workflows as declarative YAML, bringing version control and collaboration to your automation. With native support for Windows, Kestra can run any PowerShell or command-line script, making it a powerful replacement for Task Scheduler. You can [install it on Windows](/docs/installation/windows) from a standalone JAR, without Docker.
 
-Its language-agnostic architecture means you can orchestrate tasks written in Python, Bash, SQL, and more, all within the same workflow. Kestra's distributed design and features like Worker Groups and Task Runners enable it to scale from a single machine to a large, distributed cluster. For organizations needing advanced governance, the Enterprise Edition offers RBAC, SSO, audit logs, and high availability.
+Its language-agnostic architecture means you can orchestrate tasks written in Python, Bash, SQL, and more, all within the same workflow. Kestra's distributed design and features like Worker Groups and Task Runners enable it to scale from a single machine to a large, distributed cluster. For organizations needing advanced governance, the Enterprise Edition offers the RBAC, SSO, audit logs, and high availability expected of an [enterprise job scheduler](/resources/infrastructure/enterprise-job-scheduler).
 
 *   **Honest limitation:** Kestra runs on the Java Virtual Machine (JVM), so it requires a Java installation. It's not a single native Windows executable like some lightweight freeware tools.
-*   **Best for:** Teams seeking a powerful, scalable, and versatile orchestrator for complex, cross-domain workflows in hybrid or cloud environments.
-*   **Internal links:** Learn more about [Kestra for infrastructure automation](/infra-automation), its capabilities as an [open-source job scheduler](/resources/infrastructure/open-source-job-scheduler), and how to [install it on Windows](/docs/installation/windows). It also covers what you expect from an [enterprise job scheduler](/resources/infrastructure/enterprise-job-scheduler).
+*   **Best for:** Teams seeking a powerful, scalable, and versatile orchestrator for complex, cross-domain workflows in hybrid or cloud environments, including [infrastructure automation](/infra-automation).
 
 ### 2. JAMS Scheduler: Enterprise Workload Automation
 
-JAMS is a well-established enterprise workload automation platform that provides centralized control over jobs across Windows, Linux, UNIX, and other systems. It's a significant step up from Task Scheduler, offering strong dependency management, load balancing, and detailed auditing and reporting. JAMS is designed for complex, heterogeneous environments where reliability and compliance are paramount.
+JAMS is a well-established enterprise workload automation platform that provides centralized control over jobs across Windows, Linux, UNIX, and other systems. It's a significant step up from Task Scheduler, offering strong dependency management, load balancing, and detailed auditing and reporting. JAMS is designed for complex, heterogeneous environments where reliability and compliance are paramount. If it is already on your shortlist, compare it with the main [JAMS Scheduler alternatives](/resources/infrastructure/jams-scheduler-alternatives).
 
 *   **Honest limitation:** JAMS is a proprietary commercial product, which can be costly and may represent overkill for smaller teams or simpler use cases. Its feature set also comes with a steeper learning curve.
 *   **Best for:** Large enterprises with complex, heterogeneous IT environments needing broad workload automation and governance.
-*   **Internal links:** For more options in this category, see our guides on [JAMS Scheduler alternatives](/resources/infrastructure/jams-scheduler-alternatives) and other [JAMS software alternatives](/resources/infrastructure/jams-software-alternatives).
 
 ### 3. ActiveBatch: Low-Code Automation for Hybrid IT
 
-ActiveBatch offers a low-code approach to workload automation with a visual, drag-and-drop workflow designer. It boasts an extensive library of pre-built integrations for various applications and platforms, simplifying the creation of complex, end-to-end workflows. Its event-driven architecture supports real-time automation across on-premises and cloud environments.
+ActiveBatch offers a low-code approach to workload automation with a visual, drag-and-drop workflow designer. It boasts an extensive library of pre-built integrations for various applications and platforms, simplifying the creation of complex, end-to-end workflows. Its event-driven architecture supports real-time automation across on-premises and cloud environments. ActiveBatch also appears in our comparisons of [batch scheduling platforms](/resources/infrastructure/batch-scheduling-platform-alternatives) and [Tidal Automation alternatives](/resources/infrastructure/tidal-automation-alternatives).
 
 *   **Honest limitation:** The licensing cost can be high, and the visual paradigm can become cumbersome for managing extremely large and complex workflows, where a code-based approach might be more efficient.
 *   **Best for:** Organizations needing a powerful, low-code solution for orchestrating tasks across diverse systems and applications, especially in hybrid cloud settings.
-*   **Internal links:** Compare ActiveBatch with other [batch scheduling platforms](/resources/infrastructure/batch-scheduling-platform-alternatives) and see how it stacks up against [Tidal Automation alternatives](/resources/infrastructure/tidal-automation-alternatives).
 
 ### 4. Task Till Dawn: A Free and Simple Option for macOS and Windows
 
@@ -129,7 +126,7 @@ These tools provide the scalability and flexibility needed for modern, distribut
 The best alternative depends on your specific requirements for scale, complexity, and environment.
 
 ### For IT Operations and System Administrators
-Teams managing infrastructure and operations need reliability, centralized control, and cross-platform capabilities. Tools like **Kestra** and **JAMS** are excellent choices. Kestra provides a modern, code-driven approach with its declarative YAML and GitOps-friendly model, ideal for [IT process automation](/resources/infrastructure/it-process-automation). JAMS offers a more traditional but powerful centralized console for managing complex workloads across diverse enterprise systems.
+Teams managing infrastructure and operations need reliability, centralized control, and cross-platform capabilities. Tools like **Kestra** and **JAMS** are excellent choices. Kestra provides a modern, code-driven approach with its declarative YAML and GitOps-friendly model, ideal for [IT process automation](/resources/infrastructure/it-process-automation). JAMS offers a more traditional but powerful centralized console for managing complex workloads across diverse enterprise systems. If neither fits, our guide to [JAMS software alternatives](/resources/infrastructure/jams-software-alternatives) also covers Control-M, Redwood RunMyJobs, and OpCon.
 
 ### For Data and AI Teams
 Data and AI workflows often involve complex dependencies, large data volumes, and specialized tools. While Task Scheduler is not suitable for these tasks, a platform like **Kestra** excels. It can orchestrate dbt models, Python ML scripts, and data ingestion jobs in a single, unified workflow, providing the observability and scalability that [data teams](/data) and [AI initiatives](/ai-automation) require.

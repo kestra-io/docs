@@ -169,6 +169,8 @@ describe("index redirects", () => {
         ["/write-for-us", "/community"],
         ["/write-for-us/", "/community"],
         ["/academy", "https://academy.kestra.io/"],
+        ["/trust", "https://trust.kestra.io"],
+        ["/trust/", "https://trust.kestra.io"],
     ])("%s resolves to %s", (from, to) => {
         expect(resolveRedirect(from, indexRules)).toBe(to)
     })
@@ -179,6 +181,8 @@ describe("index redirects", () => {
         ["/write-for-usx"],
         ["/academyx"],
         ["/academy/courses"],
+        ["/trust.md"],
+        ["/trustcenter"],
     ])("%s resolves to null", (from) => {
         expect(resolveRedirect(from, indexRules)).toBeNull()
     })

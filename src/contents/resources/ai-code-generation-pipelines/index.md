@@ -24,7 +24,7 @@ faq:
 author: "elliot"
 ---
 
-The speed of software delivery is a constant challenge, but the rise of AI-powered code generation promises to fundamentally change how development teams operate. Beyond simple code completion, the real revolution lies in orchestrating entire AI code generation pipelines that can autonomously produce, test, and integrate code into your existing systems. This shift moves developers from writing every line to governing intelligent agents.
+The speed of software delivery is a constant challenge, but the rise of AI-powered code generation promises to fundamentally change how development teams operate. Beyond simple code completion, the real revolution lies in orchestrating entire AI code generation pipelines that can autonomously produce, test, and integrate code into your existing systems. This shift moves developers from writing every line to [governing intelligent agents](/resources/ai/enterprise-vibe-coding).
 
 This article explores the architecture and benefits of AI code generation pipelines, detailing how they accelerate delivery, improve code quality, and manage the increased velocity of development. We will dive into the essential components, practical implementation strategies, and how a declarative orchestration platform like Kestra can serve as the control plane for these advanced, AI-driven workflows.
 
