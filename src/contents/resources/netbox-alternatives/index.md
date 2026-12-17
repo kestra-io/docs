@@ -5,6 +5,7 @@ metaTitle: "Best NetBox Alternatives for Network & Automation in 2026"
 metaDescription: "Compare the top NetBox alternatives for IPAM and DCIM. Explore open-source options, lightweight IPAM tools, and workflow automation platforms."
 tag: "infrastructure"
 date: 2026-08-26
+lastUpdated: 2026-12-17
 slug: "netbox-alternatives"
 faq:
   - question: "What is the best open-source alternative to NetBox?"
