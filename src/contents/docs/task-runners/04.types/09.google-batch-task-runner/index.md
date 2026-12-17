@@ -141,6 +141,27 @@ taskRunner:
 
 The roles each account needs are listed in [Required IAM roles](#required-iam-roles).
 
+## Behind a proxy
+
+If the Kestra Worker reaches Google Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes every call the runner makes from the worker through the proxy: the Batch API, the Cloud Logging log reads, the Cloud Storage file staging, and the token calls. The calls that delete the job when the task is killed go through it too. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+- Use an `HTTP` proxy. The Batch API is called over gRPC, so a `SOCKS` proxy fails the task before any file is uploaded or any job is created. When `address` is set, an unset `type`, or `DIRECT`, means `HTTP`.
+- `address` takes a bare host name or IP address, without a scheme, credentials, or path. `port` is required.
+- `username` and `password` are optional. The runner sends them with Basic authentication on the first request, so store them as secrets.
+- A proxy that rejects the credentials shows up as an `UNAVAILABLE` error from the Batch API.
+- The metadata server (`metadata.google.internal`) and link-local addresses are always reached directly, never through the proxy.
+
+The proxy applies only to calls made from the Kestra Worker. The Batch VMs mount the bucket and write their logs to Cloud Logging themselves, so their network needs its own access to Google APIs.
+
 ---
 
 ## Full setup guide: running Google Batch from scratch

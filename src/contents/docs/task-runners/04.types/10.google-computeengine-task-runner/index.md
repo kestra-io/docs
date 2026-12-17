@@ -114,6 +114,26 @@ taskRunner:
           - https://www.googleapis.com/auth/devstorage.read_write
 ```
 
+## Behind a proxy
+
+If the Kestra Worker reaches Google Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes every call the runner makes from the worker through the proxy: the Compute Engine API (instance creation, guest attribute and serial console polling, stop and delete), the Cloud Storage file staging, and the token calls. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+- Set `type` to `HTTP` or `SOCKS`. When `address` is set, an unset `type`, or `DIRECT`, means `HTTP`. A `SOCKS` proxy doesn't take `username` and `password`: the task fails if they're set.
+- `address` takes a bare host name or IP address, without a scheme, credentials, or path. `port` is required.
+- `username` and `password` are optional. The runner sends them with Basic authentication on the first request, so store them as secrets.
+- The metadata server (`metadata.google.internal`) and link-local addresses are always reached directly, never through the proxy.
+
+The proxy applies only to calls made from the Kestra Worker, not to the instance. The startup script downloads and uploads the staged files from the VM itself, so its subnet needs its own access to Cloud Storage and the metadata server (see [File handling](#file-handling)).
+
 ## Security hardening
 
 A common `instanceConfig` pattern includes `accessConfigs: [{type: ONE_TO_ONE_NAT}]`, which gives the VM a public IP. Security Command Center flags this as a high-severity finding. The recommended setup omits the external IP and uses Private Google Access or Cloud NAT instead.

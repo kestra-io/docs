@@ -619,11 +619,13 @@ If the Kestra Worker reaches the logging platform through a forward proxy, set t
 |---|---|---|---|
 | Azure Monitor (`io.kestra.plugin.ee.azure.monitor.LogExporter`) and Azure Blob Storage (`io.kestra.plugin.ee.azure.storage.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | Also covers the Entra ID token calls. The managed-identity endpoints are always reached directly. |
 | Elasticsearch (`io.kestra.plugin.ee.elasticsearch.LogExporter`) | `connection.proxy` | `HTTP` | `SOCKS` is rejected. |
+| Google Cloud Storage (`io.kestra.plugin.ee.gcp.gcs.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | Also covers the token calls. When `address` is set, an unset `type` means `HTTP`. A `SOCKS` proxy doesn't take `username` and `password`. |
+| Google Operational Suite (`io.kestra.plugin.ee.gcp.operationalsuite.LogExporter`) | `proxy` | `HTTP` | Also covers the token calls. `SOCKS` is rejected, because Cloud Logging is called over gRPC. When `address` is set, an unset `type` means `HTTP`. With a proxy, set `projectId` on the exporter unless the service account key carries one. |
 | OpenSearch (`io.kestra.plugin.ee.opensearch.LogExporter`) | `connection.proxy` | `HTTP` or `SOCKS` | `address` takes a bare host name or IP address, without a scheme, credentials, or path. |
 
 All of them share the same rules:
 
-- `type` defaults to `DIRECT`, which fails when `address` is set, so set it explicitly. `port` is required.
+- Set `type` explicitly: on most exporters it defaults to `DIRECT`, which fails when `address` is set. `port` is required.
 - `username` and `password` authenticate to the proxy only. The exporter's own credentials, such as the Elasticsearch or OpenSearch `basicAuth`, are never sent to the proxy.
 - Prefer `https://` endpoints, so the proxy only tunnels the traffic. With an `http://` host, the proxy can read the requests, including the `Authorization` header.
 
@@ -648,7 +650,7 @@ logExporters:
         password: "{{ secret('PROXY_PASSWORD') }}"
 ```
 
-For the Azure exporters, put the same block at the top level of the exporter instead of under `connection`.
+For the exporters whose **Where to set it** column says `proxy`, put the same block at the top level of the exporter instead of under `connection`.
 
 ## Audit log shipper
 
