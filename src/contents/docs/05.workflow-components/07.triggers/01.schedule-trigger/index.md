@@ -356,4 +356,7 @@ triggers:
 
 By default, the trigger checks all schedules in the current Tenant ([Multi-tenancy](../../../07.enterprise/02.governance/tenants/index.md) is an Enterprise feature) if no Namespace or Flow is specified.
 
+<!-- TODO(runtime test): verified from plugin-kestra v4.0.0 source (ScheduleMonitor, KestraProxies) and kestra releases/v2.1.x HttpClient; test proxy, use-system-proxy, and allowed-list on a stack with plugin-kestra >= 4.0.0, then remove this marker. -->
+When the trigger reaches Kestra through an HTTP proxy, set `proxy` on the trigger with the proxy's `address` and `port`, and `username` and `password` if the proxy requires authentication. Only HTTP proxies are supported. Without `proxy`, the trigger connects directly, unless the server sets [`kestra.tasks.http.use-system-proxy`](../../../configuration/04.plugins-and-execution/index.md#http-tasks-behind-a-forward-proxy) to `true`. Versions of the Kestra plugin before 4.0.0 followed the JVM proxy settings by default. If the server restricts URLs with [HTTP task URL filtering](../../../configuration/04.plugins-and-execution/index.md#http-task-url-filtering), the Kestra URL and the proxy address must pass its allowed and denied lists, or the trigger fails.
+
 A Schedule trigger also gets stuck when the execution it started is ignored, with a Kill Switch of type **IGNORE** or an `--ignore-*` executor flag. The trigger stays locked until you unlock it by hand. See [Unlock triggers after ignoring executions](../index.mdx#unlock-triggers-after-ignoring-executions).

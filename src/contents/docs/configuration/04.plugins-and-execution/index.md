@@ -321,6 +321,7 @@ services:
 - `http.nonProxyHosts` is matched against the host name in the URL, not the IP address it resolves to. `10.*` matches `http://10.1.2.3/` but not `https://wiki.example.local/` even when that host resolves to `10.1.2.3`, so list every internal domain.
 - `proxyUser` and `proxyPassword` are sent only when the proxy answers `407 Proxy Authentication Required`.
 - `options.proxy` on a task still takes precedence over the JVM proxy settings.
+- Tasks and triggers of the Kestra plugin (`io.kestra.plugin.kestra`), which call the Kestra API, take their own `proxy` property and ignore the JVM proxy settings. The exception is the `ScheduleMonitor` trigger, which is built on Kestra's HTTP client and follows `use-system-proxy`.
 - `denied-list` still applies to every request, whether it goes through the proxy or directly.
 
 :::alert{type="warning"}
