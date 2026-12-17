@@ -1,8 +1,7 @@
 ---
-import { Image } from "astro:assets"
 import Rails from "~/components/platform/Rails.astro"
-import HairlineFigure from "~/components/partners/HairlineFigure.astro"
-import founders from "./assets/founders.jpg"
+import controlPlane from "./assets/control-plane.svg?raw"
+import controlPlaneDark from "./assets/control-plane-dark.svg?raw"
 import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
 
 const totalPlugins = await fetchTotalPluginsCount()
@@ -44,13 +43,14 @@ const LETTER = [
 <section class="beliefs" aria-labelledby="why-beliefs">
     <Rails>
         <figure class="letter">
-            <Image
-                src={founders}
-                alt="Ludovic Dehon and Emmanuel Darras, Kestra's co-founders"
-                class="photo"
-                widths={[640, 960, 1280]}
-                sizes="(max-width: 991px) 100vw, 640px"
-            />
+            <div
+                class="diagram"
+                role="img"
+                aria-label="Infrastructure, data, applications and business processes all connect to one open control plane, Kestra, with AI agents governed across all four."
+            >
+                <Fragment set:html={controlPlane} />
+                <Fragment set:html={controlPlaneDark} />
+            </div>
             <div class="words">
                 <div class="body">
                     {LETTER.map((paragraph) => (
@@ -66,14 +66,9 @@ const LETTER = [
             </div>
         </figure>
         <div class="layout">
-            <div class="head">
-                <div class="visual">
-                    <HairlineFigure name="gears" />
-                </div>
-                <h2 id="why-beliefs">
-                    The convictions behind every decision we make
-                </h2>
-            </div>
+            <h2 id="why-beliefs">
+                The convictions behind every decision we make
+            </h2>
             <ol>
                 {BELIEFS.map((belief) => (
                     <li>
@@ -136,15 +131,6 @@ const LETTER = [
             height: 1px;
             background: var(--ks-border-primary);
             pointer-events: none;
-        }
-    }
-
-    .head .visual {
-        max-width: 20rem;
-        margin: -1.5rem 0 0.5rem -1.5rem;
-
-        @include media-breakpoint-down(lg) {
-            display: none;
         }
     }
 
@@ -258,18 +244,50 @@ const LETTER = [
         }
     }
 
-    .photo {
-        display: block;
-        width: 100%;
-        height: 0;
-        min-height: max(100%, 30rem);
-        object-fit: cover;
-        object-position: 50% 20%;
+    .diagram {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 2.5rem;
 
         @include media-breakpoint-down(lg) {
+            padding: 2.5rem var(--inset);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding: 1.5rem 0.75rem;
+        }
+
+        > :global(svg) {
+            width: 100%;
+            max-width: 35rem;
             height: auto;
-            min-height: 0;
-            aspect-ratio: 4 / 3;
+        }
+
+        :global(svg text) {
+            font-family: $font-family-sans-serif;
+        }
+
+        > :global(svg:last-child) {
+            display: none;
+        }
+
+        :global(html.dark) & > :global(svg:first-child) {
+            display: none;
+        }
+
+        :global(html.dark) & > :global(svg:last-child) {
+            display: block;
+        }
+
+        :global(.pulse) {
+            opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            :global(.pulse) {
+                animation: diagram-pulse 2.4s ease-in-out var(--delay) infinite;
+            }
         }
     }
 
@@ -311,6 +329,24 @@ const LETTER = [
             line-height: 1.6;
             text-wrap: pretty;
             color: var(--ks-content-secondary);
+        }
+    }
+
+    @keyframes diagram-pulse {
+        0% {
+            opacity: 0;
+            transform: translateY(0);
+        }
+
+        15%,
+        55% {
+            opacity: 1;
+        }
+
+        70%,
+        100% {
+            opacity: 0;
+            transform: translateY(38px);
         }
     }
 </style>
