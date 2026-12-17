@@ -54,7 +54,7 @@ Task run states represent the status of a single task run within an execution. T
 | State | Description |
 |-------|-------------|
 | `CREATED` | Created but not yet started. |
-| `SUBMITTED` | Submitted to a Worker but not yet running. |
+| `SUBMITTED` | Submitted to a Worker but not yet running. A task run stuck here can be [re-submitted](../03.execution/index.md#re-submit-a-task-run-stuck-in-submitted). |
 | `RUNNING` | Currently in progress. |
 | `SUCCESS` | Completed successfully. |
 | `WARNING` | Completed with warnings. |
