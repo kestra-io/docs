@@ -67,7 +67,7 @@ In Kestra, the request is a flow: a form, an approval, the tasks that create the
 |---|---|---|
 | Catalog item | The flow's inputs, filled in from the Kestra UI | Open source |
 | Catalog with its own page and access rules | [Apps](/docs/enterprise/scalability/apps) | Enterprise and Cloud |
-| Approval | A [Pause task](/docs/how-to-guides/pause-resume) that waits for someone to resume the flow | Open source |
+| Approval | The [`Approval` task](/docs/workflow-components/approvals), which pauses the flow until a reviewer approves or denies it | Open source |
 | vRO workflow | A flow written in YAML and kept in Git | Open source |
 | Day 2 action | A flow started by hand, on a schedule, or by an event | Open source |
 
@@ -148,7 +148,7 @@ For license prices and support terms, Diego [scored the same seven platforms in 
 
 ## Run vSphere and its replacement from one Kestra flow
 
-During a VMware exit, both platforms run side by side for months. With this flow, people keep one request form for both. The requester picks the target, someone approves, the matching branch clones a template, and the same playbook configures the VM.
+During a VMware exit, both platforms run side by side for months. With this flow, people keep one request form for both. The requester picks the target and a reviewer approves or denies the request. Once it is approved, the matching branch clones a template and the same playbook configures the VM. A denial cancels the run.
 
 ```yaml
 id: provision-vm
@@ -175,7 +175,7 @@ inputs:
 
 tasks:
   - id: approval
-    type: io.kestra.plugin.core.flow.Pause
+    type: io.kestra.plugin.core.flow.Approval
 
   - id: create_vm
     type: io.kestra.plugin.core.flow.Switch
