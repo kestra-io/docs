@@ -105,3 +105,59 @@ The inputs you send replace the original ones. An input you leave out takes its 
 `kestractl executions replay-with-inputs` has no option to send inputs, so it fails with `Required Body [inputs] not specified` ([kestra-io/kestractl#213](https://github.com/kestra-io/kestractl/issues/213)). To reuse the original inputs from the command line, use `kestractl executions replay`, which also accepts `--task-run-id` and `--revision`.
 
 <!-- Verified 2026-11-11: API and kestractl live on EE develop 3eb24d4. The replay dialog (Reuse/Modify, prefilled form, cURL tab) is source-verified in Restart.vue and ReplayWithInputs.vue, not clicked through. -->
+
+## Replay with overrides
+
+When a task fails because an earlier task produced a wrong value, such as a trailing space in an ID or an outdated URL, replay from the failed task with that value replaced. The earlier task doesn't run again.
+
+In this flow, `lookup` returns a store code with a trailing space, so `load` fails:
+
+```yaml
+id: store_batch
+namespace: company.team
+
+tasks:
+  - id: lookup
+    type: io.kestra.plugin.core.output.OutputValues
+    values:
+      store_code: "S042 "
+
+  - id: load
+    type: io.kestra.plugin.core.execution.Assert
+    conditions:
+      - "{{ outputs.lookup.values.store_code == 'S042' }}"
+
+  - id: report
+    type: io.kestra.plugin.core.log.Log
+    message: "Loaded store {{ outputs.lookup.values.store_code }}"
+```
+
+1. Open the failed execution and go to the **Gantt** or **Logs** tab.
+2. Open the three-dot menu on the `load` task run and select **Replay with overrides**.
+3. The dialog lists each output of an earlier task that `load` reads, here `outputs.lookup.values.store_code` with its current value `S042 `. Change it to `S042` and select **Replay with overrides**.
+
+The new execution reuses `lookup` with the replaced value, so `load` succeeds and `report` logs `Loaded store S042`.
+
+- The replay runs on the revision of the original execution. Earlier tasks don't run again. The values you change replace their outputs in the new execution, for the task you replay from and every task after it. The original execution keeps its values.
+- The action is available once the execution has finished, on the last attempt of a task run.
+- The dialog lists the outputs that the task reads in its own properties, inside `{{ }}`, with fixed keys such as `outputs.lookup.values.store_code` or `outputs.lookup['values'].store_code`. When nothing qualifies, it shows **Nothing to override**. It doesn't list:
+  - an output read with a dynamic key, such as `outputs.lookup.values[taskrun.value]`
+  - an output read inside `{% %}` tags
+  - an output read by a task nested in a flowable task
+  - the outputs of a task that ran more than once before, for example in a loop
+- A new value keeps the type of the current one: a number, `true` or `false`, or valid JSON for an object or an array.
+- Secrets, KV pairs, and files aren't outputs, so you can't override them here. To change the inputs, replay from the start and [modify the inputs](#replay-with-modified-inputs).
+- Each task run whose outputs were replaced logs a warning that names the original execution and task run, where the original values stay until that execution is purged.
+
+Through the API, send the outputs in the body of `POST /api/v1/{tenant}/executions/{executionId}/actions/replay` with the `taskRunId` query parameter, keyed by the ID of the task run whose outputs you replace. They replace all the outputs of that task run, so send the complete outputs, not only the changed key:
+
+```bash
+curl -X POST \
+  -H 'Content-Type: application/json' \
+  -d '{"outputs": {"<lookupTaskRunId>": {"values": {"store_code": "S042"}}}}' \
+  'http://localhost:8080/api/v1/main/executions/<executionId>/actions/replay?taskRunId=<loadTaskRunId>'
+```
+
+The API doesn't read the task's expressions, so you can replace the outputs of any task run that the replay reuses. The request fails with `409` when you send overrides without a `taskRunId`, or for a task run that the replay doesn't reuse: the one you replay from, its parent tasks, and the task runs after it. In the Enterprise Edition, replacing outputs also requires the `ACCESS_OUTPUTS` permission on the execution, in addition to `REPLAY`. `kestractl executions replay` has no option to replace outputs.
+
+<!-- TODO(runtime test): "Replay with overrides" (kestra-ee#8606) written from source only: kestra 2e2acc391e (ExecutionService.replay with outputOverrides, ExecutionController.replayExecution + ReplayWithOverridesRequest, ReplayWithOverrides.vue, replayOverrides.ts, TaskRunActions.vue, en.json replayOverrides.*) and kestra-ee ExecutionController.replayExecution (ACCESS_OUTPUTS when outputs is non-empty). Not run live: the local develop image (2026-12-08) predates the merge (2026-12-11). On a newer develop image, run store_batch, replay load with overrides, check the dialog rows, the Nothing to override state, the WARN log text, the 409 on overriding the load task run, the EE 403 without ACCESS_OUTPUTS (the UI shows the action with REPLAY only), and take a dialog screenshot. -->
