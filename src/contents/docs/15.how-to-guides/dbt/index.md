@@ -96,7 +96,7 @@ inputs:
     defaults: dbt build --project-dir dbt --profiles-dir dbt --no-partial-parse
     values:
       - dbt build --project-dir dbt --profiles-dir dbt --no-partial-parse
-      - dbt build --project-dir dbt --profiles-dir dbt --no-partial-parse --select state:modified+ --defer --state .kestra-state
+      - dbt build --project-dir dbt --profiles-dir dbt --no-partial-parse --select +state:modified+ --defer --state .kestra-state
 
 tasks:
   - id: dbt
@@ -121,7 +121,9 @@ The `namespaceFiles` property lets you run dbt commands on the files uploaded to
 
 Between runs, `storeManifest` saves `target/manifest.json` to the KV Store after a successful run, and `loadManifest` writes it to `.kestra-state/manifest.json` in the project directory before the next run. Pass `--state .kestra-state` so that dbt state selection, such as `--select state:modified+`, compares against the last successful run. A failed run doesn't replace the stored manifest, so its models are selected again next time.
 
-To also rebuild models whose sources have new data, run `dbt source freshness`, save its `target/sources.json` with `storeSources`, load it with `loadSources`, and add `source_status:fresher+` to the selection. The [DbtCLI task](/plugins/plugin-dbt/dbt-cli/io.kestra.plugin.dbt.cli.dbtcli) has a complete example.
+The `.kestra-state` directory requires plugin-dbt 2.7.0 or later. With an earlier version, `loadManifest` writes the manifest only to `target/manifest.json`, so pass `--state ./target --target-path ./dev` instead. `--target-path ./dev` keeps dbt from overwriting the loaded manifest.
+
+To also rebuild models whose sources have new data, run `dbt source freshness`, save its `target/sources.json` with `storeSources`, load it with `loadSources`, and add `source_status:fresher+` to the selection. The selector fails until a `sources.json` has been stored, so run the plain build command first. The [DbtCLI task](/plugins/plugin-dbt/dbt-cli/io.kestra.plugin.dbt.cli.dbtcli) has a complete example.
 
 Execute the flow using the default value for the `dbt_command` input.
 
@@ -137,7 +139,7 @@ where id = 2
 
 ![dbt-code-editor](./dbt-code-editor-2.png)
 
-Run the flow with the second value of the `dbt_command` input: dbt selects only the new model, so you can test the change without rebuilding the whole project. The example project's profile uses an in-memory DuckDB database, which is empty at the start of each run, so the new model fails there because `my_first_dbt_model` doesn't exist. With a warehouse that keeps its tables between runs, `--defer` resolves that reference to the table built by the previous run.
+Run the flow with the second value of the `dbt_command` input: dbt builds the new model and the model it depends on, `my_first_dbt_model`, and skips `my_second_dbt_model`, so you can test the change without rebuilding the whole project. The `+` before `state:modified+` selects those parent models. The example project needs it because its profile uses an in-memory DuckDB database, which is empty at the start of each run. With a warehouse that keeps its tables between runs, `--select state:modified+ --defer` is enough: `--defer` resolves references to unchanged models to the tables built by the previous run.
 
 ## Push changes to Git
 
