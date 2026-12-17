@@ -162,7 +162,7 @@ Kestra provides a universal, declarative platform designed to orchestrate comple
 
 ### Unifying Diverse Tools with YAML-First Workflows
 
-At its core, Kestra uses a [declarative YAML-first approach to orchestration](/blogs/yaml-for-workflow-orchestration). Instead of writing imperative scripts, you define the desired state of your pipeline in a simple, human-readable format. This makes workflows easy to version control, review, and reuse. With a vast library of plugins, Kestra can natively interact with all the tools in your CI/CD toolchain—from Git and Docker to Terraform and Kubernetes. This [declarative orchestration model](/features/declarative-data-orchestration) is key to building scalable and maintainable pipelines.
+At its core, Kestra uses a [declarative YAML-first approach to orchestration](/blogs/yaml-for-workflow-orchestration). Instead of writing imperative scripts, you define the desired state of your pipeline in a simple, human-readable format. This makes workflows easy to version control, review, and reuse. With a vast library of plugins, Kestra can natively interact with all the tools in your CI/CD toolchain—from Git and Docker to Terraform and Kubernetes. This [declarative orchestration model](/overview) is key to building scalable and maintainable pipelines.
 
 Here is a simple example of a Kestra flow that automates a build, test, and deploy process:
 

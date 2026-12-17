@@ -181,4 +181,4 @@ For a broader view of what's available beyond Airflow, see our [guide to enterpr
 [Download the Guide →](/resources/airflow-2-eol-whitepaper)
 :::
 
-If you're reconsidering your orchestration strategy and want to see how Kestra addresses the gaps we've discussed, [book a demo](/demo) with our team. You can also explore Kestra's [declarative orchestration approach](/features/declarative-data-orchestration) and [language-agnostic execution](/features/code-in-any-language) as alternatives to Python-only DAGs. We'll walk through your specific use cases and help you determine if it's the right fit.
+If you're reconsidering your orchestration strategy and want to see how Kestra addresses the gaps we've discussed, [book a demo](/demo) with our team. You can also explore Kestra's [declarative orchestration approach](/overview) and [language-agnostic execution](/features/code-in-any-language) as alternatives to Python-only DAGs. We'll walk through your specific use cases and help you determine if it's the right fit.
