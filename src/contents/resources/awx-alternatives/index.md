@@ -20,10 +20,10 @@ faq:
   - question: "Is Kestra a suitable alternative to AWX for infrastructure automation?"
     answer: "Yes. Kestra runs your existing playbooks and replaces what AWX held around them: job templates, surveys, schedules and workflow templates become YAML flows that can also run Terraform, scripts and approvals. Kestra Enterprise tracks the hosts your playbooks run against as assets, and the inventory file lives in Git or is built inside the flow."
 resourceCtaOverride:
-  href: /blueprints/ansible-playbook-from-git
-  label: See your playbook run in Kestra
-  action: playbook
-  tagline: "Still on AWX? Run the playbooks you already have in Kestra."
+  href: /resources/migration/awx
+  label: Read the AWX migration guide
+  action: guide
+  tagline: "Still on AWX? Move your job templates to Kestra and keep your playbooks."
   taglineEnd: "Keep your playbooks. Replace the controller."
 ---
 
@@ -48,7 +48,7 @@ AWX brought structure to Ansible automation with key capabilities like:
 *   **Credential Management:** Secure storage for SSH keys and other secrets.
 *   **Inventory Management:** A centralized place to define and manage infrastructure inventories.
 
-As infrastructure has grown more complex, AWX's limits have become more visible. AWX hasn't shipped a release since 24.6.1 on July 2, 2024. Red Hat refactored it into a service-oriented architecture on the development branch, and on November 16, 2026 the maintainers removed the release pipeline, noting that AWX releases are no longer published ([AWX release status](/resources/infrastructure/awx-release-status)). Teams on 24.6.1 get no security patches unless they build their own images from development commits. That, combined with AWX's focus on a single tool, has accelerated the search for more versatile [automation](/resources/infrastructure/automation) platforms.
+As infrastructure has grown more complex, AWX's limits have become more visible. AWX hasn't shipped a release since 24.6.1 on July 2, 2024. Red Hat refactored it into a service-oriented architecture on the development branch, and on November 16, 2026 the maintainers [removed the release pipeline](/blogs/ansible-awx-options), noting that AWX releases are no longer published ([AWX release status](/resources/infrastructure/awx-release-status)). Teams on 24.6.1 get no security patches unless they build their own images from development commits. That, combined with AWX's focus on a single tool, has accelerated the search for more versatile [automation](/resources/infrastructure/automation) platforms.
 
 ### Why Teams Seek Automation Beyond AWX's Scope
 
@@ -98,6 +98,8 @@ Here's where each AWX concept goes:
 | **Workflow template** | A flow, with subflows, If and Switch |
 | **Approval node** | Pause task |
 | **Instance group** | Worker group (Enterprise) |
+
+The [AWX migration guide](/resources/migration/awx) takes each of these objects from an `awx export` to a running Kestra flow, with both controllers running side by side until cutover.
 
 Here is a Kestra flow that clones a Git repository and runs a playbook in check mode, waits for a manual approval when a person launches it, then applies the same playbook. The nightly schedule skips the approval step.
 

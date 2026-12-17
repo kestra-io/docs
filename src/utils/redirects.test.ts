@@ -15,6 +15,7 @@ const docsRules = loadRules("docs")
 const blogsRules = loadRules("blogs")
 const indexRules = loadRules("index")
 const resourcesRules = loadRules("resources")
+const featuresRules = loadRules("features")
 
 describe("docs redirects", () => {
     // Every case below was a live 404 or a multi-hop chain ending in one.
@@ -168,6 +169,8 @@ describe("index redirects", () => {
         ["/write-for-us", "/community"],
         ["/write-for-us/", "/community"],
         ["/academy", "https://academy.kestra.io/"],
+        ["/trust", "https://trust.kestra.io"],
+        ["/trust/", "https://trust.kestra.io"],
     ])("%s resolves to %s", (from, to) => {
         expect(resolveRedirect(from, indexRules)).toBe(to)
     })
@@ -178,6 +181,8 @@ describe("index redirects", () => {
         ["/write-for-usx"],
         ["/academyx"],
         ["/academy/courses"],
+        ["/trust.md"],
+        ["/trustcenter"],
     ])("%s resolves to null", (from) => {
         expect(resolveRedirect(from, indexRules)).toBeNull()
     })
@@ -200,5 +205,21 @@ describe("resources redirects", () => {
         expect(resolveRedirect("/resources/infrastructure/gitops", resourcesRules)).toBeNull()
         expect(resolveRedirect("/resources/data/data-pipeline-monitoring", resourcesRules)).toBeNull()
         expect(resolveRedirect("/resources/orchestration", resourcesRules)).toBeNull()
+    })
+})
+
+describe("features redirects", () => {
+    it.each([
+        ["/features/declarative-data-orchestration", "/overview"],
+        ["/features/declarative-data-orchestration/", "/overview"],
+    ])("%s resolves to %s", (from, to) => {
+        expect(resolveRedirect(from, featuresRules)).toBe(to)
+    })
+
+    it.each([
+        ["/features/declarative-data-orchestrationx"],
+        ["/features/declarative-data-orchestration/foo"],
+    ])("%s resolves to null", (from) => {
+        expect(resolveRedirect(from, featuresRules)).toBeNull()
     })
 })

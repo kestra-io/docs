@@ -818,7 +818,7 @@ An `ERROR` stage only handles errors raised while the app processes a request. I
 :::
 
 :::alert{type="info"}
-An input refused by its `validator` never reaches the `ERROR` stage. No execution exists yet, so the request is answered with a 422 carrying the validator's message, and the form stays on screen with that message shown above it. An `ERROR` stage can still run before an execution exists, for example when a blocking flow check fails, so a block there must not rely on the `execution` variable.
+An input refused by its `validator`, or a request refused by a flow check with `behavior: BLOCK_EXECUTION`, never reaches the `ERROR` stage. No execution exists yet, so the request is answered with a 422 and the form stays on screen. For a refused input, the 422 carries the validator's message. For a failed check, it carries the `message` and `style` of each failed check, shown as alerts above the form just as the form shows them while the requester fills it in. This also covers a check that starts failing between the page load and the submit, for example when another request used up the last allowed resource. An `ERROR` stage can still run before an execution exists, for example when the flow no longer exists, so a block there must not rely on the `execution` variable.
 :::
 
 | Block type               | Available on                                                             | Properties                                                                                  | Example                                                                                                                                                                                                                               |
