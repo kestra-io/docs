@@ -33,6 +33,10 @@ The `kestra/kestra:latest-slim` image ships without any plugins to keep the down
 :::
 
 :::alert{type="info"}
+**Behind a corporate proxy that inspects TLS traffic**, plugin installation fails with `PKIX path building failed`. Add your proxy's CA certificate as described in [Trust a custom CA](../../10.administrator-guide/custom-ca/index.md), and if the proxy must be set explicitly, see [HTTP tasks behind a forward proxy](../../configuration/04.plugins-and-execution/index.md#http-tasks-behind-a-forward-proxy).
+:::
+
+:::alert{type="info"}
 The above command starts Kestra with an embedded H2 database. Storage files are stored on the `kestra_data` Docker volume, and the H2 database is persisted on the `kestra_db` Docker volume. This setup is for evaluation and local flow development. For a persistent PostgreSQL database, use [Docker Compose](../03.docker-compose/index.md). For production, use [Kubernetes](../03.kubernetes/index.md) or a [virtual machine](../08.aws-ec2/index.md).
 :::
 

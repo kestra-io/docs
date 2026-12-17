@@ -55,7 +55,9 @@ const { id, cards } = Astro.props
                                     <dt>{row.label}</dt>
                                     <dd>
                                         {row.href ? (
-                                            <a href={row.href}>{row.value}</a>
+                                            <ArrowLink href={row.href}>
+                                                {row.value}
+                                            </ArrowLink>
                                         ) : (
                                             row.value
                                         )}
@@ -160,16 +162,6 @@ const { id, cards } = Astro.props
         font-size: $font-size-md;
         font-weight: 600;
         color: var(--ks-content-primary);
-
-        a {
-            color: inherit;
-            text-decoration: underline;
-            text-underline-offset: 0.2em;
-
-            &:hover {
-                color: var(--ks-content-link);
-            }
-        }
     }
 
     li > :global(.arrow-link) {

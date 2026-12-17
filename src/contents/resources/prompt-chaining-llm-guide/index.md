@@ -151,7 +151,7 @@ Prompt chaining is the engine behind many of the most advanced generative AI app
 ### Building generative AI workflows
 
 From content creation to data processing, prompt chains automate multi-step processes. For example, a workflow could:
-1.  Monitor an RSS feed for new articles.
+1.  Monitor an [RSS feed](/resources/data/rss-integrations) for new articles.
 2.  For each article, use a prompt to summarize it.
 3.  Use a second prompt to determine the sentiment of the summary.
 4.  If the sentiment is positive, use a third prompt to draft a social media post about it.

@@ -19,7 +19,7 @@ interface Props {
 const { commonQuestions = [], ...layoutProps } = Astro.props
 ---
 
-<Layout {...layoutProps} headerClean headerClear headerOverDark>
+<Layout {...layoutProps} headerClear headerOverDark>
     <SchemaFAQ items={commonQuestions} slot="head" />
     <slot />
 </Layout>

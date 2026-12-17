@@ -174,7 +174,7 @@ Kestra is a modern orchestration platform designed to manage the entire data eng
 
 ### Declarative Workflows for Clear Governance
 
-Kestra workflows are defined in simple YAML files. This [declarative data orchestration](/features/declarative-data-orchestration) approach treats your pipelines as code, enabling:
+Kestra workflows are defined in simple YAML files. This [declarative data orchestration](/resources/infrastructure/everything-as-code) approach treats your pipelines as code, enabling:
 
 *   **Version Control:** Store, review, and roll back workflows using Git, just like application code.
 *   **Auditability:** A clear, declarative definition of each pipeline makes it easy to understand and audit.

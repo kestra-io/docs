@@ -53,7 +53,7 @@ Implementing strong [workflow orchestration security](/resources/infrastructure/
 
 ## Core principles for securing webhook payloads and connections
 
-A multi-layered security approach is the most effective way to protect your webhook endpoints. This involves securing the connection, verifying the sender's identity, and ensuring the message itself is trustworthy.
+A multi-layered security approach is the most effective way to protect your [webhook endpoints](/resources/infrastructure/webhook-url). This involves securing the connection, verifying the sender's identity, and ensuring the message itself is trustworthy.
 
 ### Encrypting data in transit with SSL/TLS and mTLS
 
