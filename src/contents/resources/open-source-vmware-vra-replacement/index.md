@@ -74,7 +74,7 @@ Several open source projects come up in vRA replacement searches. Most are stron
 | Definition format | YAML playbooks | HCL | Job definitions (YAML/XML) | Code (Go, Java, Python, TypeScript and others) | Declarative YAML |
 | Replaces vRO's engine on its own | No, it is what vRO called | No, it is what vRO called | Partly, for operational jobs | Only if workflows move into application code | Yes |
 | Event and schedule triggers | Via AWX schedules and API | No, needs an external runner | Schedules and webhooks | Started from code | Schedule, webhook, flow and polling triggers |
-| Calls Terraform, Ansible and ITSM | Through modules | No | Through plugins and scripts | Through code you write | Through plugins (2,000+) |
+| Calls Terraform, Ansible and ITSM | Through modules | No | Through plugins and scripts | Through code you write | Through plugins ({totalPlugins}+) |
 | Self-service request forms | AWX surveys | No | Job options | No | Typed flow inputs; Apps in Enterprise |
 | Self-hosted, air-gapped | Yes | Yes | Yes | Yes | Yes |
 
