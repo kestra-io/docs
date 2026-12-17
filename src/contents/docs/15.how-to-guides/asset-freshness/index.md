@@ -21,7 +21,17 @@ A failed or skipped load often goes unnoticed until someone reads an outdated da
 - SDK authentication configured so that Kestra can call its own API. `FreshnessTrigger` queries assets through the API. By default, it uses the [SDK default authentication](../../configuration/01.configuration-basics/index.md#sdk-default-authentication), which is a namespace or tenant default service account in Enterprise Edition. The credential needs `ASSET:LIST`. To pass credentials explicitly, see the [connection properties](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#connection-properties-for-api-based-tasks).
 - Optional: a Slack incoming webhook URL stored as the secret `SLACK_WEBHOOK`.
 
-The examples store tables in a DuckDB file at `/tmp/kestra_warehouse.duckdb` so they run without credentials. They require a single worker, or workers that share `/tmp`.
+The examples store tables in a DuckDB file at `/data/warehouse/kestra_warehouse.duckdb` so they run without credentials. They require a `/data/warehouse` directory on the worker, shared by all workers if you run more than one. DuckDB tasks can only reach files outside the task working directory when an administrator lists the directory, so allow it for DuckDB `Queries` tasks in the Kestra configuration:
+
+```yaml
+kestra:
+  plugins:
+    configurations:
+      - type: io.kestra.plugin.jdbc.duckdb.Queries
+        values:
+          allowed-paths:
+            - /data/warehouse
+```
 
 ## How staleness is measured
 
@@ -44,7 +54,7 @@ tasks:
 
   - id: load_orders
     type: io.kestra.plugin.jdbc.duckdb.Queries
-    url: jdbc:duckdb:/tmp/kestra_warehouse.duckdb
+    url: jdbc:duckdb:/data/warehouse/kestra_warehouse.duckdb
     inputFiles:
       orders.csv: "{{ outputs.download_orders.uri }}"
     sql: |
