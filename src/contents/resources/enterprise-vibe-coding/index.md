@@ -177,7 +177,6 @@ An agent without context guesses task types and property names. The result fails
 
 ## Related concepts
 
-- [Governing AI-generated workflows](/resources/ai/governing-ai-generated-workflows)
 - [AI governance workflows](/resources/ai/ai-governance-workflows)
 - [Claude Code agents in production](/resources/ai/claude-code-agents)
 - [AI code generation pipelines](/resources/ai/ai-code-generation-pipelines)
