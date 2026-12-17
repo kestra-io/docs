@@ -630,12 +630,14 @@ If the Kestra Worker reaches the logging platform through a forward proxy, set t
 | Exporter | Where to set it | Proxy `type` | Notes |
 |---|---|---|---|
 | Azure Monitor (`io.kestra.plugin.ee.azure.monitor.LogExporter`) and Azure Blob Storage (`io.kestra.plugin.ee.azure.storage.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | Also covers the Entra ID token calls. The managed-identity endpoints are always reached directly. |
+| Google Cloud Storage (`io.kestra.plugin.ee.gcp.gcs.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | `type` defaults to `HTTP`. Credentials work only with `HTTP`. Also covers the token calls. The metadata server is always reached directly. |
+| Google Cloud Logging (`io.kestra.plugin.ee.gcp.operationalsuite.LogExporter`) | `proxy` | `HTTP` | `type` defaults to `HTTP`. `SOCKS` is rejected. With `proxy`, `projectId` is required: set it on the exporter, or use a service account key that carries it. Also covers the token calls. The metadata server is always reached directly. |
 | Elasticsearch (`io.kestra.plugin.ee.elasticsearch.LogExporter`) | `connection.proxy` | `HTTP` | `SOCKS` is rejected. |
 | OpenSearch (`io.kestra.plugin.ee.opensearch.LogExporter`) | `connection.proxy` | `HTTP` or `SOCKS` | `address` takes a bare host name or IP address, without a scheme, credentials, or path. |
 
 All of them share the same rules:
 
-- `type` defaults to `DIRECT`, which fails when `address` is set, so set it explicitly. `port` is required.
+- Except for the Google Cloud exporters, `type` defaults to `DIRECT`, which fails when `address` is set, so set it explicitly. `port` is required.
 - `username` and `password` authenticate to the proxy only. The exporter's own credentials, such as the Elasticsearch or OpenSearch `basicAuth`, are never sent to the proxy.
 - Prefer `https://` endpoints, so the proxy only tunnels the traffic. With an `http://` host, the proxy can read the requests, including the `Authorization` header.
 
