@@ -24,13 +24,13 @@ When you are formatting an already parsed datetime, only `format` is usually nee
 
 ### Epoch timestamps
 
-`date` also formats a Unix timestamp. A 13-digit number is read as epoch milliseconds, and a 10-digit number as epoch seconds:
+`date` also formats a Unix timestamp. A 13-digit number is read as epoch milliseconds, a 19-digit number as epoch nanoseconds, such as the output of `timestampNano`, and a 10-digit number as epoch seconds:
 
 ```twig
 {{ 1735689600000 | date("yyyy-MM-dd HH:mm:ss", timeZone="UTC") }}
 ```
 
-{/* TODO(runtime test): verified from kestra develop AbstractDate (kestra#21733); run both expressions on a develop image built after 2026-12-16, then remove this marker. */}
+{/* TODO(runtime test): verified from kestra develop AbstractDate (kestra#21733, kestra#22201); run both expressions and a `timestampNano | number | date` round trip on a develop image built after 2026-12-16, then remove this marker. */}
 
 This returns `2025-01-01 00:00:00`. When the timestamp is a string, for example a field from a JSON payload, convert it with `number` first. Integer values, such as an `INT` input or a number parsed with `fromJson`, work directly.
 
