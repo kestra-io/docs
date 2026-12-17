@@ -24,7 +24,7 @@ When you are formatting an already parsed datetime, only `format` is usually nee
 
 ### Epoch timestamps
 
-`date` also formats a Unix timestamp. A 13-digit number is read as epoch milliseconds, a 19-digit number as epoch nanoseconds, such as the output of `timestampNano`, and a 10-digit number as epoch seconds:
+`date` also formats a Unix timestamp. A 10-digit number is read as epoch seconds, a 13-digit number as epoch milliseconds, and a 19-digit number, such as the output of `timestampNano`, as epoch nanoseconds:
 
 ```twig
 {{ 1735689600000 | date("yyyy-MM-dd HH:mm:ss", timeZone="UTC") }}
