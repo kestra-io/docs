@@ -209,7 +209,6 @@ tasks:
         logFilePrefix: kestra-log-file
         maxLinesPerFile: 1000000
 ```
-<!-- TODO(runtime test): verified against plugin-ee-aws#283 and plugin-aws-lib v1.2.1 source only; test behind an authenticated proxy once plugin-ee-aws releases it. -->
 
 If the Kestra Worker reaches AWS through a forward proxy, both AWS exporters (`io.kestra.plugin.ee.aws.cloudwatch.LogExporter` and `io.kestra.plugin.ee.aws.s3.LogExporter`) accept an optional `proxy` property. It also covers the STS calls. Set `type` to `HTTP`:
 

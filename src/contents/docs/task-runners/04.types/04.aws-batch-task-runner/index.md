@@ -712,7 +712,6 @@ taskRunner:
 
 ### Behind a proxy
 
-<!-- TODO(runtime test): verified against plugin-ee-aws#283 and plugin-aws-lib v1.2.1 source only; test behind an authenticated proxy once plugin-ee-aws releases it. -->
 
 If the Kestra Worker reaches AWS through a forward proxy, set the optional `proxy` property on the task runner. It routes every AWS call the runner makes from the worker through the proxy, including STS and the S3 file staging. Without `proxy`, the runner connects directly.
 
