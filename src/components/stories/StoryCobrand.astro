@@ -108,13 +108,13 @@ const rasterInverted = rasterPick && rasterPick.brightness < 0.5
 
 <div
     class="cobrand"
-    aria-label={`Kestra × ${name}`}
+    aria-label={`Kestra & ${name}`}
     role="img"
     style={scale && `--logo-scale: ${scale}`}
 >
     <span class="logo kestra" set:html={kestraLogo} />
     <span class="times" aria-hidden="true">
-        ×
+        &amp;
     </span>
     {svg ? (
         <span class="logo company" set:html={lighten(sized(svg))} />
