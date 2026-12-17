@@ -202,7 +202,7 @@ The [Kestra API](../../api-reference/index.mdx) manages sets under `/api/v1/{ten
 
 `GET .../reusable-inputs/{id}` and the list endpoint return the revision an execution would use, the latest that isn't a draft. Add `?allowDraft=true` to include drafts. To check a set without saving it, send its YAML to `POST .../reusable-inputs/{id}/validate`.
 
-You can also manage sets with [`kestractl reusable-inputs`](../../kestra-cli/kestractl/index.md#reusable-inputs-enterprise-edition).
+You can also manage sets with [`kestractl reusable-inputs`](../../kestra-cli/kestractl/index.md#reusable-inputs-enterprise-edition). To version sets in Git and promote them with your flows, use the [Git sync tasks](../../version-control-cicd/04.git/index.md#git-syncreusableinputs-and-pushreusableinputs).
 
 ## Manage sets from a flow
 
