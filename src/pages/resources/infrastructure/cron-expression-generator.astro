@@ -1,0 +1,455 @@
+---
+import { Code } from "astro-expressive-code/components"
+import Layout from "~/components/layout.astro"
+import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
+import Faq from "~/components/common/Faq.vue"
+import CronGenerator from "~/components/cron-generator/CronGenerator.vue"
+import {
+    CHARACTER_ROWS,
+    DESCRIPTION,
+    EXAMPLES,
+    FAQ,
+    FIELD_ROWS,
+    FORMAT_ROWS,
+    KESTRA_EXAMPLE,
+    KESTRA_POINTS,
+    NICKNAMES,
+    PAGE_PATH,
+    STEPS,
+    TITLE,
+    cronHash,
+} from "~/components/cron-generator/content"
+
+const webApplication = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Cron Expression Generator",
+    "url": `https://kestra.io${PAGE_PATH}`,
+    "description": DESCRIPTION,
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "Kestra", "url": "https://kestra.io" },
+}
+---
+
+<Layout
+    title={TITLE}
+    description={DESCRIPTION}
+    breadcrumbTitle="Cron Expression Generator"
+>
+    <Fragment slot="head">
+        <SchemaFAQ items={FAQ} />
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(webApplication)} />
+    </Fragment>
+
+    <div class="cron-page">
+        <section class="hero" id="generator">
+            <div class="container">
+                <h1>Cron Expression Generator</h1>
+                <p class="lead">
+                    Type a cron expression or build one from a frequency. The
+                    generator explains it in plain English, lists the next run
+                    times in your time zone, and gives you the snippet for
+                    Kestra, crontab, Kubernetes, GitHub Actions, AWS
+                    EventBridge, Quartz or Spring.
+                </p>
+                <CronGenerator client:load />
+            </div>
+        </section>
+
+        <section class="block" aria-labelledby="how-to-use">
+            <div class="container narrow">
+                <h2 id="how-to-use">How to use the cron expression generator</h2>
+                <ol class="steps">
+                    {
+                        STEPS.map((step) => (
+                            <li>
+                                <h3>{step.title}</h3>
+                                <p set:html={step.text} />
+                            </li>
+                        ))
+                    }
+                </ol>
+            </div>
+        </section>
+
+        <section class="block alt" aria-labelledby="cron-syntax">
+            <div class="container narrow">
+                <h2 id="cron-syntax">Cron syntax</h2>
+                <p>
+                    A standard cron expression has five fields separated by
+                    spaces. Read from left to right, they are the minute, the
+                    hour, the day of the month, the month and the day of the
+                    week.
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Allowed values</th>
+                                <th>Example</th>
+                                <th>Matches</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                FIELD_ROWS.map((row) => (
+                                    <tr>
+                                        <td>{row.field}</td>
+                                        <td>{row.values}</td>
+                                        <td><code>{row.example}</code></td>
+                                        <td>{row.meaning}</td>
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Special characters</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Character</th>
+                                <th>Meaning</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                CHARACTER_ROWS.map((row) => (
+                                    <tr>
+                                        <td><code>{row.character}</code></td>
+                                        <td>{row.meaning}</td>
+                                        <td set:html={row.example} />
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Nicknames</h3>
+                <p>
+                    Most schedulers, Kestra included, accept a nickname in
+                    place of the five fields:
+                </p>
+                <ul class="nicknames">
+                    {
+                        NICKNAMES.map((item) => (
+                            <li>
+                                <code>{item.nickname}</code> equals <code>{item.equals}</code>
+                            </li>
+                        ))
+                    }
+                </ul>
+
+                <h3>Two rules that catch people out</h3>
+                <ul>
+                    <li>
+                        <strong>Day of month and day of week combine with OR.</strong>
+                        When both are restricted, a day matches if either one
+                        does: <code>0 9 1 * 1</code> runs on the 1st and on every
+                        Monday. Kestra applies this rule whenever neither field
+                        is <code>*</code>. Classic crontab (Vixie cron) also
+                        requires both to match when a field starts with
+                        <code>*</code>, as in <code>*/2</code>.
+                    </li>
+                    <li>
+                        <strong>Steps restart at each boundary.</strong>
+                        <code>*/45</code> in the minute field fires at :00 and
+                        :45, so the gap alternates between 45 and 15 minutes.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="block" aria-labelledby="cron-formats">
+            <div class="container narrow">
+                <h2 id="cron-formats">Cron formats by scheduler</h2>
+                <p>
+                    Most schedulers read the five Unix fields. Java schedulers
+                    and AWS add a seconds or year field and use <code>?</code>
+                    to leave one day field unset. The generator rewrites the
+                    expression for each of them.
+                </p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Scheduler</th>
+                                <th>Fields</th>
+                                <th>What changes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                FORMAT_ROWS.map((row) => (
+                                    <tr>
+                                        <td set:html={row.scheduler} />
+                                        <td set:html={row.fields} />
+                                        <td set:html={row.differences} />
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="block alt" aria-labelledby="cron-examples">
+            <div class="container narrow">
+                <h2 id="cron-examples">Common cron expression examples</h2>
+                <p>Select an expression to load it into the generator.</p>
+                <div class="table-wrap">
+                    <table class="examples">
+                        <thead>
+                            <tr>
+                                <th>Expression</th>
+                                <th>Runs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                EXAMPLES.map((example) => (
+                                    <tr>
+                                        <td>
+                                            <a class="load-cron" href={cronHash(example.cron)}>
+                                                <code>{example.cron}</code>
+                                            </a>
+                                        </td>
+                                        <td>{example.runs}</td>
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="block" aria-labelledby="run-in-kestra">
+            <div class="container narrow">
+                <h2 id="run-in-kestra">Run your cron schedule in Kestra</h2>
+                <p>
+                    A crontab line says when a job starts. It does not say
+                    whether the job finished, retry it when it fails, or run
+                    the dates missed while the host was down. The
+                    <a href="/docs/workflow-components/triggers/schedule-trigger">Kestra Schedule trigger</a>
+                    takes the same expression and adds the rest:
+                </p>
+                <ul class="points">
+                    {
+                        KESTRA_POINTS.map((point) => (
+                            <li>
+                                <strong>{point.title}</strong> <span set:html={point.text} />
+                            </li>
+                        ))
+                    }
+                </ul>
+                <Code code={KESTRA_EXAMPLE} lang="yaml" />
+                <div class="cta">
+                    <a class="btn btn-primary" href="/docs/quickstart">Run Kestra locally</a>
+                    <a class="btn btn-secondary" href="/resources/infrastructure/cron-replacement">Compare cron replacements</a>
+                </div>
+            </div>
+        </section>
+
+        <Faq title="Cron expression FAQ" items={FAQ} client:visible>
+            <p slot="description">
+                Answers about cron syntax, time zones and schedulers.
+            </p>
+        </Faq>
+    </div>
+</Layout>
+
+<style lang="scss">
+    .cron-page {
+        overflow-x: clip;
+        color: var(--ks-content-primary);
+
+        h2 {
+            margin-bottom: 1rem;
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 600;
+        }
+
+        h3 {
+            margin: 2rem 0 0.75rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        p,
+        li {
+            color: var(--ks-content-secondary);
+            line-height: 1.6;
+        }
+
+        code {
+            font-family: var(--ks-font-monospace), monospace;
+            font-size: 0.875em;
+        }
+
+        strong {
+            color: var(--ks-content-primary);
+        }
+    }
+
+    .container.narrow {
+        max-width: 880px;
+    }
+
+    .hero {
+        padding: 8rem 1rem 4rem;
+        background: var(--ks-background-body);
+        border-bottom: 1px solid var(--ks-border-primary);
+        text-align: center;
+
+        .container {
+            max-width: 1080px;
+        }
+
+        h1 {
+            max-width: none;
+            margin: 0 auto 1rem;
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            font-weight: 700;
+        }
+
+        .lead {
+            max-width: 46rem;
+            margin: 0 auto 2.5rem;
+            font-size: 1.125rem;
+        }
+
+        @media (max-width: 767.98px) {
+            padding-top: 6.5rem;
+        }
+    }
+
+    .block {
+        padding: 4.5rem 1rem;
+        background: var(--ks-background-primary);
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        &.alt {
+            background: var(--ks-background-body);
+        }
+
+        @media (max-width: 767.98px) {
+            padding-block: 3rem;
+        }
+    }
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+
+        li {
+            counter-increment: step;
+
+            &::before {
+                content: counter(step);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 2rem;
+                height: 2rem;
+                margin-bottom: 0.75rem;
+                border: 1px solid var(--ks-border-active);
+                border-radius: 50%;
+                color: var(--ks-content-primary);
+                font-weight: 600;
+            }
+        }
+
+        h3 {
+            margin: 0 0 0.5rem;
+        }
+
+        p {
+            margin: 0;
+        }
+
+        @media (max-width: 767.98px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.75rem;
+        background: var(--ks-background-primary);
+    }
+
+    table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+
+        th,
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--ks-border-secondary);
+            color: var(--ks-content-secondary);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--ks-content-primary);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        td:first-child {
+            color: var(--ks-content-primary);
+            white-space: nowrap;
+        }
+    }
+
+    .examples a {
+        color: var(--ks-content-link);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .nicknames {
+        padding-left: 1.25rem;
+    }
+
+    .points {
+        padding-left: 1.25rem;
+
+        li + li {
+            margin-top: 0.5rem;
+        }
+    }
+
+    .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+</style>

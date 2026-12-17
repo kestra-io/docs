@@ -4,7 +4,7 @@ info:
   description: |-
     All API operations, except for Instance-owner-only endpoints, require a tenant identifier in the HTTP path.<br/>
     Endpoints designated as Instance-owner-only are not tenant-scoped.
-  version: 2.1.0
+  version: 2.1.1
 tags:
 - name: Flows
   description: Flows api
@@ -6392,6 +6392,48 @@ paths:
       security:
       - bearerAuth: []
       - basicAuth: []
+  /api/v1/tenants/{id}/stored-configuration:
+    get:
+      tags:
+      - Tenants
+      summary: Get the stored storage and secrets manager settings of a tenant
+      description: Instance-owner-only. Lists each configured key with a marker in place of its value, so an editor can show what is set without reading a credential. Sending the marker back on update keeps that value.
+      operationId: tenantStoredConfiguration
+      parameters:
+      - name: id
+        in: path
+        description: The tenant id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: tenantStoredConfiguration 200 response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiStoredConfiguration'
+        '401':
+          description: Authentication required
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '403':
+          description: Access denied
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+      security:
+      - bearerAuth: []
+      - basicAuth: []
   /api/v1/users:
     get:
       tags:
@@ -9991,12 +10033,6 @@ paths:
       responses:
         '409':
           description: An asset with the same ID already exists
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/ProblemDetail'
-        '423':
-          description: Asset locked
           content:
             application/problem+json:
               schema:
@@ -27466,7 +27502,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/NamespaceController.ApiStoredConfiguration'
+                $ref: '#/components/schemas/ApiStoredConfiguration'
         '401':
           description: Authentication required
           content:
@@ -37449,6 +37485,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ApiSecretTag'
+    ApiStoredConfiguration:
+      type: object
+      properties:
+        storageConfiguration:
+          type: object
+          additionalProperties:
+            type: object
+        secretConfiguration:
+          type: object
+          additionalProperties:
+            type: object
+      description: 'The saved storage and secrets manager keys of a tenant or a namespace, each value replaced by #STORED_VALUE.'
     ApiTaskRun:
       required:
       - id
@@ -40165,14 +40213,17 @@ components:
       type: object
       properties:
         id:
+          title: Identifier of the chart, unique within the dashboard.
           minLength: 1
           pattern: ^[a-zA-Z0-9][a-zA-Z0-9_-]*
           type: string
         type:
+          title: Type of the chart, such as `io.kestra.plugin.core.dashboard.chart.TimeSeries`.
           minLength: 1
           pattern: ^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$
           type: string
         chartOptions:
+          title: Title, width and display settings of the chart.
           type: object
     Check:
       required:
@@ -43218,6 +43269,9 @@ components:
             $ref: '#/components/schemas/LoopRun.Parent'
         parseValues:
           type: boolean
+        valuesFromUri:
+          type: boolean
+          nullable: true
     LoopRun.Parent:
       type: object
       properties:
@@ -43809,17 +43863,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/NamespaceController.ApiNamespaceVariables'
-    NamespaceController.ApiStoredConfiguration:
-      type: object
-      properties:
-        storageConfiguration:
-          type: object
-          additionalProperties:
-            type: object
-        secretConfiguration:
-          type: object
-          additionalProperties:
-            type: object
     NamespaceFileRevision:
       type: object
       properties:
@@ -47656,8 +47699,10 @@ components:
       type: object
       properties:
         default:
+          title: Time range the charts show when the dashboard opens, such as `P7D`.
           type: string
         max:
+          title: Longest time range allowed for `default`.
           type: string
     TokenCacheConfig:
       type: object
@@ -47790,6 +47835,7 @@ components:
       - POLLING
       - REALTIME
       - UNSCHEDULED
+      - UNKNOWN
     Type:
       type: string
       enum:

@@ -611,6 +611,45 @@ tasks:
         dataset: my-dataset
 ```
 
+## Send logs through a proxy
+
+If the Kestra Worker reaches the logging platform through a forward proxy, set the `proxy` property on the log exporter. The [Audit Log Shipper](#audit-log-shipper) uses the same exporters, so the same property applies there. Without `proxy`, the exporter connects directly.
+
+| Exporter | Where to set it | Proxy `type` | Notes |
+|---|---|---|---|
+| Azure Monitor (`io.kestra.plugin.ee.azure.monitor.LogExporter`) and Azure Blob Storage (`io.kestra.plugin.ee.azure.storage.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | Also covers the Entra ID token calls. The managed-identity endpoints are always reached directly. |
+| Elasticsearch (`io.kestra.plugin.ee.elasticsearch.LogExporter`) | `connection.proxy` | `HTTP` | `SOCKS` is rejected. |
+| OpenSearch (`io.kestra.plugin.ee.opensearch.LogExporter`) | `connection.proxy` | `HTTP` or `SOCKS` | `address` takes a bare host name or IP address, without a scheme, credentials, or path. |
+
+All of them share the same rules:
+
+- `type` defaults to `DIRECT`, which fails when `address` is set, so set it explicitly. `port` is required.
+- `username` and `password` authenticate to the proxy only. The exporter's own credentials, such as the Elasticsearch or OpenSearch `basicAuth`, are never sent to the proxy.
+- Prefer `https://` endpoints, so the proxy only tunnels the traffic. With an `http://` host, the proxy can read the requests, including the `Authorization` header.
+
+For example, an Elasticsearch exporter behind an authenticated proxy:
+
+```yaml
+logExporters:
+  - id: elasticsearch
+    type: io.kestra.plugin.ee.elasticsearch.LogExporter
+    indexName: kestra-logs
+    connection:
+      hosts:
+        - https://elastic.example.com:9200
+      basicAuth:
+        username: kestra_user
+        password: "{{ secret('ES_PASSWORD') }}"
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: "{{ secret('PROXY_USERNAME') }}"
+        password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+For the Azure exporters, put the same block at the top level of the exporter instead of under `connection`.
+
 ## Audit log shipper
 
 Use [Audit Log Shipper](../06.audit-logs/index.md) to ship audit logs from the Kestra backend to external destinations including Datadog, Elasticsearch, New Relic, OpenTelemetry, AWS CloudWatch, Google Operational Suite, Azure Monitor, and Syslog (CEF).

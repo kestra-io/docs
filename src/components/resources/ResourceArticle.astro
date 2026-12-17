@@ -174,7 +174,7 @@ const faqSchema =
             </div>
         </TwoColumnStickyLayout>
         {hubResources ? (
-            <ResourceList resources={hubResources} tag={page.tag} />
+            <ResourceList resources={hubResources} tag={page.tag} navigate />
         ) : (
             <SimilarResources
                 currentId={post.id}

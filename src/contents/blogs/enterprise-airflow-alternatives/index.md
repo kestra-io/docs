@@ -104,7 +104,7 @@ Depending on your use case, you may also encounter these options in your evaluat
 
 ## Kestra: A universal approach to enterprise data orchestration
 
-Kestra takes a fundamentally different approach from Python-centric tools: it's a **declarative control plane that orchestrates execution [in any language](/features/declarative-data-orchestration)**. Rather than forcing you to rewrite everything in Python, Kestra coordinates your existing scripts, containers, and services through a unified interface. 
+Kestra takes a fundamentally different approach from Python-centric tools: it's a **[declarative control plane](/overview) that orchestrates execution in any language**. Rather than forcing you to rewrite everything in Python, Kestra coordinates your existing scripts, containers, and services through a unified interface. 
 
 ![Data engineering pipeline example in Kestra](./kestra-data-eng-pipeline-ui.png)
 

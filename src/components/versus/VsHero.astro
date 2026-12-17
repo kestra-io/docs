@@ -1,0 +1,275 @@
+---
+import { Icon } from "astro-icon/components"
+import PixelEdges from "~/components/about/PixelEdges.astro"
+
+interface Props {
+    kestraIcon: string
+    vsBadge: string
+    monograms: string[]
+}
+
+const { kestraIcon, vsBadge, monograms } = Astro.props
+---
+
+<section class="vs-hero">
+    <PixelEdges left="tall" right="wide" />
+    <div class="container-xl">
+        <div class="hero-inner">
+            <div class="logos" aria-hidden="true">
+                <div class="tile ks">
+                    <img src={kestraIcon} alt="" />
+                </div>
+                <img class="vs-badge" src={vsBadge} alt="" />
+                <div class="tile carousel" data-vs-carousel>
+                    {monograms.map((monogram, i) => (
+                        <div class:list={["slide", { active: i === 0 }]}>
+                            <img src={monogram} alt="" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <h1>Kestra vs. Alternatives</h1>
+            <p>
+                See how Kestra compares to other orchestration and automation
+                tools
+            </p>
+            <label class="search">
+                <Icon name="mdi:magnify" class="search-icon" />
+                <input
+                    type="search"
+                    placeholder="Search tools..."
+                    aria-label="Search tools"
+                    data-vs-search
+                />
+            </label>
+        </div>
+    </div>
+</section>
+
+<script>
+    let dispose: (() => void) | undefined
+
+    function wireCarousel() {
+        dispose?.()
+        dispose = undefined
+
+        const carousel =
+            document.querySelector<HTMLElement>("[data-vs-carousel]")
+        if (
+            !carousel ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+            return
+
+        const slides = [...carousel.querySelectorAll<HTMLElement>(".slide")]
+        let current = 0
+        let timer = 0
+
+        const advance = () => {
+            if (!carousel.isConnected) return dispose?.()
+            slides[current].classList.remove("active")
+            current = (current + 1) % slides.length
+            slides[current].classList.add("active")
+        }
+
+        const sync = () => {
+            window.clearInterval(timer)
+            timer = document.hidden ? 0 : window.setInterval(advance, 2000)
+        }
+
+        document.addEventListener("visibilitychange", sync)
+        dispose = () => {
+            window.clearInterval(timer)
+            document.removeEventListener("visibilitychange", sync)
+        }
+        sync()
+    }
+
+    document.addEventListener("input", (event) => {
+        const input = event.target
+        if (!(input instanceof HTMLInputElement)) return
+        if (!input.matches("[data-vs-search]")) return
+        window.dispatchEvent(
+            new CustomEvent("vs-search", { detail: input.value }),
+        )
+    })
+
+    wireCarousel()
+    document.addEventListener("astro:page-load", wireCarousel)
+    document.addEventListener("astro:before-swap", () => {
+        dispose?.()
+        dispose = undefined
+    })
+</script>
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
+    .vs-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border-block: 1px solid var(--ks-border-primary);
+
+        > .container-xl {
+            position: relative;
+        }
+    }
+
+    .hero-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 4rem clamp(1.5rem, 4vw, 3.5rem);
+        border-inline: 1px solid var(--ks-border-primary);
+        text-align: center;
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 2.5rem;
+        }
+    }
+
+    h1 {
+        margin: 2rem 0 0;
+        font-size: clamp(2.5rem, 4.6vw, 4rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.04;
+        color: var(--ks-content-primary);
+        text-wrap: balance;
+
+        &::after {
+            content: "";
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+            background: #fe0071;
+        }
+    }
+
+    .logos {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .vs-badge {
+        display: block;
+        width: 2.5rem;
+        height: auto;
+    }
+
+    .tile {
+        position: relative;
+        width: 4.5rem;
+        height: 4.5rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.75rem;
+        background: $white;
+        overflow: hidden;
+
+        &.ks img {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.625rem;
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+            opacity 0.4s ease,
+            transform 0.4s ease;
+
+        &.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+        }
+    }
+
+    p {
+        @include lead;
+        max-width: 36rem;
+        margin-top: 1.5rem;
+        font-size: $font-size-md;
+    }
+
+    .search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: min(100%, 30rem);
+        height: 3rem;
+        margin: 2rem 0 0;
+        padding: 0 0.875rem 0 2.5rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--ks-background-input);
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+
+        &:focus-within {
+            border-color: var(--ks-content-link);
+            box-shadow: 0 0 0 3px rgba(94, 110, 212, 0.16);
+        }
+
+        :global(.search-icon) {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            width: 1.25rem;
+            height: 1.25rem;
+            transform: translateY(-50%);
+            color: var(--ks-content-tertiary);
+            pointer-events: none;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--ks-content-primary);
+            font-size: $font-size-sm;
+
+            &::placeholder {
+                color: var(--ks-content-tertiary);
+            }
+
+            &::-webkit-search-cancel-button {
+                appearance: none;
+                width: 1rem;
+                height: 1rem;
+                background-color: var(--ks-content-tertiary);
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E")
+                    center / contain no-repeat;
+                cursor: pointer;
+            }
+
+            &::-webkit-search-cancel-button:hover {
+                background-color: var(--ks-content-primary);
+            }
+        }
+    }
+</style>
