@@ -1,0 +1,69 @@
+id: vmware-provision-configure-register
+namespace: company.team
+description: >
+  Clone a VM from a vCenter template, configure it with Ansible, register the
+  new host in ServiceNow CMDB, and notify Slack when all three steps succeed.
+
+inputs:
+  - id: vm_name
+    type: STRING
+    defaults: "app-server-01"
+  - id: source_vm_name
+    type: STRING
+    defaults: "ubuntu-22-04-template"
+  - id: vm_address
+    type: STRING
+    description: "Hostname or IP that Ansible will reach the new VM on."
+  - id: environment
+    type: SELECT
+    values: [ dev, staging, production ]
+    defaults: staging
+
+tasks:
+  - id: clone_vm
+    type: io.kestra.plugin.ee.vmware.vcenter.CloneVm
+    server: "vcenter.company.local"
+    username: "{{ secret('VMWARE_VCENTER_USERNAME') }}"
+    password: "{{ secret('VMWARE_VCENTER_PASSWORD') }}"
+    sourceVmName: "{{ inputs.source_vm_name }}"
+    targetVmName: "{{ inputs.vm_name }}"
+    hostname: "esxi01.company.local"
+    datastoreName: "datastore1"
+    powerOn: true
+
+  - id: ansible_configure
+    type: io.kestra.plugin.ansible.cli.AnsibleCLI
+    inputFiles:
+      inventory.ini: |
+        [app]
+        {{ inputs.vm_name }} ansible_host={{ inputs.vm_address }} ansible_user=ubuntu
+      configure.yml: "{{ read(secret('ANSIBLE_PLAYBOOK')) }}"
+    commands:
+      - ansible-playbook -i inventory.ini configure.yml --extra-vars "env={{
+        inputs.environment }}"
+    retry:
+      type: constant
+      interval: PT2M
+      maxAttempts: 3
+
+  - id: servicenow_register
+    type: io.kestra.plugin.servicenow.Post
+    domain: "{{ secret('SERVICENOW_DOMAIN') }}"
+    username: "{{ secret('SERVICENOW_USER') }}"
+    password: "{{ secret('SERVICENOW_PASSWORD') }}"
+    clientId: "{{ secret('SERVICENOW_CLIENT_ID') }}"
+    clientSecret: "{{ secret('SERVICENOW_CLIENT_SECRET') }}"
+    table: cmdb_ci_vmware_instance
+    data:
+      name: "{{ inputs.vm_name }}"
+      ip_address: "{{ inputs.vm_address }}"
+      environment: "{{ inputs.environment }}"
+      short_description: "Provisioned by Kestra execution {{ execution.id }}"
+
+  - id: notify
+    type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+    url: "{{ secret('SLACK_WEBHOOK') }}"
+    payload: |
+      {
+        "text": ":rocket: {{ inputs.vm_name }} provisioned from {{ inputs.source_vm_name }} ({{ inputs.vm_address }}), configured with Ansible, and registered in ServiceNow."
+      }
