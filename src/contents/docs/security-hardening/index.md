@@ -30,7 +30,7 @@ On a fresh installation with no `basic-auth` credentials configured, the Setup p
 
 By design, Kestra allows arbitrary HTTP calls and script execution. To prevent misuse of link-local metadata services (IMDS), isolate and block access at the network layer:
 
-- Network ACLs or security groups: configure your VPC or firewall to deny all requests to link-local ranges (e.g., `169.254.169.254/32`).
+- Network ACLs or security groups: configure your VPC or firewall to deny all requests to link-local ranges (for example, `169.254.169.254/32`).
 - Dedicated orchestration subnet: place Kestra workers in a private subnet with no route to management or metadata services.
 - Egress proxy or NAT gateway filtering: route all outbound traffic through a proxy or gateway that can enforce allow-lists and block link-local IPs.
 
@@ -44,7 +44,7 @@ Running workflows in isolated environments reduces the impact of potentially mal
 
 ## Worker isolation
 
-In Kestra 2.0, workers do not connect to the database. A worker opens an outbound gRPC stream to a Worker Controller, receives jobs on that stream, and sends results, logs, and metrics back on it. The database repositories are not on the worker classpath, so there is no worker-side setting that can re-enable direct database access. See [worker communication](../08.architecture/index.mdx#worker-communication) for how the stream works.
+Workers do not connect to the database. A worker opens an outbound gRPC stream to a Worker Controller, receives jobs on that stream, and sends results, logs, and metrics back on it. The database repositories are not on the worker classpath, so there is no worker-side setting that can re-enable direct database access. See [worker communication](../08.architecture/index.mdx#worker-communication) for how the stream works.
 
 This changes what a compromised worker can reach:
 
@@ -95,8 +95,8 @@ See [gRPC basic authentication](../configuration/05.security-and-secrets/index.m
 
 Enterprise Edition encrypts the channel with TLS and can verify each worker's identity:
 
-- **One-way TLS** — the controller presents a certificate; workers verify it. Encrypts the channel without requiring worker certificates.
-- **Mutual TLS (mTLS)** — both controller and worker present certificates. Use this when you need strong identity verification between components, not just encryption.
+- **One-way TLS**: the controller presents a certificate, and workers verify it. Encrypts the channel without requiring worker certificates.
+- **Mutual TLS (mTLS)**: both controller and worker present certificates. Use this when you need strong identity verification between components, not just encryption.
 
 See [gRPC TLS/mTLS configuration](../configuration/06.enterprise-and-advanced/index.md#grpc-tlsmtls-ee-only) for setup instructions and a full property reference. With mTLS (`kestra.grpc.tls.client-auth: REQUIRE`), a worker without a certificate signed by the controller's trusted CA is refused at the handshake.
 
@@ -138,10 +138,17 @@ When both lists are set, the allowed-list is checked first. A URI that matches a
 
 ### Matching rules
 
-Host matching is exact by default. The scheme and port must also match when specified. The path is prefix-matched.
+Host matching is exact by default. The scheme and port must also match when specified. An entry without a path matches every path on its host.
 
 - `https://api.example.com` matches `https://api.example.com/v1/data` but not `https://sub.api.example.com/v1/data`.
 - `http://169.254.169.254` blocks `http://169.254.169.254/latest/meta-data/...`.
+
+**Entries with a path**: the path matches whole segments and is case-sensitive. The entry matches that path and every path under it.
+
+- `https://api.example.com/v1/reports` matches `/v1/reports` and `/v1/reports/daily`, but not `/v1/reports-admin` or `/V1/reports`.
+- A request path that a server could read in more than one way never matches an allowed entry with a path, and always matches a denied entry with a path on the same host. This covers a `.` or `..` segment, a backslash, and a `%` that remains after the path is decoded. For example, `/50%25off` decodes to `/50%off`, so an allowed entry `https://shop.example.com/sales` rejects `https://shop.example.com/sales/50%25off`.
+- A denied entry reads a backslash as `/` and ignores repeated slashes, so `https://api.example.com/admin` also blocks `https://api.example.com//admin`.
+- For an allowed entry, a path parameter such as `;x=1` stays part of the segment it follows, so `https://api.example.com/v1/reports` matches `/v1/reports/daily;x=1` but not `/v1/reports;x=1`. A denied entry ignores path parameters, so `https://api.example.com/admin` blocks `/admin;x=1`.
 
 **Wildcard subdomain matching**: prefix an entry with `*.` to match all subdomains of a hostname. Wildcards do not apply to IP addresses.
 
@@ -156,9 +163,22 @@ Host matching is exact by default. The scheme and port must also match when spec
 
 **IP canonicalization**: all textual representations of the same address match the same entry. `2852039166`, `169.254.43518`, and `169.254.169.254` are equivalent. Matching an entry never performs a DNS lookup.
 
+**Other forms of a denied address**: when the denied list has at least one entry, Kestra also blocks these IP addresses, whether a request uses them directly or a hostname resolves to them:
+
+- The unspecified address, `0.0.0.0` or `::`, even when no entry covers it.
+- An IPv6 address that carries an IPv4 address matched by an IP or CIDR entry: IPv4-compatible (`::a.b.c.d`), NAT64 (`64:ff9b::/96`), and 6to4 (`2002::/16`) addresses.
+- A host that some proxies read as a denied IPv4 address written in hexadecimal or octal, such as `0x7f.0.0.1` or `0177.0.0.1` for `127.0.0.1`.
+
 **Resolved addresses**: when an HTTP task connects to a hostname, Kestra checks every address the name resolves to against the IP and CIDR entries of the denied list, and connects only to the addresses it checked. A hostname that resolves to `169.254.169.254` is blocked by a `169.254.0.0/16` entry, even though the hostname itself matches no entry.
 
-**Underscore hostnames**: hosts containing underscores (e.g. `kestra_internal_db`) are matched correctly.
+**Underscore hostnames**: hosts containing underscores (for example, `kestra_internal_db`) are matched correctly.
+
+**`Host` header**: when either list is set and a task sets its own `Host` header, the header must name the host of the URI.
+
+- Host names are compared case-insensitively, and IP addresses in their canonical form.
+- A port in the header must match the port of the URI. A header without a port matches any port.
+- A request with more than one `Host` header fails.
+- Kestra checks the header again on every redirect, so a request that sets its own `Host` header fails when it's redirected to another host.
 
 When a URI is blocked, the task fails with an error that identifies the matching config key:
 
@@ -166,7 +186,27 @@ When a URI is blocked, the task fails with an error that identifies the matching
 The URI http://169.254.169.254/... is in the configured denied list (kestra.tasks.http.denied-list).
 ```
 
+When a hostname resolves to a denied address, the error names the host but not the address. Kestra logs the address at `DEBUG` level on the `io.kestra.core.http.client.HttpClient` logger:
+
+```
+The host 'metadata.internal' resolves to an address that is in the configured denied list (kestra.tasks.http.denied-list).
+```
+
+A `Host` header that doesn't match the URI fails with:
+
+```
+The Host header 'internal.example.com' does not match the host of the URI https://api.example.com/v1/data.
+```
+
 When a list is configured but the URI has no parseable host, the request is rejected rather than passing through silently.
+
+**Task proxy**: when either list is set, Kestra checks the proxy that a task sets in `options.proxy` against the lists as the URI `http://<address>:<port>`. With an allowed list, add an entry for the proxy, such as `http://proxy.example.com:3128`. When the proxy address is a hostname, Kestra also checks the addresses it resolves to against the denied list. A proxy address that contains `@`, `/`, `?`, `#`, a backslash, or whitespace fails with:
+
+```
+The proxy address 'user@proxy.example.com' is not valid (options.proxy.address).
+```
+
+The JVM proxy that HTTP tasks use with [`kestra.tasks.http.use-system-proxy`](../configuration/04.plugins-and-execution/index.md#http-tasks-behind-a-forward-proxy) isn't checked against the lists.
 
 :::alert{type="info"}
 This filter applies to HTTP plugin tasks and the `http()` Pebble expression function.
@@ -211,7 +251,7 @@ The token endpoint is rejected by the configured kestra.security.http-client.cre
 A promotion target whose URL is rejected can't be saved or tested. The request fails with a `422` and a message that gives the reason, for example:
 
 ```
-Promote target URL is rejected by kestra.security.http-client.promote: The host 'localhost' resolves to the address '127.0.0.1', which is in the denied list.
+Promote target URL is rejected by kestra.security.http-client.promote: The host 'localhost' resolves to an address that is in the denied list.
 ```
 
 A target saved before you set the lists fails when you promote to it in server mode.
@@ -236,14 +276,30 @@ See [Encryption configuration](../configuration/05.security-and-secrets/index.md
 
 ## Plugin restrictions (EE)
 
-Plugin restrictions control which task runners and plugins flow authors can use. At minimum, the Process task runner should be restricted in multi-tenant or untrusted environments — it executes directly on the worker host with no container isolation.
+Plugin restrictions control which task runners and plugins flow authors can use. At minimum, restrict the Process task runner in multi-tenant or untrusted environments: it runs directly on the worker host with no container isolation.
 
 Configure plugin restrictions and worker isolation under [Worker Isolation](../07.enterprise/02.governance/worker-isolation/index.md). For finer-grained policy enforcement across namespaces and tenants, use [Policies](../07.enterprise/02.governance/policies/index.md) to inject, validate, or reject plugin and flow configuration at save or execution time.
+
+### Exclude local storage
+
+A namespace administrator can give a namespace [dedicated internal storage](../07.enterprise/02.governance/07.namespace-management/index.md#dedicated-storage-and-secrets-manager). With the `local` storage type, they can point it at any path on the filesystem of the Kestra servers, and Kestra reads and writes files there. If you don't need local storage, exclude its plugin:
+
+```yaml
+kestra:
+  plugins:
+    security:
+      excludes:
+        - io.kestra.storage.local.LocalStorage
+```
+
+Kestra then can't use local storage. A namespace can still be saved with the `local` type, but every read or write of its files fails with `No storage interface can be found for 'kestra.storage.type=local'`, and nothing is written to the path.
+
+The exclusion removes local storage everywhere, not only for namespaces: an instance whose internal storage is `local` fails to start. Use it only when the instance's own internal storage, every tenant's dedicated storage, and every namespace's dedicated storage use another type, such as S3, GCS, or Azure Blob Storage. See [Plugin security and management](../configuration/04.plugins-and-execution/index.md#plugin-security-and-management) for the `includes` and `excludes` settings.
 
 ## Plugin and code validation
 
 - Plugin configuration: use Kestra’s plugin architecture, including [Plugin Versioning](../07.enterprise/05.instance/versioned-plugins/index.md), to control which plugins are allowed and [which should be prohibited](../07.enterprise/02.governance/worker-isolation/index.md).
-- CI/CD validation: add a [Flow Validation step in your CI/CD pipeline](../version-control-cicd/cicd/index.md) to scan task definitions for disallowed patterns (e.g., `169.254.169.254`) and block merging if detected.
+- CI/CD validation: add a [Flow Validation step in your CI/CD pipeline](../version-control-cicd/cicd/index.md) to scan task definitions for disallowed patterns (for example, `169.254.169.254`) and block merging if detected.
 
 ## Security response headers
 
@@ -257,9 +313,9 @@ See [Security response headers](../configuration/03.observability-and-networking
 
 Kestra exposes internal endpoints on a separate management port (default `8081`). These include health checks, metrics (`/metrics`), and runtime log level inspection (`/loggers`). This port is unauthenticated by default.
 
-The primary protection is network isolation: do not expose port `8081` outside the internal network. Firewall or security-group rules should restrict access to the management port to trusted internal hosts only (monitoring agents, load balancer health checkers, operations tooling).
+The primary protection is network isolation: do not expose port `8081` outside the internal network. Use firewall or security-group rules to restrict the management port to trusted internal hosts, such as monitoring agents, load balancer health checkers, and operations tooling.
 
-When network isolation alone is insufficient, Basic Auth can be added to the management port and the port can be moved from its default by configuring `endpoints.all` in your `application.yml`:
+When network isolation alone isn't enough, add Basic Auth to the management port and move it from its default by configuring `endpoints.all` in your `application.yml`:
 
 ```yaml
 endpoints:
@@ -306,9 +362,9 @@ Both `max-number-of-entries` and `max-entry-size` are required when `enabled: tr
 The protection applies only to user-uploaded ZIPs (flow import and namespace file upload). Internal Kestra archives used for task execution caching are not affected.
 :::
 
-
 ## Related configuration
 
-- [Encryption and secrets configuration](../configuration/05.security-and-secrets/index.md) — encryption key setup, secret backend configuration, and auth security settings.
-- [External Secrets Manager](../07.enterprise/02.governance/secrets-manager/index.md) — integrate with AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, HashiCorp Vault, and others to avoid storing credentials in Kestra directly.
-- [Policies](../07.enterprise/02.governance/policies/index.md) — enforce governance rules that inject, validate, or reject plugin and flow configuration across namespaces and tenants.
+- [Encryption and secrets configuration](../configuration/05.security-and-secrets/index.md): encryption key setup, secret backend configuration, and auth security settings.
+- [External Secrets Manager](../07.enterprise/02.governance/secrets-manager/index.md): integrate with AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, HashiCorp Vault, and others to avoid storing credentials in Kestra directly.
+- [Policies](../07.enterprise/02.governance/policies/index.md): enforce governance rules that inject, validate, or reject plugin and flow configuration across namespaces and tenants.
+

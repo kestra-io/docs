@@ -6,7 +6,7 @@ icon: /src/contents/docs/icons/ai.svg
 description: Give AI coding agents like Claude Code, Cursor, and Windsurf structured knowledge to generate Kestra flows and operate Kestra environments using kestractl.
 ---
 
-Teach your coding agent how to install Kestra, write valid flows, harden and deploy them, set up CI/CD pipelines, plan and carry out Kestra upgrades, and migrate from Airflow and Camunda.
+Teach your coding agent how to install Kestra, write valid flows, harden and deploy them, set up CI/CD pipelines, plan and carry out Kestra upgrades, and migrate from Airflow, Camunda, and vRA.
 
 This page is for developers who build flows in Claude Code, Cursor, Windsurf, Codex, or another coding agent. To get AI help inside the Kestra UI instead, use [AI Copilot](../01.ai-copilot/index.md). To run AI as part of a flow, see [LLM tasks and AI agents](../../ai-orchestration/01.ai-agents/index.md).
 
@@ -21,7 +21,7 @@ Skills work best alongside two other pieces:
 
 ## Available skills
 
-Kestra publishes eight skills in the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills) repository.
+Kestra publishes nine skills in the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills) repository.
 
 :::alert{type="info"}
 Version 2.0.0 of the repository renamed the skills to gerund form: `kestra-flow` is now `authoring-flows`, `kestra-flow-hardening` is `hardening-flows`, `kestra-ops` is `operating-instances`, `kestra-cicd` is `setting-up-cicd`, `kestra-install` is `installing-instances`, `kestra-upgrade` is `upgrading-instances`, `migrate-airflow-kestra` is `migrating-from-airflow`, and `migrate-camunda-kestra` is `migrating-from-camunda`. If you installed the skills with skills.sh, run `npx skills remove` for each old name, then `npx skills add kestra-io/agent-skills --skill '*'`. Otherwise the old skills stay installed next to the new ones. Plugin installs update on their own.
@@ -168,6 +168,7 @@ Plan a Kestra server or plugin upgrade, then carry it out once you accept the pl
 - A severity-ranked plan (Blocker, High, Medium, Low) with the order of operations
 - On `apply`: flow migration with `kestra-migrate` and guided rewrites, the server upgrade (in place or side by side), plugin bumps pinned to an exact version, and verification. Reply `apply 1,3` to run only part of the plan.
 - For 1.3 to 2.0: a readiness report with a complexity rating, a migration ledger that tracks every flow, and guided rewrites for `ForEach` and `ForEachItem` to `Loop`, trigger `conditions` to `when` and `dependsOn`, and `pluginDefaults` to Policies
+- For 1.3 to 2.0: a bundled check for `json()` and `pluginDefaults`, which older `kestra-migrate` builds miss, replacements for the removed `Count`, `Resume` and `Toggle` tasks from `plugin-kestra`, and a reminder to configure SDK authentication for tasks that call the Kestra API
 - One-way door warning: Kestra 2.0 drops the JDBC queue tables on first start and rehashes BasicAuth passwords, so a verified backup is the only way back
 - A smoke-test checklist after the upgrade for silent behavior changes, and, on Enterprise, a check of migrated roles and Policies
 - Backup guardrails: the skill confirms every irreversible step and doesn't run `kestra migrate run` or bump an image or Helm chart without a verified backup
@@ -244,10 +245,35 @@ The skill converts process definitions only. It doesn't migrate running Camunda 
 Use migrating-from-camunda to migrate processes/order.bpmn from Camunda to Kestra, output to kestra/.
 ```
 
+### migrating-from-vra
+
+Assess a VMware vRA and vRO estate for a move to Kestra, then convert the workflows the assessment marks for conversion into schema-validated flows. The assessment runs the [Kestra Migration Assistant](https://github.com/kestra-io/migration-assistant) on an export of your environment.
+
+**Use when:**
+- Sizing a move off vRA or vRO
+- Getting an inventory, a recommendation for each workflow, and a plan in waves
+- Converting vRO workflows into Kestra flows
+
+**Covers:**
+- Running a pinned release of the Migration Assistant on your export through `uvx`, so nothing is installed globally. The tool only reads the export and never connects to your systems.
+- Running without a model first (`--no-model`) and checking the redaction report before any run that sends content to an external model
+- Showing the cost estimate before any model run and leaving the go-ahead to you. The tool starts billing without asking when its estimate is under its default limit, so the skill gets the estimate with a zero limit first.
+- Converting the workflows marked "convert" with `authoring-flows`, in wave order, validated against the live schema. Secrets from configuration elements become `secret()` references, never literals in a flow.
+- A `MIGRATION.md` report of each workflow's outcome, the flow written or the reason none was, and the open questions
+
+A run without a model gives the inventory, call graph, and plugin coverage, but no recommendation for each workflow and no waves. Those need a model run, so the skill asks you before it converts anything.
+
+**Example prompt:**
+
+```plaintext
+Use migrating-from-vra to assess exports/acme and convert the workflows it marks convert, output to kestra/.
+```
+
 ## Prerequisites
 
 - **AI coding agent**: Claude Code, Cursor, Windsurf, OpenAI Codex, Gemini CLI, GitHub Copilot, OpenCode, or any agent that supports skill files
 - **For authoring-flows, hardening-flows, migrating-from-airflow, migrating-from-camunda, and upgrading-instances**: the [Docs MCP server](../02.kestra-mcp-resources/index.md) connected to your agent. The first four can use your own instance's schema instead. `migrating-from-airflow` also needs `python3`. Installing the skills as a [plugin](#install-as-a-plugin) connects it. Installing them with skills.sh or copying them manually doesn't, so add the server to your agent yourself.
+- **For migrating-from-vra**: a shell with `uv` and `git` to run the Migration Assistant, an export of your vRA and vRO environment, and the [Docs MCP server](../02.kestra-mcp-resources/index.md) to convert flows. The tool's own README describes the export formats. Its `kestra-migrate` command is not the Kestra 2.0 flow migrator that `upgrading-instances` uses, so the skill never installs it globally.
 - **For operating-instances**: a Kestra tenant and an API token, or a username and password. The skill needs [`kestractl`](../../kestra-cli/kestractl/index.md) 3.0.0 or later. If it's missing or older, the skill shows an install plan. Once you approve it, the skill downloads a pinned `kestractl` release, checks it against the release checksums, and installs it into `~/.local/bin`. The install step supports Linux and macOS only.
 - **For upgrading-instances**: to carry out a plan, a shell, access to your instance, `kestra-migrate`, [`kestractl`](../../kestra-cli/kestractl/index.md), and Docker or Helm for the server upgrade. Planning needs only the Docs MCP server.
 - **For setting-up-cicd**: no Kestra instance is needed to generate the pipeline. The generated pipeline needs network access from the CI runner to your Kestra API.
@@ -289,7 +315,7 @@ In Cursor, add the plugin, then check that the skills appear under **Settings �
 /add-plugin kestra-io/agent-skills
 ```
 
-Kestra isn't in the ChatGPT plugin directory yet. To try the plugin in the ChatGPT desktop app, clone the [repository](https://github.com/kestra-io/agent-skills), add it as a repository marketplace, restart the app, and install **Kestra** from the Plugins directory. Workspace admins can then publish it to the workspace from **Plugins → Personal**. In ChatGPT, `authoring-flows`, `hardening-flows`, `migrating-from-airflow`, and `migrating-from-camunda` work when web access is on, `setting-up-cicd` works since it only writes files, and `upgrading-instances` can plan an upgrade but can't carry it out. `operating-instances` and `installing-instances` aren't available, since they need a shell.
+Kestra isn't in the ChatGPT plugin directory yet. To try the plugin in the ChatGPT desktop app, clone the [repository](https://github.com/kestra-io/agent-skills), add it as a repository marketplace, restart the app, and install **Kestra** from the Plugins directory. Workspace admins can then publish it to the workspace from **Plugins → Personal**. In ChatGPT, `authoring-flows`, `hardening-flows`, `migrating-from-airflow`, and `migrating-from-camunda` work when web access is on, `setting-up-cicd` works since it only writes files, and `upgrading-instances` can plan an upgrade but can't carry it out. `operating-instances`, `installing-instances`, and `migrating-from-vra` aren't available, since they need a shell.
 
 ### Claude.ai and Claude Desktop
 
