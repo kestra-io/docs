@@ -76,9 +76,10 @@ tasks:
     message: "Environment {{ inputs.environment_name }} requested by {{ inputs.requester_email }}"
 
   - id: approval_gate
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT24H
-    behavior: FAIL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT24H
+    denyBehavior: FAIL
+    expireBehavior: FAIL
 
   - id: provision
     type: io.kestra.plugin.opentofu.cli.OpenTofuCLI
@@ -106,7 +107,7 @@ errors:
     type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
     url: "{{ secret('PLATFORM_SLACK_WEBHOOK') }}"
     payload: |
-      {"text": "Provisioning of {{ inputs.environment_name }} failed or was not approved in 24 hours (execution {{ execution.id }})."}
+      {"text": "Provisioning of {{ inputs.environment_name }} failed or was not approved (execution {{ execution.id }})."}
 
 triggers:
   - id: portal_webhook
@@ -124,7 +125,7 @@ What the flow shows: nothing is provisioned without an approval, an unapproved o
 - **Workflows as code:** YAML flows are reviewed in Git like any other change.
 - **Any tool, any language:** tasks run OpenTofu, Terraform, Ansible, Python, shell, or any container image.
 - **Event-driven:** flows start from portal webhooks (Port, Backstage), schedules, message queues, or the UI.
-- **Human approvals:** `Pause` stops a run until someone approves, before production or costly changes.
+- **Human approvals:** the [`Approval` task](/docs/workflow-components/approvals) stops a run until someone approves or denies it, before production or costly changes.
 - **Enterprise controls:** SSO, RBAC, audit logs, and worker groups for isolated networks in Kestra Enterprise.
 
 Kestra is already used for this kind of work. The Foundation team at Amdocs delivers integration environments as a service with Kestra: end-to-end environment provisioning, deployment, and automated validation at scale. Dataport, Germany's public-sector IT services provider, standardized API-driven cloud orchestration on its private cloud with Kestra as a government-grade orchestration control plane.

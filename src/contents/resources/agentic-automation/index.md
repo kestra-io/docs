@@ -97,20 +97,9 @@ tasks:
     prompt: "Customer request: {{ trigger.body | toJson }}"
 
   - id: human-review
-    type: io.kestra.plugin.core.flow.Pause
+    type: io.kestra.plugin.core.flow.Approval
     description: Review the drafted reply before it is sent.
-    onResume:
-      - id: approved
-        type: BOOL
-        defaults: false
-      - id: comment
-        type: STRING
-        defaults: ""
-
-  - id: send-if-approved
-    type: io.kestra.plugin.core.flow.If
-    condition: "{{ outputs['human-review'].onResume.approved }}"
-    then:
+    onApprove:
       - id: post-approved-reply
         type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
         url: "{{ secret('SLACK_WEBHOOK_URL') }}"
@@ -118,17 +107,17 @@ tasks:
           {
             "text": {{ ("Approved reply: " ~ outputs['draft-response'].textOutput) | toJson }}
           }
-    else:
+    onDeny:
       - id: log-rejection
         type: io.kestra.plugin.core.log.Log
-        message: "Draft rejected: {{ outputs['human-review'].onResume.comment }}"
+        message: "Draft rejected: {{ outputs['human-review'].comment }}"
 ```
 
 A few things are worth noticing in this example:
 
 - **Declarative Definition**: The agent's instructions, the approval step, and what happens afterwards are all in one version-controlled YAML file.
 - **The agent drafts, it does not send**: The `AIAgent` task returns its draft as `textOutput`. Sending is a separate step that only runs after the review.
-- **Built-in Human-in-the-Loop**: The `Pause` task stops the execution until someone resumes it from the UI or API, and its `onResume` inputs record the decision and an optional comment in the execution history. See [pause and resume](/docs/how-to-guides/pause-resume) for the details.
+- **Built-in Human-in-the-Loop**: The [`Approval` task](/docs/workflow-components/approvals) stops the execution until someone approves or denies the draft from the UI or API, then runs the tasks for that decision. The decision, the reviewer, and an optional comment stay in the execution history.
 - **Event-Driven Architecture**: The webhook trigger starts the workflow as soon as a request arrives; the `key` is the endpoint's secret, so it should be a long random string.
 
 ## Real-World Applications of Agentic Automation

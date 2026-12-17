@@ -161,7 +161,7 @@ Kestra is an open-source orchestration platform with declarative YAML workflows.
 
 *   **Every trigger day 2 needs.** [Schedules](/docs/workflow-components/triggers/schedule-trigger) for patching, backups, and drift checks. [Webhooks](/docs/workflow-components/triggers/webhook-trigger) for alerts from Alertmanager, Datadog, or a scanner. [Flow triggers](/docs/workflow-components/triggers/flow-trigger) to chain operations, for example a verification run after every patch.
 *   **The tools you already use.** Plugins for [Ansible](/orchestration/ansible), [Terraform](/orchestration/terraform), OpenTofu, Kubernetes, VMware, the major clouds, ServiceNow, and any script or API run as steps of the same workflow. Playbooks and modules run as they are.
-*   **Approvals where the risk is.** A [`Pause` task](/docs/how-to-guides/pause-resume) stops the run, waits for a decision, and resumes with the approver's answer and reason, which stay in the execution history.
+*   **Approvals where the risk is.** An [`Approval` task](/docs/workflow-components/approvals) stops the run until someone approves or denies it. The decision, the approver, and their comment stay in the execution history.
 *   **Failures you can resume.** [Retries](/docs/workflow-components/retries), timeouts, and [error handlers](/docs/workflow-components/errors) per step, and [replay](/docs/concepts/replay) from the failed task once the cause is fixed.
 *   **Guardrails across teams.** In Kestra Enterprise Edition, [Policies](/docs/enterprise/governance/policies) validate and inject configuration across namespaces, and [assets](/docs/enterprise/governance/assets) keep an [up-to-date record of provisioned infrastructure](/docs/how-to-guides/asset-infrastructure-inventory) linked to the executions that changed it.
 
@@ -169,7 +169,7 @@ Kestra is an open-source orchestration platform with declarative YAML workflows.
 
 ### Example: alert-driven disk extension with approval in production
 
-The workflow below handles one of the most common day 2 alerts: a filesystem running out of space. Alertmanager calls the webhook. Outside production, the disk is extended immediately. In production, the on-call engineer approves first, and the decision is recorded. The extension itself is an existing Ansible playbook stored next to the workflow.
+The workflow below handles one of the most common day 2 alerts: a filesystem running out of space. Alertmanager calls the webhook. Outside production, the disk is extended immediately. In production, the on-call engineer approves or denies first, and the decision is recorded. A denial requires a reason and cancels the run. The extension itself is an existing Ansible playbook stored next to the workflow.
 
 ```yaml
 id: extend_disk_on_alert
@@ -189,18 +189,8 @@ tasks:
           }
 
       - id: wait_for_approval
-        type: io.kestra.plugin.core.flow.Pause
-        onResume:
-          - id: approved
-            type: BOOL
-            defaults: false
-          - id: reason
-            type: STRING
-
-      - id: stop_if_rejected
-        type: io.kestra.plugin.core.execution.Fail
-        condition: "{{ outputs.wait_for_approval.onResume.approved == false }}"
-        errorMessage: "Extension rejected: {{ outputs.wait_for_approval.onResume.reason }}"
+        type: io.kestra.plugin.core.flow.Approval
+        commentRequired: ON_DENY
 
   - id: extend_disk
     type: io.kestra.plugin.ansible.cli.AnsibleCLI

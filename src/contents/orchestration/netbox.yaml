@@ -241,7 +241,7 @@ comparison:
         - "Webhook listener cannot reconcile from scan"
         - "Inventory plugin + manual diff"
     - feature: "Approval gate before destructive NetBox changes"
-      kestra: "✓ Pause + resume, named reviewer logged"
+      kestra: "✓ Approval task, named reviewer logged"
       values:
         - "Custom approval logic"
         - "Not native"

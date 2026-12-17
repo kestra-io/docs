@@ -108,10 +108,9 @@ tasks:
           - ./run-tests.sh staging
 
   - id: approval_gate
-    type: io.kestra.plugin.core.flow.Pause
-    description: Review the staging deployment, then resume to release to production.
-    pauseDuration: PT4H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    description: Review the staging deployment, then approve to release to production.
+    timeout: PT4H
 
   - id: release_to_production
     type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -152,7 +151,7 @@ errors:
 **What's worth noticing in this flow:**
 
 *   **Declarative Pipeline:** The entire deployment process is defined in one YAML file, making it easy to version, review, and understand. The `push_image` task builds the pushed commit once and tags the image with its SHA; both deploy steps deploy that tag, so production runs the exact artifact staging tested. Both stages clone the same commit with the [Git plugin](/plugins/plugin-git) only to get the deploy scripts. The `when` condition on the trigger ignores pushes to other branches and tags.
-*   **Human-in-the-Loop Approval:** The `Pause` task creates a manual approval gate. The workflow stops and waits for a team member to resume it from the UI or API. If nobody approves within four hours, the execution is cancelled and nothing reaches production. A cancellation is not a failure, so `notify_failure` does not run and no Slack message is sent; set `behavior: FAIL` if a timed-out approval should alert.
+*   **Human-in-the-Loop Approval:** The [`Approval` task](/docs/workflow-components/approvals) stops the workflow until a team member approves or denies the release from the UI or API. If the release is denied, or nobody answers within four hours, the execution is cancelled and nothing reaches production. A cancellation is not a failure, so `notify_failure` does not run and no Slack message is sent; set `expireBehavior: FAIL` if a timed-out approval should alert.
 *   **Scoped Rollback:** The rollback is attached to the production `WorkingDirectory` only, so a failed build or staging test never triggers a production rollback. The flow-level `errors` block sends the Slack alert for any failure.
 *   **Integrated Notifications:** The workflow communicates its status directly to a Slack channel, providing immediate visibility into both successful and failed deployments without requiring anyone to check a dashboard. 
 
@@ -160,7 +159,7 @@ errors:
 
 The example above includes a manual approval gate, a common practice for critical systems. Many DevOps teams aim to build enough confidence in automated tests to remove that step and move to continuous deployment. Platforms such as GitHub offer similar [environment protection rules](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) for teams that deploy from Actions.
 
-The decision depends on your risk tolerance, the maturity of your test suite, and compliance requirements. A [human-in-the-loop orchestration](/resources/ai/human-in-the-loop-orchestration) model is a middle ground, allowing you to automate everything except the final go-live decision. As your confidence grows, you can convert the `Pause` task into another automated check.
+The decision depends on your risk tolerance, the maturity of your test suite, and compliance requirements. A [human-in-the-loop orchestration](/resources/ai/human-in-the-loop-orchestration) model is a middle ground, allowing you to automate everything except the final go-live decision. As your confidence grows, you can replace the `Approval` task with another automated check.
 
 ## Where Automated Deployments Pay Off: Key Use Cases
 

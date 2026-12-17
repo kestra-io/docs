@@ -230,9 +230,10 @@ tasks:
           print("Pre-change validation passed.")
 
   - id: approve_change
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT4H
-    behavior: FAIL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT4H
+    denyBehavior: FAIL
+    expireBehavior: FAIL
 
   - id: deploy
     type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -262,7 +263,7 @@ errors:
       {"text": "Network change for {{ inputs.site_code }} failed or was not approved (execution {{ execution.id }})."}
 ```
 
-The validation and the deployment each run in their own working directory and clone the same branch. If nobody approves within four hours, the `Pause` task fails: nothing is pushed to the devices, and the `errors` branch sends the Slack alert.
+The validation and the deployment each run in their own working directory and clone the same branch. If the change is denied, or nobody approves it within four hours, the [`Approval` task](/docs/workflow-components/approvals) fails: nothing is pushed to the devices, and the `errors` branch sends the Slack alert.
 
 ### Building CI/CD Pipelines for Network Changes
 
@@ -270,7 +271,7 @@ Deploying network changes through Git commits requires a reliable CI/CD pipeline
 
 1. **Linting and Syntax Verification**: Checking YAML playbooks and Jinja templates against strict formatting rules.
 2. **Simulation**: Running Batfish or Containerlab tasks inside Docker runners to verify route policies and topology convergence.
-3. **Approval Gates**: Pausing the execution until a network lead approves, as with the `Pause` task above. See [human-in-the-loop orchestration](/resources/ai/human-in-the-loop-orchestration).
+3. **Approval Gates**: Pausing the execution until a network lead approves, as with the `Approval` task above. See [human-in-the-loop orchestration](/resources/ai/human-in-the-loop-orchestration).
 4. **Execution and Post-Checks**: Triggering Ansible or Nornir jobs to apply changes, followed by post-change health checks.
 
 ### Automating Multi-Cloud and Hybrid Network Topologies

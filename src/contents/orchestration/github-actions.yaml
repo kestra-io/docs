@@ -37,7 +37,7 @@ pillars:
       description: "repositories.Search returns every repo matching an org + topic + language filter. code.Search finds every file with a pattern. A ForEach iterates over the result and dispatches the same workflow per repo. GitHub Actions matrices cannot span repositories, so security scans, dependency bumps, or compliance checks across 200 repos become one flow definition."
     - icon: "mdi:gate-arrow-right"
       title: "Approval gate before the prod deploy workflow fires"
-      description: "GitHub Environments offer protection rules per environment, but they live inside one workflow definition. Kestra's Pause task gates the dispatch itself: the flow runs pre-flight checks (Trivy scan, Cosign verify, staging tests), surfaces a summary in the Kestra UI with the candidate revision, and pauses. A named reviewer resumes and only then does actions.RunWorkflow fire the prod workflow."
+      description: "GitHub Environments offer protection rules per environment, but they live inside one workflow definition. Kestra's Approval task gates the dispatch itself: the flow runs pre-flight checks (Trivy scan, Cosign verify, staging tests), surfaces a summary in the Kestra UI with the candidate revision, and pauses. actions.RunWorkflow fires the prod workflow only after a named reviewer approves."
     - icon: "mdi:eye-outline"
       title: "One execution context across Actions, Terraform, dbt, ServiceNow"
       description: "The GitHub Actions tab shows runs in isolation. Kestra shows the whole story: what upstream event fired the workflow, who approved each gate, what the Actions runner produced, what ran after, and which step in the broader pipeline failed. The execution history pages link directly to the Actions run, the Terraform plan, and the ServiceNow ticket created downstream."
@@ -141,7 +141,7 @@ useCases:
     - badge: "Promotion"
       badgeIcon: "mdi:gate-arrow-right"
       title: "Approval-gated prod deploy with full pre-flight"
-      description: "An image lands in the registry. Kestra runs Trivy for critical CVEs and Cosign for signature verify. It pulls the staging workflow_run status via the GitHub API to confirm tests passed there. The summary surfaces in the Kestra UI: scan result, sig status, staging test pass count, candidate digest. A Pause task waits for a named reviewer. On resume, actions.RunWorkflow fires deploy-prod.yml with the verified digest and the reviewer name baked into the workflow input."
+      description: "An image lands in the registry. Kestra runs Trivy for critical CVEs and Cosign for signature verify. It pulls the staging workflow_run status via the GitHub API to confirm tests passed there. The summary surfaces in the Kestra UI: scan result, sig status, staging test pass count, candidate digest. An Approval task waits for a named reviewer. Once approved, actions.RunWorkflow fires deploy-prod.yml with the verified digest and the reviewer name baked into the workflow input."
       flow:
         - node: "image push"
           label: "registry webhook"
@@ -158,7 +158,7 @@ useCases:
         - node: "approval gate"
           label: "named reviewer"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "dispatch prod"
           label: "deploy-prod.yml"
           pluginClass: "io.kestra.plugin.github.actions.RunWorkflow"
@@ -167,9 +167,9 @@ useCases:
           pluginClass: "io.kestra.plugin.notifications.slack.SlackIncomingWebhook"
       items:
         - title: "Gate sits before the dispatch, not inside the workflow"
-          description: "GitHub Environments protect deployments inside a workflow. Kestra gates the dispatch itself, so the workflow_run never starts until pre-flight passes and a reviewer resumes."
+          description: "GitHub Environments protect deployments inside a workflow. Kestra gates the dispatch itself, so the workflow_run never starts until pre-flight passes and a reviewer approves."
         - title: "Reviewer name passes into the workflow"
-          description: "The Pause output includes the reviewer identity. That value flows into the workflow_dispatch input, so the Actions log shows who approved the release."
+          description: "The Approval output includes the reviewer identity. That value flows into the workflow_dispatch input, so the Actions log shows who approved the release."
         - title: "Pre-flight evidence stays in one place"
           description: "Trivy output, Cosign result, staging test summary, and the reviewer signature all live in the Kestra execution. The Actions log links back."
           wide: true
@@ -230,7 +230,7 @@ comparison:
         - "Custom code"
         - "Inside the workflow only"
     - feature: "Approval gate before dispatch (not inside workflow)"
-      kestra: "✓ Pause + resume, named reviewer logged"
+      kestra: "✓ Approval task, named reviewer logged"
       values:
         - "GitHub Environments protect inside the workflow"
         - "Custom approval UI"
@@ -274,7 +274,7 @@ faq:
   - question: "How does Kestra authenticate to GitHub?"
     answer: "Three options, depending on your security posture. Personal access token (oauthToken) is the simplest for org-internal flows. GitHub App installation token (appInstallationToken) is recommended for production with fine-grained repo-scoped access. GitHub App JWT (jwtToken) authenticates as the App itself for org-level operations. Tokens go through Kestra's secrets backend and never appear in logs."
   - question: "Where does the approval gate sit, in the workflow or before it?"
-    answer: "Before it. GitHub Environments protect deployment jobs inside a workflow run, after the runner has already started. Kestra's Pause task sits before actions.RunWorkflow, so the dispatch itself does not fire until a named reviewer resumes. Pre-flight checks (Trivy, Cosign, staging test summary) surface in the Kestra UI for the reviewer to inspect, and the reviewer identity is recorded against the execution."
+    answer: "Before it. GitHub Environments protect deployment jobs inside a workflow run, after the runner has already started. Kestra's <a href='/docs/workflow-components/approvals'>Approval task</a> sits before actions.RunWorkflow, so the dispatch itself does not fire until a named reviewer approves. Pre-flight checks (Trivy, Cosign, staging test summary) surface in the Kestra UI for the reviewer to inspect, and the reviewer identity is recorded against the execution."
   - question: "Is the GitHub plugin Enterprise-only?"
     answer: "No. The io.kestra.plugin.github plugin ships in the open-source edition with all the tasks: actions.RunWorkflow, issues.Create, issues.Comment, pulls.Create, repositories.Search, commits.Search, code.Search, and more. Kestra Enterprise adds Apps for self-service forms (engineers trigger dispatch through a typed form), namespace-scoped RBAC, audit logs, worker isolation, and SSO."
   - question: "Can Kestra run alongside GitHub Enterprise Server (self-hosted GitHub)?"

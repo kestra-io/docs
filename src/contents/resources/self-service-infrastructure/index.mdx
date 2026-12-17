@@ -27,7 +27,7 @@ import FlowTopologyFigure from "~/components/resources/FlowTopologyFigure.astro"
 
 export const provisionVm = [
     { id: "request_form", type: "core.trigger.Webhook", plugin: "core.trigger.Webhook", fallback: "mdi:webhook", x: 0, y: 0, status: "success", duration: "0.4s", seconds: 0.4 },
-    { id: "owner_approval", type: "core.flow.Pause", plugin: "core.flow.Pause", fallback: "mdi:pause-circle-outline", x: 0, y: 140, status: "success", duration: "2m 31s", seconds: 151 },
+    { id: "owner_approval", type: "core.flow.Approval", plugin: "core.flow.Approval", fallback: "mdi:pause-circle-outline", x: 0, y: 140, status: "success", duration: "2m 31s", seconds: 151 },
     { id: "terraform_apply", type: "terraform.cli.TerraformCLI", plugin: "terraform.cli.TerraformCLI", fallback: "mdi:terraform", runner: "kubernetes", x: 310, y: 0, status: "success", duration: "3m 05s", seconds: 185, artifacts: 1 },
     { id: "ansible_config", type: "ansible.cli.AnsibleCLI", plugin: "ansible.cli.AnsibleCLI", fallback: "mdi:ansible", x: 310, y: 140, status: "running", duration: "1m 12s", seconds: 72 },
     { id: "update_cmdb", type: "servicenow.Post", plugin: "servicenow.Post", fallback: "mdi:database-sync-outline", x: 620, y: 0, status: "created", duration: "0.8s", seconds: 0.8 },
@@ -158,7 +158,7 @@ A common architecture uses an existing front end (ServiceNow or Backstage) for t
 Kestra is an open-source orchestration platform with declarative YAML workflows. For self-service, it acts as the engine behind the catalog: each catalog item is a workflow, and the request form, the policy checks, the approval, the provisioning steps, and the record of what was created all live in that workflow or next to it.
 
 *   **Typed request forms from the workflow itself.** [Inputs](/docs/workflow-components/inputs) define the fields, their types, and their allowed values. In Kestra Enterprise Edition, [Apps](/docs/enterprise/scalability/apps) turn a workflow into a request page for people who never open Kestra, with a stage for submission, progress, approval, and the delivered result.
-*   **Risk-based approvals.** A `Pause` task stops the execution, notifies approvers, and resumes with their decision and reason, which stay in the execution history.
+*   **Risk-based approvals.** An [`Approval` task](/docs/workflow-components/approvals) stops the execution, can notify approvers, and waits until one of them approves or denies the request. The decision and their comment stay in the execution history.
 *   **Guardrails.** Checks can run inside the workflow, call OPA, or be enforced platform-wide with [Policies](/docs/enterprise/governance/policies), which validate and inject configuration across namespaces.
 *   **Provisioning across tools.** Plugins for [Terraform](/orchestration/terraform), OpenTofu, [Ansible](/orchestration/ansible), Kubernetes, the major clouds, VMware, and any script or API run as steps of the same workflow.
 *   **A record of what was provisioned.** Workflows can register what they create as [assets](/docs/enterprise/governance/assets), which keeps an [up-to-date record of provisioned infrastructure](/docs/how-to-guides/asset-infrastructure-inventory) linked to the executions that created it.
@@ -168,7 +168,7 @@ Kestra is an open-source orchestration platform with declarative YAML workflows.
 
 ### Example: an environment request with risk-based approval
 
-The workflow below is the engine behind one catalog item. Dev environments up to medium size are provisioned immediately. Anything else waits for an approver, who records a decision and a reason. The provisioning itself is a separate, reusable workflow owned by the platform team.
+The workflow below is the engine behind one catalog item. Dev environments up to medium size are provisioned immediately. Anything else waits for an approver. A denial requires a reason and cancels the request. The provisioning itself is a separate, reusable workflow owned by the platform team.
 
 ```yaml
 id: request_environment
@@ -211,18 +211,8 @@ tasks:
           }
 
       - id: wait_for_approval
-        type: io.kestra.plugin.core.flow.Pause
-        onResume:
-          - id: approved
-            type: BOOL
-            defaults: false
-          - id: reason
-            type: STRING
-
-      - id: stop_if_rejected
-        type: io.kestra.plugin.core.execution.Fail
-        condition: "{{ outputs.wait_for_approval.onResume.approved == false }}"
-        errorMessage: "Request rejected: {{ outputs.wait_for_approval.onResume.reason }}"
+        type: io.kestra.plugin.core.flow.Approval
+        commentRequired: ON_DENY
 
   - id: provision
     type: io.kestra.plugin.core.flow.Subflow

@@ -234,7 +234,7 @@ comparison:
         - "Scripted in stages"
         - "Scripted in steps"
     - feature: "Approval gate with reviewer logged"
-      kestra: "✓ Native pause + resume"
+      kestra: "✓ Native approval, reviewer logged"
       values:
         - "Manual job + protected env"
         - "Input step"

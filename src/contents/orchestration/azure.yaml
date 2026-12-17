@@ -155,7 +155,7 @@ useCases:
     - badge: "Disaster recovery"
       badgeIcon: "mdi:backup-restore"
       title: "Archive backups into a dated prefix and gate the expiry cleanup behind a human review"
-      description: "A weekly flow lists a container, copies each blob into a dated archive prefix with <code>blob.Copy</code>, and notifies Slack with the count. The storage account's own GRS or RA-GRS replication handles the actual cross-region copy. The flow then <code>Pauses</code> before deleting expired backups; a named reviewer resumes it, and only then does <code>blob.DeleteList</code> remove them. Deleting a backup is worth a second pair of eyes."
+      description: "A weekly flow lists a container, copies each blob into a dated archive prefix with <code>blob.Copy</code>, and notifies Slack with the count. The storage account's own GRS or RA-GRS replication handles the actual cross-region copy. An <code>Approval</code> task then stops the flow before it deletes expired backups; <code>blob.DeleteList</code> removes them only after a named reviewer approves. Deleting a backup is worth a second pair of eyes."
       flow:
         - node: "weekly schedule"
           label: "cron"
@@ -172,15 +172,15 @@ useCases:
         - node: "approval gate"
           label: "before expiry delete"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "delete expired"
-          label: "after resume"
+          label: "after approval"
           pluginClass: "io.kestra.plugin.azure.storage.blob.DeleteList"
       items:
         - title: "Cross-region copy runs unattended"
           description: "Only the destructive step, deleting expired backups, waits on a human."
         - title: "Named reviewer, logged"
-          description: "The Pause task records who approved the deletion and when."
+          description: "The Approval task records who approved the deletion and when."
         - title: "Replication and cleanup share one history"
           description: "The copy count, the approval, and the delete all trace to one execution."
           wide: true
@@ -253,7 +253,7 @@ comparison:
         - "Fabric capacity is a separate, fixed purchase"
         - "Custom sensor plus scaling script"
     - feature: "Approval gate before a destructive action"
-      kestra: "✓ Pause + resume, named reviewer logged"
+      kestra: "✓ Approval task, named reviewer logged"
       values:
         - "Requires a Logic App approval connector"
         - "Not native"
@@ -287,7 +287,7 @@ faq:
   - question: "How does Kestra consume Azure Event Hubs?"
     answer: "Two ways. <code>io.kestra.plugin.azure.eventhubs.RealtimeTrigger</code> starts an event processor that fires one execution per message, for true real-time handling. <code>io.kestra.plugin.azure.eventhubs.Consume</code> polls in batches on a schedule, useful for aggregation, volume checks, or a windowed summary downstream. Both checkpoint to Blob Storage automatically, so reprocessing never happens across runs. Event Hubs also speaks the Kafka protocol; teams standardizing on Kafka semantics can compare notes on the <a href='/orchestration/kafka'>Kafka orchestration page</a>."
   - question: "How does the approval gate before a destructive action work?"
-    answer: "<code>io.kestra.plugin.core.flow.Pause</code> stops the flow and waits for a named reviewer to resume it from the UI or the API, optionally with a timeout and an automatic behavior (resume, warn, fail) if nobody responds in time. It is reserved for the one step worth a second pair of eyes, like deleting expired backup blobs, not bolted onto every routine Blob or Service Bus run."
+    answer: "Kestra's <a href='/docs/workflow-components/approvals'>Approval task</a> stops the flow and waits for a named reviewer to approve or deny it from the UI or the API. With a <code>timeout</code>, the request expires if nobody responds in time, and the execution is cancelled by default. It is reserved for the one step worth a second pair of eyes, like deleting expired backup blobs, not bolted onto every routine Blob or Service Bus run."
   - question: "Can Kestra run Azure Batch jobs alongside cost guardrails?"
     answer: "Yes. <code>io.kestra.plugin.azure.batch.job.Create</code> runs tasks on an existing pool and waits for completion. Pair it with <code>io.kestra.plugin.azure.monitoring.Query</code> to read pool utilization and <code>io.kestra.plugin.azure.batch.pool.Resize</code> to adjust <code>targetDedicatedNodes</code> and <code>targetLowPriorityNodes</code> automatically, so the pool scales to the workload instead of running at a fixed size around the clock."
   - question: "Is Kestra self-hosted or managed?"

@@ -177,19 +177,10 @@ tasks:
         body: "{{ {'claimId': trigger.body.claimId, 'route': 'auto'} | toJson }}"
     else:
       - id: reviewer-decision
-        type: io.kestra.plugin.core.flow.Pause
+        type: io.kestra.plugin.core.flow.Approval
         description: "Claim {{ trigger.body.claimId }} classified as {{ outputs.triage.classification }}"
-        onResume:
-          - id: approved
-            type: BOOL
-            defaults: false
-          - id: note
-            type: STRING
-            defaults: ""
-      - id: apply-decision
-        type: io.kestra.plugin.core.flow.If
-        condition: "{{ outputs['reviewer-decision'].onResume.approved }}"
-        then:
+        commentRequired: ON_DENY
+        onApprove:
           - id: send-reviewed-to-payment
             type: io.kestra.plugin.core.http.Request
             uri: "{{ secret('PAYMENT_API_URL') }}/payments"
@@ -197,17 +188,17 @@ tasks:
             headers:
               Content-Type: application/json
             body: "{{ {'claimId': trigger.body.claimId, 'route': 'reviewed'} | toJson }}"
-        else:
+        onDeny:
           - id: record-denial
             type: io.kestra.plugin.core.log.Log
-            message: "Claim {{ trigger.body.claimId }} not approved: {{ outputs['reviewer-decision'].onResume.note }}"
+            message: "Claim {{ trigger.body.claimId }} denied: {{ outputs['reviewer-decision'].comment }}"
 ```
 
 A few things are worth noticing:
 
-- **The model never denies a claim.** It only chooses between `routine`, `needs_review`, and `possible_duplicate`; anything other than `routine` stops at a `Pause` until a reviewer resumes it with a decision and a note.
+- **The model never denies a claim.** It only chooses between `routine`, `needs_review`, and `possible_duplicate`; anything other than `routine` stops at an [`Approval` task](/docs/workflow-components/approvals) until a reviewer approves or denies it. A denial requires a comment.
 - **Protected health information needs the right model setup.** Sending PHI to an AI service requires a provider that signs a [business associate agreement](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504) or a model you host yourself; the provider block can point to either.
-- **Every decision is recorded.** The classification, the reviewer's choice, and the note are stored with the execution, which gives auditors the full history of each claim.
+- **Every decision is recorded.** The classification, the reviewer's choice, and their comment are stored with the execution, which gives auditors the full history of each claim.
 
 ## The Future of Claims Automation: AI, Compliance, and Orchestration
 

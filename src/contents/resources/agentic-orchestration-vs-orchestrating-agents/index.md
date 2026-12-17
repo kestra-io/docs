@@ -151,7 +151,7 @@ tasks:
       Alert data: {{ trigger.body }}
 
   - id: await-human-approval
-    type: io.kestra.plugin.core.flow.Pause
+    type: io.kestra.plugin.core.flow.Approval
     description: "Block {{ outputs['analyze-alert'].jsonOutput.sourceIp }}? Rationale: {{ outputs['analyze-alert'].jsonOutput.rationale }}"
 
   - id: execute-remediation
@@ -164,14 +164,14 @@ tasks:
       - ./block-ip.sh "$SOURCE_IP"
 ```
 
-Without a `pauseDuration`, the flow waits indefinitely for a human to resume it. Add one only if you want an automatic timeout, and in that case set `behavior: FAIL` or `behavior: CANCEL` so the timeout ends the execution instead of falling through to the remediation step. A `Pause` that resumes on its own is not an approval gate.
+The [`Approval` task](/docs/workflow-components/approvals) waits until a human approves or denies the request. A denial cancels the execution, so the remediation step never runs. Set a `timeout` if the request should expire: by default, an expired request cancels the execution too.
 
 This example shows the clear separation of concerns:
 
 -   **The Agent Decides:** The `analyze-alert` task uses an LLM to propose a remediation as structured JSON: the offending address and the reasoning behind it.
 -   **The Blast Radius Is Bounded:** The agent returns a value, not a command. It reaches the shell task as an environment variable and is passed as an argument to a fixed script, so model output is never interpolated into a command line.
--   **The Control Plane Governs:** Kestra manages the trigger, the passing of data, and enforces a `Pause` for approval.
--   **The Human Validates:** An operator must manually resume the workflow from the UI.
+-   **The Control Plane Governs:** Kestra manages the trigger, the passing of data, and enforces an `Approval` step before the remediation.
+-   **The Human Validates:** An operator approves or denies the proposed action from the UI.
 -   **The System Acts:** Only after approval does the `execute-remediation` task run, against a script you wrote and reviewed.
 
 This pattern provides a safe, auditable way to integrate powerful but nondeterministic AI into critical processes. For more on building with Kestra's AI capabilities, explore the [AI orchestration documentation](/docs/ai-orchestration) and learn about the [MCP Server](/docs/ai-orchestration/mcp-server) for advanced tool use. You can also read more about [Kestra's autonomous AI agents](/blogs/introducing-ai-agents).

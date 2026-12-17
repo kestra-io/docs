@@ -122,31 +122,30 @@ Kestra provides a declarative, event-driven orchestration platform that unifies 
 
 In Kestra, all workflows are defined as simple, human-readable YAML files. This "automation-as-code" approach makes your business processes transparent, versionable, and auditable. Workflows can be stored in Git, reviewed through pull requests, and deployed as part of a CI/CD pipeline, bringing DevOps best practices to your business automation.
 
-This example shows a simple vacation approval workflow that requires human-in-the-loop validation:
+This example shows a simple vacation approval workflow. The [`Approval` task](/docs/workflow-components/approvals) waits for the manager, and the request reaches the HR system only if they approve it:
 
 ```yaml
 id: vacation-approval
 namespace: company.hr
 
+inputs:
+  - id: employee_id
+    type: STRING
+  - id: reason
+    type: STRING
+    description: Reason for the vacation request.
+
 tasks:
-  - id: request-details
-    type: io.kestra.plugin.core.inputs.String
-    title: "Enter reason for vacation request."
-
   - id: human-approval
-    type: io.kestra.plugin.core.flow.Pause
-    description: "Manager approval required. Please review and resume."
-
-  - id: submit-to-hr-system
-    type: io.kestra.plugin.core.http.Request
-    uri: https://api.hrsystem.com/leave
-    method: POST
-    body: |
-      {
-        "employeeId": "{{ trigger.userId }}",
-        "reason": "{{ outputs['request-details'].value }}",
-        "status": "APPROVED"
-      }
+    type: io.kestra.plugin.core.flow.Approval
+    description: "Vacation request from {{ inputs.employee_id }}: {{ inputs.reason }}"
+    onApprove:
+      - id: submit-to-hr-system
+        type: io.kestra.plugin.core.http.Request
+        uri: https://api.hrsystem.example.com/leave
+        method: POST
+        contentType: application/json
+        body: "{{ {'employeeId': inputs.employee_id, 'reason': inputs.reason, 'status': 'APPROVED', 'approvedBy': outputs['human-approval'].by} | toJson }}"
 ```
 
 ### Polyglot execution for any business logic, anywhere
