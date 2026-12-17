@@ -264,7 +264,6 @@ export default defineConfig({
         "/careers/cae0ad96-ff52-4f13-9d07-350037a0f7ef-open-application/apply":
             "/careers#open-application",
         "/partners/consulting": "/partners/services",
-        "/trust": "https://trust.kestra.io",
         "/docs/migration-guide/v0.24.0/retries-maxAttempts":
             "/docs/migration-guide/v0.24.0/retries-maxattempts",
     },
