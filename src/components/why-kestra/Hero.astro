@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components"
 import PixelEdges from "~/components/about/PixelEdges.astro"
 import Rails from "~/components/platform/Rails.astro"
 import Backdrop from "./Backdrop.astro"
@@ -22,18 +21,6 @@ const CLAIM =
                 processes, with AI agents working inside the same governed
                 flows.
             </p>
-            <div class="actions">
-                <a
-                    href="/resources/whitepapers/unified-orchestration"
-                    class="btn-solid"
-                    aria-describedby="why-hero-whitepaper"
-                >
-                    Read the whitepaper <Icon name="mdi:chevron-right" />
-                </a>
-                <p id="why-hero-whitepaper" class="note">
-                    Unified Orchestration and Agentic AI
-                </p>
-            </div>
         </div>
     </Rails>
 </section>
@@ -49,15 +36,15 @@ const CLAIM =
         flex-direction: column;
         justify-content: center;
         margin-top: -67px;
-        padding: calc(67px + 4rem) 0 4rem;
+        padding: calc(67px + 4rem) 0 7rem;
         color: #ffffff;
         background: #000000;
         border-bottom: 1px solid var(--ks-border-primary);
 
-        @include hero-size(standard);
+        @include hero-size(compact);
 
         @include media-breakpoint-down(md) {
-            padding: calc(67px + 3rem) 0 3.5rem;
+            padding: calc(67px + 3rem) 0 6rem;
         }
 
         :global(.pixel-edges .edge) {
@@ -141,27 +128,5 @@ const CLAIM =
             font-size: $font-size-md;
             line-height: 1.6;
         }
-    }
-
-    .actions {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 0.75rem;
-        margin-top: 2.25rem;
-
-        @include media-breakpoint-down(md) {
-            align-items: stretch;
-            margin-top: 2rem;
-        }
-    }
-
-    .note {
-        margin: 0;
-        font-size: $font-size-sm;
-        font-weight: 500;
-        line-height: 1.4;
-        color: #120f38;
-        text-align: center;
     }
 </style>
