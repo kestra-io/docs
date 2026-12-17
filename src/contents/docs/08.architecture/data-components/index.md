@@ -151,14 +151,14 @@ tasks:
 
 Both plaintext and encrypted outputs are accessible in downstream tasks via `{{ outputs.process_pii.ssn }}` — Kestra decrypts the value at expression evaluation time.
 
-Lines matching the `::{}::` protocol are consumed by the output processor and never written to the logs table, so the plaintext value is not exposed in log storage.
+Lines matching the `::{}::` protocol are consumed by the output processor and never written to the logs table, so the plaintext value is not exposed in Kestra's log storage. The script still prints the line to the container's standard output, so container runtime logs, such as `docker logs` and Kubernetes pod logs, receive the plaintext value. See [Encrypted outputs](../../05.workflow-components/06.outputs/index.md#encrypted-outputs).
 
 #### Best practices for PII-sensitive flows
 
 - **Use `type: SECRET` for sensitive inputs.** `SECRET` inputs are encrypted at rest in the executions table and automatically masked in log output. Requires [`kestra.encryption.secret-key`](../../configuration/05.security-and-secrets/index.md) to be configured — without it, `SECRET` inputs fail at runtime.
 - **Use `encryptedOutputs` for sensitive task outputs** (Enterprise Edition). Values are stored encrypted in the task_outputs table and decrypted transparently when referenced in downstream tasks.
 - **Use [Secrets](../../07.enterprise/02.governance/secrets-manager/index.md)** for credentials and configuration values that should never appear in execution records.
-- **Log carefully.** Only `SECRET` inputs are automatically masked in logs. Any sensitive value logged directly — via `print`, `echo`, or a logging statement — is stored as plaintext in the logs table.
+- **Log carefully.** Kestra masks only `SECRET` inputs and [`secret()`](../../06.concepts/04.secret/index.md#keep-secrets-out-of-logs) values in its logs. Any sensitive value logged directly — via `print`, `echo`, or a logging statement — is stored as plaintext in the logs table.
 
 ### Database maintenance
 

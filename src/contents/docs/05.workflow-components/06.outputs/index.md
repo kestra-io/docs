@@ -146,7 +146,7 @@ outputs:
 :::badge{version=">=0.23" editions="EE,Cloud"}
 :::
 
-Script tasks can emit encrypted outputs that are masked in the UI using the `encryptedOutputs` syntax:
+Script tasks can emit encrypted outputs with the `encryptedOutputs` syntax. Kestra encrypts each value and stores it as ciphertext, so the database stores, and the UI shows, only the encrypted value:
 
 ```yaml
 id: encrypted_output
@@ -168,4 +168,4 @@ tasks:
 The script prints the value to standard output in plain text, and Kestra encrypts it only after reading the line. Kestra's own logs never show the value, but the container's output contains it, so it reaches `docker logs`, Kubernetes pod logs, node log collectors, and the cloud logging services that remote task runners write to. Restrict access to those logs.
 :::
 
-The `encrypted` output is stored and displayed encoded. See [Script outputs and metrics](../../16.scripts/06.outputs-metrics/index.md) for full details.
+Expressions in later tasks, such as the `print` task above, read the decrypted value. See [Script outputs and metrics](../../16.scripts/06.outputs-metrics/index.md) for full details.
