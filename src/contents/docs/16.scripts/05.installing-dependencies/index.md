@@ -12,7 +12,7 @@ Install the packages your script tasks need, and choose an approach that keeps e
 
 | Approach | Use it when |
 | --- | --- |
-| [Python `dependencies` property](#declare-python-dependencies) | You run Python and want Kestra to install and cache packages for you. This is the default choice for Python. |
+| [Python `dependencies` property](#declare-python-dependencies) | You run Python and want Kestra to install and cache packages for you, listed in the task or in a `requirements.txt` file. This is the default choice for Python. |
 | [`beforeCommands`](#install-packages-with-beforecommands) | You need a few packages in any language, or full control over the install commands. Packages are installed on every run. |
 | [A container image with packages preinstalled](#use-a-container-image-with-dependencies-preinstalled) | Installs are slow or the dependency set is large, or you want pinned versions in production. |
 | [Packages preinstalled on the Kestra server](#preinstall-packages-on-the-kestra-server) | You use the Process task runner and want packages available to every task without installing them at runtime. |
@@ -45,9 +45,40 @@ tasks:
   <iframe src="https://www.youtube.com/embed/g9Jt5zt9wI4" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
+### Read dependencies from a requirements file
+
+<!-- TODO(runtime test): verified from plugin-scripts source (kestra-io/plugin-scripts#501, merge e7f8e97c0) but not released yet; run the example on the first plugin-scripts release that includes `requirementsFile`, then remove this marker. -->
+Set `requirementsFile` to read the package list from a `requirements.txt`-style file. Kestra installs and caches the packages the same way as `dependencies`. This example reads `requirements.txt` from the flow's namespace files:
+
+```yaml
+id: python_requirements_file
+namespace: company.team
+
+tasks:
+  - id: python
+    type: io.kestra.plugin.scripts.python.Commands
+    namespaceFiles:
+      enabled: true
+    requirementsFile: requirements.txt
+    commands:
+      - python main.py
+```
+
+`requirementsFile` accepts:
+
+- A relative path, such as `requirements.txt`. Kestra looks for the file in the task's `inputFiles` first, then in the [namespace files](../../06.concepts/02.namespace-files/index.md) of the flow's namespace.
+- A `nsfile://` URI: `nsfile:///requirements.txt` for the flow's namespace, or `nsfile://other.namespace/requirements.txt` for another namespace. Reading another namespace's files follows the same [allowed namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) rules as other namespace file access.
+- A `kestra://` URI to a file in internal storage, such as a `FILE` input or a task output.
+
+Absolute paths, `file://` URIs, and relative paths that leave the working directory fail the task. A relative path doesn't find files that `namespaceFiles.namespaces` fetches from other namespaces: reference them with `nsfile://other.namespace/...` instead.
+
+The file must be UTF-8 and at most 1 MiB. Kestra doesn't render it as a template. It supports comments, blank lines, `\` line continuations, version specifiers, extras, environment markers, and direct references such as `pkg @ https://...`. A line with a pip option, such as `-r`, `-c`, `-e`, `--index-url`, `--extra-index-url`, or `--hash`, fails the task with the line number. To use pip options, install the file with [`beforeCommands`](#install-from-a-requirementstxt-file) instead.
+
+When you set both `requirementsFile` and `dependencies`, Kestra installs both lists.
+
 ### How caching works
 
-`dependencyCacheEnabled` defaults to `true`. After the first run resolves the packages, Kestra stores them in [internal storage](../../08.architecture/data-components/index.md#internal-storage). Later runs restore them from there instead of installing again. Each flow has its own cache, keyed by the task type, the Python version, and the dependency list. Changing one dependency creates a new cache entry, and the first run after the change installs the packages again.
+`dependencyCacheEnabled` defaults to `true`. After the first run resolves the packages, Kestra stores them in [internal storage](../../08.architecture/data-components/index.md#internal-storage). Later runs restore them from there instead of installing again. Each flow has its own cache, keyed by the task type, the Python version, and the dependency list, including the packages read from `requirementsFile`. Changing one dependency, or editing the requirements file, creates a new cache entry, and the first run after the change installs the packages again.
 
 Set `dependencyCacheEnabled: false` to install the packages on every run.
 
@@ -83,6 +114,8 @@ tasks:
 ```
 
 ### Install from a `requirements.txt` file
+
+For Python, [`requirementsFile`](#read-dependencies-from-a-requirements-file) installs and caches the packages without `beforeCommands`. Install the file in `beforeCommands` when it uses pip options such as `--index-url`.
 
 Add the file with `inputFiles`, then install it in `beforeCommands`:
 
