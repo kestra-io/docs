@@ -147,6 +147,7 @@ The **Debug Expression** tool on an execution's **Outputs** tab never reveals se
 To limit exposure:
 
 - Never log secrets, even in debug or test flows.
+- Don't print secrets from scripts. Kestra masks secrets in its own logs only. Whatever a script task prints, including a resolved secret or a command that echoes credentials, also goes to the container's standard output unmasked, and from there reaches `docker logs`, Kubernetes pod logs, and log collectors.
 - Avoid filters and string functions on secrets in messages or outputs. See the [filter reference](../../expressions/03.filters/index.mdx) for the transformations that can bypass masking.
 - Pass secrets only to the tasks that need them, and keep them out of flow outputs.
 - In Enterprise Edition, use [RBAC](../../07.enterprise/03.auth/rbac/index.md) to control who can view and manage secrets.
