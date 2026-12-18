@@ -7,9 +7,18 @@ interface Props {
     eyebrow?: string
     bridge?: boolean
     foot?: boolean
+    mascot?: boolean
+    edges?: "wide" | "tall"
 }
 
-const { eyebrow, bridge = true, foot = true } = Astro.props
+const {
+    eyebrow,
+    bridge = true,
+    foot = true,
+    mascot = true,
+    edges = "wide",
+} = Astro.props
+const lead = Astro.slots.has("lead") || !Astro.slots.has("title")
 ---
 
 <section
@@ -17,7 +26,7 @@ const { eyebrow, bridge = true, foot = true } = Astro.props
     aria-labelledby="ai-governance"
     data-header-dark
 >
-    <PixelEdges left="wide" right="tall" />
+    <PixelEdges left={edges} right="tall" />
     <span class="texture" aria-hidden="true"></span>
     <span
         class="cluster top"
@@ -40,6 +49,7 @@ const { eyebrow, bridge = true, foot = true } = Astro.props
             {bridge && <span class="bridge" aria-hidden="true" />}
             <div class="head">
                 <div>
+                    {mascot && (
                     <div class="mascot" data-mascot aria-hidden="true">
                         <span class="ring"></span>
                         <span class="ring outer"></span>
@@ -93,6 +103,7 @@ const { eyebrow, bridge = true, foot = true } = Astro.props
                             </svg>
                         </span>
                     </div>
+                    )}
                     {eyebrow && <p class="eyebrow">{eyebrow}</p>}
                     <h2 id="ai-governance">
                         <slot name="title">
@@ -101,6 +112,7 @@ const { eyebrow, bridge = true, foot = true } = Astro.props
                             >
                         </slot>
                     </h2>
+                    {lead && (
                     <p class="lead">
                         <slot name="lead">
                             Build agents with any framework. Kestra adds
@@ -108,6 +120,7 @@ const { eyebrow, bridge = true, foot = true } = Astro.props
                             retries to every step they take.
                         </slot>
                     </p>
+                    )}
                 </div>
             </div>
 

@@ -1,0 +1,155 @@
+---
+import MigrationTable from "~/components/migration/MigrationTable.astro"
+import kestraLogo from "~/assets/logo-black.svg?raw"
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+
+const totalPlugins = await fetchTotalPluginsCount()
+
+const ROWS = [
+    {
+        topic: "Speed for teams",
+        before: "Each domain has its own tool, language and experts, so work between teams waits on tickets.",
+        after: [
+            "Flows are YAML, reviewed and deployed like any other code.",
+            "Your scripts and jobs run as they are.",
+        ],
+        proof: `${totalPlugins}+ plugins for the systems you already run.`,
+    },
+    {
+        topic: "Operating cost",
+        before: "Every silo adds licenses, infrastructure and specialists.",
+        after: [
+            "One platform to run, staff and renew.",
+            "Kestra Enterprise is licensed per instance, not per execution.",
+        ],
+        proof: "Quadis cut processing costs in half after leaving Pentaho.",
+    },
+    {
+        topic: "Reliability at scale",
+        before: "Each tool fails in its own way, and no SLA covers a run that crosses several of them.",
+        after: [
+            "A highly available control plane, with workers that scale separately in each environment.",
+            "Automatic retries and recovery, backed by an SLA.",
+        ],
+        proof: "2.5M executions a month at FILA, in 70+ countries.",
+    },
+    {
+        topic: "Control and compliance",
+        before: "Proving what happened in one run means stitching logs from several tools.",
+        after: [
+            "Each run is one execution with one audit trail.",
+            "Runs in your data center, your cloud or air-gapped, with workers that only connect outbound.",
+        ],
+        proof: "Compliance validated in 3 weeks at Dataport.",
+    },
+    {
+        topic: "AI agents",
+        before: "Governance stops at the agent's runtime. The data, infrastructure and business steps around it are out of reach.",
+        after: [
+            "Every agent action is a step in a governed flow and can wait for a person.",
+            "Agents call Kestra flows as tools over MCP.",
+        ],
+        proof: "Same permissions and audit logs for people and agents.",
+    },
+]
+
+const KESTRA_LOGO = kestraLogo.replaceAll(
+    'fill="#26282d"',
+    'fill="currentColor"',
+)
+
+const columns = [
+    "",
+    "One orchestrator per team",
+    { label: "Kestra", logo: KESTRA_LOGO },
+]
+
+const groups = [
+    {
+        title: "",
+        icon: "",
+        rows: ROWS.map((row) => ({
+            cells: [row.topic, row.before, [...row.after, row.proof].join(" ")],
+        })),
+    },
+]
+---
+
+<MigrationTable
+    id="why-comparison"
+    title="What changes when every team runs on one control plane"
+    {columns}
+    widths={["20%", "40%"]}
+    {groups}
+>
+    <Fragment slot="title">
+        What changes when every team
+        <span class="tone">runs on one control plane</span>
+    </Fragment>
+</MigrationTable>
+
+<style lang="scss">
+    :global(.mig-table:has(#why-comparison)) {
+        border-top: 1px solid var(--ks-border-primary);
+        border-bottom: 0;
+
+        :global(.panel) {
+            position: relative;
+        }
+
+        :global(.panel::before),
+        :global(.panel::after) {
+            content: "";
+            position: absolute;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        :global(.panel::before) {
+            top: 0;
+        }
+
+        :global(.panel::after) {
+            bottom: 0;
+        }
+
+        :global(tbody td) {
+            color: var(--ks-content-primary);
+        }
+
+        @include media-breakpoint-up(md) {
+            :global(thead th:nth-child(3)),
+            :global(tbody td:nth-child(3)) {
+                background: var(--ks-background-purple-light);
+            }
+
+            :global(tbody tr:hover > td:nth-child(3)) {
+                background: color-mix(
+                    in srgb,
+                    var(--ks-border-active) 12%,
+                    var(--ks-background-purple-light)
+                );
+            }
+        }
+
+        @include media-breakpoint-down(md) {
+            :global(tbody tr td.main) {
+                font-weight: inherit;
+            }
+
+            :global(tbody tr td.main::before) {
+                content: attr(data-label) " · ";
+                font-weight: 600;
+                color: var(--ks-content-secondary);
+            }
+        }
+    }
+
+    .tone {
+        display: block;
+        color: var(--ks-content-tertiary);
+    }
+</style>
