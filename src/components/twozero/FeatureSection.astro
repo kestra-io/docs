@@ -38,10 +38,10 @@ const template = (columns: number[]) =>
 
 <section class:list={["feature-section", tone]} aria-labelledby={id}>
     <div class="tz-container">
-        <header class="head">
+        <div class="head">
             <h2 {id} data-usal="fade-r"><Fragment set:html={heading} /></h2>
             <p class="standfirst" data-usal="fade-l">{standfirst}</p>
-        </header>
+        </div>
 
         <div class="rows">
             {

@@ -18,7 +18,7 @@ const { comparisons, alternatives } = Astro.props
 <section class="vs-related" aria-labelledby="vs-related-title">
     <div class="container-xl">
         <div class="rails">
-            <header class="head">
+            <div class="head">
                 <h2 id="vs-related-title">Compare Kestra with similar tools</h2>
                 {alternatives && (
                     <a href={alternatives.href} class="btn-ghost">
@@ -26,7 +26,7 @@ const { comparisons, alternatives } = Astro.props
                         <Icon name="mdi:arrow-right" />
                     </a>
                 )}
-            </header>
+            </div>
             <ul class="links">
                 {comparisons.map((item) => (
                     <li>

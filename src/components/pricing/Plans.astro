@@ -76,13 +76,13 @@ const PLANS: {
     <div class="container-xl">
         <div class="rails">
             <div class="frame">
-                <header>
+                <div class="head">
                     <h1 id="pricing-title">Three ways to run Kestra</h1>
                     <p class="lead">
                         The right edition depends on who runs Kestra and how
                         much governance your teams need.
                     </p>
-                </header>
+                </div>
                 <ul class="plans">
                     {PLANS.map((plan) => {
                         const [primary, secondary] = plan.actions
@@ -190,7 +190,7 @@ const PLANS: {
         }
     }
 
-    header {
+    .head {
         padding: 4.5rem 1.5rem 4.75rem;
         text-align: center;
 

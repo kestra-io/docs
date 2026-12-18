@@ -250,7 +250,7 @@ const LEADERS: {
 <section class="people">
     <PixelEdges left="cluster" right="wide" />
     <div class="container">
-        <header>
+        <div class="head">
             <h2>Leadership.</h2>
             <div class="nav">
                 <button
@@ -269,7 +269,7 @@ const LEADERS: {
                     <Icon name="mdi:arrow-right" />
                 </button>
             </div>
-        </header>
+        </div>
 
         <ul class="strip" data-leaders tabindex="0" aria-label="Leadership">
             {
@@ -350,7 +350,7 @@ const LEADERS: {
                 )
 
                 const section = strip.closest("section")!
-                const header = section.querySelector("header")!
+                const header = section.querySelector(".head")!
                 const prev = section.querySelector<HTMLButtonElement>(
                     "[data-leaders-prev]",
                 )!
@@ -400,7 +400,7 @@ const LEADERS: {
         background: var(--ks-background-body);
     }
 
-    header {
+    .head {
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
