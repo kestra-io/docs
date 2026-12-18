@@ -219,31 +219,24 @@ The [`cloudrun.Run`](/plugins/plugin-ee-gcp/google-cloud-run/io.kestra.plugin.ee
 
 ## Behind a proxy
 
-If the Kestra Worker reaches Google Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes every call the runner makes from the worker through the proxy: the Cloud Run Admin API, the Cloud Logging log reads, the Cloud Storage file staging, the IAM Credentials calls for `impersonatedServiceAccount`, and the token calls. The calls that delete the execution and the job when the task is killed go through it too. Without `proxy`, the runner connects directly.
+<!-- TODO(runtime test): verified from plugin-ee-gcp source (kestra-io/plugin-ee-gcp#293, merge 755b78e36) and plugin-gcp-lib v1.3.0 GcpProxy; not released yet. Test behind an authenticated proxy on the first plugin-ee-gcp release after v1.21.3, then remove this marker. -->
+If the Kestra Worker reaches Google Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes the calls the worker makes to Google through the proxy: the Cloud Run Admin API, Cloud Logging, the staging bucket, the IAM Credentials API, and the token calls. With [Private Service Connect endpoints](#private-service-connect-endpoints), the calls to those endpoints go through the proxy too. Without `proxy`, the runner keeps its default network settings, including any JVM proxy settings.
 
 ```yaml
-taskRunner:
-  type: io.kestra.plugin.ee.gcp.runner.CloudRun
-  projectId: "{{ secret('GCP_PROJECT_ID') }}"
-  region: europe-west1
-  serviceAccount: "{{ secret('GOOGLE_SA') }}"
-  proxy:
-    type: HTTP
-    address: proxy.example.com
-    port: 3128
-    username: "{{ secret('PROXY_USERNAME') }}"
-    password: "{{ secret('PROXY_PASSWORD') }}"
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
 ```
 
-- Use an `HTTP` proxy. The Cloud Run Admin API is called over gRPC, so a `SOCKS` proxy fails the task before any file is uploaded or any job is created. When `address` is set, an unset `type`, or `DIRECT`, means `HTTP`.
+- `type` defaults to `HTTP`. The runner calls Google over gRPC, so a `SOCKS` proxy fails the task before it creates anything. A proxy that rejects the credentials returns HTTP 407, which shows up as an `UNAVAILABLE` error. The error message then names the `proxy` properties to check.
 - `address` takes a bare host name or IP address, without a scheme, credentials, or path. `port` is required.
-- `username` and `password` are optional. The runner sends them with Basic authentication on the first request, so store them as secrets.
-- A proxy that rejects the credentials shows up as an `UNAVAILABLE` error, and the task's error message points to the `proxy` properties.
-- The [Private Service Connect endpoints](#private-service-connect-endpoints) go through the proxy too. The metadata server (`metadata.google.internal`) and link-local addresses are always reached directly, never through the proxy.
+- `username` and `password` authenticate to an `HTTP` proxy with Basic authentication. Store them as secrets.
+- The metadata server, link-local addresses, and loopback addresses are always reached directly, never through the proxy.
 
-The proxy applies only to calls made from the Kestra Worker. The job's container, including the GCS volume mounts, uses the job's own network: see [VPC networking](#vpc-networking).
-
-The [`cloudrun.Run`](/plugins/plugin-ee-gcp/google-cloud-run/io.kestra.plugin.ee.gcp.cloudrun.run) task accepts the same `proxy` property.
+The proxy applies only to calls from the Kestra Worker. The Cloud Run job's own outbound traffic, including the bucket mount, uses the job's network. The [`cloudrun.Run`](/plugins/plugin-ee-gcp/google-cloud-run/io.kestra.plugin.ee.gcp.cloudrun.run) task accepts the same `proxy` property.
 
 ## Mounting GCS buckets as volumes
 

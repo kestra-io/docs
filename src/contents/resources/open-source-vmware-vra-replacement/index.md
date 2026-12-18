@@ -5,6 +5,7 @@ metaTitle: "Open Source VMware vRA Replacement: What It Must Cover"
 metaDescription: "An open source VMware vRA replacement has to run your vRO workflows, triggers and catalog requests. See what moves, what stays and how to size the move."
 tag: "infrastructure"
 date: 2026-10-14
+lastUpdated: 2026-12-17
 slug: "open-source-vmware-vra-replacement"
 faq:
   - question: "Is there an open source replacement for VMware vRA?"
@@ -158,6 +159,88 @@ tasks:
 The Terraform configuration (`main.tf` with the vSphere provider and a remote state backend) and the Ansible playbook live as namespace files, so they are versioned with the flow. The three inputs replace the catalog form. A ServiceNow catalog item calls the flow through the API, or a webhook trigger, with the request item's `sys_id`. Size variants that used to be separate blueprints are one `SELECT` input.
 
 That is the open-source version. With the Enterprise plugin, the Terraform step becomes a vCenter clone task; the [VMware provisioning blueprint with Ansible and ServiceNow registration](/blueprints/vmware-provision-configure-register) shows that route end to end. [Day 2 operations](/resources/infrastructure/day-2-operations) have their own templates, such as [event-driven VM cleanup from vCenter removal events](/blueprints/vm-event-based-cleanup) for decommissioning or an [SSL certificate expiry monitor](/blueprints/ssl-certificate-expiry-monitor) for operational checks. Converting by pattern rather than by team is what keeps a migration from turning into hundreds of one-off jobs.
+
+## Replacing vRA when the VMs run on Proxmox
+
+Kestra can replace vRA when the target is Proxmox VE instead of vSphere. The request, the approval and the ticket update keep the same shape, and only the tasks that call the hypervisor change. The [Proxmox plugin](/plugins/plugin-proxmox) is part of the open-source edition, so cloning, resizing, snapshotting and deleting VMs needs neither a licence nor Terraform.
+
+| In vRA on vSphere | On Proxmox with Kestra | Edition |
+|---|---|---|
+| Catalog item and request form | Flow inputs, or a ServiceNow item that calls the flow | Open source |
+| Approval policy | [`Approval` task](/docs/workflow-components/approvals); choosing who may approve is Enterprise | Open source / Enterprise |
+| Cloud template | Proxmox template cloned by the flow | Open source |
+| Lease policy | Timer in the flow, then stop and delete | Open source |
+| Day 2 actions | Snapshot, resize and migration tasks | Open source |
+
+This flow covers a full request: someone asks for a VM and a lifetime, a reviewer decides within two days, and the VM is deleted when its time is up.
+
+```yaml
+id: request_proxmox_vm
+namespace: infra.provisioning
+
+inputs:
+  - id: vm_name
+    type: STRING
+  - id: lifetime
+    type: SELECT
+    values: [P7D, P30D, P90D]
+    defaults: P7D
+
+tasks:
+  - id: approve
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: P2D
+
+  - id: next_id
+    type: io.kestra.plugin.core.http.Request
+    uri: "https://{{ secret('PROXMOX_HOST') }}:8006/api2/json/cluster/nextid"
+    headers:
+      Authorization: "PVEAPIToken={{ secret('PROXMOX_TOKEN_ID') }}={{ secret('PROXMOX_TOKEN_SECRET') }}"
+
+  - id: clone
+    type: io.kestra.plugin.proxmox.vm.Clone
+    host: "{{ secret('PROXMOX_HOST') }}"
+    node: "{{ secret('PROXMOX_NODE') }}"
+    tokenId: "{{ secret('PROXMOX_TOKEN_ID') }}"
+    tokenSecret: "{{ secret('PROXMOX_TOKEN_SECRET') }}"
+    vmName: ubuntu-template
+    newId: "{{ fromJson(outputs.next_id.body).data }}"
+    newName: "{{ inputs.vm_name }}"
+    full: true
+
+  - id: start
+    type: io.kestra.plugin.proxmox.vm.Start
+    host: "{{ secret('PROXMOX_HOST') }}"
+    node: "{{ secret('PROXMOX_NODE') }}"
+    tokenId: "{{ secret('PROXMOX_TOKEN_ID') }}"
+    tokenSecret: "{{ secret('PROXMOX_TOKEN_SECRET') }}"
+    vmName: "{{ fromJson(outputs.next_id.body).data }}"
+
+  - id: keep_until_expiry
+    type: io.kestra.plugin.core.flow.Pause
+    pauseDuration: "{{ inputs.lifetime }}"
+    behavior: RESUME
+
+  - id: stop
+    type: io.kestra.plugin.proxmox.vm.Stop
+    host: "{{ secret('PROXMOX_HOST') }}"
+    node: "{{ secret('PROXMOX_NODE') }}"
+    tokenId: "{{ secret('PROXMOX_TOKEN_ID') }}"
+    tokenSecret: "{{ secret('PROXMOX_TOKEN_SECRET') }}"
+    vmName: "{{ fromJson(outputs.next_id.body).data }}"
+
+  - id: delete
+    type: io.kestra.plugin.proxmox.vm.Delete
+    host: "{{ secret('PROXMOX_HOST') }}"
+    node: "{{ secret('PROXMOX_NODE') }}"
+    tokenId: "{{ secret('PROXMOX_TOKEN_ID') }}"
+    tokenSecret: "{{ secret('PROXMOX_TOKEN_SECRET') }}"
+    vmName: "{{ fromJson(outputs.next_id.body).data }}"
+```
+
+The Ansible and ServiceNow tasks from the vSphere flow fit between `start` and `keep_until_expiry`. Proxmox installs with a self-signed certificate, so [add its CA to Kestra](/docs/administrator-guide/custom-ca) before the first run. The timer belongs to the execution, so killing the run leaves the VM in place. For production, add a scheduled sweep that deletes whatever has expired. Two blueprints show the pair on Proxmox containers: an [approved sandbox with a lifetime](/blueprints/proxmox-app-sandbox-with-approval) and [its cleanup flow](/blueprints/proxmox-sandbox-cleanup).
+
+If the hypervisor is changing too, [replace the orchestrator first](/blogs/vmware-exit-strategy-orchestrator-first). Flows that already run against vSphere then move to Proxmox one at a time. [Proxmox orchestration with Kestra](/orchestration/proxmox) covers the VM import, node drains and backup drills.
 
 ## Size the migration with open source tools first
 

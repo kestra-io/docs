@@ -85,7 +85,7 @@ For CI/CD and other machine access, use a [service account](../../03.auth/servic
 
 ## Keep credentials in secrets
 
-Kestra Cloud includes a secret store. Secrets are encrypted, scoped to a namespace, and referenced by name in flows, so credentials never appear in flow code. See [secrets](../../../06.concepts/04.secret/index.md).
+Kestra Cloud includes a secret store. Secrets are encrypted, scoped to a namespace, and referenced by name in flows, so credentials never appear in flow code. Flows in other namespaces of the tenant can read them unless you restrict the namespace with [Allowed Namespaces](../../02.governance/07.namespace-management/index.md#allowed-namespaces). See [secrets](../../../06.concepts/04.secret/index.md) and [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
 
 **What you do:** nothing, if your team uses the built-in secret store. To read secrets from your own secrets manager instead, such as AWS Secrets Manager, Azure Key Vault, Google Secret Manager, HashiCorp Vault, 1Password, Doppler, Bitwarden, or CyberArk, contact [Kestra support](mailto:support@kestra.io). This is available on request.
 
