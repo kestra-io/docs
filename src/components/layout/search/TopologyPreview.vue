@@ -20,7 +20,7 @@
                 :class="{ focused: hiddenSteps > 0, framed }"
             >
                 <Topology
-                    v-if="graph"
+                    v-if="graph && stylesReady"
                     :id="flowId"
                     class="w-100 h-100"
                     :flow-graph="graph"
@@ -49,10 +49,10 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, onBeforeUnmount, ref } from "vue"
+    import { computed, onBeforeUnmount, onMounted, ref } from "vue"
     import { Topology } from "@kestra-io/topology"
-    import "@kestra-io/topology/standalone.css"
-    import "@kestra-io/topology/style.css"
+    import topologyStandaloneStyles from "@kestra-io/topology/standalone.css?url"
+    import topologyStyles from "@kestra-io/topology/style.css?url"
     import { useVueFlow, type GraphNode } from "@vue-flow/core"
     import SitemapOutline from "vue-material-design-icons/SitemapOutline.vue"
     import { useDeferredLoad } from "~/composables/useDeferredLoad"
@@ -61,6 +61,7 @@
         isBlueprintGraphLoaded,
         loadBlueprintGraph,
     } from "~/utils/search/blueprintGraph"
+    import { loadStylesheet } from "~/utils/search/contentPreview"
     import { PLUGIN_PACKAGE } from "~/utils/search/matching"
 
     type FlowGraph = {
@@ -92,6 +93,14 @@
     ]
 
     useTopologyIsland()
+
+    const stylesReady = ref(false)
+    onMounted(async () => {
+        await Promise.all(
+            [topologyStandaloneStyles, topologyStyles].map(loadStylesheet),
+        )
+        stylesReady.value = true
+    })
 
     const flowId = `search-preview-${props.id}`
     const rootRef = ref<HTMLDivElement | null>(null)
