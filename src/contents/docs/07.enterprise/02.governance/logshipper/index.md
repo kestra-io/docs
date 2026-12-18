@@ -663,7 +663,7 @@ logExporters:
         password: "{{ secret('PROXY_PASSWORD') }}"
 ```
 
-For the Azure exporters, put the same block at the top level of the exporter instead of under `connection`.
+For the exporters whose **Where to set it** column says `proxy`, put the same block at the top level of the exporter instead of under `connection`.
 
 ## Audit log shipper
 
