@@ -186,14 +186,14 @@ const description = heading
         grid-area: form;
         padding: var(--inset);
         border-left: var(--rule);
-        @include dark-band;
-        color-scheme: dark;
+        background: #f4f4f6;
+        color-scheme: light;
         position: relative;
 
         &,
         :global(html.dark) & {
             :global(.pixel-edges) {
-                --pixel: rgba(167, 150, 255, 0.2);
+                --pixel: rgba(99, 27, 255, 0.12);
             }
         }
 
@@ -215,7 +215,7 @@ const description = heading
             margin-bottom: 0.5rem !important;
             font-size: $font-size-sm;
             font-weight: 500;
-            color: #cfcdd9;
+            color: #3b3a41;
         }
 
         :global(.meeting-plain form .form-control) {
@@ -291,21 +291,20 @@ const description = heading
         }
 
         :global(.meeting-plain form .form-control) {
-            background-color: rgba(255, 255, 255, 0.04);
-            color: #ffffff;
+            background-color: #ffffff;
+            color: #131316;
 
             &::placeholder {
                 color: transparent;
             }
 
             &:focus {
-                background-color: rgba(255, 255, 255, 0.06);
-                box-shadow: 0 0 0 3px rgba(132, 92, 255, 0.35);
+                box-shadow: 0 0 0 3px rgba(99, 27, 255, 0.15);
             }
         }
 
         :global(.meeting-plain form .form-control:not(.is-invalid)) {
-            border-color: #2e2d38;
+            border-color: #e2e2e8;
 
             &:focus {
                 border-color: #8c6cff;
@@ -316,16 +315,11 @@ const description = heading
             color: transparent;
         }
 
-        :global(.meeting-plain form option) {
-            color: #ffffff;
-            background: #141319;
-        }
-
         :global(.meeting-plain form .agree) {
-            color: #cfcdd9;
+            color: #3b3a41;
 
             :global(a) {
-                color: #cdc5ff;
+                color: #631bff;
             }
         }
 
