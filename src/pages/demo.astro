@@ -205,7 +205,65 @@ const description = heading
         }
 
         :global(.meeting-plain form .btn-primary) {
-            min-height: 60px;
+            overflow: hidden;
+            min-height: 0;
+            padding: 0.875rem 1.5rem;
+            border: 0;
+            border-radius: 0.5rem;
+            background: var(--ks-background-button-primary);
+            font-size: 1.0625rem;
+            font-weight: 600;
+            line-height: 1.5;
+            letter-spacing: normal;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease,
+                filter 0.25s ease;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    110deg,
+                    transparent 30%,
+                    rgba(255, 255, 255, 0.35) 50%,
+                    transparent 70%
+                );
+                transform: translateX(-120%);
+                pointer-events: none;
+            }
+
+            &:hover,
+            &:focus-visible {
+                background: var(--ks-background-button-primary);
+                transform: translateY(-1px);
+                filter: brightness(1.08);
+                box-shadow:
+                    0 8px 28px -6px rgba(132, 5, 255, 0.7),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+                &::after {
+                    transform: translateX(120%);
+                    transition: transform 0.7s ease;
+                }
+            }
+
+            &:active {
+                transform: translateY(0);
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                &,
+                &:hover {
+                    transform: none;
+                }
+
+                &::after {
+                    display: none;
+                }
+            }
         }
 
         @include media-breakpoint-up(lg) {
