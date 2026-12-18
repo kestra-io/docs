@@ -63,7 +63,7 @@ const legacyCustomerStoryIdToSlug: Record<string, string> = {
     "26": "jpmorgan-chase",
     "27": "fortune-500-company",
     "28": "software-provider",
-    "29": "pharmacy-retailer",
+    "29": "apotek-hjartat",
     "30": "dataport",
     "31": "vissimo-group",
     "32": "apple",

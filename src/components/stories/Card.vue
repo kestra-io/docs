@@ -12,7 +12,10 @@
                 </div>
 
                 <div class="card-header">
-                    <div class="card-logo">
+                    <div
+                        class="card-logo"
+                        :style="story.logoBackground ? { background: story.logoBackground } : undefined"
+                    >
                         <img
                             v-if="story.logoIcon || story.logo"
                             :src="story.logoIcon ?? story.logo"
@@ -308,6 +311,9 @@
         display: flex;
         gap: 1rem;
         align-items: center;
+        padding: 0;
+        background: none;
+        border: 0;
     }
 
     .card-logo {
@@ -396,6 +402,7 @@
     }
 
     .card-kpi-label {
+        min-height: 2.5rem;
         margin: 0;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -408,11 +415,14 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
+        padding: 0;
+        background: none;
+        border: 0;
     }
 
     .card-plugins-label {
-        font-family: $font-family-monospace;
         font-size: 0.75rem;
+        font-weight: 600;
         line-height: 1rem;
         color: var(--ks-content-secondary);
         white-space: nowrap;

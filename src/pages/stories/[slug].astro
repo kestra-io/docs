@@ -1,78 +1,860 @@
 ---
 import type { GetStaticPaths } from "astro"
-import { getCollection, type CollectionEntry } from "astro:content"
-import StoryDetail from "~/components/stories/StoryDetail.vue"
-import SeeHow from "~/components/common/SeeHow.astro"
+import { getCollection, render, type CollectionEntry } from "astro:content"
+import { Image } from "astro:assets"
 import Layout from "~/components/layout.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import ClosingCta from "~/components/common/ClosingCta.astro"
+import { Icon } from "astro-icon/components"
+import TwoColumnStickyLayout from "~/components/layouts/TwoColumnStickyLayout.vue"
+import StoryFacts from "~/components/stories/StoryFacts.astro"
+import StoryCobrand from "~/components/stories/StoryCobrand.astro"
+import PixelEdges from "~/components/about/PixelEdges.astro"
+import Card from "~/components/stories/Card.vue"
 import {
     collectionContentDigest,
     entryCacheKey,
+    hashString,
     layoutDigest,
 } from "~/utils/incrementalCacheKey"
+import { buildTaskUrls } from "~/utils/plugins/taskUrls"
 import { relatedEntries, toSlug, toStory, toStoryCard } from "~/utils/stories"
 
 interface Props {
     entry: CollectionEntry<"customerStories">
-    related: {
-        results: Story[]
-        total: number
-    }
+    related: Story[]
+    taskUrls: Record<string, string>
 }
 
 export const getStaticPaths = (async () => {
     const allEntries = await getCollection("customerStories")
 
-    // Related stories embed sibling bodies, so the whole collection keys a page.
     const scope = [collectionContentDigest(allEntries), await layoutDigest()]
+    const allTaskUrls = await buildTaskUrls(
+        allEntries.flatMap((entry) => entry.data.tasks),
+    )
 
-    return allEntries.map((entry) => ({
-        cacheKey: entryCacheKey(entry, ...scope),
-        params: { slug: toSlug(entry) },
-        props: {
-            entry,
-            related: {
-                results: relatedEntries(entry, allEntries, 3).map(toStoryCard),
-                total: allEntries.length,
+    return allEntries.map((entry) => {
+        const taskUrls = Object.fromEntries(
+            entry.data.tasks
+                .filter((task) => allTaskUrls[task])
+                .map((task) => [task, allTaskUrls[task]]),
+        )
+        return {
+            cacheKey: entryCacheKey(
+                entry,
+                ...scope,
+                hashString(JSON.stringify(taskUrls)),
+            ),
+            params: { slug: toSlug(entry) },
+            props: {
+                entry,
+                related: relatedEntries(entry, allEntries, 3).map(toStoryCard),
+                taskUrls,
             },
-        },
-    }))
+        }
+    })
 }) satisfies GetStaticPaths
 
-const { entry, related } = Astro.props
+const { entry, related, taskUrls } = Astro.props
+const { Content } = await render(entry)
 
 const story = toStory(entry)
+const data = entry.data
 const ctaCopy =
-    entry.data.cta ??
+    data.cta ??
     "Open source, self-hosted or cloud. Start with a blueprint and be in production today."
+
+const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
+    .map((raw) => {
+        const lines = (raw ?? "")
+            .trim()
+            .split("\n")
+            .map((l) => l.trim())
+            .filter(Boolean)
+        const value = lines[0]?.replace(/^#{1,6}\s*/, "") ?? ""
+        return value
+            ? { value, label: lines[1] ?? "", context: lines[2] }
+            : null
+    })
+    .filter((kpi) => kpi !== null)
 ---
 
-<Layout title={story.metaTitle} description={story.metaDescription}>
-    <div class="main">
-        <StoryDetail
-            client:load
-            slug={story.id}
-            {story}
-            content={story.content}
-            {related}
+<Layout
+    title={story.metaTitle}
+    description={story.metaDescription}
+    headerClear
+    headerOverDark
+>
+    <PageShell>
+        <section class="story">
+            <div class="hero-band" data-header-dark>
+                <PixelEdges left="tall" right="wide" />
+                <div class="container-xl">
+                    <div class="bento">
+                        <nav class="cell crumbs" aria-label="breadcrumb">
+                            <a href="/stories">
+                                <Icon name="mdi:chevron-left" />
+                                Customer stories
+                            </a>
+                            <span class="sep" aria-hidden="true">
+                                |
+                            </span>
+                            <span aria-current="page">{data.companyName}</span>
+                        </nav>
+                        <p class="cell meta">
+                            {data.industry}
+                            <span class="sep" aria-hidden="true">
+                                |
+                            </span>
+                            {data.region}
+                        </p>
+                        <div class="cell brands">
+                            <StoryCobrand
+                                id={entry.id}
+                                name={data.companyName}
+                                scale={data.logoScale}
+                            />
+                        </div>
+                        <div class="cell heading">
+                            <h1 class="header-title">{data.title}</h1>
+                        </div>
+                        <div class="cell media">
+                            <Image
+                                class="ambient"
+                                src={data.heroImage}
+                                alt=""
+                                aria-hidden="true"
+                                width={160}
+                                height={90}
+                                loading="eager"
+                            />
+                            <Image
+                                class="header-image"
+                                src={data.heroImage}
+                                alt={data.companyName}
+                                width={1200}
+                                height={675}
+                                loading="eager"
+                            />
+                        </div>
+                        {kpis.length > 0 && (
+                            <dl class="kpis">
+                                {kpis.map((kpi) => (
+                                    <div class="kpi">
+                                        <dt
+                                            class="kpi-value"
+                                            set:html={kpi.value}
+                                        />
+                                        <dd class="kpi-label">{kpi.label}</dd>
+                                        {kpi.context && (
+                                            <dd class="kpi-context">
+                                                {kpi.context}
+                                            </dd>
+                                        )}
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            <div class="container-xl">
+                <div class="rails">
+                    <TwoColumnStickyLayout wide>
+                        <div slot="sidebar" class="story-sidebar">
+                            <StoryFacts
+                                story={story}
+                                url={Astro.url.href}
+                                taskUrls={taskUrls}
+                            />
+                        </div>
+                        {data.intro && <p class="story-intro">{data.intro}</p>}
+                        {data.quote && (
+                            <figure class="pull-quote">
+                                <blockquote>
+                                    <p>{data.quote}</p>
+                                </blockquote>
+                                <figcaption>
+                                    <strong>{data.quotePerson}</strong>
+                                    {data.quotePersonTitle && (
+                                        <span>{data.quotePersonTitle}</span>
+                                    )}
+                                </figcaption>
+                            </figure>
+                        )}
+                        <div class="bd-content story-content">
+                            <Content />
+                        </div>
+                    </TwoColumnStickyLayout>
+                </div>
+            </div>
+        </section>
+
+        {related.length > 0 && (
+            <section class="related">
+                <div class="container-xl">
+                    <div class="rails">
+                        <div class="related-head">
+                            <h2>Similar Kestra Stories</h2>
+                            <a href="/stories" class="related-link">
+                                See all stories
+                                <Icon name="mdi:arrow-right" class="arrow" />
+                            </a>
+                        </div>
+                        <div class="related-grid">
+                            {related.map((s) => (
+                                <Card client:visible story={s} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        )}
+
+        <ClosingCta
+            title="See what you can build with Kestra."
+            primary={{ text: "Try Kestra free", href: "/docs/quickstart" }}
+            secondary={{ text: "Read more stories", href: "/stories" }}
         >
-            <SeeHow
-                slot="change"
-                cta={{ text: "Try Kestra free", href: "/docs/quickstart" }}
-            >
-                <Fragment slot="title"
-                    >See what you can build with Kestra.</Fragment
-                >
-                {ctaCopy}
-                <a slot="footer" href="/stories" class="btn btn-secondary"
-                    >Read more stories</a
-                >
-            </SeeHow>
-        </StoryDetail>
-    </div>
+            {ctaCopy}
+        </ClosingCta>
+    </PageShell>
 </Layout>
 
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
+
+    document.addEventListener("astro:page-load", watchDarkSections)
+    watchDarkSections()
+</script>
+
 <style lang="scss">
-    .main {
+    @use "/src/assets/styles/color-palette" as *;
+    @use "/src/components/about/style/section" as *;
+
+    .story {
+        --gutter: clamp(1.5rem, 4vw, 3.5rem);
+        --quote-surface: #f0f0fd;
+        --quote-glyph: #4f6df7;
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        :global(html.dark) & {
+            --quote-surface: #1c1b2e;
+            --quote-glyph: #a796ff;
+        }
+    }
+
+    .rails {
+        position: relative;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            left: 0;
+        }
+
+        &::after {
+            right: 0;
+        }
+
+        @include media-breakpoint-down(xl) {
+            &::before,
+            &::after {
+                display: none;
+            }
+        }
+    }
+
+    .hero-band {
+        --ks-content-primary: #{$base-grey-white};
+        --ks-content-secondary: #{$base-grey-200};
+        --ks-content-tertiary: #{$base-grey-300};
+        --ks-content-link: #{$base-primary-200};
+        --ks-border-primary: rgba(255, 255, 255, 0.1);
+
+        position: relative;
+        isolation: isolate;
         overflow: clip;
+        margin-top: -67px;
+        padding-top: 60px;
+        background: #111114;
+        color: var(--ks-content-primary);
+
+        > .container-xl {
+            position: relative;
+
+            @include media-breakpoint-down(xl) {
+                padding-inline: 0;
+            }
+        }
+
+        :global(.pixel-edges .edge) {
+            background: rgba(190, 176, 255, 0.16);
+        }
+    }
+
+    .bento {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr auto;
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: none;
+        }
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            width: 100vw;
+            border-top: 1px solid var(--ks-border-primary);
+            translate: -50% 0;
+        }
+
+        &::before {
+            top: 0;
+        }
+
+        &::after {
+            bottom: 0;
+        }
+    }
+
+    .cell {
+        margin: 0;
+        padding: 2rem var(--gutter);
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-up(lg) {
+            grid-column: 1;
+            border-right: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    .crumbs,
+    .meta {
+        font-size: $font-size-sm;
+        color: var(--ks-content-tertiary);
+    }
+
+    .crumbs,
+    .meta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-block: 1.25rem;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: inherit;
+            text-decoration: none;
+
+            &:hover {
+                color: var(--ks-content-primary);
+            }
+        }
+
+        [aria-current] {
+            color: var(--ks-content-primary);
+        }
+
+        .sep {
+            opacity: 0.5;
+        }
+    }
+
+    .meta {
+        justify-content: flex-end;
+
+        @include media-breakpoint-up(lg) {
+            grid-column: 2;
+            grid-row: 1;
+            border-right: 0;
+        }
+
+        @include media-breakpoint-down(lg) {
+            display: none;
+        }
+    }
+
+    .heading {
+        display: flex;
+        align-items: center;
+        padding-block: 3rem;
+    }
+
+    .header-title {
+        @include title;
+        margin: 0;
+        font-size: clamp(2.25rem, 3vw, 3rem);
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        color: var(--ks-content-primary);
+    }
+
+    .story-intro {
+        max-width: 46rem;
+        margin: 0 auto 2.5rem;
+        font-size: 1.25rem;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .media {
+        position: relative;
+        display: flex;
+        padding: 0;
+
+        @include media-breakpoint-up(lg) {
+            grid-column: 2;
+            grid-row: 2 / span 2;
+            border-right: 0;
+
+            &::before {
+                content: "";
+                padding-top: 56.25%;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            order: 1;
+        }
+    }
+
+    .ambient {
+        position: absolute;
+        top: -20%;
+        left: -20%;
+        z-index: -1;
+        width: 140%;
+        height: 140%;
+        object-fit: cover;
+        filter: blur(80px) saturate(1.6);
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    .header-image {
+        position: relative;
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+
+        @include media-breakpoint-up(lg) {
+            position: absolute;
+            inset: 0;
+            height: 100%;
+            aspect-ratio: auto;
+        }
+    }
+
+    .kpis {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        margin: 0;
+
+        @include media-breakpoint-down(lg) {
+            order: 2;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-auto-flow: row;
+        }
+    }
+
+    .kpi {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        border-right: 1px solid var(--ks-border-primary);
+
+        &:last-child {
+            border-right: 0;
+        }
+
+        @include media-breakpoint-down(md) {
+            border-bottom: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    .kpi-value {
+        margin: 0;
+        font-size: 1.5rem;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+        line-height: 1.15;
+        color: var(--ks-content-primary);
+    }
+
+    .kpi-label {
+        margin: 0;
+        font-size: $font-size-sm;
+        line-height: 1.4;
+        color: var(--ks-content-secondary);
+    }
+
+    .kpi-context {
+        margin: 0;
+        font-size: $font-size-xs;
+        line-height: 1.4;
+        color: var(--ks-content-tertiary);
+    }
+
+    .story-sidebar {
+        @include media-breakpoint-up(lg) {
+            --reach: 1rem;
+
+            margin-top: -2rem;
+        }
+
+        @include media-breakpoint-up(xl) {
+            --reach: 3rem;
+
+            margin-top: -4rem;
+        }
+    }
+
+    .story :global(.layout-wrapper .left) {
+        @include media-breakpoint-up(lg) {
+            top: calc(
+                var(--top-bar-height, 67px) + var(--announce-height) + 3.5rem
+            );
+        }
+
+        @include media-breakpoint-up(xl) {
+            top: calc(
+                var(--top-bar-height, 67px) + var(--announce-height) + 5.5rem
+            );
+        }
+
+        @include media-breakpoint-down(lg) {
+            order: 1;
+            margin: 4rem 0 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    @mixin quote-card {
+        padding: 2rem 2.25rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: var(--quote-surface);
+        font-style: normal;
+
+        &::before {
+            content: "";
+            display: block;
+            width: 2.25rem;
+            height: 2rem;
+            margin-bottom: 1.25rem;
+            background: var(--quote-glyph);
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 40'%3E%3Cpath d='M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z'/%3E%3Cpath d='M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z'/%3E%3C/svg%3E")
+                center / contain no-repeat;
+            transform: scaleX(-1);
+        }
+    }
+
+    @mixin quote-text {
+        margin: 0;
+        font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+        font-weight: 500;
+        font-style: normal;
+        letter-spacing: 0;
+        line-height: 1.45;
+        color: var(--ks-content-primary);
+    }
+
+    @mixin quote-author {
+        margin: 1rem 0 0;
+        font-size: 0.9375rem;
+        font-weight: 400;
+        color: var(--ks-content-tertiary);
+    }
+
+    .pull-quote {
+        @include quote-card;
+        max-width: 46rem;
+        margin: 0 auto 3rem;
+
+        blockquote {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: none;
+
+            p {
+                @include quote-text;
+            }
+        }
+
+        figcaption {
+            @include quote-author;
+
+            strong {
+                font-weight: inherit;
+            }
+
+            span::before {
+                content: " · ";
+            }
+        }
+    }
+
+    div.story-content {
+        max-width: 46rem;
+
+        :global(p),
+        :global(li) {
+            font-size: 1.125rem;
+            line-height: 1.7;
+        }
+
+        :global(blockquote) {
+            @include quote-card;
+            margin: 2.5rem 0;
+        }
+
+        :global(blockquote p) {
+            @include quote-text;
+        }
+
+        :global(blockquote em) {
+            font-style: normal;
+        }
+
+        :global(blockquote p + p) {
+            margin-top: 0.75rem;
+        }
+
+        :global(blockquote p:last-child:not(:first-child)) {
+            @include quote-author;
+
+            :global(strong) {
+                font-weight: inherit;
+            }
+        }
+
+        :global(.inline-quote) {
+            font-style: italic;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.section-subtitle) {
+            font-weight: 700;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.problem-list) {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--ks-border-primary);
+        }
+
+        :global(.problem-item) {
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        :global(.problem-number) {
+            display: none;
+        }
+
+        :global(.problem-title),
+        :global(.fix-title) {
+            margin-bottom: 0.5rem;
+            font-size: $font-size-lg;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.problem-desc),
+        :global(.fix-desc) {
+            margin-bottom: 0;
+            color: var(--ks-content-secondary);
+        }
+
+        :global(.problem-close) {
+            margin-bottom: 0;
+            color: var(--ks-content-secondary);
+        }
+
+        :global(.problem-close-prefix) {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.problem-close-key) {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.fix-list) {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        :global(.fix-item) {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+        }
+
+        :global(.fix-check) {
+            flex-shrink: 0;
+            width: 1.125rem;
+            height: 1.125rem;
+            margin-top: 0.25rem;
+            overflow: hidden;
+            background: var(--ks-content-link);
+            font-size: 0;
+            color: transparent;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59z'/%3E%3C/svg%3E")
+                center / contain no-repeat;
+        }
+
+        :global(.results-list) {
+            display: grid;
+            grid-template-columns: fit-content(45%) minmax(0, 1fr);
+            gap: 0 1.5rem;
+            margin-bottom: 1.5rem;
+            border-top: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        :global(.result-item) {
+            display: grid;
+            grid-column: 1 / -1;
+            grid-template-columns: subgrid;
+            align-items: baseline;
+            padding: 1.125rem 0;
+            border-bottom: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(md) {
+                row-gap: 0.25rem;
+            }
+        }
+
+        :global(.result-metric) {
+            font-size: $font-size-lg;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.result-desc) {
+            margin-bottom: 0;
+            font-size: $font-size-md;
+            color: var(--ks-content-secondary);
+        }
+
+        :global(.stack-row) {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1.25rem 0;
+        }
+
+        :global(.stack-pill) {
+            padding: 0.125rem 0.5rem;
+            border-radius: 2.5rem;
+            background: var(--ks-background-purple-light);
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1rem;
+            white-space: nowrap;
+            color: var(--ks-content-link);
+        }
+    }
+
+    .related {
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        .rails {
+            padding: 5rem clamp(1.5rem, 4vw, 3.5rem);
+
+            @include media-breakpoint-down(md) {
+                padding-block: 3.5rem;
+            }
+        }
+    }
+
+    .related-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+
+        h2 {
+            @include title;
+            font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+            color: var(--ks-content-primary);
+        }
+    }
+
+    .related-link {
+        @include text-link;
+
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-weight: 500;
+        text-decoration-color: transparent;
+
+        :global(.arrow) {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+    }
+
+    .related-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 </style>

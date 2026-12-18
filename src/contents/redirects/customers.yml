@@ -68,9 +68,11 @@
 - regexp: "^/customers/gorgias-using-declarative-data-engineering-orchestration-with-kestra/?$"
   to: "/stories/gorgias"
 
-# Government IT Provider
+# Government IT Provider (merged into the Dataport story)
+- regexp: "^/customers/government-it-provider/?$"
+  to: "/stories/dataport"
 - regexp: "^/customers/government-soc-team/?$"
-  to: "/stories/government-it-provider"
+  to: "/stories/dataport"
 
 # HTCH
 - regexp: "^/customers/htch-building-the-best-architect-collaborative-web-tool-with-kestra/?$"
@@ -78,7 +80,7 @@
 
 # Pharmacy Retailer
 - regexp: "^/customers/modernizing-mission-critical-workflows-in-a-highly-regulated-environment/?$"
-  to: "/stories/pharmacy-retailer"
+  to: "/stories/apotek-hjartat"
 
 # Ntico
 - regexp: "^/customers/ntico-manage-geospatial-data-operations-with-kestra/?$"
@@ -127,6 +129,9 @@
 # Clever Cloud
 - regexp: "^/customers/clever-cloud-offloading-terabytes-of-data-with-kestra-every-month/?$"
   to: "/stories/clever-cloud"
+
+- regexp: "^/customers/pharmacy-retailer/?$"
+  to: "/stories/apotek-hjartat"
 
 # Everything else under /customers moved to /stories (same slugs)
 - regexp: "^/customers/?$"
