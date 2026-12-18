@@ -1,3 +1,4 @@
+@use "/src/assets/styles/buttons" as *;
 @use "/src/components/vra-migration-guide/shared" as *;
 
 // Article layout of the whitepaper landing pages. Include it at the top level
@@ -22,6 +23,10 @@
     // Lighter edge than the site-wide Get Started / Book a Demo block.
     .whitepaper-content :global(.bd-content .resource-cta) {
         border-color: var(--ks-border-primary);
+    }
+
+    .whitepaper-content {
+        @include cta-buttons;
     }
 
     // A paper that opens on a heading lines it up with the top of the sidebar.
