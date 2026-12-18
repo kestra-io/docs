@@ -19,9 +19,10 @@ import {
 interface Props {
     data: LeagueData
     profile: Profile
+    hasCard: boolean
 }
 
-const { data, profile } = Astro.props
+const { data, profile, hasCard } = Astro.props
 const { caps } = data
 const BADGE_ART = import.meta.glob<string>("./assets/badges/*.svg", {
     eager: true,
@@ -32,7 +33,7 @@ const ART_ID: Record<string, string> = {
     core: "core-contributor",
     "explorer-15": "cartographer",
 }
-const isEarned = (badge: Badge) => badge.earned_on !== null
+const isEarned = (badge: Badge) => badge.earnedOn !== null
 const badgeArt = (badge: Badge) =>
     BADGE_ART[
         `./assets/badges/${ART_ID[badge.id] ?? badge.id}${isEarned(badge) ? "" : "-locked"}.svg`
@@ -47,7 +48,7 @@ const upcoming: Badge[] = merged
           id: `merged-${min}`,
           name: `${min} merged`,
           min,
-          earned_on: merged.value >= min ? "" : null,
+          earnedOn: merged.value >= min ? "" : null,
           value: merged.value,
       }))
     : []
@@ -99,8 +100,8 @@ const scored = (items: FeedItem[]) =>
 const whyNote = (item: FeedItem) => {
     if (item.status === "capped")
         return / in \S+ this month/.test(item.reason)
-            ? `Over the limit of ${caps.per_repo_per_month} scored items in this repo that month`
-            : `Over the limit of ${caps.per_month} scored items that month`
+            ? `Over the limit of ${caps.perRepoPerMonth} scored items in this repo that month`
+            : `Over the limit of ${caps.perMonth} scored items that month`
     if (item.source === "bug" && /own PR/.test(item.reason))
         return "You fixed this bug yourself; the XP goes to your fix PR instead"
     return item.reason || "Did not earn XP"
@@ -161,7 +162,7 @@ const mixPoints = mix.map(({ x, y }) => `${x},${y}`).join(" ")
 
 const pageUrl = `https://kestra.io${profileHref(profile.login)}`
 const cardSrc = `${profileHref(profile.login)}/card.png`
-const shareText = `I'm in the ${profile.league} league of the Kestra Contributor League with ${formatNumber(profile.league_xp)} XP${profile.season ? `, ranked #${profile.season.rank} in Season ${data.season.id}` : ""}. Come contribute to Kestra, the open-source orchestration platform!`
+const shareText = `I'm in the ${profile.league} league of the Kestra Contributor League with ${formatNumber(profile.leagueXp)} XP${profile.season?.rank ? `, ranked #${profile.season.rank} in Season ${data.season.id}` : ""}. Come contribute to Kestra, the open-source orchestration platform!`
 
 const SOCIALS = [
     {
@@ -187,7 +188,7 @@ const SOCIALS = [
 const badgeShareText = (badge: Badge) =>
     `I earned the ${badge.name} badge in the Kestra Contributor League. Come contribute to Kestra, the open-source orchestration platform!`
 
-const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_League-${encodeURIComponent(`${profile.league} · ${profile.league_xp} XP`).replace(/-/g, "--")}-631bf3?style=for-the-badge&labelColor=000000&logo=${encodeURIComponent(`data:image/svg+xml;base64,${Buffer.from(kestraMark).toString("base64")}`)})](${pageUrl})`
+const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_League-${encodeURIComponent(`${profile.league} · ${profile.leagueXp} XP`).replace(/-/g, "--")}-631bf3?style=for-the-badge&labelColor=000000&logo=${encodeURIComponent(`data:image/svg+xml;base64,${Buffer.from(kestraMark).toString("base64")}`)})](${pageUrl})`
 ---
 
 <section class="profile-body">
@@ -196,7 +197,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
             <div class="feed-col">
                 <div class="col-head">
                     <h2>Contributions</h2>
-                    <span>Last 12 months, newest first</span>
+                    <span>{data.season.id}, newest first</span>
                 </div>
                 {
                     profile.pending.length > 0 && (
@@ -373,7 +374,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                             </div>
                         ))
                     ) : (
-                        <p class="empty">No scored work in the last 12 months.</p>
+                        <p class="empty">No scored work in {data.season.id}.</p>
                     )
                 }
                 {
@@ -384,7 +385,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                     )
                 }
                 <p class="data-note">
-                    Data as of {shortDate(data.generated_for)}, updated twice a day
+                    Data as of {shortDate(data.generatedFor)}, updated twice a day
                 </p>
             </div>
 
@@ -433,8 +434,8 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                     <span class="art" set:html={badgeArt(badge)} />
                                     <b>{badge.name}</b>
                                     {isEarned(badge) ? (
-                                        badge.earned_on && (
-                                            <small>{shortDate(badge.earned_on)}</small>
+                                        badge.earnedOn && (
+                                            <small>{shortDate(badge.earnedOn)}</small>
                                         )
                                     ) : (
                                         <span
@@ -461,7 +462,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                         <div class="block">
                             <h2>
                                 Contribution mix
-                                <span>Last 12 months</span>
+                                <span>{data.season.id}</span>
                             </h2>
                             <svg
                                 class="mix"
@@ -506,26 +507,30 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 
                 <div class="block">
                     <h2>Share</h2>
-                    <div class="card-frame">
-                        <img
-                            class="share-card"
-                            src={cardSrc}
-                            alt={`${profile.login}'s Kestra Contributor League card`}
-                            width="1200"
-                            height="630"
-                            loading="lazy"
-                        />
-                        <a
-                            class="download"
-                            href={cardSrc}
-                            download={`kestra-league-${profile.login.toLowerCase()}.png`}
-                            title="Download image"
-                        >
-                            <span class="dl-icon"><Download title="" /></span>
-                            <span class="touch-label" aria-hidden="true">Download image</span>
-                            <span class="visually-hidden">Download image</span>
-                        </a>
-                    </div>
+                    {
+                        hasCard && (
+                        <div class="card-frame">
+                            <img
+                                class="share-card"
+                                src={cardSrc}
+                                alt={`${profile.login}'s Kestra Contributor League card`}
+                                width="1200"
+                                height="630"
+                                loading="lazy"
+                            />
+                            <a
+                                class="download"
+                                href={cardSrc}
+                                download={`kestra-league-${profile.login.toLowerCase()}.png`}
+                                title="Download image"
+                            >
+                                <span class="dl-icon"><Download title="" /></span>
+                                <span class="touch-label" aria-hidden="true">Download image</span>
+                                <span class="visually-hidden">Download image</span>
+                            </a>
+                        </div>
+                        )
+                    }
                     <div class="share-field">
                         <span class="field-label">Share on</span>
                         <div class="social-links">
@@ -567,7 +572,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                     Kestra League
                                 </span>
                                 <span>
-                                    {profile.league} · {profile.league_xp} XP
+                                    {profile.league} · {profile.leagueXp} XP
                                 </span>
                             </span>
                             <button

@@ -17,15 +17,15 @@ const groups: { title: string; rows: Row[] }[] = [
     {
         title: "Merged PRs",
         rows: [
-            { label: "Kestra core", value: `${xp.pr_merged.core} XP` },
-            { label: "A plugin", value: `${xp.pr_merged.plugin} XP` },
-            { label: "A blueprint", value: `${xp.pr_merged.blueprint} XP` },
-            { label: "Docs", value: `${xp.pr_merged.docs} XP` },
+            { label: "Kestra core", value: `${xp.prMerged.core} XP` },
+            { label: "A plugin", value: `${xp.prMerged.plugin} XP` },
+            { label: "A blueprint", value: `${xp.prMerged.blueprint} XP` },
+            { label: "Docs", value: `${xp.prMerged.docs} XP` },
             {
                 label: "Other Kestra repos",
-                value: `${xp.pr_merged.other} XP`,
+                value: `${xp.prMerged.other} XP`,
                 help: "PRs merged into any other public kestra-io repository, such as ui-libs, terraform-provider-kestra, kestractl, client-sdk, deployment-templates or mcp-server-python.",
-                example: `Your fix to terraform-provider-kestra is merged: you earn ${xp.pr_merged.other} XP.`,
+                example: `Your fix to terraform-provider-kestra is merged: you earn ${xp.prMerged.other} XP.`,
             },
         ],
     },
@@ -34,11 +34,11 @@ const groups: { title: string; rows: Row[] }[] = [
         rows: [
             {
                 label: "Security bug report confirmed",
-                value: `${xp.bug_confirmed_critical} XP`,
+                value: `${xp.bugConfirmedCritical} XP`,
             },
             {
                 label: "Bug report confirmed by a maintainer",
-                value: `${xp.bug_confirmed} XP`,
+                value: `${xp.bugConfirmed} XP`,
             },
             {
                 label: "Kestra meetup attendance",
@@ -52,14 +52,14 @@ const groups: { title: string; rows: Row[] }[] = [
         rows: [
             {
                 label: "Scored items per month",
-                value: String(caps.per_month),
-                help: `Only your first ${caps.per_month} contributions each calendar month (UTC) earn XP. Merged PRs and confirmed bug reports both count toward this limit.`,
+                value: String(caps.perMonth),
+                help: `Only your first ${caps.perMonth} contributions each calendar month (UTC) earn XP. Merged PRs and confirmed bug reports both count toward this limit.`,
                 example: `You get 34 PRs merged in November. The first 30 earn XP; the other 4 still appear on your profile as merged, marked “capped”, with 0 XP.`,
             },
             {
                 label: "Scored items per repo per month",
-                value: String(caps.per_repo_per_month),
-                help: `Inside a single repository, only ${caps.per_repo_per_month} contributions per calendar month earn XP. Spreading your work across Kestra core, plugins, blueprints and docs scores more than piling it into one repo.`,
+                value: String(caps.perRepoPerMonth),
+                help: `Inside a single repository, only ${caps.perRepoPerMonth} contributions per calendar month earn XP. Spreading your work across Kestra core, plugins, blueprints and docs scores more than piling it into one repo.`,
                 example:
                     "In November you get 12 PRs merged in plugin-aws and 3 in kestra. You score 10 in plugin-aws and 3 in kestra; the 2 extra plugin-aws PRs are capped.",
             },
@@ -72,8 +72,8 @@ const groups: { title: string; rows: Row[] }[] = [
             },
             {
                 label: "Decided PRs before the merge rate counts",
-                value: String(quality.min_decided),
-                help: `The merge-rate rule only applies once at least ${quality.min_decided} of your PRs have been merged or closed, so new contributors aren’t penalised for an early rejection.`,
+                value: String(quality.minDecided),
+                help: `The merge-rate rule only applies once at least ${quality.minDecided} of your PRs have been merged or closed, so new contributors aren’t penalised for an early rejection.`,
                 example:
                     "Your first PR is closed and your second is merged: a 50% merge rate. Only 2 PRs are decided, so your XP is not reduced yet.",
             },

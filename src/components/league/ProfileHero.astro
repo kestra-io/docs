@@ -19,11 +19,10 @@ interface Props {
 }
 
 const { data, profile } = Astro.props
-const { all, league, league_xp: xp, next } = profile
+const { season, league, leagueXp: xp, next } = profile
 const floor = data.leagues.find((tier) => tier.name === league)?.min ?? 0
-const promoted = data.promoted.some((p) => p.login === profile.login)
 
-const leader = Math.max(xp, ...data.standings.all.map((standing) => standing.xp))
+const leader = Math.max(xp, ...data.standings.map((standing) => standing.xp))
 const ceiling = next.min ?? leader
 const progress = ceiling > floor ? ((xp - floor) / (ceiling - floor)) * 100 : 100
 const scale: [string, string, string] = next.name
@@ -44,31 +43,31 @@ const EXTERNAL_ICON =
 const keyStats = [
     {
         label: "Season rank",
-        value: profile.season ? `#${profile.season.rank}` : "–",
+        value: season?.rank ? `#${season.rank}` : "–",
         note: "All leagues",
     },
     {
-        label: "30-day rank",
-        value: profile.month ? `#${profile.month.league_rank}` : "–",
+        label: "League rank",
+        value: season?.leagueRank ? `#${season.leagueRank}` : "–",
         note: `${league} league`,
     },
     {
         label: "Merge rate",
-        value: all.rate == null ? "–" : `${Math.round(all.rate * 100)}%`,
-        note: `${formatNumber(all.merged)} merged · ${formatNumber(all.closed)} closed`,
+        value: season?.rate == null ? "–" : `${Math.round(season.rate * 100)}%`,
+        note: `${formatNumber(season?.merged ?? 0)} merged · ${formatNumber(season?.closed ?? 0)} closed`,
     },
 ]
 
 const facts = [
     [
         "First merged PR",
-        profile.first_merged ? shortDate(profile.first_merged) : "–",
+        profile.firstMerged ? shortDate(profile.firstMerged) : "–",
     ],
     ["Repos", formatNumber(profile.repos.length)],
     [
         "Streak",
-        profile.streak_months > 0
-            ? `${profile.streak_months} ${profile.streak_months === 1 ? "month" : "months"}`
+        profile.streakMonths > 0
+            ? `${profile.streakMonths} ${profile.streakMonths === 1 ? "month" : "months"}`
             : "–",
     ],
     ["Bugs reported", formatNumber(profile.bugs)],
@@ -95,7 +94,6 @@ const facts = [
             <h1>{profile.login}</h1>
             <div class="sub">
                 <span class="tier">{league} league</span>
-                {promoted && <span class="promoted">Promoted in the last 30 days</span>}
                 <a
                     class="gh"
                     href={`https://github.com/${profile.login}`}
@@ -120,7 +118,7 @@ const facts = [
         <span
             slot="aside"
             class="xp"
-            aria-label={`${formatNumber(xp)} XP, last 12 months`}
+            aria-label={`${formatNumber(xp)} XP in the last 12 months`}
         >
             <PixelText text={`${formatNumber(xp)} XP`} pixel={3} />
         </span>
@@ -225,15 +223,6 @@ const facts = [
 
     .tier {
         font-weight: 600;
-        color: #fff;
-    }
-
-    .promoted {
-        padding: 0 0.625rem;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 99px;
-        font-size: 0.75rem;
-        line-height: 1.5rem;
         color: #fff;
     }
 

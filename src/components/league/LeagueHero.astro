@@ -17,23 +17,23 @@ interface Props {
 
 const { data } = Astro.props
 const { season, kpis } = data
-const leader = data.standings.season.find((row) => row.rank === 1)
+const leader = data.standings.find((row) => row.rank === 1)
 
 const stats = [
     {
         label: "Contributors",
-        value: formatNumber(kpis.season_contributors),
+        value: formatNumber(kpis.contributors),
         note: "community contributors this season",
     },
     {
         label: "Merged PRs",
-        value: formatNumber(kpis.season_merged),
+        value: formatNumber(kpis.merged),
         note: "external PRs merged this season",
     },
     {
-        label: "30 days",
-        value: formatNumber(kpis.month_contributors),
-        note: "got a PR merged in the last 30 days",
+        label: "Bugs",
+        value: formatNumber(kpis.bugsConfirmed),
+        note: "bug reports confirmed this season",
     },
 ]
 ---
@@ -44,9 +44,8 @@ const stats = [
     </span>
     <h1>Contributor League</h1>
     <p>
-        Merged work earns XP. You are ranked inside your league, the 30-day
-        board always shows the last 30 days, and seasons follow the calendar:
-        one season per quarter, starting in January.
+        Merged work earns XP. You are ranked inside your league, and seasons
+        follow the calendar: one season per quarter, starting in January.
     </p>
     <ProgressCard
         slot="aside"
