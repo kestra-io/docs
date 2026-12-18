@@ -54,11 +54,17 @@ const description = heading
                             </ul>
                         </div>
                     </div>
-                    <p class="closing">
-                        Get a clear understanding of how Kestra fits your
-                        platform and a roadmap to solve your current
-                        orchestration headaches.
-                    </p>
+                </div>
+            </div>
+            <div class="closing-band">
+                <div class="container-xl">
+                    <div class="rails band">
+                        <p class="closing">
+                            Get a clear understanding of how Kestra fits your
+                            platform and a roadmap to solve your current
+                            orchestration headaches.
+                        </p>
+                    </div>
                 </div>
             </div>
             <div class="logos">
@@ -111,6 +117,18 @@ const description = heading
         @include media-breakpoint-down(md) {
             border-inline: 0;
         }
+
+        &.band {
+            padding-top: 0;
+
+            &::before {
+                content: none;
+            }
+        }
+    }
+
+    .closing-band {
+        background: var(--ks-background-secondary);
     }
 
     .grid {
