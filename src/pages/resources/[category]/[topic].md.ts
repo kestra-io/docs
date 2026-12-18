@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { mdxToMarkdown } from "~/components/vra-migration-guide/mdxToMarkdown"
+import { rewriteEmbeds } from "~/utils/docMarkdown"
 import { entryCacheKey } from "~/utils/incrementalCacheKey"
 import {
     fetchTotalPluginsCount,
@@ -14,7 +15,9 @@ export async function getStaticPaths() {
     return all
         .filter((post) => !post.data.href)
         .map((post) => {
-            const source = replaceTotalPluginsPlaceholder(post.body ?? "", totalPlugins)
+            const source = rewriteEmbeds(
+                replaceTotalPluginsPlaceholder(post.body ?? "", totalPlugins),
+            )
             return {
                 params: { category: post.data.tag, topic: post.id },
                 props: {

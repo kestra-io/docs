@@ -322,7 +322,7 @@ describe("docs content", () => {
             const outsideCode = twin
                 .replace(/^( *)(`{3,}|~{3,})[\s\S]*?^\1\2[ \t]*$/gm, "")
                 .replace(/`[^`\n]*`/g, "")
-            const tags = outsideCode.match(/<[A-Z][A-Za-z0-9]*(?=[\s/>])|^import .*["']~\/|^export const /gm) ?? []
+            const tags = outsideCode.match(/<[A-Z][A-Za-z0-9]*(?=[\s/>])|<iframe\b|^import .*["']~\/|^export const /gm) ?? []
             return tags.map((tag) => `${file}: ${tag}`)
         })
         expect(leaks).toEqual([])
