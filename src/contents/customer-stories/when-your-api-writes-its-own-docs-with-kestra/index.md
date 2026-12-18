@@ -9,8 +9,8 @@ metaDescription: This is the story of how Gravitee, a 2024 Gartner® Magic
   Quadrant Leader for API Management, brought orchestration and AI together to
   generate documentation, optimize ML models, and scale real-time pipelines with
   Kestra.
-heroImage: ./hero.jpg
-featuredImage: ./hero.jpg
+heroImage: ./hero.webp
+featuredImage: ./hero.webp
 logo: ./logo.svg
 logoDark: ./logo-dark.svg
 logoIcon: ./icon.svg

@@ -8,8 +8,8 @@ metaTitle: Airpaz Optimizes Travel Data Workflows with Kestra
 metaDescription: This is the story of how Airpaz, a leading travel service
   provider, utilized Kestra to enhance data orchestration, automate workflows,
   and improve overall efficiency in the travel booking experience.
-heroImage: ./hero.jpg
-featuredImage: ./hero.jpg
+heroImage: ./hero.webp
+featuredImage: ./hero.webp
 logo: ./logo.svg
 tasks:
   - io.kestra.plugin.scripts.python.Commands

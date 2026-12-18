@@ -16,8 +16,7 @@ logoIcon: ./icon.svg
 tasks:
   - io.kestra.plugin.core.http.Request
   - io.kestra.plugin.core.flow.Subflow
-  - io.kestra.plugin.core.flow.EachParallel
-  - io.kestra.plugin.core.flow.EachSequential
+  - io.kestra.plugin.core.flow.Loop
 kpi1: |-
   ##### 20TB
   of data managed weekly

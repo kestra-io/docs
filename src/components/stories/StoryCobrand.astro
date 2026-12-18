@@ -1,0 +1,194 @@
+---
+import sharp from "sharp"
+import kestraLogo from "~/assets/logo-white.svg?raw"
+
+interface Props {
+    id: string
+    name: string
+    scale?: number
+}
+
+const { id, name, scale } = Astro.props
+const dir = `/src/contents/customer-stories/${id}`
+
+const svgs = import.meta.glob<string>(
+    "/src/contents/customer-stories/*/{logo-dark,logo}.svg",
+    { query: "?raw", import: "default", eager: true },
+)
+const rasters = import.meta.glob<ImageMetadata>(
+    "/src/contents/customer-stories/*/{logo-dark,logo}.{webp,png}",
+    { import: "default", eager: true },
+)
+
+const sized = (raw: string) =>
+    /<svg[^>]*viewBox=/i.test(raw)
+        ? raw
+        : raw.replace(
+              /<svg([^>]*?)width="([\d.]+)"([^>]*?)height="([\d.]+)"/i,
+              '<svg$1width="$2"$3height="$4" viewBox="0 0 $2 $4"',
+          )
+
+const colorPattern =
+    /((?:fill|stroke|stop-color)\s*[:=]\s*"?)(#[0-9a-f]{3,6}\b|black)/gi
+const channels = (color: string) => {
+    const hex = color.toLowerCase() === "black" ? "000" : color.slice(1)
+    const full =
+        hex.length === 3
+            ? hex
+                  .split("")
+                  .map((digit) => digit + digit)
+                  .join("")
+            : hex
+    return [0, 2, 4].map((at) => parseInt(full.slice(at, at + 2), 16) / 255)
+}
+const tooDark = (color: string) => {
+    const rgb = channels(color)
+    const [r, g, b] = rgb.map((channel) =>
+        channel <= 0.04045
+            ? channel / 12.92
+            : ((channel + 0.055) / 1.055) ** 2.4,
+    )
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    const max = Math.max(...rgb)
+    const saturation = max ? (max - Math.min(...rgb)) / max : 0
+    return luminance < 0.1 && saturation < 0.5
+}
+const darkCount = (raw: string) =>
+    [...raw.matchAll(colorPattern)].filter(([, , color]) => tooDark(color))
+        .length + (/\sfill=/i.test(raw) ? 0 : 1)
+const lighten = (raw: string) => {
+    const lit = raw.replace(colorPattern, (match, prefix, color) =>
+        tooDark(color) ? `${prefix}#fff` : match,
+    )
+    return /<svg[^>]*\sfill=/i.test(lit)
+        ? lit
+        : lit.replace("<svg", '<svg fill="currentColor"')
+}
+
+const svg = ["logo", "logo-dark"]
+    .map((file) => svgs[`${dir}/${file}.svg`])
+    .filter((raw) => raw && !/<(image|pattern)\b/i.test(raw))
+    .sort((a, b) => darkCount(a) - darkCount(b))[0]
+
+const rasterPaths = svg
+    ? []
+    : ["logo.webp", "logo.png", "logo-dark.webp", "logo-dark.png"]
+          .map((file) => `${dir}/${file}`)
+          .filter((path) => rasters[path])
+const measure = async (path: string) => {
+    const { data, info } = await sharp(`${process.cwd()}${path}`)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true })
+    let opaque = 0
+    let light = 0
+    for (let at = 0; at < data.length; at += info.channels) {
+        const alpha = data[at + 3] / 255
+        opaque += alpha
+        light +=
+            alpha *
+            ((0.2126 * data[at] +
+                0.7152 * data[at + 1] +
+                0.0722 * data[at + 2]) /
+                255)
+    }
+    const pixels = data.length / info.channels
+    return {
+        path,
+        coverage: opaque / pixels,
+        brightness: opaque ? light / opaque : 0,
+    }
+}
+const rasterPick = (await Promise.all(rasterPaths.map(measure)))
+    .filter(({ coverage }) => coverage < 0.8)
+    .sort((a, b) => b.brightness - a.brightness)[0]
+const raster = rasterPick && rasters[rasterPick.path]
+const rasterInverted = rasterPick && rasterPick.brightness < 0.5
+---
+
+<div
+    class="cobrand"
+    aria-label={`Kestra × ${name}`}
+    role="img"
+    style={scale && `--logo-scale: ${scale}`}
+>
+    <span class="logo kestra" set:html={kestraLogo} />
+    <span class="times" aria-hidden="true">
+        ×
+    </span>
+    {svg ? (
+        <span class="logo company" set:html={lighten(sized(svg))} />
+    ) : raster ? (
+        <img
+            class:list={["logo company raster", { inverted: rasterInverted }]}
+            src={raster.src}
+            alt=""
+        />
+    ) : (
+        <span class="company named">{name}</span>
+    )}
+</div>
+
+<style lang="scss">
+    .cobrand {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        color: var(--ks-content-primary);
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+
+        :global(svg) {
+            width: auto;
+            height: 100%;
+        }
+    }
+
+    .kestra {
+        height: 1.875rem;
+    }
+
+    .company {
+        height: calc(2.25rem * var(--logo-scale, 1));
+        max-width: 11rem;
+
+        :global(svg) {
+            max-width: 100%;
+        }
+    }
+
+    .raster {
+        width: auto;
+        object-fit: contain;
+    }
+
+    .inverted {
+        filter: brightness(0) invert(1);
+    }
+
+    .named {
+        height: auto;
+        max-width: none;
+        font-size: $font-size-xl;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .times {
+        font-size: $font-size-xl;
+        color: var(--ks-content-tertiary);
+    }
+
+    @include media-breakpoint-down(md) {
+        .kestra {
+            height: 1.5rem;
+        }
+
+        .company {
+            height: calc(1.75rem * var(--logo-scale, 1));
+        }
+    }
+</style>

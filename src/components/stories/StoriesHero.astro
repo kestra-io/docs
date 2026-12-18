@@ -1,0 +1,97 @@
+---
+import PixelEdges from "~/components/about/PixelEdges.astro"
+
+const BEATS = [
+    { text: "Thousands of teams", dot: "violet" },
+    { text: "Millions of flows", dot: "lilac" },
+    { text: "Zero drama", dot: "pink" },
+].map(
+    ({ text, dot }) =>
+        `${text}<span class="brand-dot ${dot}" aria-hidden="true"></span><span class="visually-hidden">.</span>`,
+)
+---
+
+<section class="stories-hero">
+    <PixelEdges left="tall" right="wide" />
+    <div class="container-xl">
+        <div class="rails">
+            <h1>
+                {BEATS.map((beat) => (
+                    <span class="beat" set:html={beat} />
+                ))}
+            </h1>
+            <p>
+                See how engineering teams use Kestra to orchestrate everything —
+                from real-time AI pipelines to enterprise-scale ERP
+                integrations.
+            </p>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    @use "../about/style/section" as *;
+
+    .stories-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border-block: 1px solid var(--ks-border-primary);
+
+        > .container-xl {
+            position: relative;
+        }
+    }
+
+    .rails {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 4rem clamp(1.5rem, 4vw, 3.5rem);
+        border-inline: 1px solid var(--ks-border-primary);
+        text-align: center;
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 2.5rem;
+        }
+
+        h1 {
+            @include title;
+            max-width: 15em;
+        }
+
+        .beat {
+            display: inline-block;
+            margin-inline: 0.13em;
+            white-space: nowrap;
+        }
+
+        :global(.brand-dot) {
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+        }
+
+        :global(.brand-dot.violet) {
+            background: #a950ff;
+        }
+
+        :global(.brand-dot.lilac) {
+            background: #cd88ff;
+        }
+
+        :global(.brand-dot.pink) {
+            background: #fe0071;
+        }
+
+        p {
+            @include lead;
+            max-width: 40rem;
+        }
+    }
+</style>

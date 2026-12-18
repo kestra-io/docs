@@ -8,8 +8,8 @@ metaTitle: Ntico Transforms Geospatial Data Operations with Kestra
 metaDescription: This is the story of how Ntico leveraged Kestra to power
   Locxia, a platform providing businesses and local authorities with deep
   insights into territories and residents through satellite imagery.
-heroImage: ./hero.jpg
-featuredImage: ./hero.jpg
+heroImage: ./hero.webp
+featuredImage: ./hero.webp
 logo: ./logo.webp
 logoIcon: ./icon.webp
 tasks:
