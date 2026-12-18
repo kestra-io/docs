@@ -167,12 +167,52 @@ const description = heading
         grid-area: form;
         padding: var(--inset);
         border-left: var(--rule);
-        background: #f4f4f6;
+        @include dark-band;
+        color-scheme: dark;
 
         @include media-breakpoint-up(lg) {
             display: flex;
             flex-direction: column;
             justify-content: center;
+        }
+
+        :global(.meeting-plain form .form-control) {
+            background-color: rgba(255, 255, 255, 0.04);
+            color: #ffffff;
+
+            &::placeholder {
+                color: #9b9aae;
+            }
+
+            &:focus {
+                background-color: rgba(255, 255, 255, 0.06);
+                box-shadow: 0 0 0 3px rgba(132, 92, 255, 0.35);
+            }
+        }
+
+        :global(.meeting-plain form .form-control:not(.is-invalid)) {
+            border-color: #2e2d38;
+
+            &:focus {
+                border-color: #8c6cff;
+            }
+        }
+
+        :global(.meeting-plain form select.form-control:invalid) {
+            color: #9b9aae;
+        }
+
+        :global(.meeting-plain form option) {
+            color: #ffffff;
+            background: #141319;
+        }
+
+        :global(.meeting-plain form .agree) {
+            color: #cfcdd9;
+
+            :global(a) {
+                color: #cdc5ff;
+            }
         }
 
         &:has(iframe) {
