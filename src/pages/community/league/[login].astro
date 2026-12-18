@@ -1,0 +1,49 @@
+---
+export const prerender = false
+
+import Layout from "~/components/layout.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import ClosingCta from "~/components/common/ClosingCta.astro"
+import ProfileHero from "~/components/league/ProfileHero.astro"
+import ProfileBody from "~/components/league/ProfileBody.astro"
+import { fetchLeague, fetchProfile } from "~/components/league/api"
+import { CARD_RANKS, profileHref, sameSearch, withBoardParams } from "~/components/league/types"
+
+const { login } = Astro.params
+
+// Profiles are of the current season only: the old `quarter` links have one URL
+const canonical = withBoardParams(Astro.url)
+if (!sameSearch(canonical, Astro.url))
+    return Astro.redirect(canonical.pathname + canonical.search, 301)
+
+// The season's rules and leader are shared with the board, so the profile only adds its own request.
+const [data, profile] = await Promise.all([fetchLeague(undefined, {}, 1), fetchProfile(login!)])
+if (!profile) return Astro.redirect("/404")
+
+// Cards are rendered at build time for the top of the current season only
+const rank = profile.season?.rank
+const hasCard = rank != null && rank <= CARD_RANKS
+---
+
+<Layout
+    title={`${profile.login} · Kestra Contributor League`}
+    description={`${profile.login} is in the ${profile.league} league of the Kestra Contributor League with ${profile.leagueXp} XP over the last 12 months.`}
+    image={hasCard ? `${profileHref(profile.login)}/card.png` : undefined}
+    canonical={profileHref(profile.login)}
+    breadcrumbTitle={profile.login}
+    headerClear
+    headerOverDark
+>
+    <PageShell>
+        <ProfileHero data={data} profile={profile} />
+        <ProfileBody data={data} profile={profile} hasCard={hasCard} />
+        <ClosingCta
+            title="Start Contributing to Kestra"
+            primary={{
+                text: "Find a Good First Issue",
+                href: "https://github.com/kestra-io/kestra/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22",
+            }}
+            secondary={{ text: "Back to the League", href: "/community/league" }}
+        />
+    </PageShell>
+</Layout>

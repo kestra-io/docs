@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest"
+import { boardHref, boardParams, isRolling, profileHref, sameSearch, withBoardParams } from "./types"
+
+describe("league board URLs", () => {
+    it("sends a rolling period as a parameter and the season as none", () => {
+        expect(isRolling("30d")).toBe(true)
+        expect(isRolling("12m")).toBe(true)
+        expect(isRolling("season")).toBe(false)
+        expect(isRolling("2026-Q4")).toBe(false)
+        expect(boardParams("12m")).toEqual({ period: "12m" })
+        expect(boardParams("season")).toEqual({})
+        expect(boardParams()).toEqual({})
+    })
+
+    it("gives the season no URL of its own", () => {
+        expect(boardHref()).toBe("/community/league")
+        expect(boardHref("season", { league: "Pro" })).toBe("/community/league?league=Pro")
+        expect(boardHref("30d")).toBe("/community/league?period=30d")
+    })
+
+    it("drops a past quarter and keeps the other parameters", () => {
+        const url = new URL("https://kestra.io/community/league?quarter=2026-Q2&utm_source=x")
+        expect(withBoardParams(url).search).toBe("?utm_source=x")
+        expect(withBoardParams(url, "12m").search).toBe("?utm_source=x&period=12m")
+    })
+
+    it("links a profile without any period", () => {
+        expect(profileHref("Yuri1969")).toBe("/community/league/yuri1969")
+    })
+})
+
+it("compares search parameters whatever their order", () => {
+    const a = new URL("https://kestra.io/community/league?period=12m&q=yuri")
+    expect(sameSearch(a, new URL("https://kestra.io/community/league?q=yuri&period=12m"))).toBe(true)
+    expect(sameSearch(a, new URL("https://kestra.io/community/league?period=12m"))).toBe(false)
+})
