@@ -633,6 +633,7 @@ If the Kestra Worker reaches the logging platform through a forward proxy, set t
 | Google Cloud Storage (`io.kestra.plugin.ee.gcp.gcs.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | `type` defaults to `HTTP`. Credentials work only with `HTTP`. Also covers the token calls. The metadata server is always reached directly. |
 | Google Cloud Logging (`io.kestra.plugin.ee.gcp.operationalsuite.LogExporter`) | `proxy` | `HTTP` | `type` defaults to `HTTP`. `SOCKS` is rejected. With `proxy`, `projectId` is required: set it on the exporter, or use a service account key that carries it. Also covers the token calls. The metadata server is always reached directly. |
 | Elasticsearch (`io.kestra.plugin.ee.elasticsearch.LogExporter`) | `connection.proxy` | `HTTP` | `SOCKS` is rejected. |
+| Huawei Cloud LTS (`io.kestra.plugin.ee.huawei.lts.LogExporter`) | `proxy` | `HTTP` | Also covers the IAM STS exchange for `temporaryCredentials`. Set `username` and `password` together. An authenticated proxy needs an `https://` endpoint: it can't be used with an `http://` `endpointOverride`. |
 | OpenSearch (`io.kestra.plugin.ee.opensearch.LogExporter`) | `connection.proxy` | `HTTP` or `SOCKS` | `address` takes a bare host name or IP address, without a scheme, credentials, or path. |
 
 All of them share the same rules:
