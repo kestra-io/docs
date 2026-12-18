@@ -1,10 +1,13 @@
 ---
 import Layout from "~/components/layout.astro"
+import PageShell from "~/components/home/PageShell.astro"
 import Hero from "~/components/community/Hero.astro"
 import AmbassadorPerks from "~/components/community/AmbassadorPerks.astro"
 import Contributors from "~/components/community/Contributors.vue"
-import CommunityGrid from "~/components/community/CommunityGrid.vue"
+import CommunityGrid from "~/components/community/CommunityGrid.astro"
 import Guidelines from "~/components/community/Guidelines.vue"
+import LeagueTeaser from "~/components/community/LeagueTeaser.astro"
+import { profiles } from "~/components/league/profiles"
 import type { Contributor, GitHubMetrics } from "~/components/community/types"
 import {
     hourlySeed,
@@ -42,6 +45,10 @@ const rankedContributors = orderContributors(contributors ?? [], seed)
 const topContributors = rankedContributors.slice(0, CONTRIBUTORS_SHOWN)
 const totalContributors = rankedContributors.length
 
+const leagues = Object.fromEntries(
+    profiles.map((profile) => [profile.login.toLowerCase(), profile.league]),
+)
+
 const stats = metrics && {
     ...metrics,
     stars: repoStats?.stargazers || metrics.stars,
@@ -56,10 +63,10 @@ const stats = metrics && {
     headerClear
     headerOverDark
 >
-    <div>
+    <PageShell>
         <Hero ambassadorHref={AMBASSADOR_PROGRAM_URL} />
         <AmbassadorPerks href={AMBASSADOR_PROGRAM_URL} />
-        {stats && <CommunityGrid metrics={stats} />}
+        <LeagueTeaser />
         {
             topContributors.length > 0 && (
                 <Contributors
@@ -67,9 +74,11 @@ const stats = metrics && {
                     initial={topContributors}
                     total={totalContributors}
                     seed={seed}
+                    leagues={leagues}
                 />
             )
         }
+        {stats && <CommunityGrid metrics={stats} />}
         <Guidelines client:load />
-    </div>
+    </PageShell>
 </Layout>
