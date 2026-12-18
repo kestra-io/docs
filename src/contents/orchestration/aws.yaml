@@ -111,7 +111,7 @@ useCases:
     - badge: "Cross-account"
       badgeIcon: "mdi:swap-horizontal"
       title: "Rotate IAM access keys across accounts with a gate before prod"
-      description: "A weekly flow iterates a list of AWS accounts. Per account, the flow assumes a rotation role via stsRoleArn, creates a new access key with cli.AwsCLI, writes the new key to AWS Secrets Manager in the target account, and marks the old key inactive. The flow Pauses before reaching the prod account. A named reviewer resumes, the prod rotation runs, and the old key is scheduled for deletion 24 hours later by a follow-up flow."
+      description: "A weekly flow iterates a list of AWS accounts. Per account, the flow assumes a rotation role via stsRoleArn, creates a new access key with cli.AwsCLI, writes the new key to AWS Secrets Manager in the target account, and marks the old key inactive. An Approval task stops the flow before the prod account. Once a named reviewer approves, the prod rotation runs, and the old key is scheduled for deletion 24 hours later by a follow-up flow."
       flow:
         - node: "weekly schedule"
           label: "cron"
@@ -131,15 +131,15 @@ useCases:
         - node: "approval gate"
           label: "before prod"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "rotate prod"
-          label: "after resume"
+          label: "after approval"
           pluginClass: "io.kestra.plugin.aws.cli.AwsCLI"
       items:
         - title: "Per-account role assumption"
           description: "Each iteration assumes a different stsRoleArn. No long-lived credentials in the flow, no federation tax."
         - title: "Named reviewer before prod"
-          description: "The Pause task records who approved the prod rotation and when. The audit log links to the execution."
+          description: "The Approval task records who approved the prod rotation and when. The audit log links to the execution."
         - title: "Old keys deleted on a 24-hour delay"
           description: "A follow-up flow scheduled at execution time deletes the old keys, after the rotation has been verified."
           wide: true
@@ -222,7 +222,7 @@ comparison:
         - "Pub/Sub or webhook to EventBridge to Lambda"
         - "Custom HTTP listener"
     - feature: "Approval gate before a service call"
-      kestra: "✓ Pause + resume, named reviewer logged"
+      kestra: "✓ Approval task, named reviewer logged"
       values:
         - "Step Function Wait + custom approval Lambda"
         - "Not native"
@@ -282,7 +282,7 @@ faq:
   - question: "Can Kestra orchestrate EMR clusters that need GPU nodes?"
     answer: "Yes. emr.CreateClusterAndSubmitSteps accepts custom instance types including GPU instance families (g5, p4d, p5). Define the cluster with the GPU pool, submit Spark/Hadoop steps that target it, and the cluster auto-terminates when keepJobFlowAliveWhenNoSteps is false (default). For Pod-native GPU workloads, pair with the <a href='/orchestration/kubernetes'>Kubernetes plugin</a> and EMR-on-EKS to run Spark on a long-lived EKS cluster's GPU nodes."
   - question: "Can the same flow operate across multiple AWS accounts?"
-    answer: "Yes. Every AWS task accepts stsRoleArn for cross-account assume-role. The pattern: iterate a list of (account_alias, role_arn) tuples with ForEach, set stsRoleArn dynamically per iteration. One flow walks dev, staging, prod accounts in sequence. Approval gates between environment groups (non-prod, then prod) use the same Pause + resume mechanism. No federation infrastructure required beyond the trust relationships on the assumed roles."
+    answer: "Yes. Every AWS task accepts stsRoleArn for cross-account assume-role. The pattern: iterate a list of (account_alias, role_arn) tuples with ForEach, set stsRoleArn dynamically per iteration. One flow walks dev, staging, prod accounts in sequence. Approval gates between environment groups (non-prod, then prod) use the <a href='/docs/workflow-components/approvals'>Approval task</a>. No federation infrastructure required beyond the trust relationships on the assumed roles."
   - question: "What about EventBridge: is it still useful with Kestra?"
     answer: "Yes, for fanning OUT to consumers. eventbridge.PutEvents publishes events to a custom bus when a flow step completes. Downstream consumers (other Lambdas, third-party SaaS, on-call systems) pick them up. The flow no longer DEPENDS on EventBridge rules for its own routing, but EventBridge as a publish target keeps your existing fanout patterns intact. Decouple the orchestration from the notification fanout."
   - question: "Is the AWS plugin Enterprise-only?"

@@ -69,7 +69,7 @@ Orchestration starts where machines execute the steps. Once a step means calling
 
 The classic workflow types map directly onto orchestration primitives. Sequential workflows become ordered tasks. Parallel workflows become concurrent branches. Conditional workflows become `If` or `Switch` branches. State-machine workflows, such as an order moving from pending to shipped, become event triggers and subflows that advance an entity from one state to the next.
 
-The two layers meet at human-in-the-loop steps. A production change can require a manager's sign-off before Terraform runs. In an orchestrator, that approval is a task inside the workflow (in Kestra, a [`Pause` task](/docs/how-to-guides/pause-resume) that holds the execution until someone resumes it), so the approval and the automation share one audit trail instead of living in two systems. See [approval workflows](/resources/business/approval-workflow) for common patterns.
+The two layers meet at human-in-the-loop steps. A production change can require a manager's sign-off before Terraform runs. In an orchestrator, that approval is a task inside the workflow (in Kestra, an [`Approval` task](/docs/workflow-components/approvals) that holds the execution until someone approves or denies it), so the approval and the automation share one audit trail instead of living in two systems. See [approval workflows](/resources/business/approval-workflow) for common patterns.
 
 ### Which Kind of Tool Fits Which Need
 

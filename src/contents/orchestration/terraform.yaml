@@ -9,7 +9,7 @@ tool:
 
 hero:
   title: "Govern Terraform applies. Chain the downstream stack."
-  description: "Trigger terraform plan on cron, on a Git push, or any HTTP event. Gate between plan and apply with the Pause task, retry the failed step on transient errors, and chain Terraform, Ansible, and ArgoCD in one execution history."
+  description: "Trigger terraform plan on cron, on a Git push, or any HTTP event. Gate between plan and apply with the Approval task, retry the failed step on transient errors, and chain Terraform, Ansible, and ArgoCD in one execution history."
   cta:
     label: "Book a Demo"
     href: "/demo"
@@ -25,7 +25,7 @@ pillars:
   items:
     - icon: "mdi:source-branch"
       title: "Plan, gate, and apply as one flow"
-      description: "<code>terraform plan</code> and <code>terraform apply</code> become two steps in a Kestra flow. The flow pauses between them on a Pause task, surfaces the plan diff in the UI, and resumes only after a named reviewer approves. The decision is logged with a timestamp and identity."
+      description: "<code>terraform plan</code> and <code>terraform apply</code> become two steps in a Kestra flow. The flow pauses between them on an Approval task, surfaces the plan diff in the UI, and continues only after a named reviewer approves. The decision is logged with a timestamp and identity."
     - icon: "mdi:clock-outline"
       title: "Native scheduling and drift detection"
       description: "Kestra runs <code>terraform plan</code> on a cron or interval schedule and checks the output. If the plan is non-empty, the flow routes the diff to Slack, email, or a webhook. No cron job on a jump box, no polling script, no missed drift."
@@ -68,7 +68,7 @@ useCases:
     - badge: "Governance"
       badgeIcon: "mdi:shield-check-outline"
       title: "Approval gate between plan and apply"
-      description: "Run <code>terraform plan</code> automatically. Pause the flow on the plan output. A named reviewer reads the diff in the Kestra UI and resumes the flow. Only then does <code>terraform apply</code> run. The approver and timestamp land in the execution history."
+      description: "Run <code>terraform plan</code> automatically. Pause the flow on the plan output. A named reviewer reads the diff in the Kestra UI and approves or denies it. <code>terraform apply</code> runs only after an approval. The reviewer and timestamp land in the execution history."
       flow:
         - node: "trigger"
           label: "on event or PR"
@@ -76,10 +76,10 @@ useCases:
         - node: "terraform plan"
           label: "capture diff"
           pluginClass: "io.kestra.plugin.terraform.cli.TerraformCLI"
-        - node: "pause / review"
+        - node: "approval"
           label: "human approves"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "terraform apply"
           label: "with retries"
           pluginClass: "io.kestra.plugin.terraform.cli.TerraformCLI"
@@ -87,8 +87,8 @@ useCases:
           label: "who + when"
           pluginClass: "io.kestra.plugin.core.log.Log"
       items:
-        - title: "Native pause + resume"
-          description: "Built-in Pause task suspends execution until a reviewer approves."
+        - title: "Native approval"
+          description: "Built-in Approval task suspends execution until a reviewer approves or denies it."
         - title: "Reviewer + timestamp logged"
           description: "Identity and approval moment stored in execution history automatically."
         - title: "Retry on transient apply errors"
@@ -138,14 +138,14 @@ useCases:
         - node: "review"
           label: "gate"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "staging apply"
           label: "workspace = staging"
           pluginClass: "io.kestra.plugin.terraform.cli.TerraformCLI"
         - node: "review"
           label: "gate"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "prod apply"
           label: "workspace = prod"
           pluginClass: "io.kestra.plugin.terraform.cli.TerraformCLI"
@@ -272,7 +272,7 @@ comparison:
         - "Cron-based workflows"
         - "Cron in pipelines"
     - feature: "Approval gate between plan and apply"
-      kestra: "✓ Native pause + resume"
+      kestra: "✓ Native approval, reviewer logged"
       values:
         - "Run approvals (paid tiers)"
         - "Environment approvals (deploy only)"
@@ -310,13 +310,13 @@ comparison:
 
 faq:
   - question: "What does Kestra add to a Terraform CLI setup?"
-    answer: "Terraform is a CLI. It runs <code>plan</code> and <code>apply</code> when you tell it to, but it has no scheduler, no event triggers, no pause-and-resume between plan and apply, and no shared visibility layer for the steps that run before or after. Kestra provides all of those. Every Terraform run becomes a workflow step: triggered on schedule or by events, gated by a reviewer, retried on transient failure, and auditable across the full pipeline."
+    answer: "Terraform is a CLI. It runs <code>plan</code> and <code>apply</code> when you tell it to, but it has no scheduler, no event triggers, no approval step between plan and apply, and no shared visibility layer for the steps that run before or after. Kestra provides all of those. Every Terraform run becomes a workflow step: triggered on schedule or by events, gated by a reviewer, retried on transient failure, and auditable across the full pipeline."
   - question: "What's the difference between Terraform Cloud and Kestra?"
-    answer: "Terraform Cloud (now part of HCP) handles state storage, remote execution, and run management inside the Terraform ecosystem. Kestra sits above that operational layer. It schedules runs, adds a native pause-and-resume between plan and apply, chains Terraform with Ansible, ArgoCD, or any other tool, and gives you one execution history across the full infrastructure workflow. Terraform Cloud is Terraform-only by design. Kestra orchestrates everything around it, and works alongside Terraform Cloud if you use it for state and remote runs."
+    answer: "Terraform Cloud (now part of HCP) handles state storage, remote execution, and run management inside the Terraform ecosystem. Kestra sits above that operational layer. It schedules runs, adds a native approval between plan and apply, chains Terraform with Ansible, ArgoCD, or any other tool, and gives you one execution history across the full infrastructure workflow. Terraform Cloud is Terraform-only by design. Kestra orchestrates everything around it, and works alongside Terraform Cloud if you use it for state and remote runs."
   - question: "Can Kestra schedule <code>terraform plan</code> for drift detection?"
     answer: "Kestra has a native scheduler that supports cron expressions, fixed intervals, and event-based triggers. Run <code>terraform plan</code> every hour, capture the diff, and post a Slack alert if the plan is non-empty. The full plan output is stored as a task artifact and replayable from the execution UI."
   - question: "How does the approval gate work between plan and apply?"
-    answer: "Kestra's Pause task suspends the flow after <code>terraform plan</code> completes. The plan output is surfaced in the Kestra UI. A named reviewer reads it, optionally adds a comment, and resumes the flow. Only then does <code>terraform apply</code> run. The reviewer identity and timestamp are logged in the execution history. Different reviewers can be wired to different namespaces or environments through Kestra's RBAC."
+    answer: "Kestra's <a href='/docs/workflow-components/approvals'>Approval task</a> suspends the flow after <code>terraform plan</code> completes. The plan output is surfaced in the Kestra UI. A named reviewer reads it, optionally adds a comment, and approves or denies it. <code>terraform apply</code> runs only after an approval. The reviewer identity and timestamp are logged in the execution history. In the Enterprise Edition, each approval can be assigned to specific users or groups."
   - question: "Can Kestra chain Terraform with Ansible and ArgoCD in a single flow?"
     answer: "Each tool runs as a task inside one Kestra flow. <code>terraform apply</code> publishes outputs (IPs, resource IDs, hostnames) that flow forward into the Ansible task. ArgoCD runs after Ansible completes. If Ansible fails, Kestra retries the Ansible step only. The Terraform apply does not re-run. The whole pipeline shares one execution ID, one audit trail, and one place to debug."
   - question: "Does Kestra work with OpenTofu and Terragrunt?"

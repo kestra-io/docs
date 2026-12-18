@@ -188,7 +188,7 @@ tasks:
         description: Restart a stalled ingestion pipeline
 
   - id: human_approval
-    type: io.kestra.plugin.core.flow.Pause
+    type: io.kestra.plugin.core.flow.Approval
     description: |
       Proposed remediation:
       {{ outputs.triage_agent.textOutput }}
@@ -207,7 +207,7 @@ triggers:
     key: "{{ secret('ALERT_WEBHOOK_KEY') }}"
 ```
 
-The agent reasons over the alert and selects a remediation flow, but the `Pause` task holds execution until an on-call engineer approves it. That keeps a human in the loop on every state-changing action while the agent does the diagnostic work.
+The agent reasons over the alert and selects a remediation flow, but the [`Approval` task](/docs/workflow-components/approvals) holds execution until an on-call engineer approves it, and a denial cancels the run. That keeps a human in the loop on every state-changing action while the agent does the diagnostic work.
 
 With the release of [Kestra 1.0](/1-0), these capabilities are production-ready. Apple's 200-engineer ML team replaced Airflow with Kestra to orchestrate large-scale data pipelines, and JPMorgan Chase runs cybersecurity-analytics orchestration on Kestra, processing billions of rows weekly across Trino, dbt, and AWS. You can learn more about our approach to [declarative orchestration with AI agents](/blogs/release-1-0) and how we apply [context engineering in practice](/blogs/context-engineering-plugins-squad).
 

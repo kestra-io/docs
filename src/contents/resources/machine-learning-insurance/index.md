@@ -150,7 +150,7 @@ tasks:
     condition: "{{ outputs['score-claims'].vars.high_risk > 0 }}"
     then:
       - id: investigator-review
-        type: io.kestra.plugin.core.flow.Pause
+        type: io.kestra.plugin.core.flow.Approval
         description: "{{ outputs['score-claims'].vars.high_risk }} claims scored as high risk. Review high_risk.csv before they are sent to the special investigations queue."
 
   - id: notify-team
@@ -170,7 +170,7 @@ triggers:
 A few things are worth noticing:
 
 - **The model is a versioned file:** `fraud_model.joblib` is stored as a namespace file, so the flow always runs a known model version, and retraining can be a separate flow that writes a new version after validation.
-- **A score is not a decision:** high-risk claims stop at a `Pause` until an investigator reviews them, which keeps a human accountable for any adverse action.
+- **A score is not a decision:** high-risk claims stop at an [`Approval` task](/docs/workflow-components/approvals) until an investigator reviews them, which keeps a human accountable for any adverse action.
 - **Each run is evidence:** the input file, the number of claims scored, the flagged list, and the reviewer's action are kept with the execution, which is the kind of record model-risk and AI governance reviews ask for.
 
 With Kestra, you can integrate with various tools and platforms, including data warehouses, cloud services like [Azure Machine Learning](/plugins/plugin-azure/azure-machine-learning), and notification systems. This ensures that your entire [ML orchestration](/resources/ai/ml-orchestration) process is reliable, auditable, and scalable. [Gravitee](/customers/gravitee), an API management leader, combined orchestration and AI with Kestra to generate API documentation and optimize ML workflows.

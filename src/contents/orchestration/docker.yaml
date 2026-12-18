@@ -40,7 +40,7 @@ pillars:
       description: "<code>aws.ecr.GetAuthToken</code>, <code>gcp.auth.OauthAccessToken</code>, and <code>azure.auth.OauthAccessToken</code> fetch fresh credentials at the start of the run. <code>docker.Build</code> and <code>docker.Push</code> consume them through the <code>credentials</code> property. No registry passwords sit in CI variables."
     - icon: "mdi:shield-check-outline"
       title: "Approval gate between staging and prod registry push"
-      description: "Build once, push the digest to staging. The Pause task surfaces the scan summary, the signature, and the digest in the UI. A named reviewer approves, then the same digest gets a prod tag and a second <code>docker.Push</code> ships it. Reviewer identity and resume timestamp land in the execution history."
+      description: "Build once, push the digest to staging. The Approval task surfaces the scan summary, the signature, and the digest in the UI. A named reviewer approves, then the same digest gets a prod tag and a second <code>docker.Push</code> ships it. Reviewer identity and approval timestamp land in the execution history."
 
 useCases:
   title: "How platform teams use Docker and Kestra"
@@ -81,7 +81,7 @@ useCases:
     - badge: "Promotion"
       badgeIcon: "mdi:source-pull"
       title: "Digest-pinned promotion from staging to prod"
-      description: "Build the image once, capture the <code>imageId</code> (sha256). Push to the staging registry under the version tag. Run smoke tests against the staging digest. The Pause task surfaces the digest. On approval, <code>docker.Tag</code> retags the same digest for prod and <code>docker.Push</code> promotes it. The artifact tested in staging is bit-for-bit the artifact running in prod."
+      description: "Build the image once, capture the <code>imageId</code> (sha256). Push to the staging registry under the version tag. Run smoke tests against the staging digest. The Approval task surfaces the digest. On approval, <code>docker.Tag</code> retags the same digest for prod and <code>docker.Push</code> promotes it. The artifact tested in staging is bit-for-bit the artifact running in prod."
       flow:
         - node: "tag webhook"
           label: "vX.Y.Z"
@@ -96,9 +96,9 @@ useCases:
           label: "pull by digest"
           pluginClass: "io.kestra.plugin.scripts.shell.Commands"
         - node: "approve promotion"
-          label: "Pause + reviewer"
+          label: "named reviewer"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "retag for prod"
           label: "same digest"
           pluginClass: "io.kestra.plugin.docker.Tag"
@@ -111,7 +111,7 @@ useCases:
         - title: "Pin smoke tests to the digest"
           description: "Pull <code>repo@sha256:...</code>, not <code>repo:latest</code>, so the test runs against the artifact you'll promote."
         - title: "Reviewer logged on approval"
-          description: "Pause records the resumer and resume timestamp, attached to the execution."
+          description: "The Approval task records the reviewer, the decision, and the timestamp, attached to the execution."
         - title: "Rollback is a retag"
           description: "Re-promote the previous digest under the prod tag if the new version fails post-deploy."
     - badge: "Ephemeral stack"
@@ -269,7 +269,7 @@ faq:
   - question: "Can a task in the same flow run inside an image I just built?"
     answer: "Yes. Capture <code>outputs.build.imageId</code> from <code>docker.Build</code>, then set it on the next task: <code>containerImage: \"{{ outputs.build.imageId }}\"</code> with the Docker task runner and <code>pullPolicy: NEVER</code>. The task runs in the local image you just built, without a registry round-trip. This is the pattern data scientists use to ship a custom Python runtime and the workload that needs it in one execution."
   - question: "What does Kestra add to a docker build + docker push setup?"
-    answer: "Docker is a CLI. It builds and pushes images when you run the command, but it has no scheduler, no event triggers, no pause-and-resume between staging and prod, no native chaining with cloud auth, and no shared history for the steps that run before or after. Kestra adds all of those. Every <code>docker build</code> becomes a workflow step: triggered on Git push or schedule, gated by a reviewer, scanned and signed before push, retried on transient registry errors, and auditable across the full pipeline including the deploy step. The same flows can pair Docker with <a href='/plugins/plugin-ansible'>Ansible</a> for host configuration, with <a href='/orchestration/terraform'>Terraform</a> for the underlying infrastructure, and with the broader <a href='/infra-automation'>infrastructure automation</a> patterns Kestra supports."
+    answer: "Docker is a CLI. It builds and pushes images when you run the command, but it has no scheduler, no event triggers, no approval step between staging and prod, no native chaining with cloud auth, and no shared history for the steps that run before or after. Kestra adds all of those. Every <code>docker build</code> becomes a workflow step: triggered on Git push or schedule, gated by a reviewer with the <a href='/docs/workflow-components/approvals'>Approval task</a>, scanned and signed before push, retried on transient registry errors, and auditable across the full pipeline including the deploy step. The same flows can pair Docker with <a href='/plugins/plugin-ansible'>Ansible</a> for host configuration, with <a href='/orchestration/terraform'>Terraform</a> for the underlying infrastructure, and with the broader <a href='/infra-automation'>infrastructure automation</a> patterns Kestra supports."
   - question: "Does Kestra replace Jenkins, GitHub Actions, or GitLab CI?"
     answer: "It can, but it doesn't have to. Many teams start by adding Kestra above an existing CI: GitHub Actions builds the image and posts the digest, Kestra picks it up via webhook, runs Trivy + Cosign, pauses for approval, and triggers the Kubernetes rollout against the signed digest. When the team is ready, the build itself can move into Kestra with <code>docker.Build</code>."
   - question: "How does the short-lived registry token pattern work?"

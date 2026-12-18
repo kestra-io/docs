@@ -256,7 +256,7 @@ comparison:
         - "Webhook only"
         - "Manual"
     - feature: "Approval gate between waves"
-      kestra: "✓ Native Pause + resume, named reviewer logged"
+      kestra: "✓ Native approval task, named reviewer logged"
       values:
         - "Not native"
         - "Not native"

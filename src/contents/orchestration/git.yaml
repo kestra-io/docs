@@ -87,7 +87,7 @@ useCases:
         - node: "human gate"
           label: "review and approve"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "apply"
           label: "dryRun: false"
           pluginClass: "io.kestra.plugin.git.PushFlows"
@@ -96,7 +96,7 @@ useCases:
           pluginClass: "io.kestra.plugin.notifications.slack.SlackIncomingWebhook"
       items:
         - title: "dryRun before any commit"
-          description: "The first PushFlows runs in plan-only mode. No commit lands until the reviewer resumes the flow."
+          description: "The first PushFlows runs in plan-only mode. No commit lands until the reviewer approves."
         - title: "Per-artifact granularity"
           description: "Run PushFlows, PushNamespaceFiles, PushDashboards in parallel for the same namespace, each landing in its own _flows / _files / _dashboards subdirectory."
         - title: "Commit URL flows forward"
@@ -132,7 +132,7 @@ useCases:
     - badge: "Promotion"
       badgeIcon: "mdi:earth"
       title: "Promote orchestrator state from staging to prod through Git"
-      description: "A release flow in staging-Kestra runs TenantSync with sourceOfTruth: KESTRA, dryRun: true. The diff lands and Slack posts the link. After human approval (Pause + reviewer), the same task re-runs with dryRun: false to commit the staging state to a release branch. A second flow in prod-Kestra runs TenantSync with sourceOfTruth: GIT and protectedNamespaces: [prod-finance, prod-compliance] to safely apply. The entire platform state moves through Git, gated, audited, reversible."
+      description: "A release flow in staging-Kestra runs TenantSync with sourceOfTruth: KESTRA, dryRun: true. The diff lands and Slack posts the link. After human approval (Approval task), the same task re-runs with dryRun: false to commit the staging state to a release branch. A second flow in prod-Kestra runs TenantSync with sourceOfTruth: GIT and protectedNamespaces: [prod-finance, prod-compliance] to safely apply. The entire platform state moves through Git, gated, audited, reversible."
       flow:
         - node: "release trigger"
           label: "manual or schedule"
@@ -143,7 +143,7 @@ useCases:
         - node: "review"
           label: "named reviewer"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "commit staging"
           label: "TenantSync KESTRA, apply"
           pluginClass: "io.kestra.plugin.git.TenantSync"
@@ -179,7 +179,7 @@ blueprints:
     - name: "Continuous export with dryRun review"
       blueprintId: "git-push-flows-dryrun-review"
       title: "Export Kestra to Git every hour, dryRun first, apply after review"
-      description: "Hourly PushFlows in dryRun mode computes the diff. The diff goes to Slack for review. A Pause task waits for human approval. On resume, the same task re-runs with dryRun: false and commits. Every Kestra change ends up in Git with attributable authorship."
+      description: "Hourly PushFlows in dryRun mode computes the diff. The diff goes to Slack for review. An Approval task waits for a reviewer. Once approved, the same task re-runs with dryRun: false and commits. Every Kestra change ends up in Git with attributable authorship."
     - name: "Clone external repo at runtime, run dbt against it"
       blueprintId: "dbt-git-docker-duckdb"
       title: "Pin a dbt project ref per execution, no container rebuild"
@@ -260,7 +260,7 @@ faq:
   - question: "How does Kestra handle conflicts between Git and Kestra?"
     answer: "The sourceOfTruth setting decides. With sourceOfTruth: GIT, the Git branch wins: Kestra reconciles to match the branch, deleting flows not in Git unless their namespace is in protectedNamespaces. With sourceOfTruth: KESTRA, Kestra wins and the next push overwrites the Git branch. To avoid both ends drifting independently, pick one direction and stick with it per namespace. Many teams pick GIT for prod and KESTRA for dev."
   - question: "Can I review changes before they land in Git or in Kestra?"
-    answer: "Yes, every push and sync task has dryRun: true. The task computes the full diff and writes it to internal storage as an ion file without applying anything. Plug into a review workflow: dryRun runs on schedule, posts the diff to Slack or attaches it to an auto-opened PR, a Pause task waits for human approval, then the same task re-runs with dryRun: false to apply."
+    answer: "Yes, every push and sync task has dryRun: true. The task computes the full diff and writes it to internal storage as an ion file without applying anything. Plug into a review workflow: dryRun runs on schedule, posts the diff to Slack or attaches it to an auto-opened PR, an <a href='/docs/workflow-components/approvals'>Approval task</a> waits for a reviewer, then the same task re-runs with dryRun: false to apply."
   - question: "Can git.Clone pull from private repos?"
     answer: "Yes, via either HTTPS with username + password (personal access token) or SSH with privateKey + passphrase. The credentials go through Kestra's secrets backend. cloneSubmodules: true pulls nested submodules using the same credentials when the submodule URL is on the same provider, or matching credentials in the worker's SSH config."
   - question: "Is the Git plugin Enterprise-only?"

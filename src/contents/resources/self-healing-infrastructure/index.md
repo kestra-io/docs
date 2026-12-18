@@ -280,7 +280,7 @@ For a variant that takes the target from webhook query parameters and reports su
 -   **Untrusted input:** alert labels arrive in an HTTP request. They are compared against the allowlist and passed as API arguments, never interpolated into a shell command.
 -   **One remediation at a time:** by default, a trigger starts no new execution while its previous one is still running (`allowConcurrent: false`), so a flapping alert cannot stack restarts. If several workloads must be remediated in parallel, enable `allowConcurrent` and cap the flow with a [concurrency limit](/docs/workflow-components/concurrency).
 -   **Verification before success:** the execution succeeds only when the health endpoint answers, not when the restart command returns.
--   **Human approval where it matters:** for production targets, add a [pause and resume](/docs/how-to-guides/pause-resume) step before the fix. In Kestra 2.0, [Cases](/blogs/kestra-2-0-cases-incident-management) can also group the failing executions of an incident and attach remediation flows as one-click actions, with the approval and audit trail on the same record.
+-   **Human approval where it matters:** for production targets, add an [`Approval` task](/docs/workflow-components/approvals) before the fix. In Kestra 2.0, [Cases](/blogs/kestra-2-0-cases-incident-management) can also group the failing executions of an incident and attach remediation flows as one-click actions, with the approval and audit trail on the same record.
 
 ## Real-world use cases for autonomous remediation
 

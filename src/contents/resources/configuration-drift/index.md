@@ -160,9 +160,8 @@ tasks:
           {"text": "Configuration drift detected (Terraform drift: {{ outputs.terraform_drift_check.vars.drift }}, Ansible changes: {{ outputs.ansible_drift_check.vars.changed }}). Remediation is paused for approval: execution {{ execution.id }}."}
 
       - id: approve_remediation
-        type: io.kestra.plugin.core.flow.Pause
-        pauseDuration: PT8H
-        behavior: CANCEL
+        type: io.kestra.plugin.core.flow.Approval
+        timeout: PT8H
 
       - id: remediate
         type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -184,7 +183,7 @@ tasks:
 A few things are worth noticing:
 - **Check mode first:** `terraform plan -refresh-only -detailed-exitcode` and `ansible-playbook --check --diff` only report what differs. Each check publishes its result as an output (`drift`, `changed`), so the `If` condition reads a value instead of guessing from logs.
 - **Errors stay errors:** a Terraform exit code of 1 still fails the task, and `set -o pipefail` makes a failed or unreachable Ansible run fail its task instead of reporting `changed: 0`, so a broken check never looks like "no drift".
-- **Human approval before any change:** the `Pause` task holds the run for up to eight hours. A team member reviews the diff in the execution logs and resumes; with no answer, the execution is cancelled and nothing is changed.
+- **Human approval before any change:** the [`Approval` task](/docs/workflow-components/approvals) holds the run for up to eight hours. A team member reviews the diff in the execution logs, then approves or denies. On a denial, or with no answer, the execution is cancelled and nothing is changed.
 - **Terraform remediation left out on purpose:** reverting cloud drift with `terraform apply` can destroy manual fixes, so this example only reapplies the Ansible baseline. The Terraform drift guide linked above covers when to apply and when to import the change into code.
 - **One history:** every check, approval, and remediation is recorded in the same execution, which is the audit trail compliance teams ask for.
 

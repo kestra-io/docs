@@ -154,7 +154,7 @@ By using a central control plane for [infrastructure automation](/infra-automati
 
 One of the most critical ITGC domains is change management. A flawed change can cause outages and security breaches. The following Kestra workflow demonstrates how to automate a change management process with a human-in-the-loop approval, ensuring segregation of duties and creating a complete audit trail.
 
-In this scenario, the ITSM tool (ServiceNow or Jira) calls a webhook when a change request is ready for implementation. The workflow notifies the approver group in Slack and pauses. A reviewer resumes it from the Kestra UI with a decision and the ticket reference. The change runs only if it was approved and the approver is not the person who requested it.
+In this scenario, the ITSM tool (ServiceNow or Jira) calls a webhook when a change request is ready for implementation. The workflow notifies the approver group in Slack and pauses. A reviewer approves or denies the change in the Kestra UI and enters the ticket reference. The change runs only if it was approved and the approver is not the person who requested it.
 
 ```yaml
 id: itgc-change-management-approval
@@ -175,26 +175,24 @@ tasks:
       }
 
   - id: wait-for-approval
-    type: io.kestra.plugin.core.flow.Pause
-    onResume:
-      - id: approved
-        type: BOOL
-        defaults: false
-        description: Approve this change?
+    type: io.kestra.plugin.core.flow.Approval
+    commentRequired: ON_DENY
+    denyBehavior: FAIL
+    inputs:
       - id: ticket_ref
         type: STRING
         description: ITSM ticket reference for this change.
-
-  - id: enforce-approval
-    type: io.kestra.plugin.core.flow.If
-    condition: "{{ outputs['wait-for-approval'].onResume.approved and outputs['wait-for-approval'].resumed.by != trigger.body.requestedBy }}"
-    then:
+    onApprove:
+      - id: block-self-approval
+        type: io.kestra.plugin.core.execution.Fail
+        condition: "{{ outputs['wait-for-approval'].by == trigger.body.requestedBy }}"
+        errorMessage: "Change {{ trigger.body.ticketId }} not implemented: approved by the requester."
       - id: execute-change
         type: io.kestra.plugin.scripts.shell.Commands
         namespaceFiles:
           enabled: true
         commands:
-          - ./deploy-change.sh "{{ outputs['wait-for-approval'].onResume.ticket_ref }}"
+          - ./deploy-change.sh "{{ outputs['wait-for-approval'].inputs.ticket_ref }}"
       - id: record-in-itsm
         type: io.kestra.plugin.core.http.Request
         method: POST
@@ -202,19 +200,15 @@ tasks:
         headers:
           Authorization: "Bearer {{ secret('ITSM_API_TOKEN') }}"
           Content-Type: application/json
-        body: "{{ {'note': 'Implemented by Kestra execution ' ~ execution.id ~ ', approved by ' ~ outputs['wait-for-approval'].resumed.by} | toJson }}"
-    else:
-      - id: block-change
-        type: io.kestra.plugin.core.execution.Fail
-        errorMessage: "Change {{ trigger.body.ticketId }} not implemented: rejected, or approved by the requester."
+        body: "{{ {'note': 'Implemented by Kestra execution ' ~ execution.id ~ ', approved by ' ~ outputs['wait-for-approval'].by} | toJson }}"
 ```
 
 The comparison between the requester and the approver assumes both systems identify people the same way, for example by corporate email through single sign-on.
 
 A few things are worth noticing in this workflow:
-- **Audit Trail:** Kestra's execution history records every step: the trigger payload (who requested the change), the `Pause` outputs (`resumed.by` holds who approved it, with the decision and ticket reference), and the logs of the change script.
-- **Human-in-the-Loop:** The [`Pause` task](/docs/how-to-guides/pause-resume) stops the workflow until a human provides input, creating a formal gate for manual approvals while keeping the entire process within an auditable, automated context.
-- **Segregation of Duties (SoD):** The `If` condition runs the change only when it was approved and the approver differs from the requester; otherwise the `Fail` task stops the execution, so a blocked change is visible as a failed run.
+- **Audit Trail:** Kestra's execution history records every step: the trigger payload (who requested the change), the `Approval` outputs (`by` holds who reviewed it, with the decision, comment, and ticket reference), and the logs of the change script.
+- **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) stops the workflow until a human approves or denies the change, creating a formal gate for manual approvals while keeping the entire process within an auditable, automated context.
+- **Segregation of Duties (SoD):** The `Fail` task stops the execution when the approver is also the requester, and `denyBehavior: FAIL` does the same for a denied change, so a blocked change is visible as a failed run. In the Enterprise Edition, `assignment` also restricts who can review the request.
 - **Integration:** The workflow starts from a [webhook](/docs/workflow-components/triggers/webhook-trigger) and writes the outcome back to the ITSM ticket, so the change record stays complete in both systems.
 
 ## Where strong ITGCs pay off

@@ -19,7 +19,7 @@ faq:
   - question: "What does the migration cost, and when does it pay back?"
     answer: 'The migration is the investment, and the vRA and vRO renewal you do not sign is what pays it back. The licence you have already paid is sunk, so the saving starts at the renewal date rather than at cutover. The <a href="/resources/migration/vra/payback">payback calculator</a> works out both sides from your own counts, rates and renewal date.'
   - question: "Does the ServiceNow catalog have to move?"
-    answer: 'No, and most teams keep it. Where the catalog lives is one of the two decisions that shape the target architecture. If the ITSM keeps the catalog, each item calls a Kestra flow and approvals stay where they are. If the catalog moves to Kestra Apps, approvals become a Pause task, a named approver step or a Case. Both are valid, and one large public-sector customer was mandated to keep the catalog in ServiceNow by decision of the CIO. See <a href="#section-3-1-2">3.1.2</a>.'
+    answer: 'No, and most teams keep it. Where the catalog lives is one of the two decisions that shape the target architecture. If the ITSM keeps the catalog, each item calls a Kestra flow and approvals stay where they are. If the catalog moves to Kestra Apps, approvals become an Approval task, with named approvers in the Enterprise Edition, or a Case. Both are valid, and one large public-sector customer was mandated to keep the catalog in ServiceNow by decision of the CIO. See <a href="#section-3-1-2">3.1.2</a>.'
   - question: "Can Kestra run air-gapped and across segmented network zones?"
     answer: 'Yes. Kestra is self-hosted, and Kestra 2.0 separates the control plane from the data plane, with workers connecting outbound over gRPC and mTLS. One EU federal agency runs fully air-gapped with no outbound connectivity. A Fortune 500 manufacturer whose security policy prohibited a control plane from spanning security zones deployed five separate control planes, four across its OT environments and one for IT. The <a href="#appendix-b">deployment options handout</a> covers the details.'
   - question: "Is there a tool that converts vRO workflows automatically?"
@@ -313,7 +313,7 @@ This is an important architectural question, and it goes beyond a list of featur
 
 Both options are valid, and Kestra supports whatever suits you or may be an internal mandate. For example, for a large public-sector customer, they were mandated to keep the catalog in ServiceNow by decision of the CIO.
 
-Keep in mind that approvals travel with the catalog. If the catalog stays in the ITSM, the approval step stays there and Kestra receives the approved request. If the catalog moves to Kestra, approvals become a Pause task for a simple gate, a named approver step for a named approver, or a Case for anything that needs an owner, watchers and an SLA of its own. Entitlements and project scoping become namespaces, tenants and roles, which is design work rather than translation, and a good moment to ask whether the existing entitlement model deserves to be carried forward as it is.
+Keep in mind that approvals travel with the catalog. If the catalog stays in the ITSM, the approval step stays there and Kestra receives the approved request. If the catalog moves to Kestra, approvals become an [Approval task](/docs/workflow-components/approvals) for a simple gate, the same task assigned to named users or groups in the Enterprise Edition, or a Case for anything that needs an owner, watchers and an SLA of its own. Entitlements and project scoping become namespaces, tenants and roles, which is design work rather than translation, and a good moment to ask whether the existing entitlement model deserves to be carried forward as it is.
 
 The default verdict for this part is integrate, since for teams with an established ITSM portal it is the lowest-change starting point. Most of our customers keep their ITSM as part of leaving vRA, with the catalog, approvals and request history staying there and the orchestration behind each request moving to Kestra.
 
@@ -511,7 +511,7 @@ Those decisions usually produce one of two target architectures. They differ in 
 | Part | Where it lives in Example 2 |
 | --- | --- |
 | Catalog and request forms | Kestra Apps |
-| Approvals | Kestra (Pause, a named approver step, or Cases) |
+| Approvals | Kestra (Approval task, or Cases) |
 | Request history | Kestra executions |
 | Inventory of what was provisioned | Kestra Assets, with the CMDB updated from flows if one is kept |
 | Resource actions | Kestra flows, attached to the asset |

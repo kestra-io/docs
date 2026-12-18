@@ -14,7 +14,7 @@ faq:
   - question: "Why is Human-in-the-Loop essential for AI agents in production?"
     answer: "AI agents can draft responses, classify requests, and prepare actions, but in regulated or high-stakes contexts, an irreversible action (sending a customer email, approving a transaction, provisioning infrastructure) needs explicit human sign-off. HITL provides the approval gate that lets teams deploy agents to production without giving them unsupervised authority, and creates an audit trail of who approved what."
   - question: "How do you implement Human-in-the-Loop in an automated workflow?"
-    answer: "A HITL gate typically has four parts: a notification to the reviewer (Slack, Teams, email), a pause step that halts execution until an external decision arrives, a structured way to capture the decision (approve/reject with a reason), and conditional branching based on that decision. In Kestra, this is a declarative Pause task resumed via the UI, API, or a webhook, with the human decision recorded in the execution logs."
+    answer: "A HITL gate typically has four parts: a notification to the reviewer (Slack, Teams, email), a pause step that halts execution until an external decision arrives, a structured way to capture the decision (approve/reject with a reason), and conditional branching based on that decision. In Kestra, the Approval task covers all four: it can notify the reviewer, pauses the execution, records the decision and comment sent from the UI or API, and runs a different branch for each answer."
   - question: "What are common applications of Human-in-the-Loop systems?"
     answer: "Common HITL applications include reviewing AI agent outputs before they reach customers, fraud detection and transaction approvals, document and identity validation, data labeling for model training, content moderation, and infrastructure provisioning with approval gates. HITL is essential wherever stakes, ambiguity, or regulation require human judgment."
   - question: "What is the '30% rule' for AI?"
@@ -66,7 +66,7 @@ This entire sequence—pause, decision, and outcome—must be logged in the work
 
 ## Orchestrating Human-in-the-Loop Workflows with Kestra
 
-Kestra implements HITL patterns declaratively using the `Pause` task. This allows you to build complex approval gates directly into your YAML workflows without custom code. The engine handles the state management, notifications, and capturing of the human response.
+Kestra implements HITL patterns declaratively using the [`Approval` task](/docs/workflow-components/approvals). This allows you to build complex approval gates directly into your YAML workflows without custom code. The engine handles the state management, notifications, and capturing of the human response.
 
 Consider a fraud detection workflow. It ingests transactions, uses a Python script to apply a risk model, and if a transaction is flagged, it pauses for a human analyst's review before proceeding.
 
@@ -77,74 +77,64 @@ namespace: company.team.finance
 tasks:
   - id: fetch_transactions
     type: io.kestra.plugin.jdbc.postgresql.Query
-    sql: "SELECT * FROM transactions WHERE status = 'pending';"
-    store: true
+    url: "{{ secret('POSTGRES_URL') }}"
+    username: "{{ secret('POSTGRES_USER') }}"
+    password: "{{ secret('POSTGRES_PASSWORD') }}"
+    sql: "SELECT transaction_id, amount FROM transactions WHERE status = 'pending';"
+    fetchType: FETCH
 
   - id: flag_for_review
     type: io.kestra.plugin.scripts.python.Script
-    runner: DOCKER
-    docker:
-      image: python:slim
+    dependencies:
+      - kestra
+    env:
+      TRANSACTIONS: "{{ outputs.fetch_transactions.rows | toJson }}"
     script: |
       import json
+      import os
       from kestra import Kestra
-      
-      data = Kestra.get_storage_object("{{ outputs.fetch_transactions.uri }}")
-      transactions = [json.loads(line) for line in data.splitlines()]
-      
-      flagged = []
-      for t in transactions:
-        # Dummy fraud logic: flag any transaction over 1000
-        if t['amount'] > 1000:
-          flagged.append(t['transaction_id'])
-      
-      Kestra.outputs({'flagged_ids': flagged})
+
+      transactions = json.loads(os.environ["TRANSACTIONS"])
+      # Dummy fraud logic: flag any transaction over 1000
+      flagged = [t["transaction_id"] for t in transactions if float(t["amount"]) > 1000]
+      Kestra.outputs({"flagged_ids": flagged})
 
   - id: check_if_flagged
     type: io.kestra.plugin.core.flow.If
     condition: "{{ outputs.flag_for_review.vars.flagged_ids | length > 0 }}"
     then:
-      - id: notify_reviewer
-        type: io.kestra.plugin.core.http.Request
-        uri: "{{ secret('SLACK_WEBHOOK_URL') }}"
-        method: POST
-        body: |
-          {
-            "text": "Fraud review required for transactions: {{ outputs.flag_for_review.vars.flagged_ids }}. Please review at {{ flow.uri }}/executions/{{ execution.id }}"
-          }
-
       - id: human_review
-        type: io.kestra.plugin.core.flow.Pause
-        onResume:
-          - id: decision
-            type: STRING
-            name: decision
-            defaults: "approve"
-            validations:
-              - NotBlank
-              - Enum(values=['approve', 'reject'])
-          - id: reason
-            type: STRING
-            name: reason
-            defaults: "Approved per policy"
-
-      - id: process_decision
-        type: io.kestra.plugin.core.flow.If
-        condition: "{{ outputs.human_review.onResume.decision == 'approve' }}"
-        then:
+        type: io.kestra.plugin.core.flow.Approval
+        commentRequired: ALWAYS
+        onWait:
+          - id: notify_reviewer
+            type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+            url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+            messageText: "Fraud review required for transactions {{ outputs.flag_for_review.vars.flagged_ids | join(', ') }}: {{ outputs.human_review.url }}"
+        onApprove:
           - id: approve_transactions
             type: io.kestra.plugin.jdbc.postgresql.Query
-            sql: "UPDATE transactions SET status = 'approved', review_notes = '{{ outputs.human_review.onResume.reason }}' WHERE transaction_id IN ({{ outputs.flag_for_review.vars.flagged_ids | join(', ') }});"
-        else:
+            url: "{{ secret('POSTGRES_URL') }}"
+            username: "{{ secret('POSTGRES_USER') }}"
+            password: "{{ secret('POSTGRES_PASSWORD') }}"
+            sql: "UPDATE transactions SET status = 'approved', review_notes = :comment WHERE transaction_id IN ({{ outputs.flag_for_review.vars.flagged_ids | join(', ') }});"
+            parameters:
+              comment: "{{ outputs.human_review.comment }}"
+        onDeny:
           - id: reject_transactions
             type: io.kestra.plugin.jdbc.postgresql.Query
-            sql: "UPDATE transactions SET status = 'rejected', review_notes = '{{ outputs.human_review.onResume.reason }}' WHERE transaction_id IN ({{ outputs.flag_for_review.vars.flagged_ids | join(', ') }});"
+            url: "{{ secret('POSTGRES_URL') }}"
+            username: "{{ secret('POSTGRES_USER') }}"
+            password: "{{ secret('POSTGRES_PASSWORD') }}"
+            sql: "UPDATE transactions SET status = 'rejected', review_notes = :comment WHERE transaction_id IN ({{ outputs.flag_for_review.vars.flagged_ids | join(', ') }});"
+            parameters:
+              comment: "{{ outputs.human_review.comment }}"
 ```
 
 What's worth noticing in this flow:
-*   **Declarative Pause:** The `human_review` task is a simple `Pause` task. By default, it has no timeout and will wait indefinitely until action is taken.
-*   **Structured Decision Capture:** The `onResume` property defines a form that appears in the Kestra UI when a user resumes the flow. This captures a structured decision (`approve` or `reject`) and a free-text `reason`, which become auditable outputs.
-*   **Conditional Branching:** The `process_decision` task uses a simple `If` condition to check the output from the pause task (`{{ outputs.human_review.onResume.decision }}`) and route the flow accordingly.
+*   **Declarative Approval:** The `human_review` task notifies the reviewer through `onWait`, then pauses the execution. By default, it has no timeout and waits until someone approves or denies it.
+*   **Structured Decision Capture:** The review dialog in the Kestra UI has one button per decision and a comment field, which `commentRequired: ALWAYS` makes mandatory. The decision, the reviewer, the time, and the comment become auditable outputs.
+*   **Conditional Branching:** Kestra runs `onApprove` or `onDeny` depending on the decision, with no separate condition to write. After a denial, the execution is cancelled by default.
 *   **Unified View:** An analyst can see all workflows pending their approval directly in the Kestra UI, alongside all other running and completed data pipelines.
 
 ## HITL for AI Agents
@@ -153,9 +143,9 @@ The principles of HITL are even more critical for the new generation of AI agent
 
 The common pattern for [production-ready AI agents](/blogs/orchestrate-ai-agents-kestra) is: agent classifies/drafts → human approves → workflow executes. The HITL gate converts a powerful but unsupervised agent demo into a reliable, auditable production system.
 
-This pattern can be applied with fine granularity. Using a `ForEach` task, a workflow can process a batch of items, and only those flagged by an agent will trigger a `Pause` for review. The rest flow through automatically, ensuring human attention is focused only where it's needed.
+This pattern can be applied with fine granularity. Using a `Loop` task, a workflow can process a batch of items, and only those flagged by an agent will trigger an `Approval` for review. The rest flow through automatically, ensuring human attention is focused only where it's needed.
 
-Modern orchestration platforms also allow reviewers to submit their decisions via webhooks. This means an approval can be triggered from a button in a Slack message, a custom internal application, or any tool that can make an HTTP request, allowing reviewers to stay in their native tools without opening the orchestrator's UI.
+Modern orchestration platforms also allow reviewers to submit their decisions through an API. This means an approval can be sent from a button in a Slack message, a custom internal application, or any tool that can make an HTTP request, allowing reviewers to stay in their native tools without opening the orchestrator's UI.
 
 ## Common Applications of Human-in-the-Loop Across Domains
 
@@ -173,6 +163,5 @@ HITL is not just for fraud detection. The pattern is fundamental across any doma
 *   [Add Human-in-the-Loop Approvals to Automated Workflows](/docs/workflow-components/approvals)
 *   [Blueprint: Human-in-the-Loop Product Ordering](/blueprints/product-order-approval-hitl)
 *   [Blueprint: Business Processes workflow example](/blueprints/business-processes)
-*   [How to Pause and Resume Flows in Kestra](/docs/how-to-guides/pause-resume)
 *   [AI-Native Orchestration Platforms: Tools & Comparison](/resources/ai/ai-native-orchestration-platform)
 *   [Orchestrate Your Entire Infrastructure from One Control Plane](/infra-automation)
