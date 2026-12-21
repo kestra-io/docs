@@ -711,8 +711,12 @@
         background: var(--ks-background-tag-success);
 
         &.low {
-            color: var(--ks-content-alert-danger);
+            color: var(--red-500);
             background: var(--ks-background-alert-danger);
+        }
+
+        html.dark &.low {
+            color: var(--ks-content-alert-danger);
         }
     }
 
