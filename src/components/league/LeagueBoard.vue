@@ -4,161 +4,110 @@
             <div class="rails">
                 <div class="tabs-band">
                     <Tabs
-                        v-model="period"
-                        :categories="PERIODS"
+                        v-model="selected"
+                        :categories="VIEWS"
                         root-href="/community/league#"
                     />
-                    <div class="band-actions">
+                    <form class="band-actions" method="get" action="/community/league">
+                        <input
+                            v-for="[name, value] in kept"
+                            :key="name"
+                            type="hidden"
+                            :name="name"
+                            :value="value"
+                        />
                         <label class="search">
                             <Magnify class="search-icon" />
                             <input
-                                v-model="query"
+                                name="q"
+                                :value="query.q"
                                 type="search"
+                                maxlength="39"
+                                pattern="[A-Za-z0-9\-]*"
                                 placeholder="Find a GitHub handle"
                                 aria-label="Find a GitHub handle"
                             />
                         </label>
-                    </div>
+                    </form>
                 </div>
 
                 <div class="board">
                     <div class="table-col">
                         <div class="league-chips" role="group" aria-label="Filter by league">
-                            <button
-                                type="button"
+                            <a
                                 class="chip"
-                                :class="{ active: !league }"
-                                :aria-pressed="!league"
-                                @click="league = null"
+                                :class="{ active: !query.league }"
+                                :href="href({ league: undefined })"
                             >
                                 All
-                            </button>
-                            <button
+                            </a>
+                            <a
                                 v-for="tier in tiers"
                                 :key="tier.name"
-                                type="button"
                                 class="chip"
-                                :class="{ active: league === tier.name }"
-                                :aria-pressed="league === tier.name"
-                                @click="
-                                    league =
-                                        league === tier.name ? null : tier.name
-                                "
+                                :class="{ active: query.league === tier.name }"
+                                :href="leagueHref(tier.name)"
                             >
                                 <LeagueIcon :league="tier.name" :size="18" />
                                 {{ tier.name }}
                                 <span class="chip-count">{{
                                     formatNumber(counts[tier.name] ?? 0)
                                 }}</span>
-                            </button>
+                            </a>
                         </div>
                         <div class="table-meta">
                             <span
-                                >{{ formatNumber(rows.length) }}
+                                >{{ formatNumber(data.total) }}
                                 {{
-                                    rows.length === 1
+                                    data.total === 1
                                         ? "contributor"
                                         : "contributors"
                                 }}</span
                             >
                             <span>{{ periodNote }}</span>
                         </div>
-                        <div v-if="shown.length" class="table-scroll">
+                        <div v-if="data.standings.length" class="table-scroll">
                             <table>
                                 <thead>
                                     <tr>
                                         <th class="rank">#</th>
-                                        <th class="contributor">
-                                            <button
-                                                type="button"
-                                                class="sort"
-                                                :class="{
-                                                    on: sortKey === 'login',
-                                                }"
-                                                @click="sortBy('login')"
-                                            >
-                                                Contributor<span class="arr">{{
-                                                    arrow("login")
-                                                }}</span>
-                                            </button>
-                                        </th>
-                                        <th class="hide-md">League</th>
-                                        <th class="num hide-sm">
-                                            <button
-                                                type="button"
-                                                class="sort"
-                                                :class="{
-                                                    on: sortKey === 'merged',
-                                                }"
-                                                @click="sortBy('merged')"
-                                            >
-                                                Merged<span class="arr">{{
-                                                    arrow("merged")
-                                                }}</span>
-                                            </button>
-                                        </th>
-                                        <th
-                                            v-if="period !== 'season'"
-                                            class="num hide-lg"
+                                        <template
+                                            v-for="column in COLUMNS"
+                                            :key="column.label"
                                         >
-                                            <button
-                                                type="button"
-                                                class="sort"
-                                                :class="{
-                                                    on: sortKey === 'rate',
-                                                }"
-                                                @click="sortBy('rate')"
+                                            <th
+                                                v-if="!column.key"
+                                                :class="column.cls"
                                             >
-                                                Merge rate<span class="arr">{{
-                                                    arrow("rate")
-                                                }}</span>
-                                            </button>
-                                        </th>
-                                        <th class="num hide-lg">
-                                            <button
-                                                type="button"
-                                                class="sort"
-                                                :class="{
-                                                    on: sortKey === 'repos',
-                                                }"
-                                                @click="sortBy('repos')"
-                                            >
-                                                Repos<span class="arr">{{
-                                                    arrow("repos")
-                                                }}</span>
-                                            </button>
-                                        </th>
-                                        <th class="num">
-                                            <button
-                                                type="button"
-                                                class="sort"
-                                                :class="{
-                                                    on: sortKey === 'xp',
-                                                }"
-                                                @click="sortBy('xp')"
-                                            >
-                                                XP<span class="arr">{{
-                                                    arrow("xp")
-                                                }}</span>
-                                            </button>
-                                        </th>
-                                        <th
-                                            v-if="period === 'month'"
-                                            class="num hide-md"
-                                        >
-                                            Trend
-                                        </th>
+                                                {{ column.label }}
+                                            </th>
+                                            <th v-else :class="column.cls">
+                                                <a
+                                                    class="sort"
+                                                    :class="{
+                                                        on: sort === column.key,
+                                                    }"
+                                                    :href="sortHref(column.key)"
+                                                    rel="nofollow"
+                                                >
+                                                    {{ column.label
+                                                    }}<span class="arr">{{
+                                                        arrow(column.key)
+                                                    }}</span>
+                                                </a>
+                                            </th>
+                                        </template>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr
-                                        v-for="row in shown"
+                                        v-for="row in data.standings"
                                         :key="row.login"
                                         @click="openProfile($event, row.login)"
                                     >
                                         <td
                                             class="rank"
-                                            :class="{ top: position(row) <= 3 }"
+                                            :class="{ top: (position(row) ?? 99) <= 3 }"
                                         >
                                             {{ position(row) }}
                                         </td>
@@ -198,10 +147,7 @@
                                         <td class="num hide-sm">
                                             {{ formatNumber(row.merged) }}
                                         </td>
-                                        <td
-                                            v-if="period !== 'season'"
-                                            class="num hide-lg"
-                                        >
+                                        <td class="num hide-lg">
                                             <span
                                                 class="rate"
                                                 :class="{
@@ -226,42 +172,38 @@
                                                 :text="formatNumber(row.xp)"
                                             />
                                         </td>
-                                        <td
-                                            v-if="period === 'month'"
-                                            class="num hide-md"
-                                        >
-                                            <NewTag v-if="trend(row).cls === 'new'" />
-                                            <span
-                                                v-else
-                                                class="trend"
-                                                :class="trend(row).cls"
-                                                >{{ trend(row).label }}</span
-                                            >
-                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                         <p v-else class="empty">
                             {{
-                                query
-                                    ? `No contributor matches “${query}” in this view.`
+                                query.q
+                                    ? `No contributor matches “${query.q}” in this view.`
                                     : "Nobody in this league has scored yet."
                             }}
                         </p>
                         <div class="table-foot">
-                            <button
-                                v-if="rows.length > limit"
-                                type="button"
-                                class="more"
-                                @click="limit += PAGE"
-                            >
-                                Show
-                                {{ Math.min(PAGE, rows.length - limit) }} more
-                            </button>
+                            <nav v-if="pages > 1" class="pager" aria-label="Pages">
+                                <a
+                                    v-if="page > 1"
+                                    class="more"
+                                    rel="prev"
+                                    :href="href({ page: page - 1 })"
+                                    >Previous</a
+                                >
+                                <span>Page {{ page }} of {{ pages }}</span>
+                                <a
+                                    v-if="page < pages"
+                                    class="more"
+                                    rel="next"
+                                    :href="href({ page: page + 1 })"
+                                    >Next</a
+                                >
+                            </nav>
                             <span
                                 >Merged work only · Data as of
-                                {{ shortDate(data.generated_for) }}, updated
+                                {{ shortDate(data.generatedFor) }}, updated
                                 twice a day</span
                             >
                         </div>
@@ -272,31 +214,23 @@
                             <div class="rail-block rail-leagues">
                                 <div class="rail-head">
                                     <h2>Leagues</h2>
-                                    <button
-                                        v-if="league"
-                                        type="button"
+                                    <a
+                                        v-if="query.league"
                                         class="reset"
-                                        @click="league = null"
+                                        :href="href({ league: undefined })"
                                     >
                                         Show all
-                                    </button>
+                                    </a>
                                 </div>
                                 <ul class="trophies">
                                     <li v-for="tier in tiers" :key="tier.name">
-                                        <button
-                                            type="button"
+                                        <a
                                             class="trophy"
                                             :class="{
-                                                active: league === tier.name,
+                                                active: query.league === tier.name,
                                                 legend: tier.name === 'Legend',
                                             }"
-                                            :aria-pressed="league === tier.name"
-                                            @click="
-                                                league =
-                                                    league === tier.name
-                                                        ? null
-                                                        : tier.name
-                                            "
+                                            :href="leagueHref(tier.name)"
                                         >
                                             <LeagueIcon
                                                 :league="tier.name"
@@ -319,12 +253,12 @@
                                                     counts[tier.name] ?? 0,
                                                 )
                                             }}</span>
-                                        </button>
+                                        </a>
                                     </li>
                                 </ul>
                                 <p class="rail-note">
-                                    Your league is set by your XP over the last
-                                    12 months.
+                                    Your league is set by your XP over the
+                                    last 12 months.
                                 </p>
                                 <button
                                     type="button"
@@ -344,36 +278,6 @@
                                     Questions? Join our Slack
                                 </a>
                             </div>
-                            <div v-if="data.promoted.length" class="rail-block">
-                                <div class="rail-head">
-                                    <h2>Promoted in the last 30 days</h2>
-                                </div>
-                                <ul class="promoted">
-                                    <li
-                                        v-for="p in data.promoted.slice(0, 8)"
-                                        :key="p.login"
-                                    >
-                                        <span class="promo-avatar">
-                                            <img
-                                                :src="`https://avatars.githubusercontent.com/${p.login}?s=64`"
-                                                alt=""
-                                                width="28"
-                                                height="28"
-                                                loading="lazy"
-                                            />
-                                            <LeagueIcon
-                                                :league="p.league"
-                                                :size="16"
-                                            />
-                                        </span>
-                                        <a
-                                            :href="profileHref(p.login)"
-                                            >{{ p.login }}</a
-                                        >
-                                        <small>to {{ p.league }}</small>
-                                    </li>
-                                </ul>
-                            </div>
                         </div>
                     </aside>
                 </div>
@@ -383,133 +287,108 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, onMounted, ref, watch } from "vue"
+    import { computed, ref, watch } from "vue"
     import Magnify from "vue-material-design-icons/Magnify.vue"
     import Slack from "vue-material-design-icons/Slack.vue"
     import Tabs from "~/components/common/Tabs.vue"
     import LeagueIcon from "./LeagueIcon.vue"
     import PixelText from "./PixelText.vue"
-    import NewTag from "~/components/common/NewTag.vue"
     import {
+        boardHref,
+        boardQueryParams,
+        defaultDir,
         formatNumber,
+        isRolling,
+        PAGE_SIZE,
         profileHref,
+        ROLLING_PERIODS,
         shortDate,
+        type BoardQuery,
         type LeagueData,
         type LeagueName,
-        type Period,
+        type SortKey,
         type Standing,
     } from "./types"
 
-    const props = defineProps<{ data: LeagueData }>()
+    const props = defineProps<{
+        data: LeagueData
+        // The current season, like Q4 2026, named in its tab
+        seasonId: string
+        // season, 30d or 12m
+        view: string
+        // Filter, search, sort and page: the API applies them, the URL carries them
+        query: BoardQuery
+    }>()
 
-    const PAGE = 25
-    const PERIODS = new Map<Period, string>([
-        ["month", "Last 30 days"],
-        ["season", "Season"],
-        ["all", "12 months"],
+    const COLUMNS: { key: SortKey | null; label: string; cls: string }[] = [
+        { key: "login", label: "Contributor", cls: "contributor" },
+        { key: null, label: "League", cls: "hide-md" },
+        { key: "merged", label: "Merged", cls: "num hide-sm" },
+        { key: "rate", label: "Merge rate", cls: "num hide-lg" },
+        { key: "repos", label: "Repos", cls: "num hide-lg" },
+        { key: "xp", label: "XP", cls: "num" },
+    ]
+
+    const rolling = isRolling(props.view)
+    const VIEWS = new Map([
+        ["season", props.seasonId],
+        ["30d", ROLLING_PERIODS.get("30d")!],
+        ["12m", ROLLING_PERIODS.get("12m")!],
     ])
 
-    type SortKey = "login" | "merged" | "rate" | "repos" | "xp"
-
-    const period = ref<Period>("month")
-    const league = ref<LeagueName | null>(null)
-    const query = ref("")
-    const sortKey = ref<SortKey>("xp")
-    const sortDir = ref<"asc" | "desc">("desc")
-    const limit = ref(PAGE)
+    const selected = ref(props.view)
 
     const tiers = computed(() => props.data.leagues.slice().reverse())
 
-    const counts = computed(() =>
-        props.data.standings[period.value].reduce(
-            (acc, row) => ({ ...acc, [row.league]: (acc[row.league] ?? 0) + 1 }),
-            {} as Partial<Record<LeagueName, number>>,
-        ),
+    const counts = computed(() => props.data.leagueCounts)
+
+    const sort = computed<SortKey>(() => props.query.sort ?? "xp")
+    const dir = computed(() => props.query.dir ?? defaultDir(sort.value))
+    const page = computed(() => props.query.page ?? 1)
+    const pages = computed(() => Math.ceil(props.data.total / PAGE_SIZE))
+
+    // The board's own parameters, kept when the search form is sent
+    const kept = computed(() =>
+        Object.entries(boardQueryParams(props.view, { ...props.query, q: undefined, page: undefined })),
     )
 
-    const rows = computed(() => {
-        const q = query.value.trim().toLowerCase()
-        const dir = sortDir.value === "asc" ? 1 : -1
-        const key =
-            period.value === "season" && sortKey.value === "rate"
-                ? "xp"
-                : sortKey.value
-        return props.data.standings[period.value]
-            .filter(
-                (r) =>
-                    (!league.value || r.league === league.value) &&
-                    (!q || r.login.toLowerCase().includes(q)),
-            )
-            .sort((a, b) => {
-                if (key === "login")
-                    return (
-                        dir *
-                        a.login.localeCompare(b.login, "en", {
-                            sensitivity: "base",
-                        })
-                    )
-                const va = a[key]
-                const vb = b[key]
-                if (va == null || vb == null)
-                    return va == null ? (vb == null ? a.rank - b.rank : 1) : -1
-                return va === vb ? a.rank - b.rank : dir * (va - vb)
-            })
-    })
+    // A link to this board with something changed; a new filter starts again from the first page
+    const href = (change: BoardQuery) =>
+        boardHref(props.view, { ...props.query, page: undefined, ...change })
 
-    const shown = computed(() => rows.value.slice(0, limit.value))
+    const leagueHref = (name: LeagueName) =>
+        href({ league: props.query.league === name ? undefined : name })
+
+    const sortHref = (key: SortKey) =>
+        href(
+            key === sort.value
+                ? { sort: key, dir: dir.value === "asc" ? "desc" : "asc" }
+                : { sort: key, dir: defaultDir(key) },
+        )
+
+    const arrow = (key: SortKey) =>
+        sort.value !== key ? "↕" : dir.value === "asc" ? "↑" : "↓"
 
     const periodNote = computed(() => {
-        const { month, season } = props.data
-        if (period.value === "month")
-            return `${shortDate(month.start)} – ${shortDate(month.end)}, compared with the 30 days before`
-        if (period.value === "season")
-            return `Season ${season.id} · ${shortDate(season.start)} – ${shortDate(season.end)}`
-        return "Rolling 12 months, which also sets your league"
+        const { season } = props.data
+        const dates = `${shortDate(season.start)} – ${shortDate(season.end)}`
+        return rolling ? `${season.id} · ${dates}` : `Season ${season.id} · ${dates}`
     })
 
     const openProfile = (event: MouseEvent, login: string) => {
         if ((event.target as HTMLElement).closest("a, button")) return
         if (getSelection()?.toString()) return
-        const href = profileHref(login)
-        if (event.metaKey || event.ctrlKey) window.open(href, "_blank")
-        else window.location.assign(href)
+        const target = profileHref(login)
+        if (event.metaKey || event.ctrlKey) window.open(target, "_blank")
+        else window.location.assign(target)
     }
 
     const position = (row: Standing) =>
-        league.value ? row.league_rank : row.rank
+        props.query.league ? row.leagueRank : row.rank
 
-    const trend = (row: Standing) => {
-        const prev = league.value ? row.prev_league_rank : row.prev_rank
-        const pos = position(row)
-        if (prev == null) return { cls: "new", label: "new" }
-        if (prev > pos)
-            return {
-                cls: "up",
-                label: `▲ ${Math.min(prev - pos, 99)}${prev - pos > 99 ? "+" : ""}`,
-            }
-        if (prev < pos) return { cls: "down", label: `▼ ${pos - prev}` }
-        return { cls: "same", label: "=" }
-    }
-
-    const sortBy = (key: SortKey) => {
-        if (sortKey.value === key)
-            sortDir.value = sortDir.value === "asc" ? "desc" : "asc"
-        else {
-            sortKey.value = key
-            sortDir.value = key === "login" ? "asc" : "desc"
-        }
-    }
-
-    const arrow = (key: SortKey) =>
-        sortKey.value !== key ? "↕" : sortDir.value === "asc" ? "↑" : "↓"
-
-    watch([period, league, query], () => {
-        limit.value = PAGE
-    })
-
-    onMounted(() => {
-        const hash = window.location.hash.replace(/^#\/?/, "") as Period
-        if (PERIODS.has(hash)) period.value = hash
+    watch(selected, (id) => {
+        if (id === props.view) return
+        window.location.assign(boardHref(id, { league: props.query.league }))
     })
 </script>
 
@@ -646,6 +525,19 @@
         a {
             color: var(--ks-content-link);
         }
+    }
+
+    .pager {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .chip,
+    .trophy,
+    .more,
+    .reset {
+        text-decoration: none;
     }
 
     .more {
@@ -819,31 +711,18 @@
         background: var(--ks-background-tag-success);
 
         &.low {
-            color: var(--ks-content-alert-danger);
+            color: var(--red-500);
             background: var(--ks-background-alert-danger);
+        }
+
+        html.dark &.low {
+            color: var(--ks-content-alert-danger);
         }
     }
 
     .xp {
         font-weight: 600;
         color: var(--ks-content-link);
-    }
-
-    .trend {
-        font-family: $font-family-monospace;
-        font-size: 0.8125rem;
-
-        &.up {
-            color: var(--ks-content-alert-success);
-        }
-
-        &.down {
-            color: var(--ks-content-alert-danger);
-        }
-
-        &.same {
-            color: var(--ks-content-tertiary);
-        }
     }
 
     .empty {
@@ -907,17 +786,12 @@
         color: var(--ks-content-link);
     }
 
-    .trophies,
-    .promoted {
+    .trophies {
         display: grid;
         gap: 0.5rem;
         margin: 0;
         padding: 0;
         list-style: none;
-    }
-
-    .promoted {
-        gap: 0.75rem;
     }
 
     .trophy {
@@ -1046,44 +920,6 @@
         }
     }
 
-
-    .promoted li {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: $font-size-sm;
-
-        .promo-avatar {
-            position: relative;
-            flex: none;
-            width: 1.75rem;
-            height: 1.75rem;
-
-            img:not(.league-icon) {
-                display: block;
-                width: 100%;
-                height: 100%;
-                border-radius: 50%;
-                border: 1px solid var(--ks-border-primary);
-            }
-
-            :deep(.league-icon) {
-                position: absolute;
-                right: -0.375rem;
-                bottom: -0.25rem;
-            }
-        }
-
-        a {
-            font-weight: 600;
-            color: var(--ks-content-primary);
-        }
-
-        small {
-            margin-left: auto;
-            color: var(--ks-content-tertiary);
-        }
-    }
 
     .hide-md {
         @include media-breakpoint-down(md) {

@@ -8,7 +8,7 @@ import pro from "./assets/leagues/pro.svg?raw"
 import expert from "./assets/leagues/expert.svg?raw"
 import legend from "./assets/leagues/legend.svg?raw"
 import { pixelLayout, pixelSvg } from "./pixelFont"
-import { formatNumber, type LeagueData, type LeagueName, type Profile } from "./types"
+import { formatNumber, type LeagueName, type Standing } from "./types"
 
 export const CARD = { width: 1200, height: 630 }
 
@@ -113,7 +113,7 @@ const stat = (label: string, value: Node) =>
         value,
     ])
 
-export const renderShareCard = async (profile: Profile, data: LeagueData) => {
+export const renderShareCard = async (profile: Standing, season: string) => {
     fonts ??= await loadFonts()
     const avatar = await avatarUri(profile.login)
     const art = LEAGUE_ART[profile.league]
@@ -177,7 +177,7 @@ export const renderShareCard = async (profile: Profile, data: LeagueData) => {
                             letterSpacing: 3,
                             color: "#b48cff",
                         },
-                        `CONTRIBUTOR LEAGUE · SEASON ${data.season.id}`,
+                        `CONTRIBUTOR LEAGUE · SEASON ${season}`,
                     ),
                 ],
             ),
@@ -262,12 +262,12 @@ export const renderShareCard = async (profile: Profile, data: LeagueData) => {
                 },
                 [
                     el("div", { display: "flex", gap: 72 }, [
-                        stat("XP", pixelImage(formatNumber(profile.league_xp), "#a796ff", 6)),
+                        stat("XP", pixelImage(formatNumber(profile.xp), "#a796ff", 6)),
                         stat(
                             "SEASON RANK",
-                            pixelImage(profile.season ? `#${profile.season.rank}` : "-", "#ffffff", 6),
+                            pixelImage(`#${profile.rank}`, "#ffffff", 6),
                         ),
-                        stat("MERGED PRS", pixelImage(formatNumber(profile.all.merged), "#ffffff", 6)),
+                        stat("MERGED PRS", pixelImage(formatNumber(profile.merged), "#ffffff", 6)),
                     ]),
                     el(
                         "div",

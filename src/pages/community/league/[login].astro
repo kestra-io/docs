@@ -1,36 +1,41 @@
 ---
-import type { GetStaticPaths } from "astro"
+export const prerender = false
+
 import Layout from "~/components/layout.astro"
 import PageShell from "~/components/home/PageShell.astro"
 import ClosingCta from "~/components/common/ClosingCta.astro"
 import ProfileHero from "~/components/league/ProfileHero.astro"
 import ProfileBody from "~/components/league/ProfileBody.astro"
-import league from "~/components/league/data/league.json"
-import { profiles } from "~/components/league/profiles"
-import { profileHref } from "~/components/league/types"
-import type { LeagueData, Profile } from "~/components/league/types"
+import { fetchLeague, fetchProfile, hasShareCard } from "~/utils/league/api"
+import { profileHref, sameSearch, withBoardParams } from "~/components/league/types"
 
-export const getStaticPaths = (() =>
-    profiles.map((profile) => ({
-        params: { login: profile.login.toLowerCase() },
-        props: { profile },
-    }))) satisfies GetStaticPaths
+const { login } = Astro.params
 
-const { profile } = Astro.props as { profile: Profile }
-const data = league as LeagueData
+// Profiles are of the current season only: the old `quarter` links have one URL
+const canonical = withBoardParams(Astro.url)
+if (!sameSearch(canonical, Astro.url))
+    return Astro.redirect(canonical.pathname + canonical.search, 301)
+
+// The season's rules and leader are shared with the board, so the profile only adds its own request.
+const [data, profile] = await Promise.all([fetchLeague(undefined, {}, 1), fetchProfile(login!)])
+if (!profile) return Astro.redirect("/404")
+
+// Cards are rendered at build time for the top of the current season only
+const hasCard = await hasShareCard(profile.login, profile.season?.rank, Astro.url.origin)
 ---
 
 <Layout
     title={`${profile.login} · Kestra Contributor League`}
-    description={`${profile.login} is in the ${profile.league} league of the Kestra Contributor League with ${profile.league_xp} XP over the last 12 months.`}
-    image={`${profileHref(profile.login)}/card.png`}
+    description={`${profile.login} is in the ${profile.league} league of the Kestra Contributor League with ${profile.leagueXp} XP over the last 12 months.`}
+    image={hasCard ? `${profileHref(profile.login)}/card.png` : undefined}
+    canonical={profileHref(profile.login)}
     breadcrumbTitle={profile.login}
     headerClear
     headerOverDark
 >
     <PageShell>
         <ProfileHero data={data} profile={profile} />
-        <ProfileBody data={data} profile={profile} />
+        <ProfileBody data={data} profile={profile} hasCard={hasCard} />
         <ClosingCta
             title="Start Contributing to Kestra"
             primary={{

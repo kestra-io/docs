@@ -15,7 +15,7 @@ Namespaces form a dot-separated hierarchy with no enforced depth limit, separati
 - `company.project_two`
 - `company.team.project_three`
 
-To fully isolate environments with their own resources, see [Tenants](../../07.enterprise/02.governance/tenants/index.md) (Enterprise Edition).
+To fully isolate environments with their own resources, see [Tenants](../../07.enterprise/02.governance/tenants/index.md) (Enterprise Edition). To choose between a tenant and a namespace, see [Business unit separation](../../14.best-practices/8.business-unit-separation/index.md).
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/_HGz2qePYqY?si=QiIRTXasyJyyjWX4" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>

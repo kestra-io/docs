@@ -98,13 +98,32 @@ const setupHtmlCacheControl = defineCFMiddleware(async (url, next) => {
 })
 
 
+// RFC 8288 Link headers on the homepage so agents can find the machine-readable resources.
+const AGENT_DISCOVERY_LINKS = [
+    '</.well-known/api-catalog>; rel="api-catalog"',
+    '</docs/api-reference>; rel="service-doc"',
+    '</llms.txt>; rel="describedby"; type="text/plain"',
+].join(", ")
+
+const setupAgentDiscoveryLinks = defineCFMiddleware(async (url, next) => {
+    const nextResponse = await next()
+    if (url.pathname !== "/") {
+        return nextResponse
+    }
+
+    const response = new Response(nextResponse.body, nextResponse)
+    response.headers.append("link", AGENT_DISCOVERY_LINKS)
+
+    return response
+})
+
 // `withConsentRegion` is intentionally absent from this chain — it must run
 // outside the edge-cache boundary, so it wraps each returned response below
 // instead. It also re-sets the `Cache-Control` that `setupHtmlCacheControl`
 // just wrote: `max-age=0, must-revalidate` is preserved (that's what #5196
 // needs), but `public` becomes `private` because the body it returns carries a
 // per-visitor region attribute.
-const middlewares: CFMiddleware[] = [setupContentSecurityPolicyHeaders, noIndex, setupHtmlCacheControl]
+const middlewares: CFMiddleware[] = [setupContentSecurityPolicyHeaders, noIndex, setupHtmlCacheControl, setupAgentDiscoveryLinks]
 
 // TTL (seconds) for edge-cached SSR HTML. Kept in sync with the 1h upstream
 // API cache in src/utils/fetch.ts so a page's HTML and its data expire
