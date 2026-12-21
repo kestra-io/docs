@@ -311,7 +311,7 @@ The tool detects these patterns and prints a message with a docs link. It migrat
 | `io.kestra.plugin.core.execution.Resume` | `✗` | Use the Kestra SDK | — |
 | `io.kestra.plugin.core.trigger.Toggle` | `✗` | Use the Kestra API or SDK | — |
 | `io.kestra.plugin.git.Push` | `✗` | `io.kestra.plugin.git.SyncFlows` | — |
-| `io.kestra.plugin.scripts.nashorn.*` | `✗` | Migrate to GraalJS or another script task | — |
+| `io.kestra.plugin.scripts.nashorn.*` | `✗` | Migrate to GraalJS or another script task. The tool reports these tasks as removed, but the 2.0 and 2.1 images still include them as deprecated tasks. | — |
 | HTTP trigger `sslOptions` shared through a YAML anchor, alias, or merge key | `✗` | Move it to `options.ssl` | [HTTP task and trigger properties](../index.mdx#http-task-and-trigger-properties) |
 | `read()` on the output of an ION-producing task | `⚠` | Wrap it in `fromIon()` | [ION binary format](../ion-binary-format/index.md) |
 | `read()` or `fileURI()` with the `version=` argument | `⚠` | Rename the argument to `revision=` | — |
