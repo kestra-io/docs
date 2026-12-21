@@ -10,7 +10,11 @@
                         v-for="contributor in displayedContributors"
                         :key="contributor.name"
                     >
-                        <a v-bind="linkFor(contributor.name)">
+                        <a
+                            :href="'https://github.com/' + contributor.name"
+                            target="_blank"
+                            rel="noopener"
+                        >
                             <span class="avatar">
                                 <img
                                     width="64"
@@ -19,12 +23,6 @@
                                     decoding="async"
                                     :src="avatarUrl(contributor.avatar)"
                                     alt=""
-                                />
-                                <LeagueIcon
-                                    v-if="leagueOf(contributor.name)"
-                                    :league="leagueOf(contributor.name)"
-                                    :size="22"
-                                    class="league"
                                 />
                             </span>
                             <span class="name">{{ contributor.name }}</span>
@@ -60,14 +58,11 @@
     import { $fetchApiCached } from "~/utils/fetch"
     import type { Contributor } from "~/components/community/types"
     import { orderContributors } from "~/components/community/contributors"
-    import LeagueIcon from "~/components/league/LeagueIcon.vue"
-    import { profileHref, type LeagueName } from "~/components/league/types"
 
     const props = defineProps<{
         initial: Contributor[]
         total: number
         seed?: number
-        leagues: Record<string, LeagueName>
     }>()
 
     // Each click reveals one more page, the size of the server-rendered set,
@@ -89,17 +84,6 @@
             return avatar
         }
     }
-
-    const leagueOf = (name: string) => props.leagues[name.toLowerCase()]
-
-    const linkFor = (name: string) =>
-        leagueOf(name)
-            ? { href: profileHref(name) }
-            : {
-                  href: `https://github.com/${name}`,
-                  target: "_blank",
-                  rel: "noopener",
-              }
 
     const displayedContributors = computed(() =>
         (all.value ?? props.initial).slice(0, shown.value),
@@ -243,7 +227,7 @@
         position: relative;
         display: block;
 
-        img:not(.league-icon) {
+        img {
             display: block;
             width: 4rem;
             height: 4rem;
@@ -254,12 +238,6 @@
                 width: 3.25rem;
                 height: 3.25rem;
             }
-        }
-
-        .league {
-            position: absolute;
-            right: -0.25rem;
-            bottom: -0.25rem;
         }
     }
 

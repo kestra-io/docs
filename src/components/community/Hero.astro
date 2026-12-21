@@ -1,13 +1,15 @@
 ---
 import { Icon } from "astro-icon/components"
 import PixelGrid from "~/components/common/PixelGrid.astro"
+import type { Standing } from "~/components/league/types"
 import CommunityHeroVisual from "./CommunityHeroVisual.astro"
 
 interface Props {
     ambassadorHref: string
+    leaders: Standing[]
 }
 
-const { ambassadorHref } = Astro.props
+const { ambassadorHref, leaders } = Astro.props
 
 const MASK =
     "radial-gradient(ellipse 50% 70% at 50% 55%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
@@ -40,9 +42,13 @@ const MASK =
             </a>
         </div>
         </div>
-        <div class="visual">
-            <CommunityHeroVisual />
-        </div>
+        {
+            leaders.length > 0 && (
+                <div class="visual">
+                    <CommunityHeroVisual leaders={leaders} />
+                </div>
+            )
+        }
     </div>
 </section>
 

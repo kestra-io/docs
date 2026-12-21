@@ -1,20 +1,26 @@
 ---
 import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
 import LeagueIcon from "~/components/league/LeagueIcon.vue"
-import league from "~/components/league/data/league.json"
-import type { LeagueData } from "~/components/league/types"
+import type { Standing } from "~/components/league/types"
+
+interface Props {
+    leaders: Standing[]
+}
+
+const { leaders } = Astro.props
 
 const W = 600
 const H = 480
 const CORE = { x: 300, y: 240, size: 100 }
 const TILE = 58
 const RING = { rx: 236, ry: 182 }
-const COUNT = 8
 
 const round = (n: number) => Math.round(n * 10) / 10
 
-const contributors = (league as LeagueData).standings.month.slice(0, COUNT).map((standing, i) => {
-    const angle = ((i / COUNT) * 360 - 90 + 180 / COUNT) * (Math.PI / 180)
+const contributors = leaders.map((standing, i) => {
+    const angle =
+        ((i / leaders.length) * 360 - 90 + 180 / leaders.length) *
+        (Math.PI / 180)
     const x = CORE.x + Math.cos(angle) * RING.rx
     const y = CORE.y + Math.sin(angle) * RING.ry
     const length = Math.hypot(CORE.x - x, CORE.y - y)

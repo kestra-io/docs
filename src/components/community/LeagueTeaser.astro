@@ -11,20 +11,20 @@ import legend from "~/components/league/assets/leagues/legend.svg?url"
 import expert from "~/components/league/assets/leagues/expert.svg?url"
 import LeagueIcon from "~/components/league/LeagueIcon.vue"
 import PixelText from "~/components/league/PixelText.vue"
-import league from "~/components/league/data/league.json"
 import {
     formatNumber,
     profileHref,
     type LeagueData,
+    type Standing,
 } from "~/components/league/types"
 
-const data = league as LeagueData
-const { season } = data
-const daysLeft = season.length - season.day
-const top = data.standings.month
-    .slice()
-    .sort((a, b) => a.rank - b.rank)
-    .slice(0, 5)
+interface Props {
+    standings: Standing[]
+    season?: LeagueData["season"]
+}
+
+const { standings, season } = Astro.props
+const daysLeft = season && season.length - season.day
 
 const BADGES = [
     { src: legend, x: "38%", y: "8%", size: 88 },
@@ -60,10 +60,14 @@ const MASK =
         </div>
         <div class="inner">
             <div class="copy">
-                <span class="eyebrow">
-                    Season {season.id} · {daysLeft}
-                    {daysLeft === 1 ? "day" : "days"} left
-                </span>
+                {
+                    season && (
+                        <span class="eyebrow">
+                            Season {season.id} · {daysLeft}
+                            {daysLeft === 1 ? "day" : "days"} left
+                        </span>
+                    )
+                }
                 <h2>Contributor League</h2>
                 <p>
                     Every merged contribution earns XP. See who leads the last
@@ -80,7 +84,7 @@ const MASK =
                 </div>
                 <ol>
                     {
-                        top.map((row) => (
+                        standings.map((row) => (
                             <li>
                                 <a href={profileHref(row.login)}>
                                     <span class="rank">{row.rank}</span>
