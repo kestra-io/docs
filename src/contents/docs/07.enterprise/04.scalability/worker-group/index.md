@@ -396,6 +396,45 @@ kestra:
         default-port: 50051   # port used for every resolved address
 ```
 
+With `type: STORAGE`, each controller registers its address in internal storage, and workers read the registry every `refresh-interval`. Enable registration on the controllers and set the address workers should use:
+
+```yaml
+# On each controller
+kestra:
+  controller:
+    advertise:
+      enabled: true
+      host: kestra-controller-1.internal   # must be reachable from workers
+
+# On each worker
+kestra:
+  worker:
+    controllers:
+      type: STORAGE
+      storage:
+        refresh-interval: PT30S   # default
+```
+
+When `advertise.host` isn't set, the controller registers the server's local host name, such as a Docker container ID or a Kubernetes pod name. Workers can use it only if they resolve that name, for example on the same Docker network. Otherwise, set `advertise.host`.
+
+By default (`kestra.worker.controllers.load-balancing.policy: ROUND_ROBIN`), a worker connects to every controller address it knows: each `STATIC` endpoint, each address a `DNS` name resolves to, or each controller registered for `STORAGE`. Its job stream stays on one controller, and its other calls, such as heartbeats and KV reads, are spread across all of them. With `PICK_FIRST`, the worker uses only the first controller that answers. When a controller shuts down, workers move their job stream to another controller within a few seconds.
+
+:::alert{type="warning"}
+A `STATIC` endpoint is one address, even when its host name resolves to several IPs, such as a Docker Compose service with `deploy.replicas: 2`. The worker connects to one of those IPs and keeps retrying it if that controller stops, so it never fails over to the other replicas. Use `type: DNS` for a host name that resolves to several controllers, or list each controller as its own `STATIC` endpoint.
+:::
+
+For example, with a Docker Compose service named `controller` that runs two replicas:
+
+```yaml
+kestra:
+  worker:
+    controllers:
+      type: DNS
+      dns:
+        hostname: controller
+        default-port: 50051
+```
+
 A regular Kubernetes `ClusterIP` Service resolves to a single virtual IP, so `STATIC` and `DNS` behave the same against it. To spread workers across several controller pods, point `DNS` at a headless Service (`clusterIP: None`), which resolves to each pod's address.
 
 The Helm chart does not configure controller discovery for you. Only a standalone deployment works without it, because its embedded worker connects to `localhost`. For detached workers in Helm, see the [Helm gRPC and Worker-Controller migration guide](../../../11.migration-guide/v2.0.0/helm-grpc-worker-controller/index.md). For bare-metal or Docker with components on separate hosts, see [running Kestra with separated server components](../../../kestra-cli/kestra-server/index.md#kestra-with-server-components-in-different-services).
