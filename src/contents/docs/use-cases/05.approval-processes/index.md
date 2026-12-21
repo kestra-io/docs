@@ -77,7 +77,7 @@ tasks:
       employee: "{{ inputs.employee ?? labels.system.username }}"
       approvalStatus: "{{ outputs.await_decision.onResume.approved ? 'APPROVED' : 'REJECTED' }}"
       notes: "{{ outputs.await_decision.onResume.reason }}"
-      resumedBy: "{{ outputs.await_decision.resumed.by }}"
+      resumedBy: "{{ outputs.await_decision.resumed.by ?? 'unknown' }}" # set in Enterprise Edition only
       resumedOn: "{{ outputs.await_decision.resumed.on }}"
       resumedStatus: "{{ outputs.await_decision.resumed.to }}" # by default: SUCCESS
 
