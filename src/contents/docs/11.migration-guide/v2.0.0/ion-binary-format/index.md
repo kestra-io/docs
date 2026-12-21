@@ -35,7 +35,7 @@ In 2.0, ION data is stored in binary format. The `read()` function detects binar
 
 Only URIs pointing to ION-format files are affected. Files in CSV, JSON, XML, YAML, or any other non-ION format continue to be returned as `String` by `read()`, unchanged.
 
-Tasks that produce ION output URIs include: `FileTransform` (Nashorn, Groovy, Python, and other script runtimes), query tasks with `fetchType: FETCH` or `fetchType: FETCH_ONE`, `io.kestra.plugin.core.storage.Write` with `.ion` extension, `Split`, and `Concat` when producing `.ion` output.
+Tasks that produce ION output URIs include: the `FileTransform` tasks of the GraalVM plugin (JavaScript, Python, and Ruby) and the deprecated Groovy, Jython, and Nashorn `FileTransform` tasks, query tasks with `fetchType: FETCH` or `fetchType: FETCH_ONE`, `io.kestra.plugin.core.storage.Write` with `.ion` extension, `Split`, and `Concat` when producing `.ion` output.
 
 ## Patterns and fixes
 

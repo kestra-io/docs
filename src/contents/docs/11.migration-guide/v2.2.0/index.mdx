@@ -17,5 +17,6 @@ Review the changes below before upgrading from 2.1. If you upgrade from 2.0, als
 
 | Change | Who is affected | What to do |
 |---|---|---|
+| [Removed script tasks](./removed-script-tasks) | Flows that use `groovy.Eval`, `groovy.FileTransform`, or the legacy `io.kestra.core.tasks.scripts` tasks | Replace each task with its `Script` or `Commands` equivalent. Flows that keep them fail validation. |
 
 <ChildCard />
