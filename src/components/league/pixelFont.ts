@@ -35,10 +35,23 @@ export const pixelLayout = (text: string) => {
     return { cells, width: Math.max(1, x - 1) }
 }
 
+export const pixelPath = (cells: [number, number][]) => {
+    const rows = new Map<number, number[]>()
+    for (const [x, y] of cells) rows.set(y, [...(rows.get(y) ?? []), x])
+    let d = ""
+    for (const [y, xs] of rows) {
+        xs.sort((a, b) => a - b)
+        for (let i = 0; i < xs.length; ) {
+            let run = 1
+            while (xs[i + run] === xs[i] + run) run++
+            d += `M${xs[i]} ${y}h${run}v1h-${run}z`
+            i += run
+        }
+    }
+    return d
+}
+
 export const pixelSvg = (text: string, color: string) => {
     const { cells, width } = pixelLayout(text)
-    const rects = cells
-        .map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1"/>`)
-        .join("")
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 7" width="${width}" height="7" shape-rendering="crispEdges" fill="${color}">${rects}</svg>`
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 7" width="${width}" height="7" shape-rendering="crispEdges" fill="${color}"><path d="${pixelPath(cells)}"/></svg>`
 }
