@@ -45,6 +45,14 @@ export const shortDate = (day: string) =>
         timeZone: "UTC",
     })
 
+export const fullDate = (day: string) =>
+    new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+    })
+
 export const formatNumber = (n: number | null | undefined) =>
     n == null ? "–" : n.toLocaleString("en-US")
 

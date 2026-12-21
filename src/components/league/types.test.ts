@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest"
-import { boardHref, boardParams, isRolling, profileHref, sameSearch, withBoardParams } from "./types"
+import {
+    boardHref,
+    boardParams,
+    fullDate,
+    isRolling,
+    profileHref,
+    sameSearch,
+    shortDate,
+    withBoardParams,
+} from "./types"
+
+describe("league dates", () => {
+    it("keeps the year on dates outside the season", () => {
+        expect(fullDate("2022-04-18")).toBe("18 Apr 2022")
+        expect(fullDate("2026-12-21T09:30:00Z")).toBe("21 Dec 2026")
+        expect(shortDate("2022-04-18")).toBe("18 Apr")
+    })
+})
 
 describe("league board URLs", () => {
     it("sends a rolling period as a parameter and the season as none", () => {

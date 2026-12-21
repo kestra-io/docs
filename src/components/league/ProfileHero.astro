@@ -8,7 +8,7 @@ import LeagueIcon from "./LeagueIcon.vue"
 import PixelText from "./PixelText.vue"
 import {
     formatNumber,
-    shortDate,
+    fullDate,
     type LeagueData,
     type Profile,
 } from "./types"
@@ -61,7 +61,7 @@ const keyStats = [
 const facts = [
     [
         "First merged PR",
-        profile.firstMerged ? shortDate(profile.firstMerged) : "–",
+        profile.firstMerged ? fullDate(profile.firstMerged) : "–",
     ],
     ["Repos", formatNumber(profile.repos.length)],
     [

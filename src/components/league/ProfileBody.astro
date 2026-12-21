@@ -8,6 +8,7 @@ import Reddit from "vue-material-design-icons/Reddit.vue"
 import TwitterXIcon from "~/components/icons/TwitterXIcon.vue"
 import {
     formatNumber,
+    fullDate,
     profileHref,
     shortDate,
     type Badge,
@@ -49,6 +50,7 @@ const upcoming: Badge[] = merged
           name: `${min} merged`,
           min,
           earnedOn: merged.value >= min ? "" : null,
+          earnedBy: null,
           value: merged.value,
       }))
     : []
@@ -254,7 +256,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                                 <span>
                                                     {pr.repo}#{pr.number}
                                                 </span>
-                                                <span>opened {shortDate(pr.created)}</span>
+                                                <span>opened {fullDate(pr.created)}</span>
                                             </div>
                                         </div>
                                         <span class="tags">
@@ -435,7 +437,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                     <b>{badge.name}</b>
                                     {isEarned(badge) ? (
                                         badge.earnedOn && (
-                                            <small>{shortDate(badge.earnedOn)}</small>
+                                            <small>{fullDate(badge.earnedOn)}</small>
                                         )
                                     ) : (
                                         <span
