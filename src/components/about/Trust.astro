@@ -83,12 +83,15 @@ const ITEMS = [
 </section>
 
 <style lang="scss">
+    @use "/src/assets/styles/color-palette" as *;
+
     .trust {
         --band-line: #2b2b31;
         --rule: 1px solid var(--band-line);
         --muted: #9a9aa8;
         --bg: #0d0d10;
         --lift: #141419;
+        --ks-content-link: #{$base-primary-200};
 
         position: relative;
         border-block: var(--rule);

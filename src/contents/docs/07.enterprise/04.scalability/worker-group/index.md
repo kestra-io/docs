@@ -163,6 +163,8 @@ defaultWorkerSelector:
 
 Every task in that namespace (and its child namespaces, unless overridden closer) inherits this selector. Any selector closer to the task, on the task itself or the flow, wins over the namespace or tenant default.
 
+A namespace default doesn't reserve workers: any flow in the tenant can name other tags in `workerSelector`. To reserve workers for one or more tenants, restrict a Worker Queue with [tenant scoping](#creating-worker-queues). See [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
+
 ### Applying workerSelector with Policies
 
 A [Policy](../../02.governance/policies/index.md) routes all tasks of a given plugin type to a specific Worker Queue without per-task configuration:
