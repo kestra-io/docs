@@ -147,7 +147,7 @@ Oracle GoldenGate is one of the most established tools for real-time data integr
 
 ### Informatica PowerCenter: Legacy Enterprise ETL Estates
 
-Informatica is a long-standing leader in the enterprise data integration space. PowerCenter is its flagship ETL tool, often used in large enterprises for complex data migration and integration projects involving legacy systems.
+[Informatica](/resources/data/informatica-alternatives) is a long-standing leader in the enterprise data integration space. PowerCenter is its flagship ETL tool, often used in large enterprises for complex data migration and integration projects involving legacy systems.
 
 - **Best For:** Large enterprises with existing Informatica investments migrating complex, transformation-heavy workloads. A good overview of similar solutions can be found in our comparison of [ETL pipeline tools](/resources/data/etl-pipeline-tools).
 - **Key Features:** Powerful graphical interface for building complex transformations. High reliability and scalability.

@@ -90,7 +90,7 @@ Fivetran is an excellent alternative to Glue's crawlers and ingestion capabiliti
 
 ### 4. Azure Data Factory: Cloud-Native ETL/ELT on Azure
 
-Azure Data Factory (ADF) is Microsoft's cloud-native equivalent to AWS Glue. It provides a managed service for creating, scheduling, and orchestrating data integration workflows. ADF features a visual interface for building pipelines, a rich set of connectors, and the ability to run data transformations using its "Mapping Data Flows" (a visual interface for Spark) or by executing code on various compute services.
+[Azure Data Factory](/resources/data/azure-data-factory-alternatives) (ADF) is Microsoft's cloud-native equivalent to AWS Glue. It provides a managed service for creating, scheduling, and orchestrating data integration workflows. ADF features a visual interface for building pipelines, a rich set of connectors, and the ability to run data transformations using its "Mapping Data Flows" (a visual interface for Spark) or by executing code on various compute services.
 
 For organizations committed to the Azure cloud, ADF is a natural choice. It integrates with other Azure services like Azure Synapse Analytics, Azure SQL Database, and Azure Blob Storage. It also supports running SQL Server Integration Services (SSIS) packages in a managed environment, offering a modernization path for legacy ETL workloads.
 
