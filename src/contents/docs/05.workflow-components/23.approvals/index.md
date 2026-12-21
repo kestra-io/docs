@@ -174,7 +174,7 @@ Killing the execution also ends the request.
 |---|---|
 | `decision` | `APPROVED`, `DENIED`, or `EXPIRED`. Empty while the request waits. |
 | `auto` | `true` when `autoApprove` approved the request. |
-| `by` | Username of the reviewer. Empty when the request was approved automatically or expired. |
+| `by` | Username of the reviewer, in Enterprise Edition. Empty in the open-source edition, and when the request was approved automatically or expired. |
 | `on` | When the decision was made. |
 | `comment` | The reviewer's comment. |
 | `inputs` | The values the reviewer entered in the review `inputs`. |
