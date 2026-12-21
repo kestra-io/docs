@@ -9,7 +9,8 @@ const disabled = import.meta.env.DEV || envField.PREVIEW
 
 User-agent: *
 Disallow: ${disabled ? "*" : "/slack"}
-${disabled ? "" : `Disallow: /t/
+${disabled ? "" : `Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /t/
 Disallow: /flags/
 # Block faceted /blueprints navigation (crawler trap: combinatorial
 # ?tags=/?tools=/?page=/?size=/?sort= permutations, incl. the old ?clid= bug).

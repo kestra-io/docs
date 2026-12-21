@@ -1,8 +1,12 @@
 ---
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+
+const totalPlugins = await fetchTotalPluginsCount()
+
 const STATS = [
     { value: "30,000+", label: "GitHub stars" },
     { value: "2,800+", label: "Contributors" },
-    { value: "2,900+", label: "Plugins" },
+    { value: `${totalPlugins}+`, label: "Plugins" },
     { value: "40,000+", label: "Organizations" },
 ]
 ---

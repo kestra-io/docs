@@ -8,6 +8,9 @@ import PartnerCta from "~/components/partners/PartnerCta.astro"
 import { listPartners } from "~/components/partners/partners"
 import dltLogo from "~/components/partners/assets/dltLogo.svg?raw"
 import airbyteLogo from "~/components/partners/assets/airbyte.svg?raw"
+import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
+
+const totalPlugins = await fetchTotalPluginsCount()
 
 const title =
     "Kestra Technology Partners: Cloud, Data and Infrastructure Platforms"
@@ -23,7 +26,7 @@ const FILTERS: { key: "expertise"; label: string }[] = [
 const BENEFITS = [
     {
         title: "A plugin in the catalog",
-        text: "Your integration listed among 2,200+ plugins, with its own documentation page, found by every team that searches the catalog for your product.",
+        text: `Your integration listed among ${totalPlugins}+ plugins, with its own documentation page, found by every team that searches the catalog for your product.`,
     },
     {
         title: "A launch, together",
