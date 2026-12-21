@@ -116,7 +116,7 @@ Instead of replacing one on-premises hypervisor with another, many organizations
 
 ### 6. Open-Source Hypervisors and Orchestrators
 
-Beyond Proxmox, there is a rich ecosystem of open-source virtualization technologies. KVM is the Linux kernel's built-in hypervisor and forms the foundation for many other solutions, including OpenStack and oVirt. XCP-ng is another community-driven open-source hypervisor based on Citrix XenServer. These solutions offer maximum flexibility and cost savings but typically require more in-house technical expertise to deploy and manage.
+Beyond Proxmox, there is a rich ecosystem of open-source virtualization technologies. KVM is the Linux kernel's built-in hypervisor and forms the foundation for many other solutions, including OpenStack and oVirt. XCP-ng is another community-driven open-source hypervisor based on Citrix XenServer. These solutions offer maximum flexibility and cost savings but typically require more in-house technical expertise to deploy and manage. To see what takes over from vCenter, vSAN and NSX on each hypervisor, read our comparison of [VMware alternatives](/resources/infrastructure/vmware-alternatives).
 
 **Best for:** Technically proficient organizations that prioritize cost savings, open standards, and deep customization, and are comfortable managing their infrastructure with tools like [Ansible and its alternatives](/resources/infrastructure/alternatives-to-ansible).
 

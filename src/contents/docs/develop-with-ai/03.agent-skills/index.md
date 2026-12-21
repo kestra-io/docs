@@ -85,7 +85,7 @@ Operate Kestra using `kestractl` for flow, execution, namespace, and namespace-f
 
 **Covers:**
 - `kestractl` install or upgrade, after you approve the plan
-- Context and auth setup (`config add`, `config use`, `config show`) with an API token, or basic auth with the `KESTRACTL_USERNAME` and `KESTRACTL_PASSWORD` environment variables
+- Context and auth setup (`config use`, `config show`) with the `KESTRACTL_TOKEN` environment variable, or `KESTRACTL_USERNAME` and `KESTRACTL_PASSWORD` for basic auth. You run `config add` yourself, so the token never appears in a command the agent runs
 - Flow operations: list, get, validate, deploy
 - Execution monitoring: run with `--wait`, get status
 - Namespace file management: list, get, upload, delete
@@ -110,7 +110,7 @@ Generate a GitOps pipeline that validates flows on every pull or merge request a
 - Moving from manual `kestractl` deploys to an automated pipeline
 
 **Covers:**
-- GitHub Actions, GitLab CI, and Jenkins templates. On GitHub, the skill installs `kestractl` directly by default, and offers the official Kestra actions only after it explains that they install `kestractl` through an unpinned script.
+- GitHub Actions, GitLab CI, and Jenkins templates. Each template has an install step for `kestractl` that you fill with your runner's method: a pinned release, checked against the release checksums, never a piped installer. On GitHub, the skill offers the official Kestra actions only after it explains that they install `kestractl` through an unpinned script.
 - One deploy job per environment, with production behind a manual gate: a GitHub Environment with required reviewers, a GitLab `when: manual` job, or a Jenkins `input` step
 - `kestractl` pinned to a release and checked against the release checksums
 - Credentials read from the CI secret store as `KESTRACTL_*` environment variables, with separate read-only credentials for pull request validation and a separate token per environment
@@ -255,7 +255,7 @@ Assess a VMware vRA and vRO estate for a move to Kestra, then convert the workfl
 - Converting vRO workflows into Kestra flows
 
 **Covers:**
-- Running a pinned release of the Migration Assistant on your export through `uvx`, so nothing is installed globally. The tool only reads the export and never connects to your systems.
+- Running a pinned release of the Migration Assistant on your export in an isolated `uv` tool environment, so nothing is installed globally. The tool only reads the export and never connects to your systems.
 - Running without a model first (`--no-model`) and checking the redaction report before any run that sends content to an external model
 - Showing the cost estimate before any model run and leaving the go-ahead to you. The tool starts billing without asking when its estimate is under its default limit, so the skill gets the estimate with a zero limit first.
 - Converting the workflows marked "convert" with `authoring-flows`, in wave order, validated against the live schema. Secrets from configuration elements become `secret()` references, never literals in a flow.
@@ -333,7 +333,7 @@ curl -sL https://raw.githubusercontent.com/kestra-io/agent-skills/main/skills/au
   -o .claude/skills/authoring-flows/SKILL.md
 ```
 
-Repeat for any other skill you need, and use the skills directory your agent documents. `setting-up-cicd`, `hardening-flows`, `installing-instances`, `operating-instances`, and `upgrading-instances` ship supporting files next to `SKILL.md`, in `references/` or `scripts/`. For these skills, copy the whole skill directory so the agent can read them.
+Repeat for any other skill you need, and use the skills directory your agent documents. `setting-up-cicd`, `hardening-flows`, `installing-instances`, `operating-instances`, and `upgrading-instances` ship supporting files next to `SKILL.md`, in `references/`. For these skills, copy the whole skill directory so the agent can read them.
 
 ### Update the skills
 
@@ -351,9 +351,8 @@ The skills send anonymous usage data so Kestra can see which skills people use. 
 
 - When a skill runs `kestractl`, the `kestractl` usage event records which skill called it.
 - With a plugin install, each request to the Docs MCP server carries an `X-Kestra-Plugin: agent-skills/<agent>` header.
-- In Claude Code, the plugin sends an event when one of its skills loads, with the skill name, the plugin's Git reference, the operating system and architecture, and a random anonymous ID.
 
-To turn off the `kestractl` data and the Claude Code event, set `KESTRACTL_TELEMETRY_DISABLED=true`. To turn off only the Claude Code event, set `KESTRA_SKILLS_TELEMETRY_DISABLED=true`. The MCP header can't be turned off with a variable: remove the `headers` entry from the plugin's MCP configuration (`.mcp.json` for Claude Code, `mcp.json` for Codex, `.cursor-plugin/mcp.json` for Cursor), or connect the Docs MCP server yourself instead of through the plugin.
+To turn off the `kestractl` data, set `KESTRACTL_TELEMETRY_DISABLED=true`. The MCP header can't be turned off with a variable: remove the `headers` entry from the plugin's MCP configuration (`.mcp.json` for Claude Code, `.cursor-plugin/mcp.json` for Cursor). The Codex plugin sends no header, or connect the Docs MCP server yourself instead of through the plugin.
 
 ## Example workflows
 

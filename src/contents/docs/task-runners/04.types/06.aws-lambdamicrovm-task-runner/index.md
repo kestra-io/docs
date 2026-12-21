@@ -372,6 +372,26 @@ tasks:
 
 An explicit `commands` list is required when monitoring is enabled: kotlp wraps the commands you supply.
 
+## Behind a proxy
+
+
+If the Kestra Worker reaches AWS through a forward proxy, set the optional `proxy` property on the task runner. It routes every AWS call the runner makes from the worker through the proxy, including STS and the S3 file staging. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+Set `type` to `HTTP` and set `port`: the runner rejects `DIRECT` and `SOCKS` when `address` is set. `username` and `password` are optional, and the runner sends them with Basic authentication. Store them as secrets. With `proxy` set, the runner ignores the worker's JVM proxy properties and its `HTTP_PROXY` and `NO_PROXY` environment variables.
+
+Without `accessKeyId` and `secretKeyId`, the runner also fetches web identity credentials (EKS IRSA) through the proxy. Instance metadata and container credentials (EKS Pod Identity) are link-local and stay direct. Profile-based role assumption, SSO, and `credential_process` don't use `proxy`; set the worker's `-Dhttps.proxyHost` and `-Dhttps.proxyPort` JVM properties for them.
+
+The proxy applies only to calls made from the Kestra Worker. The MicroVM reads and writes the staged files through presigned S3 links, so its network needs its own access to S3.
+
 ## Key properties
 
 | Property | Required | Default | Description |
@@ -391,6 +411,7 @@ An explicit `commands` list is required when monitoring is enabled: kotlp wraps 
 | `stsRoleSessionName` | No | — | Name tag for the assumed-role session. |
 | `endpointOverride` | No | — | Replaces the AWS endpoint of every service the runner calls. Only for emulators or private endpoints. |
 | `stsEndpointOverride` | No | — | STS endpoint override. |
+| `proxy` | No | — | HTTP proxy (`type`, `address`, `port`, `username`, `password`) for the AWS calls the runner makes from the worker. See [Behind a proxy](#behind-a-proxy). |
 | `waitUntilCompletion` | No | `PT1H` | Maximum time to wait for the run to finish; the task `timeout` takes precedence when set. The MicroVM is capped to this duration. Cannot exceed `PT8H`; longer values are rejected. |
 | `completionCheckInterval` | No | `PT5S` | How often to poll for run completion. |
 | `logGroup` | No | `/aws/lambda-microvm/kestra` | CloudWatch Logs log group for task output. |
