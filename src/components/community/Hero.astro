@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components"
-import PixelGrid from "~/components/common/PixelGrid.astro"
+import DarkHero from "~/components/league/DarkHero.astro"
 import type { Standing } from "~/components/league/types"
 import CommunityHeroVisual from "./CommunityHeroVisual.astro"
 
@@ -10,138 +10,44 @@ interface Props {
 }
 
 const { ambassadorHref, leaders } = Astro.props
-
-const MASK =
-    "radial-gradient(ellipse 50% 70% at 50% 55%, rgba(0, 0, 0, 0.12) 40%, #000 100%)"
 ---
 
-<section class="hero surface-dark" data-header-dark>
-    <PixelGrid rows={40} cell={16} gap={5} mask={MASK} />
-    <div class="container">
-        <div class="copy">
-        <span class="eyebrow">Open source</span>
-        <h1>Connect and Collaborate</h1>
-        <p>
-            Kestra has been open source since its first commit. The engine, the
-            plugins and the roadmap are public. Thousands of people run it,
-            contribute to it and shape it every month, and that community is the
-            foundation of everything we build.
-        </p>
-        <div class="actions">
-            <a
-                href={ambassadorHref}
-                class="btn-solid"
-                target="_blank"
-                rel="noopener"
-            >
-                Join the Ambassadors Program
-                <Icon name="mdi:chevron-right" />
-            </a>
-            <a href="/get-started" class="btn-ghost">
-                Install Kestra Open Source
-            </a>
-        </div>
-        </div>
-        {
-            leaders.length > 0 && (
-                <div class="visual">
-                    <CommunityHeroVisual leaders={leaders} />
-                </div>
-            )
-        }
+<DarkHero>
+    <span class="eyebrow">Open source</span>
+    <h1>Connect and Collaborate</h1>
+    <p>
+        Kestra has been open source since its first commit. The engine, the
+        plugins and the roadmap are public. Thousands of people run it,
+        contribute to it and shape it every month, and that community is the
+        foundation of everything we build.
+    </p>
+    <div class="actions">
+        <a
+            href={ambassadorHref}
+            class="btn-solid"
+            target="_blank"
+            rel="noopener"
+        >
+            Join the Ambassadors Program
+            <Icon name="mdi:chevron-right" />
+        </a>
+        <a href="/get-started" class="btn-ghost">
+            Install Kestra Open Source
+        </a>
     </div>
-</section>
-
-<script>
-    import { watchDarkSections } from "~/utils/headerDarkSections"
-
-    watchDarkSections()
-    document.addEventListener("astro:page-load", watchDarkSections)
-</script>
+    {
+        leaders.length > 0 && (
+            <CommunityHeroVisual slot="aside" leaders={leaders} />
+        )
+    }
+</DarkHero>
 
 <style lang="scss">
-    @use "/src/assets/styles/color-palette" as *;
-
-    .hero {
-        position: relative;
-        overflow: hidden;
-        margin-top: -67px;
-        --pad: clamp(4rem, 7vw, 6.25rem);
-
-        padding: calc(var(--pad) + 67px) 0 var(--pad);
-        color: #fff;
-        text-align: center;
-        background: #111114;
-
-        .container {
-            position: relative;
-            display: grid;
-            gap: 3rem;
-
-            @include media-breakpoint-up(lg) {
-                grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
-                align-items: center;
-                text-align: left;
-            }
-        }
-    }
-
-    .copy {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-
-        @include media-breakpoint-up(lg) {
-            align-items: flex-start;
-        }
-    }
-
-    .eyebrow {
-        margin-bottom: 0.75rem;
-        font-size: $font-size-sm;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: $base-primary-300;
-    }
-
-    h1 {
-        max-width: 9em;
-        margin: 0 0 1.5rem;
-        font-size: clamp(2.5rem, 5.2vw, 4.25rem);
-        font-weight: 600;
-        letter-spacing: -0.03em;
-        line-height: 1.04;
-        color: inherit;
-        text-wrap: balance;
-
-        &::after {
-            content: "";
-            display: inline-block;
-            width: 0.15em;
-            height: 0.15em;
-            margin-left: 0.05em;
-            background: #fe0071;
-        }
-    }
-
-    p {
-        max-width: 620px;
-        margin: 0;
-        font-size: $font-size-lg;
-        line-height: 1.5;
-    }
-
     .actions {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
         gap: 1rem;
         margin-top: 2rem;
-
-        @include media-breakpoint-up(lg) {
-            justify-content: flex-start;
-        }
 
         :global(svg) {
             width: 1rem;
