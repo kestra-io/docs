@@ -84,6 +84,8 @@ kestra:
 
 Static policies apply across all tenants and cannot be overridden by namespace-level policies, making them suitable for cluster-wide security requirements.
 
+For the Python `Script` and `Commands` tasks, the packages listed in `dependencies` or `requirementsFile` are installed on the worker, before the task runner starts. To install packages inside the container instead, install them in `beforeCommands` (for example `pip install -r requirements.txt`) or include them in the container image.
+
 :::alert{type="warning"}
 Add rules for all script plugin types (Python, Node, and others) to ensure no tasks can bypass Docker isolation.
 :::
