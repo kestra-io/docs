@@ -1,5 +1,14 @@
 import { $fetchApiCached } from "~/utils/fetch"
-import { boardParams, PAGE_SIZE, type BoardQuery, type LeagueData, type Profile } from "./types"
+import {
+    boardParams,
+    CARD_RANKS,
+    PAGE_SIZE,
+    profileHref,
+    type BoardQuery,
+    type LeagueData,
+    type LeagueName,
+    type Profile,
+} from "~/components/league/types"
 
 // `view` is a rolling period, 30d or 12m, or nothing for the current season
 export const fetchLeague = (view?: string, query: BoardQuery = {}, limit = PAGE_SIZE) =>
@@ -14,6 +23,25 @@ export const fetchLeague = (view?: string, query: BoardQuery = {}, limit = PAGE_
             offset: String(((query.page ?? 1) - 1) * limit),
         })}`,
     )
+
+export const fetchLeagueCounts = async (data: LeagueData, view?: string) => {
+    if (view === "12m") return data.leagueCounts
+    const totals = await Promise.all(
+        data.leagues.map(async ({ name }) => {
+            const { total } = await fetchLeague(view, { league: name }, 1)
+            return [name, total] as const
+        }),
+    )
+    return Object.fromEntries(totals) as Record<LeagueName, number>
+}
+
+export const hasShareCard = async (login: string, rank: number | null | undefined, origin: string) => {
+    const { env } = await import("cloudflare:workers")
+    if (!env.ASSETS) return rank != null && rank <= CARD_RANKS
+    const card = new URL(`${profileHref(login)}/card.png`, origin)
+    const response = await env.ASSETS.fetch(card, { method: "HEAD" })
+    return response.ok
+}
 
 // A login that never contributed is a 404, not an error.
 export const fetchProfile = async (login: string) => {

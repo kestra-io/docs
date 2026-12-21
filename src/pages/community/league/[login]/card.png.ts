@@ -1,5 +1,5 @@
 import type { APIRoute, GetStaticPaths } from "astro"
-import { fetchLeague } from "~/components/league/api"
+import { fetchLeague } from "~/utils/league/api"
 import { renderShareCard } from "~/components/league/shareCard"
 import { CARD_RANKS, type Standing } from "~/components/league/types"
 

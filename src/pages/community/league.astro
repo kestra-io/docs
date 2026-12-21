@@ -7,10 +7,11 @@ import ClosingCta from "~/components/common/ClosingCta.astro"
 import LeagueHero from "~/components/league/LeagueHero.astro"
 import LeagueBoard from "~/components/league/LeagueBoard.vue"
 import HowXpPanel from "~/components/league/HowXpPanel.astro"
-import { fetchLeague } from "~/components/league/api"
+import { fetchLeague, fetchLeagueCounts } from "~/utils/league/api"
 import {
     boardHref,
     isRolling,
+    PAGE_SIZE,
     readBoardQuery,
     sameSearch,
     withBoardParams,
@@ -28,9 +29,17 @@ if (!sameSearch(canonical, Astro.url))
 const query = readBoardQuery(Astro.url.searchParams)
 
 const data = await fetchLeague(view, query)
+
+const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE))
+if ((query.page ?? 1) > lastPage) return Astro.redirect(boardHref(view, { ...query, page: lastPage }))
+
 // The hero shows the season and its leader, which a rolling or a filtered board does not
 const plain = !view && Object.keys(query).length === 0
-const season = plain ? data : await fetchLeague(undefined, {}, 1)
+const [season, leagueCounts] = await Promise.all([
+    plain ? data : fetchLeague(undefined, {}, 1),
+    fetchLeagueCounts(data, view),
+])
+const board = { ...data, leagueCounts }
 ---
 
 <Layout
@@ -43,7 +52,7 @@ const season = plain ? data : await fetchLeague(undefined, {}, 1)
 >
     <PageShell>
         <LeagueHero data={season} />
-        <LeagueBoard data={data} seasonId={season.season.id} view={view ?? "season"} query={query} client:idle />
+        <LeagueBoard data={board} seasonId={season.season.id} view={view ?? "season"} query={query} client:idle />
         <HowXpPanel data={data} />
         <ClosingCta
             title="Start Contributing to Kestra"

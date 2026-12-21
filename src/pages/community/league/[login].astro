@@ -6,8 +6,8 @@ import PageShell from "~/components/home/PageShell.astro"
 import ClosingCta from "~/components/common/ClosingCta.astro"
 import ProfileHero from "~/components/league/ProfileHero.astro"
 import ProfileBody from "~/components/league/ProfileBody.astro"
-import { fetchLeague, fetchProfile } from "~/components/league/api"
-import { CARD_RANKS, profileHref, sameSearch, withBoardParams } from "~/components/league/types"
+import { fetchLeague, fetchProfile, hasShareCard } from "~/utils/league/api"
+import { profileHref, sameSearch, withBoardParams } from "~/components/league/types"
 
 const { login } = Astro.params
 
@@ -21,8 +21,7 @@ const [data, profile] = await Promise.all([fetchLeague(undefined, {}, 1), fetchP
 if (!profile) return Astro.redirect("/404")
 
 // Cards are rendered at build time for the top of the current season only
-const rank = profile.season?.rank
-const hasCard = rank != null && rank <= CARD_RANKS
+const hasCard = await hasShareCard(profile.login, profile.season?.rank, Astro.url.origin)
 ---
 
 <Layout
