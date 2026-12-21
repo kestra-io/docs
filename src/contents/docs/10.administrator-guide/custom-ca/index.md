@@ -31,6 +31,7 @@ You need this setup when Kestra connects over HTTPS to an endpoint whose certifi
 - **The Kestra API itself.** Tasks in the [Kestra plugin](/plugins/plugin-kestra) call the Kestra API at `kestraUrl`, which defaults to the [`kestra.url`](../webserver-url/index.md) setting. If `kestra.url` is served with a certificate from an internal CA, these tasks fail with the same `PKIX path building failed` error, even though they run inside Kestra. See [Kestra plugin tasks](#kestra-plugin-tasks) for an alternative that avoids the truststore.
 - **Your identity provider (Enterprise Edition).** The webserver fetches the OpenID Connect discovery document from the issuer URL at startup. If that fetch fails, Kestra still starts, but SSO login returns HTTP 500 with `Failed to retrieve OpenID configuration`. To stop Kestra from starting in that case, see [Stop startup when the identity provider is unreachable](../../07.enterprise/03.auth/sso/index.md#stop-startup-when-the-identity-provider-is-unreachable).
 
+<!-- TODO(runtime test): Email row verified from plugin-email#128 source (MailSend trustedHosts/verifyServerIdentity descriptions and TLS error hints) and the plugin-email#114 reproduction; test MailSend against an SMTPS server with a self-signed certificate, then remove this marker. -->
 The JVM truststore covers outbound connections made by the Kestra JVM. Other TLS settings have their own configuration:
 
 | Connection | Configured with |
@@ -39,6 +40,7 @@ The JVM truststore covers outbound connections made by the Kestra JVM. Other TLS
 | Workers connecting to the controller over gRPC (Enterprise Edition) | `kestra.grpc.tls.trust-store`. See [Worker Groups transport security](../../07.enterprise/04.scalability/worker-group/index.md#transport-security-tls). |
 | Commands run by script tasks, such as Python or Shell scripts | A CA bundle passed to the script's runtime. See [Script tasks](#script-tasks). |
 | Connections opened by plugins that have their own CA or truststore property, for example AMQP `sslCaCertificate`, MQTT `crt`, or the Syslog log exporter's `trustStorePath` | The plugin property. When set, it applies only to that connection and is usually used instead of the JVM truststore, so it must contain every CA that connection needs. When unset, the JVM truststore applies. |
+| Email tasks (`MailSend`, `MailExecution`, and `MailTemplate`) connecting to an SMTP server whose certificate is self-signed or signed by a private CA | The JVM truststore, or the task's `trustedHosts` property, which accepts the listed host's certificate without checking it against the truststore. `verifyServerIdentity: false` only skips the host-name check and doesn't make the certificate trusted. See the [Email plugin](/plugins/plugin-email). |
 | Git tasks connecting to a Git remote or to the Kestra API over HTTPS | The task's `trustedCaPemPath` property, a PEM CA bundle trusted in addition to the JVM truststore. It applies only to the task that sets it. See the [Git plugin](/plugins/plugin-git). |
 
 ## How the JVM truststore works
