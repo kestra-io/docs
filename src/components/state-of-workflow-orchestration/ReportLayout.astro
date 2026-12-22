@@ -6,7 +6,11 @@ import TwoColumnStickyLayout from "~/components/layouts/TwoColumnStickyLayout.vu
 import Breadcrumb from "~/components/layout/Breadcrumb.vue"
 import NextEditionForm from "~/components/state-of-workflow-orchestration/NextEditionForm.vue"
 import ReportNav from "~/components/state-of-workflow-orchestration/ReportNav.astro"
-import { PUBLISHED, type ReportNavItem } from "~/utils/stateOfOrchestration"
+import {
+    PDF_PATH,
+    PUBLISHED,
+    type ReportNavItem,
+} from "~/utils/stateOfOrchestration"
 
 interface Props {
     title: string
@@ -89,6 +93,13 @@ const jsonLd = {
                                 items={navItems}
                                 currentPath={currentPath}
                             />
+                            <a
+                                class="btn-solid compact pdf-download"
+                                href={PDF_PATH}
+                                download
+                            >
+                                Download the PDF
+                            </a>
                         </div>
                         <div class="bd-content">
                             <slot />
@@ -253,6 +264,16 @@ const jsonLd = {
 
     .report-sidebar {
         padding-right: 1rem;
+
+        .pdf-download {
+            width: 100%;
+            margin-top: 1.5rem;
+
+            @include media-breakpoint-down(lg) {
+                width: auto;
+                margin-top: 1rem;
+            }
+        }
 
         @include media-breakpoint-down(lg) {
             padding-right: 0;
