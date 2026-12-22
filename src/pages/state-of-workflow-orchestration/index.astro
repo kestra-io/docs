@@ -172,7 +172,6 @@ const schema = {
 
 <style lang="scss">
     @use "/src/components/about/style/section" as *;
-    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
 
     .eyebrow {
         margin: 0.75rem 0 0;
@@ -214,13 +213,13 @@ const schema = {
     }
 
     .neutrality {
-        @include highlight;
         display: flex;
         align-items: flex-start;
         gap: 1rem;
         margin-block: 2rem;
         padding: 1.25rem 1.5rem;
         border-radius: 1rem;
+        background: var(--ks-background-secondary);
 
         p {
             margin: 0;
@@ -233,7 +232,7 @@ const schema = {
         :global(.neutrality-icon) {
             display: inline-flex;
             flex: none;
-            color: var(--ks-content-color-highlight);
+            color: var(--ks-content-secondary);
 
             :global(svg) {
                 width: 1.75rem;
