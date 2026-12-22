@@ -530,6 +530,7 @@ const jsonLd = {
     }
 
     div.newsletter-band {
+        --ks-border-primary: #{$dark-band-line};
         --ks-content-primary: #ffffff;
         --ks-content-tertiary: #8e8c99;
         --ks-background-input: rgba(255, 255, 255, 0.06);
@@ -551,7 +552,6 @@ const jsonLd = {
             align-items: center;
             gap: 4rem 8rem;
             padding: 5rem var(--gutter, 1.5rem);
-            border-inline: 1px solid $dark-band-line;
 
             @include media-breakpoint-down(md) {
                 grid-template-columns: minmax(0, 1fr);
