@@ -30,6 +30,7 @@ The JVM truststore covers outbound connections made by the Kestra JVM. Other TLS
 | Workers connecting to the controller over gRPC (Enterprise Edition) | `kestra.grpc.tls.trust-store`. See [Worker Groups transport security](../../07.enterprise/04.scalability/worker-group/index.md#transport-security-tls). |
 | Commands run by script tasks, such as Python or Shell scripts | A CA bundle passed to the script's runtime. See [Script tasks](#script-tasks). |
 | Connections opened by plugins that have their own CA or truststore property, for example AMQP `sslCaCertificate`, MQTT `crt`, MongoDB `caCertificate`, or the Syslog log exporter's `trustStorePath` | The plugin property. When set, it applies only to that connection and is usually used instead of the JVM truststore, so it must contain every CA that connection needs. When unset, the JVM truststore applies. |
+| Email tasks (`MailSend`, `MailExecution`, and `MailTemplate`) connecting to an SMTP server whose certificate is self-signed or signed by a private CA | The JVM truststore, or the task's `trustedHosts` property, which accepts the listed host's certificate without checking it against the truststore. `verifyServerIdentity: false` only skips the host-name check and doesn't make the certificate trusted. See the [Email plugin](/plugins/plugin-email). |
 
 ## How the JVM truststore works
 
