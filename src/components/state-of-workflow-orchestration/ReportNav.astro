@@ -9,7 +9,10 @@ interface Props {
 const { items, currentPath } = Astro.props
 ---
 
-<nav class="report-nav" aria-label="Report navigation">
+<nav class="report-nav" aria-labelledby="report-nav-title">
+    <p class="nav-title" id="report-nav-title">
+        Table of contents
+    </p>
     <ol>
         {items.map(({ label, path }) => (
             <li>
@@ -25,6 +28,17 @@ const { items, currentPath } = Astro.props
 </nav>
 
 <style lang="scss">
+    .nav-title {
+        margin-bottom: 1rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ks-content-primary);
+
+        @include media-breakpoint-down(lg) {
+            display: none;
+        }
+    }
+
     ol {
         display: flex;
         flex-direction: column;

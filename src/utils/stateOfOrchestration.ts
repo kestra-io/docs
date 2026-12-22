@@ -5,6 +5,7 @@ export const REPORT_TITLE = "The State of Workflow Orchestration 2027"
 export const EDITION = "2027"
 export const EDITION_LABEL = "January 2027 edition"
 export const PUBLISHED = "2027-01-12"
+export const PDF_PATH = "/the-state-of-workflow-orchestration-2027.pdf"
 
 export type ReportPage = CollectionEntry<"stateOfOrchestration">
 

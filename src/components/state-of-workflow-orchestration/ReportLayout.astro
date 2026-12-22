@@ -365,36 +365,77 @@ const jsonLd = {
 
         :global(.sowo-timeline ol) {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-            gap: 0;
+            grid-auto-flow: column;
+            grid-template-rows: repeat(6, auto);
+            column-gap: 3rem;
             margin: 0;
             padding: 0;
             list-style: none;
-            border-top: 2px solid var(--ks-content-primary);
+
+            @include media-breakpoint-down(md) {
+                grid-auto-flow: row;
+                grid-template-rows: none;
+            }
         }
 
         :global(.sowo-timeline li) {
             position: relative;
-            padding: 1rem 1rem 0.75rem 0;
-            font-size: $font-size-sm;
-            line-height: 1.4;
-            color: var(--ks-content-secondary);
+            padding: 0 0 1.25rem 7rem;
+            line-height: 1.5;
+            color: var(--ks-content-primary);
         }
 
         :global(.sowo-timeline li::before) {
             content: "";
             position: absolute;
-            top: -0.4375rem;
-            left: 0;
-            width: 0.75rem;
-            height: 0.75rem;
+            top: 0;
+            bottom: 0;
+            left: 5.75rem;
+            width: 1px;
+            background: var(--ks-border-primary);
+        }
+
+        :global(.sowo-timeline li:nth-child(6n + 1)::before) {
+            top: 0.65em;
+        }
+
+        :global(.sowo-timeline li:nth-child(6n):not(:last-child)::before) {
+            @include media-breakpoint-down(md) {
+                bottom: 0;
+                height: auto;
+            }
+        }
+
+        :global(.sowo-timeline li:nth-child(7)::before) {
+            @include media-breakpoint-down(md) {
+                top: 0;
+            }
+        }
+
+        :global(.sowo-timeline li:nth-child(6n)::before),
+        :global(.sowo-timeline li:last-child::before) {
+            bottom: auto;
+            height: 0.65em;
+        }
+
+        :global(.sowo-timeline li::after) {
+            content: "";
+            position: absolute;
+            top: 0.45em;
+            left: calc(5.75rem - 0.25rem);
+            width: 0.5625rem;
+            height: 0.5625rem;
             border-radius: 50%;
             background: var(--ks-border-active);
         }
 
         :global(.sowo-timeline b) {
-            display: block;
-            color: var(--ks-content-primary);
+            position: absolute;
+            left: 0;
+            font-size: $font-size-sm;
+            font-weight: 500;
+            line-height: 1.7;
+            color: var(--ks-content-tertiary);
         }
 
         :global(.sowo-steps ol) {

@@ -9,13 +9,13 @@ import {
     REPORT_PATH,
     REPORT_TITLE,
     buildReportNavigation,
+    PDF_PATH,
     getReportPages,
     pagePath,
 } from "~/utils/stateOfOrchestration"
 
 const pages = await getReportPages()
 const { items } = buildReportNavigation(pages)
-const chapters = pages.filter((page) => page.data.chapter)
 const appendix = pages.filter((page) => !page.data.chapter)
 const url = new URL(REPORT_PATH, Astro.site).href
 const landscapePath = `${REPORT_PATH}/landscape`
@@ -85,11 +85,9 @@ const schema = {
         <h1 class="title">{REPORT_TITLE}</h1>
         <p class="intro">{description}</p>
         <div class="hero-footer">
-            {chapters[0] && (
-                <a class="btn btn-primary" href={pagePath(chapters[0])}>
-                    Start with chapter 01
-                </a>
-            )}
+            <a class="btn btn-primary" href={PDF_PATH} download>
+                Download the PDF
+            </a>
             <ReportAuthor />
         </div>
     </Fragment>
