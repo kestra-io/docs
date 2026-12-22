@@ -1,0 +1,366 @@
+---
+title: How to Choose a Workflow Orchestration Platform in 5 Steps
+h1: How to Choose a Workflow Orchestration Platform
+description: "Your five-step process to shortlist workflow orchestration platforms: name the situation, define requirements, build the list, compare, run a proof of concept."
+summary: Five steps from the buyer’s situation to a shortlist and a proof of concept.
+chapter: 5
+---
+
+<p class="lead">
+    Feature lists change every quarter, and a grid of dozens of vendors against
+    hundreds of features does not lead to a decision. This chapter narrows the
+    market in five steps, starting from the buyer’s situation. Keeping the
+    current platform, choosing a specialist for one domain, running two
+    platforms side by side and standardizing on one platform across domains are
+    all valid results.
+</p>
+
+<figure class="sowo-steps">
+    <figcaption>
+        Five steps to choose a workflow orchestration platform
+    </figcaption>
+    <ol>
+        <li>
+            <span>Step 1</span> <b>Name the situation</b>{" "}
+            <em>Starting priorities</em>
+        </li>
+        <li>
+            <span>Step 2</span> <b>Define the requirements</b>{" "}
+            <em>Constraints and weights</em>
+        </li>
+        <li>
+            <span>Step 3</span> <b>Build the candidate list</b>{" "}
+            <em>Candidates and baselines</em>
+        </li>
+        <li>
+            <span>Step 4</span> <b>Compare the candidates</b>{" "}
+            <em>A shortlist</em>
+        </li>
+        <li>
+            <span>Step 5</span> <b>Run a proof of concept</b>{" "}
+            <em>A decision on evidence</em>
+        </li>
+    </ol>
+</figure>
+
+## Step 1: Name the situation
+
+Five situations start most evaluations. Pick the one that explains why the evaluation happens now, and combine two if both apply.
+
+| Situation                      | What starts it                                                                                              | What to weigh first                                                                                               | Common mistake                                                                                            |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1. Replacing a platform        | A license change, an end-of-life date, rising cost or a technical limit                                     | Fit for the current workloads, migration effort and cost over several years                                       | Rebuilding every workflow one for one without an inventory of what can be retired                         |
+| 2. Introducing orchestration   | Scripts, cron jobs and manual handoffs became hard to maintain                                              | Time to a first working workflow, integrations for the systems in place and the skills of the team                | Buying for the scale and governance of year three before knowing the needs of year one                    |
+| 3. One process crosses domains | A patch that needs a business approval, or an onboarding that touches provisioning, data and an application | Integration with the tools on each side, one view of the whole chain and recovery when a late step fails          | Replacing tools that work well inside their domain because of one process                                 |
+| 4. Standardizing across teams  | Several orchestrators with different practices for access, audit and operations                             | Shared standards for access and audit, self-service, isolation between teams and the cost of every extra platform | Mandating one platform before knowing why each team chose its tool                                        |
+| 5. Agents in production        | Agents move from experiments into processes that touch production systems and customers                     | An identity and permissions per agent, approvals before consequential actions and a record of actions and cost    | Letting an agent decide predictable steps, or act without an approval where the action cannot be reversed |
+
+## Step 2: Define the requirements
+
+Six questions turn the situation into requirements. The first three remove platforms from the list, and the last three set the weights for step 4.
+
+**Question 1. Which constraints are fixed?** Data residency, on-premises systems, air-gapped sites and regulated data decide early whether cloud-only services stay on the list. Check where the workers run and where the data flows, because the control plane schedules and records, while the workers touch the data and the systems. A mandated standard, such as GitOps or a corporate identity provider, removes every platform without native support for it.
+
+**Question 2. Who owns the workflow in a year?** A business team on a canvas points to the team automation tools, process suites and agent studios. Developers who write application code point to the durable execution engines. A platform or data engineering team points to the core platforms with code or declarative definitions in Git. In practice, the owner predicts the layer, and feature comparisons come second.
+
+**Question 3. What work has to be coordinated, and where does an event enter the engine?** Scheduled windows of work, such as batch jobs and pipeline runs, point to trigger-level engines and the workload automation platforms. One governed execution per business event, with waits and compensation, points to execution-level engines. Some platforms support both models, and work that crosses domains points to the platforms used in more than one domain.
+
+**Question 4. Which outcome is the measure?** Name one outcome and how to measure it, such as fewer failed runs, faster provisioning, a closed audit finding or a platform retired by a set date. Without a measure, the evaluation drifts into a feature comparison.
+
+**Question 5. What changes in the next years?** Decide whether more teams, another domain, AI agents or ten times the volume are requirements today or options to keep open. If agents are a near-term priority, approvals, budgets, identities and audit become selection criteria now.
+
+**Question 6. What does it cost to adopt, run, scale and leave?** Count licenses, infrastructure, implementation, training, operations and the exit. Model every license at ten times today’s volume, whether it counts jobs, endpoints, nodes, seats, executions or state transitions.
+
+## Step 3: Build the candidate list
+
+The fixed constraints of question 1 remove options first. The answers to questions 2 and 3 then name the groups of the landscape chapter to look at. Answers that point to two groups put candidates from both on the list. The current platform and a specialist for the domain belong on the list as baselines. The notes and references at the end of the report show which analyst research covers each domain.
+
+## Step 4: Compare the candidates on evaluation criteria
+
+The ten criteria apply to the core and every band of the map, from the workload automation platforms to the newest durable execution engine. The situation and the six answers set the weights. The figure marks the criteria that carry the most weight in each situation. Deployment is missing from the figure, because step 2 has already decided it.
+
+<figure class="sowo-table sowo-weights">
+    <figcaption>
+        Which criteria carry the most weight in each situation
+    </figcaption>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Criterion</th>
+                <th scope="col">Replacing a platform</th>
+                <th scope="col">Introducing orchestration</th>
+                <th scope="col">One process crosses domains</th>
+                <th scope="col">Standardizing across teams</th>
+                <th scope="col">Agents in production</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Workload fit</th>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <th scope="row">Integration and ecosystem</th>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <th scope="row">Authoring and adoption</th>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <th scope="row">Execution reliability</th>
+                <td></td>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <th scope="row">Performance and scalability</th>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+            </tr>
+            <tr>
+                <th scope="row">Security, governance and AI controls</th>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Observability and operations</th>
+                <td></td>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Economics and maturity</th>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+                <td></td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">Portability and exit</th>
+                <td>
+                    <span
+                        class="sowo-dot"
+                        role="img"
+                        aria-label="Carries the most weight"
+                    ></span>
+                </td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+</figure>
+
+**1. Workload fit.** The platform should handle the work natively, including schedules, events, long waits and human tasks. Each domain adds its own needs, such as backfills for data, plan and approval for infrastructure changes and compensation for application transactions. Platforms support trigger-level and execution-level work to different degrees, so test the behavior of the real workload.
+
+**2. Integration and ecosystem.** Check the connectors for the systems in place, the quality of the API and whether the platform calls each team’s existing tools as steps. Ask who maintains the integrations the team depends on.
+
+**3. Authoring and adoption.** Workflows can be written as code, as declarative definitions, or as visual models, and many platforms combine them. Code fits developers and dynamic logic, and only developers can read or change it. Declarative definitions fit platform and data teams that review changes in Git, and complex logic moves into scripts. A visual model gives business and IT one picture and usually sits on top of one of the two. Ask whether it is saved as a file the team can review and keep in Git, or only inside the product. Ask also whether the platform can show and check every step before a workflow runs. Code-first engines learn the next step only while the code executes. That matters when reviewers, policy checks or non-developers are involved, and much less for a developer team that tests workflow code like any other code.
+
+**4. Execution reliability.** The platform keeps a record of every run, waits survive restarts, and compensation runs a counter-action for completed steps when a later one fails, such as a refund after a payment. No engine can guarantee that a call to an external system happens exactly once. With retries on, a task that finishes just before its worker dies can run twice, so calls to external systems must be idempotent, for example with an idempotency key. The same holds for nested workflows and agents. When one step calls another workflow or an agent that emails 500 customers, a retry sends the emails again.
+
+**5. Performance and scalability.** Measure the time from the event to the start of the step, and the throughput under a realistic backlog. A step that runs in its own container can need a second or more to start, even when the work itself takes milliseconds. That matters for thousands of small steps per minute and hardly for a nightly load. Ask whether critical work can reserve capacity, whether workers scale with the queue backlog, and whether the load of one team can delay the work of another on a shared platform.
+
+**6. Deployment and sovereignty.** Compare hosted, self-hosted, hybrid and air-gapped operation. Check where the control plane, the workers and the data sit, and who can access them.
+
+**7. Security, governance and AI controls.** Role-based access, secrets handling, audit logs and approvals are the base, and agents add identities, tool permissions and budgets. Many platform and risk teams keep their rules as policy as code in a central engine such as Open Policy Agent. Ask whether the orchestrator calls that engine when a workflow is saved, when an execution starts and before a step, or only through a task that each author has to add.
+
+**8. Observability and operations.** Run history, debugging and replay cover the runs that happened. The event that never arrives needs its own check. A bank statement or partner feed that does not arrive raises no event, and a pipeline that loads nothing does not fail. The absence can only be checked on a schedule against an expected arrival window. The workload automation platforms call this SLA management, and it is the part a migration loses most easily. For operations, ask every vendor how the last two major upgrades went for self-hosted customers and what a move to the hosted service involves.
+
+**9. Economics and maturity.** Compare the total cost across licenses, infrastructure, staff and support, at today’s volume and at ten times as much. Then find the paid line, which can run through features, operations or both. Some platforms reserve role-based access, audit logs, secrets backends, tenants or high availability for a paid edition, and others ship some of them in open source. Operations are sold as a managed service or as support. Many vendors sell both, so check each part on its own. Most organizations cross that line when a second team needs access, an auditor asks, or a critical workload needs a vendor on call. For open source projects, check the stewardship and the license history.
+
+**10. Portability and exit.** Every integration, custom workflow and certified expert raises the price of leaving a platform. Three questions test it: in what artifact does the workflow logic live, can tooling including AI coding agents read and migrate it, and does the license allow leaving. Declarative definitions and code in Git score well, model formats that are portable in theory score mixed, and logic locked in a product database scores worst, whoever the vendor is. Export one representative workflow and list what else has to move, because a readable definition can still fail to run on another platform.
+
+The figure names one test for each criterion.
+
+<figure class="sowo-table">
+    <figcaption>
+        Ten workflow orchestration criteria and one test for each
+    </figcaption>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Criterion</th>
+                <th scope="col">One test</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">1. Workload fit</th>
+                <td>Run one real workflow with its waits and human tasks</td>
+            </tr>
+            <tr>
+                <th scope="row">2. Integration and ecosystem</th>
+                <td>Call each team’s existing tools as steps</td>
+            </tr>
+            <tr>
+                <th scope="row">3. Authoring and adoption</th>
+                <td>Let the future authors write and deploy one workflow</td>
+            </tr>
+            <tr>
+                <th scope="row">4. Execution reliability</th>
+                <td>Kill a worker during a step and see what runs again</td>
+            </tr>
+            <tr>
+                <th scope="row">5. Performance and scalability</th>
+                <td>
+                    Measure the time from event to step start under a backlog
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">6. Deployment and sovereignty</th>
+                <td>Trace where the workers run and where the data flows</td>
+            </tr>
+            <tr>
+                <th scope="row">7. Security, governance and AI controls</th>
+                <td>Break a central policy and see what stops the run</td>
+            </tr>
+            <tr>
+                <th scope="row">8. Observability and operations</th>
+                <td>
+                    Withhold an expected input file and see which alert fires
+                </td>
+            </tr>
+            <tr>
+                <th scope="row">9. Economics and maturity</th>
+                <td>Price the license at ten times today’s volume</td>
+            </tr>
+            <tr>
+                <th scope="row">10. Portability and exit</th>
+                <td>Export one workflow and list what else has to move</td>
+            </tr>
+        </tbody>
+    </table>
+</figure>
+
+## Step 5: Validate with a proof of concept
+
+Run a proof of concept with representative workflows and with the people who will author and operate them. Kill a worker in the middle of a step, withhold an expected input file and apply a realistic peak load. A team that will operate the platform itself also tests an upgrade and a recovery. In parallel, compare the costs over several years and ask for references with comparable workloads and deployment models.
+
+<section class="sowo-example">
+
+## Worked example: a bank replaces its scheduler
+
+A fictional regional bank runs its batch backbone on a workload automation platform whose license renewal is 14 months away. It plans agents for reconciliation within two years.
+
+**Step 1.** The main situation is replacing a platform, and agents in production is the second.
+
+**Step 2.** Core banking and payment data stay on premises. The operations team owns the nightly jobs, and developers own the event-driven payment workflows. The measure is a renewal or a retirement without a missed month-end close.
+
+**Step 3.** The constraints remove cloud-only services. The list holds the current platform as a baseline, one other workload automation platform and two core platforms used in more than one domain.
+
+**Step 4.** Workload fit, economics and portability carry the most weight, and the agent plans add security and AI controls. Two candidates remain.
+
+**Step 5.** Each finalist migrates the month-end close chain, with a missing input file and a worker crash simulated. The bank compares the costs over five years at ten times today’s volume.
+
+</section>

@@ -1,0 +1,52 @@
+---
+import { Image } from "astro:assets"
+import kai from "~/components/about/assets/leaders/kai.jpg"
+---
+
+<div class="author">
+    <Image
+        src={kai}
+        alt="Kai Waehner"
+        width={96}
+        class="avatar"
+        loading="eager"
+    />
+    <div>
+        <p class="name">Kai Waehner</p>
+        <p class="role">Global Field CTO at Kestra</p>
+    </div>
+</div>
+
+<style lang="scss">
+    .author {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+    }
+
+    .avatar {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center 20%;
+    }
+
+    .name,
+    .role {
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .name {
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+    }
+
+    .role {
+        font-size: $font-size-xs;
+        color: var(--ks-content-secondary);
+    }
+</style>

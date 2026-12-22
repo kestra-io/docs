@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="logosandtypes_com" data-name="logosandtypes com" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 150">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-2 {
+        fill: none;
+      }
+
+      .cls-3 {
+        fill: url(#linear-gradient-3);
+      }
+
+      .cls-4 {
+        fill: url(#linear-gradient);
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="-984.92" y1="-61.16" x2="-984.36" y2="-61.91" gradientTransform="translate(80969.47 6903.41) scale(82.12 110.65)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#198fe1"/>
+      <stop offset=".08" stop-color="#1998e4"/>
+      <stop offset=".45" stop-color="#1abef2"/>
+      <stop offset=".74" stop-color="#1bd6fb"/>
+      <stop offset=".93" stop-color="#1cdfff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="51.25" y1="33.88" x2="127.32" y2="33.88" gradientUnits="userSpaceOnUse">
+      <stop offset=".15" stop-color="#874eef"/>
+      <stop offset="1" stop-color="#9257ff"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="8.34" y1="78.71" x2="46.42" y2="78.71" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e76a8d"/>
+      <stop offset="1" stop-color="#fb6a8d"/>
+    </linearGradient>
+  </defs>
+  <path class="cls-2" d="M0,0H150V150H0V0Z"/>
+  <path id="Path" class="cls-4" d="M139.76,82.73l-13.3-51.52h0c2.48,9.73-7.05,28.19-7.05,28.19h0c-.3,.3-62.21,62.23-62.21,62.23,6.45,10.52,17.04,16,25.48,18.48,10.52,2.68,21.94-.3,29.78-8.14l19.46-19.46c7.54-7.64,10.82-18.96,7.84-29.78Z"/>
+  <g id="Group">
+    <g id="Path-2" data-name="Path">
+      <path class="cls-1" d="M75.04,17.41c-11.42,11.42-19.52,23.7-23.79,35.62,25.12-8.64,51.09-3.95,68.17,6.38,10.82-11.91,10.52-30.58-.79-42.29-11.42-11.02-30.87-12.41-43.58,.3Z"/>
+    </g>
+  </g>
+  <path class="cls-3" d="M59.35,119.76h0c-10.32-16.78-15.69-41.7-6.75-67.21h0c4.07-11.91,11.42-24.12,22.73-35.24,0,0-48.43,48.4-58.08,58.08C.58,92.16,8.42,120.85,31.46,126.81l51.42,13.3c-8.64-2.48-17.08-9.73-23.53-20.35Z"/>
+</svg>

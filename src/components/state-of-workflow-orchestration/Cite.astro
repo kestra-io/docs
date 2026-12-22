@@ -1,0 +1,25 @@
+---
+import { REPORT_PATH } from "~/utils/stateOfOrchestration"
+
+interface Props {
+    n: number
+}
+
+const { n } = Astro.props
+---
+
+<sup class="sowo-cite">
+    <a
+        href={`${REPORT_PATH}/notes-and-references#ref-${n}`}
+        aria-label={`Reference ${n}`}
+    >
+        [{n}]
+    </a>
+</sup>
+
+<style lang="scss">
+    .sowo-cite a {
+        text-decoration: none;
+        font-size: 0.75em;
+    }
+</style>

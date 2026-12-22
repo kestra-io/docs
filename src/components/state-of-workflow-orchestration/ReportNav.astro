@@ -1,0 +1,77 @@
+---
+import type { ReportNavItem } from "~/utils/stateOfOrchestration"
+
+interface Props {
+    items: ReportNavItem[]
+    currentPath: string
+}
+
+const { items, currentPath } = Astro.props
+---
+
+<nav class="report-nav" aria-label="Report navigation">
+    <ol>
+        {items.map(({ label, path }) => (
+            <li>
+                <a
+                    href={path}
+                    aria-current={path === currentPath ? "page" : undefined}
+                >
+                    {label}
+                </a>
+            </li>
+        ))}
+    </ol>
+</nav>
+
+<style lang="scss">
+    ol {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include media-breakpoint-down(lg) {
+            flex-direction: row;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+    }
+
+    li {
+        @include media-breakpoint-down(lg) {
+            flex: 0 0 auto;
+            max-width: 16rem;
+        }
+    }
+
+    a {
+        display: block;
+        height: 100%;
+        padding: 0.75rem 1rem;
+        font-size: $font-size-sm;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--ks-content-primary);
+        text-decoration: none;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.625rem;
+        background: var(--ks-background-body);
+        transition:
+            border-color 0.15s ease,
+            background-color 0.15s ease;
+
+        &:hover {
+            border-color: var(--ks-content-tertiary);
+            background: var(--ks-background-secondary);
+        }
+
+        &[aria-current="page"] {
+            color: var(--ks-background-body);
+            border-color: var(--ks-content-primary);
+            background: var(--ks-content-primary);
+        }
+    }
+</style>

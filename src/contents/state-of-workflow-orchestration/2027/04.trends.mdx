@@ -1,0 +1,76 @@
+---
+title: "Five Workflow Orchestration Trends 2027: AI Agents and More"
+h1: Five Trends for 2027
+description: "What will be shaping the workflow orchestration in 2027? AI agent orchestration, durable execution, platforms leaving their home domain, consolidation, sovereignty."
+summary: The shifts behind the 2026 events and what they change in what to expect from a platform.
+chapter: 4
+---
+
+import AgentArchitectures from "~/components/state-of-workflow-orchestration/AgentArchitectures.astro"
+import DurableExecutionModels from "~/components/state-of-workflow-orchestration/DurableExecutionModels.astro"
+import EventEntry from "~/components/state-of-workflow-orchestration/EventEntry.astro"
+
+<p class="lead">
+    Five movements will shape workflow orchestration in 2027, each backed by
+    public signals from the last twelve months. The third trend carries the
+    architecture concepts that explain where engines differ.
+</p>
+
+## Trend 1: Platforms grow beyond their home domain
+
+Two movements run in opposite directions. The first comes from the orchestration platforms. Airflow extends toward events and agents. Temporal reaches from application code into infrastructure workflows and agent backends. Camunda adds agents and microservice orchestration to modeled processes. Argo Workflows serves data and ML teams next to platform teams, and Kestra extended from data pipelines into infrastructure. n8n, Workato and the agent studios climb toward enterprise governance.
+
+The second movement comes from the platforms that own a domain. AWS added durable functions to Lambda, Databricks, Snowflake and Fabric ship their own job orchestration, Red Hat put an orchestrator on top of Ansible, VMware bundles a GitOps service on Argo CD, and every suite runs agents inside its own studio. A team that stays inside one of these platforms gets orchestration without a separate product.
+
+Several orchestration layers in one enterprise are therefore the normal case, and the surveys agree even where their sponsors differ. In Stonebranch’s [Global State of IT Automation 2026](https://www.stonebranch.com/resources/analyst-reports/global-state-of-it-automation), 89 percent of 402 IT automation professionals manage more than one workload automation or SOAP platform, and 78 percent are adding or replacing one. Camunda’s [State of Process Orchestration 2025](https://camunda.com/blog/2025/01/camunda-2025-state-of-process-orchestration-automation-report/) counts about 50 endpoints per business process across 800 respondents. A practitioner [survey](https://joereis.github.io/practical_data_data_eng_survey/) of data engineers in 2026 splits pipeline orchestration between cloud-native services, Airflow, no orchestrator at all and a long tail of others. Databricks [documents Airflow as an external orchestrator](https://docs.databricks.com/aws/en/jobs/how-to/use-airflow-with-jobs) for its own Lakeflow Jobs and recommends Lakeflow Jobs for the dependencies inside the platform. This report calls the result orchestration sprawl: every team brings its own engine and its own view of what ran, and the handovers between the engines are scripts and manual steps. A counter-movement exists as well: Stonebranch’s respondents add platforms with consolidation in mind, and the displacement campaigns of 2026 sell consolidation onto one platform.
+
+**Unified orchestration is one control plane that decides what runs across data pipelines, infrastructure, applications and business processes and keeps one record.** It is the target picture of this market, and it calls the native tools of each domain as governed steps. Several vendors move toward it from their home domain, and the need grows with every process that crosses domains. Developer engines such as Temporal, Restate and DBOS take a different path and position durable execution as a building block inside applications. Cloud services and suites stop at their own boundary. Many enterprises will keep several orchestrators, one per domain, connected by events and handoffs, and add a cross-domain layer only for the processes that need one audit record.
+
+The movements also change how the general engines sell. A broad platform loses the first impression to a specialist that speaks the team’s vocabulary, so the general engines ship domain packages on one engine, such as Airflow’s Common AI provider, Camunda’s agentic orchestration in its enterprise plans and Redwood’s SAP packaging. The test for 2027 is whether these packages win the comparison in the domain and whether a second team in the account then joins the same platform.
+
+## Trend 2: Agentic AI moves into the control plane and writes the workflows
+
+Agents enter orchestration in two places, as steps inside workflows and as authors of them. As steps, the pattern has settled: an agent runs as a governed task with tool-approval pauses, budgets and retry policies. Platforms differ in where that task lives: in application code at Temporal and Restate, as a BPMN task at Camunda, as a decorated task from a provider package at Airflow, or as a YAML task at Kestra. The agent harness, one agent’s runtime with its retries, tool permissions and token budgets, sits inside that step, and the orchestrator runs across agents, people and systems.
+
+Anthropic’s [S-1](https://www.sec.gov/Archives/edgar/data/0002130357/000162828026067168/anthropicpbc-sx1.htm) lists among its risks agent actions that are difficult or impossible to reverse, such as code commits, data changes and financial transactions, and human review limited by alert fatigue. In 2026, a coding agent working on a staging task [found](https://ia.acs.org.au/article/2026/gone-in-9-seconds--ai-agent-deletes-company-database.html) an unrelated API credential with deletion rights and deleted a company’s production database and its recent backups within seconds. Each irreversible action therefore belongs in its own step behind a check and an approval, without credentials for it in the agent’s hands. Per-agent budgets and scoped identities also limit inference on stolen cloud credentials, which Google’s threat intelligence team [reported](https://cloud.google.com/blog/topics/threat-intelligence/llmjacking-monetizing-compromised-cloud-models).
+
+There are two architectures that combine agents and workflows. With the agent on top, it picks workflows as tools and decides the path on every run, which fits requests that differ each time. With the workflow on top, the path is defined once and the agent runs as one governed step, which fits processes that run thousands of times in the same shape. A decision made once at design time can be a workflow step, and a decision that differs on every run needs an agent.
+
+<AgentArchitectures />
+
+[The agent orchestration spectrum](https://builder.aws.com/content/3LhbkTXUkYpviyLMGu1u2PjJGuH/learn-from-the-builders-whove-done-it-the-reinvent-2026-community-track), a code talk at re\:Invent 2026, built the same process three times, as a Step Functions state machine, as a Lambda durable function and as an agent that decides the order itself. The agent version cost about six times as much and took about 50 percent longer. The speaker’s advice was to start deterministic and add reasoning only where the sequence is unknown. The model in a step changes too. An AWS [post](https://strandsagents.com/blog/amazon-saves-millions-replacing-sonnet-with-strands-decider/) describes moving a labeling step to a small decision model with both models running in parallel first and a fast rollback, at about 2 percent of the cost per ticket.
+
+As authors, coding agents increasingly write the workflows, and that changes which definition formats win. Coding agents write declarative definitions and code well and visual canvases badly, so authoring moves toward text while the canvas becomes the surface for review. A declarative definition can be checked against a schema before it runs, diffed in a review and rendered as a diagram. Both camps now show the workflow graph before execution: Netflix’s internal Conductor fork compiles Java back into a JSON graph, and Airflow parses Python into a DAG first. **For buyers the useful question is whether the runtime knows the workflow graph before it runs, whatever language the team writes in.** Around the agent step, the standards settle at different speeds. Authoring formats multiply across BPMN, YAML, code and natural language. The protocols converge on MCP for tools and A2A between agents, and the audit record emerges around the OpenTelemetry conventions for generative AI.
+
+## Trend 3: Durable execution spreads to every layer
+
+Durable execution was associated mainly with one vendor and is becoming a concept that every layer adopts, so the buyer’s question moves from whether to have it to which layer should own it. Two architecture concepts explain where engines differ: where an event enters the engine, and which layer makes an execution survive a failure.
+
+The first concept is where an event, such as an order, a file arrival or an alert, enters the engine.
+
+<EventEntry />
+
+- **Trigger-level engines.** An event starts or advances a scheduled run that processes a window of work. State lives in run and task metadata, and the model excels at pipelines, backfills and asset graphs.
+- **Execution-level engines.** Each event starts or resumes its own governed execution with per-instance state, waits and compensation, which is what approvals, sagas and per-event business processes need. Without it, teams emulate instance identity and waits with state tables and polling loops, the source of double bookings and lost approvals.
+
+Airflow, Dagster and the workload automation platforms such as Control-M started from scheduled runs over a window of work. Temporal, Restate, Conductor and Camunda started from one execution per business event. Prefect and Kestra support both models. The camps describe the engine’s unit of work, and both sides adopt the other’s features piece by piece. Airflow adds event-driven scheduling, approvals that pause without holding a worker and durable agent steps, while the platforms on the other side add scheduling and backfills.
+
+The second concept is the layer that carries durability, and in 2026 the number of answers grew. Dedicated platforms such as Temporal and Restate sell it as a product, and AWS, Microsoft Azure, Cloudflare and Vercel ship it as a feature of their compute. UiPath Maestro runs on Temporal. Workflow platforms such as Camunda and Kestra persist state after every task, and libraries such as DBOS keep it in the application’s own database. Every level persists state at the edge of a step. A step that fails after its side effect and before its checkpoint runs again, whichever level owns it. Calls to external systems must therefore be idempotent, for example with an idempotency key, and that part stays with the developer.
+
+<DurableExecutionModels />
+
+Long-running agents are the newest driver. A Thoughtworks [article](https://martinfowler.com/articles/durable-execution-agents.html) builds a replenishment agent that waits days for approvals and weeks for goods on Temporal and Cloudflare Workflows. The runtime carries crashes, retries and waits, and a durable run can still produce a wrong result, because compensation for outcomes the agent never saw, decisions that went stale during a wait and prompt injection stay with the application. Across thousands of agents, visibility and audit become the requirement.
+
+## Trend 4: Consolidation of vendors and displacement of installed bases
+
+Consolidation comes from acquisitions, stewardship changes and funded displacement. Prefect agreed to acquire Dagster, Orkes carries Conductor forward after Netflix withdrew from the public project, and Camunda opened one of the first funded displacement campaigns in this market, against Pega. The infrastructure installed base moves first, as Broadcom’s bundling forces a decision on VMware provisioning workflows and the future of AWX stays open. IBM is the largest collector in this market: after Red Hat, HashiCorp and Confluent it owns Ansible, Terraform, Workload Scheduler, Business Automation Workflow, webMethods, MQ and the leading data streaming platform, and it offers no single workflow orchestration platform across them. For investors and acquirers, the open questions are Prefect’s two-product roadmap, the valuation gap between Temporal and every other private vendor, and which installed base changes hands next.
+
+AI coding agents lower the price of every migration, because they translate job definitions, workflows and process models between formats. A migration tool that translates most definitions and lists the rest as open questions is already a strong result. Where no hosted model may run, a migration offer that depends on one is reduced to an inventory of dependencies.
+
+## Trend 5: Sovereignty and open source as procurement criteria
+
+Organizations increasingly want control over where their software runs and how much they depend on individual vendors. Self-hosted and air-gapped deployments are becoming requirements, particularly in Europe and the public sector. Buyers are also paying closer attention to software licensing, from permissive open-source licenses such as Apache 2.0 and MIT to more restrictive models such as BSL, SSPL and fair-code. These terms determine how freely organizations can use, host and integrate the software.
+
+Regulation is reinforcing this shift. In the EU, DORA requires financial institutions to plan for replacing critical technology providers, while the Data Act gives cloud customers the right to switch providers. The Cyber Resilience Act requires vendors to address security vulnerabilities throughout a product's supported lifetime, and the EU AI Act requires logging and human oversight for high-risk AI systems. The United States takes a less centralized approach, but banking regulators have similar expectations around AI governance and exit plans for critical vendors.
+
+Buyers on both sides of the Atlantic are therefore looking for similar capabilities: a reliable way to switch providers, long-term security maintenance and clear records of AI agent actions and human approvals. Platforms that run self-hosted under an open source license meet the switching requirement more easily than cloud-only services.

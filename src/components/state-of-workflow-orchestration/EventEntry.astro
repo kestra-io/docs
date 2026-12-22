@@ -1,0 +1,233 @@
+---
+import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
+
+const SOURCES = ["Kafka topic", "MQ queue", "File arrival", "Webhook"]
+const RUNS = [1, 2, 3, 4, 5]
+
+const ENGINES = [
+    {
+        title: "Trigger-level engine",
+        note: "An event starts or advances a scheduled run",
+        traits: [
+            "State lives in run metadata",
+            "A retry reruns tasks of the batch",
+            "Fits pipelines and backfills",
+        ],
+        examples: ["Apache Airflow", "Prefect", "BMC Control-M"],
+        perEvent: false,
+    },
+    {
+        title: "Execution-level engine",
+        note: "Each event starts its own execution",
+        traits: [
+            "State lives in each execution",
+            "Waits and compensation per event",
+            "Fits approvals and sagas",
+        ],
+        examples: ["Temporal", "Camunda", "Kestra"],
+        perEvent: true,
+    },
+]
+---
+
+<figure class="event-entry">
+    <figcaption>How an event enters a workflow orchestration engine</figcaption>
+    <div class="canvas">
+        <div class="sources">
+            <p>Events arrive from</p>
+            <ul>
+                {SOURCES.map((source) => (
+                    <li>{source}</li>
+                ))}
+            </ul>
+        </div>
+        <div class="links" aria-hidden="true">
+            <i class="dot" />
+            <i class="dot" />
+        </div>
+        <div class="pair">
+            {ENGINES.map((engine) => (
+                <section class="card">
+                    <h3>{engine.title}</h3>
+                    <p class="note">{engine.note}</p>
+                    {engine.perEvent ? (
+                        <ul class="runs">
+                            {RUNS.map((run) => (
+                                <li>
+                                    <i aria-hidden="true" />
+                                    Run {run}
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div class="window">
+                            <span aria-hidden="true">
+                                {RUNS.map(() => (
+                                    <i />
+                                ))}
+                            </span>
+                            One run handles the whole window
+                        </div>
+                    )}
+                    <ul class="traits">
+                        {engine.traits.map((trait) => (
+                            <li>{trait}</li>
+                        ))}
+                    </ul>
+                    <ul class="examples">
+                        {engine.examples.map((name) => (
+                            <li>
+                                <VendorLogo name={name} />
+                                {name}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+        </div>
+    </div>
+</figure>
+
+<style lang="scss">
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .event-entry {
+        @include figure;
+    }
+
+    .canvas {
+        @include canvas;
+    }
+
+    .sources {
+        @include highlight;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem 1rem;
+        padding: 1rem;
+        border-radius: 1rem;
+
+        p {
+            margin: 0;
+            font-size: $font-size-sm;
+            font-weight: 600;
+            color: var(--ks-content-color-highlight);
+        }
+
+        ul {
+            @include chips;
+        }
+
+        li {
+            @include chip;
+        }
+    }
+
+    .links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+
+        i {
+            @include link;
+            @include dot;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: 1fr;
+
+            i + i {
+                display: none;
+            }
+        }
+    }
+
+    .pair {
+        @include pair;
+    }
+
+    .card {
+        @include card;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        h3 {
+            @include card-title;
+        }
+    }
+
+    .note {
+        @include card-note;
+        margin-bottom: 1.25rem;
+    }
+
+    .window,
+    .runs li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: $font-size-xs;
+        color: var(--ks-content-primary);
+        background: var(--ks-background-body);
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.75rem;
+    }
+
+    .window {
+        padding: 0.75rem 1.25rem;
+
+        span {
+            display: flex;
+            gap: 0.75rem;
+        }
+    }
+
+    .window i,
+    .runs i {
+        width: 0.875rem;
+        height: 0.875rem;
+        border-radius: 0.25rem;
+        background: var(--ks-border-active);
+    }
+
+    .runs {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.375rem;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            padding: 0.75rem 0.25rem;
+            white-space: nowrap;
+        }
+    }
+
+    .traits {
+        flex: 1;
+        margin: 1.25rem 0;
+        padding: 0;
+        list-style: none;
+        font-size: $font-size-xs;
+        line-height: 1.5;
+        color: var(--ks-content-secondary);
+
+        li + li {
+            margin-top: 0.25rem;
+        }
+    }
+
+    .examples {
+        @include chips;
+
+        li {
+            @include chip;
+        }
+    }
+</style>

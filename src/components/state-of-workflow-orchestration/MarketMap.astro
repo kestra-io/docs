@@ -1,0 +1,248 @@
+---
+import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
+import {
+    BOTTOM_BANDS,
+    CORE,
+    TOP_BANDS,
+    WORKLOAD_BAND,
+} from "~/components/state-of-workflow-orchestration/marketData"
+
+interface Props {
+    caption?: boolean
+    vendors?: boolean
+}
+
+const { caption = true, vendors = true } = Astro.props
+
+const CRITERIA = [
+    "The main product is a workflow engine",
+    "Workflows defined as code, model or declarative file",
+    "Main use in a domain, confirmed in production",
+]
+---
+
+<figure
+    class:list={["market-map", { compact: !vendors }]}
+    aria-label="The workflow orchestration market in 2027"
+>
+    {!vendors && (
+        <figcaption class="title">
+            Core and bands of the workflow orchestration market
+        </figcaption>
+    )}
+    <div class="canvas">
+        <div class="pair">
+            {TOP_BANDS.map((band) => (
+                <section class="band">
+                    <h3>{band.title}</h3>
+                    <p>{band.note}</p>
+                    {vendors && (
+                        <ul>
+                            {band.names.map((name) => (
+                                <li>
+                                    <VendorLogo name={name} />
+                                    {name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            ))}
+        </div>
+        <div class="links" aria-hidden="true">
+            <i />
+            <i class="dot" />
+        </div>
+        <section class="core">
+            <h3>Core workflow orchestration platforms</h3>
+            {vendors ? (
+                <>
+                    <p>{CRITERIA.join(" · ")}</p>
+                    <ul>
+                        {CORE.map(({ name, openSource }) => (
+                            <li class:list={{ oss: openSource }}>
+                                <VendorLogo name={name} />
+                                {name}
+                                {openSource && (
+                                    <span class="visually-hidden">
+                                        {" "}
+                                        (open source core)
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            ) : (
+                <ul class="criteria">
+                    {CRITERIA.map((criterion) => (
+                        <li>{criterion}</li>
+                    ))}
+                </ul>
+            )}
+            <p class="engines">
+                <b>
+                    The orchestration layer calls the execution engines below
+                    it:
+                </b>{" "}
+                Terraform, Ansible, dbt, Spark, APIs, AI agents
+            </p>
+        </section>
+        <div class="links" aria-hidden="true">
+            <i class="dot" />
+            <i />
+        </div>
+        <div class="pair">
+            {BOTTOM_BANDS.map((band) => (
+                <section class="band">
+                    <h3>{band.title}</h3>
+                    <p>{band.note}</p>
+                    {vendors && (
+                        <ul>
+                            {band.names.map((name) => (
+                                <li>
+                                    <VendorLogo name={name} />
+                                    {name}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            ))}
+        </div>
+        <div class="links single" aria-hidden="true">
+            <i class="dot" />
+        </div>
+        <section class="band">
+            <h3>{WORKLOAD_BAND.title}</h3>
+            <p>{WORKLOAD_BAND.note}</p>
+            {vendors && (
+                <ul>
+                    {WORKLOAD_BAND.names.map((name) => (
+                        <li>
+                            <VendorLogo name={name} />
+                            {name}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    </div>
+    {caption && vendors && (
+        <figcaption>
+            A core of nineteen platforms with bands of tools around it. A dashed
+            outline marks an open source core under Apache 2.0 or MIT.
+        </figcaption>
+    )}
+</figure>
+
+<style lang="scss">
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .market-map {
+        @include figure;
+        margin-top: 1.5rem;
+
+        > figcaption:not(.title) {
+            margin: 0.75rem 0 0;
+            font-size: $font-size-sm;
+            font-weight: 400;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .canvas {
+        @include canvas;
+    }
+
+    .pair {
+        @include pair;
+    }
+
+    .links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+
+        &.single {
+            grid-template-columns: 1fr;
+        }
+
+        i {
+            @include link;
+        }
+
+        .dot {
+            @include dot;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: 1fr;
+
+            i + i {
+                display: none;
+            }
+        }
+    }
+
+    .band,
+    .core {
+        @include card;
+
+        h3 {
+            @include card-title;
+        }
+
+        p {
+            @include card-note;
+        }
+
+        ul {
+            @include chips;
+        }
+
+        li {
+            @include chip;
+        }
+    }
+
+    .compact .band p {
+        margin: 0;
+    }
+
+    .core {
+        @include highlight;
+        padding: 1.5rem;
+
+        h3 {
+            margin-bottom: 0.75rem;
+            font-size: $font-size-lg;
+            color: var(--ks-content-color-highlight);
+        }
+
+        li.oss {
+            border-style: dashed;
+            border-color: var(--ks-border-active);
+        }
+
+        .criteria {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: 1fr;
+            }
+
+            li {
+                justify-content: center;
+                padding: 0.625rem 0.75rem;
+                white-space: normal;
+                border-radius: 0.625rem;
+            }
+        }
+
+        .engines {
+            margin: 1rem 0 0;
+        }
+    }
+</style>

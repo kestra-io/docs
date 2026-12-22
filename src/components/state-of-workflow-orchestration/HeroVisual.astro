@@ -1,0 +1,189 @@
+---
+import {
+    CORE,
+    LOGOS,
+} from "~/components/state-of-workflow-orchestration/marketData"
+
+const cx = 280
+const cy = 210
+const ringRadius = 140
+
+const platforms = CORE.map(({ name }, index) => {
+    const angle = (index / CORE.length) * Math.PI * 2 - Math.PI / 2
+    return {
+        ...LOGOS[name],
+        x: cx + Math.cos(angle) * ringRadius,
+        y: cy + Math.sin(angle) * ringRadius,
+    }
+})
+
+const domains = [
+    { label: "Infrastructure", x: 92, y: 62 },
+    { label: "Data pipelines", x: 468, y: 62 },
+    { label: "Business processes", x: 92, y: 358 },
+    { label: "AI agents", x: 468, y: 358 },
+].map((domain) => ({ ...domain, width: domain.label.length * 6.9 + 24 }))
+---
+
+<div class="hero-visual" aria-hidden="true">
+    <svg viewBox="0 0 560 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <clipPath id="sowo-logo-clip">
+                <circle r="17.5" />
+            </clipPath>
+        </defs>
+        <circle cx={cx} cy={cy} r="188" class="orbit outer" />
+        <circle cx={cx} cy={cy} r={ringRadius} class="orbit" />
+
+        {domains.map((domain) => (
+            <line x1={cx} y1={cy} x2={domain.x} y2={domain.y} class="link" />
+        ))}
+
+        <g class="ring">
+            {platforms.map((platform) => (
+                <g transform={`translate(${platform.x} ${platform.y})`}>
+                    <g class="upright">
+                        {platform.fill ? (
+                            <>
+                                <circle
+                                    r="18"
+                                    class="platform"
+                                    style={`fill: ${platform.fill}`}
+                                />
+                                <image
+                                    href={platform.src.src}
+                                    x="-17"
+                                    y="-17"
+                                    width="34"
+                                    height="34"
+                                    clip-path="url(#sowo-logo-clip)"
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <circle r="18" class="platform" />
+                                <image
+                                    href={platform.src.src}
+                                    x="-10"
+                                    y="-10"
+                                    width="20"
+                                    height="20"
+                                />
+                            </>
+                        )}
+                    </g>
+                </g>
+            ))}
+        </g>
+
+        <circle cx={cx} cy={cy} r="58" class="core" />
+        <text x={cx} y={cy + 4} class="core-number">
+            19
+        </text>
+        <text x={cx} y={cy + 24} class="core-label">
+            core platforms
+        </text>
+
+        {domains.map((domain) => (
+            <g
+                transform={`translate(${domain.x - domain.width / 2} ${domain.y - 15})`}
+            >
+                <rect width={domain.width} height="30" rx="15" class="chip" />
+                <text x={domain.width / 2} y="19.5" class="chip-label">
+                    {domain.label}
+                </text>
+            </g>
+        ))}
+    </svg>
+</div>
+
+<style lang="scss">
+    .hero-visual {
+        width: 100%;
+    }
+
+    svg {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .orbit {
+        fill: none;
+        stroke: var(--ks-border-primary);
+
+        &.outer {
+            stroke-dasharray: 2 5;
+        }
+    }
+
+    .link {
+        stroke: var(--ks-border-primary);
+    }
+
+    .ring,
+    .upright {
+        animation: sowo-spin 90s linear infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    .ring {
+        transform-origin: 280px 210px;
+    }
+
+    .upright {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation-direction: reverse;
+    }
+
+    .platform {
+        fill: var(--ks-background-body);
+        stroke: var(--ks-border-primary);
+    }
+
+    .core {
+        fill: var(--ks-content-primary);
+    }
+
+    .core-number,
+    .core-label {
+        fill: var(--ks-background-body);
+        text-anchor: middle;
+        font-family: inherit;
+    }
+
+    .core-number {
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+    }
+
+    .core-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+
+    .chip {
+        fill: var(--ks-background-body);
+        stroke: var(--ks-border-primary);
+    }
+
+    .chip-label {
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        text-anchor: middle;
+        fill: var(--ks-content-secondary);
+    }
+
+    @keyframes sowo-spin {
+        to {
+            rotate: 360deg;
+        }
+    }
+</style>

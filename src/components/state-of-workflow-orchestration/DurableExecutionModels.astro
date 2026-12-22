@@ -1,0 +1,189 @@
+---
+import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
+import { LOGOS } from "~/components/state-of-workflow-orchestration/marketData"
+
+const GROUPS = [
+    {
+        title: "A platform you adopt",
+        models: [
+            {
+                name: "Dedicated platform",
+                note: "Engine replays event history",
+                examples: ["Temporal", "Restate"],
+            },
+            {
+                name: "Cloud platform feature",
+                note: "Journal lives in the runtime",
+                examples: ["AWS Lambda", "Cloudflare"],
+            },
+            {
+                name: "Suite engine",
+                note: "Engine for robots and agents",
+                examples: ["UiPath Maestro"],
+            },
+        ],
+    },
+    {
+        title: "A concept inside your own stack",
+        models: [
+            {
+                name: "Orchestrator tasks",
+                note: "Checkpoints inside a task",
+                examples: ["Apache Airflow", "Kestra"],
+            },
+            {
+                name: "Framework retrofit",
+                note: "Runtime under the framework",
+                examples: ["Diagrid Catalyst"],
+            },
+            {
+                name: "Library on your database",
+                note: "State in your own database",
+                examples: ["DBOS", "JobRunr"],
+            },
+        ],
+    },
+]
+---
+
+<figure class="durable-models">
+    <figcaption>Six ways to implement durable execution</figcaption>
+    <div class="canvas">
+        <p class="definition">
+            Durable execution persists each completed step and resumes after a
+            crash
+        </p>
+        <div class="links" aria-hidden="true">
+            <i class="dot" />
+            <i class="dot" />
+        </div>
+        <div class="pair">
+            {GROUPS.map((group) => (
+                <section class="card">
+                    <h3>{group.title}</h3>
+                    <ul class="models">
+                        {group.models.map((model) => (
+                            <li>
+                                <p>
+                                    <b>{model.name}</b>
+                                    {model.note}
+                                </p>
+                                <ul>
+                                    {model.examples.map((name) => (
+                                        <li>
+                                            {LOGOS[name] && (
+                                                <VendorLogo name={name} />
+                                            )}
+                                            {name}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+        </div>
+    </div>
+</figure>
+
+<style lang="scss">
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .durable-models {
+        @include figure;
+    }
+
+    .canvas {
+        @include canvas;
+    }
+
+    .definition {
+        @include highlight;
+        margin: 0;
+        padding: 1rem;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        text-align: center;
+        color: var(--ks-content-color-highlight);
+        border-radius: 1rem;
+    }
+
+    .links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+
+        i {
+            @include link;
+            @include dot;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: 1fr;
+
+            i + i {
+                display: none;
+            }
+        }
+    }
+
+    .pair {
+        @include pair;
+    }
+
+    .card {
+        @include card;
+        text-align: left;
+
+        h3 {
+            @include card-title;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+    }
+
+    .models {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        > li {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            padding: 0.75rem 1rem;
+            background: var(--ks-background-body);
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.75rem;
+        }
+
+        p {
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            font-size: $font-size-xs;
+            line-height: 1.5;
+            color: var(--ks-content-secondary);
+
+            b {
+                font-size: $font-size-sm;
+                color: var(--ks-content-primary);
+            }
+        }
+
+        ul {
+            @include chips;
+            justify-content: flex-end;
+        }
+
+        ul li {
+            @include chip;
+        }
+    }
+</style>

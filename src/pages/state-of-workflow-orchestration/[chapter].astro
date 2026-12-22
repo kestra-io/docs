@@ -1,0 +1,118 @@
+---
+import { render } from "astro:content"
+import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
+import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
+import PrevNext from "~/components/layout/PrevNext.vue"
+import {
+    collectionContentDigest,
+    entryCacheKey,
+    layoutDigest,
+} from "~/utils/incrementalCacheKey"
+import {
+    REPORT_PATH,
+    REPORT_TITLE,
+    buildReportNavigation,
+    getReportPages,
+    pagePath,
+    pageSlug,
+    type ReportPage,
+} from "~/utils/stateOfOrchestration"
+
+export async function getStaticPaths() {
+    const pages = await getReportPages()
+    const scope = [collectionContentDigest(pages), await layoutDigest()]
+    return pages.map((page) => ({
+        params: { chapter: pageSlug(page) },
+        props: { page, pages },
+        cacheKey: entryCacheKey(page, ...scope),
+    }))
+}
+
+interface Props {
+    page: ReportPage
+    pages: ReportPage[]
+}
+
+const { page, pages } = Astro.props
+const { Content } = await render(page)
+const { items, pageOrder } = buildReportNavigation(pages)
+const path = pagePath(page)
+const number = page.data.chapter
+    ? String(page.data.chapter).padStart(2, "0")
+    : undefined
+const url = new URL(path, Astro.site).href
+const notesPath = `${REPORT_PATH}/notes-and-references`
+
+const schema = {
+    "@type": "Article",
+    "@id": url,
+    url: url,
+    headline: page.data.h1,
+    description: page.data.description,
+    isPartOf: {
+        "@type": "Report",
+        "@id": new URL(REPORT_PATH, Astro.site).href,
+        name: REPORT_TITLE,
+    },
+}
+---
+
+<ReportLayout
+    title={page.data.title}
+    description={page.data.description}
+    h1={page.data.h1}
+    navItems={items}
+    currentPath={path}
+    breadcrumbItems={[{ label: REPORT_TITLE, href: REPORT_PATH }]}
+    schema={schema}
+>
+    <Fragment slot="hero">
+        <p class="eyebrow">{number ? `Chapter ${number}` : "Appendix"}</p>
+        <h1 class="title">{page.data.h1}</h1>
+        <div class="byline">
+            <ReportAuthor />
+        </div>
+    </Fragment>
+    <Content />
+    <PrevNext
+        navigation={pageOrder}
+        currentPath={path}
+        rootPath={REPORT_PATH}
+    />
+    <p class="colophon">
+        Sources are listed in <a href={notesPath}>Notes and references</a>.
+        Corrections backed by a public source are welcome.
+    </p>
+</ReportLayout>
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
+    .eyebrow {
+        margin: 0.75rem 0 0;
+        font-size: $font-size-sm;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ks-content-color-highlight);
+    }
+
+    .title {
+        @include title;
+        max-width: 48rem;
+        font-size: clamp(2.25rem, 3vw, 3rem);
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        color: var(--ks-content-primary);
+    }
+
+    .byline {
+        margin-top: 0.75rem;
+    }
+
+    .colophon {
+        margin-top: 1.5rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-tertiary);
+    }
+</style>

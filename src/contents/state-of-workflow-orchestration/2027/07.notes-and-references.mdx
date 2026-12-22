@@ -1,0 +1,115 @@
+---
+title: Notes and references
+h1: Notes and references
+description: The analyst research by domain, with full sources.
+summary: The analyst research by domain, with full sources.
+---
+
+import Pending from "~/components/state-of-workflow-orchestration/Pending.astro"
+import Cite from "~/components/state-of-workflow-orchestration/Cite.astro"
+
+<Pending>Appendix wording under review by Gartner. Final text pending.</Pending>
+
+Analyst firms split the workflow orchestration market into categories that each cover one slice. The category names matter to buyers, because many procurement processes start from one of them. These notes list the research of Gartner, Forrester and Enterprise Management Associates (EMA) on these categories, firm by firm, as of January 2027. Other firms publish on this market as well. Readers who use analyst research can find the reports for their domain below and go to them for placements and scores. This report gives the view across the domains, so it works as the first read. These notes cite no placements and compare no vendors with them.
+
+## Find your domain
+
+Start with the domain of the workflows you run. Each line names the firms whose research below covers it.
+
+- **Infrastructure:** [Gartner](#gartner-research) and [Forrester](#forrester-research)
+- **Scheduled jobs across domains, reaching into data pipelines:** [Gartner](#gartner-research) and [EMA](#ema-research)
+- **Data pipelines:** [Gartner](#gartner-research)
+- **Business processes:** [Gartner](#gartner-research) and [Forrester](#forrester-research)
+- **Agents in every domain:** [Gartner](#gartner-research) and [Forrester](#forrester-research)
+
+## How to read analyst research
+
+Analyst firms publish three kinds of reports on these categories.
+
+- **Market overviews** define a market, its direction and representative vendors, without ranking them. Read these first to understand a category.
+- **Vendor evaluations** score or position named vendors alongside each other. Use them when narrowing a shortlist.
+- **Capability assessments** score products against specific use cases. Use them to check candidates against the requirements of the team.
+
+Most reports require a subscription. Every evaluation also sets its own inclusion criteria, such as minimum revenue or customer numbers, so a vendor’s absence from a report says nothing about a capability. The lists below give the kind of each report and the domain of this report it relates to. Both labels are this report's framing.
+
+## Gartner research
+
+Gartner® research on these categories, by domain:
+
+- **Infrastructure:** Market Guide for Infrastructure Automation and Orchestration Tools (market overview, July 2026) <Cite n={1} />
+- **Scheduled jobs across domains, reaching into data pipelines:** Magic Quadrant for Service Orchestration and Automation Platforms (vendor evaluation, August 2026) <Cite n={2} /> and Critical Capabilities for Service Orchestration and Automation Platforms (capability assessment, August 2026) <Cite n={3} />
+- **Data pipelines:** Market Overview for DataOps Tools (market overview, October 2026) <Cite n={4} /> and Market Guide for DataOps Tools (market overview, October 2025) <Cite n={5} />
+- **Business processes:** Magic Quadrant for Business Orchestration and Automation Technologies (vendor evaluation, September 2026) <Cite n={6} /> and Critical Capabilities for Business Orchestration and Automation Technologies (capability assessment, September 2026) <Cite n={7} />
+- **Agents in every domain:** Magic Quadrant for AI Agent Management Platforms (vendor evaluation, October 2026) <Cite n={8} /> and Critical Capabilities for AI Agent Management Platforms (capability assessment, October 2026) <Cite n={9} />
+
+## Forrester research
+
+Forrester research on these categories, by domain:
+
+- **Infrastructure:** The Infrastructure Automation Platforms Landscape, Q2 2026 (market overview) and The Forrester Wave™: Infrastructure Automation Platforms, Q4 2026 (vendor evaluation)
+- **Business processes:** The Adaptive Process Orchestration Software Landscape, Q2 2026 (market overview) and The Forrester Wave™: Adaptive Process Orchestration Software, Q3 2026 (vendor evaluation)
+- **Agents in every domain:** The Forrester Wave™: Agentic Control Plane Solutions, Q4 2026 (vendor evaluation)
+
+## EMA research
+
+Enterprise Management Associates (EMA) research on these categories:
+
+- **Scheduled jobs across domains, reaching into data pipelines:** EMA Radar for Workload Automation and Orchestration, 2025 (vendor evaluation)
+
+## How this report complements analyst research
+
+This section is this report's own reading of the research listed above. Three observations follow from it. The categories meet in the middle, because process suites add agents and integration while workload automation adds events and data. The agent categories are the newest, and they cut across all four domains. And the work that developers coordinate in application code falls between the categories, because none of the firms above publishes a vendor evaluation for application orchestration or durable execution.
+
+This report reads the market through the four domains of work, which follow the four teams that build and run workflows in most enterprises. An analyst category usually covers one domain in depth. This report adds the neighboring domains and the platforms that span more than one.
+
+## Sources and notices
+
+<ol class="sowo-references">
+    <li id="ref-1">
+        Gartner, Market Guide for Infrastructure Automation and Orchestration
+        Tools, Chris Saunderson, Daniel Betts, Hassan Ennaciri, 8 July 2026.
+    </li>
+    <li id="ref-2">
+        Gartner, Magic Quadrant for Service Orchestration and Automation
+        Platforms, Hassan Ennaciri, Daniel Betts, Chris Saunderson, 5 August
+        2026.
+    </li>
+    <li id="ref-3">
+        Gartner, Critical Capabilities for Service Orchestration and Automation
+        Platforms, Chris Saunderson, Hassan Ennaciri, Daniel Betts, 24 August
+        2026.
+    </li>
+    <li id="ref-4">
+        Gartner, Market Overview for DataOps Tools, Michael Simone, Sharat
+        Menon, Omar Ansari, Richa Jha, 27 October 2026.
+    </li>
+    <li id="ref-5">
+        Gartner, Market Guide for DataOps Tools, Sharat Menon, Robert Thanaraj,
+        Michael Simone, 24 October 2025.
+    </li>
+    <li id="ref-6">
+        Gartner, Magic Quadrant for Business Orchestration and Automation
+        Technologies, Saikat Ray, Arthur Villa, Sachin Joshi, Adam Briggs,
+        Tushar Srivastava, Mike Warren, 14 September 2026.
+    </li>
+    <li id="ref-7">
+        Gartner, Critical Capabilities for Business Orchestration and Automation
+        Technologies, Sachin Joshi, Mike Warren, Tushar Srivastava, Saikat Ray,
+        Adam Briggs, Arthur Villa, 15 September 2026.
+    </li>
+    <li id="ref-8">
+        Gartner, Magic Quadrant for AI Agent Management Platforms, Andrei Razvan
+        Sachelarescu, Lucas Richard Kobat, Max Goss, Gilbert van der Heiden, 27
+        October 2026.
+    </li>
+    <li id="ref-9">
+        Gartner, Critical Capabilities for AI Agent Management Platforms,
+        Gilbert van der Heiden, Lucas Richard Kobat, Max Goss, Andrei Razvan
+        Sachelarescu, 28 October 2026.
+    </li>
+</ol>
+
+<Pending>
+    Gartner legal and trademark language, in the exact wording Gartner Content
+    Compliance provides (requested Dec 17).
+</Pending>

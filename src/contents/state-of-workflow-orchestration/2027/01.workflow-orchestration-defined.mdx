@@ -1,0 +1,96 @@
+---
+title: "What Is Workflow Orchestration? Definition and Scope"
+h1: Workflow Orchestration Defined
+description: "Workflow orchestration defined: what it coordinates, how it differs from automation and integration, and the four domains it covers in an enterprise."
+summary: What workflow orchestration is, where it shows up in an enterprise, and why this report focuses on the core platforms.
+chapter: 1
+---
+
+import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
+
+<p class="lead">
+    Enterprises have automated for decades, but each team automated its own
+    part. Data teams schedule pipelines, platform teams script provisioning and
+    rollouts, developers wire microservices, and business teams model processes,
+    each with their own tool, their own retry logic and their own audit trail.
+    Many critical use cases, such as a customer onboarding, a loan approval or a
+    security patch, touch all four, and no single system knows whether the whole
+    chain finished. In 2026 that gap became a budget line and a risk item for
+    CIOs and boards. This chapter defines workflow orchestration, shows how the
+    market is structured and introduces the four domains of work that this
+    report uses as its lens.
+</p>
+
+## What orchestration means
+
+**Orchestration means coordinating units of work.** The unit differs from product to product. Kubernetes coordinates containers. Airflow coordinates the tasks of a pipeline. Ansible coordinates jobs on servers and network devices. Temporal coordinates the steps of application code, Camunda the steps of a modeled process, and n8n the steps between SaaS applications. A workflow is a series of steps that leads to one result, such as a refreshed report, a patched server or a settled claim. The steps usually run in several systems and often belong to several teams. **Workflow orchestration is the software that runs the steps of a workflow in the right order across many systems.** It starts each step, tracks it, waits where needed and reacts when a step fails. The unit of work is the step of a workflow, which separates it from the orchestration of containers in Kubernetes.
+
+## The core of the market and the bands around it
+
+The workflow orchestration market has a core of platforms and bands of tools around it.
+
+<MarketMap vendors={false} />
+
+A platform belongs to the core when it meets three criteria. Its main product is a workflow engine, teams define the workflow as code, as a model or as a declarative definition, and it is in public production use for at least one of four domains of work. The bands hold tools that run workflows for a narrower purpose. Agent studios come with an application suite, and cloud services and platform-native orchestrators come with one cloud or one data platform. Team workflow automation tools serve one team at a time. Workload automation platforms were built for batch jobs by calendar and form an established market segment of their own. This report profiles the core platforms one by one and describes each band as a group.
+
+## Four domains of work and their owners
+
+This report reads the core through four domains of work. Most enterprises have four teams that build and run workflows: data engineering, platform engineering, software engineering and the process owners in the business. Each team works in its own domain, with its own unit of work and its own working language. Each team also chose its own orchestration tools over the years, and the market grew along these four lines.
+
+- **Data pipelines** cover ingestion, transformation, backfills and the nightly close, owned by data and analytics engineering. The unit of work is a pipeline run over a window of data that feeds a data warehouse, a lakehouse or an AI model. Python is the language of most teams.
+- **Infrastructure** covers provisioning, rollouts, patching, CI/CD chains and network changes such as firewall rules, DNS records and switch upgrades, owned by platform engineering, network teams and SRE. It includes self-service requests, where a developer asks for an environment and a workflow provisions it under the policies of the platform team. The unit of work is a change to an environment, from the plan to the approval and the rollback. Teams work in Terraform or OpenTofu and Ansible, with shell, PowerShell and Python scripts around them.
+- **Applications** cover microservice sagas, long-running transactions and remediation, owned by software engineering. The unit of work is one execution of application logic, such as an order, a payment or an agent run. Durable execution is the core idea, so the execution survives crashes and waits. Developers write the workflow in their service's own language, such as Java, Go, TypeScript or Python.
+- **Business processes** cover approvals, order steps and compliance chains across people and systems, owned by process owners and operations. The unit of work is one process instance, such as a claim or an onboarding, with human tasks, deadlines and escalations. It is often modeled in BPMN, which business and IT read together.
+
+<figure class="sowo-table">
+    <figcaption>
+        Four workflow orchestration domains and their owners
+    </figcaption>
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Domain</th>
+                <th scope="col">Owning team</th>
+                <th scope="col">Typical workloads</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Data pipelines</th>
+                <td>Data engineering</td>
+                <td>Pipeline runs, backfills, nightly close</td>
+            </tr>
+            <tr>
+                <th scope="row">Infrastructure</th>
+                <td>Platform engineering</td>
+                <td>Provisioning, patching, network changes</td>
+            </tr>
+            <tr>
+                <th scope="row">Applications</th>
+                <td>Software engineering</td>
+                <td>Sagas, long transactions, remediation</td>
+            </tr>
+            <tr>
+                <th scope="row">Business processes</th>
+                <td>Process owners</td>
+                <td>Approvals, onboarding, compliance chains</td>
+            </tr>
+        </tbody>
+    </table>
+    <p>
+        Agentic AI runs as governed steps in every domain and in chains across
+        them
+    </p>
+</figure>
+
+**Agentic AI runs inside every domain and in chains across them.** An agent is a step inside a workflow. It classifies a dispute in a business process, drafts a remediation in an incident chain, or repairs a pipeline in the data domain. Governing those steps, with guardrails on tools, budgets, approvals and audit, is a job of the orchestration layer. When the model provider is down, the step falls back to a second model, then to a rule, and critical cases wait for a person.
+
+## What this report does not cover
+
+"Orchestration" also names markets that this report does not cover. The most common are container orchestration (Kubernetes), telecom network orchestration, payment orchestration and customer journey orchestration, and industries add their own, such as supply chain orchestration in logistics. The rule is the same in each case. These products coordinate one kind of resource inside their own system and have their own buyers. Kubernetes schedules containers on a cluster, for example, and infrastructure orchestration coordinates the changes around it. An industry process that crosses systems, such as a shipment with a customs hold or a patient admission, is a business process in the terms of this report.
+
+One boundary matters more than the others. **Integration moves and reshapes data between systems. Orchestration decides what runs, in what order, and what happens when a step fails.** By that test, ETL and ELT engines, iPaaS platforms such as MuleSoft, Boomi, Informatica and IBM webMethods, and data streaming platforms such as Confluent, part of IBM since March 2026, sit on the integration side of the line. Agent frameworks such as LangGraph, CrewAI and the agent SDKs of OpenAI and Anthropic stay out as well, because a framework builds the agent and orchestration governs where it runs.
+
+The orchestration layer calls the tools of every domain and does not replace them. It calls Terraform and Ansible for infrastructure, dbt and Spark for data pipelines, and services, APIs and functions for applications. Message queues and event brokers such as IBM MQ, RabbitMQ and Apache Kafka carry the events into the orchestrator. Stream processors such as Apache Flink run the continuous jobs, and the orchestrator picks up where a stream produces an event that needs a decision, an approval or a chain of steps.
+
+The trigger separates workflow orchestration from continuous integration (CI) and GitOps. A commit starts a build pipeline or a GitOps sync, and that work stays with those tools. An event, a request, an approval or a schedule starts work that crosses systems, and that work belongs to the orchestration layer. GitOps also follows a different model, reconciliation. A team declares a target state, and a controller such as Argo CD or Crossplane corrects any drift, with no sequence of steps to define. Reconciliation fits state that must hold continuously, and workflow orchestration fits work with an order, a wait or an approval.

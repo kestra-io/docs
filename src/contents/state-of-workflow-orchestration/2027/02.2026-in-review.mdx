@@ -1,0 +1,110 @@
+---
+title: "Workflow Orchestration in 2026: Funding, Deals and Launches"
+h1: Workflow Orchestration in 2026
+description: "Workflow orchestration in 2026, the year in review: funding rounds, acquisitions, durable execution, open source changes and installed bases up for decision."
+summary: What changed in 2026, and why orchestration became a priority for boards and CIOs.
+chapter: 2
+---
+
+<p class="lead">
+    The year 2026 changed why enterprises care about workflow orchestration, who
+    funds it, which layers carry it, and which installed bases are up for
+    decision. This chapter starts with the reasons and then collects the public
+    signals from December 2025 to December 2026.
+</p>
+
+<figure class="sowo-timeline">
+    <figcaption>Workflow orchestration market moves in 2026</figcaption>
+    <ol>
+        <li>
+            <b>Dec 2025</b> AWS durable functions GA
+        </li>
+        <li>
+            <b>Feb 2026</b> Temporal $300M Series D
+        </li>
+        <li>
+            <b>Mar 2026</b> Kestra $25M Series A
+        </li>
+        <li>
+            <b>Apr 2026</b> Orkes $60M Series B
+        </li>
+        <li>
+            <b>May 2026</b> SAP invests in n8n
+        </li>
+        <li>
+            <b>Jul 2026</b> Prefect buys Dagster
+        </li>
+        <li>
+            <b>Aug 2026</b> Red Hat Ansible orchestrator GA
+        </li>
+        <li>
+            <b>Sep 2026</b> UiPath Maestro Flow GA
+        </li>
+        <li>
+            <b>Sep 2026</b> Temporal $550M Series E
+        </li>
+        <li>
+            <b>Sep 2026</b> Restate $20M Series A
+        </li>
+        <li>
+            <b>Oct 2026</b> Camunda Pega campaign
+        </li>
+        <li>
+            <b>Oct 2026</b> Airflow Common AI Provider 1.0
+        </li>
+    </ol>
+    <p>Funding, acquisitions and launches from public announcements</p>
+</figure>
+
+## Why orchestration became a topic for boards and CIOs
+
+For years the silos of coordination were an annoyance for engineers. In 2026 they became a budget line and a risk item for CIOs and boards. Three incidents of the year show the risk.
+
+In February, a cleanup job at [Cloudflare](https://blog.cloudflare.com/cloudflare-outage-february-20-2026/) withdrew a quarter of all customer IP prefixes for six hours, because the automation had no limit on its blast radius and no checkpoint. In August, a [worm](https://www.elastic.co/security-labs/shai-hulud-chaindrop-npm-supply-chain) in the npm ecosystem compromised more than 400 packages, because publishing tokens that work without two-factor authentication allowed automated republishing without an approval anywhere in the chain. In November, attackers with stolen developer credentials [pushed](https://www.endorlabs.com/learn/github-actions-supply-chain-attack-targeting-ci-secrets-at-scale) steps into the CI workflows of about 8,900 repositories and harvested cloud secrets from the runners. Each case is a chain of automated steps across teams and systems. In each case the missing controls are the ones an orchestration layer provides: scoped and short-lived credentials, an approval before a destructive step, a staged rollout and one audit record across the chain.
+
+Speed adds to the risk. In 2026, attackers started probing a critical flaw in self-hosted Atlassian servers within about [two hours](https://thehackernews.com/2026/10/atlassian-data-center-flaw-draws.html) of the public exploit details. The response crosses all four domains. The alert arrives as an event, an asset lookup finds the affected instances, a mitigation closes the vulnerable path, a change approval releases the patch, the platform team’s tooling rolls it out, and a verification scan confirms the fix. SOAR platforms run the playbooks for triage, enrichment and containment. The chain into patching, approvals and verification continues where the security tools end.
+
+AI adds two forces on top, in two different roles.
+
+- **AI agents as workers inside the process.** An agent that changes a production system or pays an invoice needs a check before the action, a budget, a safe retry and a record of what it did. Orchestration provides all four.
+- **AI coding agents as authors and migrators.** Coding agents write workflow definitions and translate them between platforms at a fraction of the old cost, so the expertise that protected every installed base becomes easier to replace.
+
+## Funding and ownership
+
+**Within a year the market saw two Temporal rounds totaling 850 million dollars, Prefect’s acquisition of Dagster, SAP’s investment in n8n, and Camunda’s funded displacement campaign against Pega.** Temporal’s valuation of 12.55 billion dollars prices durable execution as a reliability layer for agentic AI. SAP’s investment valued n8n above five billion dollars and embeds it in Joule Studio. Smaller rounds went to Kestra, Orkes and Restate. Investors are betting that one default layer emerges, and no vendor holds that position yet.
+
+## Durable execution arrived in new layers
+
+**Durable execution is code that persists each completed step and resumes after a crash where it stopped.** In 2026 it spread across the stack. AWS made durable functions for Lambda generally available in December 2025, with steps and waits that suspend for up to a year. Microsoft’s Durable Task Scheduler and Vercel Workflows became generally available in 2026 as well. UiPath’s Maestro process engine runs on Temporal, as its self-hosted requirements show. Airflow’s Common AI provider journals agent steps, stable since its 1.0 release in October. Apache Flink Agents, a preview sub-project of Flink, covers agent actions with the stream processor’s checkpoints, so the stream processor takes over a job that used to need a workflow engine next to it.
+
+## Changes in the open source projects
+
+Several projects shipped larger changes in 2026. Airflow moved beyond Python. DAGs can now be written in TypeScript, Java and Go, and Airflow 3.4 adds an opt-in YAML importer, both flagged as experimental. Argo Workflows 4.0 moved artifact drivers to plugins. Kestra 2.0, released in September, dropped its separate Kafka Streams engine, so one engine now runs on every backend, Kafka included. Its workers no longer need a database connection.
+
+Three earlier changes still affected the users of these projects in 2026. Netflix stopped maintaining the public Conductor project in December 2023 and archived the repository. Orkes, founded by the creators of Conductor, now maintains the open source continuation. AWX, the open source upstream of the automation controller in Red Hat’s Ansible Automation Platform, has not published a release since July 2024. Development in the repository continues, and Red Hat announced changes to the project. Teams on the community version run a release that is more than two years old or build from the development branch. Camunda 7’s community edition reached end of life in October 2025 with release 7.24 as the last one, so 2026 was the first full year without a supported community edition. The move from 7 to 8 is a migration to a new architecture, with workers and expressions reimplemented.
+
+## Installed bases up for decision
+
+Since Broadcom acquired VMware and moved it to bundled subscriptions, the provisioning workflows of many enterprises are up for decision. A [CloudBolt survey](https://www.cio.com/article/4133938/some-enterprises-are-dropping-vmware-just-not-all-at-once.html) of about 300 North American enterprises from January 2026 found 86 percent reducing their VMware footprint. VMware Cloud Foundation 9.1.2 made a bundled GitOps service on Argo CD generally available in November. The workload automation vendors modernized in parallel, with SaaS editions, consumption pricing and generative AI assistants.
+
+## Orchestration inside the large cloud and enterprise platforms
+
+AWS, Microsoft, Google, Oracle and IBM now ship orchestration inside several services, each built for one audience, and none of them offers one orchestration product for all audiences. In 2026 they added agent runtimes next to their existing engines and left the engines in place.
+
+**AWS**. Orchestration sits in five services. Amazon MWAA, the managed service for Apache Airflow, serves data engineering teams, and MWAA Serverless adds YAML workflow definitions. Step Functions serves platform and operations teams, and its workflows became available as agent tools. Lambda durable functions serve developers. Bedrock AgentCore serves agent builders, and there the model decides the order of steps. Kiro, Amazon’s coding agent, gained schedules and shared memory for teams of agents.
+
+**Microsoft**. Logic Apps and Durable Functions serve developers and operations teams, and the rebuilt Copilot Studio serves agent builders. Data Factory pipelines in Fabric, the service for data teams, gained an approval activity in 2026.
+
+**Google**. Cloud Composer became Managed Service for Apache Airflow and moved to Airflow 3, next to Workflows for developers. Vertex AI became the Gemini Enterprise Agent Platform, with a runtime, identity and a registry for agents.
+
+**Oracle**. The deterministic layer stayed in Oracle Integration and Process Automation, which gained an adapter for calling Fusion agents as process steps. Three agent runtimes arrived next to it at Oracle AI World in October. Fusion Claw handles longer-running agent tasks within Fusion applications, AI Agent Studio builds agents for Fusion and the industry applications, and Private Agent Factory runs agents inside Oracle AI Database 26ai, where access rules and business assertions are enforced on every agent request.
+
+**IBM**. Business Automation Workflow, webMethods and HCP Terraform, which IBM acquired with HashiCorp, gained MCP servers or gateways, so agents can start processes, call APIs and plan infrastructure through them. Red Hat added automation orchestrator to Ansible Automation Platform, and the next generation of watsonx Orchestrate, positioned as a control plane for agents from any source, was announced in private preview in May 2026.
+
+## Agent studios in application suites and managed agent runtimes
+
+Every large application suite launched a studio for building agents: SAP Joule Studio, Salesforce Agentforce, ServiceNow and the rebuilt Microsoft Copilot Studio. The cloud providers launched managed runtimes that host agents with sessions, memory and identity, and Anthropic’s Claude Managed Agents joined them. Zapier folded its standalone agents product into an AI step inside its editor. Salesforce added multi-agent orchestration in which one agent coordinates specialist agents, including agents on other clouds. Anthropic’s [S-1 filing](https://www.sec.gov/Archives/edgar/data/0002130357/000162828026067168/anthropicpbc-sx1.htm) names orchestration, next to harnesses, connectors and governance, as what its platform adds to put a model into production.
+
+## Agent runtimes inside the data platforms
+
+Every data platform now runs a deterministic job layer and, since 2026, an agent runtime next to it. Databricks reported 100 million jobs per week in 2025 and added an agent in 2026 that diagnoses a failed job and applies the fix after a human approval. Snowflake added sandboxed cloud agents and scheduled agent automations, MongoDB launched the Atlas Agent Engine in preview, and Confluent made Streaming Agents inside Flink and Kafka pipelines generally available. In each case the job layer stayed where it was, and a chain that crosses platforms remains outside each of them.
