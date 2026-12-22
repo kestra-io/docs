@@ -8,6 +8,7 @@ import NextEditionForm from "~/components/state-of-workflow-orchestration/NextEd
 import { Image } from "astro:assets"
 import cover from "~/components/state-of-workflow-orchestration/assets/cover-2027.webp"
 import ReportNav from "~/components/state-of-workflow-orchestration/ReportNav.astro"
+import Share from "~/components/common/Share.vue"
 import {
     EDITION,
     PDF_PATH,
@@ -35,6 +36,7 @@ const {
     schema,
 } = Astro.props
 const hasVisual = Astro.slots.has("visual")
+const shareUrl = new URL(currentPath, Astro.site).href
 
 const jsonLd = {
     "@context": "https://schema.org",
@@ -103,9 +105,23 @@ const jsonLd = {
                             >
                                 Download the PDF
                             </a>
+                            <div class="share share-sidebar">
+                                <Share
+                                    title={h1}
+                                    url={shareUrl}
+                                    titleText="Share this report"
+                                />
+                            </div>
                         </div>
                         <div class="bd-content">
                             <slot />
+                            <div class="share share-content">
+                                <Share
+                                    title={h1}
+                                    url={shareUrl}
+                                    titleText="Share this report"
+                                />
+                            </div>
                         </div>
                     </TwoColumnStickyLayout>
                 </div>
@@ -279,6 +295,14 @@ const jsonLd = {
     .report-sidebar {
         padding-right: 1rem;
 
+        .share-sidebar {
+            margin-top: 2rem;
+
+            @include media-breakpoint-down(lg) {
+                display: none;
+            }
+        }
+
         .pdf-download {
             width: 100%;
             margin-top: 1.5rem;
@@ -290,6 +314,14 @@ const jsonLd = {
 
         @include media-breakpoint-down(lg) {
             padding-right: 0;
+        }
+    }
+
+    .share-content {
+        margin-top: 2.5rem;
+
+        @include media-breakpoint-up(lg) {
+            display: none;
         }
     }
 
