@@ -38,6 +38,7 @@ export const fetchJobs = async (): Promise<AshbyJob[]> => {
     )
 
     return jobsList.results
+        .filter((job) => job.jobPostingIds?.length)
         .map((value) => {
             return {
                 ...value,
