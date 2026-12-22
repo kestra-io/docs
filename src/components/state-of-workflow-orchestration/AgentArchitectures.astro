@@ -18,7 +18,7 @@ const GUARDRAILS = ["Approval", "Budget", "Retries", "Audit"]
                 </p>
                 <div class="fan" aria-hidden="true">
                     {TOOLS.map(() => (
-                        <i class="dot" />
+                        <i />
                     ))}
                 </div>
                 <ul class="tools">
@@ -46,7 +46,7 @@ const GUARDRAILS = ["Approval", "Budget", "Retries", "Audit"]
                     ))}
                 </ol>
                 <div class="governs">
-                    <i class="dot" aria-hidden="true" />
+                    <i aria-hidden="true" />
                     <p>The orchestrator governs the agent step</p>
                     <ul>
                         {GUARDRAILS.map((item) => (
@@ -144,7 +144,6 @@ const GUARDRAILS = ["Approval", "Budget", "Retries", "Audit"]
 
         i {
             @include link;
-            @include dot;
             height: 1.25rem;
         }
     }
@@ -209,7 +208,6 @@ const GUARDRAILS = ["Approval", "Budget", "Retries", "Audit"]
 
         > i {
             @include link;
-            @include dot;
             height: 1.5rem;
         }
 

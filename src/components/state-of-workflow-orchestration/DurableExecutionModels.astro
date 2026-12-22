@@ -53,10 +53,6 @@ const GROUPS = [
             Durable execution persists each completed step and resumes after a
             crash
         </p>
-        <div class="links" aria-hidden="true">
-            <i class="dot" />
-            <i class="dot" />
-        </div>
         <div class="pair">
             {GROUPS.map((group) => (
                 <section class="card">
@@ -96,6 +92,9 @@ const GROUPS = [
 
     .canvas {
         @include canvas;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
     }
 
     .definition {
@@ -107,25 +106,6 @@ const GROUPS = [
         text-align: center;
         color: var(--ks-content-color-highlight);
         border-radius: 1rem;
-    }
-
-    .links {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-
-        i {
-            @include link;
-            @include dot;
-        }
-
-        @include media-breakpoint-down(md) {
-            grid-template-columns: 1fr;
-
-            i + i {
-                display: none;
-            }
-        }
     }
 
     .pair {

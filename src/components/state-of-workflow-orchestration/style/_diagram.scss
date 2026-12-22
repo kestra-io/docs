@@ -104,17 +104,3 @@
     height: 2rem;
     background: var(--ks-border-active);
 }
-
-@mixin dot {
-    &::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 50%;
-        background: var(--ks-border-active);
-        translate: -50% -50%;
-    }
-}
