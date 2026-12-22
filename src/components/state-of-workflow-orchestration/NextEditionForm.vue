@@ -81,6 +81,16 @@
             &::placeholder {
                 color: var(--ks-content-tertiary);
             }
+
+            &:-webkit-autofill {
+                -webkit-text-fill-color: var(--ks-content-primary);
+                caret-color: var(--ks-content-primary);
+                transition: background-color 600000s 0s;
+            }
+        }
+
+        button {
+            border: none;
         }
     }
 
