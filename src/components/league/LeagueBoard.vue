@@ -704,6 +704,7 @@
     .rate {
         display: inline-block;
         min-width: 3rem;
+        text-align: center;
         padding: 0.125rem 0.375rem;
         border-radius: 0.25rem;
         font-size: 0.8125rem;
