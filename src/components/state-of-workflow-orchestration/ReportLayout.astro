@@ -292,6 +292,19 @@ const jsonLd = {
             font-size: $font-size-sm;
         }
 
+        :global(figure table) {
+            display: table;
+            width: 100%;
+        }
+
+        :global(p a:hover),
+        :global(ul:not([class]) a:hover),
+        :global(ol:not([class]) a:hover) {
+            color: var(--ks-content-link);
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+
         :global(th),
         :global(td) {
             padding: 0.75rem;
