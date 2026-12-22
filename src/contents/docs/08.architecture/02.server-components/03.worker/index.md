@@ -91,6 +91,8 @@ When a Worker stops gracefully, it:
 
 If any result couldn't be delivered, the Worker reports `TERMINATED_FORCED` instead of `TERMINATED_GRACEFULLY`.
 
+A Worker that can't reach any Worker Controller can't send its heartbeats. After `kestra.server.liveness.timeout` (`1m` by default), it logs `Terminating server.` and stops with exit code `0`. Run Workers under a supervisor that restarts them whatever the exit code, such as systemd `Restart=always` or Docker `restart: always` or `restart: unless-stopped`. A policy that restarts only on failure, such as `on-failure`, leaves the Worker stopped.
+
 Tasks stopped at shutdown don't report a result, so the Executor resubmits them to another Worker, according to the Worker's `kestra.server.worker-task-restart-strategy`. With `NEVER`, those tasks aren't resubmitted. See [liveness and worker task restarts](../../../configuration/05.security-and-secrets/index.md#liveness-and-worker-task-restarts) for the options.
 
 ## Maintenance mode
@@ -134,6 +136,8 @@ These properties tune the Worker's gRPC connection to the Worker Controller. For
 | `kestra.grpc.channel.retry.initial-backoff` | `PT0.5S` | Delay before the first retry. |
 | `kestra.grpc.channel.retry.max-backoff` | `PT5S` | Maximum delay between retries. |
 | `kestra.grpc.channel.retry.backoff-multiplier` | `2.0` | Factor applied to the delay after each failed attempt. |
+| `kestra.worker.controllers.load-balancing.policy` | `ROUND_ROBIN` | `ROUND_ROBIN` connects to every known Worker Controller and spreads calls across them. `PICK_FIRST` uses only the first one that answers. See [controller discovery strategies](../../../07.enterprise/04.scalability/worker-group/index.md#controller-discovery-strategies). |
+| `kestra.worker.controllers.storage.refresh-interval` | `PT30S` | How often a Worker reads the Worker Controller registry with `STORAGE` discovery. |
 | `kestra.worker.controllers.health-check.enabled` | `true` | Use the gRPC health service to stop sending calls to a Worker Controller that isn't serving. |
 | `kestra.worker.controllers.wait-for-ready.enabled` | `true` | Wait for a Worker Controller to be ready instead of failing the call immediately. |
 | `kestra.worker.controllers.wait-for-ready.deadline` | `PT30S` | Maximum wait for a ready Worker Controller when `wait-for-ready` is enabled. |
