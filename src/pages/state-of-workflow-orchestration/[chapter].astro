@@ -9,6 +9,7 @@ import {
     layoutDigest,
 } from "~/utils/incrementalCacheKey"
 import {
+    PDF_PATH,
     REPORT_PATH,
     REPORT_TITLE,
     buildReportNavigation,
@@ -72,6 +73,9 @@ const schema = {
         <div class="byline">
             <ReportAuthor />
         </div>
+        <a class="btn-solid pdf-download" href={PDF_PATH} download>
+            Download the PDF
+        </a>
     </Fragment>
     <Content />
     <PrevNext
@@ -108,6 +112,14 @@ const schema = {
 
     .byline {
         margin-top: 0.75rem;
+    }
+
+    a.btn-solid.pdf-download {
+        margin-top: 1.5rem;
+
+        @include media-breakpoint-up(lg) {
+            display: none;
+        }
     }
 
     .colophon {

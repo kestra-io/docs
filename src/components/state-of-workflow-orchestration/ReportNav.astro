@@ -7,13 +7,14 @@ interface Props {
 }
 
 const { items, currentPath } = Astro.props
+const current = items.find(({ path }) => path === currentPath)
 ---
 
 <nav class="report-nav" aria-labelledby="report-nav-title">
     <p class="nav-title" id="report-nav-title">
         Table of contents
     </p>
-    <ol>
+    <ol class="nav-list">
         {items.map(({ label, path }) => (
             <li>
                 <a
@@ -25,9 +26,38 @@ const { items, currentPath } = Astro.props
             </li>
         ))}
     </ol>
+    <details class="nav-mobile">
+        <summary>
+            <span class="summary-text">
+                <span class="summary-label">Table of contents</span>
+                {current && (
+                    <span class="summary-current">{current.label}</span>
+                )}
+            </span>
+            <span class="chevron" aria-hidden="true" />
+        </summary>
+        <ol>
+            {items.map(({ label, path }) => (
+                <li>
+                    <a
+                        href={path}
+                        aria-current={path === currentPath ? "page" : undefined}
+                    >
+                        {label}
+                    </a>
+                </li>
+            ))}
+        </ol>
+    </details>
 </nav>
 
 <style lang="scss">
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
     .nav-title {
         margin-bottom: 1rem;
         font-size: 1rem;
@@ -39,53 +69,117 @@ const { items, currentPath } = Astro.props
         }
     }
 
-    ol {
+    .nav-list {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
-        margin: 0;
-        padding: 0;
-        list-style: none;
 
         @include media-breakpoint-down(lg) {
-            flex-direction: row;
-            overflow-x: auto;
-            scrollbar-width: none;
+            display: none;
+        }
+
+        a {
+            display: block;
+            padding: 0.75rem 1rem;
+            font-size: $font-size-sm;
+            font-weight: 500;
+            line-height: 1.35;
+            color: var(--ks-content-primary);
+            text-decoration: none;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.625rem;
+            background: var(--ks-background-body);
+            transition:
+                border-color 0.15s ease,
+                background-color 0.15s ease;
+
+            &:hover {
+                border-color: var(--ks-content-tertiary);
+                background: var(--ks-background-secondary);
+            }
+
+            &[aria-current="page"] {
+                color: var(--ks-background-body);
+                border-color: var(--ks-content-primary);
+                background: var(--ks-content-primary);
+            }
         }
     }
 
-    li {
-        @include media-breakpoint-down(lg) {
-            flex: 0 0 auto;
-            max-width: 16rem;
-        }
-    }
-
-    a {
-        display: block;
-        height: 100%;
-        padding: 0.75rem 1rem;
-        font-size: $font-size-sm;
-        font-weight: 500;
-        line-height: 1.35;
-        color: var(--ks-content-primary);
-        text-decoration: none;
+    .nav-mobile {
         border: 1px solid var(--ks-border-primary);
         border-radius: 0.625rem;
         background: var(--ks-background-body);
-        transition:
-            border-color 0.15s ease,
-            background-color 0.15s ease;
 
-        &:hover {
-            border-color: var(--ks-content-tertiary);
-            background: var(--ks-background-secondary);
+        @include media-breakpoint-up(lg) {
+            display: none;
         }
 
-        &[aria-current="page"] {
-            color: var(--ks-background-body);
-            border-color: var(--ks-content-primary);
-            background: var(--ks-content-primary);
+        summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+        }
+
+        .summary-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .summary-label {
+            font-size: $font-size-xs;
+            font-weight: 500;
+            color: var(--ks-content-tertiary);
+        }
+
+        .summary-current {
+            font-size: $font-size-sm;
+            font-weight: 600;
+            line-height: 1.35;
+            color: var(--ks-content-primary);
+        }
+
+        .chevron {
+            flex: none;
+            width: 0.5rem;
+            height: 0.5rem;
+            margin-top: -0.25rem;
+            border-right: 1.5px solid var(--ks-content-secondary);
+            border-bottom: 1.5px solid var(--ks-content-secondary);
+            transform: rotate(45deg);
+            transition: transform 0.2s ease;
+        }
+
+        &[open] .chevron {
+            margin-top: 0.25rem;
+            transform: rotate(-135deg);
+        }
+
+        li {
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        a {
+            display: block;
+            padding: 0.75rem 1rem;
+            font-size: $font-size-sm;
+            line-height: 1.35;
+            color: var(--ks-content-secondary);
+            text-decoration: none;
+
+            &[aria-current="page"] {
+                font-weight: 600;
+                color: var(--ks-content-primary);
+            }
         }
     }
 </style>
