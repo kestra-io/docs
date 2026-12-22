@@ -18,6 +18,7 @@ export const navigationTree = {
         "Concepts",
         "Multi-Language Script Tasks",
         "AI Orchestration",
+        "Incident Response",
         "Security Automation",
         "Version Control & CI/CD",
         "IDE Extensions",
