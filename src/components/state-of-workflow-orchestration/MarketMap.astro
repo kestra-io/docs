@@ -3,6 +3,12 @@ import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.
 import {
     BOTTOM_BANDS,
     CORE,
+    CORE_TITLE,
+    CRITERIA,
+    ENGINES,
+    ENGINES_LABEL,
+    MAP_CAPTION,
+    MAP_TITLE,
     TOP_BANDS,
     WORKLOAD_BAND,
 } from "~/components/state-of-workflow-orchestration/marketData"
@@ -13,23 +19,13 @@ interface Props {
 }
 
 const { caption = true, vendors = true } = Astro.props
-
-const CRITERIA = [
-    "The main product is a workflow engine",
-    "Workflows defined as code, model or declarative file",
-    "Main use in a domain, confirmed in production",
-]
 ---
 
 <figure
     class:list={["market-map", { compact: !vendors }]}
     aria-label="The workflow orchestration market in 2027"
 >
-    {!vendors && (
-        <figcaption class="title">
-            Core and bands of the workflow orchestration market
-        </figcaption>
-    )}
+    {!vendors && <figcaption class="title">{MAP_TITLE}</figcaption>}
     <div class="canvas">
         <div class="pair">
             {TOP_BANDS.map((band) => (
@@ -50,7 +46,7 @@ const CRITERIA = [
             ))}
         </div>
         <section class="core">
-            <h3>Core workflow orchestration platforms</h3>
+            <h3>{CORE_TITLE}</h3>
             {vendors ? (
                 <>
                     <p>{CRITERIA.join(" · ")}</p>
@@ -77,11 +73,7 @@ const CRITERIA = [
                 </ul>
             )}
             <p class="engines">
-                <b>
-                    The orchestration layer calls the execution engines below
-                    it:
-                </b>{" "}
-                Terraform, Ansible, dbt, Spark, APIs, AI agents
+                <b>{ENGINES_LABEL}</b> {ENGINES}
             </p>
         </section>
         <div class="pair">
@@ -117,12 +109,7 @@ const CRITERIA = [
             )}
         </section>
     </div>
-    {caption && vendors && (
-        <figcaption>
-            A core of nineteen platforms with bands of tools around it. A dashed
-            outline marks an open source core under Apache 2.0 or MIT.
-        </figcaption>
-    )}
+    {caption && vendors && <figcaption>{MAP_CAPTION}</figcaption>}
 </figure>
 
 <style lang="scss">

@@ -114,6 +114,34 @@ export const TOP_BANDS: Band[] = [
 
 export type DomainUse = "primary" | "regular" | "emerging" | null
 
+export const DOMAIN_LEVELS: {
+    level: Exclude<DomainUse, null>
+    label: string
+}[] = [
+    { level: "primary", label: "Primary use" },
+    { level: "regular", label: "Regular use" },
+    { level: "emerging", label: "Emerging use" },
+]
+
+export const domainUseLabel = (level: DomainUse) =>
+    DOMAIN_LEVELS.find((entry) => entry.level === level)?.label
+
+export const MATRIX_CAPTION =
+    "Where each core workflow orchestration platform is used"
+
+export const MAP_TITLE = "Core and bands of the workflow orchestration market"
+export const MAP_CAPTION =
+    "A core of nineteen platforms with bands of tools around it. A dashed outline marks an open source core under Apache 2.0 or MIT."
+export const CORE_TITLE = "Core workflow orchestration platforms"
+export const CRITERIA = [
+    "The main product is a workflow engine",
+    "Workflows defined as code, model or declarative file",
+    "Main use in a domain, confirmed in production",
+]
+export const ENGINES_LABEL =
+    "The orchestration layer calls the execution engines below it:"
+export const ENGINES = "Terraform, Ansible, dbt, Spark, APIs, AI agents"
+
 export const DOMAINS = [
     "Data pipelines",
     "Infrastructure",

@@ -9,6 +9,7 @@ import { Image } from "astro:assets"
 import cover from "~/components/state-of-workflow-orchestration/assets/cover-2027.webp"
 import ReportNav from "~/components/state-of-workflow-orchestration/ReportNav.astro"
 import Share from "~/components/common/Share.vue"
+import MarkdownActionsMenu from "~/components/docs/MarkdownActionsMenu.vue"
 import {
     EDITION,
     PDF_PATH,
@@ -112,6 +113,16 @@ const jsonLd = {
                                     titleText="Share this report"
                                 />
                             </div>
+                        </div>
+                        <div class="page-actions">
+                            <MarkdownActionsMenu
+                                client:idle
+                                pagePath={currentPath}
+                                pageTitle={h1}
+                                pageUrl={Astro.url.href}
+                                lazyMarkdown
+                                excludeActions={["edit"]}
+                            />
                         </div>
                         <div class="bd-content">
                             <slot />
@@ -322,6 +333,20 @@ const jsonLd = {
 
         @include media-breakpoint-up(lg) {
             display: none;
+        }
+    }
+
+    div.page-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 1rem;
+
+        :global(.markdown-actions) {
+            padding: 0;
+        }
+
+        :global(.markdown-actions-menu) {
+            inset-inline: auto 0;
         }
     }
 

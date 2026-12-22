@@ -2,24 +2,15 @@
 import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
 import {
     CORE,
+    DOMAIN_LEVELS,
     DOMAINS,
-    type DomainUse,
+    MATRIX_CAPTION,
+    domainUseLabel,
 } from "~/components/state-of-workflow-orchestration/marketData"
-
-const LEVELS: { level: Exclude<DomainUse, null>; label: string }[] = [
-    { level: "primary", label: "Primary use" },
-    { level: "regular", label: "Regular use" },
-    { level: "emerging", label: "Emerging use" },
-]
-
-const labelOf = (level: DomainUse) =>
-    LEVELS.find((entry) => entry.level === level)?.label
 ---
 
 <figure class="domain-matrix">
-    <figcaption>
-        Where each core workflow orchestration platform is used
-    </figcaption>
+    <figcaption>{MATRIX_CAPTION}</figcaption>
     <div class="scroll">
         <table>
             <thead>
@@ -45,7 +36,7 @@ const labelOf = (level: DomainUse) =>
                                     <span
                                         class:list={["mark", level]}
                                         role="img"
-                                        aria-label={labelOf(level)}
+                                        aria-label={domainUseLabel(level)}
                                     />
                                 )}
                             </td>
@@ -56,7 +47,7 @@ const labelOf = (level: DomainUse) =>
         </table>
     </div>
     <ul class="legend">
-        {LEVELS.map(({ level, label }) => (
+        {DOMAIN_LEVELS.map(({ level, label }) => (
             <li>
                 <span class:list={["mark", level]} aria-hidden="true" />
                 {label}
