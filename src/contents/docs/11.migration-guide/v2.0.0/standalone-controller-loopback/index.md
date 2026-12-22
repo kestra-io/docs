@@ -21,8 +21,6 @@ The server log shows `Controller binding the gRPC server to localhost:50051`. In
 
 The Worker Controller of the Webserver and of `kestra server controller` still listens on all network interfaces.
 
-<!-- TODO(runtime test): loopback default, bind log line, and the startup warning were live-verified on kestra-ee develop (2026-12-21). The DNS/STORAGE discovery case and the Docker published-port symptom come from the docs#6779 reporter's tests. -->
-
 ## Who is affected
 
 - Deployments that run a standalone server with Workers on other hosts or in other containers.
