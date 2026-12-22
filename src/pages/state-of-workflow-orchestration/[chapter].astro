@@ -70,6 +70,7 @@ const schema = {
     <Fragment slot="hero">
         <p class="eyebrow">{number ? `Chapter ${number}` : "Appendix"}</p>
         <h1 class="title">{page.data.h1}</h1>
+        <p class="intro">{page.data.summary}</p>
         <div class="byline">
             <ReportAuthor />
         </div>
@@ -108,6 +109,12 @@ const schema = {
         letter-spacing: -0.03em;
         line-height: 1.06;
         color: var(--ks-content-primary);
+    }
+
+    .intro {
+        @include lead;
+        max-width: 40rem;
+        margin-top: 0.75rem;
     }
 
     .byline {
