@@ -1,4 +1,5 @@
 ---
+import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
 import type { ReportNavItem } from "~/utils/stateOfOrchestration"
 
 interface Props {
@@ -22,6 +23,7 @@ const current = items.find(({ path }) => path === currentPath)
                     aria-current={path === currentPath ? "page" : undefined}
                 >
                     {label}
+                    <ArrowRight class="hover-arrow" />
                 </a>
             </li>
         ))}
@@ -72,36 +74,80 @@ const current = items.find(({ path }) => path === currentPath)
     .nav-list {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: 0.25rem;
 
         @include media-breakpoint-down(lg) {
             display: none;
         }
 
         a {
+            position: relative;
             display: block;
-            padding: 0.75rem 1rem;
+            padding: 0.625rem 2.5rem 0.625rem 1.75rem;
             font-size: $font-size-sm;
             font-weight: 500;
             line-height: 1.35;
-            color: var(--ks-content-primary);
+            color: var(--ks-content-secondary);
             text-decoration: none;
-            border: 1px solid var(--ks-border-primary);
-            border-radius: 0.625rem;
-            background: var(--ks-background-body);
+            border-radius: $border-radius-lg;
             transition:
-                border-color 0.15s ease,
-                background-color 0.15s ease;
+                background-color 0.15s ease,
+                color 0.15s ease;
 
-            &:hover {
-                border-color: var(--ks-content-tertiary);
-                background: var(--ks-background-secondary);
+            &::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 11px;
+                width: 6px;
+                height: 6px;
+                background: #f62e76;
+                opacity: 0;
+                transform: translate(-4px, -50%) scale(0.4);
+                transition:
+                    opacity 0.15s ease,
+                    transform 0.2s ease;
+            }
+
+            :global(.hover-arrow) {
+                position: absolute;
+                top: 50%;
+                right: 14px;
+                margin-top: -0.5em;
+                display: inline-flex;
+                line-height: 1;
+                color: var(--ks-content-primary);
+                opacity: 0;
+                transform: translateX(-4px);
+                transition:
+                    opacity 0.15s ease,
+                    transform 0.2s ease;
+            }
+
+            &:hover,
+            &:focus-visible,
+            &[aria-current="page"] {
+                color: var(--ks-content-primary);
+                background: color-mix(
+                    in srgb,
+                    var(--ks-content-primary) 4%,
+                    transparent
+                );
+
+                &::before {
+                    opacity: 1;
+                    transform: translateY(-50%);
+                }
+            }
+
+            &:hover :global(.hover-arrow),
+            &:focus-visible :global(.hover-arrow) {
+                opacity: 1;
+                transform: none;
             }
 
             &[aria-current="page"] {
-                color: var(--ks-background-body);
-                border-color: var(--ks-content-primary);
-                background: var(--ks-content-primary);
+                font-weight: 600;
             }
         }
     }
