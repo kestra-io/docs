@@ -71,7 +71,7 @@ DuckDB tasks (`Query`, `Queries`, and `Trigger`) can access only files inside th
 
 ### NFS tasks
 
-NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger`) can access only paths below the directories listed in the `allowed-paths` plugin configuration of each NFS task type, and fail when it isn't set. `kestra.local-files.allowed-paths` doesn't apply to these tasks. See [Local file access](../../configuration/02.runtime-and-storage/index.md#local-file-access) for the configuration.
+From version 3.0.1 of the File System plugin, NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger`) can access only paths below the directories listed in the `allowed-paths` plugin configuration of each NFS task type, and fail when it isn't set. `kestra.local-files.allowed-paths` doesn't apply to these tasks. See [Local file access](../../configuration/02.runtime-and-storage/index.md#local-file-access) for the configuration.
 
 ## Protocol reference
 

@@ -1006,7 +1006,7 @@ kestra:
 
 Each listed directory must exist on the worker and be an absolute path.
 
-The NFS tasks of the File System plugin (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger` under `io.kestra.plugin.fs.nfs`) require their own `allowed-paths` configuration and fail without it. They access only paths below the listed directories, and `kestra.local-files.allowed-paths` doesn't apply to them. Add one entry per task type you use, for example:
+From version 3.0.1 of the File System plugin, the NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger` under `io.kestra.plugin.fs.nfs`) require their own `allowed-paths` configuration and fail without it. They access only paths below the listed directories, and `kestra.local-files.allowed-paths` doesn't apply to them. Add one entry per task type you use, for example:
 
 ```yaml
 kestra:
