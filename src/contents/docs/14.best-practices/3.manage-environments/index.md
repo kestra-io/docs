@@ -22,7 +22,7 @@ A [tenant](../../07.enterprise/02.governance/tenants/index.md) is a logical sepa
 
 Tenants are useful when Kestra manages operations for different customers or teams. For example, a company with ten customers could assign each one to a separate tenant. Similarly, an international organization could use tenants to separate workflows by country.
 
-Tenants can also be used to isolate environments for different engineering teams within the same development instance.
+Tenants can also be used to isolate environments for different engineering teams within the same development instance. To choose between tenants and namespaces for separating teams or business units, see [Business unit separation](../8.business-unit-separation/index.md).
 
 :::alert{type="info"}
 Each tenant uses the same underlying instance resources. Therefore, it is not recommended to use tenants to separate development and production environments. If the underlying instance goes down, all tenants will be affected.

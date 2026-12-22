@@ -74,6 +74,7 @@ Use this section to find the right `type` for a task, understand its properties,
 - [Core plugins](https://kestra.io/plugins/core): Built-in tasks — `Log`, `Return`, `OutputValues`, `Loop`, `Http.Request`, `Http.Download`, `Subflow`, and more
 - [Script tasks](https://kestra.io/docs/scripts.md): Run Python, Shell, Node.js, R, Julia, Ruby, Perl, and PowerShell inline or from files inside a flow
 - [Incident Response](https://kestra.io/docs/incident-response.md): Monitoring triggers, paging, and ticketing plugins with Cases: respond to alerts, page on flow failures, contain the blast radius with Assets, and fail early
+- [Security Automation](https://kestra.io/docs/security-automation.md): Security plugins by job (detection and response, application security, network security, policy, SIEM), with alert-triggered flows, approval before containment, and scan gates
 - [Task runners](https://kestra.io/docs/task-runners.md): Execute script tasks on remote compute — Docker, Kubernetes, AWS Batch, AWS EC2, Azure Batch, Azure VM, Google Batch, or Google Cloud Run — instead of the local worker
 
 ## Integrations: orchestrate your tools
@@ -687,6 +688,9 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Task Runners in Scripts: Control Execution Environment](https://kestra.io/docs/scripts/task-runners.md)
 - [Working Directory Task – Share Files Across Scripts](https://kestra.io/docs/scripts/working-directory.md)
 - [Read the Execution Context from Your Scripts](https://kestra.io/docs/scripts/execution-context.md)
+- [Security Automation in Kestra: SecOps, AppSec, and Network Security Plugins](https://kestra.io/docs/security-automation.md)
+- [Gate Deployments and Audit Clusters with Trivy in Kestra](https://kestra.io/docs/security-automation/trivy-scan-gate.md)
+- [Check Changes Against an OPA Policy in Kestra](https://kestra.io/docs/security-automation/opa-policy-check.md)
 - [Security Hardening for Kestra: Network and Process Isolation](https://kestra.io/docs/security-hardening.md)
 - [Task Runners in Kestra: Offload & Isolate Compute](https://kestra.io/docs/task-runners.md)
 - [Task Runner Benefits: Resource Control & Flexibility](https://kestra.io/docs/task-runners/benefits.md)

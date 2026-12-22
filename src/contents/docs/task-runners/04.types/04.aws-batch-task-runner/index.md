@@ -710,6 +710,26 @@ taskRunner:
 | `stsEndpointOverride` | Override the STS endpoint URL (optional, useful in GovCloud or custom environments). |
 | `stsRoleSessionDuration` | Duration of the assumed-role session (optional; defaults to the AWS minimum). |
 
+### Behind a proxy
+
+
+If the Kestra Worker reaches AWS through a forward proxy, set the optional `proxy` property on the task runner. It routes every AWS call the runner makes from the worker through the proxy, including STS and the S3 file staging. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+Set `type` to `HTTP` and set `port`: the runner rejects `DIRECT` and `SOCKS` when `address` is set. `username` and `password` are optional, and the runner sends them with Basic authentication. Store them as secrets. With `proxy` set, the runner ignores the worker's JVM proxy properties and its `HTTP_PROXY` and `NO_PROXY` environment variables.
+
+Without `accessKeyId` and `secretKeyId`, the runner also fetches web identity credentials (EKS IRSA) through the proxy. Instance metadata and container credentials (EKS Pod Identity) are link-local and stay direct. Profile-based role assumption, SSO, and `credential_process` don't use `proxy`; set the worker's `-Dhttps.proxyHost` and `-Dhttps.proxyPort` JVM properties for them.
+
+The proxy applies only to calls made from the Kestra Worker. The job's containers copy files to and from S3 with `aws s3` themselves, so their network needs its own access to S3.
+
 ## Monitoring
 
 Set `monitoring.enabled: true` to run the task command under [kotlp](https://github.com/kestra-io/kotlp), a portable observability wrapper Kestra stages into the task's working directory and uploads with input files. No image change is needed.

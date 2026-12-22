@@ -15,6 +15,7 @@ import { splitTagsByAxis, PATTERN_TAGS } from "~/utils/blueprints/useCaseTags"
 import { categoryTileMetaFor } from "~/utils/blueprints/categoryMeta"
 import {
     loadTotalBlueprintsCount,
+    formatBlueprintCount,
     BLUEPRINT_COUNT_FLOOR,
 } from "~/utils/blueprints/blueprintCount"
 import { fetchFullCatalog } from "~/utils/blueprints/catalog"
@@ -77,6 +78,8 @@ const tags = await $fetchApiCached<BlueprintTag[]>(
 )
 const { categoryTags, patternTags } = splitTagsByAxis(visibleTags(tags))
 
+const formatNumber = new Intl.NumberFormat("en-US").format
+
 async function fetchTagCount(tagId?: string): Promise<number> {
     if (!tagId) return 0
     return $fetchApiCached<{ total: number }>(
@@ -101,7 +104,9 @@ const [
     fetchFullCatalog(),
     // Per-request page: fetched fresh, not through the build-time memo, and it
     // degrades like the rest of the page instead of 500ing on an API failure.
-    loadTotalBlueprintsCount().catch(() => `${BLUEPRINT_COUNT_FLOOR}`),
+    loadTotalBlueprintsCount().catch(() =>
+        formatBlueprintCount(BLUEPRINT_COUNT_FLOOR),
+    ),
     Promise.all(categoryTags.map((tag) => fetchTagCount(tag.id))),
     Promise.all(patternTags.map((tag) => fetchTagCount(tag.id))),
 ])
@@ -478,7 +483,7 @@ const description =
                                         <p class="tile-blurb">{meta.blurb}</p>
                                     )}
                                     <span class="tile-count">
-                                        {categoryCounts[i]}+ blueprints
+                                        {formatNumber(categoryCounts[i])}+ blueprints
                                     </span>
                                 </a>
                             )
@@ -519,7 +524,7 @@ const description =
                                             {pattern.description}
                                         </p>
                                         <span class="tile-count">
-                                            {patternCounts[i]}+ blueprints
+                                            {formatNumber(patternCounts[i])}+ blueprints
                                         </span>
                                     </a>
                                 )
