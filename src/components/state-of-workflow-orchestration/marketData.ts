@@ -8,6 +8,7 @@ import kestra from "./assets/kestra.svg"
 import oracle from "./assets/oracle.svg"
 import orkes from "./assets/orkes.svg"
 import pega from "./assets/pega.svg"
+import powerAutomate from "./assets/power-automate.svg"
 import restate from "./assets/restate.svg"
 import salesforce from "./assets/salesforce.svg"
 import sap from "./assets/sap.svg"
@@ -76,6 +77,7 @@ export const LOGOS: Record<string, Logo> = {
     n8n: { src: n8n },
     "Oracle AI Agent Studio": { src: oracle },
     Pega: { src: pega, fill: "#ffffff" },
+    "Power Automate": { src: powerAutomate },
     Prefect: { src: prefect },
     Redwood: { src: redwood },
     Restate: { src: restate, fill: "#ffffff" },
