@@ -4,7 +4,7 @@ info:
   description: |-
     All API operations, except for Instance-owner-only endpoints, require a tenant identifier in the HTTP path.<br/>
     Endpoints designated as Instance-owner-only are not tenant-scoped.
-  version: 2.1.1
+  version: 2.1.2
 tags:
 - name: Flows
   description: Flows api
@@ -17752,7 +17752,8 @@ paths:
     post:
       tags:
       - Executions
-      summary: Set labels on a list of executions asynchronously
+      summary: Add or update labels on a list of executions asynchronously
+      description: 'The labels are merged into the existing labels of each execution: labels with the same key are updated, other existing labels are kept. System labels (`system.*`) cannot be set'
       operationId: setLabelsOnTerminatedExecutionsByIds
       parameters:
       - name: tenant
@@ -17811,7 +17812,8 @@ paths:
     post:
       tags:
       - Executions
-      summary: Set label on executions filter by query parameters asynchronously
+      summary: Add or update labels on executions filtered by query parameters asynchronously
+      description: 'The labels are merged into the existing labels of each execution: labels with the same key are updated, other existing labels are kept. System labels (`system.*`) cannot be set'
       operationId: setLabelsOnTerminatedExecutionsByQuery
       parameters:
       - name: filters
@@ -17829,7 +17831,7 @@ paths:
         schema:
           type: string
       requestBody:
-        description: The labels to add to the execution
+        description: The labels to add or update on each execution
         content:
           application/json:
             schema:
@@ -19757,7 +19759,8 @@ paths:
     post:
       tags:
       - Executions
-      summary: Add or update labels of a terminated execution
+      summary: Replace the labels of a terminated execution
+      description: 'Replaces all non-system labels of the execution with the labels in the request body: existing labels that are not sent again are removed. System labels (`system.*`) are always kept. To add labels without removing the existing ones, use `/labels/by-ids`'
       operationId: setLabelsOnTerminatedExecution
       parameters:
       - name: executionId
@@ -19772,7 +19775,7 @@ paths:
         schema:
           type: string
       requestBody:
-        description: The labels to add to the execution
+        description: 'The complete list of labels of the execution: existing non-system labels that are not listed are removed'
         content:
           application/json:
             schema:
@@ -20203,8 +20206,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Execution'
+        '404':
+          description: if the execution or its flow does not exist, or the flow was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
         '409':
-          description: if the execution cannot be restarted
+          description: if the execution cannot be restarted, or the flow is disabled
           content:
             application/problem+json:
               schema:
@@ -20738,8 +20747,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Execution'
+        '404':
+          description: if the execution or its flow does not exist, or the flow was deleted
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
         '409':
-          description: if the task run state cannot be changed
+          description: if the task run state cannot be changed, or the flow is disabled
           content:
             application/problem+json:
               schema:
@@ -21793,6 +21808,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BulkResponse'
+        '400':
+          description: Validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
         '401':
           description: Authentication required
           content:
@@ -21940,6 +21961,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BulkResponse'
+        '400':
+          description: Validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
         '401':
           description: Authentication required
           content:
@@ -36893,6 +36920,8 @@ components:
         flowRevision:
           type: integer
           format: int32
+        lastTaskRun:
+          $ref: '#/components/schemas/ApiLightExecution.LastTaskRun'
         inputs:
           type: object
           additionalProperties:
@@ -36916,6 +36945,17 @@ components:
           $ref: '#/components/schemas/ExecutionKind'
         loopRun:
           $ref: '#/components/schemas/ApiLoopRun'
+    ApiLightExecution.LastTaskRun:
+      required:
+      - attempts
+      - taskId
+      type: object
+      properties:
+        taskId:
+          type: string
+        attempts:
+          type: integer
+          format: int32
     ApiLoopRun:
       required:
       - taskId
@@ -39073,6 +39113,8 @@ components:
           type: string
         impersonatedBy:
           type: string
+        instanceOwner:
+          type: boolean
     BaseResource_PatchRequest_:
       type: object
       properties:
