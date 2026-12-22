@@ -13,7 +13,7 @@
 
 <template>
     <div class="next-edition">
-        <h3 id="next-edition">Get the next edition</h3>
+        <h2 id="next-edition">Get the next edition</h2>
         <form
             ref="newsletter"
             class="subscription-box"
@@ -28,9 +28,7 @@
                 aria-label="Email"
                 required
             />
-            <button type="submit" class="btn btn-sm btn-primary">
-                Notify me
-            </button>
+            <button type="submit" class="btn-solid compact">Notify me</button>
         </form>
         <p
             v-if="message"
@@ -43,32 +41,40 @@
 
 <style lang="scss" scoped>
     .next-edition {
-        max-width: 32rem;
+        width: 100%;
+        max-width: 30rem;
 
-        h3 {
-            margin: 0 0 0.75rem;
-            font-size: $font-size-base;
-            font-weight: 700;
-            text-box: none;
+        h2 {
+            margin: 0 0 1.5rem;
+            font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: var(--ks-content-primary);
         }
     }
 
     .subscription-box {
         display: flex;
         align-items: center;
-        height: 48px;
-        padding: 4px 5px 4px 14px;
-        border-radius: 8px;
+        gap: 0.5rem;
+        padding: 0.375rem 0.375rem 0.375rem 1rem;
+        border-radius: 0.625rem;
         background: var(--ks-background-input);
         border: 1px solid var(--ks-border-secondary);
+        transition: border-color 0.15s ease;
+
+        &:focus-within {
+            border-color: var(--ks-border-active);
+        }
 
         input {
             flex-grow: 1;
             min-width: 0;
-            height: 100%;
+            padding: 0;
             border: none;
             background: transparent;
-            font-size: $font-size-sm;
+            font-size: $font-size-base;
             color: var(--ks-content-primary);
             outline: none;
 
@@ -76,19 +82,10 @@
                 color: var(--ks-content-tertiary);
             }
         }
-
-        .btn {
-            height: 100%;
-            padding: 0 1.25rem;
-            border-radius: 6px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-        }
     }
 
     .message {
-        margin: 0.5rem 0 0;
+        margin: 0.75rem 0 0;
         font-size: $font-size-sm;
     }
 </style>

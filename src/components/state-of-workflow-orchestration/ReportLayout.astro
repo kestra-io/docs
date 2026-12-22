@@ -7,8 +7,11 @@ import Breadcrumb from "~/components/layout/Breadcrumb.vue"
 import NextEditionForm from "~/components/state-of-workflow-orchestration/NextEditionForm.vue"
 import ReportNav from "~/components/state-of-workflow-orchestration/ReportNav.astro"
 import {
+    EDITION,
+    EDITION_LABEL,
     PDF_PATH,
     PUBLISHED,
+    REPORT_TITLE,
     type ReportNavItem,
 } from "~/utils/stateOfOrchestration"
 
@@ -109,10 +112,19 @@ const jsonLd = {
             </div>
         </section>
         <div class="newsletter-band">
-            <PixelEdges left="cluster" right="tall" />
             <div class="container-xl">
                 <div class="rails">
                     <NextEditionForm client:visible />
+                    <div class="covers" aria-hidden="true">
+                        <div class="cover next">
+                            <span>{Number(EDITION) + 1}</span>
+                        </div>
+                        <div class="cover current">
+                            <span class="cover-eyebrow">{EDITION_LABEL}</span>
+                            <span class="cover-title">{REPORT_TITLE}</span>
+                            <span class="cover-pattern" />
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -518,18 +530,106 @@ const jsonLd = {
     }
 
     div.newsletter-band {
+        --ks-content-primary: #ffffff;
+        --ks-content-tertiary: #8e8c99;
+        --ks-background-input: rgba(255, 255, 255, 0.06);
+        --ks-border-secondary: #3a3946;
+
         position: relative;
-        background: var(--ks-background-secondary);
+        overflow: hidden;
         border-bottom: 1px solid var(--ks-border-primary);
+        @include dark-band;
 
         .container-xl {
             position: relative;
         }
 
         .rails {
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(0, 30rem) auto;
             justify-content: center;
+            align-items: center;
+            gap: 4rem 8rem;
             padding: 5rem var(--gutter, 1.5rem);
+            border-inline: 1px solid $dark-band-line;
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: minmax(0, 1fr);
+                padding-block: 3.5rem;
+            }
         }
+    }
+
+    .covers {
+        position: relative;
+        width: 16rem;
+        height: 13.5rem;
+
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .cover {
+        position: absolute;
+        width: 11rem;
+        height: 12.5rem;
+        border-radius: 0.5rem;
+    }
+
+    .cover.next {
+        top: 0;
+        right: 0;
+        display: flex;
+        justify-content: flex-end;
+        padding: 0.75rem 1rem;
+        border: 1.5px dashed rgba(163, 150, 255, 0.7);
+        background: rgba(132, 5, 255, 0.08);
+        transform: rotate(6deg);
+
+        span {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #a396ff;
+        }
+    }
+
+    .cover.current {
+        bottom: 0;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+        background: #ffffff;
+        box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+        transform: rotate(-4deg);
+    }
+
+    .cover-eyebrow {
+        font-size: 0.5625rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #8405ff;
+    }
+
+    .cover-title {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        color: #131316;
+    }
+
+    .cover-pattern {
+        flex: 1;
+        margin-top: 0.5rem;
+        border-radius: 0.25rem;
+        background:
+            radial-gradient(circle, #8405ff 1.5px, transparent 2px) 0 0 /
+                0.75rem 0.75rem,
+            linear-gradient(135deg, #f3efff, #e6ddff);
     }
 </style>
