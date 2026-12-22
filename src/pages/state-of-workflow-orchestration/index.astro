@@ -1,5 +1,6 @@
 ---
 import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
+import ScaleBalance from "vue-material-design-icons/ScaleBalance.vue"
 import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
 import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
@@ -107,11 +108,14 @@ const schema = {
         for boards and CIOs, because AI agents need it and because investors put
         large sums into it.
     </p>
-    <p class="neutrality">
-        Kestra publishes the report. It draws on public sources, applies the
-        same rules to every vendor, Kestra included, and no vendor paid to be
-        included.
-    </p>
+    <div class="neutrality">
+        <ScaleBalance class="neutrality-icon" />
+        <p>
+            Kestra publishes the report. It draws on public sources, applies the
+            same rules to every vendor, Kestra included, and no vendor paid to
+            be included.
+        </p>
+    </div>
 
     <h2 id="main-findings">The main findings</h2>
     <ol class="findings">
@@ -168,6 +172,7 @@ const schema = {
 
 <style lang="scss">
     @use "/src/components/about/style/section" as *;
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
 
     .eyebrow {
         margin: 0.75rem 0 0;
@@ -209,11 +214,32 @@ const schema = {
     }
 
     .neutrality {
-        font-size: 1.125rem;
-        line-height: 1.7;
-        padding-left: 1rem;
-        border-left: 3px solid var(--ks-border-active);
-        color: var(--ks-content-secondary);
+        @include highlight;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-block: 2rem;
+        padding: 1.25rem 1.5rem;
+        border-radius: 1rem;
+
+        p {
+            margin: 0;
+            font-size: 1.0625rem;
+            font-weight: 500;
+            line-height: 1.6;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.neutrality-icon) {
+            display: inline-flex;
+            flex: none;
+            color: var(--ks-content-color-highlight);
+
+            :global(svg) {
+                width: 1.75rem;
+                height: 1.75rem;
+            }
+        }
     }
 
     .findings {
