@@ -12,6 +12,8 @@ The `Approval` task pauses an execution until a reviewer approves or denies it, 
 
 This page covers the task in every edition. To restrict who can review a request, track requests on the **Approvals** page, or chain several sign-offs, see [Approvals in Kestra Enterprise](../../07.enterprise/02.governance/approvals/index.md).
 
+For a complete example that checks a firewall change against an Open Policy Agent policy and then waits for an approval before applying it, see [Check a change against an OPA policy](../../security-automation/02.opa-policy-check/index.md).
+
 ## Approval, Pause, and HumanTask
 
 Use `Approval` when a person has to make a decision. [`Pause`](/plugins/core/flow/io.kestra.plugin.core.flow.pause) and [`HumanTask`](/plugins/core/flow/io.kestra.plugin.ee.flow.humantask) only wait to be resumed, so a flow that needs a "no" has to model it with inputs and an `If` task.
