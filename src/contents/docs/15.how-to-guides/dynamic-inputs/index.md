@@ -204,9 +204,12 @@ inputs:
 
 - `subflow()` is only valid in an input's `expression:` or `defaults:`. It throws if used in a task or trigger property.
 - `subflow()` only runs when an execution is created from the UI or the API. A flow started by a `Subflow` task or a trigger needs its values passed in, as described in the next section.
+- In Enterprise Edition, `subflow()` runs only if the user who opens the Execute form or creates the execution through the API has `FLOW: EXECUTE` on the subflow's namespace. Otherwise, the input fails with an error naming the missing permission, and the API returns HTTP 422.
 - The subflow must complete within the timeout (default `PT1M`, max `PT5M`). Keep data-fetching subflows fast.
 - Recursion is capped at depth 3.
 - Each subflow referenced in a `SELECT` or `MULTISELECT` expression appears in the parent flow's **Dependencies** graph automatically. See [Flow dependencies](../../06.concepts/flow-dependencies/index.md).
+
+<!-- TODO(runtime test): subflow() FLOW: EXECUTE check verified against source (kestra#24077 SubflowFunction, kestra-ee#13802 EEFlowExecutionAccessControl + SubflowFunctionAclTest), not live-tested. Confirm the Execute form error and the 422 on an EE image with the backport. -->
 
 ### Start the flow from a Subflow task or a trigger
 
