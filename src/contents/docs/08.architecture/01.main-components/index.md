@@ -24,7 +24,7 @@ The **internal storage** is a dedicated system that handles files of any size du
 Internal storage is used to:
 - Save files generated during a [flow’s execution](../../05.workflow-components/03.execution/index.md) and pass them between tasks via [outputs](../../05.workflow-components/06.outputs/index.md).
 - Automatically persist [flow inputs](../../05.workflow-components/05.inputs/index.md) of type `FILE`.
-- Provide download links for stored files in the **Outputs** tab of an execution.
+- Provide download links for stored files in the **Input/Output** tab of an execution.
 
 Files are addressed by stable `kestra://` URIs that the engine resolves on demand. A worker on one host and the Webserver on another can both reach the same artifact through the same URI. Files can be retrieved in the execution context using `{{ outputs.task_id.output_attribute }}` (often the `uri` property). Kestra fetches the file automatically when referenced.
 
@@ -41,12 +41,12 @@ Local storage behavior differs between standalone and distributed deployments:
 - ✅ **Distributed on shared storage**: OK when all instances can mount it read-write at once (in Kubernetes, `ReadWriteMany`), though this is rarely available
 - ❌ **Host storage sharing**: NOT recommended — difficult to achieve reliably
 
-When shared read-write storage (`ReadWriteMany`) is unavailable, use cloud storage (S3, GCS, Azure) or self-hosted S3-compatible object storage (Ceph, SeaweedFS, Garage, MinIO).
+When shared read-write storage (`ReadWriteMany`) is unavailable, use cloud storage (S3, GCS, Azure) or self-hosted S3-compatible object storage (Ceph, SeaweedFS, Garage).
 :::
 
 Scalable alternatives are available as plugins:
 
-- [Storage MinIO](https://github.com/kestra-io/storage-minio) — for [AWS S3](https://aws.amazon.com/s3/) and any S3-compatible object storage (Ceph, SeaweedFS, Garage, MinIO).
+- [Storage MinIO](https://github.com/kestra-io/storage-minio) — for [AWS S3](https://aws.amazon.com/s3/) and any S3-compatible object storage (Ceph, SeaweedFS, Garage).
 - [Storage GCS](https://github.com/kestra-io/storage-gcs) — for [Google Cloud Storage](https://cloud.google.com/storage).
 - [Storage Azure](https://github.com/kestra-io/storage-azure) — for [Azure Blob Storage](https://azure.microsoft.com/en-us/services/storage/blobs/).
 - [Storage Cloudflare](https://github.com/kestra-io/storage-cloudflare) — for [Cloudflare R2](https://www.cloudflare.com/products/r2/).
@@ -64,8 +64,11 @@ The **queue** is the internal communication channel between Kestra’s server co
 - **Redis queue** — Enterprise Edition.
 - **AMQP queue** — Enterprise Edition.
 - **GCP Pub/Sub queue** — Enterprise Edition.
+- **NATS queue** — Enterprise Edition.
+- **Amazon SQS and SNS queue** — Enterprise Edition.
+- **Azure Event Hubs queue** — Enterprise Edition. Requires a Premium or Dedicated namespace.
 
-For configuration details on the JDBC queue backends, see [Runtime and Storage](../../configuration/02.runtime-and-storage/index.md). For Kafka, Redis, AMQP, and GCP Pub/Sub, see [Enterprise and Advanced Configuration](../../configuration/06.enterprise-and-advanced/index.md#redis-amqp-and-gcp-pubsub-queue-backends).
+For configuration details on the JDBC queue backends, see [Runtime and Storage](../../configuration/02.runtime-and-storage/index.md). For Kafka, Redis, AMQP, GCP Pub/Sub, NATS, Amazon SQS and SNS, and Azure Event Hubs, see [Enterprise and Advanced Configuration](../../configuration/06.enterprise-and-advanced/index.md#message-broker-queue-backends).
 
 The queue surface covers four delivery families:
 

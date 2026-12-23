@@ -12,7 +12,7 @@ The `description` property accepts [Markdown](https://en.wikipedia.org/wiki/Mark
   <iframe src="https://www.youtube.com/embed/coxJhDSRqvg?si=9vX7yl7iD5-R-pFz" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
-Flow descriptions support full Markdown — headings, lists, bold, code spans, and more:
+Flow descriptions support full Markdown: headings, lists, bold, code spans, and more:
 
 ```yaml
 id: data-engineering-pipeline-demo
@@ -141,15 +141,16 @@ tasks:
     body: "{{ inputs.payload }}"
 
   - id: print_status
-    type: io.kestra.plugin.core.debug.Return
-    description: Prints the API request date # Task description example
-    format: hello on {{ outputs.send_data.headers.date | first }}
+    type: io.kestra.plugin.core.output.OutputValues
+    description: Emits the API request date # Task description example
+    values:
+      result: hello on {{ outputs.send_data.headers.date | first }}
 
 outputs:
   - id: final
     type: STRING
     description: Final flow output derived from the task result
-    value: "{{ outputs.print_status.value }}"
+    value: "{{ outputs.print_status.values.result }}"
 
 triggers:
   - id: daily

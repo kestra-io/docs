@@ -32,7 +32,7 @@ The decision to move away from cron is typically driven by accumulated operation
 *   **Chronic Failures and Silent Errors:** A job fails, but no one notices until a critical report is missing or a downstream system breaks. Cron has no built-in alerting or retry mechanism.
 *   **Lack of Visibility:** To debug a failure, you have to SSH into a specific machine, find the right log file (if it exists), and piece together what happened. There's no central dashboard or execution history.
 *   **"Glue Code" Proliferation:** You end up writing custom Python or Bash wrappers around your core scripts just to handle basic scheduling, logging, and error notifications—work that an orchestrator should do for you.
-*   **Management at Scale:** Adding, updating, or removing jobs requires manual changes on specific servers, often via `crontab -e`. This process is error-prone, hard to audit, and doesn't fit modern GitOps practices.
+*   **Management at Scale:** Adding, updating, or removing jobs requires manual changes on specific servers, often via [`crontab -e`](/resources/infrastructure/edit-crontab). This process is error-prone, hard to audit, and doesn't fit modern GitOps practices.
 *   **No Dependency Management:** Chaining jobs together relies on timing them correctly or complex, fragile shell scripting. There's no native way to define "run this job only after that job succeeds."
 
 If these challenges resonate, Kestra offers a clear path forward, moving you from a collection of isolated tasks to a managed, observable, and resilient automation platform. For a broader look at modern scheduling tools, see our guide to [cron alternatives](/resources/infrastructure/cron-replacement).
@@ -50,7 +50,7 @@ Migrating from cron to Kestra is more than a simple replacement; it's a shift in
 
 ## Translating Your Crontab: Syntax Mapping
 
-One of the most immediate benefits of migrating to Kestra is the ability to directly translate your existing scheduling logic. Kestra uses the same standard [cron expression syntax](/resources/infrastructure/cron-expression) you're already familiar with.
+One of the most immediate benefits of migrating to Kestra is the ability to directly translate your existing scheduling logic. Kestra uses the same standard [cron expression syntax](/resources/infrastructure/cron-replacement) you're already familiar with.
 
 ### A crontab line becomes a Kestra Schedule trigger
 
@@ -195,8 +195,6 @@ Migrating from cron to Kestra is not just about replacing a scheduler. It's abou
 *   **GitOps for Automation:** Store your workflow definitions in Git, enabling code reviews, version history, and automated deployments.
 *   **Event-Driven Workflows:** Go beyond schedules and trigger workflows from webhooks, message queues, or file uploads.
 *   **Scalability and Resilience:** Distribute work across a cluster of workers, eliminating single points of failure.
-
-Ready to take control of your scheduled tasks? [Get started](/get-started) with the open-source version, explore the [documentation](/docs), or see what's possible with [Kestra Cloud](/cloud).
 
 ## Related resources
 

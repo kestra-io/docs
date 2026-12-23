@@ -27,7 +27,7 @@ faq:
 
 In an environment where every minute counts, manual, repetitive tasks drain resources and introduce errors. From IT operations to data pipelines and business approvals, fragmented processes stifle innovation and create bottlenecks. The solution isn't just to automate individual steps, but to orchestrate entire processes end-to-end, ensuring reliability, visibility, and control.
 
-This article explores the landscape of process automation, distinguishing between its core principles and specific technologies like RPA and AI. We'll demonstrate how a unified orchestration platform like Kestra enables teams to define, execute, and monitor complex processes declaratively, turning operational friction into workflows that run on their own.
+This article explores the landscape of process automation, distinguishing between its core principles and specific technologies like RPA and AI. We'll demonstrate how a [unified orchestration](/resources/orchestration/unified-orchestration) platform like Kestra enables teams to define, execute, and monitor complex processes declaratively, turning operational friction into workflows that run on their own.
 
 ## How Process Automation Works: From Repetitive Tasks to Intelligent Workflows
 
@@ -48,7 +48,7 @@ Implementing process automation without a central orchestration layer often lead
 
 -   **Improve Efficiency and Productivity:** By automating manual toil, teams can focus on strategic initiatives. Global sportswear leader FILA, for example, orchestrates complex ERP and supply-chain workflows to maintain operational efficiency across continents.
 -   **Reduce Operational Costs and Errors:** Automation eliminates the risk of human error in repetitive tasks, leading to higher accuracy and lower costs associated with rework. This focus on [automation ROI](/resources/business/automation-roi) is a key driver for adoption.
--   **Enhance Compliance and Data Security:** A centralized orchestrator enforces consistent, auditable execution paths. Features like audit logs and role-based access control are essential for [workflow governance](/resources/infrastructure/workflow-governance) and meeting standards like [SOC 2 compliance](/resources/infrastructure/soc2-compliance).
+-   **Enhance Compliance and Data Security:** A centralized orchestrator enforces consistent, auditable execution paths. Features like audit logs and role-based access control are essential for [workflow governance](/resources/ai/ai-governance-workflows) and meeting standards like [SOC 2 compliance](/resources/infrastructure/soc2-compliance).
 -   **Drive Innovation and Digital Transformation:** Freeing up skilled employees from mundane work allows them to innovate. HR tech company CleverConnect built an advanced integration platform on Kestra, enabling them to deliver new services faster.
 
 ## Orchestrate IT Service Request Approvals with Kestra: A Declarative Approach
@@ -111,8 +111,11 @@ tasks:
     then:
       - id: grant-access
         type: io.kestra.plugin.scripts.shell.Commands
+        env:
+          SOFTWARE: "{{ trigger.body.software }}"
+          REQUESTER: "{{ trigger.body.requester }}"
         commands:
-          - echo "Granting access to {{ trigger.body.software }} for {{ trigger.body.requester }}"
+          - echo "Granting access to $SOFTWARE for $REQUESTER"
           # In a real scenario, this would be an API call or script to the identity provider
     else:
       - id: log-denial
@@ -122,7 +125,7 @@ tasks:
 
 This declarative workflow is powerful for several reasons:
 -   **Declarative and Version-Controlled:** The entire process is defined in a human-readable YAML file that can be stored in Git, reviewed, and audited.
--   **Human-in-the-Loop:** The `Pause` task creates an explicit checkpoint for human intervention, a core component of effective [approval processes](/docs/use-cases/approval-processes).
+-   **Human-in-the-Loop:** The `Pause` task creates an explicit checkpoint for human intervention, a core component of effective [approval processes](/docs/workflow-components/approvals).
 -   **Polyglot Integration:** The workflow combines a webhook trigger, a Slack notification, and a shell script. It could just as easily include a database query, a Python script, or a call to a Terraform provider.
 -   **Centralized Observability:** The entire lifecycle of the request, from trigger to final action, is tracked in a single place, providing complete visibility for both IT and the requester.
 
@@ -164,7 +167,7 @@ This evolution demands a powerful control plane capable of coordinating a divers
 
 ## Related Concepts
 -   [Business Workflow: Definition, Types & Automation](/resources/business/business-workflow)
--   [Workflow Management](/resources/infrastructure/workflow-management)
+-   [Workflow Management](/resources/infrastructure/workflow-orchestration-tools)
 -   [IT Process Automation: Orchestrating Efficiency](/resources/infrastructure/it-process-automation)
 -   [Approval Workflow Automation & Governance](/resources/business/approval-workflow)
 -   [Human-in-the-Loop Orchestration](/resources/ai/human-in-the-loop-orchestration)

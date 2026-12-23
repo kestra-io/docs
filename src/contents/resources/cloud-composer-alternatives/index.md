@@ -53,7 +53,7 @@ Kestra is a modern, declarative orchestration platform that unifies data, AI, an
 
 Unlike Python-centric tools, Kestra is language-agnostic, natively running Python, R, Go, SQL, Docker containers, and more. Its event-driven architecture excels at real-time use cases, and its low operational overhead makes it a cost-effective choice for teams of all sizes. You can explore a wide range of pre-built workflows in our [Blueprints library](https://kestra.io/blueprints).
 
-**Best for:** Teams seeking a flexible, polyglot, multi-domain orchestrator with strong GitOps principles and event-driven capabilities, deployable anywhere from a single laptop to a multi-cloud Kubernetes cluster. [Kestra's design philosophy](https://kestra.io/docs/why-kestra) centers on separating orchestration logic from business logic. See [Airflow alternatives](/resources/data/airflow-alternatives) for a broader comparison of the Python-DAG ecosystem.
+**Best for:** Teams seeking a flexible, polyglot, multi-domain orchestrator with strong GitOps principles and event-driven capabilities, deployable anywhere from a single laptop to a multi-cloud Kubernetes cluster. [Kestra's design philosophy](https://kestra.io/overview) centers on separating orchestration logic from business logic. See [Airflow alternatives](/resources/data/airflow-alternatives) for a broader comparison of the Python-DAG ecosystem.
 
 ### 2. Google Cloud Workflows: Serverless API Orchestration
 
@@ -123,12 +123,10 @@ The best choice depends on your team's skills, existing stack, and strategic goa
 *   **For committed Airflow users:** Astronomer Astro provides a superior managed experience, while self-hosting offers ultimate control for teams with the necessary operational capacity.
 *   **For Kubernetes-native environments:** Argo Workflows is the most natural fit for orchestrating container-based jobs.
 *   **For Databricks-heavy organizations:** Databricks Workflows offers the most seamless integration for Lakehouse-native pipelines.
-*   **For multi-cloud, polyglot, and event-driven needs:** Kestra provides a universal, declarative control plane that bridges [data](https://kestra.io/data), [infrastructure](https://kestra.io/infra-automation), and [AI](https://kestra.io/ai-automation) workflows, offering flexibility and lower operational complexity. Learn more in our [data pipeline](/resources/data/data-pipeline) and [event-driven orchestration](/resources/infrastructure/event-driven-orchestration) guides.
+*   **For multi-cloud, polyglot, and event-driven needs:** Kestra provides a universal, declarative control plane that bridges [data](https://kestra.io/data), [infrastructure](https://kestra.io/infra-automation), and [AI](https://kestra.io/ai-automation) workflows, offering flexibility and lower operational complexity. Learn more in our [data pipeline](/resources/data/create-data-pipeline) and [event-driven orchestration](/resources/infrastructure/event-driven-orchestration) guides.
 
 It's also important to distinguish between orchestration and processing. Cloud Composer is often compared to Google Cloud Dataflow, but they serve different purposes. Composer orchestrates the workflow (the *when* and *how*), while Dataflow is a data processing engine that executes the work itself (the *what*). A robust data platform often uses both.
 
 ## Conclusion
 
 Moving away from Google Cloud Composer opens up a diverse landscape of powerful orchestration tools. The decision hinges on whether you need a lightweight serverless solution, an enterprise-grade managed Airflow platform, or a flexible, multi-domain control plane. By evaluating your specific requirements around cost, control, ecosystem, and language support, you can select an alternative that not only solves today's challenges but also scales with your future needs.
-
-If a modern, declarative, and language-agnostic approach aligns with your goals, [get started with Kestra's open-source edition](https://kestra.io/get-started) to see how it can simplify your orchestration across your entire stack.

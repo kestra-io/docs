@@ -6,7 +6,7 @@ sidebarTitle: Pebble Templating Engine
 icon: /src/contents/docs/icons/concepts.svg
 ---
 
-Pebble is a Java templating engine inspired by [Twig](https://twig.symfony.com/) and similar to [Jinja](https://palletsprojects.com/p/jinja/). Kestra uses it to dynamically render variables, inputs, and outputs within the execution context. For the full list of available variables, filters, and functions, see the [Expressions](../../expressions/index.md) reference.
+Pebble is a Java templating engine inspired by [Twig](https://twig.symfony.com/) and similar to [Jinja](https://palletsprojects.com/p/jinja/). Kestra uses it to dynamically render variables, inputs, and outputs within the execution context. For the full list of available variables, filters, and functions, see the [Expressions](../../expressions/index.mdx) reference.
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/TJ4BFBV8ZvU?si=KO8dnt105CVuvo8D" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -14,7 +14,7 @@ Pebble is a Java templating engine inspired by [Twig](https://twig.symfony.com/)
 
 ## Reading inputs
 
-Access input values in tasks using the `inputs` variable:
+Input values are available in tasks via the `inputs` variable:
 
 ```yaml
 id: input_string
@@ -34,7 +34,7 @@ tasks:
 
 Most tasks expose output values accessible as `outputs.<task_id>.<output_name>`. The available outputs for each task are listed in its plugin documentation.
 
-This example reads the `value` output of the `Return` task in a downstream `Log` task:
+This example reads the `values.result` output of the `OutputValues` task in a downstream `Log` task:
 
 ```yaml
 id: input_string
@@ -46,17 +46,18 @@ inputs:
 
 tasks:
   - id: say_hello
-    type: io.kestra.plugin.core.debug.Return
-    format: "Hello 👋, my name is {{ inputs.name }}"
+    type: io.kestra.plugin.core.output.OutputValues
+    values:
+      result: "Hello 👋, my name is {{ inputs.name }}"
 
   - id: can_you_repeat
     type: io.kestra.plugin.core.log.Log
-    message: '{{ outputs.say_hello.value }}'
+    message: '{{ outputs.say_hello.values.result }}'
 ```
 
 ## Dynamically render a task with `TemplatedTask`
 
-`TemplatedTask` lets you fully template all task properties using Pebble — including properties that are not natively dynamic. This example uses [TemplatedTask](/plugins/core/templating/io.kestra.plugin.core.templating.templatedtask) to create a Databricks job with inputs controlling the cluster, task key, and wait time:
+`TemplatedTask` supports full templating of all task properties using Pebble — including properties that are not natively dynamic. This example uses [TemplatedTask](/plugins/core/templating/io.kestra.plugin.core.templating.templatedtask) to create a Databricks job with inputs controlling the cluster, task key, and wait time:
 
 ```yaml
 id: templated_databricks_job
@@ -72,7 +73,7 @@ inputs:
   - id: pythonFile
     type: STRING
   - id: sparkPythonTaskSource
-    type: ENUM
+    type: SELECT
     defaults: WORKSPACE
     values:
       - GIT
@@ -104,7 +105,7 @@ tasks:
 
 ## Date formatting
 
-Use the `date` filter to format date values inline: `'{{ inputs.my_date | date("yyyyMMdd") }}'`
+The `date` filter formats date values inline: `'{{ inputs.my_date | date("yyyyMMdd") }}'`
 
 ## Coalesce operator to conditionally use trigger or execution date
 
@@ -116,8 +117,8 @@ namespace: company.team
 
 tasks:
   - id: return_date
-    type: io.kestra.plugin.core.debug.Return
-    format: '{{ trigger.date ?? execution.startDate | date("yyyy-MM-dd") }}'
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ trigger.date ?? execution.startDate | date('yyyy-MM-dd') }}"
 
 triggers:
   - id: schedule
@@ -127,7 +128,7 @@ triggers:
 
 ## Parsing objects and lists using jq
 
-Use the `jq` filter to slice, filter, and transform nested objects or lists returned by task outputs — similar to how `sed`, `awk`, and `grep` work on strings.
+The `jq` filter slices, filters, and transforms nested objects or lists returned by task outputs — similar to how `sed`, `awk`, and `grep` work on strings.
 
 ```yaml
 id: object_example
@@ -152,12 +153,12 @@ The expression `{{ inputs.data.value | jq(".[1]") | first }}` returns `2`.
 
 `{{ inputs | jq(".data.value[1]") | first }}` also works — jq can parse any object in the Kestra context.
 
-Use the **Debug Expression** button in the **Outputs** tab of an execution to troubleshoot complex expressions and validate how objects will be parsed.
+The **Debug Expression** button in the **Outputs** tab of an execution helps troubleshoot complex expressions and validates how objects will be parsed.
 
 
 ## Using conditions in Pebble
 
-Tasks like `If` and `Switch` accept Pebble expressions as conditions, letting you branch on inputs or previous task outputs:
+Tasks like [If](/plugins/core/flow/io.kestra.plugin.core.flow.if) and [Switch](/plugins/core/flow/io.kestra.plugin.core.flow.switch) accept Pebble expressions as conditions, letting you branch on inputs or previous task outputs:
 
 ```yaml
 id: test-object

@@ -33,7 +33,7 @@ Traditionally viewed through a human-centric lens, case management is evolving. 
 
 ### Defining Case Management: Coordinating Complex Processes
 
-At its core, case management is a collaborative process of assessing, planning, implementing, and monitoring the services and resources required to meet a specific set of needs. Unlike standard business processes that are predictable and repetitive, case management deals with unstructured or semi-structured situations. Each case might follow a unique path, adapting to new information and events as they arise. This adaptability is critical, but it also introduces significant coordination challenges that require a flexible [workflow management](/resources/infrastructure/workflow-management) system.
+At its core, case management is a collaborative process of assessing, planning, implementing, and monitoring the services and resources required to meet a specific set of needs. Unlike standard business processes that are predictable and repetitive, case management deals with unstructured or semi-structured situations. Each case might follow a unique path, adapting to new information and events as they arise. This adaptability is critical, but it also introduces significant coordination challenges that require a flexible [workflow management](/resources/infrastructure/workflow-orchestration-tools) system.
 
 ### Core Principles for Effective Case Management
 
@@ -111,7 +111,7 @@ Once a case is assessed, Kestra's dynamic task capabilities can automate the pla
 
 ### Ensuring Secure and Auditable Implementation
 
-Security and auditability are built into Kestra's design. By centralizing workflow definitions in version-controlled YAML files, every change to a process is tracked and reviewed. Kestra’s robust [workflow orchestration security](/resources/infrastructure/workflow-orchestration-security) features, including granular access controls and a centralized system for [workflow secret management](/docs/best-practices/secrets-management), ensure that sensitive case data is handled appropriately. Every execution, every decision, and every system interaction is logged automatically, creating an immutable audit trail for compliance and reporting.
+Security and auditability are built into Kestra's design. By centralizing workflow definitions in version-controlled YAML files, every change to a process is tracked and reviewed. Kestra’s robust [workflow orchestration security](/resources/infrastructure/workflow-orchestration-security) features, including granular access controls and a centralized system for [workflow secret management](/docs/concepts/secret#keep-secrets-out-of-logs), ensure that sensitive case data is handled appropriately. Every execution, every decision, and every system interaction is logged automatically, creating an immutable audit trail for compliance and reporting.
 
 ## Case Management Across Industries: Real-World Applications
 
@@ -143,11 +143,11 @@ All workflows in Kestra are defined as simple, human-readable YAML files. This d
 
 ### Human-in-the-Loop: Approvals and Manual Tasks
 
-Not every step in a case can be fully automated. Kestra natively supports human-in-the-loop workflows with features like `Pause` tasks, which can halt a workflow pending manual approval. This allows you to seamlessly integrate human decision-making and expertise into your automated processes, ensuring that complex or sensitive cases receive the necessary oversight. The platform provides a full guide to [automate manual approval processes](/docs/use-cases/approval-processes).
+Not every step in a case can be fully automated. Kestra natively supports human-in-the-loop workflows with features like `Pause` tasks, which can halt a workflow pending manual approval. This allows you to seamlessly integrate human decision-making and expertise into your automated processes, ensuring that complex or sensitive cases receive the necessary oversight. The platform provides a full guide to [automate manual approval processes](/docs/workflow-components/approvals).
 
 ### Polyglot Task Execution: Integrating Any System or API
 
-Case management requires connecting to a wide array of systems. Kestra's language-agnostic architecture and vast library of over 1,700 plugins allow you to integrate with virtually any tool or API. Whether you need to run a Python script, query a SQL database, call a REST API, or execute a shell command, Kestra can orchestrate it all within a single, unified workflow. This flexibility allows you to [connect to any API and automate everything](/blogs/2024-04-11-http-trigger). For example, companies like [Displayce](/customers/displayce) have used Kestra to unify monitoring and orchestrate expanding data operations.
+Case management requires connecting to a wide array of systems. Kestra's language-agnostic architecture and vast library of {totalPlugins}+ plugins allow you to integrate with virtually any tool or API. Whether you need to run a Python script, query a SQL database, call a REST API, or execute a shell command, Kestra can orchestrate it all within a single, unified workflow. This flexibility allows you to [connect to any API and automate everything](/blogs/2024-04-11-http-trigger). For example, companies like [Displayce](/stories/displayce) have used Kestra to unify monitoring and orchestrate expanding data operations.
 
 ### Real-Time Visibility and Audit Trails
 

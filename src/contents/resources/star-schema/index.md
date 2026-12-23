@@ -4,6 +4,7 @@ description: "Explore the star schema, a foundational data modeling technique fo
 metaTitle: "Star Schema Explained: Design & Orchestration | Kestra"
 metaDescription: "Design fast analytics and data warehouses with a star schema. Understand its components, compare it to snowflake schemas, and learn ETL orchestration."
 tag: "data"
+noindex: true
 date: 2026-07-07
 slug: "star-schema"
 faq:
@@ -49,7 +50,7 @@ Key characteristics of a dimension table include:
 - **Denormalized Structure**: In a pure star schema, dimension tables are denormalized. This means all attributes related to a dimension are stored in a single, wide table to avoid complex joins. For instance, a `dim_product` table would contain product ID, name, category, subcategory, and brand all in one place.
 - **Surrogate Keys**: Each dimension table has a single primary key, often a system-generated integer called a surrogate key. This key is used to join with the fact table and remains stable even if the source system's keys change.
 
-Dimension tables are typically much smaller (fewer rows) than fact tables but can be very wide (many columns). For a comprehensive guide on building the pipelines for these structures, see our article on [Data Warehouse ETL](/resources/data/data-warehouse-etl).
+Dimension tables are typically much smaller (fewer rows) than fact tables but can be very wide (many columns). For a comprehensive guide on building the pipelines for these structures, see our article on [Data Warehouse ETL](/resources/data/etl-workflow).
 
 ## Why Dimensional Modeling Matters for Analytics
 
@@ -220,5 +221,3 @@ You can explore pre-built workflows for these scenarios in our [data engineering
 - **Reverse ETL**: While ETL loads data into a warehouse, [Reverse ETL](/blogs/2023-09-04-reverse-etl-vs-cdp) does the opposite, syncing enriched data from the warehouse back to operational systems like CRMs or marketing platforms.
 - **Schema Evolution**: As business requirements change, schemas must evolve. Managing these changes without breaking downstream reports is a critical challenge in [data integration](/blogs/2023-10-11-why-ingestion-will-never-be-solved).
 - **Multi-Tenancy**: In SaaS applications, data from different tenants might be isolated using separate schemas within a shared database, a concept explored in our guide to [building multi-tenant SaaS](/blogs/2024-03-08-building-multi-tenant-saas).
-
-Ready to simplify your data warehousing with powerful orchestration? Get started with [Kestra](/get-started) today and build efficient ETL pipelines for your star schema.

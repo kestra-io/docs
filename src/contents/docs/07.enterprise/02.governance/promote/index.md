@@ -5,6 +5,7 @@ sidebarTitle: Promote
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
 description: Move flows from dev to staging to production directly from the Kestra UI, with a diff review, confirmation gate, and full promotion history.
+docId: promote
 ---
 
 Promote copies a flow from one Kestra instance to another, with a source-to-target diff review and an optional confirmation gate before anything lands in production.
@@ -29,11 +30,11 @@ Each target uses one of two connection modes that control how the promote action
 
 **SERVER mode**: the Kestra backend holds an encrypted API token for the remote instance. When a user promotes a flow, the source Kestra server makes the API call to the target on their behalf. Users never see or handle the token.
 
-Use SERVER mode when you want to centralize credential management and prevent users from needing direct access to the target instance.
+SERVER mode centralizes credential management; users need no direct access to the target instance.
 
 **CLIENT mode**: no token is stored on the source instance. When a user promotes a flow, they supply their own API token for the target at promote time. The browser calls the target instance directly, then reports the result back to the source for history and audit purposes. Tokens are stored in the user's browser for convenience and are never sent to the source server.
 
-Use CLIENT mode when users already have personal API tokens on the target, or when you want each promotion to be attributable to the individual user's identity on the target.
+CLIENT mode is suited to teams where users already hold personal API tokens on the target, or where each promotion should be attributable to the individual user's identity on the target.
 
 ![Create promotion target form showing Server and Client connection modes](./promote-target-form.png)
 
@@ -41,7 +42,7 @@ Use CLIENT mode when users already have personal API tokens on the target, or wh
 
 Each target can optionally require explicit confirmation before any promotion runs. When **Require a confirmation gate before promoting** is enabled on a target, the UI presents the diff and requires the user to acknowledge before the flow is copied to the target. If a promote request is submitted to a gated target without confirmation, no promotion is attempted and nothing is recorded. The user must confirm and resubmit.
 
-Use gated targets for production environments where you want a deliberate review step before deployment.
+Gated targets add a deliberate review step before deployment, suited to production environments.
 
 ![Gate confirmation dialog requiring the user to acknowledge the diff before the promotion proceeds](./promote-gate-confirmation.png)
 
@@ -120,10 +121,10 @@ Promote uses two distinct RBAC resources.
 | Action | Required permission |
 |---|---|
 | Promote a flow | `FLOW: PROMOTE` on the flow's namespace |
-| View available targets when promoting | `PROMOTION_TARGET: VIEW` |
+| See the available targets in the Promote tab and the editor promote button | `PROMOTION_TARGET: LIST` |
+| View a single target | `PROMOTION_TARGET: VIEW` |
 | Create or edit targets | `PROMOTION_TARGET: CREATE` / `UPDATE` |
 | Delete targets | `PROMOTION_TARGET: DELETE` |
-| List all targets | `PROMOTION_TARGET: LIST` |
 
 See [RBAC](../../03.auth/rbac/index.md) for how to assign permissions to roles and groups.
 
@@ -143,4 +144,19 @@ kestra:
 ```
 
 This setting applies instance-wide. Target URL validation is enforced at create and update time.
+
+### Restrict target URLs
+
+To limit which URLs a promotion target can use, set an allowed list, a denied list, or both, under `kestra.security.http-client.promote`:
+
+```yaml
+kestra:
+  security:
+    http-client:
+      promote:
+        allowed-list:
+          - https://kestra-prod.example.com
+```
+
+Kestra checks the URL when a target is created, updated, or tested, and again before each promotion to a target in server mode. A rejected URL fails with a `422`. For the matching rules, see [Credential and Promote URL filtering](../../../security-hardening/index.md#credential-and-promote-url-filtering-ee).
 

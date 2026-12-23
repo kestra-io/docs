@@ -47,7 +47,7 @@ An agentic AI system typically operates in a continuous loop, often described in
 1.  **Perceive:** The agent gathers information from its environment. This can include data from APIs, files, databases, user inputs, or sensor readings. This stage is about building a current understanding of the state of the world relevant to its task.
 2.  **Reason:** Based on the perceived information and its overarching goal, the agent analyzes the situation and formulates a plan. This involves breaking down the goal into sub-tasks, evaluating potential strategies, and deciding on the next immediate action.
 3.  **Act:** The agent executes the chosen action. This often involves using a "tool," which could be anything from calling an API, running a script, querying a database, or interacting with another software system. The action alters the state of the environment.
-4.  **Learn:** The agent observes the outcome of its action and updates its understanding. This feedback loop allows the agent to refine its strategy over time, improving its performance and adapting to new information. This cycle repeats until the final goal is achieved. Kestra's architecture for [AI agents](/docs/ai-tools/ai-agents) is built around this powerful loop.
+4.  **Learn:** The agent observes the outcome of its action and updates its understanding. This feedback loop allows the agent to refine its strategy over time, improving its performance and adapting to new information. This cycle repeats until the final goal is achieved. Kestra's architecture for [AI agents](/docs/ai-orchestration/ai-agents) is built around this powerful loop.
 
 ## The Role of AI Agents in Modern Workflows
 
@@ -61,14 +61,14 @@ This capability is powered by Large Language Models (LLMs) combined with a struc
 
 This is a common point of confusion. While ChatGPT is a powerful generative AI model, it is not, by itself, an agentic AI. ChatGPT excels at generating human-like text, code, and other content based on a user's prompt. However, it is primarily reactive; it responds to input but does not autonomously take actions to achieve a goal in an external environment.
 
-An agentic AI integrates a model like ChatGPT as its "brain" but adds critical components like planning capabilities, tool usage, and memory. It's the difference between a writer who can draft an email (ChatGPT) and an executive assistant who can read a request, decide an email needs to be sent, draft it, find the recipient's contact information, send it, and schedule a follow-up (agentic AI). Kestra's [AI Copilot](/docs/ai-tools/ai-copilot) uses generative AI to help you build workflows, while Kestra's AI Agents execute them autonomously. Sales teams were among the first to put this distinction into production; see [sales AI agents](/resources/ai/sales-ai-agent) for how those workflows are structured.
+An agentic AI integrates a model like ChatGPT as its "brain" but adds critical components like planning capabilities, tool usage, and memory. It's the difference between a writer who can draft an email (ChatGPT) and an executive assistant who can read a request, decide an email needs to be sent, draft it, find the recipient's contact information, send it, and schedule a follow-up (agentic AI). Kestra's [AI Copilot](/docs/develop-with-ai/ai-copilot) uses generative AI to help you build workflows, while Kestra's AI Agents execute them autonomously. Sales teams were among the first to put this distinction into production; see [sales AI agents](/resources/ai/sales-ai-agent) for how those workflows are structured.
 
 ### Core Patterns and Components of Agentic Systems
 
 Effective agentic systems are built from several key components working in concert:
 
 *   **Planning:** The agent's ability to decompose a high-level goal into a sequence of executable steps. This might involve techniques like Chain of Thought (CoT) or Tree of Thoughts.
-*   **Memory:** Agents need memory to maintain context. This includes short-term memory for the current task (like a scratchpad) and long-term memory for retaining information across tasks, often stored in a [vector database](/resources/ai/vector-database) or a simple [key-value store](/docs/concepts/kv-store).
+*   **Memory:** Agents need memory to maintain context. This includes short-term memory for the current task (like a scratchpad) and long-term memory for retaining information across tasks, often stored in a [vector database](/resources/ai/rag-pipeline) or a simple [key-value store](/docs/concepts/kv-store).
 *   **Tools:** These are the functions or APIs that allow the agent to interact with the world. A tool could be a web search API, a database query function, or the ability to execute code in various [programming languages](/docs/scripts/languages). The agent must be able to select the right tool for a given sub-task.
 *   **Reflection:** The ability for an agent to critique its own work and learn from its mistakes. After generating a plan or taking an action, a reflection step can help identify flaws and improve future performance.
 
@@ -78,7 +78,7 @@ When multiple agents collaborate on a single goal, the coordination patterns bec
 
 ### Reinventing Marketing Workflows with Agentic AI
 
-In marketing, agentic AI can automate and optimize campaigns at a scale previously unimaginable. An agent could be tasked with "launching a new product campaign." It could then autonomously conduct market research via web searches, analyze competitor positioning, generate ad copy and visuals, set up campaigns across multiple platforms, monitor their performance, and reallocate budget based on real-time results. This accelerates the entire campaign lifecycle and enables hyper-personalization by adapting messaging based on customer segment performance. This is particularly powerful when integrated with existing [data pipelines](/docs/use-cases/data-pipelines).
+In marketing, agentic AI can automate and optimize campaigns at a scale previously unimaginable. An agent could be tasked with "launching a new product campaign." It could then autonomously conduct market research via web searches, analyze competitor positioning, generate ad copy and visuals, set up campaigns across multiple platforms, monitor their performance, and reallocate budget based on real-time results. This accelerates the entire campaign lifecycle and enables hyper-personalization by adapting messaging based on customer segment performance. This is particularly powerful when integrated with existing [data pipelines](/data).
 
 ### Agentic Workflows in Software Development and Coding
 
@@ -96,13 +96,13 @@ Agentic workflows are one workload among several that a control plane has to run
 
 Building reliable agentic workflows requires a robust orchestration layer. Kestra provides this through a declarative, YAML-based approach. Instead of writing complex, imperative code to manage an agent's lifecycle, you define the agent's goals, tools, and constraints in a simple, auditable [flow definition](/docs/workflow-components/flow).
 
-This declarative model serves as a critical set of guardrails. It ensures that even as the AI agent makes autonomous decisions, its actions are confined within a version-controlled, observable, and secure environment. This answers a key question in enterprise AI: how to grant autonomy without sacrificing control. For more on [why Kestra](/docs/why-kestra) is built this way, see our documentation.
+This declarative model serves as a critical set of guardrails. It ensures that even as the AI agent makes autonomous decisions, its actions are confined within a version-controlled, observable, and secure environment. This answers a key question in enterprise AI: how to grant autonomy without sacrificing control. For more on [why Kestra](/overview) is built this way, see our documentation.
 
 ### Kestra's AI Agents: Tools, Memory, and Human-in-the-Loop
 
 Kestra's platform includes native support for building and running AI agents. It provides a framework where agents can be equipped with tools, memory, and a reasoning engine.
 
-*   **Tools:** Any of Kestra's 1,400+ [plugins](/plugins) can be exposed to an AI agent as a tool. This gives the agent the ability to interact with virtually any system, from databases and cloud services to messaging platforms and business applications.
+*   **Tools:** Any of Kestra's {totalPlugins}+ [plugins](/plugins) can be exposed to an AI agent as a tool. This gives the agent the ability to interact with virtually any system, from databases and cloud services to messaging platforms and business applications.
 *   **Memory:** Agents can use Kestra's built-in KV Store to maintain state and persist information across executions, enabling long-term memory and learning.
 *   **Human-in-the-Loop:** For critical operations, Kestra allows you to insert a pause for human approval before an agent takes a sensitive action. This ensures that a human expert can verify the agent's plan, providing a crucial safety layer.
 
@@ -110,7 +110,7 @@ This powerful combination is already in use at scale. For example, Apple's ML te
 
 ### Leveraging Kestra Copilot for Agentic Workflow Creation
 
-Defining agentic workflows, while declarative, can still be complex. Kestra's [AI Copilot](/docs/ai-tools/ai-copilot) accelerates this process by translating natural language descriptions into fully-formed YAML workflows. A developer can simply describe the desired agentic process, and the Copilot will generate the necessary flow definition, including task configurations and agent settings. This lowers the barrier to entry and allows teams to rapidly prototype and deploy agentic automation, often starting from pre-built [blueprints](/blueprints).
+Defining agentic workflows, while declarative, can still be complex. Kestra's [AI Copilot](/docs/develop-with-ai/ai-copilot) accelerates this process by translating natural language descriptions into fully-formed YAML workflows. A developer can simply describe the desired agentic process, and the Copilot will generate the necessary flow definition, including task configurations and agent settings. This lowers the barrier to entry and allows teams to rapidly prototype and deploy agentic automation, often starting from pre-built [blueprints](/blueprints).
 
 ## Benefits and Challenges of Agentic AI Implementation
 

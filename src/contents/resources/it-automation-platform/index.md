@@ -48,10 +48,10 @@ While implementations vary, modern IT automation platforms share several key arc
 IT automation isn't just a theoretical concept; it solves concrete business problems every day. Here are a few examples:
 
 *   **Automated Incident Response:** When a monitoring tool like Prometheus detects a CPU spike, it can trigger a workflow. The platform automatically creates a Jira ticket, sends a notification to the on-call team in Slack, pulls diagnostic logs from the affected server, and presents all the information in one place.
-*   **Cloud Resource Provisioning:** A developer can request a new testing environment via a self-service portal. An automation platform orchestrates the entire process: running a [Terraform plan](/orchestration/terraform) to provision the VMs, configuring them with [Ansible](/orchestration/ansible), updating [DNS records via Cloudflare](/orchestration/cloudflare), and notifying the developer once the environment is ready. Leading Fortune 500 companies have used this approach to reduce provisioning times from months to days.
+*   **Cloud Resource Provisioning:** A developer can request a new testing environment via a [self-service portal](/resources/infrastructure/self-service-infrastructure). An automation platform orchestrates the entire process: running a [Terraform plan](/orchestration/terraform) to provision the VMs, configuring them with [Ansible](/orchestration/ansible), updating [DNS records via Cloudflare](/orchestration/cloudflare), and notifying the developer once the environment is ready. Leading Fortune 500 companies have used this approach to reduce provisioning times from months to days.
 *   **New Employee Onboarding:** When a new employee is added to an HR system, a workflow is triggered to create their accounts in Active Directory, Google Workspace, and Salesforce; assign them to the correct user groups; and ship a pre-configured laptop.
 
-These examples highlight how a central platform can coordinate actions across multiple, disparate systems to [automate infrastructure](https://kestra.io/docs/use-cases/infrastructure) and business processes, creating a cohesive [orchestration control plane](https://kestra.io/infra-automation). For a broader look at what modern [IT and infrastructure automation](/resources/infrastructure/automation) looks like in practice, see our dedicated guide.
+These examples highlight how a central platform can coordinate actions across multiple, disparate systems to [automate infrastructure](https://kestra.io/infra-automation) and business processes, creating a cohesive [orchestration control plane](https://kestra.io/infra-automation). For a broader look at what modern [IT and infrastructure automation](/resources/infrastructure/automation) looks like in practice, see our dedicated guide.
 
 ## Essential Capabilities of Leading IT Automation Tools
 
@@ -73,7 +73,7 @@ AI is transforming IT automation from a set of pre-defined rules into an intelli
 
 *   **AI Copilots:** Natural language interfaces that allow users to describe a workflow in plain English, which the AI then translates into valid code or YAML. This dramatically lowers the barrier to entry and accelerates development.
 *   **Agentic Orchestration:** AI agents can now execute complex, multi-step tasks to achieve a specific goal. An automation platform provides the governance layer for these agents, allowing them to interact with tools (like web search or code execution) and memory in a secure, auditable way.
-*   **Intelligent Decision-Making:** AI models can be used within a workflow to analyze data and make decisions, such as routing an incident ticket to the most qualified engineer based on its content or predicting potential system failures based on telemetry data. Explore how to build [AI workflows in Kestra](https://kestra.io/docs/ai-tools/ai-workflows).
+*   **Intelligent Decision-Making:** AI models can be used within a workflow to analyze data and make decisions, such as routing an incident ticket to the most qualified engineer based on its content or predicting potential system failures based on telemetry data. Explore how to build [AI workflows in Kestra](https://kestra.io/docs/ai-orchestration/ai-agents#call-an-llm-as-a-task).
 
 ### Seamless Integration with Existing Systems and Tools
 
@@ -103,7 +103,7 @@ Choosing the right IT automation platform involves understanding the strengths a
 *   **Unified Platform:** Kestra bridges the gap between different domains. The same platform can orchestrate a Terraform deployment, run a dbt data transformation, and coordinate an AI agent workflow, eliminating tool sprawl.
 *   **Scalable and Enterprise-Ready:** Built on a robust JVM-based architecture, Kestra is designed for high-throughput workloads. The [Enterprise Edition](https://kestra.io/enterprise) adds features like RBAC, SSO, audit logs, and multi-tenancy for secure, governed automation at scale.
 
-Kestra is the right choice for organizations looking for a single, flexible platform to manage complex, cross-domain workflows with an engineering-first, code-adjacent approach — including [software providers and ISVs](/use-cases/software-providers) embedding orchestration into their own products. You can learn more about its philosophy in the [Why Kestra documentation](https://kestra.io/docs/why-kestra).
+Kestra is the right choice for organizations looking for a single, flexible platform to manage complex, cross-domain workflows with an engineering-first, code-adjacent approach — including [software providers and ISVs](/use-cases/software-providers) embedding orchestration into their own products. You can learn more about its philosophy in the [Why Kestra documentation](https://kestra.io/overview).
 
 ### UiPath: RPA and AI-Driven Transformation for Business Processes
 
@@ -158,7 +158,7 @@ First, consider the primary users and use cases for the platform.
 
 *   **Who will build the automations?** If the primary users are platform engineers and developers, a code-centric, declarative platform like Kestra offers more power and fits naturally into their GitOps workflows. If the users are business analysts or ops teams, a visual, low-code platform like n8n or UiPath might be more appropriate.
 *   **What is the primary domain of automation?** If you need to orchestrate workflows that span infrastructure, data pipelines, and AI agents, a universal orchestrator is essential. If your focus is solely on configuration management, a specialized tool like Ansible might suffice.
-*   **What is your required scale?** Consider both the number of workflow executions and the complexity of the logic. Ensure the platform's architecture can handle your peak loads and that its pricing model aligns with your growth projections. You can compare the [Open-Source vs. Enterprise editions](https://kestra.io/docs/oss-vs-paid) of platforms like Kestra to find the right fit.
+*   **What is your required scale?** Consider both the number of workflow executions and the complexity of the logic. Ensure the platform's architecture can handle your peak loads and that its pricing model aligns with your growth projections. You can compare the [Open-Source vs. Enterprise editions](https://kestra.io/pricing) of platforms like Kestra to find the right fit.
 
 ### Evaluating Flexibility, Integration, and Governance
 
@@ -201,11 +201,11 @@ The field of IT automation is rapidly evolving, driven by advancements in AI and
 
 ### AI's Evolving Role in Enhancing Automation
 
-AI is no longer just a feature; it's becoming a core component of IT automation. We are moving towards a model where AI can not only assist in building workflows but also act as an autonomous agent within them. Platforms are now providing the guardrails for [AI agents](https://kestra.io/docs/ai-tools/ai-agents) to perform complex tasks, from diagnosing production issues to optimizing infrastructure costs, all within a governed and auditable framework. This shift is turning the automation platform into the essential control plane for the AI era.
+AI is no longer just a feature; it's becoming a core component of IT automation. We are moving towards a model where AI can not only assist in building workflows but also act as an autonomous agent within them. Platforms are now providing the guardrails for [AI agents](https://kestra.io/docs/ai-orchestration/ai-agents) to perform complex tasks, from diagnosing production issues to optimizing infrastructure costs, all within a governed and auditable framework. This shift is turning the automation platform into the essential control plane for the AI era.
 
 ### The Human Element: AI as an Enhancer, Not a Replacer
 
-Despite the rise of autonomous systems, the human element remains critical. AI is not replacing IT professionals; it's augmenting their capabilities. By handling the repetitive and predictable tasks, automation frees up engineers to focus on strategic planning, complex problem-solving, and innovation. An [AI copilot](https://kestra.io/docs/ai-tools/ai-copilot) can help an engineer write a workflow in seconds, but the engineer's expertise is still needed to validate the logic and ensure it aligns with business goals.
+Despite the rise of autonomous systems, the human element remains critical. AI is not replacing IT professionals; it's augmenting their capabilities. By handling the repetitive and predictable tasks, automation frees up engineers to focus on strategic planning, complex problem-solving, and innovation. An [AI copilot](https://kestra.io/docs/develop-with-ai/ai-copilot) can help an engineer write a workflow in seconds, but the engineer's expertise is still needed to validate the logic and ensure it aligns with business goals.
 
 ### Emerging Trends and Next-Generation Capabilities in IT Automation
 

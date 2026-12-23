@@ -5,6 +5,7 @@ description: Manage your Kestra Instance. Monitor service health, handle upgrade
 sidebarTitle: Instance Management
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
+docId: instance
 ---
 
 import ChildCard from "~/components/docs/ChildCard.astro"
@@ -34,7 +35,7 @@ Kestra tracks the health of critical components, including:
 - **Executors**: Manage task execution.
 - **Webservers**: Host the UI and API.
 
-Each service displays its state, hostname, server type, version, start date, and last health check date. Click a service to see per-instance details for debugging: session timeout, heartbeat interval, last heartbeat, and termination grace period.
+Each service displays its state, hostname, server type, version, start date, and last health check date. Each service entry links to per-instance details: session timeout, heartbeat interval, last heartbeat, and termination grace period.
 
 ### Service states
 
@@ -57,6 +58,6 @@ Additional tabs include **Configuration** for port details, **Metrics** such as 
 
 ## Versioned Plugins
 
-[Versioned Plugins](./versioned-plugins/index.md) lists all plugins installed on the instance. Upgrade, install, or uninstall plugins without restarting Kestra.
+[Versioned Plugins](./versioned-plugins/index.md) let you install, update, and uninstall plugin versions from the **Plugins** page without restarting Kestra.
 
 <ChildCard />

@@ -31,7 +31,7 @@ Many organizations begin their automation journey with simple tools like cron jo
 
 The next step often involves adopting domain-specific orchestrators—one for data pipelines, another for CI/CD, and a third for infrastructure automation. This approach creates silos, forcing engineers to write extensive "glue code" to connect disparate systems. The result is a fragmented, high-maintenance architecture where no single person has a complete view of the end-to-end process.
 
-This fragmentation introduces significant operational complexity. Teams spend more time maintaining the orchestrators and their integrations than building value. Furthermore, relying on proprietary or cloud-specific workflow tools can lead to vendor lock-in, limiting flexibility and increasing costs over time. These [orchestration problems](/resources/infrastructure/orchestration-problems-complexity) drive the search for a unified, open source workflow engine that can provide a single control plane across the entire organization.
+This fragmentation introduces significant operational complexity. Teams spend more time maintaining the orchestrators and their integrations than building value. Furthermore, relying on proprietary or cloud-specific workflow tools can lead to vendor lock-in, limiting flexibility and increasing costs over time. These [orchestration problems](/resources/orchestration) drive the search for a unified, open source workflow engine that can provide a single control plane across the entire organization.
 
 ## How we evaluated these open source workflow engines
 
@@ -51,7 +51,7 @@ To provide a clear comparison, we evaluated each workflow engine against a set o
 
 [Kestra](/) is an open source, event-driven orchestration platform designed to unify data, AI, infrastructure, and business workflows under a single control plane. Its core philosophy is that workflow definitions belong in declarative configuration, not imperative code.
 
-Workflows are defined in simple YAML files, making them easy to write, review, and version control. This [YAML-first orchestration](/blogs/yaml-for-workflow-orchestration) aligns perfectly with GitOps practices. Kestra is language-agnostic, capable of running Python scripts, SQL queries, Docker containers, and shell commands as first-class citizens within the same workflow. With an ecosystem of over 1,700 plugins and a community backed by more than 27,000 GitHub stars, it integrates seamlessly into existing tech stacks. As a platform that has managed over 2 billion workflow executions in 2025, it's proven at scale. For example, Leroy Merlin France transformed its DataMesh architecture with Kestra, increasing data production by 900%.
+Workflows are defined in simple YAML files, making them easy to write, review, and version control. This [YAML-first orchestration](/blogs/yaml-for-workflow-orchestration) aligns perfectly with GitOps practices. Kestra is language-agnostic, capable of running Python scripts, SQL queries, Docker containers, and shell commands as first-class citizens within the same workflow. With an ecosystem of {totalPlugins}+ plugins and a community backed by more than 27,000 GitHub stars, it integrates seamlessly into existing tech stacks. As a platform that has managed over 2 billion workflow executions in 2025, it's proven at scale. For example, Leroy Merlin France transformed its DataMesh architecture with Kestra, increasing data production by 900%.
 
 **Best for:** Kestra is best for organizations seeking a single, declarative control plane to unify data, AI, and infrastructure workflows across polyglot teams and hybrid environments, especially those adopting [self-hosted workflow orchestration](/resources/infrastructure/self-hosted-workflow-orchestration).
 
@@ -91,7 +91,7 @@ Its primary strength—being Kubernetes-native—is also its main limitation. It
 
 Windmill is an open-source platform designed for developers to build internal tools, scripts, and workflows. It combines a visual builder with the ability to write scripts in Python, TypeScript, Go, and Bash. It's particularly strong for creating internal UIs and automating developer-centric tasks.
 
-While it's a powerful tool for its niche, Windmill is not primarily an enterprise-scale orchestration platform for production data and infrastructure pipelines. Its focus is more on internal automation and developer productivity rather than governing mission-critical, cross-domain workflows. It can be seen as a self-hosted, developer-friendly alternative to tools like Zapier or Retool.
+While it's a powerful tool for its niche, Windmill is not primarily an enterprise-scale orchestration platform for production data and infrastructure pipelines. Its focus is more on internal automation and developer productivity rather than governing mission-critical, cross-domain workflows. It can be seen as a self-hosted, developer-friendly alternative to tools like Zapier or [Retool](/resources/infrastructure/retool-alternatives).
 
 **Best for:** Windmill is best for developer teams looking to quickly build internal UIs, scripts, and automations in a self-hosted, open-source environment. See how it compares to other [Windmill alternatives](/resources/infrastructure/windmill-alternatives).
 

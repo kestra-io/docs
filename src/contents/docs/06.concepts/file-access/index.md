@@ -9,7 +9,7 @@ version: ">= 0.24.0"
 
 Kestra supports a universal file protocol for referencing local and [namespace files](../02.namespace-files/index.md) in your flows using consistent URI schemes.
 
-You can reference files inline in YAML, or use `nsfile:///` and `file:///` URIs to point to namespace files or files on the host machine. The flow below demonstrates all three approaches:
+Files are referenced inline in YAML, or via `nsfile:///` and `file:///` URIs for namespace files or files on the host machine. The flow below demonstrates all three approaches:
 
 ```yaml
 id: protocol
@@ -41,7 +41,7 @@ tasks:
 
 ## Allowed paths
 
-To use the `file:///` scheme, bind-mount the host directory into the Kestra container and set the `kestra.local-files.allowed-paths` configuration property. For example, to allow access to a `scripts` folder:
+The `file:///` scheme requires the host directory to be bind-mounted into the Kestra container with `kestra.local-files.allowed-paths` configured. For example, to allow access to a `scripts` folder:
 
 ```yaml
   kestra:
@@ -65,6 +65,14 @@ java.lang.SecurityException: The path /scripts/hello.py is not authorized. Only 
 
 This means the allowed paths are not configured correctly. Confirm that the host directory is bind-mounted into the container and that `kestra.local-files.allowed-paths` includes that path.
 
+### DuckDB tasks
+
+DuckDB tasks (`Query`, `Queries`, and `Trigger`) can access only files inside the task working directory. Relative paths in file functions such as `read_csv_auto('orders.csv')` and in `COPY` resolve to the working directory, and `{{ workingDir }}` paths work as before. To reach another directory on the worker, list it in the `allowed-paths` plugin configuration of each DuckDB task type; `kestra.local-files.allowed-paths` doesn't apply to these tasks. See [Local file access](../../configuration/02.runtime-and-storage/index.md#local-file-access) for the configuration.
+
+### NFS tasks
+
+From version 3.0.1 of the File System plugin, NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger`) can access only paths below the directories listed in the `allowed-paths` plugin configuration of each NFS task type, and fail when it isn't set. `kestra.local-files.allowed-paths` doesn't apply to these tasks. See [Local file access](../../configuration/02.runtime-and-storage/index.md#local-file-access) for the configuration.
+
 ## Protocol reference
 
 | Scheme | Purpose |
@@ -78,7 +86,7 @@ This means the allowed paths are not configured correctly. Confirm that the host
 
 ## Usage with `read()`
 
-Use `read()` in tasks that expect file content rather than a path — for example, to load a SQL query from a namespace file:
+`read()` is for tasks that expect file content rather than a path — for example, loading a SQL query from a namespace file:
 
 ```yaml
 id: query

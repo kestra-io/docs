@@ -59,7 +59,7 @@ Automated workflows can execute diagnostic and remediation runbooks in seconds. 
 ### Eliminating Manual Toil in Service Request Fulfillment
 Service requests, such as onboarding a new employee, granting access to an application, or provisioning a development environment, are often repetitive and time-consuming. These multi-step processes typically involve several teams and systems.
 
-ITSM automation turns these processes into self-service offerings. A new employee request can trigger a single workflow that creates accounts in Active Directory, assigns licenses in Microsoft 365, grants access to specific SaaS applications, and notifies the hiring manager—all without a single manual touchpoint from the IT team.
+ITSM automation turns these processes into [self-service offerings](/resources/infrastructure/self-service-infrastructure). A new employee request can trigger a single workflow that creates accounts in Active Directory, assigns licenses in Microsoft 365, grants access to specific SaaS applications, and notifies the hiring manager—all without a single manual touchpoint from the IT team.
 
 ### Enforcing Consistency and Compliance Across Changes
 Inconsistent change management processes introduce risk and can lead to compliance violations. Manual changes are difficult to audit and can vary significantly depending on the engineer performing the task.
@@ -125,7 +125,7 @@ Transitioning to an automated ITSM model is a journey. A phased approach focused
 5.  **Measure, Iterate, and Scale:** Track key metrics like resolution time, ticket volume, and engineering hours saved. Use this data to justify expanding automation to more complex processes like incident and change management.
 
 ### Overcoming Common Organizational Silos
-ITSM automation often crosses traditional organizational boundaries between IT operations, security, networking, and application teams. Success requires a collaborative approach. A platform engineering mindset, where a central team provides a shared automation platform for other teams to use, is highly effective. This model is how one [Fortune 500 industrial company](/customers/fortune-500-company) successfully replaced legacy tools like [VMware Aria Automation](/vs/vmware-cloud-foundation) to bridge the gap between IT and operational technology (OT).
+ITSM automation often crosses traditional organizational boundaries between IT operations, security, networking, and application teams. Success requires a collaborative approach. A platform engineering mindset, where a central team provides a shared automation platform for other teams to use, is highly effective. This model is how one [Fortune 500 industrial company](/stories/fortune-500-company) successfully replaced legacy tools like [VMware Aria Automation](/vs/vmware-cloud-foundation) to bridge the gap between IT and operational technology (OT).
 
 ### Measuring ROI and Operational Efficiency
 The return on investment (ROI) for ITSM automation comes from several areas:
@@ -160,9 +160,11 @@ tasks:
     runner: DOCKER
     docker:
       image: ubuntu:latest
+    env:
+      TARGET_HOST: "{{ trigger.body.hostname }}"
     commands:
-      - echo "Running diagnostics on {{ trigger.body.hostname }}..."
-      - ./check_server_status.sh {{ trigger.body.hostname }}
+      - echo "Running diagnostics on $TARGET_HOST..."
+      - ./check_server_status.sh "$TARGET_HOST"
     
   - id: check-severity
     type: io.kestra.plugin.core.flow.If

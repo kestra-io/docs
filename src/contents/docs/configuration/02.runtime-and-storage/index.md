@@ -25,7 +25,7 @@ The common production path is PostgreSQL for queue and repository, plus an objec
 Queues and repositories must stay compatible:
 
 - in-memory queue with in-memory repository for local testing only
-- JDBC queue with H2, MySQL, or PostgreSQL repository
+- JDBC queue with H2, MySQL, or PostgreSQL repository, in the same database or in a [dedicated queue database](#dedicated-queue-database)
 - Kafka queue with Elasticsearch repository in Enterprise Edition
 
 ## Allocated CPU cores
@@ -39,7 +39,7 @@ kestra:
   allocated-cpu-cores: 2
 ```
 
-This is useful when you want to limit how aggressively Kestra allocates worker, scheduler, and queue-related threads without changing container limits or host-level CPU settings.
+This is useful when you want to limit how aggressively Kestra allocates Executor, Scheduler, system worker, and queue-related threads without changing container limits or host-level CPU settings. It doesn't change the default thread count of a Worker, which you set with the Worker's `--thread` option.
 
 ## Database and datasources
 
@@ -102,7 +102,10 @@ datasources:
     username: kestra
     password: k3str4
     dialect: MYSQL
+    transaction-isolation: TRANSACTION_READ_COMMITTED
 ```
+
+Kestra requires the `READ COMMITTED` isolation level on MySQL. The `transaction-isolation` property sets it for Kestra's connections. You can omit it if the MySQL server already sets `transaction_isolation=READ-COMMITTED`. See [MySQL settings](../../10.administrator-guide/00.requirements/index.md#mysql-settings) for both options.
 :::
 
 :::collapse{title="H2"}
@@ -126,6 +129,54 @@ Use H2 for local development. For production, prefer PostgreSQL, or MySQL if Pos
 
 :::alert{type="info"}
 For PostgreSQL performance issues, consider `random_page_cost=1.1` and `kestra.queue.postgres.disable-seq-scan=true` if queue polling is choosing poor query plans.
+:::
+
+### Dedicated queue database
+
+By default, the JDBC queue shares the repository's database. To move the queue to its own database, add a `kestra.queue.jdbc` block with a connection URL and credentials. Use this to spread load across two database servers, or to pair a repository and a queue that run on different database engines.
+
+The following example keeps the repository in MySQL and runs the queue on a separate PostgreSQL database:
+
+```yaml
+kestra:
+  repository:
+    type: mysql
+  queue:
+    type: postgres
+    jdbc:
+      type: postgres
+      url: jdbc:postgresql://pg-queue:5432/kestra_queue
+      username: kestra
+      password: k3str4
+
+datasources:
+  mysql:
+    url: jdbc:mysql://mysql:3306/kestra
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: kestra
+    password: k3str4
+    dialect: MYSQL
+```
+
+| Property | Description |
+| --- | --- |
+| `kestra.queue.jdbc.type` | Queue database type: `postgres`, `mysql`, or `h2`. Set it to the same value as `kestra.queue.type`. |
+| `kestra.queue.jdbc.url` | JDBC URL of the queue database. When set, Kestra opens a separate connection pool for the queue. |
+| `kestra.queue.jdbc.username` | Queue database username. Required when `url` is set. |
+| `kestra.queue.jdbc.password` | Queue database password. |
+
+Kestra applies these rules at startup:
+
+- Kestra uses a dedicated queue database only when both `type` and `url` are set. If `type` is missing, Kestra ignores the block and keeps the queue in the main database.
+- Kestra never reuses the main datasource credentials for the queue database. If `url` is set without `username`, Kestra fails to start.
+- If `kestra.queue.jdbc.type` differs from `kestra.repository.type` and no `url` is set, Kestra fails to start, because the queue would run SQL for one engine against the other.
+
+Keep `kestra.queue.type` and `kestra.queue.jdbc.type` identical: `kestra.queue.type` selects which queue table schema Kestra creates, and `kestra.queue.jdbc.type` selects the SQL dialect for the connection.
+
+Only the `queues` table moves to the dedicated database. Flows, executions, and Kestra's other state tables stay in the main database. To tune the queue's connection pool, see [Connection pooling and JDBC queue tuning](#connection-pooling-and-jdbc-queue-tuning).
+
+:::alert{type="warning"}
+Kestra records queue schema migrations in the main database and skips any migration already recorded there. It creates the `queues` table in a dedicated database only when the main database has no record of those migrations, such as on a new installation. If you move an existing instance's queue to an empty database, or replace the queue database with an empty one, Kestra fails to start with `relation "queues" does not exist`.
 :::
 
 ## Log data store
@@ -166,7 +217,7 @@ Kestra uses HikariCP for datasource pooling. Common options include:
 | `password` | String | Database password | — |
 | `catalog` | String | Default catalog | driver default |
 | `schema` | String | Default schema | driver default |
-| `transaction-isolation` | String | Default transaction isolation level | driver default |
+| `transaction-isolation` | String | Default transaction isolation level. On MySQL, set to `TRANSACTION_READ_COMMITTED` unless the server already uses `READ-COMMITTED`. | driver default |
 | `pool-name` | String | Pool name | `HikariPool-<generated>` |
 | `maximum-pool-size` | Int | Maximum number of open connections | `10` |
 | `minimum-idle` | Long | Minimum number of idle connections | `10` |
@@ -191,6 +242,19 @@ datasources:
     password: k3str4
     maximum-pool-size: 20
     minimum-idle: 10
+```
+
+A [dedicated queue database](#dedicated-queue-database) has its own pool, named `kestra-queue-<type>` unless you set `pool-name`. Set its HikariCP options under `kestra.queue.jdbc` instead of `datasources`:
+
+```yaml
+kestra:
+  queue:
+    jdbc:
+      type: postgres
+      url: jdbc:postgresql://pg-queue:5432/kestra_queue
+      username: kestra
+      password: k3str4
+      maximum-pool-size: 20
 ```
 
 Rough connection planning:
@@ -222,18 +286,30 @@ kestra:
       retention: 7d
 ```
 
-To reject oversized JDBC messages before they create memory pressure:
+To reject oversized messages before they reach the `queues` table, see [Queue prefix and message protection](#queue-prefix-and-message-protection).
+
+If you are not troubleshooting queue throughput or database pressure, you can usually leave the JDBC queue settings alone and return to them only when scaling.
+
+## Queue prefix and message protection
+
+These properties apply to every queue backend: JDBC, Kafka, Redis, and AMQP.
+
+| Property | Description | Default |
+|---|---|---|
+| `kestra.queue.prefix` | Name prefix added to every queue. Use this when multiple Kestra clusters share one backend to prevent stream collisions. With Kafka, it also starts every consumer group ID, unless [`kestra.queue.kafka.client.consumer-prefix`](../06.enterprise-and-advanced/index.md#elasticsearch-kafka-and-indexing) is set. | — |
+| `kestra.queue.message-protection.enabled` | Reject messages larger than `limit` before they reach the backend. Terminal execution states are always allowed through regardless of size. | `true` |
+| `kestra.queue.message-protection.limit` | Maximum serialized message size in bytes. Required when `message-protection.enabled` is `true`. | `1048576` (1 MiB) |
 
 ```yaml
 kestra:
-  jdbc:
-    queues:
-      message-protection:
-        enabled: true
-        limit: 1048576
+  queue:
+    prefix: prod
+    message-protection:
+      enabled: true
+      limit: 1048576   # 1 MiB
 ```
 
-If you are not troubleshooting queue throughput or database pressure, you can usually leave the JDBC queue settings alone and return to them only when scaling.
+Set `prefix` when multiple Kestra clusters share one queue backend, for example staging and production on the same Kafka cluster or Redis instance. Kestra adds the prefix to every queue name, so each cluster reads and writes only its own queues.
 
 ## Internal storage
 
@@ -246,10 +322,14 @@ Common options include:
 - `s3files`
 - `gcs`
 - `azure`
-- `minio`
+- `minio` for any S3-compatible object store
 - other object-storage-compatible backends
 
 The default local storage is fine for local testing but not for every production topology. The important distinction is whether every Kestra component can see the same files.
+
+:::alert{type="info"}
+The examples on this page use the kebab-case keys of `application.yml`. To configure [dedicated storage for a tenant](../../07.enterprise/02.governance/tenants/index.md#dedicated-storage-and-secrets-backend-per-tenant) or a namespace in the UI, rename the keys to camelCase, for example `accessKey` instead of `access-key`. See [Use camelCase keys](../../07.enterprise/02.governance/tenants/index.md#use-camelcase-keys).
+:::
 
 ### Local storage deployment guidance
 
@@ -277,6 +357,62 @@ kestra:
 | `isolation.denied-services` | List of Kestra service names that must not access storage (e.g. `EXECUTOR`, `INDEXER`, `SCHEDULER`). |
 
 ---
+
+### Proxy
+
+Set `proxy` when Kestra must reach the internal storage through a proxy, for example in a network where an authenticated proxy is the only way out. The same `proxy` block works under AWS S3, Google Cloud Storage, Azure Blob Storage, and Cloudflare R2. S3-compatible storage takes the same properties under `proxy-configuration`.
+
+```yaml
+kestra:
+  storage:
+    type: s3
+    s3:
+      bucket: my-kestra-bucket
+      region: us-east-1
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored. Azure Blob Storage and Cloudflare R2 default to `HTTP`, and only Azure Blob Storage and S3-compatible storage support `SOCKS`: see [Proxy differences by backend](#proxy-differences-by-backend). |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme or path. With AWS S3 and Google Cloud Storage, an empty `address` means no proxy. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from `1` to `65535`. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Without `proxy`, Kestra keeps using those settings as before.
+- Values are read as is: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` for the password.
+- Kestra fails to start with a configuration error if `type` is `SOCKS` on a backend that does not support it, if `port` is missing or out of range, or if only one of `username` and `password` is set. The password is never logged.
+
+#### What goes through the proxy
+
+- **AWS S3**: every client of the storage: S3, S3 CRT transfers, and STS (`sts-role-arn` and web identity tokens). There is no list of hosts that bypass the proxy, so a custom `endpoint` also goes through it.
+- **Google Cloud Storage**: the storage calls and the credential calls: token refresh, default credentials, and IAM `signBlob`. The GCE metadata server (`169.254.169.254`, `metadata.google.internal`, `metadata`, and the `GCE_METADATA_HOST` host), used by the default credentials on GCE and GKE, is always reached directly.
+- **Azure Blob Storage**: Blob Storage calls and Microsoft Entra ID token calls. `169.254.169.254`, `localhost`, and `127.0.0.1` always bypass the proxy, so managed identity and workload identity keep reaching their local token endpoints.
+- **S3-compatible storage**: the S3 endpoint, and the STS credential calls when `access-key` and `secret-key` are not set. Instance metadata endpoints (EC2 IMDS, ECS and EKS container credentials) are always reached directly.
+- **Cloudflare R2**: every R2 call, from both the synchronous and the asynchronous client. Hosts listed in `NO_PROXY` or the JVM `http.nonProxyHosts` setting still go direct.
+
+#### Proxy differences by backend
+
+- **Google Cloud Storage**: Kestra sends the credentials after the proxy answers `407` with a `Proxy-Authenticate` challenge. A proxy that rejects an unauthenticated request without this challenge is not supported.
+- **Azure Blob Storage**:
+  - `type` defaults to `HTTP`, and `SOCKS` selects a SOCKS5 proxy. `DIRECT` disables the proxy.
+  - `address` and `port` are required: Kestra fails to start if either is missing.
+  - `proxy.non-proxy-hosts` lists hosts that bypass the proxy, separated by `|`, with `*` wildcards. For example, `"*.internal.example.com|10.0.0.1"`.
+  - Kestra sends the credentials on the first connection to the proxy, and fails to start with a `407 Proxy Authentication Required` error if the proxy rejects them.
+- **S3-compatible storage**:
+  - The block is named `proxy-configuration`, and `type` accepts `SOCKS`.
+  - `username` and `password` are used only with an `HTTP` proxy.
+  - `proxy-configuration` takes precedence over the JVM proxy settings (`http.proxyHost`, `https.proxyHost`).
+  - If the proxy rejects the credentials, the call fails after one authenticated attempt instead of retrying.
+- **Cloudflare R2**: `type` defaults to `HTTP`, so `address` and `port` are required as soon as `proxy` is set. `address` must not contain user information. With `type: DIRECT`, Kestra keeps using the environment and JVM proxy settings.
 
 ### Local
 
@@ -338,11 +474,12 @@ kestra:
 | `sts-role-session-name` | string | No | — | Session name for the assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to S3 and STS. See [Proxy](#proxy). |
 | `s3-files-compatible` | boolean | No | `false` | Enable S3 bucket versioning when the bucket is first initialized. Set to `true` when the same bucket is shared with the `S3FilesStorage` backend (`type: s3-files`), which mounts S3 Files as a local NFS filesystem and requires versioning to be enabled. |
 
 #### S3-compatible endpoints
 
-The `s3` backend targets Amazon S3 by default. Set `endpoint` to point that same backend at another S3-compatible object store, for example Backblaze B2, Cloudflare R2, or MinIO. Some endpoints also require `force-path-style: true`; MinIO deployments can alternatively use the dedicated [`type: minio`](#minio--s3-compatible) backend.
+The `s3` backend targets Amazon S3 by default. Set `endpoint` to point that same backend at another S3-compatible object store, for example Backblaze B2, Cloudflare R2, or Ceph. Some endpoints also require `force-path-style: true`. Self-hosted S3-compatible stores can alternatively use the dedicated [`type: minio`](#s3-compatible-storage) backend.
 
 ```yaml
 kestra:
@@ -429,6 +566,7 @@ kestra:
 | `project-id` | string | No | — | GCP project ID. |
 | `service-account` | string | No | — | Service account JSON key. Falls back to `GOOGLE_APPLICATION_CREDENTIALS` or ambient credentials (GKE Workload Identity, GCE metadata) if omitted. |
 | `path` | string | No | — | Object prefix within the bucket (e.g. `kestra/`). |
+| `proxy` | object | No | — | HTTP proxy for every call to GCS and the Google authentication endpoints. See [Proxy](#proxy). |
 
 #### Credential resolution order
 
@@ -501,6 +639,7 @@ kestra:
 |---|---|---|---|---|
 | `endpoint` | string | **Yes** | — | Azure Blob service endpoint (e.g. `https://<account>.blob.core.windows.net`). |
 | `container` | string | **Yes** | — | Container name used for internal storage. |
+| `proxy` | object | No | — | HTTP or SOCKS proxy for Blob Storage and Microsoft Entra ID token calls. Also accepts `non-proxy-hosts`. See [Proxy](#proxy). |
 
 **Connection string auth**
 
@@ -555,9 +694,13 @@ Connection string and shared key auth carry full data-plane access inherently an
 
 ---
 
-### MinIO / S3-compatible
+### S3-compatible storage
 
-Use `type: minio` for MinIO and any S3-compatible object storage — including Ceph, SeaweedFS S3 API, Garage, and Outscale OOS.
+Use `type: minio` for any S3-compatible object storage, such as Ceph RGW, SeaweedFS, Garage, Versity S3 Gateway, or Outscale OOS. The type name comes from the MinIO Java client library the backend uses. It does not require a MinIO server.
+
+:::alert{type="warning"}
+The open source MinIO server is no longer maintained: its repository was archived in April 2026 and MinIO no longer publishes community Docker images. If you run Kestra on a MinIO server, plan a move to another S3-compatible store. The `minio` storage type keeps working with the new endpoint.
+:::
 
 #### Minimum configuration
 
@@ -566,7 +709,7 @@ kestra:
   storage:
     type: minio
     minio:
-      endpoint: my.minio.domain.com
+      endpoint: s3.example.com
       port: 9000
       secure: false
       access-key: ${AWS_ACCESS_KEY_ID}
@@ -583,29 +726,29 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `endpoint` | string | No | — | MinIO or S3-compatible server hostname or URL. |
+| `endpoint` | string | **Yes** | — | S3-compatible server hostname or URL. |
 | `port` | integer | No | `0` | Server port. Default `0` uses the standard port for the chosen scheme. |
 | `secure` | boolean | No | `false` | Use TLS for the connection. |
 | `access-key` | string | No | — | Access key ID. |
 | `secret-key` | string | No | — | Secret access key. |
 | `region` | string | No | — | Region to include in request signing. |
-| `bucket` | string | No | — | Bucket name. |
+| `bucket` | string | **Yes** | — | Bucket name. |
 | `part-size` | size | No | `5MB` | Multipart upload part size. Minimum 5 MiB. |
-| `vhost` | boolean | No | `false` | Enable virtual-hosted style bucket URLs. Set to `true` when MinIO uses `MINIO_DOMAIN`. |
+| `vhost` | boolean | No | `false` | Enable virtual-hosted style bucket URLs (`bucket.endpoint`). Leave `false` for path-style addressing. |
 | `ca-pem` | string | No | — | CA certificate PEM for custom TLS trust. |
 | `client-pem` | string | No | — | Client certificate PEM for mutual TLS. |
 | `http-connect-timeout` | duration | No | — | HTTP connection timeout. |
 | `http-read-timeout` | duration | No | — | HTTP read timeout. |
 | `http-write-timeout` | duration | No | — | HTTP write timeout. |
 | `http-connection-keep-alive` | duration | No | — | HTTP keep-alive duration. |
-| `proxy-configuration` | object | No | — | HTTP proxy settings (host, port, type, username, password). |
+| `proxy-configuration` | object | No | — | HTTP or SOCKS proxy used to reach the S3 endpoint and the STS credential calls. Same properties as `proxy`. See [Proxy](#proxy). |
 | `ssl-options` | object | No | — | Advanced SSL/TLS options (protocols, cipher suites, trust manager). |
 
-If MinIO uses `MINIO_DOMAIN`, set `vhost: true` and point `endpoint` at the base domain rather than `bucket.domain`.
+If your object store requires virtual-hosted style addressing, set `vhost: true` and point `endpoint` at the base domain rather than `bucket.domain`.
 
 #### Permissions
 
-Create a MinIO policy that grants the access key read/write access to the bucket, then attach it via `mc admin policy attach`:
+Grant the access key read and write access to the bucket. On stores that accept AWS-style IAM policies, use a policy like the following:
 
 ```json
 {
@@ -625,7 +768,7 @@ Create a MinIO policy that grants the access key read/write access to the bucket
 }
 ```
 
-For Ceph RGW, SeaweedFS, or other S3-compatible backends, apply the equivalent bucket ACL or user policy through that system's admin interface.
+If your store does not accept IAM policies, apply the equivalent bucket ACL or user permissions through its admin interface.
 
 ---
 
@@ -644,12 +787,18 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `filer-host` | string | No | — | Hostname or IP of the SeaweedFS filer server. |
+| `filer-host` | string | **Yes** | — | Hostname or IP of the SeaweedFS filer server. |
 | `filer-port` | integer | No | `18888` | gRPC port of the SeaweedFS filer server. |
-| `prefix` | string | No | `""` | Root prefix path for all storage operations. |
+| `prefix` | string | No | `""` | Filer folder under which Kestra stores all data. For example, `kestra` stores files under `/kestra/<tenant>/...`. Applied from `storage-seaweedfs` 2.0.0; earlier versions ignore it and write to the filer root. |
 | `replication` | string | No | `"000"` | Replication factor (`000` = no replication, `001` = 1 copy). |
 
 SeaweedFS has no built-in authentication. Control access at the network level by restricting which hosts can reach the filer gRPC port.
+
+:::alert{type="warning"}
+If you set `prefix` before upgrading to `storage-seaweedfs` 2.0.0, your data is still at the filer root. Either remove `prefix` from the configuration, or stop every Kestra component and, in `weed shell`, run `fs.mkdir /<prefix>` and `fs.mv /<folder> /<prefix>/` for each tenant folder and instance-level folder such as `_plugins` before restarting. Don't run old and new plugin versions side by side.
+:::
+
+To move existing data from MinIO or Amazon S3 to SeaweedFS, see [Migrate to SeaweedFS](../../10.administrator-guide/backup-and-restore/index.md#migrate-to-seaweedfs).
 
 ---
 
@@ -674,6 +823,7 @@ kestra:
 | `secret-access-key` | string | No | — | R2 API token secret access key. |
 | `path` | string | No | — | Object key prefix within the bucket. |
 | `endpoint-override` | string | No | — | Override the R2 endpoint URL (used for testing with S3-compatible services). |
+| `proxy` | object | No | — | HTTP proxy for every R2 call. See [Proxy](#proxy). |
 
 #### Permissions
 
@@ -709,7 +859,7 @@ kestra:
 | `endpoint` | string | No | — | Explicit OBS or S3-compatible endpoint URL. Takes precedence over `region`. |
 | `security-token` | string | No | — | Security token for temporary AK/SK credentials. |
 | `path` | string | No | — | Object key prefix within the bucket. |
-| `path-style-access` | boolean | No | `false` | Use path-style bucket addressing. Required for MinIO and most S3-compatible endpoints. |
+| `path-style-access` | boolean | No | `false` | Use path-style bucket addressing. Required for most S3-compatible endpoints. |
 
 #### Permissions
 
@@ -834,8 +984,48 @@ kestra:
             - /data/uploads
 ```
 
+The DuckDB tasks `io.kestra.plugin.jdbc.duckdb.Query`, `io.kestra.plugin.jdbc.duckdb.Queries`, and `io.kestra.plugin.jdbc.duckdb.Trigger` can read and write files only inside the task working directory. They also use their own `allowed-paths` check rather than `kestra.local-files.allowed-paths`. To let them reach a host directory, such as one that holds a persistent database file set in `url`, list it under `plugins.configurations`. Plugin configurations match the exact task type, so add one entry per task type you use:
+
+```yaml
+kestra:
+  plugins:
+    configurations:
+      - type: io.kestra.plugin.jdbc.duckdb.Query
+        values:
+          allowed-paths:
+            - /data/warehouse
+      - type: io.kestra.plugin.jdbc.duckdb.Queries
+        values:
+          allowed-paths:
+            - /data/warehouse
+      - type: io.kestra.plugin.jdbc.duckdb.Trigger
+        values:
+          allowed-paths:
+            - /data/warehouse
+```
+
+Each listed directory must exist on the worker and be an absolute path.
+
+From version 3.0.1 of the File System plugin, the NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger` under `io.kestra.plugin.fs.nfs`) require their own `allowed-paths` configuration and fail without it. They access only paths below the listed directories, and `kestra.local-files.allowed-paths` doesn't apply to them. Add one entry per task type you use, for example:
+
+```yaml
+kestra:
+  plugins:
+    configurations:
+      - type: io.kestra.plugin.fs.nfs.List
+        values:
+          allowed-paths:
+            - /mnt/nfs
+      - type: io.kestra.plugin.fs.nfs.Copy
+        values:
+          allowed-paths:
+            - /mnt/nfs
+```
+
+Each entry must be an absolute directory other than `/`, without wildcards. Don't list a directory that holds Kestra's configuration, internal storage, or working directory (`/app` in the Docker image), or a parent of one.
+
 ## When to use this page
 
 - Need logs, telemetry, metrics, endpoints, CORS, or SSL: [Observability and Networking](../03.observability-and-networking/index.md)
-- Need plugin defaults, retries, task temp storage, templates, or system flows: [Plugins and Execution](../04.plugins-and-execution/index.md)
+- Need static policies, retries, task temp storage, templates, or system flows: [Plugins and Execution](../04.plugins-and-execution/index.md)
 - Need secret backends or server hardening: [Security and Secrets](../05.security-and-secrets/index.md)

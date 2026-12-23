@@ -27,7 +27,7 @@ Tenants are enabled by default. Please refer to the [Migration Guide](../../../.
 
 ## Kestra SCIM setup: create a new provisioning integration
 
-1. Go to **Instance Owner**, select your tenant from the sidebar, open **IAM**, and click the **SCIM Provisioning** tab.
+1. Go to **Instance Owner**, open **IAM** under **Tenant**, click **Administer** next to your tenant, and open the **SCIM Provisioning** tab.
 2. Click **+ Create**.
 3. Fill in the following fields:
    - **Name**: Enter a name for the provisioning integration.
@@ -56,17 +56,14 @@ You can disable the integration while configuring authentik, then enable it once
 
 When creating a new Provisioning Integration, Kestra will automatically create two additional objects:
 
-1. Role `SCIMProvisioner` with the following permissions:
-   - `GROUPS`: `CREATE`, `READ` `UPDATE`, `DELETE`
-   - `USERS`: `CREATE`, `READ`, `UPDATE`
-   - `BINDINGS`: `CREATE`, `READ`, `UPDATE`, `DELETE`
-  ![scim4](../okta/scim4.png)
+1. Role `SCIMProvisioner` with every action of the **User**, **Group**, and **Binding** permissions, so the integration can create, update, and delete users, groups, and their role bindings in the tenant.
+  ![SCIMProvisioner role with every User, Group, and Binding action selected](../okta/scim4.png)
 
-2. Service Account with an API Token which was previously displayed as a Secret Token for the integration:
-  ![scim5](../okta/scim5.png)
+2. A service account named `default-scim-provisioner-` followed by an ID derived from the tenant. It's bound to the `SCIMProvisioner` role on all namespaces, and its API token is the Secret Token shown when you created the integration:
+  ![default-scim-provisioner service account bound to the SCIMProvisioner role, with its API token](../okta/scim5.png)
 
 :::alert{type="info"}
-Why the `SCIMProvisioner` role doesn't have the `DELETE` permission for `USERS`? This is because you cannot delete a user through our SCIM implementation. Users are global and SCIM provisioning is per tenant. When we receive a `DELETE` query for a user, we remove their tenant access but the user itself remains in the system.
+Deleting a user through SCIM removes their access to the tenant. Kestra deletes the user only when they have no access to any other tenant.
 :::
 
 ## authentik SCIM 2.0 setup
@@ -78,7 +75,7 @@ Configuring SCIM 2.0 follows a process similar to SSO — you'll need to create 
 In the `Protocol settings` section, enter the `URL` and `Secret Token` obtained from Kestra.
 
 :::alert{type="info"}
-If you are running authentik on a Mac machine with [docker-compose installer](https://docs.goauthentik.io/docs/installation/docker-compose), make sure to replace `localhost` in your Kestra's SCIM endpoint with `host.docker.internal` since otherwise the sync won't work. Your URL should look as follows: `http://host.docker.internal:8080/api/v1/dev/integrations/zIRjRAMGvkammpeLVuyJl/scim/v2`.
+If you are running authentik on a Mac machine with [docker-compose installer](https://docs.goauthentik.io/docs/install-config/install/docker-compose/), make sure to replace `localhost` in your Kestra's SCIM endpoint with `host.docker.internal` since otherwise the sync won't work. Your URL should look as follows: `http://host.docker.internal:8080/api/v1/dev/integrations/zIRjRAMGvkammpeLVuyJl/scim/v2`.
 :::
 
 ![scim-for-authentik-8](./authentik8.png)

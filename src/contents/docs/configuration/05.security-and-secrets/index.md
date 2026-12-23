@@ -58,7 +58,7 @@ Choose the backend based on where your organization already stores secrets. In p
 Kestra can be configured to use a secrets backend through `kestra.secret.*`.
 
 :::alert{type="info"}
-For the full backend reference — including all supported backends, complete property tables, permissions, credential resolution order, and read-only mode — see [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
+For the full backend reference, including all supported backends, complete property tables, permissions, credential resolution order, and read-only mode, see [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
 :::
 
 Base structure:
@@ -79,6 +79,8 @@ kestra:
 ```
 
 `isolation` is the key control to understand here: it limits which Kestra services are allowed to resolve secrets, which is useful when you want workers or executors to have narrower access than the whole platform.
+
+To keep secrets manager credentials off workers entirely, set `kestra.secret.worker-access: CONTROLLER` on the workers and `kestra.controller.secret-api.enabled: true` on the controller. Workers then read secrets through the controller over gRPC. See [Worker access to secrets](../../07.enterprise/02.governance/secrets-manager/index.md#worker-access-to-secrets).
 
 The Azure service principal referenced in the base structure above must have the following Key Vault access policy permissions: `Get`, `List`, `Set`, `Delete`, `Recover`, `Backup`, `Restore`, `Purge`.
 
@@ -190,7 +192,11 @@ Tags are useful when secrets are selected by metadata rather than by one fixed p
 
 ### Secret cache
 
-Caching reduces repeated secret-manager calls for frequently used values:
+:::alert{type="info"}
+Secret caching applies to [external secrets managers](../../07.enterprise/02.governance/secrets-manager/index.md), available in Enterprise Edition and Kestra Cloud.
+:::
+
+Caching reduces repeated calls to the secrets manager for frequently used values. The cache is enabled by default:
 
 ```yaml
 kestra:
@@ -199,11 +205,11 @@ kestra:
       enabled: true
       maximum-size: 1000
       expire-after-write: 60s
+      negative-cache-enabled: false
+      negative-cache-ttl: 45s
 ```
 
-Use a cache when executions hit the same secret names repeatedly, but keep TTLs conservative if secret rotation happens often.
-
-![Secrets UI Configuration](../is-secrets-configuration.png)
+Keep `expire-after-write` short if secret rotation happens often. Set `negative-cache-enabled: true` to also cache lookups that find no secret, which avoids repeated queries for parent namespaces that don't hold the secret. See [Secret caching](../../07.enterprise/02.governance/secrets-manager/index.md#secret-caching) for how each setting behaves.
 
 ## Security settings
 
@@ -214,8 +220,10 @@ This group includes:
 - instance owner behavior
 - default roles
 - invitation expiration
+- user session cleanup
 - password rules
 - server basic auth
+- gRPC basic auth between workers and controllers
 - deletion of configuration files
 
 Server and endpoint hardening examples:
@@ -237,6 +245,29 @@ endpoints:
       username: your-user
       password: your-password
 ```
+
+### gRPC basic authentication
+
+Require a shared username and password on the gRPC channel between workers and the Worker Controller. This applies to the open-source edition only. Enterprise Edition ignores these properties and uses [TLS and worker authentication](../../security-hardening/index.md#tls-and-worker-authentication-ee) instead.
+
+```yaml
+kestra:
+  grpc:
+    basic-auth:
+      enabled: true
+      username: kestra-worker
+      password: ${KESTRA_GRPC_PASSWORD}
+```
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `kestra.grpc.basic-auth.enabled` | `false` | Require the credentials on every gRPC call to the controller, except health checks. |
+| `kestra.grpc.basic-auth.username` | — | Username that workers present and controllers expect. Required when `enabled` is `true`. |
+| `kestra.grpc.basic-auth.password` | — | Password that workers present and controllers expect. Required when `enabled` is `true`. |
+
+Set identical values on every worker and on every server that runs a controller, including webserver and standalone servers started without `--no-controller`. If `enabled` is `true` and `username` or `password` is missing or blank, the controller or worker fails to start with an error that includes `Property kestra.grpc.basic-auth.username is required when gRPC basic authentication is enabled.`
+
+Changing the credentials requires restarting the controllers and the workers. The channel stays plaintext, so the credentials are readable to anyone who can capture its traffic. See [Basic authentication (OSS)](../../security-hardening/index.md#basic-authentication-oss) for the security model.
 
 ### Instance Owner
 
@@ -318,6 +349,41 @@ kestra:
 
 These rules apply anywhere Kestra asks a user to set or reset a password, including the initial setup flow, invitation acceptance, and user management screens.
 
+In the Enterprise Edition, passwords can also expire after a set age and be checked against the user's previous passwords:
+
+```yaml
+kestra:
+  security:
+    basic-auth:
+      password-max-age: P90D
+      password-expiry-warning: P7D
+      prevent-reuse-of-last-passwords: 5
+```
+
+See [Password expiration and reuse](../../07.enterprise/03.auth/rbac/index.md#password-expiration-and-reuse) for how they behave and what they do not cover.
+
+### User sessions
+
+In the Enterprise Edition, each sign-in opens a [session](../../07.enterprise/03.auth/04.authentication/index.md#sessions). A background job on the executor deletes the sessions that expired longer ago than `retention`:
+
+```yaml
+kestra:
+  security:
+    user-sessions:
+      purge:
+        enabled: true
+        initial-delay: 1h
+        fixed-delay: 1d
+        retention: 30d
+```
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `kestra.security.user-sessions.purge.enabled` | `true` | Run the purge job. |
+| `kestra.security.user-sessions.purge.initial-delay` | `1h` | Delay after startup before the first run. |
+| `kestra.security.user-sessions.purge.fixed-delay` | `1d` | Delay between the end of a run and the start of the next. |
+| `kestra.security.user-sessions.purge.retention` | `30d` | How long an expired session is kept before it is deleted. |
+
 ### Delete configuration files after startup
 
 If the runtime reads secrets from configuration files, delete them after startup so tasks cannot read them later from disk:
@@ -328,46 +394,34 @@ kestra:
     delete-files-on-start: true
 ```
 
-Liveness and heartbeat settings also belong here. The parameter constraints below affect cluster stability:
+### Liveness and worker task restarts
 
-- `timeout` — must match across **all Executors**
-- `initial-delay` — must match across **all Executors**
-- `heartbeat-interval` — must be strictly less than `timeout`
-
-Recommended settings for JDBC-backed (OSS) deployments:
+Every Kestra server sends heartbeats, and executors use them to detect servers that stopped responding. The defaults are:
 
 ```yaml
 kestra:
   server:
     liveness:
       enabled: true
-      interval: 5s
-      timeout: 45s
-      initial-delay: 45s
+      interval: 10s
+      timeout: 1m
+      initial-delay: 1m
       heartbeat-interval: 3s
 ```
 
-Recommended settings for Kafka-based (EE) deployments:
+These constraints affect cluster stability:
 
-```yaml
-kestra:
-  server:
-    liveness:
-      timeout: 1m
-      initial-delay: 1m
-```
+- `timeout` must match across **all Executors**.
+- `initial-delay` must match across **all Executors**.
+- `heartbeat-interval` must be strictly less than `timeout`.
 
-:::alert{type="warning"}
-Worker liveness in Kafka mode is handled by Kafka's protocol guarantees, so you only need to set `timeout` and `initial-delay` for the EE stack.
-:::
+When a worker stops responding, `kestra.server.worker-task-restart-strategy` decides what happens to the tasks it was running:
 
-Heartbeat and restart behavior also belong here:
+- `NEVER`: the tasks are not restarted.
+- `IMMEDIATELY`: the tasks are restarted as soon as the worker is detected as disconnected. Recovery is faster, but a task can run twice.
+- `AFTER_TERMINATION_GRACE_PERIOD` (default): the tasks are restarted after the termination grace period elapses, which limits the risk of running a task twice.
 
-- `kestra.heartbeat.frequency` controls how often workers emit heartbeats. Default: `10s`.
-- `kestra.heartbeat.heartbeat-missed` controls how many missed heartbeats mark a worker as dead. Default: `3`.
-- `kestra.server.worker-task-restart-strategy` accepts `NEVER`, `IMMEDIATELY`, or `AFTER_TERMINATION_GRACE_PERIOD` and determines what happens to running worker tasks during shutdown.
-
-Set the termination grace period long enough for tasks to exit cleanly:
+Set the termination grace period long enough for tasks to exit cleanly. The default is `5m`:
 
 ```yaml
 kestra:
@@ -375,7 +429,7 @@ kestra:
     termination-grace-period: 5m
 ```
 
-If the deployment regularly creates empty server instances, adjust how often purge runs:
+Kestra keeps records of stopped server instances for 30 days by default. If the deployment regularly creates short-lived server instances, shorten the retention:
 
 ```yaml
 kestra:
@@ -423,7 +477,40 @@ kestra:
         window: PT1H
 ```
 
-See [Passwordless (OTP)](../../07.enterprise/03.auth/04.authentication/index.md#passwordless-otp) for setup prerequisites and full property details.
+See [Passwordless (OTP)](../../07.enterprise/03.auth/04.authentication/index.md#passwordless-one-time-password) for setup prerequisites and full property details.
+
+## SSO provider check at startup
+
+Set `kestra.security.oidc.validate-issuers` to `true` to stop the webserver from starting when an OIDC [SSO](../../07.enterprise/03.auth/sso/index.md) provider is unreachable. The default is `false`, which lets Kestra start but leaves login with that provider broken until the next restart. Enterprise Edition only.
+
+```yaml
+kestra:
+  security:
+    oidc:
+      validate-issuers: true
+```
+
+This setting concerns the identity providers that users log in with, not the [OIDC issuer](#oidc-issuer) that Kestra runs itself. Pair it with a restart policy so Kestra comes up once the provider responds. See [Stop startup when the identity provider is unreachable](../../07.enterprise/03.auth/sso/index.md#stop-startup-when-the-identity-provider-is-unreachable).
+
+## OIDC issuer
+
+Enable the OIDC issuer so executions can exchange a short-lived token, minted with `oidcToken()`, for AWS, Google Cloud, or JFrog credentials instead of static keys. Enterprise Edition only, not yet available on Kestra Cloud.
+
+```yaml
+kestra:
+  security:
+    oidc:
+      issuer:
+        enabled: true
+        allowed-audiences:
+          - sts.amazonaws.com
+        keys:
+          - kid: 2026-11
+            active: true
+            private-key: ${OIDC_KEY_INSTANCE}
+```
+
+The issuer URL, `kestra.url` by default, must be reachable from the public internet over HTTPS. See [OIDC issuer](../../07.enterprise/03.auth/oidc-issuer/index.md) for every property, dedicated issuers per tenant or namespace, and the AWS, Google Cloud, and JFrog setup.
 
 ## Related docs
 

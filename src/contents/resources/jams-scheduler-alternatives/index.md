@@ -35,7 +35,7 @@ JAMS Scheduler, a product from Fortra, is an enterprise-grade workload automatio
 
 Despite its strengths, the evolving technology landscape has led many organizations to look for alternatives. The primary drivers for this shift include:
 
-*   **Operational Complexity:** Managing traditional schedulers can be cumbersome, often requiring specialized knowledge and manual configuration that doesn't align with modern DevOps practices. This can lead to [orchestration problems rooted in complexity](/resources/infrastructure/orchestration-problems-complexity).
+*   **Operational Complexity:** Managing traditional schedulers can be cumbersome, often requiring specialized knowledge and manual configuration that doesn't align with modern DevOps practices. This can lead to [orchestration problems rooted in complexity](/resources/orchestration).
 *   **Vendor Lock-in and Cost:** As a proprietary solution, JAMS can lead to vendor lock-in and significant licensing costs, prompting teams to explore more flexible and cost-effective options.
 *   **Limited Polyglot Support:** While capable, JAMS is not inherently designed for the diverse, polyglot environments common today, where teams use Python, Go, Node.js, and other languages alongside traditional scripts.
 *   **Friction with GitOps and Cloud-Native:** The non-declarative nature of many traditional schedulers creates friction with GitOps workflows. Defining automation as code, versioning it in Git, and deploying it through CI/CD pipelines is often difficult or impossible.
@@ -50,7 +50,7 @@ When moving beyond traditional job scheduling, it's crucial to evaluate alternat
 *   **Event-Driven Capabilities:** Modern automation is not just about schedules. The ability to trigger workflows from events like API calls, file uploads, or message queues is essential for building responsive systems. This is a core tenet of [event-driven orchestration](/resources/infrastructure/event-driven-orchestration).
 *   **Comprehensive Plugin Ecosystem:** A rich library of pre-built integrations for databases, cloud services, and applications accelerates development and reduces the need for custom code.
 *   **Scalability and Enterprise Governance:** The orchestrator must scale to handle high volumes of workflows and provide enterprise-grade features like multi-tenancy, Role-Based Access Control (RBAC), and detailed audit logs for robust [workflow orchestration security](/resources/infrastructure/workflow-orchestration-security).
-*   **GitOps and CI/CD Integration:** The platform should integrate seamlessly with tools like Git, GitHub Actions, and Jenkins, treating workflows as a core part of the software development lifecycle. This is what [GitOps for operations](/resources/infrastructure/gitops-for-operations) is all about.
+*   **GitOps and CI/CD Integration:** The platform should integrate seamlessly with tools like Git, GitHub Actions, and Jenkins, treating workflows as a core part of the software development lifecycle. This is what [GitOps for operations](/resources/infrastructure/gitops) is all about.
 *   **Centralized Observability:** A single pane of glass for monitoring all executions, viewing logs, and debugging failures is critical for maintaining reliable operations and achieving true [workflow observability](/resources/infrastructure/workflow-observability).
 *   **Open-Source Core:** An open-source foundation provides flexibility, avoids vendor lock-in, and fosters a strong community, with enterprise editions available for advanced features and support.
 
@@ -60,7 +60,7 @@ When moving beyond traditional job scheduling, it's crucial to evaluate alternat
 
 [Kestra](/) is an open-source, event-driven orchestration platform that uses a declarative YAML interface to define and manage all workflows. It's designed to act as a universal control plane, unifying data, AI, infrastructure, and business processes.
 
-Kestra's language-agnostic architecture allows teams to run tasks in Python, SQL, Shell, Node.js, and more, all as first-class citizens. With over 1,700 plugins, it integrates seamlessly with the modern tech stack. Its GitOps-native approach ensures that all workflows are versionable, auditable, and deployable through CI/CD pipelines. For enterprise needs, the Enterprise Edition adds crucial governance features like RBAC, SSO, audit logs, and scalable worker groups. This model has been proven at scale by organizations like Crédit Agricole, which transformed its infrastructure operations across more than 100 clusters, and Dataport, which built a government-grade orchestration control plane.
+Kestra's language-agnostic architecture allows teams to run tasks in Python, SQL, Shell, Node.js, and more, all as first-class citizens. With {totalPlugins}+ plugins, it integrates seamlessly with the modern tech stack. Its GitOps-native approach ensures that all workflows are versionable, auditable, and deployable through CI/CD pipelines. For enterprise needs, the Enterprise Edition adds crucial governance features like RBAC, SSO, audit logs, and scalable worker groups. This model has been proven at scale by organizations like Crédit Agricole, which transformed its infrastructure operations across more than 100 clusters, and Dataport, which built a government-grade orchestration control plane.
 
 *   **Best for:** Teams looking to modernize their automation stack with a single, declarative control plane that spans diverse, complex workflows and prioritizes developer experience and operational efficiency.
 
@@ -111,7 +111,7 @@ The best alternative depends on your team's primary focus and technology stack.
 
 ### For infrastructure and operations teams
 
-These teams should prioritize solutions that embrace [Infrastructure as Code](/resources/infrastructure/what-is-infrastructure-as-code). A declarative, GitOps-friendly platform like Kestra allows you to version, audit, and automate your operational workflows alongside your infrastructure definitions. Look for Kubernetes compatibility, multi-cloud capabilities, and strong security features. Explore how Kestra can serve as your central [infra-automation](/infra-automation) control plane.
+These teams should prioritize solutions that embrace [Infrastructure as Code](/resources/infrastructure/everything-as-code). A declarative, GitOps-friendly platform like Kestra allows you to version, audit, and automate your operational workflows alongside your infrastructure definitions. Look for Kubernetes compatibility, multi-cloud capabilities, and strong security features. Explore how Kestra can serve as your central [infra-automation](/infra-automation) control plane.
 
 ### For data engineering teams
 

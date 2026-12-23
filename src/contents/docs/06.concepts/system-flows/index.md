@@ -6,6 +6,7 @@ sidebarTitle: System Flows
 icon: /src/contents/docs/icons/admin.svg
 editions: ["OSS", "EE"]
 version: ">= 0.19.0"
+docId: system-flows
 ---
 
 System Flows are flows in the `system` namespace that automate recurring platform maintenance — running on a fixed cadence and kept separate from your user-facing executions.
@@ -30,6 +31,8 @@ kestra:
     namespace: system
 ```
 
+In the Enterprise Edition, a namespace that restricts its [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) only lets a System Flow react to its executions with a Flow trigger if the system flows namespace is in the list.
+
 System Flows live in the `system` namespace, pinned at the top of **Namespaces**.
 
 ![Namespaces list with system namespace pinned at the top](./system-namespace.png)
@@ -42,8 +45,8 @@ The **Blueprints** tab inside the system namespace provides ready-to-use templat
 System Flows are not restricted to System Blueprints — any valid Kestra flow added to the `system` namespace becomes a System Flow.
 :::
 
-System flow executions appear across the Dashboard, Flows, and Executions pages. Use the **Scope** filter to view user and system executions separately or together.
+System flow executions appear across the Dashboard, Flows, and Executions pages. The **Scope** filter shows user and system executions separately or together.
 
 ![Dashboard Scope filter with User executions and System executions options](./system-filters.png)
 
-The `system` namespace is open by default. Using namespace-level RBAC in the Enterprise Edition, you can restrict it to admins while assigning `company.*` namespaces to your general user base.
+The `system` namespace is open by default. Using namespace-level RBAC in the Enterprise Edition, you can restrict it to admins while assigning `company.*` namespaces to your general user base. RBAC restricts users only: to stop flows in other namespaces from reading the `system` namespace's secrets, KV pairs, and files, set its [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces).

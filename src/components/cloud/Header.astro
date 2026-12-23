@@ -13,8 +13,8 @@ import CloudForm from "~/components/cloud/Form.vue"
 const FEATURES = [
     {
         icon: "mdi:gift-outline",
-        title: "Up to 2 months free",
-        desc: "Full access while you get set up.",
+        title: "14 days free",
+        desc: "No credit card. Longer for teams sharing feedback.",
     },
     {
         icon: "mdi:autorenew",
@@ -33,8 +33,7 @@ const FEATURES = [
     },
 ]
 
-const TRUST_CENTER_URL =
-    "https://app.drata.com/trust/0a8e867d-7c4c-4fc5-bdc7-217f9c839604"
+const TRUST_CENTER_URL = "https://trust.kestra.io"
 ---
 
 <section class="header">
@@ -80,7 +79,7 @@ const TRUST_CENTER_URL =
                 <div class="bottom-tiles">
                     <a href={TRUST_CENTER_URL} target="_blank" class="tile">
                         <Image src={soc2Img} alt="SOC 2" />
-                        <small>SOC 2 Type 1 / Type 2</small>
+                        <small>SOC 2 Type 2</small>
                     </a>
                     <a href={TRUST_CENTER_URL} target="_blank" class="tile">
                         <Image src={gdprImg} alt="GDPR" />

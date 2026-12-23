@@ -6,6 +6,7 @@ sidebarTitle: Service Accounts
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
 version: ">= 0.15.0"
+docId: service-accounts
 ---
 
 Service accounts represent applications or CI/CD systems that access Kestra programmatically, without a password or UI access. Each service account has a name, an optional description, an optional group assignment, and a list of roles that grant it permissions to specific resources.
@@ -20,11 +21,7 @@ Service accounts have no password and no access to the Kestra UI — they authen
 
 ## Creating a service account
 
-To create a new service account, go to **IAM** in the sidebar, open the **Service Accounts** tab, and click **Create**. Fill in the name and optional description, then click **Save**.
-
-Once the service account is created, switch to the **Access** tab, click **Add**, and select the role to assign.
-
-To generate an API token, click **Create API Token** in the service account details. You can configure the token to expire after a set period or never expire. The **Extended** toggle (disabled by default) automatically resets the expiry each time the token is used. Click **Generate**, then copy the token immediately — it is shown only once.
+Service accounts are created under **IAM → Service Accounts**. Each has a name, optional description, optional group assignment, and roles that grant access to specific resources. API tokens are generated from the service account's details view and are shown only at creation.
 
 ## Users, service accounts, and API tokens
 
@@ -34,25 +31,19 @@ The key difference: a service account has no password or personal information an
 
 ## Allocating service accounts to groups
 
-Each service account can be attached to one or more groups, such as a “Bots” group that centrally governs programmatic access for CI/CD across multiple projects with a single role. This simplifies managing Terraform, GitHub Actions, or other external application access in one place.
+Each service account can be attached to one or more groups, such as a “Bots” group that centrally governs programmatic access for CI/CD across multiple projects with a single role.
 
-## CLI authentication
+## CLI token usage
 
-When using the Kestra CLI, you can authenticate with either an API token or a username and password:
-
-1. Use `--api-token` to authenticate with a service account token:
+[`kestractl`](../../../kestra-cli/kestractl/index.md) authenticates with a service account's API token through the `--token` flag or the `KESTRACTL_TOKEN` environment variable. This uploads the contents of the local `scripts` folder to the `scripts` folder of the `prod` namespace's files:
 
 ```bash
-./kestra namespace files update prod scripts . \
---server=https://demo.kestra.io --api-token yourtoken
+export KESTRACTL_HOST=https://kestra.example.com
+export KESTRACTL_TOKEN=<service-account-api-token>
+kestractl nsfiles upload prod ./scripts scripts --no-root --override
 ```
 
-2. Use `--user` to authenticate with Basic Auth credentials:
-
-```bash
-./kestra namespace files update prod scripts . \
---server=https://demo.kestra.io --user=rick.astely@kestra.io:password42
-```
+In CI pipelines, store the token as a masked secret instead of writing it in the pipeline file.
 
 ## Service account name convention
 

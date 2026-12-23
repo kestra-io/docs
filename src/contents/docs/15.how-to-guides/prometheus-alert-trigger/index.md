@@ -10,6 +10,8 @@ description: Connect Prometheus alerts to Kestra to automatically trigger flows 
 
 Connect Prometheus alerts to Kestra to trigger flows.
 
+To poll Prometheus from Kestra without Alertmanager, and open one Case per outage, see [Respond to a Prometheus alert](../../incident-response/01.respond-to-prometheus-alerts/index.md).
+
 ## Monitoring with Prometheus and Triggering Flows in Kestra
 
 This guide explains how to connect Prometheus to Kestra and configure a workflow that is triggered by Prometheus alerts. This guide covers the basics and is intended as a starting off point for any production workflows. You will:
@@ -174,7 +176,7 @@ Now that all the services are connected, edit `alertmanager.yml` to send alerts 
 receivers:
   - name: 'kestra-webhook'
     webhook_configs:
-      - url: 'https://<your-kestra-host>/api/v1/triggers/webhook'
+      - url: 'https://<your-kestra-host>/api/v1/main/executions/webhook/system/prometheus-alert/prometheus'
         send_resolved: true
 
 route:
@@ -215,7 +217,7 @@ Once the flow is written, you can verify the trigger is active from the **Flows 
 * The `Webhook` trigger listens for HTTP POST requests to:
 
   ```text
-  https://<your-kestra-host>/api/v1/triggers/webhook/prometheus
+  https://<your-kestra-host>/api/v1/main/executions/webhook/system/prometheus-alert/prometheus
   ```
 - Prometheus Alertmanager sends alerts to this endpoint.
 - The flow is executed with the alert content available as `{{ trigger.body }}`.

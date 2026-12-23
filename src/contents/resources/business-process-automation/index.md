@@ -63,7 +63,7 @@ By automating manual, time-consuming tasks, BPA frees up employees to focus on h
 
 ### Enhancing compliance, data accuracy, and auditability
 
-Manual processes are inherently prone to human error, leading to inconsistent data and potential compliance breaches. BPA enforces business rules with perfect consistency, ensuring that every step of a process is executed correctly and in the right order. Automated workflows also create a digital audit trail, logging every action, decision, and data change. This provides complete visibility and makes it easier to demonstrate compliance with regulations like GDPR or SOX. Effective [workflow governance](/resources/infrastructure/workflow-governance) becomes built-in, not bolted on.
+Manual processes are inherently prone to human error, leading to inconsistent data and potential compliance breaches. BPA enforces business rules with perfect consistency, ensuring that every step of a process is executed correctly and in the right order. Automated workflows also create a digital audit trail, logging every action, decision, and data change. This provides complete visibility and makes it easier to demonstrate compliance with regulations like GDPR or SOX. Effective [workflow governance](/resources/ai/ai-governance-workflows) becomes built-in, not bolted on.
 
 ### Empowering teams with self-service and improved decision-making
 
@@ -83,7 +83,7 @@ When a new invoice arrives in a designated inbox, a BPA workflow can automatical
 
 ### Modernizing HR request management and employee lifecycle processes
 
-From new hire onboarding to offboarding, BPA can manage the entire employee lifecycle. This includes provisioning equipment, granting system access, managing payroll setup, and handling vacation requests. A common use case is building automated [approval processes](/docs/use-cases/approval-processes) for leave requests, which can be modeled with clear, auditable steps.
+From new hire onboarding to offboarding, BPA can manage the entire employee lifecycle. This includes provisioning equipment, granting system access, managing payroll setup, and handling vacation requests. A common use case is building automated [approval processes](/docs/workflow-components/approvals) for leave requests, which can be modeled with clear, auditable steps.
 
 ### Orchestrating IT and infrastructure provisioning workflows
 

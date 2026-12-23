@@ -8,7 +8,7 @@ version: ">= 0.10.0"
 docId: blueprints
 ---
 
-Blueprints are a searchable catalog of validated, documented flow examples. Each blueprint combines code and documentation with tags for discoverability. Click **Use** to copy any blueprint into your editor and customize it from there.
+Blueprints are a searchable catalog of validated, documented flow examples. Each blueprint combines code and documentation with tags for discoverability. The **Use** button copies any blueprint into your editor.
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/5mvYVLKLzGk?si=Ga4ndYv_pI3NIlLK" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -17,14 +17,14 @@ Blueprints are a searchable catalog of validated, documented flow examples. Each
 Browse the full catalog at the [Blueprints library](/blueprints).
 
 :::alert{type="info"}
-The [Kestra MCP server](../../ai-tools/02.kestra-mcp-resources/index.md) exposes the blueprints library directly to AI coding agents like Claude Code and Cursor. Ask your agent to find a blueprint by use case and it will retrieve the full flow YAML for you.
+The [Docs MCP Server](../../develop-with-ai/02.kestra-mcp-resources/index.md) exposes the blueprints library directly to AI coding agents like Claude Code and Cursor. Ask your agent to find a blueprint by use case and it will retrieve the full flow YAML for you.
 :::
 
 ![The Blueprints catalog showing flow blueprints filtered by tag with Use buttons on each card](./blueprints.png)
 
 ## Community blueprints
 
-Community blueprints are available in the open-source product and reflect common workflow patterns across the Kestra user base. All blueprints are verified by the Kestra team. To contribute a new blueprint or suggest improvements, use the [GitHub issue template](https://github.com/kestra-io/kestra/issues/new?assignees=&labels=blueprint&projects=&template=blueprint.yml).
+Community blueprints are available in the open-source product and reflect common workflow patterns across the Kestra user base. The **Blueprints** page in Kestra lists only blueprints verified by the Kestra team. The full catalog, including unverified community contributions, is at [kestra.io/blueprints](/blueprints). To contribute a new blueprint or suggest improvements, use the [GitHub issue template](https://github.com/kestra-io/kestra/issues/new?assignees=&labels=blueprint&projects=&template=blueprint.yml).
 
 ### Where to find blueprints
 
@@ -34,7 +34,7 @@ Blueprints are available from the **Blueprints** item in the left sidebar. Each 
 
 ### How to find the right blueprint
 
-From the Blueprints page, **search** by use case or integration (Snowflake, DuckDB, Slack, dbt, Docker, etc.) or **filter** by tag to narrow results.
+The Blueprints page supports search by use case or integration (Snowflake, DuckDB, Slack, dbt, Docker, etc.) and filtering by tag.
 
 ## Custom blueprints
 

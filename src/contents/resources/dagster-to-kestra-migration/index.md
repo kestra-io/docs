@@ -38,11 +38,11 @@ In Dagster, everything revolves around what *should exist*: software-defined ass
 
 ### From Python-as-orchestration-language to Python-as-task
 
-Your business logic stays in Python. What changes is where orchestration lives: instead of expressing dependencies, schedules, and configuration in Python code, you express them in [declarative YAML](/features/declarative-data-orchestration). Python (or any other language) runs inside script tasks and [task runners](/docs/task-runners).
+Your business logic stays in Python. What changes is where orchestration lives: instead of expressing dependencies, schedules, and configuration in Python code, you express them in [declarative YAML](/blogs/yaml-vs-python-workflow). Python (or any other language) runs inside script tasks and [task runners](/docs/task-runners).
 
 ### What you gain
 
-- **Language-agnostic orchestration.** Not everything is Python anymore: Bash, Node.js, Go, R, Julia, SQL, and containerized workloads are first-class citizens, backed by a plugin ecosystem of 1,800+ plugins.
+- **Language-agnostic orchestration.** Not everything is Python anymore: Bash, Node.js, Go, R, Julia, SQL, and containerized workloads are first-class citizens, backed by a plugin ecosystem of {totalPlugins}+ plugins.
 - **One declarative model for orchestration, triggers, and deployment.** Flow definitions, scheduling, event triggers, and environment configuration all live in the same YAML, versioned in Git.
 - **UI-based development.** Flows can be authored, tested, and monitored from the built-in editor — no local development environment required to get started.
 - **API-first platform with Terraform support.** Everything you can do in the UI is available through the API and infrastructure-as-code.

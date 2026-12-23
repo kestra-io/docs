@@ -22,7 +22,7 @@ faq:
 
 Apache Airflow 2 reached end-of-life on **April 22, 2026**. The 2.x line no longer receives security patches, bug fixes, or provider updates. If you are still running it, the deferral period is over — the only question left is what to do next.
 
-On the surface, it looks like a question of whether to upgrade. The actual question is whether to keep betting on the same architectural model. Airflow 3 is a better Airflow, but it does not change the architecture — and for many teams, that distinction is the whole decision. This guide walks through what actually changed in Airflow 3, where the Airflow model hits structural limits, and how to evaluate the alternative: orchestration as a declarative layer, decoupled from execution.
+On the surface, it looks like a question of whether to upgrade. The actual question is whether to keep betting on the same architectural model. Airflow 3 is a better Airflow, but it does not change the architecture — and for many teams, that distinction is the whole decision. This guide walks through what actually changed in Airflow 3, where the Airflow model hits structural limits, and how to evaluate the alternative: orchestration as a declarative layer, decoupled from execution. If you have already decided to move, the [Airflow to Kestra migration guide](/resources/migration/airflow) picks up where this one ends, with the concept mapping and the cut-over playbook.
 
 Airflow's design made sense in 2014, when Python dominated data teams and batch pipelines were the primary use case. As organizations have grown more heterogeneous, the constraints of the workflow-as-code model have become structural bottlenecks:
 
@@ -80,7 +80,7 @@ At small scale, Airflow's trade-offs are manageable. As workflows and teams mult
 | Orchestration coupled with execution | DAG files are executable programs, not declarations. The orchestration plan doesn't exist until the scheduler runs your code. | You can't see what was supposed to run, only what did. Visibility drops as workflows multiply; teams build custom tooling to compensate. |
 | Non-linear operational complexity | Every DAG adds scheduler load, parse time, and database contention. Problems don't stay contained to individual workflows. | What worked fine with 50 DAGs breaks at 500. Teams hit a ceiling where adding workflows becomes prohibitively expensive. |
 
-These constraints aren't hypothetical. Apple's ML team of 200 engineers evaluated Prefect and Dagster before [choosing Kestra as their Airflow alternative](/customers/apple), citing scalability, language-agnostic YAML, robust error handling, and cost:
+These constraints aren't hypothetical. Apple's ML team of 200 engineers evaluated Prefect and Dagster before [choosing Kestra as their Airflow alternative](/stories/apple), citing scalability, language-agnostic YAML, robust error handling, and cost:
 
 > "Apache Airflow is complex and has been challenging to manage, with significant operational overhead." — Senior Engineering Manager, Apple
 
@@ -189,7 +189,7 @@ tasks:
 No platform switch comes without costs, and Kestra is no exception. Three areas of friction to plan around:
 
 - **YAML verbosity.** Complex branching that fits in 30 lines of Python may take 80 lines of declarative YAML. Kestra mitigates this with reusable subflows and flow-level variables, but the trade is real.
-- **Plugin ecosystem.** Kestra's 1,200+ plugins cover the major clouds, databases, and data tools, but niche connectors may not exist yet. The plugin SDK makes custom development straightforward.
+- **Plugin ecosystem.** Kestra's {totalPlugins}+ plugins cover the major clouds, databases, and data tools, but niche connectors may not exist yet. The plugin SDK makes custom development straightforward.
 - **Community size.** Airflow has a decade of Stack Overflow answers and institutional knowledge. Kestra's community is smaller (26k+ GitHub stars and growing) — though YAML requires no framework-specific expertise to read.
 
 ## The cost and shape of migration
@@ -211,7 +211,7 @@ Migration is often framed as an all-or-nothing rewrite. That framing is misleadi
 3. **Phase 2:** complex workflows remain in Airflow, triggered by Kestra when needed.
 4. **Phase 3:** Airflow is decommissioned once confidence is established.
 
-Production stays stable and feature delivery continues throughout. Parallel operation is an accepted, intentional state — the goal is not to eliminate overlap immediately but to ensure it shrinks rather than becoming permanent.
+Production stays stable and feature delivery continues throughout. Parallel operation is an accepted, intentional state — the goal is not to eliminate overlap immediately but to ensure it shrinks rather than becoming permanent. The [migration guide](/resources/migration/airflow) turns these phases into a seven-step playbook, with the Airflow-to-Kestra concept mapping and three DAGs converted side by side.
 
 AI-assisted translation acts as a force multiplier here. Airflow DAGs are structured artifacts that AI can analyze mechanically: task structure, dependencies, and control flow translate from Python to YAML automatically, and engineers review, confirm correctness, and adjust edge cases. In practice this makes migration review-driven rather than rewrite-driven, reducing the most tedious parts of the work by 60–70%. See [how AI-assisted Airflow migration works in practice](/blogs/airflow-to-kestra-migration-with-ai).
 
@@ -219,7 +219,7 @@ AI-assisted translation acts as a force multiplier here. Airflow DAGs are struct
 
 Leroy Merlin, a global home-improvement retailer with over 24,000 employees, initially attempted to use Airflow for its Google Cloud migration. The platform team hit three walls: unstable architecture under simple benchmark tests, heavy infrastructure overhead (managed services proved too limited, forcing complex Kubernetes clusters that burned CPU even when idle), and total dependence on code — a single poorly written DAG could stall the platform.
 
-They [pivoted to Kestra](/customers/leroy-merlin-france) using exactly the incremental path described above: new cloud projects started on Kestra first, legacy systems ran in parallel, then event-driven flows took over the processing load. The results:
+They [pivoted to Kestra](/stories/leroy-merlin-france) using exactly the incremental path described above: new cloud projects started on Kestra first, legacy systems ran in parallel, then event-driven flows took over the processing load. The results:
 
 - **900% growth** in production data workflows over two years.
 - **500+ data practitioners** (including 80+ data engineers and scientists) collaborating without specialized SDK mastery.

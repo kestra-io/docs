@@ -10,7 +10,7 @@
             </div>
 
             <div v-if="schema.properties?.description" class="markdown">
-                <slot name="markdown" :content="schema.properties.description.replace(/ *:(?![ /])/g, ': ')" />
+                <slot name="markdown" :content="schema.properties.description" />
             </div>
 
             <SchemaToCode :highlighter="highlighter" language="yaml" :theme="codeTheme" :code="`type: ${pluginType}`" :key="pluginType" />
@@ -23,7 +23,7 @@
                         <template v-for="(example, index) in examples" :key="pluginType + '-' + index">
                             <div class="d-flex flex-column">
                                 <div class="markdown">
-                                    <slot v-if="example.title" :content="example.title.replace(/ *:(?![ /])/g, ': ')" name="markdown" />
+                                    <slot v-if="example.title" :content="example.title" name="markdown" />
                                 </div>
                                 <SchemaToCode
                                     v-if="example.code"
@@ -35,6 +35,37 @@
                             </div>
                             <hr class="w-100 align-self-center" v-if="index < examples.length - 1">
                         </template>
+                    </div>
+                </template>
+            </Collapsible>
+
+            <Collapsible
+                v-if="pluginArtifactCoordinate"
+                class="plugin-section"
+                title="Installation"
+                href="installation"
+                :initially-expanded="true"
+                :no-url-change
+            >
+                <template #content>
+                    <div class="d-flex flex-column gap-3">
+                        <p v-if="!isEnterprisePlugin" class="mb-0">
+                            Our standard Docker images already include this plugin. If you use a <code>-slim</code> image or another setup,
+                            install it with the following command:
+                        </p>
+                        <p v-else class="mb-0">
+                            This Enterprise plugin requires an Enterprise image and access to the plugin registry. Install it with the following command:
+                        </p>
+                        <CodeTabs
+                            :tabs="[
+                                { label: 'kestractl', code: kestractlInstallCommand },
+                            ]"
+                            storage-key="plugin-install-command"
+                            lang="bash"
+                        />
+                        <p class="mb-0">
+                            For <a href="/docs/kestra-cli/kestractl#installation"><strong>kestractl</strong></a>, use your Kestra version with <code>--compatible-for</code>, or specify an exact plugin version.
+                        </p>
                     </div>
                 </template>
             </Collapsible>
@@ -109,10 +140,13 @@
     import type {JSONProperty, JSONSchema} from "../../../utils/plugins/schema";
     import Collapsible from "./Collapsible.vue";
     import CollapsibleProperties from "./CollapsibleProperties.vue";
+    import CodeTabs from "~/components/common/CodeTabs.vue";
+    import { getKestractlPluginGetCommand } from "~/utils/plugins/kestractlInstallCommand";
 
     const props = withDefaults(defineProps<{
         schema: JSONSchema,
         pluginType: string,
+        pluginArtifactCoordinate?: string,
         darkMode?: boolean,
         propsInitiallyExpanded?: boolean,
         forceIncludeProperties?: string[],
@@ -147,10 +181,19 @@
         observer?.disconnect();
     });
 
-    const codeTheme = computed(() => isDark.value ? "github-dark-default" : "github-light-default");
+    const codeTheme = computed(() => isDark.value ? "kestra-dark" : "kestra-light");
 
     provide("highlighter", highlighter);
     provide("codeTheme", codeTheme);
+
+
+
+    const kestractlInstallCommand = computed(() =>
+        getKestractlPluginGetCommand(props.pluginArtifactCoordinate)
+    );
+    const isEnterprisePlugin = computed(() =>
+        props.pluginArtifactCoordinate?.startsWith("io.kestra.plugin.ee:") ?? false
+    );
 
     const examples = computed(() => props.schema.properties?.$examples);
     const hasOutputs = computed(() => !!props.schema.outputs?.properties && Object.keys(props.schema.outputs.properties).length > 0);
@@ -177,9 +220,12 @@
         return found;
     };
 
-    const {getHighlighterCore} = await import("./shikiToolset");
+    const {getHighlighterCore, pebbleTransformer} = await import("./shikiToolset");
+    provide("pebbleTransformer", pebbleTransformer);
 
-    highlighter.value = await getHighlighterCore(exampleLangs(props.schema));
+    const initialLanguages = new Set<string>(["yaml"])
+    if (props.pluginArtifactCoordinate) initialLanguages.add("bash")
+    highlighter.value = await getHighlighterCore(exampleLangs(props.schema, initialLanguages));
 </script>
 
 <style scoped lang="scss">

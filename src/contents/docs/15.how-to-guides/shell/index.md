@@ -8,13 +8,13 @@ topics:
   - Scripting
 ---
 
-Run Shell scripts directly in your flows and generate outputs.
+Run shell scripts and commands in your flows, and send their outputs and metrics back to Kestra.
 
-You can execute bash script in a flow by either writing your Shell commands inline or by executing a `.sh` file. You can get outputs and metrics from your Shell script too.
+Write the shell code inline in the task, or run a `.sh` file.
 
 ## Scripts
 
-If you want to write a series of commands together to form a small script, and run that script as a task in the flow, you can use the `io.kestra.plugin.scripts.shell.Script`.
+To run several commands together as a small script, use the [`Script`](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.script) task. This example calls the Docker Hub API and extracts the number of pulls with `jq`:
 
 ```yaml
 id: shell_script
@@ -31,11 +31,11 @@ tasks:
       echo "Downloads: ${downloads}"
 ```
 
-You can read more about the Scripts type in the [Plugin documentation](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.script).
+For all properties, see the [`Script` task reference](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.script).
 
 ## Commands
 
-You could also choose to provide the series of Shell commands in the task, and get the same result. Here is an example of how you can run the previous example using the `io.kestra.plugin.scripts.shell.Commands` type:
+The [`Commands`](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.commands) task runs a list of shell commands. This example downloads a CSV file and prints it:
 
 ```yaml
 id: shell_commands
@@ -54,7 +54,9 @@ tasks:
       - cat {{ outputs.http_download.uri }}
 ```
 
-You can also put a Shell script in a separate `.sh` file, and invoke the script as a command. For example, we have a script file called `hello.sh` that contains:
+Writing the expression straight into the command is safe here because Kestra generates the file path. To pass inputs or other values you don't control, see [Pass values safely to commands](#pass-values-safely-to-commands).
+
+You can also store a script in a `.sh` file and run it as a command. For example, a `hello.sh` [namespace file](../../06.concepts/02.namespace-files/index.md) contains:
 
 ```bash
 echo "Hi there! This is an example of executing a Shell script file."
@@ -62,7 +64,7 @@ sleep 2
 echo "I am back from sleep"
 ```
 
-You can now invoke this script as one of the commands in the `io.kestra.plugin.scripts.shell.Commands` task. Note that we have set the `enabled` flag for the `namespaceFiles` property to `true` so Kestra can access the file.
+To run it, call the script in a `Commands` task. Set `namespaceFiles.enabled` to `true` so the task can access the file:
 
 ```yaml
 id: shell_invoke_file
@@ -78,15 +80,73 @@ tasks:
       - sh hello.sh
 ```
 
-You can read more about the Commands type in the [Plugin documentation](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.commands).
+For all properties, see the [`Commands` task reference](/plugins/plugin-script-shell/io.kestra.plugin.scripts.shell.commands).
 
-## Handling Outputs
+## Pass values safely to commands
 
-If you want to get a variable or file from your Shell script, you can use an [output](../../05.workflow-components/06.outputs/index.md).
+Kestra renders [expressions](../../expressions/index.mdx) into the command text before the shell runs it. If you write a value straight into a command, such as `echo "{{ inputs.text }}"`, the shell parses the value as code. Quotes in the value break the command, `$VAR` expands, and backticks and `$(...)` run commands. The task can still end in `SUCCESS`.
 
-### Variable Output
+With the input ``it's "quoted" $HOME & `id` {x}``, `echo "{{ inputs.text }}"` prints:
 
-You can get the JSON outputs from the Shell commands / script using the `::{}::` pattern. Here is an example:
+```text
+it's quoted /root & uid=0(root) gid=0(root) groups=0(root) {x}
+```
+
+The shell removed the double quotes, replaced `$HOME`, and ran `id`. Use one of the following patterns instead:
+
+1. **Pass the value in an environment variable.** Set it in `env` and reference it as `"$NAME"`, with double quotes, in the command. The shell expands the variable but never parses its content. Use this by default.
+2. **Escape the value with [`escapeChar('shell')`](../../expressions/03.filters/03.strings/index.mdx#escapechar)** when the value must be part of the command text. Wrap the result in single quotes: the filter escapes single quotes only, so it is safe only inside them.
+3. **Pass JSON in an environment variable or a file.** Convert it with [`toJson`](../../expressions/03.filters/01.json/index.mdx#tojson), then read it from `"$NAME"` or pass the file to your tool. Don't write JSON directly into a command.
+
+```yaml
+id: pass_values_safely
+namespace: company.team
+
+inputs:
+  - id: text
+    type: STRING
+  - id: payload
+    type: JSON
+
+tasks:
+  - id: env_var
+    type: io.kestra.plugin.scripts.shell.Commands
+    env:
+      TEXT: "{{ inputs.text }}"
+    commands:
+      - printf '%s\n' "$TEXT"
+
+  - id: inline
+    type: io.kestra.plugin.scripts.shell.Commands
+    commands:
+      - printf '%s\n' '{{ inputs.text | escapeChar("shell") }}'
+
+  - id: json_env_var
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: badouralix/curl-jq
+    env:
+      PAYLOAD: "{{ inputs.payload | toJson }}"
+    commands:
+      - printf '%s' "$PAYLOAD" | jq .
+
+  - id: json_file
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: badouralix/curl-jq
+    inputFiles:
+      payload.json: "{{ inputs.payload | toJson }}"
+    commands:
+      - jq . payload.json
+```
+
+With the same input, the `env_var` and `inline` tasks both print ``it's "quoted" $HOME & `id` {x}`` unchanged. The `json_env_var` and `json_file` tasks use an image that includes `jq`, because the default `ubuntu` image doesn't. The same patterns apply to the `Script` task.
+
+## Handle outputs
+
+To pass a value or a file from your shell code to other tasks, send it as an [output](../../05.workflow-components/06.outputs/index.md).
+
+### Output variables
+
+To send output variables, print JSON wrapped in `::{}::`:
 
 ```yaml
 id: shell_outputs
@@ -100,11 +160,11 @@ tasks:
       - echo '::{"outputs":{"test":"value","int":2,"bool":true,"float":3.65}}::'
 ```
 
-All the output variables can be viewed in the Outputs tab of the execution.
+The variables appear in the execution's **Outputs** tab:
 
-![shell_outputs](./outputs.png)
+![The Outputs tab of the execution, listing vars.test, vars.bool, vars.float, and vars.int from shell_outputs_task, along with its exitCode](./outputs.png)
 
-You can refer to the outputs in another task as shown in the example below:
+Reference the variables in another task with `outputs.<task_id>.vars`:
 
 ```yaml
 id: shell_outputs_usage
@@ -122,13 +182,13 @@ tasks:
     message: '{{ outputs.shell_outputs_task.vars.test }}'
 ```
 
-_This example works for both `io.kestra.plugin.scripts.shell.Script` and `io.kestra.plugin.scripts.shell.Commands`._
+This works the same way in the `Script` task.
 
-### File Output
+### Output files
 
-Inside of your Shell script, write a file to the system. You'll need to add the `outputFiles` property to your flow and list the files you're trying to put out. In this case, we want to output `output.txt`. More information on the formats you can use for this property can be found in [Script Output Metrics](../../16.scripts/06.outputs-metrics/index.md).
+To send a file, write it in your shell code and list it in the task's `outputFiles` property. For the patterns that `outputFiles` accepts, see [Script outputs and metrics](../../16.scripts/06.outputs-metrics/index.md).
 
-The example below writes a `output.txt` file containing the "Hello world" text, similar the output we used earlier. We can then refer the file using the syntax `{{ outputs.{task_id}.outputFiles['<filename>'] }}`, and read the contents of the file using the `read()` function.
+This example writes `output.txt` with the text `Hello world`. The next task references the file with `outputs.<task_id>.outputFiles['<filename>']` and reads its content with the `read()` function:
 
 ```yaml
 id: shell_output_file
@@ -148,11 +208,11 @@ tasks:
     message: "{{ read(outputs.shell_outputs_task.outputFiles['output.txt']) }}"
 ```
 
-_This example works for both `io.kestra.plugin.scripts.shell.Script` and `io.kestra.plugin.scripts.shell.Commands`._
+This works the same way in the `Script` task.
 
-## Handling Metrics
+## Send metrics
 
-You can also get [metrics](../../16.scripts/06.outputs-metrics/index.md#outputs-and-metrics-in-script-and-commands-tasks) from your Shell script. Metrics use the same `::{}::` pattern as outputs. This example demonstrates both the counter and timer metrics.
+[Metrics](../../16.scripts/06.outputs-metrics/index.md#outputs-and-metrics-in-script-and-commands-tasks) use the same `::{}::` pattern as outputs. This example sends a counter and a timer:
 
 ```yaml
 id: shell_metrics
@@ -169,13 +229,13 @@ tasks:
       - echo '::{"metrics":[{"name":"purchaseTime","type":"timer","value":32.44}]}::'
 ```
 
-Once this has executed, both the metrics can be viewed under **Metrics**.
+Both metrics appear in the execution's **Metrics** tab:
 
-![metrics](./metrics.png)
+![The Metrics tab of the execution, listing the productCount counter with the value 20 and the purchaseTime timer with the value 32.44s](./metrics.png)
 
-## Automate Shell with triggers
+## Automate shell with triggers
 
-You can also use shell code as polling logic by using `ScriptTrigger` or `CommandsTrigger`. These trigger types run shell code on an interval and start a flow execution only when the `exitCondition` matches.
+To poll with shell code, use the `ScriptTrigger` or `CommandsTrigger` trigger. Both run shell code on an interval and start an execution only when the `exitCondition` matches.
 
 Use `ScriptTrigger` for inline shell code:
 
@@ -199,7 +259,7 @@ tasks:
     message: "Triggered with exitCode={{ trigger.exitCode }} (condition={{ trigger.condition }})"
 ```
 
-Use `CommandsTrigger` when you want to run shell commands instead:
+Use `CommandsTrigger` to run a list of commands instead:
 
 ```yaml
 id: commands_trigger
@@ -221,7 +281,7 @@ tasks:
     message: "Triggered with exitCode={{ trigger.exitCode }} (condition={{ trigger.condition }})"
 ```
 
-These trigger types support:
+Both triggers support:
 
 - `interval` to control how often the script or commands run
 - `exitCondition` to match an exit code such as `exit 1`, or a regex or substring matched against emitted vars and failure logs

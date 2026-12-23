@@ -6,7 +6,7 @@ stage: Intermediate
 description: Use Ansible playbooks orchestrated by Kestra to audit machine resources, check tool versions, and automate infrastructure updates.
 ---
 
-Run Ansible playbooks from Kestra and coordinate downstream infrastructure tasks.
+Run Ansible playbooks from Kestra and coordinate downstream infrastructure tasks. For an overview of how Kestra orchestrates Ansible (scheduling, retries, chaining with Terraform), see [Orchestrate Ansible with Kestra](/orchestration/ansible).
 
 Ansible is an agentless automation tool that uses YAML playbooks to describe desired state and apply it over SSH or APIs. Teams rely on it to install software, manage configs, update systems, and provision cloud infrastructure.
 
@@ -407,6 +407,147 @@ tasks:
 After the run, the `outputFiles` property allows you to preview or download `system_info.json` from the task outputs and feed it into downstream checks or dashboards.
 
 ![Ansible File Output](./ansible-outputs.png)
+
+To change how the playbook runs without editing `commands`, set the task's typed options: `checkMode` (`--check`), `diff` (`--diff`), `limit`, `tags`, `skipTags`, `verbosity` (`0` to `4`), and `forks`. Kestra adds the matching flags to every `ansible-playbook` command in the task, so `checkMode: true` with `diff: true` reports what the playbook would change without applying it.
+
+### Install Galaxy collections and Python packages
+
+When your playbooks use Galaxy collections or Python libraries that the image doesn't include, declare them on the task with `galaxyDependencies` and `pythonDependencies`. For example, if you extend the playbook with the `community.general.json_query` filter, it needs the `community.general` collection and the `jmespath` package:
+
+```yaml
+id: system_report
+namespace: company.team
+
+tasks:
+  - id: system_info
+    type: io.kestra.plugin.ansible.cli.AnsibleCLI
+    namespaceFiles:
+      enabled: true
+    galaxyDependencies:
+      - community.general
+    pythonDependencies:
+      - jmespath
+    outputFiles:
+      - system_info.json
+    containerImage: cytopia/ansible:latest-tools
+    commands:
+      - ansible-playbook -i inventory.ini system_info.yml
+```
+
+Kestra installs them before the commands run and caches the result in internal storage. The next execution with the same dependencies, container image, and task runner restores the cache instead of reinstalling, and logs `Restored Ansible dependencies from cache`. A `requirements.yml` or `requirements.txt` added through Namespace Files or `inputFiles` is installed and cached the same way.
+
+The cache expires after `dependencyCacheTtl` (default `P7D`). Its key does not track new releases of unpinned dependencies or a new image behind a floating tag such as `latest`, so pin exact versions (for example, `jmespath==1.0.1`) and image tags if you need a predictable install. Set `dependencyCacheEnabled: false` to install fresh on every run.
+
+### Run it with Ansible Runner
+
+The [Ansible Runner task](/plugins/plugin-ansible/io.kestra.plugin.ansible.runner.ansiblerunner) runs the same playbook through `ansible-runner` inside an Ansible Execution Environment image. Use it when you want typed `project` and `inventory` properties instead of hand-written commands, and structured run results as task outputs. By default, it runs `ghcr.io/ansible/community-ansible-dev-tools`, a Fedora-based image that runs as root. Set `containerImage` to use another Execution Environment.
+
+With the same Namespace Files, point `project.playbook` and `inventory.file` at the playbook and inventory. Extra variables can come from files as well as inline values. Add a `vars/audit.yml` Namespace File that raises the minimum Python version:
+
+```yaml
+python3_min_version: "3.12.0"
+```
+
+Then load it with `runnerEnv.extraVarsFiles`:
+
+```yaml
+id: system_report_runner
+namespace: company.team
+
+tasks:
+  - id: system_info
+    type: io.kestra.plugin.ansible.runner.AnsibleRunner
+    containerImage: ghcr.io/ansible/community-ansible-dev-tools:v26.11.1
+    namespaceFiles:
+      enabled: true
+    project:
+      playbook: system_info.yml
+    inventory:
+      file: inventory.ini
+    runnerEnv:
+      extraVarsFiles:
+        - vars/audit.yml
+    outputFiles:
+      - system_info.json
+    logsMode: SUMMARY
+```
+
+Ansible extra variables take precedence over the `vars` block in the playbook, so this run checks Python against `3.12.0` instead of `3.11.0`. Files listed in `extraVarsFiles` accept JSON or YAML from the working directory, Namespace Files (`nsfile://company.team/vars/audit.yml`), or internal storage (`kestra:///...`). Kestra merges them in order, and inline `runnerEnv.extraVars` values override keys from the files. Values under sensitive key names such as `token`, `secret`, or `vault` are masked in logs.
+
+`runnerEnv` also holds `envVars`, `passwords`, `sshKey`, `vaultPassword` (plugin-ansible 3.1.0 or later), and `vaultIds` and `vaultPasswordFile` (plugin-ansible 3.2.0 or later). The task-level `env` property sets the container's environment variables. In plugin-ansible versions before 3.0.0, these runner options were nested under `env` instead.
+
+`inventory.file` also accepts a Namespace File URI, so the task can read the inventory without `namespaceFiles`, including an inventory shared from another namespace:
+
+```yaml
+    inventory:
+      file: nsfile://company.shared/inventories/production.ini
+```
+
+Use `nsfile:///inventory.ini` for a file in the flow's own namespace. A file in another namespace must be allowed for the flow's namespace. See [file access](../../06.concepts/file-access/index.md) for the URI forms.
+
+`logsMode: SUMMARY` streams plays, tasks, failures, and the recap instead of every output line. After the run, the task outputs include:
+
+- `status` and `rc`: the final run status (`successful`, `failed`, or `timeout`) and return code.
+- `failures`, `failedHosts`, and `stats`: failure counts and per-host statistics.
+- `resultsUri`: a `results.json` report in internal storage with the status, summary, and failed hosts and tasks.
+- `artifactsUri`: a ZIP archive of the raw `ansible-runner` job events.
+- `outputFiles`: the captured `system_info.json`.
+
+`ansible-runner` runs the playbook from its `runner/project` directory, so the report is keyed by that path. Reference it downstream with `{{ outputs.system_info.outputFiles['runner/project/system_info.json'] }}`, for example as the `from` value in the S3 upload below.
+
+By default, the task fails when the run status is not `successful`. Set `failOnErrors: false` to let downstream tasks inspect `failedHosts` instead.
+
+As with the Ansible CLI task, each playbook task appears as its own task run in the execution's **Gantt** and **Logs** tabs, with its duration, its status, and the results of each host.
+
+#### Use Ansible Vault
+
+This section requires plugin-ansible 3.1.0 or later.
+
+`extraVarsFiles` doesn't accept Ansible Vault content. The task parses these files itself and can't decrypt them, so it fails before the run starts if a file is encrypted as a whole (it starts with `$ANSIBLE_VAULT`) or holds inline `!vault` values. Pass those values through `runnerEnv.extraVars` with the [`secret()` function](../../expressions/04.functions/02.data-access/index.mdx#secret) instead, or let Ansible decrypt it with one of the Vault options below.
+
+For the second option, keep the encrypted file in the project and load it from the playbook, for example with `vars_files`:
+
+```yaml
+- hosts: all
+  vars_files:
+    - vars/secrets.yml
+  tasks:
+    - name: Use a decrypted value
+      ansible.builtin.debug:
+        msg: "db_password has {{ db_password | length }} characters"
+```
+
+Then set the Vault password on the task:
+
+```yaml
+    runnerEnv:
+      vaultPassword: "{{ secret('ANSIBLE_VAULT_PASSWORD') }}"
+    idleTimeout: PT10M
+```
+
+`vaultPassword` decrypts Vault-encrypted playbooks, vars files, and inline `!vault` values that Ansible reads, and the password is masked in logs. It covers the default vault ID. Set `timeout` or `idleTimeout` on the task, because `ansible-runner` waits on an unanswered Vault prompt until the job times out.
+
+From plugin-ansible 3.2.0, two more options cover other Vault setups.
+
+For vaults encrypted with labels (`--vault-id`), map each label to its password with `vaultIds`:
+
+```yaml
+    runnerEnv:
+      vaultIds:
+        dev: "{{ secret('ANSIBLE_VAULT_DEV') }}"
+        prod: "{{ secret('ANSIBLE_VAULT_PROD') }}"
+```
+
+Labels can contain letters, digits, `_`, `.`, and `-`, and can't start with `.` or `-`. You can set `vaultIds` alongside `vaultPassword`, which still covers the default vault.
+
+To read the default vault's password from a file, set `vaultPasswordFile` to a working directory path, a Namespace File, or an internal storage URI:
+
+```yaml
+    runnerEnv:
+      vaultPasswordFile: nsfile:///vault/client.sh
+```
+
+A file whose first line starts with `#!` runs as a vault client script, for example one that fetches the password from a secret manager. Any other file is read as the password. Kestra masks a password read from a file, but it can't mask the output of a script. The container must run as root or as the worker's user, and the default image runs as root. `vaultPasswordFile` can be combined with `vaultIds` but not with `vaultPassword`: setting both fails before the run starts.
 
 ### Upload the report to S3
 

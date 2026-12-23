@@ -6,10 +6,11 @@ export const GET: APIRoute = async () => {
     expires.setUTCHours(0, 0, 0, 0)
 
     const body = `Contact: https://github.com/kestra-io/kestra/security/advisories/new
+Contact: mailto:security@kestra.io
 Expires: ${expires.toISOString()}
 Preferred-Languages: en
 Canonical: https://kestra.io/.well-known/security.txt
-Policy: https://kestra.io/docs/releases
+Policy: https://kestra.io/security
 `
 
     return new Response(body, {

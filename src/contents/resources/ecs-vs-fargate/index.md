@@ -85,7 +85,7 @@ There is no universal answer; it depends entirely on your application's usage pa
 
 ### When Fargate's serverless model saves money
 
-Beyond direct compute costs, Fargate's serverless model can lead to indirect savings by reducing operational overhead. The time your engineers would have spent managing, patching, and scaling a cluster of EC2 instances can be redirected to developing new features. This reduction in "people cost" is a significant, though harder to quantify, benefit of Fargate. The choice between a fully managed service and a self-managed one often comes down to this balance, similar to deciding between an [Open-Source vs. Enterprise Edition of Kestra](/docs/oss-vs-paid).
+Beyond direct compute costs, Fargate's serverless model can lead to indirect savings by reducing operational overhead. The time your engineers would have spent managing, patching, and scaling a cluster of EC2 instances can be redirected to developing new features. This reduction in "people cost" is a significant, though harder to quantify, benefit of Fargate. The choice between a fully managed service and a self-managed one often comes down to this balance, similar to deciding between an [Open-Source vs. Enterprise Edition of Kestra](/pricing).
 
 ## Choosing the Right AWS Container Solution: Use Cases and Considerations
 
@@ -119,7 +119,7 @@ With Kestra, you can define your entire infrastructure and application deploymen
 
 ### Automating task deployment to Fargate and ECS
 
-Kestra can integrate directly with AWS services to automate container management. Using the [AWS plugin](/plugins/plugin-ee-aws), you can trigger ECS task definitions, monitor their execution, and orchestrate downstream actions based on their success or failure. This is particularly powerful for complex data pipelines or [Python workflows](/docs/use-cases/python-workflows) that involve multiple containerized steps.
+Kestra can integrate directly with AWS services to automate container management. Using the [AWS plugin](/plugins/plugin-ee-aws), you can trigger ECS task definitions, monitor their execution, and orchestrate downstream actions based on their success or failure. This is particularly powerful for complex data pipelines or [Python workflows](/docs/how-to-guides/python) that involve multiple containerized steps.
 
 ### Real-world examples: AWS Batch Task Runner
 

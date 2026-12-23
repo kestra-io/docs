@@ -111,12 +111,12 @@ However, Airflow's strengths are also its limitations in this context. It is pri
 ### For Data Engineering Teams
 Teams focused on data pipelines need strong integration with the modern data stack, robust dependency management, and support for transformations.
 *   **Recommendations:** **Kestra** for its ability to orchestrate polyglot data workflows alongside other systems, and **Apache Airflow** for Python-centric data teams.
-*   **Resources:** Explore [data orchestration](/resources/data/data-orchestration) and how to build an [automated data pipeline](/resources/data/automate-data-pipeline).
+*   **Resources:** Explore [data orchestration](/resources/data/data-orchestration) and how to build an [automated data pipeline](/resources/data/create-data-pipeline).
 
 ### For Infrastructure & DevOps Teams
 These teams prioritize Infrastructure as Code (IaC), GitOps workflows, and the ability to automate across hybrid cloud and on-premise environments.
 *   **Recommendations:** **Kestra** provides a declarative control plane that integrates seamlessly with tools like Terraform and Ansible. **Stonebranch** and **Redwood** also offer strong hybrid capabilities.
-*   **Resources:** See our [infrastructure automation](/resources/infrastructure/automation) resources and learn more about [what is infrastructure as code](/resources/infrastructure/what-is-infrastructure-as-code).
+*   **Resources:** See our [infrastructure automation](/resources/infrastructure/automation) resources and learn more about [what is infrastructure as code](/resources/infrastructure/everything-as-code).
 
 ### For AI & ML Platform Teams
 AI and ML workflows require orchestrating heterogeneous tasks, ensuring reproducibility, and enabling agentic workflows. A language-agnostic platform is crucial.
@@ -131,5 +131,3 @@ Modernization is often a gradual process. The ideal solution should be able to o
 The shift away from traditional workload automation tools like IBM WLA is driven by the need for greater agility, developer productivity, and support for modern architectures. While incumbents like Control-M and Redwood offer established solutions, a new generation of declarative, event-driven platforms provides a more flexible and future-proof path.
 
 Kestra stands out as a universal control plane that bridges the gap between legacy and modern systems. Its declarative YAML interface, language-agnostic execution, and unified approach across data, AI, and infrastructure make it a powerful choice for any enterprise looking to build a resilient and scalable orchestration strategy for 2026 and beyond.
-
-Ready to see how a modern orchestrator can transform your workflows? [Book a demo](/demo) to explore Kestra's capabilities.

@@ -64,7 +64,7 @@ For organizations operating across multiple public clouds or in a hybrid model, 
 
 ### Accelerating Innovation and Time-to-Market
 
-A well-defined orchestration layer allows teams to build and deploy new services faster. Instead of reinventing the wheel for scheduling, error handling, and logging, developers can focus on business logic. Reusable workflow components (subflows) and a clear, declarative approach to defining processes make it easier to onboard new team members and collaborate on complex projects, helping to [solve orchestration problems without adding complexity](/resources/infrastructure/orchestration-problems-complexity).
+A well-defined orchestration layer allows teams to build and deploy new services faster. Instead of reinventing the wheel for scheduling, error handling, and logging, developers can focus on business logic. Reusable workflow components (subflows) and a clear, declarative approach to defining processes make it easier to onboard new team members and collaborate on complex projects, helping to [solve orchestration problems without adding complexity](/resources/orchestration).
 
 ## Essential Features for Cloud Orchestration Tools
 
@@ -72,7 +72,7 @@ When evaluating cloud orchestration tools, look for a core set of features that 
 
 ### Declarative Workflow Definition and Polyglot Execution
 
-The best modern orchestrators use a [declarative approach](/features/declarative-data-orchestration), where you define the "what" (the desired state of your workflow) in a configuration file (like YAML), and the engine handles the "how." This makes workflows version-controllable, reviewable, and easier to manage. The platform should also be language-agnostic, capable of running tasks written in any language—Python, Java, R, Shell, etc.—natively, without forcing everything into a single programming paradigm. This is crucial for [code in any language](/features/code-in-any-language) flexibility.
+The best modern orchestrators use a [declarative approach](/blogs/yaml-vs-python-workflow), where you define the "what" (the desired state of your workflow) in a configuration file (like YAML), and the engine handles the "how." This makes workflows version-controllable, reviewable, and easier to manage. The platform should also be language-agnostic, capable of running tasks written in any language—Python, Java, R, Shell, etc.—natively, without forcing everything into a single programming paradigm. This is crucial for [code in any language](/features/code-in-any-language) flexibility.
 
 ### Event-Driven Capabilities and Flexible Triggers
 
@@ -98,7 +98,7 @@ The cloud orchestration market is diverse, with solutions tailored to different 
 
 Kestra is an open-source, declarative orchestration control plane designed to unify data, AI, and infrastructure workflows. Its core philosophy is that workflows are configuration, not code, defining them in simple, language-agnostic YAML. This approach makes orchestration accessible to a wider range of users, from data engineers to platform operators and business analysts.
 
-Kestra's key differentiators include its event-driven architecture, an extensive plugin ecosystem with over 1,400 integrations, and its ability to be deployed anywhere—from a local Docker container to a highly available Kubernetes cluster in the cloud, on-premise, or even in air-gapped environments. For organizations needing advanced security and governance, the Enterprise Edition adds features like RBAC, SSO, and audit logs. Is Kestra a good cloud orchestration tool? Yes, its flexibility and broad feature set make it a powerful choice.
+Kestra's key differentiators include its event-driven architecture, an extensive plugin ecosystem with {totalPlugins}+ integrations, and its ability to be deployed anywhere—from a local Docker container to a highly available Kubernetes cluster in the cloud, on-premise, or even in air-gapped environments. For organizations needing advanced security and governance, the Enterprise Edition adds features like RBAC, SSO, and audit logs. Is Kestra a good cloud orchestration tool? Yes, its flexibility and broad feature set make it a powerful choice.
 
 - **Best for**: Organizations seeking a vendor-agnostic, flexible, and powerful [orchestration platform](/orchestration) to manage diverse technical and business workflows across hybrid and multi-cloud environments.
 - **Proof points**: Kestra is used by companies like Leroy Merlin to manage their DataMesh at scale and by JPMorgan Chase for complex cybersecurity analytics workflows.

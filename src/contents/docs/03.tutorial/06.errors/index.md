@@ -47,7 +47,7 @@ errors:
 ```
 
 :::alert{type="info"}
-Note that we hide the Slack Webhook URL with a secret expression to not expose private endpoints or credentials. Follow our [Open-source Secrets guide](../../15.how-to-guides/secrets/index.md) or check out the [Enterprise Edition](../../oss-vs-paid/index.md) to incorporate your own external [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
+Note that we hide the Slack Webhook URL with a secret expression to not expose private endpoints or credentials. Follow our [Open-source Secrets guide](../../06.concepts/04.secret/index.md#secrets-in-open-source) or check out the [Enterprise Edition](../../07.enterprise/index.mdx) to incorporate your own external [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
 :::
 
 Taking our flow from earlier stages, we can add a Slack alert on an execution error like the following:
@@ -143,7 +143,7 @@ triggers:
     type: io.kestra.plugin.core.trigger.Flow
     dependsOn:
       - states: [FAILED, WARNING]
-        when: "{{ namespace | startsWith('company.team') }}"
+        when: "{{ flow.namespace | startsWith('company.team') }}"
 ```
 
 Adding this flow ensures you receive a Slack alert for any flow failure in the `company.team` namespace.
@@ -164,7 +164,7 @@ The following types of retries are currently supported:
 - **Exponential**: The task will also be retried every X seconds/minutes/hours/days but with an exponential backoff (i.e., an exponential time interval in between each retry attempt.)
 - **Random**: The task will be retried every X seconds/minutes/hours/days with a random delay (i.e., a random time interval in between each retry attempt.)
 
-In this example, the task is retried up to 5 times within a total duration of 1 minute, with a constant 2-second interval between attempts.
+In this example, the task runs up to 5 times total (1 initial attempt + up to 4 retries) within a total duration of 1 minute, with a constant 2-second interval between attempts. `maxAttempts` counts the initial run, so `maxAttempts: 1` means no retry and `maxAttempts: 2` means one retry.
 
 ```yaml
 id: retries
@@ -186,13 +186,13 @@ tasks:
 
 errors:
   - id: will_never_run
-    type: io.kestra.plugin.core.debug.Return
-    format: This will never be executed as retries will fix the issue
+    type: io.kestra.plugin.core.log.Log
+    message: "This will never be executed as retries will fix the issue."
 ```
 
 ### Adding a retry configuration to our tutorial workflow
 
-Returning to the first iteration of our flow from the [Fundamentals](../01.fundamentals/index.md) section. We can add a retry configuration to the `api` task. API calls are prone to transient errors, so we will retry that task up to 10 times, for at most 1 hour of total duration, every 10 seconds (i.e., with a constant interval of 10 seconds in between retry attempts).
+Returning to the first iteration of our flow from the [Fundamentals](../01.fundamentals/index.md) section. We can add a retry configuration to the `api` task. API calls are prone to transient errors, so we will run that task up to 10 times total (1 initial attempt + up to 9 retries), for at most 1 hour of total duration, with a constant 20-second interval between attempts.
 
 ```yaml
 id: retry_request
@@ -291,6 +291,7 @@ Next, you can dive into:
 - [Architecture](../../08.architecture/index.mdx)
 - [Workflow Components](../../05.workflow-components/index.mdx)
 - [Key concepts](../../06.concepts/index.mdx)
-- [Plugins](/plugins) to integrate with external systems
+- [Plugins](/plugins) to integrate with external systems.
 - [Deployments](../../10.administrator-guide/index.mdx) to deploy Kestra to production.
 - [Scripts](../../16.scripts/index.mdx)
+- [Kestra Academy](https://academy.kestra.io) for guided courses and certifications.

@@ -37,7 +37,7 @@ Key characteristics include:
 *   **YAML Definition:** Workflows are declarative, version-controlled, and managed as code alongside the application they support.
 *   **Repository Scope:** Actions is built around a single repository, so orchestration spanning data, infrastructure, and AI usually needs a second layer — see [CI/CD tools alternatives](/resources/infrastructure/ci-cd-tools-alternatives).
 
-While powerful, this focus on the code delivery pipeline also defines its boundaries. For a broader perspective on [what orchestration is](/blogs/orchestration-differences), it's important to differentiate between software delivery and enterprise-wide process automation. Many teams use GitHub Actions to [validate and deploy their Kestra flows](/docs/how-to-guides/github-actions), highlighting its role as a specialized CI/CD tool within a larger orchestration landscape.
+While powerful, this focus on the code delivery pipeline also defines its boundaries. For a broader perspective on [what orchestration is](/blogs/orchestration-differences), it's important to differentiate between software delivery and enterprise-wide process automation. Many teams use GitHub Actions to [validate and deploy their Kestra flows](/docs/version-control-cicd/cicd/github-action), highlighting its role as a specialized CI/CD tool within a larger orchestration landscape.
 
 ## Kestra: The Universal Orchestration Control Plane
 
@@ -48,8 +48,8 @@ Unlike GitHub Actions, Kestra is not tied to a specific version control system o
 Key characteristics include:
 *   **Declarative YAML for Any Workflow:** Kestra's YAML-first approach applies to any type of workflow, from simple cron jobs to complex, multi-stage data pipelines and [autonomous AI agents](/blogs/introducing-ai-agents).
 *   **Language-Agnostic Execution:** Kestra can natively run scripts in Python, Shell, Node.js, R, and Julia, execute SQL queries, run Docker containers, and interact with Java applications without requiring wrapper code.
-*   **Event-Driven and Pluggable:** With a vast library of over 1,400 plugins, Kestra can integrate with virtually any tool, from databases and cloud services to SaaS applications and messaging systems. Its trigger system is designed to initiate workflows from a wide array of external events.
-*   **Enterprise-Grade Features:** Kestra includes a rich user interface for observability, robust state management, a key-value store for sharing data between workflows, and advanced governance features. It provides a more [powerful and simpler orchestration solution](/docs/why-kestra) for business-critical operations.
+*   **Event-Driven and Pluggable:** With a vast library of {totalPlugins}+ plugins, Kestra can integrate with virtually any tool, from databases and cloud services to SaaS applications and messaging systems. Its trigger system is designed to initiate workflows from a wide array of external events.
+*   **Enterprise-Grade Features:** Kestra includes a rich user interface for observability, robust state management, a key-value store for sharing data between workflows, and advanced governance features. It provides a more [powerful and simpler orchestration solution](/overview) for business-critical operations.
 
 As a comprehensive platform, Kestra offers extensive [documentation](/docs) to help teams manage everything from data pipelines to complex [infrastructure automation](/blogs/infra-automation).
 
@@ -83,7 +83,7 @@ Kestra offers complete deployment flexibility. It can be self-hosted on a single
 
 ### Observability, State Management, and Governance
 
-Kestra is built with observability and governance as core tenets. It provides a detailed UI with execution topologies, Gantt charts, live-updating logs, and a version history for every flow. Its built-in KV Store allows for robust state management across workflow executions. For enterprises, features like audit logs, RBAC, and multi-tenancy provide the necessary controls for [workflow governance](/resources/infrastructure/workflow-governance).
+Kestra is built with observability and governance as core tenets. It provides a detailed UI with execution topologies, Gantt charts, live-updating logs, and a version history for every flow. Its built-in KV Store allows for robust state management across workflow executions. For enterprises, features like audit logs, RBAC, and multi-tenancy provide the necessary controls for [workflow governance](/resources/ai/ai-governance-workflows).
 
 GitHub Actions provides logs and a basic UI for monitoring runs, but its state management capabilities are limited. Passing complex artifacts or state between jobs can be cumbersome. While versioning is handled through Git, the platform lacks the deep, centralized audit and governance features required for managing complex, cross-departmental workflows. For teams looking to build robust deployment pipelines, it's essential to understand the [CI/CD workflow examples for Kestra](/docs/version-control-cicd/cicd/github-action).
 
@@ -123,7 +123,7 @@ jobs:
           directory: 'flows/'
           namespace: 'company.team.production'
 ```
-This approach combines the robust CI/CD capabilities of GitHub Actions with the powerful orchestration engine of Kestra. You can find more detailed guidance on how to [validate and deploy flows with GitHub Actions](/docs/how-to-guides/github-actions) in our documentation.
+This approach combines the robust CI/CD capabilities of GitHub Actions with the powerful orchestration engine of Kestra. You can find more detailed guidance on how to [validate and deploy flows with GitHub Actions](/docs/version-control-cicd/cicd/github-action) in our documentation.
 
 ### Triggering GitHub Actions from Kestra for Cross-Domain Orchestration
 

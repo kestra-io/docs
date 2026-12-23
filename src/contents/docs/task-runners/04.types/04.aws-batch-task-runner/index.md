@@ -710,29 +710,103 @@ taskRunner:
 | `stsEndpointOverride` | Override the STS endpoint URL (optional, useful in GovCloud or custom environments). |
 | `stsRoleSessionDuration` | Duration of the assumed-role session (optional; defaults to the AWS minimum). |
 
+### Behind a proxy
+
+
+If the Kestra Worker reaches AWS through a forward proxy, set the optional `proxy` property on the task runner. It routes every AWS call the runner makes from the worker through the proxy, including STS and the S3 file staging. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+Set `type` to `HTTP` and set `port`: the runner rejects `DIRECT` and `SOCKS` when `address` is set. `username` and `password` are optional, and the runner sends them with Basic authentication. Store them as secrets. With `proxy` set, the runner ignores the worker's JVM proxy properties and its `HTTP_PROXY` and `NO_PROXY` environment variables.
+
+Without `accessKeyId` and `secretKeyId`, the runner also fetches web identity credentials (EKS IRSA) through the proxy. Instance metadata and container credentials (EKS Pod Identity) are link-local and stay direct. Profile-based role assumption, SSO, and `credential_process` don't use `proxy`; set the worker's `-Dhttps.proxyHost` and `-Dhttps.proxyPort` JVM properties for them.
+
+The proxy applies only to calls made from the Kestra Worker. The job's containers copy files to and from S3 with `aws s3` themselves, so their network needs its own access to S3.
+
+## Monitoring
+
+Set `monitoring.enabled: true` to run the task command under [kotlp](https://github.com/kestra-io/kotlp), a portable observability wrapper Kestra stages into the task's working directory and uploads with input files. No image change is needed.
+
+kotlp reports the container's resource usage as `process.*` task metrics, sampled every `monitoring.metricsInterval` (default `PT1S`):
+
+| Metric | Type | Unit | Attribute |
+|---|---|---|---|
+| `process.cpu.time` | sum | `s` | `cpu.mode`: `user` or `system` |
+| `process.cpu.utilization` | gauge | `1` | `cpu.mode`: `user` or `system` |
+| `process.memory.usage` | gauge | `By` | — |
+| `process.memory.virtual` | gauge | `By` | — |
+| `process.disk.io` | sum | `By` | `disk.io.direction`: `read` or `write` |
+| `process.network.io` | sum | `By` | `network.io.direction`: `receive` or `transmit` |
+| `process.thread.count` | gauge | `{thread}` | — |
+| `process.open_file_descriptor.count` | gauge | `{count}` | — |
+
+The three sum metrics (`process.cpu.time`, `process.disk.io`, `process.network.io`) are cumulative and reflect totals for the entire run. `process.network.io` counts all traffic in the network namespace the command runs in, including loopback, not only the command's own. The gauge metrics reflect the last sample taken before the command exits, not a peak. A task that spikes memory early and frees it before finishing reports the figure at exit, not the high-water mark.
+
+kotlp also runs an embedded OTLP receiver, so traces the command exports are captured as task traces.
+
+Monitoring fixes a limitation in pooled compute: the log stream cannot distinguish stdout from stderr. kotlp tags each line with the stream it came from, so lines the command wrote to stderr are logged at ERROR instead of INFO.
+
+```yaml
+id: batch_with_monitoring
+namespace: company.team
+
+tasks:
+  - id: run
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ubuntu:latest
+    taskRunner:
+      type: io.kestra.plugin.ee.aws.runner.Batch
+      region: eu-central-1
+      accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
+      secretKeyId: "{{ secret('AWS_SECRET_KEY_ID') }}"
+      computeEnvironmentArn: "{{ secret('AWS_BATCH_COMPUTE_ENV_ARN') }}"
+      executionRoleArn: "{{ secret('AWS_BATCH_EXECUTION_ROLE_ARN') }}"
+      taskRoleArn: "{{ secret('AWS_BATCH_TASK_ROLE_ARN') }}"
+      bucket: "{{ secret('S3_BUCKET') }}"
+      monitoring:
+        enabled: true
+    commands:
+      - echo "stdout line"
+      - echo "stderr line" >&2
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `monitoring.enabled` | `false` | When true, wraps the task command with kotlp. |
+| `monitoring.metricsInterval` | `PT1S` | How often kotlp samples the container's resource usage. Accepts values between `PT0.001S` and `PT1H`. |
+
+### Constraints
+
+Four requirements apply when monitoring is enabled:
+
+- `bucket` must be configured. kotlp is staged as a working-directory file and uploaded to S3 through the inputFiles sidecar, so the sidecar always runs. The task fails immediately if `bucket` is absent.
+- The image must provide `/bin/sh`, `gzip`, and standard POSIX utilities (`mktemp`, `cp`, `chmod`). The container must also have a writable `$TMPDIR` (default `/tmp`). Standard images (Ubuntu, Debian, Alpine, Amazon Linux) satisfy all requirements. `scratch` and distroless images do not work.
+- An explicit `commands` list is required. kotlp wraps the command you supply; it cannot wrap an image entrypoint.
+- `streamLogs` must be `true` (the default). kotlp's metrics and logs reach Kestra through the CloudWatch log stream; `monitoring.enabled: true` has no effect when `streamLogs: false`. A warning is emitted when both are set.
+
+Monitoring is not supported on local emulator (inferred EKS) compute environments, which have no file staging. The task fails immediately if monitoring is enabled in that configuration.
+
 ## Execution details
 
-When you open an execution in the topology view, the topology node for an AWS Batch task shows a compact status row. For full job and configuration details, click **Show Details** to open the job modal.
+In an execution, open the **Artifacts** tab, or the **Artifacts** tab of the task run's popup, and select the task's **Runner details** artifact. It shows the job's configuration and, after the run, the job's details.
 
-**Topology node:**
-
-| Field | Description |
-|---|---|
-| Compute env | Compute environment name (tail of the ARN) |
-| Compute type | The resolved compute type (Fargate, EC2, or EKS) |
-| Status | Current or final job status (post-execution only) |
-| Duration | Elapsed or total execution time (post-execution only) |
-
-**Show Details modal:**
-
-*Configuration:*
-- Compute environment and compute type
+**Configuration:**
+- Compute environment (tail of the ARN) and the resolved compute type (Fargate, EC2, or EKS)
 - Job queue (tail of the ARN, or "auto-created" when not specified)
 - Region and AWS account ID
 - Configured CPU and memory
 - S3 bucket used for file staging
 
-*Post-execution:*
+Until the task run finishes, the artifact shows values from the task definition and marks any value that contains a Pebble expression as a template. Once it finishes, the artifact shows the values the run used, read from the task outputs, and `—` for any value the run didn't report.
+
+**Post-execution:**
 - Job ID — reference for looking up the job in the AWS Console or CLI
 - Status and reason — SUCCEEDED or FAILED; `statusReason` shown when the job fails
 - Duration — derived from the job's `startedAt` and `stoppedAt` timestamps
@@ -772,7 +846,7 @@ taskRunner:
   computeEnvironmentArn: "arn:aws:batch:eu-central-1:123456789012:compute-environment/kestraFargateEnvironment"
 ```
 
-**OIDC / Web Identity Federation is not currently supported.** Kestra Cloud does not act as an OIDC identity provider, so `AssumeRoleWithWebIdentity` (the approach used by GitHub Actions and similar systems) is not available. There is no fully keyless path from Kestra Cloud to your AWS account today. If your security policy requires no long-lived static credentials, contact [Kestra support](https://kestra.io/slack) to discuss alternatives or to ask about roadmap plans for a keyless Cloud-to-AWS path.
+**The AWS Batch task runner doesn't support OIDC web identity federation.** Kestra Enterprise can act as an [OIDC issuer](../../../07.enterprise/03.auth/oidc-issuer/index.md) so that AWS plugin tasks assume a role through `AssumeRoleWithWebIdentity`, the approach GitHub Actions uses, but the Batch task runner has no `webIdentityToken` property. There is no fully keyless path from Kestra Cloud to AWS Batch today. If your security policy requires no long-lived static credentials, contact [Kestra support](https://kestra.io/slack) to discuss alternatives or to ask about roadmap plans for a keyless Cloud-to-AWS path.
 
 ### Network access
 

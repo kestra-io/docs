@@ -1,3 +1,13 @@
+import { KESTRA_SITE_ORIGIN } from "~/utils/markdown-actions/resolveMarkdownUrl"
+import type { ComponentProps, ComponentRenderers } from "~/utils/docMarkdown"
+import {
+    apiReferenceMarkdown,
+    buttonLinks,
+    linkListMarkdown,
+    staticDocComponents,
+    type DocLink,
+} from "~/utils/docMarkdownComponents"
+
 // Helpers for the versioned documentation routing (kestra.io/docs/{major.minor}/...).
 // Versioned doc pages are fetched at request time from api.kestra.io; the latest
 // docs keep being served by Astro's static content collection.
@@ -27,7 +37,7 @@ function compareVersionLabels(a: string, b: string): number {
  * released version to a normal versioned doc. Back to undefined once the
  * release is GA and the API agrees.
  */
-export const DOCS_LATEST_OVERRIDE: string | undefined = "2.0"
+export const DOCS_LATEST_OVERRIDE: string | undefined = undefined
 
 /**
  * The version this site's own /docs content is: the pin while one is set, else
@@ -203,6 +213,29 @@ export function versionedAssetUrl(
     return `${apiUrl}/docs${src}/versions/${version}.0`
 }
 
+export type SpecEdition = "oss" | "ee"
+
+/** This site's route for a version's OpenAPI spec, proxied by [edition].yml.ts. */
+export function versionedSpecHref(version: string, edition: SpecEdition): string {
+    return `/api/openapi/${version}/${edition}.yml`
+}
+
+/**
+ * The OpenAPI spec is a static asset of the live site, so an archived page would
+ * otherwise document today's API. The docs indexing job uploads `public/` per
+ * version alongside the doc assets, so each release's own spec is already served
+ * at the versioned asset path. Undefined for anything but major.minor, so no
+ * path can be spliced into the fetched URL.
+ */
+export function versionedSpecSourceUrl(
+    apiUrl: string,
+    version: string,
+    edition: SpecEdition,
+): string | undefined {
+    if (!/^\d+\.\d+$/.test(version)) return undefined
+    return versionedAssetUrl(apiUrl, version, edition === "ee" ? "/kestra-ee.yml" : "/kestra.yml")
+}
+
 /**
  * True for an in-content href that should be resolved against the versioned
  * docs tree: a relative path ("./x.md", "../y/z.md", "plugins/a.md"). Absolute
@@ -254,12 +287,34 @@ export function resolveVersionedDocLink(
             parts.pop()
             continue
         }
-        const seg = raw.replace(/^\d+\./, "").replace(/\.md$/i, "")
+        const seg = raw.replace(/^\d+\./, "").replace(/\.mdx?$/i, "")
         if (seg === "index") continue
         parts.push(seg)
     }
     const rel = parts.join("/")
     return (rel ? `/docs/${version}/${rel}` : `/docs/${version}`) + suffix
+}
+
+/**
+ * Resolver for the relative links in a versioned page's `.md` body: page links
+ * re-root under /docs/{version} exactly as the rendered page's do, colocated
+ * assets map to their versioned API file. Absolute, so they hold wherever the
+ * Markdown ends up.
+ */
+export function versionedDocLinkResolver(
+    version: string,
+    baseDir: string,
+    apiUrl: string,
+): (target: string) => string {
+    return (target) => {
+        const cut = target.search(/[?#]/)
+        const path = cut === -1 ? target : target.slice(0, cut)
+        const suffix = cut === -1 ? "" : target.slice(cut)
+        if (!/\.mdx?$/i.test(path) && isRelativeAssetRef(path)) {
+            return versionedAssetUrl(apiUrl, version, resolveRelativeAssetRef(baseDir, path)) + suffix
+        }
+        return `${KESTRA_SITE_ORIGIN}${resolveVersionedDocLink(version, baseDir, target)}`
+    }
 }
 
 /**
@@ -410,7 +465,9 @@ const FRONTMATTER_BLOCK_RE = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/
 export function frontmatterField(markdown: string, key: string): string | undefined {
     const block = FRONTMATTER_BLOCK_RE.exec(markdown)?.[1] ?? ""
     const raw = new RegExp(`^${key}: (.*)$`, "m").exec(block)?.[1]?.trim()
-    return raw?.replace(/^(['"])(.*)\1$/, "$2")
+    // A block scalar indicator (`description: >`) carries no value on its line.
+    if (raw === undefined || /^[>|][-+0-9]{0,2}$/.test(raw)) return undefined
+    return raw.replace(/^(['"])(.*)\1$/, "$2")
 }
 
 /** Strip a leading ---...--- frontmatter block, returning the body only. */
@@ -554,6 +611,107 @@ export function plainDocText(md: string): string {
 export function docChildHref(version: string, key: string): string {
     const rel = key.replace(/^docs(?:\/|$)/, "")
     return rel ? `/docs/${version}/${rel}` : `/docs/${version}`
+}
+
+/** The children map key a card/ToC component is pointed at, defaulting to the page's own. */
+export function childCardTargetKey(props: Record<string, unknown>, pageKey: string): string {
+    // The MDC parser kebab-cases camelCase attribute names, so a 0.19-era
+    // `{pageUrl="..."}` directive lands as `page-url`, not `pageUrl` — check
+    // both so the intended directory is honored.
+    const target = props.pageUrl ?? props["page-url"] ?? props.directory
+    if (typeof target !== "string") return pageKey
+    return `docs/${target.replace(/^\/?docs\/?/, "").replace(/\/+$/, "")}`.replace(/\/$/, "")
+}
+
+export function versionedChildCardLinks(
+    version: string,
+    children: DocChildren,
+    parentKey: string,
+): DocLink[] {
+    return directDocChildren(children, parentKey).map(({ key, meta }) => ({
+        title: meta.sidebarTitle ?? meta.title ?? key.split("/").pop() ?? key,
+        url: `${KESTRA_SITE_ORIGIN}${docChildHref(version, key)}`,
+        description: meta.description ? plainDocText(meta.description) : undefined,
+    }))
+}
+
+/**
+ * Old markdown's absolute links ("/docs/getting-started/quickstart") point at
+ * the LATEST docs, silently ejecting the reader from the version they chose.
+ * Re-root them under /docs/{version} when the children map confirms the page
+ * exists in this version; otherwise (page since added, or the map failed to
+ * load) leave them on latest, which at least resolves.
+ */
+export function repointAbsoluteDocHref(
+    href: string,
+    ctx: { version: string; children: DocChildren },
+): string {
+    const cut = href.search(/[?#]/)
+    const path = cut === -1 ? href : href.slice(0, cut)
+    const suffix = cut === -1 ? "" : href.slice(cut)
+    const rel = path.replace(/^\/docs\/?/, "").replace(/\/+$/, "")
+    if (/^\d+\.\d+(\/|$)/.test(rel)) return href // already versioned
+    if (!rel) return ctx.children.docs ? `/docs/${ctx.version}${suffix}` : href
+    if (!ctx.children[`docs/${rel}`]) return href
+    return `/docs/${ctx.version}/${rel}${suffix}`
+}
+
+function boundJson(value: unknown): unknown {
+    if (typeof value !== "string") return undefined
+    try {
+        return JSON.parse(value)
+    } catch {
+        return undefined
+    }
+}
+
+export function versionedDocComponents(
+    version: string,
+    children: DocChildren,
+    pageKey: string,
+    today: string,
+): ComponentRenderers {
+    const absolute = (href: string) =>
+        href.startsWith("/") ? new URL(href, KESTRA_SITE_ORIGIN).href : href
+    const resolveHref = (href: string) =>
+        absolute(href.startsWith("/docs") ? repointAbsoluteDocHref(href, { version, children }) : href)
+    const cards = (props: ComponentProps) =>
+        linkListMarkdown(
+            versionedChildCardLinks(version, children, childCardTargetKey(props, pageKey)),
+            typeof props.title === "string" ? props.title : undefined,
+        )
+    const tocLink = ({ key, meta }: { key: string; meta: DocChildMeta }): DocLink => ({
+        title: meta.sidebarTitle ?? meta.title ?? key.split("/").pop() ?? key,
+        url: `${KESTRA_SITE_ORIGIN}${docChildHref(version, key)}`,
+    })
+    return {
+        ...staticDocComponents(resolveHref, today),
+        HomePageButtons: ({ ":buttons": bound, buttons, ...rest }) =>
+            linkListMarkdown(
+                buttonLinks({ ...rest, buttons: buttons ?? boundJson(bound) }, resolveHref),
+            ),
+        HomePageHeader: (props) => (typeof props.title === "string" ? `## ${props.title}\n` : ""),
+        ChildCard: cards,
+        BigChildCards: cards,
+        GuidesChildCard: () => linkListMarkdown(versionedChildCardLinks(version, children, pageKey)),
+        ChildTableOfContents: (props) => {
+            const nested = props.max === undefined || Number(props.max) > 0
+            return linkListMarkdown(
+                directDocChildren(children, childCardTargetKey(props, pageKey)).map((item) => {
+                    const grandchildren = nested ? directDocChildren(children, item.key) : []
+                    const shown =
+                        grandchildren.length > 1 ||
+                        (grandchildren.length === 1 && grandchildren[0].key !== item.key)
+                    return { ...tocLink(item), children: shown ? grandchildren.map(tocLink) : [] }
+                }),
+            )
+        },
+        PluginCount: () => "hundreds of",
+        WhatsNew: () => "",
+        ApiDoc: () => apiReferenceMarkdown(absolute(versionedSpecHref(version, "oss"))),
+        ApiDocEE: () => apiReferenceMarkdown(absolute(versionedSpecHref(version, "ee"))),
+        ApiDocee: () => apiReferenceMarkdown(absolute(versionedSpecHref(version, "ee"))),
+    }
 }
 
 /** The children key for the page currently being viewed (path after the version). */

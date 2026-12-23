@@ -79,7 +79,7 @@ If you want a broader view of what's available at this crossroads, we've covered
 
 ## The alternative lift is comparable, not smaller
 
-At this point teams generally go one of two directions: stay in the Airflow ecosystem with a managed offering like MWAA or Astronomer, or look at what declarative alternatives look like for data engineering. For Python-native teams, Dagster and Prefect often come up since they're modern upgrades from Airflow, but both are still Python-first, which means the same constraint on who can own workflows carries over. Kestra is a different kind of bet: [declarative](/features/declarative-data-orchestration) workflows defined in YAML, with your existing Python scripts, SQL queries, and Shell commands running unchanged inside tasks, in isolated containers, without framework wrappers. The orchestration layer changes; your code doesn't.
+At this point teams generally go one of two directions: stay in the Airflow ecosystem with a managed offering like MWAA or Astronomer, or look at what declarative alternatives look like for data engineering. For Python-native teams, Dagster and Prefect often come up since they're modern upgrades from Airflow, but both are still Python-first, which means the same constraint on who can own workflows carries over. Kestra is a different kind of bet: [declarative](/blogs/yaml-vs-python-workflow) workflows defined in YAML, with your existing Python scripts, SQL queries, and Shell commands running unchanged inside tasks, in isolated containers, without framework wrappers. The orchestration layer changes; your code doesn't.
 
 ![Data engineering pipeline example in Kestra](./kestra-data-eng-pipeline-ui.png)
 
@@ -130,3 +130,5 @@ It depends on your team and workloads. If you're a Python-native data engineerin
 Both upgrading to Airflow 3 and migrating to an alternative typically take **4 to 8 weeks** for a mid-size deployment (50-200 DAGs), depending on the number of custom operators, undocumented workarounds, and integration complexity. The [airflow-to-kestra-migration](https://github.com/kestra-io/airflow-to-kestra-migration) repository provides a concrete reference for what a DAG-to-YAML conversion looks like.
 
 EOL is a rare moment when the status quo actually costs you something. Use this opportunity to make the decision deliberately.
+
+If the decision is to leave Airflow, the [Airflow to Kestra migration guide](/resources/migration/airflow) maps every Airflow concept to Kestra 2.0, converts three DAGs side by side, and lays out the playbook for running both platforms in parallel until the last DAG is cut over.

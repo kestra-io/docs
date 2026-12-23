@@ -6,13 +6,13 @@ sidebarTitle: Flowable Tasks
 icon: /src/contents/docs/icons/flow.svg
 ---
 
-Flowable tasks control orchestration logic — branching, looping, and parallelizing work — without performing heavy computation themselves.
+Flowable tasks control orchestration logic: branching, looping, and parallelizing work, without performing heavy computation.
 
 Flowable tasks use [expressions](../../../expressions/index.mdx) from the execution context to determine which tasks run next.
 
 ### Sequential
 
-`Sequential` runs child tasks one after another, with optional `errors` and `finally` hooks. It is useful for grouping related steps into a named block, particularly when mixing sequential and parallel constructs.
+`Sequential` runs child tasks one after another, with optional `errors` and `finally` hooks.
 
 Tasks inside a `Sequential` block can reference sibling task outputs using `{{ outputs.sibling_id.value }}`.
 
@@ -25,25 +25,26 @@ tasks:
     type: io.kestra.plugin.core.flow.Sequential
     tasks:
       - id: first_task
-        type: io.kestra.plugin.core.debug.Return
-        format: "{{ task.id }} > {{ taskrun.startDate }}"
+        type: io.kestra.plugin.core.output.OutputValues
+        values:
+          result: "{{ task.id }} > {{ taskrun.startDate }}"
 
       - id: second_task
-        type: io.kestra.plugin.core.debug.Return
-        format: "{{ task.id }} > {{ outputs.first_task.value }}"
+        type: io.kestra.plugin.core.log.Log
+        message: "{{ task.id }} > {{ outputs.first_task.values.result }}"
 
   - id: last
-    type: io.kestra.plugin.core.debug.Return
-    format: "{{ task.id }} > {{ taskrun.startDate }}"
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ task.id }} > {{ taskrun.startDate }}"
 ```
 
-For more details, check out the [Sequential Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.sequential).
+For more details, see the [Sequential Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.sequential).
 
 ### Parallel
 
-`Parallel` starts all child tasks concurrently, reducing total elapsed time when tasks are independent. Because branches run simultaneously, you cannot access the output of a sibling task from within the same `Parallel` block — outputs are only available to tasks that run after the `Parallel` task completes.
+`Parallel` starts all child tasks concurrently, reducing total elapsed time when tasks are independent. Because branches run simultaneously, you cannot access the output of a sibling task from within the same `Parallel` block; outputs are only available to tasks that run after the `Parallel` task completes.
 
-Use the `concurrent` property to cap how many branches run at once (`0` = no limit, the default).
+The `concurrent` property caps how many branches run at once (`0` = no limit, the default).
 
 ```yaml
 id: parallel
@@ -55,20 +56,21 @@ tasks:
     concurrent: 2
     tasks:
       - id: branch_1
-        type: io.kestra.plugin.core.debug.Return
-        format: "{{ task.id }} > {{ taskrun.startDate }}"
+        type: io.kestra.plugin.core.log.Log
+        message: "{{ task.id }} > {{ taskrun.startDate }}"
 
       - id: branch_2
-        type: io.kestra.plugin.core.debug.Return
-        format: "{{ task.id }} > {{ taskrun.id }}"
+        type: io.kestra.plugin.core.log.Log
+        message: "{{ task.id }} > {{ taskrun.id }}"
 
   - id: last
-    type: io.kestra.plugin.core.debug.Return
-    format: "{{ task.id }} > {{ taskrun.startDate }}"
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ task.id }} > {{ taskrun.startDate }}"
 ```
 
-Nest `Sequential` inside `Parallel` branches to run multi-step sequences concurrently:
+`Sequential` nested inside `Parallel` branches runs multi-step sequences concurrently:
 
+```yaml
   - id: parallel
     type: io.kestra.plugin.core.flow.Parallel
     tasks:
@@ -92,7 +94,28 @@ Nest `Sequential` inside `Parallel` branches to run multi-step sequences concurr
             message: "step 2b"
 ```
 
-For more task details, refer to the [Parallel Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.parallel).
+When a branch fails with no retry left, `Parallel` interrupts the other branches that are still running and sets them to `FAILED`. The `onChildFailure` property controls this behavior:
+
+- `FAIL` (default): interrupt the running branches and set them to `FAILED`.
+- `CANCEL`: interrupt the running branches and set them to `CANCELLED`.
+- `CONTINUE`: let the running branches finish.
+
+With any value, the `Parallel` task ends in `FAILED` and its `errors` and `finally` tasks run. In the following example, `long_running` finishes its full minute even though `fails_fast` fails:
+
+```yaml
+  - id: parallel
+    type: io.kestra.plugin.core.flow.Parallel
+    onChildFailure: CONTINUE
+    tasks:
+      - id: fails_fast
+        type: io.kestra.plugin.core.execution.Fail
+
+      - id: long_running
+        type: io.kestra.plugin.core.flow.Sleep
+        duration: PT1M
+```
+
+For more details, refer to the [Parallel Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.parallel).
 
 ### Switch
 
@@ -125,7 +148,7 @@ For more plugin details, refer to the [Switch Task documentation](/plugins/core/
 
 ### If
 
-`If` runs one branch of tasks when a condition is true and an optional `else` branch when it is false. The condition must evaluate to a boolean — `0`, `-0`, `null`, and `''` evaluate to `false`; all other values evaluate to `true`.
+`If` runs one branch of tasks when a condition is true and an optional `else` branch when it is false. The condition must evaluate to a boolean: `0`, `-0`, `null`, and `''` evaluate to `false`; all other values evaluate to `true`.
 
 ```yaml
 id: if_condition
@@ -155,7 +178,7 @@ For more details, check out the [If Task documentation](/plugins/core/flow/io.ke
 
 The `Loop` task iterates over a set of values and runs child tasks for each item in an isolated sub-execution with its own context.
 
-`values` accepts a list, a JSON array string, a map, or an ION file URI. When `values` is a URI, Kestra performs one iteration per line of the file.
+`values` accepts a list, a JSON array string, a map, or an ION file URI. When `values` is a URI, Kestra performs one iteration per line of the file. When `values` is a list or a JSON array string, Kestra drops duplicate elements, so `["a", "b", "a"]` runs two iterations.
 
 ```yaml
 id: loop-basic
@@ -176,17 +199,17 @@ Inside each iteration, use the `item` variable to access the iteration context:
 | Expression | Description |
 |---|---|
 | `{{ item.index }}` | Zero-based iteration index |
-| `{{ item.value }}` | Current iteration value |
+| `{{ item.value }}` | Current iteration value; a string, or a map when the Loop sets `parseValues: true` |
 | `{{ item.key }}` | Current map key when `values` is a map; not set for list or URI values |
 | `{{ item.parent.index }}` | Index of the nearest enclosing loop (nested loops only) |
 | `{{ item.parent.value }}` | Value of the nearest enclosing loop (nested loops only) |
-| `{{ item.parents[n].value }}` | Value of the nth ancestor loop, counting from innermost |
+| `{{ item.parents[n].value }}` | Value of the nth enclosing loop, counting from the outermost (`[0]` = outermost loop) |
 
 For more details on `item`, see [loop iteration context](../../../expressions/01.context/index.mdx#loop-iteration-context) in the expressions reference.
 
 #### Iterating over objects
 
-When `values` contains a list of objects, each `item.value` is a JSON string. Use `fromJson(item.value).field` to read fields — `item.value.field` does not work.
+When `values` contains a list of objects, each `item.value` is a JSON string by default. Use `fromJson(item.value).field` to read fields, or set [`parseValues: true`](#read-object-fields-with-parsevalues) to read them as `item.value.field`.
 
 ```yaml
 id: parallel_tasks_example
@@ -212,9 +235,44 @@ tasks:
         message: "User {{ fromJson(item.value).id }} -> {{ fromJson(item.value).email }}"
 ```
 
+#### Read object fields with `parseValues`
+
+:::badge{version=">=2.1" editions="OSS,EE,Cloud"}
+:::
+
+Set `parseValues: true` to parse each value as a JSON object before the iteration starts. `item.value` is then a map, so `item.value.field` works in every task inside the loop, in the Loop `outputs` block, and in `breakWhen`.
+
+```yaml
+id: loop-parse-values
+namespace: company.team
+
+tasks:
+  - id: loop
+    type: io.kestra.plugin.core.flow.Loop
+    values:
+      - { id: 101, email: "a@example.com" }
+      - { id: 102, email: "b@example.com" }
+    parseValues: true
+    outputs:
+      - id: user_id
+        type: INT
+        value: "{{ item.value.id }}"
+    tasks:
+      - id: log_user
+        type: io.kestra.plugin.core.log.Log
+        message: "User {{ item.value.id }} -> {{ item.value.email }}"
+```
+
+Keep the following in mind when you set `parseValues: true`:
+
+- Only JSON objects become maps. If a value is a JSON array, a number, a plain string, or invalid JSON, `item.value` stays a string and Kestra logs a warning. The iteration still runs.
+- Remove `fromJson(item.value)` from the loop. `fromJson()` expects a string, so it fails when `item.value` is a map.
+- In nested loops, `item.parent.value` and `item.parents[n].value` follow the `parseValues` setting of the loop they come from.
+- Kestra still stores each value as a string. The `item.value` recorded in the Loop's `outputs` stays a string.
+
 #### Concurrent execution
 
-By default (`concurrencyLimit: 1`), iterations run one at a time in order. Set `concurrencyLimit` to a higher value to run multiple iterations simultaneously, or `0` for no limit.
+By default (`concurrencyLimit: 0`), all iterations run in parallel and workers regulate actual throughput. Set `concurrencyLimit` to a positive integer to cap how many iterations run at once. Any value set on the task or via a [policy](../../../07.enterprise/02.governance/policies/index.md) takes precedence over the default.
 
 ```yaml
 tasks:
@@ -234,6 +292,8 @@ tasks:
             commands:
               - "echo done {{ item.value }}"
 ```
+
+When several iterations pause at once, for example on a [`Pause`](#pause) task, the execution that runs the Loop stays `PAUSED` until every paused iteration is resumed. It then continues with the next task.
 
 #### Failure propagation
 
@@ -260,7 +320,7 @@ tasks:
 
 #### Error handling per iteration
 
-Use `errors:` to run tasks when an iteration fails, and `finally:` to run a block once after all iterations complete regardless of outcome. `errors:` runs within the failing iteration regardless of `transmitFailed` — with `transmitFailed: true` (default), the loop stops after the failing iteration completes; with `transmitFailed: false`, the loop continues to subsequent iterations. `finally:` always runs regardless.
+Use `errors:` to run tasks when an iteration fails, and `finally:` to run a block once after all iterations complete regardless of outcome. `errors:` runs within the failing iteration regardless of `transmitFailed`: with `transmitFailed: true` (default), the loop stops after the failing iteration completes; with `transmitFailed: false`, the loop continues to subsequent iterations. `finally:` always runs regardless.
 
 ```yaml
 tasks:
@@ -291,11 +351,49 @@ tasks:
         message: "Loop completed (with or without failures)"
 ```
 
+#### Stop early with `breakWhen`
+
+Set `breakWhen` to a Pebble expression that Kestra evaluates after each iteration finishes. When the expression is truthy (`true`, a non-empty string, or a non-zero number), the loop starts no new iterations and counts the remaining ones as `SKIPPED` in `terminatedIterations`.
+
+In addition to `item`, the expression can read the iteration that just finished:
+
+| Variable | Description |
+|---|---|
+| `iteration.executionId` | Execution ID of the iteration |
+| `iteration.state` | Final state of the iteration, such as `SUCCESS` or `FAILED` |
+| `iteration.outputs` | Values declared in the Loop `outputs` block for that iteration |
+
+The following example fetches pages one at a time and stops after the first page that reports no more data:
+
+```yaml
+id: loop-break-when
+namespace: company.team
+
+tasks:
+  - id: fetch_pages
+    type: io.kestra.plugin.core.flow.Loop
+    values: [1, 2, 3, 4, 5]
+    concurrencyLimit: 1
+    breakWhen: "{{ iteration.outputs.has_more == false }}"
+    outputs:
+      - id: has_more
+        type: BOOL
+        value: "{{ outputs.fetch.value | number < 3 }}"
+    tasks:
+      - id: fetch
+        type: io.kestra.plugin.core.debug.Return
+        format: "{{ item.value }}"
+```
+
+Kestra checks `breakWhen` only while some iterations have not started yet. With the default `concurrencyLimit: 0`, every iteration starts at once, so `breakWhen` has no effect. Set `concurrencyLimit: 1` to check the condition before each new iteration starts.
+
+To stop on a failed iteration, set `transmitFailed: false` and check `iteration.state`. With the default `transmitFailed: true`, the first failed iteration fails the loop before Kestra evaluates `breakWhen`.
+
 #### Nested loops
 
 Loops can be nested to any depth. Because `item` is bound to the loop execution rather than individual task runs, flowable tasks nested inside a loop can access `item` directly without a `parent.` prefix.
 
-`item.parents[0]` is the immediate parent loop (same as `item.parent`), `item.parents[1]` is the next outer loop, and so on.
+`item.parents` lists the enclosing loops from the outermost inward. `item.parents[0]` is the outermost loop, and the last element is the immediate parent, the same as `item.parent`.
 
 ```yaml
 tasks:
@@ -313,7 +411,7 @@ tasks:
             tasks:
               - id: log
                 type: io.kestra.plugin.core.log.Log
-                message: "bucket={{ item.parents[1].value }} year={{ item.parent.value }} month={{ item.value }}"
+                message: "bucket={{ item.parents[0].value }} year={{ item.parent.value }} month={{ item.value }}"
 ```
 
 #### Loop outputs
@@ -332,11 +430,12 @@ tasks:
     outputs:
       - id: result
         type: STRING
-        value: "{{ outputs.process.value }}"
+        value: "{{ outputs.process.values.result }}"
     tasks:
       - id: process
-        type: io.kestra.plugin.core.debug.Return
-        format: "processed {{ item.value }}"
+        type: io.kestra.plugin.core.output.OutputValues
+        values:
+          result: "processed {{ item.value }}"
 
   - id: summary
     type: io.kestra.plugin.core.log.Log
@@ -349,13 +448,17 @@ The loop also exposes monitoring outputs regardless of whether `outputs` is decl
 |---|---|
 | `iterationCount` | Total number of iterations |
 | `runningIterations` | Iterations still in progress |
-| `terminatedIterations` | Iterations that have finished |
+| `terminatedIterations` | Count of finished iterations per final state, for example `{"SUCCESS": 2, "SKIPPED": 2}` |
 
-The `fetchType` property controls how iteration outputs are collected: `FETCH` returns them inline in the execution context (suitable for small iteration counts), `STORE` writes them to internal storage and exposes a URI (preferred for large iteration counts), and `AUTO` (the default) chooses based on whether `values` is a URI.
+The `fetchType` property controls how iteration outputs are collected:
+
+- `FETCH` keeps each iteration's declared outputs inline in the execution context. Use it for small iteration counts.
+- `STORE` writes each iteration's declared outputs to an ION file in internal storage. Each entry in `outputs.<loop_id>.outputs` then holds only a `uri` to that file, so `loopOutputs()` returns `null` for your declared output IDs. Use it for large iteration counts.
+- `AUTO` (the default) uses `STORE` when `values` is a URI and `FETCH` otherwise.
 
 #### Processing large files
 
-When `values` is a list of URIs from a [`Split`](/plugins/core/storage/io.kestra.plugin.core.storage.split) task, each iteration receives one chunk URI as `item.value`. Combine `Split`, `Loop`, and `Concat` to implement a map-reduce pattern: split a large file into chunks, process each chunk in parallel, then merge the per-chunk outputs into a single result.
+When `values` is a list of URIs from a [`Split`](/plugins/core/storage/io.kestra.plugin.core.storage.split) task, each iteration receives one chunk URI as `item.value`. The following example splits a large file into chunks, processes each in parallel, and merges the results:
 
 Passing `values: "{{ outputs.split.uris }}"` where `outputs.split.uris` is a **list** is different from passing a single file URI. When `values` is a list, each `item.value` is one element of that list. When `values` is a single URI string, Kestra iterates line-by-line through the file.
 
@@ -419,7 +522,7 @@ tasks:
         type: DECIMAL
 ```
 
-Use `fetchType: FETCH` to collect per-iteration output URIs inline, then pass them to `Concat` via `loopOutputs(outputs.per_chunk.outputs, 'data')`.
+`fetchType: FETCH` collects per-iteration output URIs inline; pass them to `Concat` via `loopOutputs(outputs.per_chunk.outputs, 'data')`.
 
 #### Accessing loop outputs in a script task
 
@@ -457,7 +560,7 @@ tasks:
       iteration_count = {{ outputs.process_items.iterationCount }}
 
       # outputs.process_items.outputs is a list of iteration results:
-      # [{"item": {"value": "1", "iteration": 1}, "outputs": {"squared": 1}}, ...]
+      # [{"item": {"value": "1", "iteration": 0}, "outputs": {"squared": 1}}, ...]
       all_outputs = {{ outputs.process_items.outputs | toJson }}
 
       squared_values = [iteration["outputs"]["squared"] for iteration in all_outputs]
@@ -469,7 +572,7 @@ tasks:
       Kestra.outputs({"total": sum(squared_values)})
 ```
 
-`outputs.process_items.iterationCount` is always available after the loop finishes. `outputs.process_items.outputs` is a list of iteration results — each entry contains an `item` object (with `value`, `iteration`, and `key`) and an `outputs` map of the declared output values. To access the first iteration's output in an expression, use `outputs.process_items.outputs[0].outputs.squared`. To extract one output across all iterations as a list, use the `loopOutputs()` function: `{{ loopOutputs(outputs.process_items.outputs, 'squared') }}`.
+`outputs.process_items.iterationCount` is always available after the loop finishes. With an empty `values` list, the loop ends in `SUCCESS` with an `iterationCount` of `0`, and when the Loop declares `outputs`, `outputs.process_items.outputs` is an empty list, so `loopOutputs()` returns `[]`. `outputs.process_items.outputs` is a list of iteration results: each entry contains an `item` object (`value`, the zero-based `iteration`, and `key` when `values` is a map) and an `outputs` map of the declared output values. The list follows the order in which iterations finished, so `outputs.process_items.outputs[0]` isn't necessarily the first iteration. To read a specific iteration, filter on `item.iteration`: `{{ outputs.process_items.outputs | jq('.[] | select(.item.iteration == 0) | .outputs.squared') | first }}`. To extract one output across all iterations as a list, use the `loopOutputs()` function: `{{ loopOutputs(outputs.process_items.outputs, 'squared') }}`. That list is also in completion order and holds the output values only, so to pair each result with its input, read `item.iteration` from the same entry of `outputs.process_items.outputs`. Use the iteration index rather than `item.value`, because `values` can contain duplicates.
 
 For more details, see the [Loop task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.loop).
 
@@ -478,16 +581,15 @@ For more details, see the [Loop task documentation](/plugins/core/flow/io.kestra
 
 `LoopUntil` runs a group of tasks repeatedly until a boolean condition evaluates to `true`. After each iteration, the task evaluates the `condition` expression; if it evaluates to `false`, the block is executed again after the configured interval.
 
-Typical use cases include polling an external API, waiting for a long-running job to transition to a terminal state, or checking for the presence of downstream resources.
 
 Key properties:
 
-- `condition` — expression evaluated after each iteration; has access to the child task outputs from the most recent run (e.g. `{{ outputs.checkStatus.code }}`).
-- `tasks` — the list of child tasks to run before re-evaluating the condition.
-- `checkFrequency` — optional guardrails that define `interval`, `maxIterations`, and/or `maxDuration` between repeats. (See the [LoopUntil migration note](../../../11.migration-guide/v0.23.0/loop-until-defaults/index.md) for default values.)
-- `failOnMaxReached` — if `true`, the task fails when `maxIterations` or `maxDuration` is reached without the condition becoming true. Default: `false` (the task succeeds when limits are reached).
+- `condition`: expression evaluated after each iteration; has access to the child task outputs from the most recent run (e.g. `{{ outputs.checkStatus.code }}`).
+- `tasks`: the list of child tasks to run before re-evaluating the condition.
+- `checkFrequency`: optional guardrails that define `interval`, `maxIterations`, and/or `maxDuration` between repeats. (See the [LoopUntil migration note](../../../11.migration-guide/v0.23.0/loop-until-defaults/index.md) for default values.)
+- `failOnMaxReached`: if `true`, the task fails when `maxIterations` or `maxDuration` is reached without the condition becoming true. Default: `false` (the task succeeds when limits are reached).
 
-After the loop completes, `outputs.<task_id>.iterationCount` holds the total number of iterations (1-based). Use this in downstream tasks to report how many attempts were needed.
+After the loop completes, `outputs.<task_id>.iterationCount` holds the total number of iterations (1-based).
 
 Example: poll an API until it returns HTTP 200, checking every 30 seconds and stopping after 50 attempts if it never succeeds.
 
@@ -536,19 +638,19 @@ tasks:
       - id: ko
         type: io.kestra.plugin.core.execution.Fail
       - id: next
-        type: io.kestra.plugin.core.debug.Return
-        format: "{{ task.id }} > {{ taskrun.startDate }}"
+        type: io.kestra.plugin.core.log.Log
+        message: "{{ task.id }} > {{ taskrun.startDate }}"
 
   - id: end
-    type: io.kestra.plugin.core.debug.Return
-    format: "{{ task.id }} > {{ taskrun.startDate }}"
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ task.id }} > {{ taskrun.startDate }}"
 ```
 
 For more details, refer to the [AllowFailure Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.allowfailure).
 
 ### Fail
 
-`Fail` explicitly fails the execution, optionally guarded by a `condition` expression. Without a condition, it is useful inside a `Switch` branch to reject invalid cases.
+`Fail` explicitly fails the execution, optionally guarded by a `condition` expression. Without a `condition`, `Fail` always fails unconditionally.
 
 ```yaml
 id: fail_on_switch
@@ -610,15 +712,15 @@ For more information, refer to the [Fail Task documentation](/plugins/core/execu
 
 `Subflow` starts a child execution of another flow, letting you decompose complex workflows, share reusable logic across namespaces, and monitor each execution independently.
 
-Required properties are `namespace` and `flowId`. Pass values to the subflow via `inputs` — those inputs must be declared in the subflow's definition.
+Required properties are `namespace` and `flowId`. Pass values to the subflow via `inputs`; those inputs must be declared in the subflow's definition.
 
 By default (`wait: true`), the parent execution waits for the subflow to finish before continuing. Set `wait: false` to fire-and-forget; the parent moves on immediately without tracking the child's result.
 
 When `wait: true`, the parent captures the subflow's final state and outputs:
 
-- `{{ outputs.subflow_task.executionId }}` — the child execution ID
-- `{{ outputs.subflow_task.state }}` — the child's final state (`SUCCESS`, `FAILED`, etc.)
-- `{{ outputs.subflow_task.outputs.some_key }}` — a value from the subflow's declared outputs
+- `{{ outputs.subflow_task.executionId }}`: the child execution ID
+- `{{ outputs.subflow_task.state }}`: the child's final state (`SUCCESS`, `FAILED`, etc.)
+- `{{ outputs.subflow_task.outputs.some_key }}`: a value from the subflow's declared outputs
 
 `transmitFailed: true` (the default when `wait: true`) causes the parent to fail if the subflow fails. Set it to `false` to continue the parent regardless of the child's outcome.
 
@@ -641,17 +743,52 @@ tasks:
     message: "Subflow returned: {{ outputs.call_subflow.outputs.result }}"
 ```
 
-Use `revision` to pin the subflow to a specific version. Use `inheritLabels: true` to forward the parent's execution labels to the child. Use `scheduleDate` to defer the child execution to a future time instead of starting it immediately.
+`revision` pins the subflow to a specific version. `inheritLabels: true` forwards the parent's execution labels to the child. `scheduleDate` defers the child execution to a future time.
 
 For more details, refer to the [Subflow Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.subflow).
 
 ### WorkingDirectory
 
-`WorkingDirectory` runs all nested tasks sequentially in the same directory on the same worker, so downstream tasks can read files written by earlier ones. It is useful for compute-intensive file system operations.
+`WorkingDirectory` runs its tasks in order, like `Sequential`, in one directory on one worker, so downstream tasks can read files written by earlier ones. It can hold flowable tasks such as `Parallel`, `If`, and `Switch`, and the tasks inside them run in the same directory on the same worker.
 
-:::alert{type="warning"}
-Only runnable tasks are accepted as children of a `WorkingDirectory`. Nesting a flowable task such as `Parallel` or `Loop` inside a `WorkingDirectory` is rejected at save time.
-:::
+`Loop` iterations and `Subflow` executions are separate executions, so they don't run in the directory. Pass files to and from them with inputs and outputs instead.
+
+The following flow writes two files in parallel, then reads both of them:
+
+```yaml
+id: working_dir_parallel
+namespace: company.team
+
+tasks:
+  - id: working_dir
+    type: io.kestra.plugin.core.flow.WorkingDirectory
+    tasks:
+      - id: fetch
+        type: io.kestra.plugin.core.flow.Parallel
+        tasks:
+          - id: fetch_orders
+            type: io.kestra.plugin.scripts.shell.Commands
+            taskRunner:
+              type: io.kestra.plugin.core.runner.Process
+            commands:
+              - echo "orders" > orders.txt
+
+          - id: fetch_customers
+            type: io.kestra.plugin.scripts.shell.Commands
+            taskRunner:
+              type: io.kestra.plugin.core.runner.Process
+            commands:
+              - echo "customers" > customers.txt
+
+      - id: combine
+        type: io.kestra.plugin.scripts.shell.Commands
+        taskRunner:
+          type: io.kestra.plugin.core.runner.Process
+        commands:
+          - cat orders.txt customers.txt
+```
+
+The following flow passes a file between two tasks:
 
 ```yaml
 id: working_dir_flow
@@ -677,7 +814,7 @@ tasks:
             echo '::{"outputs": {"stay":"'$(cat {{ workingDir }}/stay.txt)'"}}::'
 ```
 
-This task can also cache files inside the working directory, for example, to cache script dependencies like the `node_modules` of a node `Script` task.
+Use `cache` to keep files from the directory between executions, such as the `node_modules` of a Node.js `Script` task:
 
 ```yaml
 id: node_with_cache
@@ -700,10 +837,10 @@ tasks:
           console.log(colors.red("Hello"));
 ```
 
-This task can also fetch files from [namespace files](../../../06.concepts/02.namespace-files/index.md) and make them available to all child tasks.
+Use `namespaceFiles` to copy [namespace files](../../../06.concepts/02.namespace-files/index.md) into the directory for every task:
 
 ```yaml
-id: node_with_cache
+id: working_dir_namespace_files
 namespace: company.team
 
 tasks:
@@ -722,13 +859,34 @@ tasks:
           - cat dir1/file1.txt
 ```
 
-For more details, refer to the [WorkingDirectory Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.workingdirectory).
+#### Open and close task runs
+
+Each `WorkingDirectory` adds two task runs to the execution:
+
+- `<id>_open` runs first. It creates the directory on a worker and adds the namespace files, input files, and cached files. Every other task in the `WorkingDirectory` runs on that worker.
+- `<id>_close` runs last, after the `finally` tasks, even when a task failed. It saves the output files and the cache, then deletes the directory. If it fails, the `WorkingDirectory` fails.
+
+A task inside the `WorkingDirectory` can't use the ID `<id>_open` or `<id>_close`. Saving such a flow fails with a duplicate task ID error.
+
+#### Retries and reruns
+
+A task's own `retry` reruns it in the same directory, so it still sees the files written by earlier tasks.
+
+The whole `WorkingDirectory` reruns from `<id>_open`, because its directory is deleted when it ends, in these cases:
+
+- A `retry` set on the `WorkingDirectory`, on a task that contains it, or on the flow.
+- A restart or replay of the execution.
+- The loss of the worker during the run.
+
+After a rerun, the `outputFiles` output holds only the files the rerun matched. If the rerun matches none, the `WorkingDirectory` has no `outputFiles` output, even if an earlier run produced some.
+
+See the [WorkingDirectory task reference](/plugins/core/flow/io.kestra.plugin.core.flow.workingdirectory) for all properties.
 
 ### Pause
 
 `Pause` halts the execution until it is manually resumed or a timeout expires. Tasks declared after the `Pause` in the flow run once the execution resumes.
 
-To resume manually, open the **Gantt** tab on the execution, click the Pause task, select **Change status**, and choose **Mark as RUNNING**. You can also resume via the API: `POST /api/v1/executions/{executionId}/resume`.
+A paused execution can be resumed manually from the **Gantt** tab on the execution page, or via the API at `POST /api/v1/executions/{executionId}/resume`.
 
 ```yaml
 id: pause_for_approval
@@ -747,7 +905,7 @@ tasks:
     message: "Approved — continuing execution"
 ```
 
-Use `pauseDuration` to resume automatically after a fixed interval (ISO 8601 duration format). The `behavior` property controls what happens when that duration expires without a manual resume: `RESUME` continues (the default), `WARN` continues with a warning, `CANCEL` cancels the execution, or `FAIL` fails the task.
+`pauseDuration` resumes the execution automatically after a fixed interval (ISO 8601 duration format). The `behavior` property controls what happens when that duration expires without a manual resume: `RESUME` continues (the default), `WARN` continues with a warning, `CANCEL` cancels the execution, or `FAIL` fails the task.
 
 ```yaml
 tasks:
@@ -757,13 +915,13 @@ tasks:
     behavior: WARN
 ```
 
-Use `onResume` to collect structured input from the person approving the pause. Downstream tasks access those values via `{{ outputs.<pause_task_id>.onResume.<input_id> }}`.
+`inputs` accepts structured input from the person approving the pause. Downstream tasks access those values via `{{ outputs.<pause_task_id>.inputs.<input_id> }}`.
 
 ```yaml
 tasks:
   - id: wait_for_approval
     type: io.kestra.plugin.core.flow.Pause
-    onResume:
+    inputs:
       - id: approved
         description: Approve or reject
         type: BOOL
@@ -774,18 +932,18 @@ tasks:
 
   - id: log_decision
     type: io.kestra.plugin.core.log.Log
-    message: "Decision: {{ outputs.wait_for_approval.onResume.approved }} — {{ outputs.wait_for_approval.onResume.reason }}"
+    message: "Decision: {{ outputs.wait_for_approval.inputs.approved }} — {{ outputs.wait_for_approval.inputs.reason }}"
 ```
 
 For more details, refer to the [Pause Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.pause).
 
 ### DAG
 
-`DAG` lets you declare tasks and their `dependsOn` links; Kestra derives execution order and runs tasks in parallel as their dependencies are satisfied. Use it when your dependency graph cannot be expressed as a flat sequence or a single `Parallel` block — for example, when task C depends on both A and B, but A and B are independent.
+`DAG` lets you declare tasks and their `dependsOn` links; Kestra derives execution order and runs tasks in parallel as their dependencies are satisfied.
 
 Tasks with no `dependsOn` start immediately. The `concurrent` property caps how many tasks run at once (`0` = no limit, the default).
 
-Note: UI no-code forms are not available for DAG tasks — configure them in YAML or the code editor.
+Note: UI no-code forms are not available for DAG tasks; configure them in YAML or the code editor.
 
 ```yaml
 id: dag_flow
@@ -821,5 +979,7 @@ tasks:
 ```
 
 In this example, `task2` and `task3` run in parallel after `task1` completes, and `task4` starts once both finish.
+
+`DAG` handles a failed task the same way as [`Parallel`](#parallel). By default, it interrupts the other tasks that are still running and sets them to `FAILED`. Set `onChildFailure` to `CANCEL` to set them to `CANCELLED` instead, or to `CONTINUE` to let them finish.
 
 For more details, refer to the [DAG Task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.dag).

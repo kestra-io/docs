@@ -8,13 +8,15 @@ version: ">= 0.18.0"
 docId: kv
 ---
 
-The KV Store lets you persist and share key-value data across executions and flows — beyond what task outputs alone can carry.
+The KV Store lets you persist and share key-value data across executions and flows, beyond what task outputs alone can carry.
+
+For values scoped to a single flow execution, use [Variables](../../05.workflow-components/04.variables/index.md) instead. For sensitive values such as API keys or passwords, use [Secrets](../../06.concepts/04.secret/index.md). For a full comparison, see [Choosing where to store sensitive and shared values](../../14.best-practices/10.credentials-vs-secrets-vs-kv-store/index.md).
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/CNv_z-tnwnQ?si=69b0O0fxKESDnQs7" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
-Kestra's execution model is stateless by design — task runs are isolated and data moves between tasks via explicit outputs. The KV Store extends this with a namespace-scoped key-value layer for cases where you need to persist state across executions or share values between flows. Values are stored in Kestra's internal storage (your private cloud bucket); the database holds only metadata such as the key, TTL, and timestamps.
+Kestra's execution model is stateless by design: task runs are isolated and data moves between tasks via explicit outputs. The KV Store extends this with a namespace-scoped key-value layer for cases where you need to persist state across executions or share values between flows. Values are stored in Kestra's internal storage (your private cloud bucket); the database holds only metadata such as the key, TTL, and timestamps.
 
 ## Keys and values
 
@@ -36,33 +38,33 @@ Each KV pair can have a Time to Live (TTL) to automatically expire data that is 
 
 KV pairs are scoped to a namespace. Access them under **Namespaces → [namespace] → KV Store** or under **Tenant → KV Store** in the sidebar for a tenant-wide view.
 
-You can create and read KV pairs across namespaces as long as those namespaces are [allowed](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces).
+KV pairs are readable across namespaces by default. Restrict access with [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) on the namespace that holds them.
 
 ## Managing KV pairs
 
 KV pairs can be managed from the UI, in flows via tasks, through the REST API, via Terraform, or from the command line:
 
 1. **Kestra UI**: create, edit, and delete KV pairs directly (see [Namespace binding](#namespace-binding) for navigation paths).
-2. **Tasks in a flow**: use `io.kestra.plugin.core.kv.Set`, `Get`, and `Delete` tasks.
+2. **Tasks in a flow**: use [io.kestra.plugin.core.kv.Set](/plugins/core/kv/io.kestra.plugin.core.kv.set), [Get](/plugins/core/kv/io.kestra.plugin.core.kv.get), and [Delete](/plugins/core/kv/io.kestra.plugin.core.kv.delete) tasks.
 3. **REST API**: create, read, and delete KV pairs via the HTTP API.
 4. **Terraform**: use the `kestra_kv` resource.
 5. **Pebble function**: use `kv()` to retrieve a value inline in a flow expression.
 6. **GitHub Actions**: manage KV pairs in your CI/CD pipeline.
-7. **kestractl**: use `kestractl kv` to list, set, get, and delete from the command line. See the [kestractl docs](../../kestra-cli/kestractl/index.md) for setup.
+7. **kestractl**: use `kestractl kv` to list, set, get, and delete from the command line. See [kestractl installation](../../kestra-cli/kestractl/index.md#installation) for setup.
 
 ### Create a KV pair from the UI
 
-Open the **KV Store** tab and click **New Key-Value**. Enter a key name, select a type (string, number, boolean, datetime, date, duration, or JSON), and enter the value. Optionally set a TTL — choose a standard duration from the dropdown or select **Custom duration** to enter an ISO 8601 duration string. Click **Save**.
+The **KV Store** tab provides a **New Key-Value** form. Each pair requires a key name and a type (string, number, boolean, datetime, date, duration, or JSON). An optional TTL accepts a standard duration or a custom ISO 8601 duration string.
 
 ### Update, delete, and copy KV pairs
 
-Edit, delete, or copy any KV pair using the action buttons on the right. The copy option copies the [Pebble expression for the KV pair](#read-kv-pairs-with-pebble) (`{{ kv('YOUR_KEY') }}`) ready to paste into a flow.
+Action buttons on each row edit, delete, or copy the [Pebble expression for the KV pair](#read-kv-pairs-with-pebble) (`{{ kv('YOUR_KEY') }}`) ready to paste into a flow.
 
 ## KV tasks in flows
 
 ### Create a KV pair with the `Set` task
 
-Use `io.kestra.plugin.core.kv.Set` to create or update a KV pair from a flow:
+Use [io.kestra.plugin.core.kv.Set](/plugins/core/kv/io.kestra.plugin.core.kv.set) to create or update a KV pair from a flow:
 
 ```yaml
 id: add_kv_pair
@@ -107,7 +109,7 @@ Set `overwrite: false` to fail instead of silently replacing an existing value. 
 
 ### Read KV pairs with Pebble
 
-Use `{{ kv('YOUR_KEY') }}` to retrieve a value inline. The full signature is:
+`{{ kv('YOUR_KEY') }}` retrieves a value inline. The full signature is:
 
 ```
 {{ kv(key='your_key_name', namespace='your_namespace_name', errorOnMissing=false) }}
@@ -135,20 +137,20 @@ tasks:
     message: "{{ kv('my_key', 'kestra.engineering.myproject') }}"
 ```
 
-By default, referencing a missing key causes the task to fail. Set `errorOnMissing=false` to return `null` instead:
+By default, referencing a missing key causes the task to fail. `errorOnMissing=false` returns `null` instead:
 
 ```yaml
 id: read_non_existing_kv_pair
 namespace: company.team
 tasks:
   - id: log_key_from_another_namespace
-    type: io.kestra.plugin.core.debug.Return
-    format: "{{ kv('non_existing_key', errorOnMissing=false) }}"
+    type: io.kestra.plugin.core.log.Log
+    message: "{{ kv('non_existing_key', errorOnMissing=false) }}"
 ```
 
 ### Read KV pairs with the `Get` task
 
-The `Get` task produces a `value` output you can reference in downstream tasks — useful when you need to pass the same KV value to multiple steps:
+The `Get` task produces a `value` output referenceable in downstream tasks — suited to passing the same KV value to multiple steps:
 
 ```yaml
 id: get_kv_pair
@@ -168,7 +170,7 @@ tasks:
 
 ### Read and parse JSON-type values from KV pairs
 
-To parse JSON values in Kestra's templated expressions, wrap the `kv()` call in the `fromJson()` function: `"{{ fromJson(kv('your_json_key')).json_property }}"`.
+JSON values are parsed by wrapping the `kv()` call in `fromJson()`: `"{{ fromJson(kv('your_json_key')).json_property }}"`.
 
 This example sets a JSON KV pair and reads individual fields using `fromJson()`:
 ```yaml
@@ -209,7 +211,7 @@ tasks:
 
 ### Read keys by prefix with the `GetKeys` task
 
-Search for keys matching a prefix with `GetKeys`:
+`GetKeys` returns all keys matching a given prefix:
 
 ```yaml
 id: get_keys_by_prefix
@@ -254,7 +256,7 @@ tasks:
 
 ### Create a KV pair
 
-Use a `PUT` request to set a KV pair:
+A `PUT` request sets a KV pair:
 
 ```bash
 curl -X PUT -H "Content-Type: application/json" http://localhost:8080/api/v1/main/namespaces/company.team/kv/my_key -d '"Hello World"'
@@ -295,7 +297,7 @@ Returns `true` if the key existed and was deleted, `false` if it did not exist.
 
 ## Terraform
 
-Use the `kestra_kv` resource to create or update a KV pair:
+The `kestra_kv` resource creates or updates a KV pair:
 
 ```hcl
 resource "kestra_kv" "my_key" {
@@ -306,7 +308,7 @@ resource "kestra_kv" "my_key" {
 }
 ```
 
-Use the `kestra_kv` data source to read a KV pair:
+The `kestra_kv` data source reads a KV pair:
 
 ```hcl
 data "kestra_kv" "new" {
@@ -315,4 +317,20 @@ data "kestra_kv" "new" {
 }
 ```
 
-Run `terraform apply` to create, update, or delete KV pairs from your Terraform state.
+`terraform apply` creates, updates, or deletes KV pairs from your Terraform state.
+
+## Remote workers with dedicated storage
+
+:::alert{type="info"}
+This configuration applies to Enterprise Edition deployments where workers use dedicated storage, separate from the internal storage that the webserver and Worker Controller use.
+:::
+
+Workers with dedicated storage read and write KV values against their own bucket by default. Keys set on such a worker are visible across the deployment but their values are unreachable from anywhere else. Set `kestra.kv.worker-access: CONTROLLER` to route KV operations through the controller instead:
+
+```yaml
+kestra:
+  kv:
+    worker-access: CONTROLLER    # default: STORAGE
+```
+
+See [Dedicated-storage workers](../../configuration/06.enterprise-and-advanced/index.md#dedicated-storage-workers) for the full explanation, the equivalent settings for namespace files and managed plugin artifacts, and the property reference.

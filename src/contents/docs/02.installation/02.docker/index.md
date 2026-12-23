@@ -33,7 +33,11 @@ The `kestra/kestra:latest-slim` image ships without any plugins to keep the down
 :::
 
 :::alert{type="info"}
-The above command starts Kestra with an embedded H2 database. Storage files are stored on the `kestra_data` Docker volume, and the H2 database is persisted on the `kestra_db` Docker volume. For production-ready persistence with a PostgreSQL database and more configurability, follow the [Docker Compose installation](../03.docker-compose/index.md).
+**Behind a corporate proxy that inspects TLS traffic**, plugin installation fails with `PKIX path building failed`. Add your proxy's CA certificate as described in [Trust a custom CA](../../10.administrator-guide/custom-ca/index.md), and if the proxy must be set explicitly, see [HTTP tasks behind a forward proxy](../../configuration/04.plugins-and-execution/index.md#http-tasks-behind-a-forward-proxy).
+:::
+
+:::alert{type="info"}
+The above command starts Kestra with an embedded H2 database. Storage files are stored on the `kestra_data` Docker volume, and the H2 database is persisted on the `kestra_db` Docker volume. This setup is for evaluation and local flow development. For a persistent PostgreSQL database, use [Docker Compose](../03.docker-compose/index.md). For production, use [Kubernetes](../03.kubernetes/index.md) or a [virtual machine](../08.aws-ec2/index.md).
 :::
 
 :::alert{type="info"}
@@ -44,7 +48,7 @@ docker login registry.kestra.io --username $LICENSEID --password $FINGERPRINT
 ```
 
 Use `registry.kestra.io/docker/kestra-ee:latest` for the newest image, or pin a specific version such as `registry.kestra.io/docker/kestra-ee:v1.0`. Review the [Enterprise documentation](../../07.enterprise/index.mdx) and [configuration requirements](../../07.enterprise/05.instance/index.mdx) for additional setup guidance.
-Compare editions in [Open Source vs Enterprise](../../oss-vs-paid/index.md) if you are deciding between versions.
+Compare editions on the [pricing page](/pricing) if you are deciding between versions.
 :::
 
 ## Configuration
@@ -67,7 +71,7 @@ kestra:
     basic-auth:
       enabled: false
       username: "admin@kestra.io" # It must be a valid email address
-      password: kestra
+      password: Admin1234! # it must be at least 8 characters long with uppercase letter and a number
   repository:
     type: postgres
   storage:
@@ -117,7 +121,7 @@ kestra:
     basic-auth:
       enabled: false
       username: "admin@kestra.io" # it must be a valid email address
-      password: kestra
+      password: Admin1234! # it must be at least 8 characters long with uppercase letter and a number
   repository:
     type: postgres
   storage:
@@ -154,9 +158,9 @@ Two image variants are available:
 - `kestra/kestra:*`
 - `kestra/kestra:*-slim`
 
-Both variants are based on the [`eclipse-temurin:21-jre`](https://hub.docker.com/_/eclipse-temurin) Docker image.
+Both variants run on Ubuntu 24.04 with the [Eclipse Temurin](https://adoptium.net/temurin/) Java 25 runtime.
 
-The `kestra/kestra:*` images include all Kestra [plugins](/plugins) in their **latest versions**. The `kestra/kestra:*-slim` images do not bundle any plugins, which keeps them much smaller to download. When plugin auto-install is enabled (`KESTRA_PLUGINS_AUTO_INSTALL_ENABLED=true`), Kestra downloads and installs any missing plugin automatically the first time a flow uses it — so the `-slim` image stays fully usable.
+The `kestra/kestra:*` images include all Kestra [plugins](/plugins) in their **latest versions**. The `kestra/kestra:*-slim` images do not bundle any plugins, which keeps them much smaller to download. When plugin auto-install is enabled (`KESTRA_PLUGINS_AUTO_INSTALL_ENABLED=true` by default on a local server), Kestra downloads and installs any missing plugin automatically the first time a flow uses it — so the `-slim` image stays fully usable.
 
 :::alert{type="info"}
 The `*-slim` images were previously published under the `*-no-plugins` suffix. The `-no-plugins` tags are deprecated aliases of `-slim` and will be removed in a future release.
@@ -172,7 +176,7 @@ The following tags are available for each Docker image (append `-slim` to any im
 - `v<X.X.X>`: Immutable tag for an exact version (e.g., `v1.0.1`). Never changes; **best for locked-down production.**
 - `develop`: Nightly/continuous build from the `develop` branch. Unstable and not recommended for production, only for testing.
 
-The **default Kestra image** `kestra/kestra:latest` already includes **all plugins**. To use a lightweight version of Kestra without bundled plugins, add the suffix `-slim`. These images ship without plugins on purpose — they are a fraction of the size of the full image, and combined with plugin auto-install (`KESTRA_PLUGINS_AUTO_INSTALL_ENABLED=true`), missing plugins are fetched on demand when a flow needs them.
+The **default Kestra image** `kestra/kestra:latest` already includes **all plugins**. To use a lightweight version of Kestra without bundled plugins, add the suffix `-slim`. These images ship without plugins on purpose — they are a fraction of the size of the full image, and combined with plugin auto-install (`KESTRA_PLUGINS_AUTO_INSTALL_ENABLED=true` by default), missing plugins are fetched on demand when a flow needs them.
 
 ### Recommended images for production
 
@@ -225,17 +229,23 @@ RUN mkdir -p /app/plugins && \
 
 By default, the base Docker image `kestra/kestra:latest` contains all plugins (unless you use the `kestra/kestra:latest-slim` version). You can add specific plugins to the base image and build a custom image.
 
-The following `Dockerfile` creates an image from the base image and adds the `plugin-aws`, `storage-gcs` and `plugin-gcp` binaries using the command `kestra plugins install`:
+To add selected plugins to the slim image, [install `kestractl`](../../kestra-cli/kestractl/index.md#installation), download them with [`kestractl plugins download`](../../kestra-cli/kestractl/index.md#plugin-management), and copy them into a custom image:
+
+```bash
+kestractl plugins download --compatible-for <version> \
+  --plugins io.kestra.plugin:plugin-aws \
+  --plugins io.kestra.storage:storage-gcs \
+  --plugins io.kestra.plugin:plugin-gcp \
+  --plugins-dir ./plugins
+```
 
 ```dockerfile
-ARG IMAGE_TAG=latest-slim
-FROM kestra/kestra:$IMAGE_TAG
+FROM kestra/kestra:v<version>-slim
 
-RUN /app/kestra plugins install \
-  io.kestra.plugin:plugin-aws:LATEST \
-  io.kestra.storage:storage-gcs:LATEST \
-  io.kestra.plugin:plugin-gcp:LATEST
+COPY --chown=kestra:kestra plugins/ /app/plugins/
 ```
+
+Use the same Kestra version in the image tag and in `--compatible-for`. For Enterprise plugins from the Kestra registry, Docker Compose mounts, verification steps, and an alternative that runs `kestra plugins install` inside the image, see [Install Selected Plugins on a Slim Kestra Image](../../15.how-to-guides/slim-image-plugins/index.md).
 
 ### Add custom plugins to a Docker image
 
@@ -255,7 +265,7 @@ COPY /build/libs/*.jar /app/plugins
 If you would like to build custom plugins from a specific Git repository, you can use the following approach:
 
 ```dockerfile
-FROM openjdk:17-slim as stage-build
+FROM eclipse-temurin:25-jdk AS stage-build
 WORKDIR /
 USER root
 

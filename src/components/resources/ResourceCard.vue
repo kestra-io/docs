@@ -22,6 +22,9 @@
     import aiBg from "~/assets/landing/ai/desk-bkg-AI.webp?url"
     import infraBg from "~/assets/landing/infrastructure/desk-bkg-infra.webp?url"
     import businessBg from "~/assets/landing/business/desk-bkg-business.webp?url"
+    import orchestrationBg from "~/assets/landing/orchestration/desk-bkg-orchestration.webp?url"
+    import migrationBg from "~/assets/landing/migration/desk-bkg-migration.webp?url"
+    import whitepapersBg from "~/assets/landing/whitepapers/desk-bkg-whitepapers.webp?url"
 
     const props = defineProps<{
         resource: {
@@ -39,6 +42,9 @@
         ai: aiBg,
         infrastructure: infraBg,
         business: businessBg,
+        orchestration: orchestrationBg,
+        migration: migrationBg,
+        whitepapers: whitepapersBg,
     }
 
     const tagName = computed(() => tagLabel[props.resource.tag])
@@ -80,7 +86,8 @@
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
-            border-radius: 12px;
+            border: $block-border;
+            border-radius: 8px;
             overflow: hidden;
             background-size: cover;
             background-position: center;
@@ -90,7 +97,6 @@
             flex-direction: column;
             justify-content: space-between;
             align-items: flex-start;
-            transition: transform 0.3s ease;
 
             &::after {
                 content: "";
@@ -125,10 +131,6 @@
                 -webkit-box-orient: vertical;
                 overflow: hidden;
             }
-        }
-
-        &:hover .cover {
-            transform: translateY(-2px);
         }
 
         .tag {
@@ -168,6 +170,7 @@
             display: flex;
             flex-direction: column;
             gap: 0.35rem;
+            padding-top: 1rem;
 
             .meta {
                 color: var(--ks-content-tertiary);

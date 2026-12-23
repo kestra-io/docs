@@ -1,0 +1,11 @@
+- name: Patch Linux hosts
+  hosts: "{{ target_env | default('dev') }}"
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: Update packages
+      ansible.builtin.apt:
+        name: "{{ (packages | default('openssl')).split(',') | map('trim') | list }}"
+        state: latest
+        update_cache: true

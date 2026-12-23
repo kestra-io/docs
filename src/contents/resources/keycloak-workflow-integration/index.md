@@ -87,7 +87,7 @@ Every step in these workflows is logged, providing a comprehensive audit trail. 
 ### Beyond native: Why Kestra extends Keycloak's automation capabilities
 
 Keycloak's native workflows are a step in the right direction for internal automation. However, Kestra provides the enterprise-grade capabilities needed for true end-to-end process orchestration:
--   **Universal Connectivity:** With hundreds of plugins, Kestra connects Keycloak to your entire stack, from databases and data warehouses to cloud services and SaaS applications.
+-   **Universal Connectivity:** With {totalPlugins}+ plugins, Kestra connects Keycloak to your entire stack, from databases and data warehouses to cloud services and SaaS applications.
 -   **Language-Agnostic:** Tasks can be written in Python, Shell, SQL, Node.js, and more, allowing teams to use the best tool for the job.
 -   **Declarative & Governed:** All workflows are defined in YAML, enabling GitOps practices and ensuring that every change is reviewed and versioned. For user synchronization, Kestra offers robust solutions for [Keycloak SCIM provisioning](/docs/enterprise/auth/scim/keycloak).
 
@@ -211,9 +211,7 @@ triggers:
   - id: keycloak_register_event
     type: io.kestra.plugin.core.trigger.Webhook
     key: "{{ secret('KEYCLOAK_WEBHOOK_KEY') }}"
-    conditions:
-      - type: io.kestra.plugin.core.condition.Expression
-        expression: "{{ trigger.body.type == 'REGISTER' }}"
+    when: "{{ trigger.body.type == 'REGISTER' }}"
 ```
 This illustrates the declarative, event-driven nature of orchestration. Because the flow runs in Kestra, any step that needs logic beyond a simple notification — approval gates, conditional branching, or calls back to the Keycloak Admin API — can be added to the very same workflow.
 
@@ -248,10 +246,10 @@ This integration provides the flexibility to build powerful, automated processes
 
 The "everything-as-code" approach that Kestra brings to Keycloak integration delivers significant efficiency gains. Platform teams can build reusable, version-controlled components for common IAM tasks, reducing duplication and ensuring consistency. This model allowed a Fortune 500 mining company to reduce its infrastructure provisioning time from six months to just six days.
 
-This declarative model is a core principle of [Infrastructure as Code](/resources/infrastructure/what-is-infrastructure-as-code), and applying it to identity management brings a new level of rigor and scalability. It's a key reason why modern [software providers](/use-cases/software-providers) are embedding orchestration directly into their products.
+This declarative model is a core principle of [Infrastructure as Code](/resources/infrastructure/everything-as-code), and applying it to identity management brings a new level of rigor and scalability. It's a key reason why modern [software providers](/use-cases/software-providers) are embedding orchestration directly into their products.
 
 ### Ensuring compliance and auditing across all Keycloak-driven workflows
 
 With Kestra, every action taken—whether it's creating a user in Keycloak, assigning a role, or deprovisioning access—is part of an auditable, version-controlled workflow. This provides a single source of truth for compliance, making it easy to answer questions like "Who granted this permission?" and "What process was followed to offboard this user?".
 
-This level of transparency and control is essential for modern enterprises. As Kestra continues to evolve as the [orchestration control plane for the AI era](/blogs/kestra-series-a), integrating foundational systems like Keycloak becomes even more critical. Whether you're starting with the powerful [open-source edition or scaling with Enterprise](/docs/oss-vs-paid), Kestra provides the robust, declarative platform needed to fully automate and secure your identity workflows.
+This level of transparency and control is essential for modern enterprises. As Kestra continues to evolve as the [orchestration control plane for the AI era](/blogs/kestra-series-a), integrating foundational systems like Keycloak becomes even more critical. Whether you're starting with the powerful [open-source edition or scaling with Enterprise](/pricing), Kestra provides the robust, declarative platform needed to fully automate and secure your identity workflows.

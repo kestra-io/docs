@@ -6,7 +6,7 @@ icon: /src/contents/docs/icons/best-practices.svg
 description: Best practices for using the Loop task in Kestra — output collection, concurrency, map-reduce patterns, error handling, large-file processing, and subflow isolation.
 ---
 
-Use `Loop` for all iteration needs in Kestra.
+Use [Loop](/plugins/core/flow/io.kestra.plugin.core.flow.loop) for all iteration needs in Kestra.
 
 ## Choose the right iteration pattern
 
@@ -39,7 +39,7 @@ tasks:
         message: "region={{ item.value }} index={{ item.index }}"
 ```
 
-When iterating over JSON objects, `item.value` is a JSON string. Use `fromJson(item.value).field` to access properties — `item.value.field` does not work.
+When iterating over JSON objects, set `parseValues: true` so that `item.value` is a map and you can read fields with `item.value.field`. Without it, `item.value` is a JSON string and every expression needs `fromJson(item.value).field`.
 
 ```yaml
 tasks:
@@ -48,24 +48,27 @@ tasks:
     values:
       - {"id": 101, "email": "a@example.com"}
       - {"id": 102, "email": "b@example.com"}
+    parseValues: true
     tasks:
       - id: log
         type: io.kestra.plugin.core.log.Log
-        message: "User {{ fromJson(item.value).id }} -> {{ fromJson(item.value).email }}"
+        message: "User {{ item.value.id }} -> {{ item.value.email }}"
 ```
+
+Only JSON objects are parsed. Arrays, numbers, and plain strings stay strings. For the full behavior, see [Read object fields with `parseValues`](../../05.workflow-components/01.tasks/00.flowable-tasks/index.md#read-object-fields-with-parsevalues).
 
 ## Expose outputs explicitly
 
 Task outputs inside a loop are not visible outside it by default. Declare an `outputs:` block on the Loop task to surface values. Choose `fetchType` based on data volume:
 
-- `AUTO` — default, switches automatically based on whether `values` is a URI
-- `FETCH` — collects all iteration results inline (suitable for small iteration counts)
-- `STORE` — writes results to internal storage and exposes a URI (preferred for large iteration counts)
+- `AUTO`: default, switches automatically based on whether `values` is a URI
+- `FETCH`: collects all iteration results inline (suitable for small iteration counts)
+- `STORE`: writes each iteration's outputs to an ION file in internal storage and keeps only its `uri` (preferred for large iteration counts). `loopOutputs()` cannot read declared output IDs in this mode.
 
 After the loop:
-- `outputs.<loop_id>.outputs` is a list of per-iteration results
-- `outputs.<loop_id>.outputs[n].outputs.<output_id>` accesses a specific iteration by index
-- `loopOutputs(outputs.<loop_id>.outputs, '<output_id>')` extracts one field across all iterations as a flat list
+- `outputs.<loop_id>.outputs` is a list of per-iteration results, in the order the iterations finished
+- `item.iteration` on each entry identifies the iteration; filter on it to read a specific iteration, because `outputs[n]` is the nth iteration to finish
+- `loopOutputs(outputs.<loop_id>.outputs, '<output_id>')` extracts one field across all iterations as a flat list, also in completion order
 
 ### Example: collect outputs and read them downstream
 
@@ -85,15 +88,16 @@ tasks:
         value: "landing-{{ item.value }}"
       - id: message
         type: STRING
-        value: "{{ outputs.build_message.value }}"
+        value: "{{ outputs.build_message.values.result }}"
     tasks:
       - id: build_message
-        type: io.kestra.plugin.core.debug.Return
-        format: "Load {{ item.value }} into landing-{{ item.value }}"
+        type: io.kestra.plugin.core.output.OutputValues
+        values:
+          result: "Load {{ item.value }} into landing-{{ item.value }}"
 
   - id: log_first
     type: io.kestra.plugin.core.log.Log
-    message: "{{ outputs.enrich_regions.outputs[0].outputs.message }}"
+    message: "{{ outputs.enrich_regions.outputs | jq('.[] | select(.item.iteration == 0) | .outputs.message') | first }}"
 
   - id: log_all
     type: io.kestra.plugin.core.log.Log
@@ -104,9 +108,11 @@ Inside the loop, sibling task outputs are accessed with plain `outputs.task_id.a
 
 ## Use `concurrencyLimit` deliberately
 
-- `1` (default) — sequential execution
-- A positive integer — bounded parallelism; prefer this for heavy workloads
-- `0` — unlimited; all iterations run simultaneously; avoid for large datasets unless you understand the resource implications
+- `0` (default): unlimited; all iterations run simultaneously and workers regulate actual throughput
+- A positive integer: bounded parallelism; set this for heavy workloads to avoid overwhelming workers
+- `1`: sequential execution; use when order matters or resources are constrained
+
+Any value set on the task or via a [policy](../../07.enterprise/02.governance/policies/index.md) takes precedence over the default.
 
 ## Process large files with Split and Loop
 
@@ -129,11 +135,12 @@ tasks:
     outputs:
       - id: result_uri
         type: STRING
-        value: "{{ outputs.process.value }}"
+        value: "{{ outputs.process.values.result }}"
     tasks:
       - id: process
-        type: io.kestra.plugin.core.debug.Return
-        format: "processed chunk {{ item.index }}: {{ item.value }}"
+        type: io.kestra.plugin.core.output.OutputValues
+        values:
+          result: "processed chunk {{ item.index }}: {{ item.value }}"
 
   - id: summary
     type: io.kestra.plugin.core.log.Log
@@ -222,7 +229,7 @@ tasks:
 Key points:
 
 - The Loop output declares type `STRING` even though the value is a file URI. `loopOutputs()` extracts strings, and `Concat` accepts a list of URI strings.
-- `fetchType: FETCH` keeps the per-iteration output objects in memory so `loopOutputs()` can read them immediately after the loop. Use `STORE` instead if you have hundreds of iterations.
+- `fetchType: FETCH` keeps the per-iteration output objects in memory so `loopOutputs()` can read them immediately after the loop. Keep `FETCH` for this pattern: with `STORE`, each iteration's outputs are replaced by a file `uri`, and `loopOutputs()` returns `null` for `data`.
 - The final `reduce` task re-aggregates because the same key (e.g. a customer) may appear in multiple chunks. The two-pass structure — per-chunk aggregate then cross-chunk reduce — is the canonical map-reduce pattern.
 
 ## Handle per-iteration failures
@@ -251,6 +258,34 @@ tasks:
         type: io.kestra.plugin.core.log.Log
         message: "Loop finished (with or without failures)"
 ```
+
+## Stop the loop early with `breakWhen`
+
+Set `breakWhen` to stop starting new iterations once a condition holds. Kestra evaluates the expression after each iteration finishes and counts the remaining iterations as `SKIPPED`. The following example stops at the first failed iteration:
+
+```yaml
+tasks:
+  - id: loop
+    type: io.kestra.plugin.core.flow.Loop
+    concurrencyLimit: 1
+    values: ["ok", "fail", "ok", "ok"]
+    transmitFailed: false
+    breakWhen: "{{ iteration.state == 'FAILED' }}"
+    tasks:
+      - id: maybe_fail
+        type: io.kestra.plugin.core.flow.If
+        condition: '{{ item.value == "fail" }}'
+        then:
+          - id: do_fail
+            type: io.kestra.plugin.core.execution.Fail
+```
+
+Two settings make this work:
+
+- `concurrencyLimit: 1`: Kestra checks `breakWhen` only while some iterations have not started yet. With the default `0`, every iteration starts at once and `breakWhen` has no effect.
+- `transmitFailed: false`: with the default `true`, the first failed iteration fails the loop before Kestra evaluates `breakWhen`.
+
+For the full list of variables available in `breakWhen`, see [Stop early with `breakWhen`](../../05.workflow-components/01.tasks/00.flowable-tasks/index.md#stop-early-with-breakwhen).
 
 ## Use Loop + Subflow for isolated per-batch execution
 
@@ -295,21 +330,24 @@ tasks:
 
 | Task | Role | When to reach for it |
 |---|---|---|
-| `io.kestra.plugin.core.storage.Split` | Batching | Split a single file into chunk URIs by `rows`, `bytes`, `partitions`, or `separator`. Feeds `Loop.values` for map-reduce. |
-| `io.kestra.plugin.core.storage.Concat` | Stitching | Concatenate per-iteration output files into one before a reduce step. |
-| `io.kestra.plugin.transform.Aggregate` | Reduce | Group records by one or more keys with `count()`, `sum()`, `max()`, and more. The reduce side of map-reduce. |
-| `io.kestra.plugin.transform.Filter` | Predicate | Keep only rows where a boolean expression holds. |
-| `io.kestra.plugin.transform.Map` | Project | Per-record rename, drop, or compute fields — SQL `SELECT`-style. |
-| `io.kestra.plugin.transform.Unnest` | Explode | Flatten an array field into one row per element, carrying sibling fields through. |
-| `io.kestra.plugin.core.flow.Subflow` | Isolate | Spawn a separate execution per iteration — own retries, own logs, own failure state. |
-| `io.kestra.plugin.core.flow.Parallel` | Fan-out | Run independent task groups concurrently inside a single iteration. |
+| [io.kestra.plugin.core.storage.Split](/plugins/core/storage/io.kestra.plugin.core.storage.split) | Batching | Split a single file into chunk URIs by `rows`, `bytes`, `partitions`, or `separator`. Feeds `Loop.values` for map-reduce. |
+| [io.kestra.plugin.core.storage.Concat](/plugins/core/storage/io.kestra.plugin.core.storage.concat) | Stitching | Concatenate per-iteration output files into one before a reduce step. |
+| [io.kestra.plugin.transform.Aggregate](/plugins/plugin-transform-records/io.kestra.plugin.transform.aggregate) | Reduce | Group records by one or more keys with `count()`, `sum()`, `max()`, and more. The reduce side of map-reduce. |
+| [io.kestra.plugin.transform.Filter](/plugins/plugin-transform-records/io.kestra.plugin.transform.filter) | Predicate | Keep only rows where a boolean expression holds. |
+| [io.kestra.plugin.transform.Map](/plugins/plugin-transform-records/io.kestra.plugin.transform.map) | Project | Per-record rename, drop, or compute fields — SQL `SELECT`-style. |
+| [io.kestra.plugin.transform.Unnest](/plugins/plugin-transform-records/io.kestra.plugin.transform.unnest) | Explode | Flatten an array field into one row per element, carrying sibling fields through. |
+| [io.kestra.plugin.core.flow.Subflow](/plugins/core/flow/io.kestra.plugin.core.flow.subflow) | Isolate | Spawn a separate execution per iteration — own retries, own logs, own failure state. |
+| [io.kestra.plugin.core.flow.Parallel](/plugins/core/flow/io.kestra.plugin.core.flow.parallel) | Fan-out | Run independent task groups concurrently inside a single iteration. |
 
 ## Common mistakes to avoid
 
 - Do not use `taskrun.value` or `taskrun.iteration` — use `item.value` and `item.index`.
-- Do not access `item.value.field` directly on object values — use `fromJson(item.value).field`.
+- Do not access `item.value.field` on object values unless the Loop sets `parseValues: true`. Without it, use `fromJson(item.value).field`.
+- Do not keep `fromJson(item.value)` after you set `parseValues: true`. `fromJson()` fails on a map.
 - Do not expect loop outputs to be visible downstream without declaring an `outputs:` block.
+- Do not expect duplicate list values to run twice. Kestra drops duplicate elements from a list or JSON array.
+- Do not use `breakWhen` with the default `concurrencyLimit: 0`. Every iteration starts at once, so the condition never stops anything.
 - Do not use `outputs.task_id[item.value]` inside a loop — sibling outputs are accessed with plain `outputs.task_id.attribute`.
-- Do not set `concurrencyLimit: 0` on very large datasets without considering memory and worker capacity.
+- For very large datasets, set an explicit `concurrencyLimit` to cap parallelism. The default unlimited behavior can overwhelm workers if iterations are resource-intensive.
 
 For more details, see the [Loop task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.loop) and the [Flowable Tasks reference](../../05.workflow-components/01.tasks/00.flowable-tasks/index.md#loop).

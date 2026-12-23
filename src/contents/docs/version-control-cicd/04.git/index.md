@@ -45,7 +45,7 @@ Here's how it works:
 - Modify files in Git whenever you need to change a flow or namespace file.
 - The sync flow applies those changes, overwriting any conflicting UI edits with the Git version.
 
-This pattern suits teams that treat Git as the single source of truth and prefer not to edit flows or namespace files in the UI. No CI/CD pipeline is required, so it's ideal if you already follow GitOps practices or come from a Kubernetes background.
+This pattern suits teams that treat Git as the single source of truth and prefer not to edit flows or namespace files in the UI. No CI/CD pipeline is required, so it's ideal if you already follow GitOps practices or come from a Kubernetes background. For a step-by-step setup, see [Sync from Git](./02.sync-from-git/index.md).
 
 Here is an example sync flow to declaratively apply changes from Git to Kestra:
 
@@ -78,7 +78,6 @@ You can also sync namespace files with the example below:
 id: sync_from_git
 namespace: company.ops
 
-
 tasks:
   - id: git
     type: io.kestra.plugin.git.SyncNamespaceFiles
@@ -89,6 +88,10 @@ tasks:
     username: git_username
     password: "{{ secret('GITHUB_ACCESS_TOKEN') }}"
 ```
+
+On Enterprise Edition, if the target `namespace` does not exist, `SyncNamespaceFiles` creates it automatically before writing any files. The task needs credentials to do this: configure task-level `auth` or instance-level `kestra.tasks.sdk.authentication.*` (see [SDK authentication](../../11.migration-guide/v2.0.0/sdk-authentication/index.md)). Without credentials, the task logs a warning and continues, but the namespace will not appear in the UI until it is created manually. On OSS, namespaces have no create API and this behavior is not available.
+
+Use `namespaceDirectory` to control where files land inside the namespace independently of `gitDirectory`. For example, `gitDirectory: scripts` paired with `namespaceDirectory: /shared-scripts` reads from the `scripts/` folder in the repo and writes into the `shared-scripts` folder in the namespace. When `delete: true` is set, only files under the `namespaceDirectory` prefix are eligible for deletion; files elsewhere in the namespace are not touched. `PushNamespaceFiles` accepts the same property and strips the prefix from the Git path, so a sync-then-push round-trip produces an empty diff.
 
 You can also trigger this flow with a [GitHub webhook](../../05.workflow-components/07.triggers/03.webhook-trigger/index.md) whenever changes land in Git:
 
@@ -114,7 +117,7 @@ triggers:
 The webhook key authenticates requests and prevents unauthorized access. For the flow above, paste the following URL into your repository’s **Webhooks** settings:
 
 ```bash
-http://your_kestra_host:8080/api/v1/<your_tenant>/executions/webhook/prod/sync_from_git/your_secret_key
+http://your_kestra_host:8080/api/v1/<your_tenant>/executions/webhook/company.ops/sync_from_git/your_secret_key
 ```
 
 ![github_webhook](./github_webhook.png)
@@ -154,7 +157,7 @@ tasks:
 triggers:
   - id: schedule
     type: io.kestra.plugin.core.trigger.Schedule
-    cron: "* */1 * * *" # every hour
+    cron: "0 * * * *" # every hour
 ```
 
 Example flow for pushing namespace files:
@@ -182,7 +185,7 @@ triggers:
     cron: "*/15 * * * *"
 ```
 
-Use this pattern to push to a feature branch and open a pull request for review.
+Use this pattern to push to a feature branch and open a pull request for review. For a step-by-step setup, see [Push to Git](./01.push-to-git/index.md).
 
 ## Git Clone
 
@@ -195,24 +198,53 @@ The [Git Clone](/plugins/plugin-git/io.kestra.plugin.git.clone) pattern clones a
 
 Both [Git TenantSync](/plugins/plugin-git/io.kestra.plugin.git.tenantsync) and [Git NamespaceSync](/plugins/plugin-git/io.kestra.plugin.git.namespacesync) give you full control over synchronizing Kestra objects with your Git repository.
 
-- **`TenantSync`** – synchronizes **all namespaces** in a tenant, including flows, files, apps, tests, dashboards, and custom blueprints.
+- **`TenantSync`** – synchronizes **all namespaces** in a tenant. Always syncs flows and namespace files. In Enterprise Edition, also syncs apps, unit tests, reusable input sets, custom blueprints, and dashboards.
   - Requires `kestraUrl` and `auth` so the task can call Kestra's API with tenant-wide RBAC.
   - Useful when you need to back up the entire tenant to Git and promote environments through pull requests.
   - When `sourceOfTruth: GIT`, namespaces discovered in Git that have content are created automatically.
 
-- **`NamespaceSync`** – synchronizes flows and namespace files within a **single namespace** with your Git repository. In Enterprise Edition, also syncs apps and unit tests.
+- **`NamespaceSync`** – synchronizes flows and namespace files within a **single namespace** with your Git repository. In Enterprise Edition, also syncs apps, unit tests, and reusable input sets.
   - Requires the `namespace` property but not `kestraUrl` or `auth`; it relies on namespace-level RBAC and can be run by any user with sufficient permissions.
   - Ideal for teams that sync one namespace per repository, allowing owners to manage their own syncs.
   - The flow running this task does not need to live in the namespace being synced — a flow in `company.ops` can sync `company.team`.
   - **Namespace creation**: When `sourceOfTruth: GIT`, the target namespace is created automatically if it does not exist — in both OSS and Enterprise Edition. When `sourceOfTruth: KESTRA`, the namespace must already exist.
 
-Both plugins support:
+- **`SyncNamespaceFiles`** – syncs namespace files only (not flows, apps, or tests). Unlike `NamespaceSync`, it does not require `kestraUrl` or `auth` for the sync itself, but namespace creation on EE requires credentials. Set task-level `auth` or instance-level `kestra.tasks.sdk.authentication.*`. Without credentials, a missing namespace is not created and files remain invisible in the UI. On OSS, namespace creation is not available; files still sync to storage.
+
+`TenantSync` and `NamespaceSync` both support:
 - `sourceOfTruth` (`GIT` or `KESTRA`) to define the update strategy.
+- `sourceOfTruthOverrides` to override the sync direction per resource kind. In OSS, exposes `flows` and `namespaceFiles`. In Enterprise Edition, `NamespaceSync` also exposes `apps`, `unitTests`, and `reusableInputs`; `TenantSync` additionally exposes `blueprints` and `dashboards` (which have no namespace and can only be synced at the tenant level). Any field left unset falls back to `sourceOfTruth`.
 - `whenMissingInSource` with options `DELETE`, `KEEP`, or `FAIL` to control how missing objects should be handled.
 - An **opinionated folder structure** for flows, apps, dashboards, tests, and files with one folder per namespace (see [Git directory structure](#git-directory-structure) below).
-- `protectedNamespaces` to ensure your Kestra objects from critical namespaces (such as `system`) are not accidentally deleted when `sourceOfTruth` is `GIT`.
+- `protectedNamespaces` to ensure your Kestra objects from critical namespaces (such as `system`) are not accidentally deleted, regardless of which direction `sourceOfTruth` is set.
 - Validation rules requiring explicit Git `branch` and optional `gitDirectory`.
 - Options like `dryRun` and `onInvalidSyntax` for safe rollouts and error handling.
+
+### Mixed source of truth
+
+Use `sourceOfTruthOverrides` when flows and namespace files have different owners. A common pattern is to treat Kestra as the source of truth for flows (authored in the UI) while treating Git as the source of truth for namespace files (code checked into the repo):
+
+```yaml
+tasks:
+  - id: sync
+    type: io.kestra.plugin.git.NamespaceSync
+    namespace: company.team
+    sourceOfTruth: KESTRA          # flows: Kestra -> Git
+    sourceOfTruthOverrides:
+      namespaceFiles: GIT          # namespace files: Git -> Kestra
+    whenMissingInSource: KEEP
+    url: https://github.com/org/repo
+    branch: main
+```
+
+`whenMissingInSource` is a single global setting, but "missing in source" means different things depending on which direction each kind syncs:
+
+| Resource kind | Source of truth | `KEEP` holds... |
+|---|---|---|
+| Namespace files | Git | Files in Kestra that are absent from Git |
+| Flows | Kestra | Flows in Git that are absent from Kestra |
+
+`protectedNamespaces` still guards every deletion regardless of direction.
 
 Example usage of the `TenantSync` task:
 
@@ -261,10 +293,11 @@ Both `TenantSync` and `NamespaceSync` expect a specific folder structure inside 
 | --- | --- |
 | Flows | `<namespace>/flows/<flowId>.yaml` |
 | Namespace files | `<namespace>/files/<path>` |
-| Apps | `<namespace>/apps/<appId>.yaml` |
-| Unit tests | `<namespace>/tests/<testId>.yaml` |
-| Dashboards | `_global/dashboards/<dashboardId>.yaml` |
-| Custom blueprints | `_global/blueprints/<blueprintId>.yaml` |
+| Apps (EE only) | `<namespace>/apps/<appId>.yaml` |
+| Unit tests (EE only) | `<namespace>/tests/<testId>.yaml` |
+| Reusable input sets (EE only) | `<namespace>/reusable-inputs/<id>.yaml` |
+| Dashboards (EE only) | `_global/dashboards/<dashboardId>.yaml` |
+| Custom blueprints (EE only) | `_global/blueprints/<blueprintId>.yaml` |
 
 | `gitDirectory` | Namespace | Expected Git path |
 | --- | --- | --- |
@@ -276,12 +309,12 @@ A dotted namespace such as `company.team` maps to a folder **literally named `co
 
 #### How resource identity works
 
-**The filename stem is the resource ID.** For flows, apps, unit tests, and dashboards the part of the filename before `.yaml` is used as the object's ID during sync — not the `id` field written inside the YAML. Custom blueprints are an exception: the sync reads the `id` field from the YAML content and falls back to the filename stem only when the field is absent. Namespace files use their full relative path under `<namespace>/files/` as the file path identity.
+**The filename stem is the resource ID.** For flows, unit tests, reusable input sets, and dashboards the part of the filename before `.yaml` is used as the object's ID during sync — not the `id` field written inside the YAML. Apps and custom blueprints are exceptions. `TenantSync` identifies an app by the `namespace` and `id` written inside the YAML, so the filename does not affect matching. Blueprint sync reads the `id` field from the YAML content and falls back to the filename stem only when the field is absent. Namespace files use their full relative path under `<namespace>/files/` as the file path identity.
 
 This has an important consequence: **the filename must match the `id` inside the YAML**. When Kestra pushes objects from the UI to Git (for example with `sourceOfTruth: KESTRA`), it generates filenames from the object's ID automatically. If you later rename a file in Git, the sync treats the old filename as a deleted object and the new filename as a new object. When it tries to create the new object, Kestra rejects it because a resource with that ID already exists in the instance — resulting in an error like:
 
 ```
-Invalid entity: App already exists for id 'solutions_ai_search_annual_report'
+Invalid entity: Flow already exists for id 'solutions_ai_search_annual_report'
 ```
 
 To avoid this error, keep filenames in sync with the `id` field inside each YAML. If you need to rename a file, also update the `id` inside the YAML at the same time.
@@ -376,3 +409,30 @@ triggers:
 ```
 
 Dashboards are not attached to a namespace, so [SyncDashboards](/plugins/plugin-ee-git/io.kestra.plugin.ee.git.syncdashboards) has no namespace scoping and operates across all dashboards in the tenant.
+
+## Git SyncReusableInputs and PushReusableInputs
+
+These tasks are available in Enterprise Edition and Cloud only.
+
+<!-- TODO(runtime test): verified from plugin-ee-git#207 source (SyncReusableInputs, PushReusableInputs, NamespaceSync, TenantSync); test once the plugin-ee-git release after v2.5.7 is out, then remove this marker. -->
+[SyncReusableInputs](/plugins/plugin-ee-git/io.kestra.plugin.ee.git.syncreusableinputs) and [PushReusableInputs](/plugins/plugin-ee-git/io.kestra.plugin.ee.git.pushreusableinputs) sync the [reusable input sets](../../05.workflow-components/22.reusable-inputs/index.md) of one namespace with Git, so you can promote them with the flows that reference them. Both tasks require `namespace` and read or write one `<id>.yaml` file per set under `gitDirectory`, which defaults to `_reusable_inputs`. Sets inherited from a parent namespace are skipped.
+
+```yaml
+id: sync_reusable_inputs
+namespace: company.ops
+tasks:
+  - id: git
+    type: io.kestra.plugin.ee.git.SyncReusableInputs
+    namespace: company.team
+    url: https://github.com/my-org/company-team
+    branch: main
+    username: git_username
+    password: "{{ secret('GITHUB_ACCESS_TOKEN') }}"
+    auth:
+      apiToken: "{{ secret('KESTRA_API_TOKEN') }}"
+    dryRun: true
+```
+
+:::alert{type="warning"}
+Kestra doesn't check whether flows still use a set before deleting it. When a sync deletes a set, with `delete: true` or with `whenMissingInSource: DELETE` on `NamespaceSync` or `TenantSync`, flows that reference it fail on their next save or execution. Review the `dryRun` diff first.
+:::

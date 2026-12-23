@@ -73,7 +73,7 @@ Tools like the [Kestra Kubernetes Operator](https://kestra.io/docs/version-contr
 
 ### Using Kestra to deploy and manage Kubernetes
 
-Kestra excels at orchestrating the entire application lifecycle on Kubernetes, from infrastructure provisioning to application deployment and day-2 operations. It acts as a central control plane that can coordinate all the necessary tools.
+Kestra excels at orchestrating the entire application lifecycle on Kubernetes, from infrastructure provisioning to application deployment and [day-2 operations](/resources/infrastructure/day-2-operations). It acts as a central control plane that can coordinate all the necessary tools.
 
 For example, a Kestra workflow can:
 1.  **Provision Infrastructure:** Use the [Terraform plugin](https://kestra.io/orchestration/terraform) to create a GKE, EKS, or AKS cluster.
@@ -130,9 +130,9 @@ Yes, Kubernetes is more relevant than ever in 2026. With cloud-native adoption r
 
 ### Managing complex Kubernetes workflows with AI-powered orchestration
 
-As Kubernetes environments grow, managing their complexity becomes a significant challenge. AI-powered orchestration tools like Kestra are emerging to address this. Kestra's [AI Copilot](https://kestra.io/docs/ai-tools/ai-copilot) can generate workflow YAML from natural language prompts, drastically reducing the time it takes to create deployment and management pipelines.
+As Kubernetes environments grow, managing their complexity becomes a significant challenge. AI-powered orchestration tools like Kestra are emerging to address this. Kestra's [AI Copilot](https://kestra.io/docs/develop-with-ai/ai-copilot) can generate workflow YAML from natural language prompts, drastically reducing the time it takes to create deployment and management pipelines.
 
-Furthermore, [Kestra's AI agents](https://kestra.io/docs/ai-tools/ai-agents) can be used to build self-healing and automated remediation systems. For instance, an agent can monitor cluster events, detect anomalies like repeated pod crashes, analyze the logs to diagnose the root cause, and execute a corrective action, such as rolling back a faulty deployment or scaling a service. This level of automation, demonstrated in blueprints like the [Kubernetes AI-powered incident monitor](https://kestra.io/blueprints/k8s-ai-incident-monitor), transforms operations from reactive to proactive.
+Furthermore, [Kestra's AI agents](https://kestra.io/docs/ai-orchestration/ai-agents) can be used to build self-healing and automated remediation systems. For instance, an agent can monitor cluster events, detect anomalies like repeated pod crashes, analyze the logs to diagnose the root cause, and execute a corrective action, such as rolling back a faulty deployment or scaling a service. This level of automation, demonstrated in blueprints like the [Kubernetes AI-powered incident monitor](https://kestra.io/blueprints/k8s-ai-incident-monitor), transforms operations from reactive to proactive.
 
 ### What is Argo CD and Argo Workflows on Kubernetes?
 
@@ -159,4 +159,4 @@ Mastering Kubernetes workflows requires a control plane that is as flexible and 
 
 From provisioning clusters with Terraform to deploying applications with `kubectl` and managing complex data pipelines that feed your microservices, Kestra connects all the dots. Its rich plugin ecosystem, enterprise-grade governance features, and innovative AI capabilities provide a comprehensive solution for taming Kubernetes complexity. By treating all your workflows as code, Kestra brings the best practices of GitOps and infrastructure-as-code to your entire stack.
 
-Explore Kestra's [powerful features](https://kestra.io/features) and see how it can serve as the central nervous system for your [infrastructure automation](https://kestra.io/infra-automation). To learn more about our design philosophy, read about [why we built Kestra](https://kestra.io/docs/why-kestra) and browse our [infrastructure resources](https://kestra.io/resources/infrastructure).
+Explore Kestra's [powerful features](https://kestra.io/features) and see how it can serve as the central nervous system for your [infrastructure automation](https://kestra.io/infra-automation). To learn more about our design philosophy, read about [why we built Kestra](https://kestra.io/overview) and browse our [infrastructure resources](https://kestra.io/resources/infrastructure).

@@ -3,6 +3,10 @@ import {
     VERSIONED_DOCS_PATH,
     apiDocPath,
     buildDocTree,
+    childCardTargetKey,
+    repointAbsoluteDocHref,
+    versionedChildCardLinks,
+    versionedDocComponents,
     currentDocKey,
     docChildHref,
     docVersionLabels,
@@ -16,7 +20,10 @@ import {
     isVersionedAssetRef,
     resolveRelativeAssetRef,
     resolveVersionedDocLink,
+    versionedDocLinkResolver,
     versionedAssetUrl,
+    versionedSpecHref,
+    versionedSpecSourceUrl,
     decideVersionedRoute,
     docsLatestVersion,
     docsVersionFromPath,
@@ -231,6 +238,16 @@ describe("resolveVersionedDocLink", () => {
         expect(
             resolveVersionedDocLink("1.0", "tutorial", "../expressions/index.md#syntax"),
         ).toBe("/docs/1.0/expressions#syntax")
+    })
+
+    it("strips .mdx like .md", () => {
+        expect(
+            resolveVersionedDocLink(
+                "1.3",
+                "workflow-components/concurrency",
+                "../07.triggers/index.mdx#locked-triggers",
+            ),
+        ).toBe("/docs/1.3/workflow-components/triggers#locked-triggers")
     })
 
     it("clamps .. at the docs root", () => {
@@ -675,6 +692,30 @@ describe("isAssetShapedDocPath", () => {
     })
 })
 
+describe("versionedDocLinkResolver", () => {
+    const resolve = versionedDocLinkResolver("1.3", "tutorial/fundamentals", "https://api.kestra.io/v1")
+
+    it("re-roots page links under the version, absolute, keeping anchors", () => {
+        expect(resolve("../../01.quickstart/index.md")).toBe("https://kestra.io/docs/1.3/quickstart")
+        expect(resolve("../02.inputs/index.md#x")).toBe("https://kestra.io/docs/1.3/tutorial/inputs#x")
+        expect(resolve("./index.md")).toBe("https://kestra.io/docs/1.3/tutorial/fundamentals")
+    })
+
+    it("maps a colocated asset to its versioned API file", () => {
+        expect(resolve("./create-button.png")).toBe(
+            "https://api.kestra.io/v1/docs/docs/tutorial/fundamentals/create-button.png/versions/1.3.0",
+        )
+        expect(resolve("../okta/sso.png#zoom")).toBe(
+            "https://api.kestra.io/v1/docs/docs/tutorial/okta/sso.png/versions/1.3.0#zoom",
+        )
+    })
+
+    it("treats a .md or .mdx target as a page even though its extension is asset-shaped", () => {
+        expect(resolve("./x.md")).toBe("https://kestra.io/docs/1.3/tutorial/fundamentals/x")
+        expect(resolve("../../02.installation/index.mdx")).toBe("https://kestra.io/docs/1.3/installation")
+    })
+})
+
 describe("frontmatterField", () => {
     const md = `---
 title: "Add Inputs to Kestra Workflows"
@@ -733,6 +774,15 @@ description: This is a demo flow
     it("handles CRLF frontmatter", () => {
         const crlf = "---\r\ntitle: CRLF Title\r\n---\r\n# Body"
         expect(frontmatterField(crlf, "title")).toBe("CRLF Title")
+    })
+
+    it("returns undefined for a block scalar, whose value isn't on its line", () => {
+        const folded = `---\ntitle: T\ndescription: >\n  Folded over\n  two lines.\n---\n`
+        expect(frontmatterField(folded, "description")).toBeUndefined()
+        expect(frontmatterField(folded.replace(">", "|-"), "description")).toBeUndefined()
+        expect(frontmatterField(folded.replace(">", "|2-"), "description")).toBeUndefined()
+        expect(frontmatterField(folded.replace(">", ">+"), "description")).toBeUndefined()
+        expect(frontmatterField(folded, "title")).toBe("T")
     })
 })
 
@@ -903,5 +953,175 @@ describe("currentDocKey", () => {
 
     it("prefixes a sub-path with docs/ and trims slashes", () => {
         expect(currentDocKey("/ui/dashboard/")).toBe("docs/ui/dashboard")
+    })
+})
+
+describe("childCardTargetKey", () => {
+    it("defaults to the page's own key", () => {
+        expect(childCardTargetKey({}, "docs/workflow-components")).toBe("docs/workflow-components")
+        expect(childCardTargetKey({ reverse: true }, "docs")).toBe("docs")
+    })
+
+    it("honours pageUrl, its kebab-cased form and directory", () => {
+        expect(childCardTargetKey({ pageUrl: "/docs/administrator-guide/" }, "docs")).toBe(
+            "docs/administrator-guide",
+        )
+        expect(childCardTargetKey({ "page-url": "/docs/terraform/resources/" }, "docs")).toBe(
+            "docs/terraform/resources",
+        )
+        expect(childCardTargetKey({ directory: "/docs/use-cases" }, "docs")).toBe("docs/use-cases")
+        expect(childCardTargetKey({ directory: "/docs" }, "docs/x")).toBe("docs")
+    })
+})
+
+describe("versionedChildCardLinks", () => {
+    const children = {
+        docs: { title: "Docs" },
+        "docs/concepts": { title: "Concepts" },
+        "docs/concepts/flow": {
+            title: "Flow in Kestra",
+            sidebarTitle: "Flow",
+            description: "Read the [Flow](./flow.md) `reference`.",
+        },
+        "docs/concepts/hidden": { title: "Hidden", hideSidebar: true },
+        "docs/concepts/tasks": { title: "Tasks" },
+        "docs/concepts/tasks/runnable": { title: "Runnable" },
+    }
+
+    it("lists direct children with versioned absolute URLs and plain descriptions", () => {
+        expect(versionedChildCardLinks("1.3", children, "docs/concepts")).toEqual([
+            {
+                title: "Flow",
+                url: "https://kestra.io/docs/1.3/concepts/flow",
+                description: "Read the Flow reference.",
+            },
+            {
+                title: "Tasks",
+                url: "https://kestra.io/docs/1.3/concepts/tasks",
+                description: undefined,
+            },
+        ])
+    })
+
+    it("is empty for a leaf page", () => {
+        expect(versionedChildCardLinks("1.3", children, "docs/concepts/flow")).toEqual([])
+    })
+})
+
+describe("repointAbsoluteDocHref", () => {
+    const ctx = { version: "1.3", children: { docs: { title: "Docs" }, "docs/quickstart": { title: "Quickstart" } } }
+
+    it("re-roots a docs link under the version when the page exists there", () => {
+        expect(repointAbsoluteDocHref("/docs/quickstart#step-1", ctx)).toBe("/docs/1.3/quickstart#step-1")
+        expect(repointAbsoluteDocHref("/docs", ctx)).toBe("/docs/1.3")
+    })
+
+    it("leaves a page this version lacks, and an already versioned link, alone", () => {
+        expect(repointAbsoluteDocHref("/docs/whats-new-2-0", ctx)).toBe("/docs/whats-new-2-0")
+        expect(repointAbsoluteDocHref("/docs/1.2/quickstart", ctx)).toBe("/docs/1.2/quickstart")
+    })
+})
+
+describe("versionedDocComponents", () => {
+    const children = {
+        docs: { title: "Docs" },
+        "docs/quickstart": { title: "Quickstart" },
+        "docs/terraform": { title: "Terraform" },
+        "docs/terraform/resources": { title: "Resources" },
+        "docs/terraform/resources/flow": { title: "kestra_flow", sidebarTitle: "Flow" },
+        "docs/terraform/resources/kv": { title: "kestra_kv" },
+        "docs/terraform/data-sources": { title: "Data Sources" },
+        "docs/terraform/data-sources/flow": { title: "flow" },
+    }
+    const components = versionedDocComponents("1.3", children, "docs/terraform", "2026-12-03")
+
+    it("lists child cards for the page or the directory a tag points at", () => {
+        expect(components.ChildCard({})).toBe(
+            [
+                "- [Resources](https://kestra.io/docs/1.3/terraform/resources)",
+                "- [Data Sources](https://kestra.io/docs/1.3/terraform/data-sources)",
+            ].join("\n"),
+        )
+        expect(components.BigChildCards({ directory: "/docs/terraform/resources", title: "All" })).toBe(
+            [
+                "## All",
+                "",
+                "- [Flow](https://kestra.io/docs/1.3/terraform/resources/flow)",
+                "- [kestra_kv](https://kestra.io/docs/1.3/terraform/resources/kv)",
+            ].join("\n"),
+        )
+        expect(components.GuidesChildCard({})).toBe(components.ChildCard({}))
+    })
+
+    it("nests the table of contents like the page does", () => {
+        expect(components.ChildTableOfContents({})).toBe(
+            [
+                "- [Resources](https://kestra.io/docs/1.3/terraform/resources)",
+                "  - [Flow](https://kestra.io/docs/1.3/terraform/resources/flow)",
+                "  - [kestra_kv](https://kestra.io/docs/1.3/terraform/resources/kv)",
+                "- [Data Sources](https://kestra.io/docs/1.3/terraform/data-sources)",
+                "  - [flow](https://kestra.io/docs/1.3/terraform/data-sources/flow)",
+            ].join("\n"),
+        )
+        expect(components.ChildTableOfContents({ max: 0 }).split("\n")).toHaveLength(2)
+    })
+
+    it("keeps buttons and specs inside the version", () => {
+        expect(
+            components.HomePageButtons({
+                buttons: [
+                    { label: "Quickstart", href: "/docs/quickstart#step-1" },
+                    { label: "What's New", href: "/docs/whats-new-2-0" },
+                    { label: "Slack", href: "https://kestra.io/slack" },
+                ],
+            }),
+        ).toBe(
+            [
+                "- [Quickstart](https://kestra.io/docs/1.3/quickstart#step-1)",
+                "- [What's New](https://kestra.io/docs/whats-new-2-0)",
+                "- [Slack](https://kestra.io/slack)",
+            ].join("\n"),
+        )
+        expect(components.ApiDoc({})).toBe("[OpenAPI specification](https://kestra.io/api/openapi/1.3/oss.yml)")
+        expect(components.ApiDocee({})).toBe("[OpenAPI specification](https://kestra.io/api/openapi/1.3/ee.yml)")
+    })
+
+    it("reads the buttons and header of the older MDC home pages", () => {
+        expect(
+            components.HomePageButtons({
+                ":buttons": '[{"label": "Quickstart →", "href": "/docs/quickstart#start-kestra"}]',
+            }),
+        ).toBe("- [Quickstart →](https://kestra.io/docs/1.3/quickstart#start-kestra)")
+        expect(components.HomePageButtons({ ":buttons": "not json" })).toBe("")
+        expect(components.HomePageHeader({ title: "What is Kestra?" })).toBe("## What is Kestra?\n")
+    })
+
+    it("uses a quantity for the plugin count and drops latest-only content", () => {
+        expect(components.PluginCount({})).toBe("hundreds of")
+        expect(components.WhatsNew({})).toBe("")
+    })
+})
+
+describe("versionedSpecHref", () => {
+    it("routes an archived API reference at this site's own spec route", () => {
+        expect(versionedSpecHref("1.3", "ee")).toBe("/api/openapi/1.3/ee.yml")
+        expect(versionedSpecHref("0.19", "oss")).toBe("/api/openapi/0.19/oss.yml")
+    })
+})
+
+describe("versionedSpecSourceUrl", () => {
+    it("resolves a version to the spec the indexing job uploaded for it", () => {
+        expect(versionedSpecSourceUrl("https://api.kestra.io/v1", "1.3", "ee")).toBe(
+            "https://api.kestra.io/v1/docs/kestra-ee.yml/versions/1.3.0",
+        )
+        expect(versionedSpecSourceUrl("https://api.kestra.io/v1", "0.19", "oss")).toBe(
+            "https://api.kestra.io/v1/docs/kestra.yml/versions/0.19.0",
+        )
+    })
+
+    it("refuses anything but major.minor, so a path can't be spliced into the URL", () => {
+        expect(versionedSpecSourceUrl("https://api.kestra.io/v1", "../../docs", "oss")).toBeUndefined()
+        expect(versionedSpecSourceUrl("https://api.kestra.io/v1", "1.3.0", "ee")).toBeUndefined()
+        expect(versionedSpecSourceUrl("https://api.kestra.io/v1", "", "ee")).toBeUndefined()
     })
 })

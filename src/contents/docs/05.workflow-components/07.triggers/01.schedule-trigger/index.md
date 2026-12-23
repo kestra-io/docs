@@ -16,12 +16,14 @@ type: io.kestra.plugin.core.trigger.Schedule
 
 Kestra can trigger flows on a defined schedule. If you need to wait for another system to be ready and no event mechanism is available, you can configure one or more time-based schedules for your flow.
 
-Kestra can automatically handle [backfills](../../../06.concepts/08.backfill/index.md) to recover missed executions.
+Kestra can automatically handle [backfills](#using-backfill) to recover missed executions.
 
 Check the [Schedule trigger](/plugins/core/trigger/io.kestra.plugin.core.trigger.schedule) documentation for the list of properties and outputs.
 
+To write an expression and preview its next run times in a given time zone, use the [cron expression generator](/resources/infrastructure/cron-expression-generator).
+
 :::alert{type="warning"}
-To avoid unexpected differences, keep your Kestra server and database timezones aligned. If this isn’t possible, account for timezone implications such as Daylight Saving Time or regional variations.
+To avoid unexpected differences, keep your Kestra server and database timezones aligned. If this isn’t possible, account for timezone implications such as [daylight saving time](#daylight-saving-time) or regional variations.
 :::
 
 ## Cron shortcuts
@@ -76,7 +78,7 @@ triggers:
 This runs at `12:00` on the last day of every month, including shorter months like February.
 
 :::alert{type="warning"}
-Schedules cannot **overlap**, meaning concurrent schedule executions are not allowed. If the previous schedule is not ended when the next one must start, the scheduler will wait until the end of the previous one. The same applies during backfills.
+By default, schedules don't **overlap**. With `allowConcurrent: false`, the default, the trigger stays locked while its execution runs and creates no new execution until that execution ends. The same applies during backfills. Set `allowConcurrent: true` to let executions from this trigger overlap.
 :::
 
 :::alert{type="info"}
@@ -85,12 +87,19 @@ By default, schedule executions depend on `trigger.date`. For example, this may 
 You can use this expression to make your **manual execution work**: `{{ trigger.date ?? execution.startDate | date("yyyy-MM-dd") }}`. It will use the current date if there is no schedule date making it possible to start the flow manually.
 :::
 
+## Daylight saving time
+
+When clocks spring forward, the local times in the skipped hour don't exist. If the cron matches a time in that gap, the schedule still runs once that day, at the matching time moved forward by the length of the gap. For example, `0 2 * * *` with `timezone: America/New_York` runs at `03:00` on the day of the change, and `30 2 * * *` with `timezone: Europe/Paris` runs at `03:30`. `trigger.date` is the moved time.
+
+A cron that matches several times in the gap, such as `*/15 2 * * *`, still runs only once. If the moved time is already a regular run, as with an hourly schedule, no run is added.
+
+When clocks fall back, a daily schedule runs once and an hourly schedule runs for each occurrence of the repeated hour.
 
 ## Refining schedules with `when`
 
 When a `cron` expression alone is not sufficient (e.g., only first Monday of the month, only weekends), you can refine schedules using a `when` Pebble expression.
 
-You can use the `{{ trigger.date }}` expression to access the current schedule date within the `when` expression. The [date and calendar helper functions](../../../expressions/04.functions/06.dates/index.mdx) in the expressions reference cover all available date functions such as `isDayWeekInMonth()`, `dayOfWeek()`, `isWeekend()`, `isPublicHoliday()`, and `isLastWorkingDay()`.
+You can use the `{{ trigger.date }}` expression to access the current schedule date within the `when` expression. The [date and calendar helper functions](../../../expressions/04.functions/06.dates/index.mdx) in the expressions reference cover all available date functions such as `isDayWeekInMonth()`, `dayOfWeek()`, `isWeekend()`, `isPublicHoliday()`, `isLastWorkingDay()`, and `isLastDayOfMonth()`.
 
 The `when` expression is evaluated and `{{ trigger.previous }}` and `{{ trigger.next }}` reflect the date **with** the condition applied.
 
@@ -151,7 +160,85 @@ In this example, the `recoverMissedSchedules` is set to `NONE`, which means that
 
 Backfills are replays of missed schedule intervals between a defined start and end date.
 
-To backfill the missed executions, use **Backfill executions** on the flow's **Triggers** tab. Ensure the date range spans every missed schedule so the trigger can replay each execution. See the [Backfill documentation](../../../06.concepts/08.backfill/index.md) for details.
+Consider a flow that runs every 30 minutes. If the source system had a 5-hour outage, the flow would miss 10 executions. A backfill replays all schedule intervals in the specified time window, including any that succeeded, so set the start and end dates precisely. To replay specific executions rather than a full time window, use [Replay](../../../15.how-to-guides/replay/index.md) instead.
+
+To backfill the missed executions, use **Backfill executions** on the **Triggers** tab of the flow's detail page.
+
+![Triggers tab showing the Backfill executions button on a schedule trigger](./backfill1.png)
+
+Select the start and end date for the backfill and optionally add custom labels to the executions for tracking.
+
+<div class="video-container">
+  <iframe src="https://www.youtube.com/embed/iVTrBdYGbew?si=3GFA0TOZPhOIKc-Q" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+</div>
+
+You can pause and resume the backfill at any time. Click **Details** to see progress and execution status:
+
+![Backfill in progress showing the progress bar, completion percentage, and per-execution logs](./backfill2.png)
+
+:::alert{type="info"}
+Backfill executions will not be processed if the associated trigger is disabled.
+:::
+
+#### Delete a backfill
+
+Delete a backfill from **Tenant → Triggers**. Select the trigger and remove the backfill to stop pending replays.
+
+![Tenant Triggers view with a trigger selected and Delete backfills action highlighted in the toolbar](./delete-backfills.png)
+
+Deleting a backfill only cancels the scheduled catch-up executions. This is different from **Delete trigger**, which removes the trigger's stored state, including its lock, next evaluation date, and any backfill. Use **Delete backfill** to stop pending replays. To release a trigger locked by an execution, see [unlocking triggers](../index.mdx#unlocking-enabling-and-disabling-triggers).
+
+#### Trigger backfill via API
+
+Use the `PUT /api/v1/{tenant}/triggers/backfill/create` endpoint with a `backfill` body. `start` is required; `end` defaults to the current time if omitted. Use `inputs` to pass flow inputs and `labels` to tag the resulting executions for tracking.
+
+A trigger can have only one backfill at a time. Creating a second backfill on the same trigger returns `409 Conflict`; delete the existing backfill first. Pause, resume, and delete a backfill with `PUT /api/v1/{tenant}/triggers/backfill/pause`, `PUT /api/v1/{tenant}/triggers/backfill/unpause`, and `POST /api/v1/{tenant}/triggers/backfill/delete`.
+
+**cURL:**
+
+```sh
+curl -X PUT http://localhost:8080/api/v1/main/triggers/backfill/create \
+  -H "Authorization: Bearer $KESTRA_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "namespace": "company.team",
+    "flowId":    "myflow",
+    "triggerId": "schedule",
+    "backfill":  {
+      "start": "2025-04-29T11:30:00Z",
+      "end":   null,
+      "labels": [
+        {
+          "key": "reason",
+          "value": "outage"
+        }
+      ]
+    }
+  }'
+```
+
+**Python:**
+
+```python
+import requests, json
+
+response = requests.put(
+    "http://localhost:8080/api/v1/main/triggers/backfill/create",
+    headers={"Content-Type": "application/json"},
+    data=json.dumps({
+        "namespace": "company.team",
+        "flowId": "myflow",
+        "triggerId": "schedule",
+        "backfill": {
+            "start": "2025-06-03T06:30:00.000Z",
+            "end": None,
+            "labels": [{"key": "reason", "value": "outage"}]
+        }
+    })
+)
+```
+
+For service account authentication (EE/Cloud), include `X-Kestra-Tenant` in the header and `tenantId` in the body. See the [API Reference](../../../api-reference/02.open-source/index.mdx) for all available backfill operations.
 
 #### Disabling the trigger
 
@@ -185,9 +272,34 @@ triggers:
       user: John Smith
 ```
 
+Input values can use the schedule dates `{{ trigger.date }}`, `{{ trigger.next }}`, and `{{ trigger.previous }}`. In this example, each execution receives the day it was scheduled for:
+
+```yaml
+id: daily_report
+namespace: company.team
+
+inputs:
+  - id: run_date
+    type: STRING
+
+tasks:
+  - id: report
+    type: io.kestra.plugin.core.log.Log
+    message: "Building the report for {{ inputs.run_date }}"
+
+triggers:
+  - id: daily
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 6 * * *"
+    inputs:
+      run_date: "{{ trigger.date | date('yyyy-MM-dd') }}"
+```
+
+In a [backfill](#using-backfill), `trigger.date` is the date being replayed, so each backfilled execution receives its own day. Inputs you pass to the backfill can use the same variables and override the trigger's values.
+
 ## Disable a schedule trigger after a specified execution state
 
-The `stopAfter` property disables the trigger when the execution reaches one of the specified states — for example, `FAILED` or `KILLED` — preventing repeated runs of a broken flow until you manually re-enable it.
+The `stopAfter` property disables the trigger when the execution reaches one of the specified states (for example, `FAILED` or `KILLED`), preventing repeated runs of a broken flow until you manually re-enable it.
 
 ```yaml
 id: myflow
@@ -243,3 +355,7 @@ triggers:
 ```
 
 By default, the trigger checks all schedules in the current Tenant ([Multi-tenancy](../../../07.enterprise/02.governance/tenants/index.md) is an Enterprise feature) if no Namespace or Flow is specified.
+
+When the trigger reaches Kestra through an HTTP proxy, set `proxy` on the trigger with the proxy's `address` and `port`, and `username` and `password` if the proxy requires authentication. Only HTTP proxies are supported. Without `proxy`, the trigger connects directly, unless the server sets [`kestra.tasks.http.use-system-proxy`](../../../configuration/04.plugins-and-execution/index.md#http-tasks-behind-a-forward-proxy) to `true`. Versions of the Kestra plugin before 4.0.0 followed the JVM proxy settings by default. If the server sets [HTTP task URL filtering](../../../security-hardening/index.md#http-task-url-filtering), the Kestra URL and a proxy set in `proxy` must pass its allowed and denied lists, or the trigger fails. List the proxy as `http://<address>:<port>`, such as `http://proxy.example.com:3128`.
+
+A Schedule trigger also gets stuck when the execution it started is ignored, with a Kill Switch of type **IGNORE** or an `--ignore-*` executor flag. The trigger stays locked until you unlock it by hand. See [Unlock triggers after ignoring executions](../index.mdx#unlock-triggers-after-ignoring-executions).

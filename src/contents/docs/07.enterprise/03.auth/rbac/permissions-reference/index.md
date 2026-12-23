@@ -5,7 +5,6 @@ description: Reference for Kestra RBAC resources and actions mapped to API endpo
 sidebarTitle: Permissions Reference
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
-docId: iam
 ---
 
 This reference maps each RBAC resource and action to the API endpoints that enforce it. Use it to design least-privilege roles and troubleshoot authorization errors.
@@ -16,6 +15,7 @@ This reference maps each RBAC resource and action to the API endpoints that enfo
 - Each resource section gates all its endpoints: a user must have at least one valid action on the resource to reach any endpoint within it. Endpoints that do not check a specific action beyond this gate are marked "any action".
 - Some endpoints require permissions on more than one resource; notes call these out.
 - Namespace-scoped resources respect namespace bindings: access is evaluated against the namespace of the target item, and child namespaces inherit access.
+- A binding scoped to a namespace can only grant namespace-level permissions. See [Namespace bindings](../index.md#namespace-bindings) for which permissions are namespace-level, and `GET /api/v1/{tenant}/acls/scopes` for the scope of each resource and action.
 
 :::collapse{title="FLOW"}
 **Scope:** Namespace
@@ -32,6 +32,8 @@ This reference maps each RBAC resource and action to the API endpoints that enfo
 - `VALIDATE`: validate flow YAML. (Accessible with any `FLOW` action — no dedicated check.)
 - `EXPORT`: export flows as a ZIP archive.
 - `IMPORT`: import flows from an archive.
+- `PROMOTE`: promote a flow to a [promotion target](../../../02.governance/promote/index.md). Promoting also requires `VIEW` on the flow.
+- `UPDATE_CONCURRENCY_LIMIT`: reset the running counter of a flow, namespace, or tenant concurrency limit. Only the managed Admin role includes it.
 
 **Endpoints**
 
@@ -43,6 +45,8 @@ VIEW
 - `GET /api/v1/{tenant}/flows/{namespace}/{id}/dependencies`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/dependencies`
 - `POST /api/v1/{tenant}/flows/expressions`
+- `GET /api/v1/{tenant}/concurrency-limit/{namespace}/{flowId}`
+- `GET /api/v1/{tenant}/concurrency-limit/search` (returns only the counters of namespaces where the user has `VIEW`; the tenant counter requires `VIEW` on the whole tenant)
 
 LIST
 - `GET /api/v1/{tenant}/flows/search`
@@ -57,10 +61,7 @@ CREATE
 
 UPDATE
 - `PUT /api/v1/{tenant}/flows/{namespace}/{id}`
-- `PATCH /api/v1/{tenant}/flows/{namespace}/{id}/{taskId}`
 - `POST /api/v1/{tenant}/flows/bulk` (also requires `CREATE` and `DELETE`)
-- `POST /api/v1/{tenant}/executions/{executionId}/eval/{taskRunId}`
-- `POST /api/v1/{tenant}/executions/{executionId}/{taskRunId}/eval`
 
 DELETE
 - `DELETE /api/v1/{tenant}/flows/{namespace}/{id}`
@@ -72,6 +73,8 @@ EXECUTE
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}` (create execution)
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}/validate`
 - `GET /api/v1/{tenant}/executions/namespaces/{namespace}/flows`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval` (also requires `EXECUTION: VIEW` on the execution)
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}` (also requires `EXECUTION: VIEW` on the execution)
 
 DISABLE
 - `POST /api/v1/{tenant}/flows/disable/by-query`
@@ -89,6 +92,14 @@ EXPORT
 IMPORT
 - `POST /api/v1/{tenant}/flows/import`
 
+PROMOTE
+- `POST /api/v1/{tenant}/flows/{namespace}/{id}/promote`
+- `POST /api/v1/{tenant}/flows/promote/by-ids`
+- `POST /api/v1/{tenant}/flows/{namespace}/{id}/promotions` (records a promotion the browser performed)
+
+UPDATE_CONCURRENCY_LIMIT
+- `PUT /api/v1/{tenant}/concurrency-limit` (checked on the namespace in the body; the tenant counter, sent without a namespace, requires the action on the whole tenant)
+
 VALIDATE (any `FLOW` action — no dedicated check)
 - `POST /api/v1/{tenant}/flows/validate`
 - `POST /api/v1/{tenant}/flows/validate/task`
@@ -97,6 +108,8 @@ VALIDATE (any `FLOW` action — no dedicated check)
 Notes
 - Webhook execution endpoints (`/executions/webhook/{namespace}/{id}/{key}`) are authorized by webhook key, not RBAC.
 - `POST /api/v1/{tenant}/flows/graph` has no action check.
+- Promotion history (`GET /api/v1/{tenant}/flows/{namespace}/{id}/promotions` and `GET /api/v1/{tenant}/flows/{namespace}/{id}/promotions/{auditId}/diff`) requires `VIEW`.
+- Instance Owners can search and reset concurrency counters in any tenant without a role in it.
 :::
 
 ---
@@ -109,10 +122,11 @@ Notes
 - `LIST`: search or browse executions.
 - `DELETE`: delete executions.
 - `RESTART`: restart one or more executions from the beginning or a specific task.
-- `KILL`: kill a running execution.
+- `KILL`: kill a running execution, or interrupt one of its running task runs.
 - `REPLAY`: replay an execution (creates a new execution from a previous one).
 - `PAUSE`: pause a running execution.
-- `RESUME`: resume a paused execution.
+- `RESUME`: resume a paused execution. An execution paused only on an `Approval` task cannot be resumed this way; decide it with `REVIEW` instead.
+- `REVIEW`: approve, deny, or cancel an `Approval` task. When the `Approval` defines assignees, the user must also be one of them.
 - `CHANGE_LABELS`: update labels on a terminated execution.
 - `ACCESS_LOGS`: read or stream execution logs.
 - `ACCESS_OUTPUTS`: read task run outputs.
@@ -121,7 +135,7 @@ Notes
 - `EXPORT`: export execution data as CSV.
 - `UNQUEUE`: move a queued execution out of the queue.
 - `FORCE_RUN`: force a paused or queued execution to run immediately.
-- `UPDATE`: change the state of a task run within an execution.
+- `UPDATE`: change the state of an execution or of a task run within it, and reschedule an execution that has not started.
 
 **Endpoints**
 
@@ -146,34 +160,41 @@ DELETE
 - `DELETE /api/v1/{tenant}/logs/{namespace}/{flowId}` (delete logs for a flow)
 
 RESTART
-- `POST /api/v1/{tenant}/executions/{executionId}/restart`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/restart`
 - `POST /api/v1/{tenant}/executions/restart/by-ids`
 - `POST /api/v1/{tenant}/executions/restart/by-query`
 
 KILL
-- `DELETE /api/v1/{tenant}/executions/{executionId}/kill`
+- `DELETE /api/v1/{tenant}/executions/{executionId}/actions/kill`
 - `DELETE /api/v1/{tenant}/executions/kill/by-ids`
 - `DELETE /api/v1/{tenant}/executions/kill/by-query`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/interrupt` (interrupt a running task run)
 
 REPLAY
-- `POST /api/v1/{tenant}/executions/{executionId}/replay`
-- `POST /api/v1/{tenant}/executions/{executionId}/replay-with-inputs`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay-with-inputs`
 - `POST /api/v1/{tenant}/executions/replay/by-ids`
 - `POST /api/v1/{tenant}/executions/replay/by-query`
 
 PAUSE
-- `POST /api/v1/{tenant}/executions/{executionId}/pause`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/pause`
 - `POST /api/v1/{tenant}/executions/pause/by-ids`
 - `POST /api/v1/{tenant}/executions/pause/by-query`
 
 RESUME
-- `POST /api/v1/{tenant}/executions/{executionId}/resume`
-- `POST /api/v1/{tenant}/executions/{executionId}/resume-from-breakpoint`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/resume`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/resume-from-breakpoint`
 - `POST /api/v1/{tenant}/executions/resume/by-ids`
 - `POST /api/v1/{tenant}/executions/resume/by-query`
 
+REVIEW
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/review`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/review/validate`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/cancel-approval`
+- `GET /api/v1/{tenant}/executions/{executionId}/actions/review/allowed` (any `EXECUTION` action; returns whether the caller can review)
+
 CHANGE_LABELS
-- `POST /api/v1/{tenant}/executions/{executionId}/labels`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/labels`
 - `POST /api/v1/{tenant}/executions/labels/by-ids`
 - `POST /api/v1/{tenant}/executions/labels/by-query`
 
@@ -184,8 +205,9 @@ ACCESS_LOGS
 - `GET /api/v1/{tenant}/logs/{executionId}/follow` (SSE log stream)
 
 ACCESS_OUTPUTS
-- `GET /api/v1/{tenant}/outputs/{executionId}/{taskRunId}`
-- `GET /api/v1/{tenant}/outputs/{executionId}`
+- `GET /api/v1/{tenant}/outputs/tasks/{executionId}/{taskRunId}`
+- `GET /api/v1/{tenant}/outputs/tasks/{executionId}`
+- `GET /api/v1/{tenant}/outputs/executions/{executionId}`
 
 ACCESS_FILES
 - `GET /api/v1/{tenant}/executions/{executionId}/file`
@@ -200,24 +222,27 @@ EXPORT
 - `GET /api/v1/{tenant}/executions/export/by-query/csv` (streaming)
 
 UNQUEUE
-- `POST /api/v1/{tenant}/executions/{executionId}/unqueue`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/unqueue`
 - `POST /api/v1/{tenant}/executions/unqueue/by-ids`
 - `POST /api/v1/{tenant}/executions/unqueue/by-query`
 
 FORCE_RUN
-- `POST /api/v1/{tenant}/executions/{executionId}/force-run`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/force-run`
 - `POST /api/v1/{tenant}/executions/force-run/by-ids`
 - `POST /api/v1/{tenant}/executions/force-run/by-query`
 
 UPDATE
-- `POST /api/v1/{tenant}/executions/{executionId}/state`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/change-status`
 - `POST /api/v1/{tenant}/executions/change-status/by-ids`
 - `POST /api/v1/{tenant}/executions/change-status/by-query`
-- `POST /api/v1/{tenant}/executions/{executionId}/{taskRunId}/state`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/state`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/reschedule`
 
 Notes
 - Webhook execution endpoints are authorized by webhook key only; RBAC is not checked.
 - Execution creation (`POST /executions/{namespace}/{id}`) checks `FLOW: EXECUTE`, not an `EXECUTION` action.
+- The **Approvals** page lists approval cases, so it also requires `CASE: LIST`, and opening an approval requires `CASE: VIEW` on its namespace.
+- The `ApprovalReview` block of [Apps](../../../04.scalability/apps/index.md) checks `REVIEW` and the `Approval` task's assignees, like the review endpoints.
 :::
 
 ---
@@ -242,30 +267,36 @@ LIST
 
 UNLOCK
 - `POST /api/v1/{tenant}/triggers/{namespace}/{flowId}/{triggerId}/unlock`
-- `POST /api/v1/{tenant}/triggers/unlock/by-ids`
+- `POST /api/v1/{tenant}/triggers/unlock/by-triggers`
+- `POST /api/v1/{tenant}/triggers/unlock/by-query`
 
 RESTART
 - `POST /api/v1/{tenant}/triggers/{namespace}/{flowId}/{triggerId}/restart`
 
 DISABLE / ENABLE
-- `POST /api/v1/{tenant}/triggers/disable/by-ids` (also used for re-enabling)
+- `PUT /api/v1/{tenant}/triggers/set-disabled` (also used for re-enabling)
+- `POST /api/v1/{tenant}/triggers/set-disabled/by-triggers`
+- `POST /api/v1/{tenant}/triggers/set-disabled/by-query`
 
 DELETE
 - `DELETE /api/v1/{tenant}/triggers/{namespace}/{flowId}/{triggerId}`
-- `DELETE /api/v1/{tenant}/triggers/by-ids`
-- `DELETE /api/v1/{tenant}/triggers/by-query`
+- `DELETE /api/v1/{tenant}/triggers/delete/by-triggers`
+- `DELETE /api/v1/{tenant}/triggers/delete/by-query`
 
 EXPORT
-- `GET /api/v1/{tenant}/triggers/export/by-query` (streaming)
+- `GET /api/v1/{tenant}/triggers/export/by-query/csv` (streaming)
 
 BACKFILL
-- `POST /api/v1/{tenant}/triggers/backfills` (create)
-- `POST /api/v1/{tenant}/triggers/backfills/pause`
-- `POST /api/v1/{tenant}/triggers/backfills/pause/by-ids`
-- `POST /api/v1/{tenant}/triggers/backfills/unpause`
-- `POST /api/v1/{tenant}/triggers/backfills/unpause/by-ids`
-- `DELETE /api/v1/{tenant}/triggers/backfills`
-- `DELETE /api/v1/{tenant}/triggers/backfills/by-ids`
+- `PUT /api/v1/{tenant}/triggers/backfill/create`
+- `PUT /api/v1/{tenant}/triggers/backfill/pause`
+- `POST /api/v1/{tenant}/triggers/backfill/pause/by-triggers`
+- `POST /api/v1/{tenant}/triggers/backfill/pause/by-query`
+- `PUT /api/v1/{tenant}/triggers/backfill/unpause`
+- `POST /api/v1/{tenant}/triggers/backfill/unpause/by-triggers`
+- `POST /api/v1/{tenant}/triggers/backfill/unpause/by-query`
+- `POST /api/v1/{tenant}/triggers/backfill/delete`
+- `POST /api/v1/{tenant}/triggers/backfill/delete/by-triggers`
+- `POST /api/v1/{tenant}/triggers/backfill/delete/by-query`
 :::
 
 ---
@@ -333,7 +364,7 @@ VIEW
 - `GET /api/v1/{tenant}/namespaces/{namespace}/kv/{key}/detail`
 
 LIST
-- `GET /api/v1/{tenant}/namespaces/{namespace}/kv`
+- `GET /api/v1/{tenant}/kv`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/kv/inheritance`
 
 CREATE / UPDATE
@@ -347,7 +378,7 @@ DELETE
 ---
 
 :::collapse{title="DASHBOARD"}
-**Scope:** Tenant
+**Scope:** Tenant. A binding scoped to a namespace can grant `VIEW`, `LIST` and `EXPORT`, but not `CREATE`, `UPDATE` or `DELETE`.
 
 **Actions and their meaning**
 - `VIEW` / `LIST`: read dashboards and their charts.
@@ -361,11 +392,13 @@ VIEW / LIST (any `DASHBOARD` action — no dedicated per-action check at control
 - `GET /api/v1/{tenant}/dashboards`
 - `GET /api/v1/{tenant}/dashboards/{id}`
 - `POST /api/v1/{tenant}/dashboards/{id}/charts/{chartId}`
+- `POST /api/v1/{tenant}/dashboards/{id}/charts/{chartId}/state-counts`
 - `POST /api/v1/{tenant}/dashboards/charts/preview`
+- `POST /api/v1/{tenant}/dashboards/charts/state-counts`
 - `POST /api/v1/{tenant}/dashboards/validate`
 - `POST /api/v1/{tenant}/dashboards/validate/chart`
-- `POST /api/v1/{tenant}/dashboards/{id}/charts/{chartId}/export/to-csv`
-- `POST /api/v1/{tenant}/dashboards/charts/export/to-csv`
+- `POST /api/v1/{tenant}/dashboards/{id}/charts/{chartId}/export`
+- `POST /api/v1/{tenant}/dashboards/charts/export`
 
 CREATE
 - `POST /api/v1/{tenant}/dashboards`
@@ -390,7 +423,7 @@ DELETE
 **Endpoints**
 
 VIEW / LIST (any `SECRET` action)
-- `GET /api/v1/{tenant}/namespaces/{namespace}/secrets`
+- `GET /api/v1/{tenant}/secrets`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/inherited-secrets`
 
 UPDATE
@@ -407,7 +440,7 @@ Notes
 ---
 
 :::collapse{title="CREDENTIAL"}
-**Scope:** Namespace or tenant (depending on whether the credential is namespace-level or tenant-level)
+**Scope:** Namespace. Tenant-level credentials require the permission from a tenant-wide binding.
 
 **Actions and their meaning**
 - `VIEW` / `LIST`: list and view credentials.
@@ -437,6 +470,42 @@ UPDATE
 DELETE
 - `DELETE /api/v1/{tenant}/credentials/{id}`
 - `DELETE /api/v1/{tenant}/namespaces/{namespace}/credentials/{name}`
+:::
+
+---
+
+:::collapse{title="REUSABLE_INPUTS"}
+**Scope:** Namespace
+
+**Actions and their meaning**
+- `VIEW`: read a reusable input set and its revision history.
+- `LIST`: search or browse reusable input sets, including sets inherited from parent namespaces.
+- `CREATE`: create a new reusable input set.
+- `UPDATE`: update an existing reusable input set.
+- `DELETE`: delete a reusable input set.
+
+**Endpoints**
+
+LIST
+- `GET /api/v1/{tenant}/namespaces/{namespace}/reusable-inputs`
+- `GET /api/v1/{tenant}/reusable-inputs/namespaces` (distinct namespaces that own at least one set; any `REUSABLE_INPUTS: LIST` action)
+
+VIEW
+- `GET /api/v1/{tenant}/namespaces/{namespace}/reusable-inputs/{id}`
+- `GET /api/v1/{tenant}/namespaces/{namespace}/reusable-inputs/{id}/revisions`
+
+CREATE
+- `PUT /api/v1/{tenant}/namespaces/{namespace}/reusable-inputs/{id}` (when the set does not yet exist in the namespace)
+
+UPDATE
+- `PUT /api/v1/{tenant}/namespaces/{namespace}/reusable-inputs/{id}` (when the set already exists in the namespace)
+
+DELETE
+- `DELETE /api/v1/{tenant}/namespaces/{namespace}/reusable-inputs/{id}`
+
+Notes
+- The same `PUT` endpoint checks `CREATE` or `UPDATE` depending on whether the set already exists.
+- Listing and resolving a set from a child namespace also returns sets inherited from parent namespaces; the action check uses the calling user's access to the child namespace.
 :::
 
 ---
@@ -476,7 +545,7 @@ Notes
 ---
 
 :::collapse{title="APP"}
-**Scope:** Tenant (with namespace checks when the app definition references a namespace)
+**Scope:** Namespace (checked against the app's namespace when its definition references one). Previewing an app requires `CREATE` from a tenant-wide binding.
 
 **Actions and their meaning**
 - `VIEW` / `LIST`: view app source, search, and catalog.
@@ -532,7 +601,7 @@ Notes
 ---
 
 :::collapse{title="TESTSUITE"}
-**Scope:** Tenant
+**Scope:** Namespace
 
 **Actions and their meaning**
 - `VIEW` / `LIST`: view tests and test results.
@@ -571,12 +640,13 @@ EXECUTE
 ---
 
 :::collapse{title="ASSET"}
-**Scope:** Tenant (with namespace checks when the asset has a namespace)
+**Scope:** Namespace (checked against the asset's namespace when it has one)
 
 **Actions and their meaning**
-- `VIEW` / `LIST`: view assets and their dependency or usage graphs.
-- `CREATE`: create assets.
-- `DELETE`: delete assets.
+- `VIEW` / `LIST`: view assets, their relations, and their dependency or usage graphs.
+- `CREATE`: create assets, including through bulk import.
+- `UPDATE`: edit existing assets, manage their parent and relations, and run their asset actions. Running an action also requires `FLOW:EXECUTE` on the action flow's namespace.
+- `DELETE`: delete assets, their relations, and their usage records.
 - `LOCK`: acquire a write lock on an asset (from a flow task or the UI).
 - `UNLOCK`: release a write lock on an asset (from a flow task or the UI). UI unlock is forced regardless of owner.
 
@@ -587,14 +657,28 @@ VIEW / LIST
 - `GET /api/v1/{tenant}/assets/{id}/dependencies`
 - `GET /api/v1/{tenant}/assets/search`
 - `GET /api/v1/{tenant}/assets/usages/search`
+- `GET /api/v1/{tenant}/assets/{id}/relations`
+- `GET /api/v1/{tenant}/assets/{id}/relations/summary`
+- `GET /api/v1/{tenant}/flows/{namespace}/{id}/asset-dependencies` (also requires `FLOW:VIEW` or `ASSET:VIEW` on the flow's namespace)
 
 CREATE
 - `POST /api/v1/{tenant}/assets`
+- `POST /api/v1/{tenant}/assets/bulk` (also requires `UPDATE` to update existing assets)
+
+UPDATE
+- `PUT /api/v1/{tenant}/assets/{id}`
+- `PATCH /api/v1/{tenant}/assets/{id}`
+- `POST /api/v1/{tenant}/assets/{id}/relations`
+- `PUT /api/v1/{tenant}/assets/{id}/parent`
+- `DELETE /api/v1/{tenant}/assets/{id}/parent`
+- `POST /api/v1/{tenant}/assets/{id}/actions/run` (also requires `FLOW:EXECUTE`)
 
 DELETE
 - `DELETE /api/v1/{tenant}/assets/{id}`
 - `DELETE /api/v1/{tenant}/assets/by-ids`
 - `DELETE /api/v1/{tenant}/assets/by-query`
+- `DELETE /api/v1/{tenant}/assets/usages/by-query`
+- `DELETE /api/v1/{tenant}/assets/{id}/relations/{uid}` (`UPDATE` is enough to remove a parent link)
 
 LOCK
 - `POST /api/v1/{tenant}/assets/{id}/lock`
@@ -621,7 +705,7 @@ Notes
 ---
 
 :::collapse{title="COPILOT"}
-**Scope:** Tenant
+**Scope:** Namespace
 
 **Actions and their meaning**
 - `USE`: access AI flow generation and Copilot features.
@@ -638,7 +722,7 @@ USE (any `COPILOT` action)
 **Scope:** Tenant
 
 **Actions and their meaning**
-- `VIEW` / `LIST`: search audit logs and view diffs.
+- `VIEW` / `LIST`: search audit logs.
 - `EXPORT`: export audit logs.
 
 **Endpoints**
@@ -646,34 +730,18 @@ USE (any `COPILOT` action)
 VIEW / LIST
 - `GET /api/v1/{tenant}/auditlogs/search`
 - `POST /api/v1/{tenant}/auditlogs/find`
-- `GET /api/v1/{tenant}/auditlogs/history/{detailId}`
-- `GET /api/v1/{tenant}/auditlogs/{id}/diff`
 
 EXPORT
 - `GET /api/v1/{tenant}/auditlogs/export`
 
 Notes
 - Cross-tenant audit log endpoints under `/api/v1/auditlogs/...` (no tenant segment) are instance-owner-only and are not controlled by `AUDITLOG` permissions.
-:::
-
----
-
-:::collapse{title="SYSTEM_SETTINGS"}
-**Scope:** Tenant
-
-**Actions and their meaning**
-- `VIEW`: read instance-level settings.
-- `UPDATE`: modify instance-level settings.
-:::
-
----
-
-:::collapse{title="TENANT_SETTINGS"}
-**Scope:** Tenant
-
-**Actions and their meaning**
-- `VIEW`: read tenant-level settings.
-- `UPDATE`: modify tenant-level settings.
+- `GET /api/v1/{tenant}/auditlogs/history` and `GET /api/v1/{tenant}/auditlogs/{id}/diff` are not controlled by `AUDITLOG`. They check your permission on the audited resource instead:
+  - Most entries require `VIEW` on the audited resource type in the entry's namespace. Entries without a namespace, such as App, Asset, Case, Namespace, Test suite, and Dashboard entries, require a tenant-wide `VIEW` grant.
+  - Namespace file entries require `NAMESPACE` `MANAGE_FILES`.
+  - Entries for instance-level resources, such as banners, tenants, settings (`SYSTEM_SETTINGS`), worker groups, and security integrations, require an instance owner. So do policies with `INSTANCE` or `STATIC` scope.
+  - An instance owner with `AUDITLOG` `VIEW` can view entries for `ROLE`, `INVITATION`, `GROUP`, `BINDING`, `USER`, and `SERVICE_ACCOUNT`.
+  - The history endpoint checks your permission on the resource type and namespace in its filters before it reads any entry, so a resource that doesn't exist and one you can't view both return `403`. Policies with `INSTANCE` or `STATIC` scope are left out of the results unless you are an instance owner.
 :::
 
 ---
@@ -685,7 +753,6 @@ Notes
 - `VIEW` / `LIST`: view user details and group membership.
 - `CREATE` / `UPDATE` / `DELETE`: manage users.
 - `MANAGE_GROUP_MEMBERSHIP`: update a user's group assignments.
-- `IMPERSONATE`: impersonate a user to test their access.
 
 Notes
 - `USER` is not included in any of the standard managed roles (Viewer, Launcher, Editor, Developer). Only Admin includes it. Custom roles with `USER` actions are intended for platform administrators.
@@ -751,7 +818,8 @@ VIEW / LIST
 - `POST /api/v1/{tenant}/roles/autocomplete`
 - `POST /api/v1/{tenant}/roles/ids`
 - `GET /api/v1/{tenant}/acls/permissions` (any `ROLE` action)
-- `GET /api/v1/{tenant}/acls/actions` (any `ROLE` action)
+- `GET /api/v1/{tenant}/acls/templates` (any `ROLE` action)
+- `GET /api/v1/{tenant}/acls/scopes` (any `ROLE` or `BINDING` action)
 
 CREATE
 - `POST /api/v1/{tenant}/roles`
@@ -788,6 +856,8 @@ DELETE
 
 Notes
 - Bindings are immutable. To change a binding's scope or roles, delete it and create a new one.
+- `CREATE` and `DELETE` require the permission on the whole tenant.
+- A binding scoped to a namespace is rejected with a `422` error when its role holds a tenant-level permission. See [Namespace bindings](../index.md#namespace-bindings).
 :::
 
 ---
@@ -796,27 +866,28 @@ Notes
 **Scope:** Tenant
 
 **Actions and their meaning**
-- `VIEW` / `LIST`: view service accounts and their API tokens.
+- `VIEW` / `LIST`: view service accounts.
 - `CREATE`: create service accounts.
-- `UPDATE`: update service accounts and issue API tokens.
-- `DELETE`: delete service accounts or revoke API tokens.
+- `UPDATE`: update service accounts, and list, issue, and revoke their API tokens.
+- `DELETE`: delete service accounts.
 
 **Endpoints**
 
 VIEW / LIST
+- `GET /api/v1/{tenant}/service-accounts`
 - `GET /api/v1/{tenant}/service-accounts/{id}`
-- `GET /api/v1/{tenant}/service-accounts/{id}/api-tokens`
 
 CREATE
 - `POST /api/v1/{tenant}/service-accounts`
 
 UPDATE
 - `PUT /api/v1/{tenant}/service-accounts/{id}`
+- `GET /api/v1/{tenant}/service-accounts/{id}/api-tokens`
 - `POST /api/v1/{tenant}/service-accounts/{id}/api-tokens`
+- `DELETE /api/v1/{tenant}/service-accounts/{id}/api-tokens/{tokenId}`
 
 DELETE
 - `DELETE /api/v1/{tenant}/service-accounts/{id}`
-- `DELETE /api/v1/{tenant}/service-accounts/{id}/api-tokens/{tokenId}`
 
 Notes
 - Instance-owner-only endpoints under `/api/v1/service-accounts` (no tenant segment) do not use `SERVICE_ACCOUNT` permissions.
@@ -847,7 +918,7 @@ DELETE
 :::
 
 :::collapse{title="POLICY"}
-**Scope:** Namespace or Tenant (a policy targets either a namespace or the full tenant, and is authorized accordingly)
+**Scope:** Namespace. A policy that targets the whole tenant requires the permission from a tenant-wide binding.
 
 **Actions and their meaning**
 - `VIEW`: read a single policy.
@@ -895,7 +966,6 @@ EXPORT
 
 IMPORT
 - `POST /api/v1/{tenant}/policies/import`
-- `POST /api/v1/{tenant}/namespaces/{namespace}/policies/import`
 
 VALIDATE (any `POLICY` VIEW action — no dedicated check)
 - `POST /api/v1/{tenant}/policies/validate`
@@ -907,8 +977,141 @@ Notes
 
 ---
 
+:::collapse{title="CASE"}
+**Scope:** Namespace. Case templates that are not tied to a namespace require `TEMPLATE` from a tenant-wide binding.
+
+**Actions and their meaning**
+- `VIEW`: read a case, its timeline, attachments, linked executions, and linked assets.
+- `LIST`: search cases and timeline events, and read case counts and assignees.
+- `CREATE`: create a case, including from a task or from executions.
+- `UPDATE`: edit, acknowledge, resolve, cancel, or assign a case, comment on it, link or unlink executions, assets, and external tickets, and manage or run case actions. Moving a case to another namespace requires `UPDATE` on both namespaces.
+- `DELETE`: delete cases.
+- `FOLLOW`: follow or unfollow a case.
+- `TEMPLATE`: view and manage case templates.
+
+**Endpoints**
+
+VIEW
+- `GET /api/v1/{tenant}/cases/{id}`
+- `GET /api/v1/{tenant}/cases/{id}/events`
+- `GET /api/v1/{tenant}/cases/{id}/attachments/{attachmentId}`
+- `GET /api/v1/{tenant}/cases/{id}/executions`
+- `GET /api/v1/{tenant}/cases/{id}/assets`
+
+LIST
+- `GET /api/v1/{tenant}/cases/search`
+- `GET /api/v1/{tenant}/cases/counts`
+- `GET /api/v1/{tenant}/cases/assignees`
+- `GET /api/v1/{tenant}/cases/events/search`
+- `POST /api/v1/{tenant}/cases/by-executions`
+- `GET /api/v1/{tenant}/cases/by-asset/{assetId}`
+
+CREATE
+- `POST /api/v1/{tenant}/cases`
+- `POST /api/v1/{tenant}/cases/from-task` (attaching to an existing case requires `UPDATE` on that case instead)
+- `POST /api/v1/{tenant}/cases/from-executions`
+- `POST /api/v1/{tenant}/cases/from-executions/by-query`
+
+UPDATE
+- `PUT /api/v1/{tenant}/cases/{id}`
+- `POST /api/v1/{tenant}/cases/{id}/acknowledge`
+- `POST /api/v1/{tenant}/cases/by-ids/acknowledge`
+- `POST /api/v1/{tenant}/cases/{id}/resolve`
+- `POST /api/v1/{tenant}/cases/{id}/cancel`
+- `POST /api/v1/{tenant}/cases/{id}/status`
+- `POST /api/v1/{tenant}/cases/{id}/assign`
+- `POST /api/v1/{tenant}/cases/{id}/comments`
+- `POST /api/v1/{tenant}/cases/{id}/executions`
+- `POST /api/v1/{tenant}/cases/{id}/executions/by-query`
+- `DELETE /api/v1/{tenant}/cases/{id}/executions/{executionId}`
+- `POST /api/v1/{tenant}/cases/{id}/assets`
+- `DELETE /api/v1/{tenant}/cases/{id}/assets/{assetId}`
+- `PUT /api/v1/{tenant}/cases/{id}/ticket`
+- `DELETE /api/v1/{tenant}/cases/{id}/ticket`
+- `POST /api/v1/{tenant}/cases/{id}/auto-attach` (also requires `FLOW` `EXECUTE` on the flow's namespace)
+- `DELETE /api/v1/{tenant}/cases/{id}/auto-attach`
+- `POST /api/v1/{tenant}/cases/{id}/actions` (also requires `FLOW` `EXECUTE` on the flow's namespace)
+- `PUT /api/v1/{tenant}/cases/{id}/actions/{namespace}/{flowId}` (also requires `FLOW` `EXECUTE` on the flow's namespace)
+- `DELETE /api/v1/{tenant}/cases/{id}/actions/{namespace}/{flowId}`
+- `POST /api/v1/{tenant}/cases/{id}/actions/run` (also requires `FLOW` `EXECUTE` on the flow's namespace)
+
+DELETE
+- `DELETE /api/v1/{tenant}/cases/{id}`
+- `POST /api/v1/{tenant}/cases/by-ids/delete`
+- `DELETE /api/v1/{tenant}/cases/by-query`
+
+FOLLOW
+- `POST /api/v1/{tenant}/cases/{id}/follow`
+- `POST /api/v1/{tenant}/cases/{id}/unfollow`
+
+TEMPLATE
+- `GET /api/v1/{tenant}/case-templates/search`
+- `GET /api/v1/{tenant}/case-templates/{id}`
+- `POST /api/v1/{tenant}/case-templates`
+- `PUT /api/v1/{tenant}/case-templates/{id}`
+- `DELETE /api/v1/{tenant}/case-templates/{id}`
+
+Notes
+- Cancelling an approval case (`POST /api/v1/{tenant}/cases/approvals/cancel/by-ids`) and checking which approvals you can review (`POST /api/v1/{tenant}/cases/approvals/reviewable/by-ids`) check `EXECUTION` `REVIEW` on the linked execution's namespace, not a `CASE` action. Cases the caller cannot review are returned as refused or left out of the result instead of failing the request.
+:::
+
+---
+
+:::collapse{title="PROMOTION_TARGET"}
+**Scope:** Tenant
+
+**Actions and their meaning**
+- `VIEW`: read a promotion target, test its connection, and fetch flow sources from it to compare with local flows.
+- `LIST`: list promotion targets.
+- `CREATE`: create a promotion target, or test the connection of an unsaved one.
+- `UPDATE`: update a promotion target, or test the connection with unsaved edits.
+- `DELETE`: delete a promotion target.
+
+**Endpoints**
+
+VIEW
+- `GET /api/v1/{tenant}/promotion-targets/{id}`
+- `POST /api/v1/{tenant}/promotion-targets/{id}/test`
+- `GET /api/v1/{tenant}/promotion-targets/{id}/flow-source` (also requires `FLOW` `VIEW` on the flow's namespace)
+- `POST /api/v1/{tenant}/promotion-targets/{id}/flow-hashes` (also requires `FLOW` `VIEW` on each flow's namespace)
+
+LIST
+- `GET /api/v1/{tenant}/promotion-targets`
+
+CREATE
+- `POST /api/v1/{tenant}/promotion-targets`
+- `POST /api/v1/{tenant}/promotion-targets/test` (unsaved target)
+
+UPDATE
+- `PUT /api/v1/{tenant}/promotion-targets/{id}`
+- `POST /api/v1/{tenant}/promotion-targets/test` (edits to a saved target)
+
+DELETE
+- `DELETE /api/v1/{tenant}/promotion-targets/{id}`
+
+Notes
+- Promoting a flow checks `FLOW` `PROMOTE`, not a `PROMOTION_TARGET` action. See the `FLOW` section.
+:::
+
+---
+
+:::collapse{title="SUPPORT"}
+**Scope:** Tenant
+
+**Actions and their meaning**
+- `CREATE`: open a support ticket from the UI, including the instance debug information attached to it.
+
+**Endpoints**
+
+CREATE
+- `GET /api/v1/{tenant}/support/debug-info`
+- `POST /api/v1/{tenant}/support/forward`
+:::
+
+---
+
 ## Related
 
 - [RBAC overview](../index.md) — resources, actions, and managed roles explained
 - [RBAC action model migration guide](../../../../11.migration-guide/v2.0.0/rbac-action-model/index.md) — how old CRUD permissions map to the new actions when upgrading from 1.x
-- [kestractl roles](../../../../kestra-cli/kestractl/index.md#roles) — create and manage roles from the CLI
+- [kestractl roles](../../../../kestra-cli/kestractl/index.md#roles) — create and manage roles from the CLI ([install kestractl](../../../../kestra-cli/kestractl/index.md#installation))

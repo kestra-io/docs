@@ -14,7 +14,7 @@ An instance is a full deployment of Kestra. A best practice is to have at least 
 
 The development instance serves as a sandbox for testing and experimentation, while the production instance supports critical operations and should only be accessible to administrators.
 
-Large organizations sometimes have three or four environments. In such cases, it's best to use the [Kestra Enterprise Edition](../../oss-vs-paid/index.md) to manage all instances effectively, benefiting from improved governance, security, and scalability.
+Large organizations sometimes have three or four environments. In such cases, it's best to use the [Kestra Enterprise Edition](../../07.enterprise/index.mdx) to manage all instances effectively, benefiting from improved governance, security, and scalability.
 
 ## When to use multiple tenants
 
@@ -22,7 +22,7 @@ A [tenant](../../07.enterprise/02.governance/tenants/index.md) is a logical sepa
 
 Tenants are useful when Kestra manages operations for different customers or teams. For example, a company with ten customers could assign each one to a separate tenant. Similarly, an international organization could use tenants to separate workflows by country.
 
-Tenants can also be used to isolate environments for different engineering teams within the same development instance.
+Tenants can also be used to isolate environments for different engineering teams within the same development instance. To choose between tenants and namespaces for separating teams or business units, see [Business unit separation](../8.business-unit-separation/index.md).
 
 :::alert{type="info"}
 Each tenant uses the same underlying instance resources. Therefore, it is not recommended to use tenants to separate development and production environments. If the underlying instance goes down, all tenants will be affected.

@@ -5,6 +5,8 @@ export type ResourceTag =
     | "data"
     | "ai"
     | "business"
+    | "orchestration"
+    | "migration"
     | "whitepapers"
 
 export const resourceTabs = new Map<string, string>([
@@ -13,6 +15,8 @@ export const resourceTabs = new Map<string, string>([
     ["data", "Data"],
     ["ai", "AI"],
     ["business", "Business"],
+    ["orchestration", "Orchestration"],
+    ["migration", "Migration"],
     ["whitepapers", "Whitepapers"],
 ])
 
@@ -21,6 +25,8 @@ export const tagLabel: Record<ResourceTag, string> = {
     data: "Data",
     ai: "AI",
     business: "Business",
+    orchestration: "Orchestration",
+    migration: "Migration",
     whitepapers: "Whitepaper",
 }
 
@@ -39,10 +45,20 @@ export const tagTheme: Record<ResourceTag, TagTheme> = {
         borderFrom: "#F1934C",
         borderTo: "#FFE8D1",
     },
+    orchestration: {
+        text: "#8C7CFF",
+        borderFrom: "#8C7CFF",
+        borderTo: "#E4DEFF",
+    },
+    migration: {
+        text: "#3AC7C0",
+        borderFrom: "#3AC7C0",
+        borderTo: "#D6F5F3",
+    },
     whitepapers: {
-        text: "#C77CFF",
-        borderFrom: "#C77CFF",
-        borderTo: "#F0D1FF",
+        text: "#FF7CCF",
+        borderFrom: "#FF7CCF",
+        borderTo: "#FFD1EA",
     },
 }
 

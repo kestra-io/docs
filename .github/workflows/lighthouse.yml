@@ -23,13 +23,15 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
+    outputs:
+      image-cache-key: ${{ steps.image-cache.outputs.cache-primary-key }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .nvmrc
 
@@ -51,6 +53,16 @@ jobs:
           echo "Fixture server did not come up on port 9001."
           exit 1
 
+      # Astro keys entries by source and transform, not by its or sharp's version,
+      # so those go in the prefix. Only assets/: the page cache must stay cold.
+      - name: Restore the image cache
+        id: image-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules/.astro/assets
+          key: lighthouse-images-${{ hashFiles('node_modules/sharp/package.json', 'node_modules/astro/package.json') }}-${{ github.sha }}
+          restore-keys: lighthouse-images-${{ hashFiles('node_modules/sharp/package.json', 'node_modules/astro/package.json') }}-
+
       - name: Build site
         run: npm run build
         env:
@@ -61,6 +73,14 @@ jobs:
           # Inlined into the server and client bundles, so both the build and
           # the SSR pages read the API through the fixture server.
           API_URL: http://127.0.0.1:9001/v1
+
+      # Main only: PR runs read main's entry, and one per PR would eat the quota.
+      - name: Save the image cache
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules/.astro/assets
+          key: ${{ steps.image-cache.outputs.cache-primary-key }}
 
       # dist is thousands of files, most of them images. One tarball moves in a
       # fraction of the time the artifact actions take over the tree itself.
@@ -81,7 +101,7 @@ jobs:
           tar -I 'zstd -1 -T0' -cf dist.tar.zst dist .wrangler/deploy/config.json
 
       - name: Upload the build
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lighthouse-dist
           path: dist.tar.zst
@@ -99,11 +119,36 @@ jobs:
       # to freeze it. The shards read the committed set, not this artifact.
       - name: Upload API fixtures artifact
         if: ${{ !cancelled() && steps.fixtures.outputs.records != '0' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: api-fixtures-build
           path: tests/fixtures/api/
           retention-days: 30
+
+  # Separate so the build keeps a read-only token. A failed save is only a
+  # warning in cache/save, so older entries go only once this run's is listed.
+  prune-image-cache:
+    name: Prune superseded image caches
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete older lighthouse-images entries
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: ${{ needs.build.outputs.image-cache-key }}
+        run: |
+          entries=$(gh cache list --repo "$GITHUB_REPOSITORY" --key lighthouse-images- --limit 100 --json id,key)
+          if ! jq -e --arg k "$KEEP" 'any(.[]; .key == $k)' <<<"$entries" > /dev/null; then
+            echo "::warning::$KEEP is not in the cache, keeping the older entries."
+            exit 0
+          fi
+          ids=$(jq -r --arg k "$KEEP" '.[] | select(.key != $k) | .id' <<<"$entries")
+          printf '%s\n' $ids | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
+          echo "deleted $(printf '%s\n' $ids | grep -c .) superseded entries"
 
   # scripts/lighthouse-shared.mjs splits the page sample into SHARD_TOTAL slices
   # of roughly equal measuring time, so the matrix length is the only knob.
@@ -123,10 +168,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .nvmrc
 
@@ -140,7 +185,7 @@ jobs:
         run: npm install --no-save lighthouse chrome-launcher
 
       - name: Download the build
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: lighthouse-dist
 
@@ -205,16 +250,17 @@ jobs:
 
       # The results are named per shard: the report job merges every shard
       # artifact into one directory, so equal filenames would overwrite.
+      # Transport only, the report job keeps the merged lighthouse-results.json.
       - name: Upload shard results
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lighthouse-results-shard-${{ matrix.shard }}
           path: lighthouse-results-shard-${{ matrix.shard }}.json
-          retention-days: 30
+          retention-days: 1
 
       # Per-page LHR JSONs — view any at https://googlechrome.github.io/lighthouse/viewer/.
       - name: Upload LHR reports artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lhr-reports-shard-${{ matrix.shard }}
           path: lhr-reports/
@@ -233,7 +279,7 @@ jobs:
 
       - name: Upload API fixtures artifact
         if: ${{ !cancelled() && steps.measured.outputs.records != '0' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: api-fixtures-shard-${{ matrix.shard }}
           path: tests/fixtures/api/
@@ -265,6 +311,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: write
       contents: write
       pull-requests: write
 
@@ -275,7 +322,7 @@ jobs:
       # or setup-node has no file to read; the leading slashes anchor them, or
       # `scripts` would drag src/scripts along too.
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           sparse-checkout: |
             /.github/actions/
@@ -285,12 +332,12 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Set up Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: .nvmrc
 
       - name: Download shard results
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: lighthouse-results-shard-*
           merge-multiple: true
@@ -301,7 +348,7 @@ jobs:
       - name: Download main branch baseline
         id: baseline
         if: github.event_name == 'pull_request'
-        uses: dawidd6/action-download-artifact@v6
+        uses: dawidd6/action-download-artifact@eab87c9830c39eff17e5a6eadb20bfb4bc880477 # v27
         continue-on-error: true
         with:
           workflow: lighthouse.yml
@@ -323,6 +370,7 @@ jobs:
           OUTPUT_FILE: lighthouse-results.json
           BASELINE_FILE: ${{ steps.baseline.outcome == 'success' && 'baseline/lighthouse-results.json' || '' }}
           MARKDOWN_FILE: lighthouse-report.md
+          ARTIFACTS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}#artifacts
 
       - name: Read Lighthouse report
         id: report
@@ -337,7 +385,7 @@ jobs:
       # main: save scores as the new baseline for future PR comparisons.
       - name: Upload baseline artifact
         if: github.event_name == 'push'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lighthouse-baseline
           path: lighthouse-results.json
@@ -345,7 +393,7 @@ jobs:
 
       - name: Comment on commit
         if: github.event_name == 'push'
-        uses: peter-evans/commit-comment@v4
+        uses: peter-evans/commit-comment@f6d60c65d05bb59f750fa51ad3de1d443ba0eb52 # v4
         with:
           body-path: lighthouse-report.md
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -353,16 +401,66 @@ jobs:
       # PRs: post scores as a PR comment and keep the merged results.
       - name: Upload PR results artifact
         if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: lighthouse-results
           path: lighthouse-results.json
           retention-days: 30
 
       - name: Comment on PR
-        if: github.event_name == 'pull_request'
+        # GitHub downgrades the token for fork PRs to read-only.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: kestra-io/actions/actions/comment-update@main
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           title: 🔦 Lighthouse Benchmark
           template: ${{ steps.report.outputs.content }}
+
+      # One artifact to browse instead of four: nobody knows which shard measured
+      # a page. Missing when every shard failed, which the report already shows.
+      - name: Merge LHR reports into one artifact
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: lhr-reports
+          pattern: lhr-reports-shard-*
+          delete-merged: true
+          retention-days: 30
+
+      # Fixtures upload only when a job recorded calls not committed yet, so most
+      # runs have none and merge throws on an empty match.
+      - name: Find recorded API fixtures
+        id: fixtures
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COUNT=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '[.artifacts[] | select(.name | startswith("api-fixtures-"))] | length' \
+            | jq -s 'add // 0')
+          echo "count=${COUNT:-0}" >> "$GITHUB_OUTPUT"
+          echo "api-fixtures artifacts to merge: ${COUNT:-0}"
+
+      # Filenames hash the request, so a call recorded by two jobs lands on one file.
+      - name: Merge API fixtures into one artifact
+        if: ${{ !cancelled() && steps.fixtures.outputs.count != '0' }}
+        uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: api-fixtures
+          pattern: api-fixtures-*
+          delete-merged: true
+          retention-days: 30
+
+      # The build tarball and shard results only feed this run. Kept when a shard
+      # failed, so "Re-run failed jobs" still finds them. Fork PR tokens cannot delete.
+      - name: Delete the transport artifacts
+        if: ${{ always() && needs.lighthouse.result == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name == "lighthouse-dist" or (.name | startswith("lighthouse-results-shard-"))) | .id')
+          printf '%s\n' $ids | xargs -r -I{} gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}"
+          echo "deleted $(printf '%s\n' $ids | grep -c .) transport artifact(s)"

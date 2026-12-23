@@ -11,6 +11,8 @@ description: Configure alerts in Kestra to notify you of workflow failures via S
 
 Configure alerts that fire whenever a workflow fails.
 
+To open a Case and page on-call instead, see [Open a Case and page on-call when a flow fails](../../incident-response/02.page-on-flow-failures/index.md) in Incident Response.
+
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/wIsbBpw3yCM?si=y0ZcPIDjLYPHnVVN" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
@@ -26,7 +28,7 @@ Each platform exposes two task types:
 - **Execution task** – sends execution metadata directly in the notification, including a link to the run, ID, namespace, flow name, start time, duration, and final status.
 - **Send task** – sends a custom message, useful when you want to describe the state of a specific task or output.
 
-For this walkthrough we’ll use the `SlackExecution` task to send a detailed execution summary.
+For this walkthrough we’ll use the [SlackExecution](/plugins/plugin-slack/slack-notifications/io.kestra.plugin.slack.notifications.slackexecution) task to send a detailed execution summary.
 
 ## `errors` property
 

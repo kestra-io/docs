@@ -18,13 +18,16 @@ import expressiveCode from "astro-expressive-code"
 import remarkGfm from "remark-gfm"
 import remarkDirective from "remark-directive"
 import customRemarkLinkRewrite from "./src/markdown/remark/link-rewrite.ts"
+import { resolveRelativeDocLink } from "./src/markdown/remark/resolve-doc-link.ts"
 import remarkCustomElements from "./src/markdown/remark/remark-custom-elements/index.mjs"
 import remarkClassname from "./src/markdown/remark/remark-classname/index.mjs"
 import remarkMermaid from "./src/markdown/remark/remark-mermaid/index.mjs"
+import remarkSectionIds from "./src/markdown/remark/remark-section-ids/index.mjs"
+import remarkGlossaryLinks from "./src/markdown/remark/remark-glossary-links/index.ts"
 import { rehypeHeadingIds } from "@astrojs/markdown-remark"
 import rehypeAutolinkHeadings from "rehype-autolink-headings"
-import generateId from "./src/utils/generateId"
 import rehypeImgPlugin from "./src/markdown/rehype/img-plugin.ts"
+import rehypeResourceCta from "./src/markdown/rehype/resource-cta.ts"
 import rehypeExternalLinks from "rehype-external-links"
 
 const __dirname = path.dirname(
@@ -51,18 +54,42 @@ const imageService = () => {
     return process.env.NO_IMAGE_OPTIM === "true" ? "passthrough" : "cloudflare"
 }
 
+// The adapter's setup hook runs first and pins its own Cloudflare service; this
+// swaps in a wrapper that requests `format=auto` (AVIF where the browser accepts it).
+/** @type {import("astro").AstroIntegration} */
+const cloudflareAutoFormat = {
+    name: "cloudflare-auto-format",
+    hooks: {
+        "astro:config:setup": ({ command, updateConfig }) => {
+            if (command === "dev" || imageService() !== "cloudflare") return
+            updateConfig({
+                image: {
+                    service: {
+                        entrypoint: path.resolve(
+                            __dirname,
+                            "src/utils/cloudflareImageService.ts",
+                        ),
+                    },
+                },
+            })
+        },
+    },
+}
+
 // https://astro.build/config
 export default defineConfig({
     site: "https://kestra.io",
     adapter: isDev
         ? node({ mode: "standalone" })
         : cloudflare({
-              sessionKVBindingName: "docs-session",
               prerenderEnvironment: "node",
               imageService: imageService(),
           }),
+    session: false,
     trailingSlash: "never",
+    compressHTML: true,
     integrations: [
+        cloudflareAutoFormat,
         vue({
             template: {
                 compilerOptions: {
@@ -83,6 +110,8 @@ export default defineConfig({
                 remarkClassname,
                 remarkDirective,
                 remarkCustomElements,
+                // opt-in `section-…` heading ids (frontmatter `sectionIds: true`)
+                remarkSectionIds,
                 // when internal docs links we point to real files
                 // while in the docs generated we want to point to urls with generated ids
                 // @ts-expect-error bad types in astro
@@ -96,47 +125,17 @@ export default defineConfig({
                          * @returns
                          */
                         replacer(url, file) {
-                            if (url.startsWith(".")) {
-                                // Extract hash fragment before processing relative URLs
-                                let hash = ""
-                                if (url.includes("#")) {
-                                    const hashIndex = url.indexOf("#")
-                                    hash = url.slice(hashIndex)
-                                    url = url.slice(0, hashIndex)
-                                }
-
-                                // if the file basename starts with index.
-                                if (
-                                    file.basename &&
-                                    file.basename.startsWith("index.")
-                                ) {
-                                    // if the url start with ./
-                                    if (url.startsWith("./") && file.dirname) {
-                                        // we preprend to the path the last part of the dirname
-                                        url = path.join(
-                                            path.basename(file.dirname),
-                                            url.slice(2),
-                                        )
-                                    }
-
-                                    // if the url starts with ../
-                                    if (url.startsWith("../")) {
-                                        // we replace ../ by ./
-                                        url = "./" + url.slice(3)
-                                    }
-                                }
-
-                                return generateId({ entry: url }) + hash
-                            }
-                            return url
+                            return resolveRelativeDocLink(url, file)
                         },
                     },
                 ],
+                remarkGlossaryLinks,
             ],
             rehypePlugins: [
                 rehypeHeadingIds,
                 rehypeAutolinkHeadings,
                 rehypeImgPlugin,
+                rehypeResourceCta,
                 [
                     rehypeExternalLinks,
                     {
@@ -202,12 +201,18 @@ export default defineConfig({
                 optional: false,
                 default: "GTM-T4F85WRF",
             }),
-            CLOUDFLARE_TEAM_DOMAIN: envField.string({
+            // Google sign-in for *.kestra-io.workers.dev (src/middlewares/previewAuth.ts).
+            GOOGLE_CLIENT_ID: envField.string({
                 context: "server",
                 access: "secret",
                 optional: true,
             }),
-            CLOUDFLARE_POLICY_AUD: envField.string({
+            GOOGLE_CLIENT_SECRET: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
+            PREVIEW_AUTH_SECRET: envField.string({
                 context: "server",
                 access: "secret",
                 optional: true,
@@ -217,11 +222,22 @@ export default defineConfig({
                 access: "secret",
                 optional: true,
             }),
+            HUBSPOT_PRIVATE_APP_TOKEN: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
+            }),
             DISABLE_USAL: envField.boolean({
                 context: "server",
                 access: "public",
                 optional: true,
                 default: false,
+            }),
+            // Raises the GitHub rate limit for /api/github and the changelog; works unauthenticated without it.
+            GITHUB_TOKEN: envField.string({
+                context: "server",
+                access: "secret",
+                optional: true,
             }),
             DISABLE_GITHUB: envField.boolean({
                 context: "server",
@@ -243,13 +259,19 @@ export default defineConfig({
     },
     redirects: {
         "/slack": "https://api.kestra.io/v1/communities/slack/redirect",
-        "/trust":
-            "https://app.drata.com/trust/0a8e867d-7c4c-4fc5-bdc7-217f9c839604",
+        "/careers/cae0ad96-ff52-4f13-9d07-350037a0f7ef-open-application":
+            "/careers#open-application",
+        "/careers/cae0ad96-ff52-4f13-9d07-350037a0f7ef-open-application/apply":
+            "/careers#open-application",
+        "/partners/consulting": "/partners/services",
         "/docs/migration-guide/v0.24.0/retries-maxAttempts":
             "/docs/migration-guide/v0.24.0/retries-maxattempts",
     },
     server: {
-        host: "::",
+        // Inside a devcontainer / Codespace, listen on every interface of the container so port forwarding
+        // reaches it. On a laptop, stay on localhost: a dev server open to the network gives file read and
+        // code execution to anyone on it (CVE-2026-140097). Need the LAN? `npm run dev -- --host`.
+        host: process.env.REMOTE_CONTAINERS || process.env.CODESPACES ? "::" : "localhost",
         port: 4321,
     },
     vite: {
@@ -308,6 +330,13 @@ export default defineConfig({
                 // Mirror the tsconfig `~/*` paths so the alias also resolves
                 // inside CSS `url(~/assets/...)`, which tsconfig paths don't cover.
                 "~": path.resolve(__dirname, "src"),
+                // Dev runs on Node, which has no Worker bindings: SSR routes see no KV.
+                ...(isDev && {
+                    "cloudflare:workers": path.resolve(
+                        __dirname,
+                        "src/utils/cloudflareWorkersDevStub.ts",
+                    ),
+                }),
             },
         },
         css: {

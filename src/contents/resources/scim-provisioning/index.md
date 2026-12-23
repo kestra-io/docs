@@ -52,7 +52,7 @@ By implementing [SCIM Directory Sync](/docs/enterprise/auth/scim), organizations
 
 While the SCIM protocol provides the mechanism for syncing identity data, true enterprise-grade identity management requires a layer of orchestration around it. Simple synchronization is often not enough to handle the complexities of real-world business processes and compliance requirements. Orchestration adds the necessary logic, control, and visibility.
 
-*   **Lifecycle Automation:** A new employee might require more than just an account. Orchestration can manage multi-step onboarding processes, such as triggering [approval workflows](/docs/use-cases/approval-processes) for access to sensitive systems, assigning licenses, or notifying team leads.
+*   **Lifecycle Automation:** A new employee might require more than just an account. Orchestration can manage multi-step onboarding processes, such as triggering [approval workflows](/docs/workflow-components/approvals) for access to sensitive systems, assigning licenses, or notifying team leads.
 *   **Error Handling & Retries:** What happens when a provisioning request fails because a target API is temporarily down? An orchestration platform can automatically catch these errors, log them for visibility, and implement a retry strategy with exponential backoff to ensure the request eventually succeeds.
 *   **Audit & Compliance:** For regulated industries like finance or [public services](/use-cases/public-services), maintaining a complete, immutable audit trail of every identity change is non-negotiable. Orchestration provides this by logging every action, its trigger, and its outcome.
 *   **Integration with Existing Systems:** Few enterprises rely solely on modern, SCIM-enabled applications. Orchestration acts as a bridge, coordinating SCIM provisioning with legacy HR systems, on-premise Active Directory, or custom internal applications.
@@ -142,7 +142,7 @@ Adopting SCIM and orchestrating it effectively delivers significant benefits acr
 *   **Enhanced Security & Compliance:** Automation eliminates the risk of human error and ensures that access is revoked promptly when an employee leaves, reducing the attack surface from orphaned accounts. This also provides the auditability needed for compliance.
 *   **Reduced IT Overhead:** By automating repetitive manual tasks, SCIM frees up IT and security teams to focus on more strategic initiatives instead of managing user accounts.
 *   **Improved User Experience:** New hires are productive from day one with immediate access to all their required applications.
-*   **Centralized Identity Governance:** SCIM helps establish the IdP as a single source of truth for user identities, leading to better [workflow governance](/resources/infrastructure/workflow-governance) and more effective [role-based access control (RBAC)](/resources/infrastructure/rbac-workflow-orchestration).
+*   **Centralized Identity Governance:** SCIM helps establish the IdP as a single source of truth for user identities, leading to better [workflow governance](/resources/ai/ai-governance-workflows) and more effective [role-based access control (RBAC)](/resources/infrastructure/rbac-workflow-orchestration).
 
 ## SCIM Compared: SAML, SSO, and JIT Provisioning
 
@@ -176,6 +176,6 @@ Kestra's [Enterprise Edition](/enterprise) supports SCIM, SSO, and other advance
 *   [Automate User Provisioning with SCIM Directory Sync](/docs/enterprise/auth/scim)
 *   [What's New in Kestra 0.18.0: SCIM Provisioning and More](/blogs/2024-08-06-release-0-18)
 *   [Manage Workflow Assets for Governance and Lineage](/docs/enterprise/governance/assets)
-*   [Declarative Workflow Management for Modern Infrastructure](/resources/infrastructure/workflow-management)
+*   [Declarative Workflow Management for Modern Infrastructure](/resources/infrastructure/workflow-orchestration-tools)
 *   [Enterprise Job Scheduler for Mission-Critical Workloads](/resources/infrastructure/job-scheduler)
 *   [Kestra Documentation Hub](/docs)

@@ -30,7 +30,7 @@ While Make.com's visual interface is a significant strength for straightforward 
 
 ### Scaling beyond visual workflows for complex logic
 
-Visual, drag-and-drop interfaces are excellent for rapid prototyping and simple connections. They can become a bottleneck, though, when managing dozens or hundreds of complex, mission-critical workflows. Version control, collaborative development, and automated testing become difficult when the workflow logic is locked inside a GUI. A change made in the UI can be hard to review in a pull request, and rolling back to a previous version is not as straightforward as a `git revert`. This leads teams to look for platforms where workflows are defined as code or declarative configuration, which addresses the [complexities of modern orchestration](/resources/infrastructure/orchestration-problems-complexity).
+Visual, drag-and-drop interfaces are excellent for rapid prototyping and simple connections. They can become a bottleneck, though, when managing dozens or hundreds of complex, mission-critical workflows. Version control, collaborative development, and automated testing become difficult when the workflow logic is locked inside a GUI. A change made in the UI can be hard to review in a pull request, and rolling back to a previous version is not as straightforward as a `git revert`. This leads teams to look for platforms where workflows are defined as code or declarative configuration, which addresses the [complexities of modern orchestration](/resources/orchestration).
 
 ### The push for open-source and self-hosted flexibility
 
@@ -105,6 +105,8 @@ One of its key features is the inclusion of Robotic Process Automation (RPA) cap
 ### 6. Pipedream: Developer-centric API workflow automation
 
 Pipedream is built from the ground up for developers. It provides a serverless platform where you can connect APIs and build event-driven workflows using code (Node.js, Python, Go, and Bash). While it offers a visual representation of the workflow, the core logic is written in code, giving developers full control and flexibility.
+
+> **Pipedream Workflows is shutting down.** It stops on March 31, 2027 and is closed to new signups. If your workflows run on it today, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
 
 It features a massive library of pre-built triggers and actions for popular APIs, which can be easily customized. Pipedream's serverless architecture means you don't have to manage any infrastructure, and its generous free tier makes it accessible for individual developers and small projects.
 

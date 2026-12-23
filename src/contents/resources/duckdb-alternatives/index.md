@@ -39,7 +39,7 @@ As you scale beyond a single machine, you need a different architecture. For tea
 
 Managed data platforms like Snowflake or BigQuery come with a suite of enterprise-grade features out of the box, including Role-Based Access Control (RBAC), advanced security protocols, and comprehensive monitoring tools. DuckDB, being a lightweight library, lacks these built-in features. Implementing robust security, governance, and observability requires significant manual effort and additional tooling around it.
 
-This is where an orchestration layer becomes crucial. A platform like Kestra can unify diverse data stacks, providing the governance and visibility needed to manage a complex data ecosystem. It allows teams to build robust [data warehouse ETL pipelines](/resources/data/data-warehouse-etl) that incorporate various tools while maintaining centralized control.
+This is where an orchestration layer becomes crucial. A platform like Kestra can unify diverse data stacks, providing the governance and visibility needed to manage a complex data ecosystem. It allows teams to build robust [data warehouse ETL pipelines](/resources/data/etl-workflow) that incorporate various tools while maintaining centralized control.
 
 ### When DuckDB is Not the Optimal Solution
 
@@ -62,7 +62,7 @@ The analytical database landscape is vast. Here are eight leading alternatives, 
 
 Kestra is not a database but an orchestration platform that works with DuckDB and all its alternatives. In a modern data stack, you rarely use a single tool. Kestra provides the control plane to connect and manage workflows across your entire analytical ecosystem, from data ingestion and transformation to machine learning and reporting.
 
-Workflows are defined in declarative YAML, making them easy to version, review, and maintain. With over 1,700 plugins and polyglot task execution (Python, SQL, Shell), Kestra can run dbt models, execute Spark jobs, query ClickHouse, and load data into Snowflake, all within a single, unified workflow. Its event-driven architecture and robust error handling ensure that complex data pipelines run reliably and efficiently.
+Workflows are defined in declarative YAML, making them easy to version, review, and maintain. With {totalPlugins}+ plugins and polyglot task execution (Python, SQL, Shell), Kestra can run dbt models, execute Spark jobs, query ClickHouse, and load data into Snowflake, all within a single, unified workflow. Its event-driven architecture and robust error handling ensure that complex data pipelines run reliably and efficiently.
 
 **Best for:** Teams needing to orchestrate complex data pipelines that involve multiple analytical tools, ensuring reliability, visibility, and governance across their entire data stack.
 

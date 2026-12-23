@@ -7,7 +7,7 @@ icon: /src/contents/docs/icons/flow.svg
 version: ">= 2.0.0"
 ---
 
-Expose a flow as a named tool on a Kestra MCP server.
+Expose a flow as a named tool on an MCP server in [MCP Flows](../../../ai-orchestration/03.mcp-server/index.md).
 
 The `McpToolTrigger` makes any flow discoverable and callable by MCP-compatible AI agents such as Claude Desktop, Claude Code, and Cursor. Flow inputs are automatically converted to a JSON schema tool spec so the AI agent knows exactly what parameters to pass. Each invocation creates a new flow execution tagged with `system.from:mcp` for observability.
 
@@ -16,7 +16,7 @@ type: io.kestra.plugin.core.trigger.McpToolTrigger
 ```
 
 :::alert{type="info"}
-Every tenant has a `default` MCP server provisioned on startup, so the trigger works without creating a server first. See [MCP Server](../../../ai-tools/03.mcp-server/index.md) to create additional servers and connect AI agent clients.
+Every tenant has a `default` MCP server provisioned on startup, so the trigger works without creating a server first. See [MCP Flows](../../../ai-orchestration/03.mcp-server/index.md) to create additional servers and connect AI agent clients.
 :::
 
 ## Example
@@ -51,7 +51,6 @@ triggers:
     mcpServer: default
 ```
 
-When deployed, an MCP client connected to the `default` server will discover a tool named `hello_world`. It will accept a `user` parameter (typed as `string` from the flow input) and return a `greeting` string in the tool response.
 
 <div style="position: relative; padding-bottom: calc(49.0084% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/T50B5gunEbBXP5caS8yl?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="Flow as an MCP Tool in Kestra" frameborder="0" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write; autoplay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
 
@@ -61,8 +60,8 @@ When deployed, an MCP client connected to the `default` server will discover a t
 |---|---|---|---|
 | `toolName` | Yes | — | Tool identifier shown to the AI agent. Must contain only alphanumeric characters, hyphens, underscores, or dots, and must start and end with an alphanumeric character. Maximum 64 characters. |
 | `title` | Yes | — | Human-readable name shown to the AI agent. |
-| `toolDescription` | Yes | — | Description of the tool shown to the AI agent, used to decide when to invoke it. A well-written description significantly improves tool-selection accuracy. |
-| `mcpServer` | No | `"default"` | ID of the MCP server to register this tool on. Must match the `id` of an existing [MCP server](../../../ai-tools/03.mcp-server/index.md). |
+| `toolDescription` | Yes | — | Description of the tool shown to the AI agent, used to decide when to invoke it. Describe when and why to invoke the tool rather than just what it does; this significantly improves tool-selection accuracy. |
+| `mcpServer` | No | `"default"` | ID of the MCP server to register this tool on. Must match the `id` of an existing MCP server in [MCP Flows](../../../ai-orchestration/03.mcp-server/index.md). |
 | `annotations.readOnly` | No | `false` | Hint that this tool does not modify its environment. |
 | `annotations.destructive` | No | `true` | Hint that this tool may perform destructive updates. Only meaningful when `readOnly` is `false`. |
 | `annotations.openWorld` | No | `true` | Hint that this tool may interact with entities outside its closed domain. |
@@ -73,19 +72,15 @@ Annotations are informational hints for MCP clients. They do not affect executio
 
 A flow can be registered on exactly one MCP server at a time via the `mcpServer` property. Multiple flows can share the same server, each appearing as a separate tool.
 
-### Writing effective tool descriptions
-
-The `toolDescription` is what the AI agent reads to decide whether to call your tool. Describe *when* and *why* to invoke the flow, not just what it does. For example:
-
-```yaml
-toolDescription: >
-  Returns a personalised greeting for a named user.
-  Call this tool whenever the user asks to be greeted or wants a welcome message.
-```
-
 ## Common trigger properties
 
 `McpToolTrigger` supports all [common trigger properties](../index.mdx#trigger-common-properties), including `when` (a Pebble guard evaluated before invoking the flow) and `inputs` (values passed to flow inputs on each invocation).
+
+## Checks and draft revisions
+
+Kestra evaluates the flow's [checks](../../07.checks/index.md) against the inputs of each tool call. A blocking check returns its error to the agent instead of starting an execution.
+
+The tool always comes from the last published revision of the flow. When the latest revision is a draft, agents see and call the tool as it is in the last published revision. A flow with only draft revisions exposes no tool.
 
 ## Input and output mapping
 

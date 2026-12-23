@@ -74,7 +74,7 @@ At the heart of hybrid automation is an orchestration platform. This tool acts a
 
 ### Infrastructure as Code (IaC) principles
 
-Infrastructure as Code (IaC) is the practice of managing and provisioning infrastructure through machine-readable definition files, rather than physical hardware configuration or interactive configuration tools. Tools like Terraform, OpenTofu, and Ansible allow teams to define their infrastructure declaratively. This approach is fundamental to hybrid automation, as it enables versioning, testing, and consistent deployment of infrastructure components across any environment. You can learn more in our guide on [what is Infrastructure as Code](https://kestra.io/resources/infrastructure/what-is-infrastructure-as-code).
+Infrastructure as Code (IaC) is the practice of managing and provisioning infrastructure through machine-readable definition files, rather than physical hardware configuration or interactive configuration tools. Tools like Terraform, OpenTofu, and Ansible allow teams to define their infrastructure declaratively. This approach is fundamental to hybrid automation, as it enables versioning, testing, and consistent deployment of infrastructure components across any environment. You can learn more in our guide on [what is Infrastructure as Code](https://kestra.io/resources/infrastructure/everything-as-code).
 
 ### Integration with existing IT ecosystems
 
@@ -114,7 +114,7 @@ To ensure success, organizations should follow key best practices. Start with sm
 
 ### Overcoming common challenges
 
-Teams often face challenges like tool sprawl, where multiple automation tools create silos and inconsistencies. Other hurdles include skill gaps within the team, security concerns related to connecting different environments, and the "data gravity" that makes moving large datasets difficult. A unified orchestration platform helps [solve these orchestration problems](https://kestra.io/resources/infrastructure/orchestration-problems-complexity) by providing a central point of control and visibility, reducing the need for specialized knowledge for every tool.
+Teams often face challenges like tool sprawl, where multiple automation tools create silos and inconsistencies. Other hurdles include skill gaps within the team, security concerns related to connecting different environments, and the "data gravity" that makes moving large datasets difficult. A unified orchestration platform helps [solve these orchestration problems](https://kestra.io/resources/orchestration) by providing a central point of control and visibility, reducing the need for specialized knowledge for every tool.
 
 ### Future trends in hybrid automation
 
@@ -124,7 +124,7 @@ The future of hybrid automation will be shaped by several trends. AI-driven auto
 
 Kestra provides a declarative, open-source orchestration platform that serves as the unified control plane for hybrid infrastructure. By defining all workflows as code in simple YAML files, Kestra enables platform teams to apply GitOps principles to their entire automation landscape.
 
-Its language-agnostic architecture allows you to run any script, container, or binary, whether it's Python on a Kubernetes cluster, PowerShell on a Windows server, or a COBOL program on an AS/400. With an extensive library of over 1,400 plugins, Kestra integrates natively with the tools you already use, from Terraform and Ansible to ServiceNow and cloud provider APIs.
+Its language-agnostic architecture allows you to run any script, container, or binary, whether it's Python on a Kubernetes cluster, PowerShell on a Windows server, or a COBOL program on an AS/400. With an extensive library of {totalPlugins}+ plugins, Kestra integrates natively with the tools you already use, from Terraform and Ansible to ServiceNow and cloud provider APIs.
 
 For instance, a single Kestra workflow can orchestrate a complex process:
 1.  A ServiceNow ticket triggers a workflow via webhook.
@@ -150,7 +150,7 @@ tasks:
   # ... more tasks for apply, configure, and close ticket
 ```
 
-This declarative model provides a consistent, auditable, and version-controlled way to manage automation across any environment. Kestra can be deployed on Kubernetes, as a standalone binary, or in air-gapped environments, providing the flexibility needed for complex hybrid and regulated industries. This approach has enabled [Fortune 500 enterprises to replace legacy tools like VMware Aria Automation](https://kestra.io/customers/fortune-500-company), cutting provisioning times from months to days. Similarly, [Crédit Agricole used Kestra to unify fragmented scripts](https://kestra.io/customers/credit-agricole) into a single, secure control plane. With [Enterprise-grade features](https://kestra.io/enterprise), Kestra scales to meet the most demanding governance and security requirements.
+This declarative model provides a consistent, auditable, and version-controlled way to manage automation across any environment. Kestra can be deployed on Kubernetes, as a standalone binary, or in air-gapped environments, providing the flexibility needed for complex hybrid and regulated industries. This approach has enabled [Fortune 500 enterprises to replace legacy tools like VMware Aria Automation](https://kestra.io/stories/fortune-500-company), cutting provisioning times from months to days. Similarly, [Crédit Agricole used Kestra to unify fragmented scripts](https://kestra.io/stories/credit-agricole) into a single, secure control plane. With [Enterprise-grade features](https://kestra.io/enterprise), Kestra scales to meet the most demanding governance and security requirements.
 
 ## Conclusion: Embracing the Automated Hybrid Future
 

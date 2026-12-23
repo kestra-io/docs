@@ -16,6 +16,8 @@ A Flow trigger runs a flow after another flow completes, enabling event-driven d
 
 Check the [Flow trigger](/plugins/core/trigger/io.kestra.plugin.core.trigger.flow) documentation for the list of all properties.
 
+In the Enterprise Edition, a Flow trigger does not receive the executions of a namespace that does not list the namespace of its flow in its [Allowed Namespaces](../../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces). A warning is logged on the flow that owns the trigger.
+
 ## Upstream flow dependencies
 
 The `dependsOn` property is a list of upstream flow entries that must all complete in matching states before the trigger fires.
@@ -62,10 +64,10 @@ triggers:
 | Property    | Type                  | Description                                                                                                          |
 |-------------|-----------------------|----------------------------------------------------------------------------------------------------------------------|
 | `flowId`    | `String`              | The ID of the upstream flow to match. Omit to match any flow (combine with `when` to narrow the scope).             |
-| `namespace` | `String`              | The namespace of the upstream flow. Exact match only — use `when` for prefix or pattern matching.                    |
+| `namespace` | `String`              | The namespace of the upstream flow. Exact match only; use `when` for prefix or pattern matching.                    |
 | `states`    | `List<State>`         | States that satisfy this entry. Defaults to all terminal states and `PAUSED` when omitted.                           |
 | `labels`    | `Map<String, String>` | Key-value pairs that must all be present on the upstream execution's labels.                                         |
-| `when`      | `String`              | A Pebble expression evaluated against the upstream execution. The entry is satisfied only when this evaluates to true.|
+| `when`      | `String`              | A Pebble expression evaluated against the upstream execution. Available variables: `flow.namespace`, `flow.id`, `labels`, `execution.outputs`, `execution.state`. The entry is satisfied only when this evaluates to true.|
 
 ### Satisfaction mode
 
@@ -93,7 +95,7 @@ triggers:
         states: [SUCCESS]
 ```
 
-Use `mode: AT_LEAST` with `minSatisfied` for N-of-M logic — fire when 2 out of 3 upstream flows succeed:
+Use `mode: AT_LEAST` with `minSatisfied` for N-of-M logic: fire when 2 out of 3 upstream flows succeed:
 
 ```yaml
 triggers:
@@ -117,7 +119,7 @@ triggers:
 
 ### Prefix and pattern matching
 
-When `namespace` is set, Kestra matches it exactly. To match a range of namespaces or flows, omit `namespace` and use `when` with a Pebble expression:
+When `namespace` is set, Kestra matches it exactly. To match a range of namespaces or flows, omit `namespace` and use `when` with a Pebble expression. In `when`, `flow.namespace` and `flow.id` refer to the upstream flow (the one that just completed):
 
 ```yaml
 triggers:
@@ -125,12 +127,12 @@ triggers:
     type: io.kestra.plugin.core.trigger.Flow
     dependsOn:
       - states: [FAILED, WARNING]
-        when: "{{ namespace | startsWith('company') }}"
+        when: "{{ flow.namespace | startsWith('company') }}"
 ```
 
 ## Conditional guard with `when`
 
-Like all triggers, the Flow trigger supports a top-level `when` Pebble expression. It is evaluated before `dependsOn` — if it returns a falsy value, the trigger does not fire regardless of upstream state:
+Like all triggers, the Flow trigger supports a top-level `when` Pebble expression. It is evaluated before `dependsOn`: if it returns a falsy value, the trigger does not fire regardless of upstream state:
 
 ```yaml
 triggers:
@@ -234,29 +236,23 @@ triggers:
 
 Once every `dependsOn` entry has been satisfied and an execution has been created, the stored results are reset. The trigger can fire again in the same window, though every dependency has to be satisfied again first. To create an execution as soon as any single upstream flow succeeds, use `mode: ANY` instead.
 
-## Scoped trigger outputs
+## Trigger outputs
 
-When a Flow trigger fires, upstream execution outputs are available under `trigger.outputs`. Outputs are scoped by flow ID to avoid key collisions when multiple upstream flows are involved:
-
-```
-trigger.outputs.<flowId>.<outputKey>
-```
-
-For example, to pass an output from an upstream flow named `extract`:
+When a Flow trigger fires, `trigger.outputs.<key>` gives access to the upstream execution's outputs:
 
 ```yaml
 triggers:
   - id: after_extract
     type: io.kestra.plugin.core.trigger.Flow
     inputs:
-      date: "{{ trigger.outputs.extract.date }}"
+      date: "{{ trigger.outputs.date }}"
     dependsOn:
       - flowId: extract
         namespace: company.team
 ```
 
-:::alert{type="warning"}
-The output scoping format changed in Kestra 2.0. If you previously used `trigger.outputs.<key>` (a flat map), update your expressions to the new `trigger.outputs.<flowId>.<key>` format.
+:::alert{type="info"}
+`trigger.outputs.<key>` holds the outputs of the last upstream execution. For single-flow triggers, this is always the correct execution. For multi-flow triggers (`mode: ALL` or `mode: ANY` with multiple `dependsOn` entries), only the last-completed upstream flow's outputs are available; per-flow output access is not yet supported.
 :::
 
 ## Label-based filtering
@@ -276,9 +272,9 @@ triggers:
 
 ## Filtering with `when` expressions
 
-Use `when` on a `dependsOn` entry to apply arbitrary Pebble conditions against the upstream execution context.
+Use `when` on a `dependsOn` entry to apply Pebble conditions against the upstream execution. The available variables are `flow.namespace`, `flow.id`, `labels`, `execution.outputs`, `execution.state` and `execution.attemptNumber` — where `flow` is the upstream flow and `execution` its execution. The bare `namespace`, `flowId`, `state` and `hasRetryAttempt` variables, as well as `execution.namespace` and `execution.flowId`, are not available; use the `states` list on the `dependsOn` entry for declarative state filtering, or `execution.state` for expression-based checks such as `when: "{{ execution.state != 'SUCCESS' }}"`.
 
-Filter on an output value:
+Filter on a flow-level output value using `execution.outputs.<key>`:
 
 ```yaml
 triggers:
@@ -287,25 +283,29 @@ triggers:
     dependsOn:
       - flowId: extract
         namespace: company.team
-        when: "{{ outputs.row_count > 0 }}"
+        when: "{{ execution.outputs.row_count > 0 }}"
 ```
 
-Filter on retry attempts:
+:::alert{type="warning"}
+`execution.outputs.<key>` accesses the upstream flow's declared **flow-level outputs**. `outputs` is also available in `when` but holds **task outputs** — use `execution.outputs` to filter on flow outputs.
+:::
+
+Filter on an upstream execution that was restarted or replayed, using `execution.attemptNumber`, which starts at `1` and is incremented on each restart or replay. Retries of individual tasks are not exposed in the `when` context:
 
 ```yaml
 triggers:
-  - id: after_flaky
+  - id: after_restart
     type: io.kestra.plugin.core.trigger.Flow
     dependsOn:
       - flowId: flaky_pipeline
         namespace: company.team
         states: [SUCCESS]
-        when: "{{ hasRetryAttempt == true }}"
+        when: "{{ execution.attemptNumber > 1 }}"
 ```
 
-## Example: data pipeline with SLA deadline
+A `when` expression that cannot be rendered, for example because it references a variable that does not exist, does not fire the trigger. The error is logged as a `WARN` on the upstream execution and as an `ERROR` on the flow that owns the trigger.
 
-This example triggers the `silver_layer` flow once the `bronze_layer` flow finishes successfully by 9 AM:
+## SLA deadline window
 
 ```yaml
 id: silver_layer
@@ -327,9 +327,7 @@ triggers:
       deadline: "09:00:00"
 ```
 
-## Example: alerting on failure
-
-This example creates a system flow that sends a Slack alert on any failure or warning state within the `company` namespace:
+## Failure alerting pattern
 
 ```yaml
 id: alert
@@ -347,12 +345,37 @@ triggers:
     type: io.kestra.plugin.core.trigger.Flow
     dependsOn:
       - states: [FAILED, WARNING]
-        when: "{{ namespace | startsWith('company') }}"
+        when: "{{ flow.namespace | startsWith('company') }}"
 ```
 
-## Example: mixed success and failure triggers
+## Suppressing intermediate failure alerts during retries
 
-You can define multiple Flow triggers on the same flow to react differently to upstream success vs. failure:
+:::badge{version=">=2.1" editions="OSS,EE,Cloud"}
+:::
+
+When an upstream flow uses a flow-level `retry`, the execution passes through a `FAILED` state before each retry attempt. A Flow trigger listening for `FAILED` fires on that intermediate state — even if the execution ultimately succeeds — producing a false alarm.
+
+Set `waitForAllRetries: true` on the trigger to skip evaluation on intermediate `FAILED` states. The trigger fires only when the upstream execution exhausts all retries and ends in `FAILED`.
+
+```yaml
+triggers:
+  - id: on_failure
+    type: io.kestra.plugin.core.trigger.Flow
+    waitForAllRetries: true
+    dependsOn:
+      - namespace: company.team
+        flowId: flaky
+        states:
+          - FAILED
+```
+
+`waitForAllRetries` defaults to `false` to preserve existing behavior. It works for both simple `states` triggers and `dependsOn` triggers.
+
+:::alert{type="info"}
+`waitForAllRetries` covers **flow-level retries** only. Task-level retries are not affected. The `RETRIED` terminal state produced by `behavior: CREATE_NEW_EXECUTION` is also not suppressed — only the intermediate `FAILED` states that precede a scheduled retry are skipped.
+:::
+
+## Multiple triggers on the same flow
 
 ```yaml
 triggers:
@@ -370,9 +393,9 @@ triggers:
         states: [FAILED]
 ```
 
-## Example: passing upstream outputs downstream
+## Passing upstream outputs to a child flow
 
-Reference upstream outputs using the scoped path `trigger.outputs.<flowId>.<key>`:
+Reference upstream outputs using `trigger.outputs.<key>`:
 
 ```yaml
 id: flow_b
@@ -391,7 +414,7 @@ triggers:
   - id: upstream_dep
     type: io.kestra.plugin.core.trigger.Flow
     inputs:
-      value_from_a: "{{ trigger.outputs.flow_a.return_value }}"
+      value_from_a: "{{ trigger.outputs.return_value }}"
     dependsOn:
       - flowId: flow_a
         namespace: company.team
@@ -404,7 +427,7 @@ triggers:
 
 ## Input rendering failures create FAILED executions
 
-If an `inputs` expression on a Flow trigger fails to render — for example, because an upstream output key does not exist — Kestra creates a `FAILED` execution instead of silently dropping the event. This makes failures visible in the UI and actionable via alerting.
+If an `inputs` expression on a Flow trigger fails to render (for example, because an upstream output key does not exist), Kestra creates a `FAILED` execution instead of silently dropping the event. This makes failures visible in the UI and actionable via alerting.
 
 ## Removed: `preconditions` and `conditions`
 

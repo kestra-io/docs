@@ -32,7 +32,7 @@ Organizations evaluate Stonebranch alternatives for several key reasons, often t
 
 A significant driver is the need for an improved developer experience. Teams increasingly expect to manage automation workflows like any other code, using declarative configurations (like YAML) that integrate seamlessly with DevOps and [GitOps principles](https://kestra.io/resources/infrastructure/gitops). This contrasts with proprietary interfaces that can slow down development and complicate version control.
 
-Furthermore, as businesses break down silos, the need for a single control plane to unify data, AI, and infrastructure workflows becomes critical. Many legacy tools are not built to handle this cross-domain orchestration natively. This leads teams to seek more flexible, cloud-native alternatives that can [solve orchestration problems](https://kestra.io/resources/infrastructure/orchestration-problems-complexity) without adding more complexity to their [workflow management](https://kestra.io/resources/infrastructure/workflow-management).
+Furthermore, as businesses break down silos, the need for a single control plane to unify data, AI, and infrastructure workflows becomes critical. Many legacy tools are not built to handle this cross-domain orchestration natively. This leads teams to seek more flexible, cloud-native alternatives that can [solve orchestration problems](https://kestra.io/resources/orchestration) without adding more complexity to their [workflow management](https://kestra.io/resources/infrastructure/workflow-orchestration-tools).
 
 ## How we evaluated these alternatives
 
@@ -46,7 +46,7 @@ To provide a clear comparison, we evaluated each Stonebranch alternative based o
 *   **Scalability and Reliability:** We considered the architecture's ability to handle enterprise-scale workloads reliably.
 *   **Pricing Transparency:** The clarity and predictability of the pricing model were evaluated.
 
-For a deeper understanding of [why Kestra](https://kestra.io/docs/why-kestra) was built with these principles in mind, you can explore our documentation on its architecture and design philosophy, including the differences between our [open-source and paid editions](https://kestra.io/docs/oss-vs-paid).
+For a deeper understanding of [why Kestra](https://kestra.io/overview) was built with these principles in mind, you can explore our documentation on its architecture and design philosophy, including the differences between our [open-source and paid editions](https://kestra.io/pricing).
 
 ## 1. Kestra: The open-source control plane for everything-as-code
 
@@ -124,5 +124,3 @@ Selecting the right Stonebranch alternative depends on your team's primary goals
 Moving away from a traditional workload automation solution like Stonebranch is an opportunity to adopt a more modern, flexible, and developer-friendly approach to orchestration. The "best" alternative is the one that aligns with your organization's specific needs—whether that's the comprehensive enterprise features of ActiveBatch, the SaaS convenience of Redwood RunMyJobs, or the robust batch processing of Control-M.
 
 For teams looking for a single control plane to unify workflows across all domains—data, AI, infrastructure, and business—Kestra offers a powerful, declarative, and event-driven platform. It's designed to reduce complexity, improve developer productivity, and provide the visibility needed to manage modern IT environments at scale.
-
-Ready to experience a modern approach to workload automation? [Book a demo](https://kestra.io/demo) to see Kestra in action or join our [Kestra Cloud Early Adopter Program](https://kestra.io/cloud) to get started with a fully managed solution.

@@ -18,7 +18,7 @@ faq:
   - question: "What are the key benefits of using Kestra as a European data orchestration platform?"
     answer: "Kestra offers a declarative, YAML-based approach for defining workflows, ensuring version control and auditability. Its open-source nature provides transparency and avoids vendor lock-in, while its polyglot execution capabilities support diverse technical stacks common in European enterprises, from on-prem to multi-cloud environments."
   - question: "Can Kestra integrate with existing European data infrastructure?"
-    answer: "Yes, Kestra is designed for vendor-agnostic integration. With over 1,400 plugins, it connects seamlessly with popular European data tools, cloud providers, and on-premise systems, allowing organizations to orchestrate their existing stack without extensive refactoring."
+    answer: "Yes, Kestra is designed for vendor-agnostic integration. With {totalPlugins}+ plugins, it connects seamlessly with popular European data tools, cloud providers, and on-premise systems, allowing organizations to orchestrate their existing stack without extensive refactoring."
 ---
 
 European organizations face unique challenges in data management, from stringent data sovereignty laws like GDPR to a diverse landscape of on-premise, hybrid, and multi-cloud infrastructure. Traditional orchestration tools often struggle to provide the flexibility, transparency, and control needed to navigate these complexities, leading to fragmented pipelines and compliance headaches.
@@ -51,7 +51,7 @@ The European tech ecosystem is producing a new generation of infrastructure tool
 ## Kestra: An Open-Source European Orchestration Solution
 
 ### Declarative workflows for transparency and control
-Kestra uses a [declarative YAML interface](https://kestra.io/features/declarative-data-orchestration) to define all workflows. This "orchestration-as-code" approach means every data pipeline, infrastructure process, or AI workflow is a version-controllable, auditable text file. This model fits perfectly with [GitOps principles](https://kestra.io/resources/infrastructure/gitops), allowing engineering teams to review, approve, and roll back changes with the same rigor they apply to application code.
+Kestra uses a [declarative YAML interface](/resources/infrastructure/everything-as-code) to define all workflows. This "orchestration-as-code" approach means every data pipeline, infrastructure process, or AI workflow is a version-controllable, auditable text file. This model fits perfectly with [GitOps principles](https://kestra.io/resources/infrastructure/gitops), allowing engineering teams to review, approve, and roll back changes with the same rigor they apply to application code.
 
 ### Language-agnostic execution for diverse European tech stacks
 European enterprises often have heterogeneous technology stacks, combining legacy systems with modern cloud services. Kestra's [language-agnostic design](https://kestra.io/features/code-in-any-language) allows it to orchestrate any tool or script, whether it's Python, Go, Java, R, or a simple shell command running in a Docker container. This flexibility is crucial for unifying fragmented processes without forcing teams to rewrite their existing logic. Kestra's ability to be [installed anywhere](https://kestra.io/docs/installation), from a local machine to a Kubernetes cluster in an air-gapped environment, provides the deployment freedom that European companies require.
@@ -84,7 +84,7 @@ While tools like [Airflow](https://kestra.io/vs/airflow), [Prefect](https://kest
 ## Orchestration vs. ETL: Understanding the Relationship
 
 ### Data orchestration as the conductor for ETL processes
-It's a common point of confusion, but orchestration and ETL are not mutually exclusive; they are complementary. An [ETL workflow](https://kestra.io/resources/data/etl-workflow) is a specific process focused on extracting, transforming, and loading data. Data orchestration is the higher-level framework that manages and monitors these ETL jobs, along with any other tasks before or after them, such as data quality checks, infrastructure provisioning, or sending notifications. You can use Kestra to [automate data pipelines](https://kestra.io/resources/data/automate-data-pipeline) that include multiple ETL steps.
+It's a common point of confusion, but orchestration and ETL are not mutually exclusive; they are complementary. An [ETL workflow](https://kestra.io/resources/data/etl-workflow) is a specific process focused on extracting, transforming, and loading data. Data orchestration is the higher-level framework that manages and monitors these ETL jobs, along with any other tasks before or after them, such as data quality checks, infrastructure provisioning, or sending notifications. You can use Kestra to [automate data pipelines](https://kestra.io/resources/data/create-data-pipeline) that include multiple ETL steps.
 
 ### When to use each: a complementary approach
 Use ETL tools for the specific task of moving and transforming data. Use an orchestration platform to manage the end-to-end process. The orchestrator ensures that your ETL job runs at the right time, handles any failures with predefined retry logic, and triggers downstream processes once the data is ready. This separation of concerns, as outlined in the [ETL vs. ELT debate](https://kestra.io/resources/data/etl-vs-elt), leads to more robust and manageable data architectures.
@@ -92,7 +92,7 @@ Use ETL tools for the specific task of moving and transforming data. Use an orch
 ## Implementing Effective Data Orchestration
 
 ### AI and ML: Orchestration is the foundation
-The push towards AI and ML relies on clean, reliable, and timely data. An effective orchestration platform is the backbone of any successful [AI pipeline](https://kestra.io/resources/ai/ai-pipeline). It ensures that data for model training is prepared correctly, automates complex [RAG pipelines](https://kestra.io/resources/ai/rag-pipeline), and governs the execution of [AI agents](https://kestra.io/docs/ai-tools/ai-agents). Orchestration provides the reproducibility and auditability necessary for building trusted AI systems.
+The push towards AI and ML relies on clean, reliable, and timely data. An effective orchestration platform is the backbone of any successful [AI pipeline](https://kestra.io/resources/ai/ai-pipeline). It ensures that data for model training is prepared correctly, automates complex [RAG pipelines](https://kestra.io/resources/ai/rag-pipeline), and governs the execution of [AI agents](https://kestra.io/docs/ai-orchestration/ai-agents). Orchestration provides the reproducibility and auditability necessary for building trusted AI systems.
 
 ### Key considerations for choosing a platform
 When selecting a data orchestration platform, especially in a European context, consider the following:
@@ -102,4 +102,4 @@ When selecting a data orchestration platform, especially in a European context, 
 *   **Scalability & Reliability:** Can it handle your current and future workload without becoming an operational burden?
 *   **Community & Support:** Is there an active community and available enterprise support?
 
-Platforms like Kestra are built to address these questions directly, offering a modern, flexible, and compliant solution. To learn more about [why Kestra](https://kestra.io/docs/why-kestra) might be the right fit, explore our [community](https://kestra.io/community) or check our [pricing](https://kestra.io/pricing) for enterprise offerings.
+Platforms like Kestra are built to address these questions directly, offering a modern, flexible, and compliant solution. To learn more about [why Kestra](https://kestra.io/overview) might be the right fit, explore our [community](https://kestra.io/community) or check our [pricing](https://kestra.io/pricing) for enterprise offerings.

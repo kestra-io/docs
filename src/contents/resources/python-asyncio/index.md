@@ -52,7 +52,7 @@ This efficiency translates directly to several advantages in data and AI pipelin
 *   **Better Resource Utilization**: By avoiding idle time spent waiting for I/O, `asyncio` ensures that the CPU is always performing useful work. This leads to lower memory usage and better overall system performance.
 *   **Scalability for I/O-Bound Workloads**: For tasks like web scraping, interacting with multiple APIs, or streaming data, `asyncio` allows you to scale the number of concurrent operations dramatically without being limited by thread count. This matters for building reliable data ingestion pipelines or orchestrating distributed microservices.
 
-Choosing `asyncio` is ideal when your application's performance is bottlenecked by waiting for network or disk operations. It's the go-to model for building high-performance network clients and servers, data collectors, and any system that needs to juggle many simultaneous connections. You can explore more about [orchestrating Python workflows](/docs/use-cases/python-workflows) and how it fits into a modern data stack.
+Choosing `asyncio` is ideal when your application's performance is bottlenecked by waiting for network or disk operations. It's the go-to model for building high-performance network clients and servers, data collectors, and any system that needs to juggle many simultaneous connections. You can explore more about [orchestrating Python workflows](/docs/how-to-guides/python) and how it fits into a modern data stack.
 
 ## Orchestrate Python Asyncio with Kestra: A Web Scraping Example
 
@@ -108,7 +108,7 @@ tasks:
 
 This orchestrated workflow is more than just a script. Here's what's worth noticing:
 
-*   **Managed Environment**: Kestra's `python.Script` task creates an isolated Docker container for the execution. The `beforeCommands` property handles the installation of dependencies like `httpx`, ensuring the environment is reproducible. For more on managing dependencies, refer to our guide on [Python dependencies in Kestra](/docs/how-to-guides/python-dependencies).
+*   **Managed Environment**: Kestra's `python.Script` task creates an isolated Docker container for the execution. The `beforeCommands` property handles the installation of dependencies like `httpx`, ensuring the environment is reproducible. For more on managing dependencies, refer to our guide on [Python dependencies in Kestra](/docs/scripts/installing-dependencies).
 *   **Integrated Outputs**: The script uses the `kestra.Kestra.outputs` function to pass its results back to the Kestra platform. This makes the data available to subsequent tasks in the flow, such as the `log-results` task, enabling clean data handoff.
 *   **Centralized Logging and Monitoring**: All `print` statements from the script are captured and displayed in the Kestra UI. This provides a centralized place to monitor execution and debug issues without needing to access server logs.
 *   **Scheduling and Retries**: Although not shown in this specific example, the Kestra flow can be scheduled to run on a cron-based schedule. You can also configure automatic retries with backoff policies at the task level to handle transient network failures, making the entire workflow more resilient. You can explore similar patterns in our [API to SQL blueprint](/blueprints/api-python-sql).

@@ -132,7 +132,7 @@ Data security is a shared responsibility that spans the entire lifecycle. A comp
 
 ### The Role of Automation and Orchestration
 
-Manually running each stage of the lifecycle is untenable at scale. Automation is the key to efficiency and reliability. This is where [data pipeline automation](/resources/data/automate-data-pipeline) comes in.
+Manually running each stage of the lifecycle is untenable at scale. Automation is the key to efficiency and reliability. This is where [data pipeline automation](/resources/data/create-data-pipeline) comes in.
 
 An orchestration platform sits at the heart of the lifecycle, acting as the control plane that coordinates all activities. A modern orchestrator should:
 
@@ -174,7 +174,7 @@ Kestra is a modern orchestration platform designed to manage the entire data eng
 
 ### Declarative Workflows for Clear Governance
 
-Kestra workflows are defined in simple YAML files. This [declarative data orchestration](/features/declarative-data-orchestration) approach treats your pipelines as code, enabling:
+Kestra workflows are defined in simple YAML files. This [declarative data orchestration](/resources/infrastructure/everything-as-code) approach treats your pipelines as code, enabling:
 
 *   **Version Control:** Store, review, and roll back workflows using Git, just like application code.
 *   **Auditability:** A clear, declarative definition of each pipeline makes it easy to understand and audit.

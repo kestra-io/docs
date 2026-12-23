@@ -28,6 +28,13 @@ Follow these baseline rules for every pull request.
 - Use `runContext.logger()` to log important information with the right level (DEBUG, INFO, WARN, or ERROR), without leaking secrets in the message.
 - Use `var` for local variables whenever the type is already obvious from the right-hand side; keep an explicit type only when it improves readability or resolves ambiguity.
 - Default to no code comments. Only add one when the *why* is non-obvious (a hidden constraint, a subtle invariant, a workaround for an external bug); never restate what the code already says.
+- Avoid reflection (`Class.forName`, `getMethod`, `getDeclaredField`, `setAccessible`, `MethodHandles` lookups by name). It hides calls from the compiler, so a renamed or re-typed core or SDK method breaks at runtime instead of at build time. Call the API directly. Use reflection only when no typed alternative exists, and justify it in the PR description.
+
+---
+
+## Supporting multiple Kestra versions
+
+When a change needs a core API that differs between Kestra 1.3.x and 2.0.x, bump `kestraVersion` in `gradle.properties` to the 2.0.x line and call the 2.0 API directly. Do not keep the plugin on 1.3.x by picking the API at runtime through reflection: the code compiles against one signature, invokes another by name, and breaks silently on the next core change.
 
 ---
 
@@ -56,11 +63,48 @@ public void kill() {
 - `kill()` and `stop()` must never throw or block: catch and log cancellation failures instead of propagating them.
 - Only override `stop()` too when a graceful shutdown should equally avoid orphaning the resource — typically the same cancellation logic as `kill()`.
 - Prefer a shared base class when several tasks in a plugin submit the same kind of cancellable job: implement the hook once instead of duplicating it per task.
-- Annotate mutable lifecycle fields (`AtomicBoolean`, `AtomicReference`, a cached client, …) with `@EqualsAndHashCode.Exclude` and `@ToString.Exclude` — they are runtime state, not part of the task's declarative identity.
+- Annotate mutable lifecycle fields (`AtomicBoolean`, `AtomicReference`, `CountDownLatch`, …) with `@EqualsAndHashCode.Exclude` and `@ToString.Exclude` — they are runtime state, not part of the task's declarative identity.
+
+### Task durability (checkpoints)
+
+From Kestra 2.1, a task can persist small recovery points through `runContext.checkpoints()` (`get(key)`, `set(key, value)`, `list()`). Checkpoints are scoped to the task run, survive a worker crash, restart or task retry, and are purged with the execution.
+
+- **Use checkpoints when a task starts remote work it cannot cheaply redo and has no other way to find it again**: a submitted job ID (Spark, BigQuery, Dataproc, EMR, Glue, Databricks run, Airbyte or Fivetran sync, dbt Cloud run, batch API), or a pagination cursor or offset for a long export. Skip them when the remote system already lets you look the work up (labels, a deterministic ID, an idempotency key) or when redoing it is cheap.
+- **Pattern for a remote job**: right after the job ID is known, call `runContext.checkpoints().set("jobId", id)`. At the start of `run()`, read `checkpoints().get("jobId")`. If present, fetch the job state and reattach (still running), build the outputs (succeeded), or submit a new job and overwrite the checkpoint (failed, cancelled, unknown).
+- **`kill()` still cancels the remote job**: checkpoints complement the kill and stop hooks, they do not replace them. A task that stores a job ID in a checkpoint should also read it in `kill()` when the in-memory handle is missing.
+- **Store only IDs and cursors**: never secrets, tokens or large payloads. Values are strings.
+- **Script and CLI tasks**: a task extending `AbstractExecScript` already has a `durable` property. A task that builds a `CommandsWrapper` itself must declare `@PluginProperty(beta = true, group = "execution") Property<Boolean> durable = Property.ofValue(false)` and forward it with `.withDurable(...)`. Checkpoints are then exposed to the script as `CHECKPOINTS_<KEY>` environment variables and written back with the `::{"checkpoints": {"key": "value"}}::` log syntax.
+- **Version**: `runContext.checkpoints()` and `CommandsWrapper.withDurable` do not exist before Kestra 2.1. Bump `kestraVersion` to the 2.1 line and never bridge with reflection, as described in the version compatibility rule above.
+
+Without a checkpoint, a retry after a worker crash submits a second job while the first keeps running and billing, or restarts a multi-hour export from zero.
 
 When a service ships both a polling [`Trigger`](../04.trigger/index.md) and a `RealtimeTrigger`, extract a shared `Abstract<Service>Trigger extends AbstractTrigger implements <Service>ConnectionInterface` that holds the connection properties and client factory, so both triggers inherit them instead of redeclaring each field. A `Task` and a `Trigger` for the same service cannot share a superclass, so connection properties are an accepted exception — keep the two declarations in lockstep (same validation, defaults, `@Schema` wording, and secret annotations on both copies).
 
 **Polling triggers must never re-fire on an item they already delivered.** Persist a watermark (last-seen ID, sequence number, or timestamp) in the flow's namespace KV Store (`runContext.namespaceKv(namespace)`) and advance it on every poll, not only when the trigger fires. If the KV key concatenates several identifiers, length-prefix each segment (e.g. `svc_watermark_<flowId.length()>_<flowId>_<triggerId>`) so a plain `_` join can't let `("ab", "c")` and `("a", "bc")` collide onto the same key.
+
+---
+
+## Stateless tasks and triggers
+
+Keep tasks and triggers **stateless**. Each `run()` or `evaluate()` call builds what it needs from its rendered properties, uses it, and releases it before returning. A task instance is a declarative definition: it can be re-created, run on any worker, and run many times in parallel, so nothing may survive between runs.
+
+Do not keep any of these on a task or trigger, or in a `static` field:
+
+- A connection pool (JDBC/HikariCP, HTTP, Redis, broker).
+- A long-lived or cached client or SDK instance shared across runs.
+- An open session, socket, or file handle.
+- A cache, a counter, or a "last seen" value held in memory.
+- Any other mutable field that one run writes and a later run reads.
+
+Instead:
+
+- Create the client inside `run()` and close it in a `try-with-resources` or `finally` block, so it never outlives the run.
+- Persist state that must survive between runs outside the JVM, in the namespace KV Store (see the polling watermark rule above) or in internal storage.
+- A realtime trigger may hold a connection for the life of the trigger, but it must free the connection on stop and rebuild it from its properties on restart.
+
+The only instance fields allowed are the `kill()` and `stop()` lifecycle handles described above, and they are not shared across runs.
+
+A pool or cached client tied to a task instance leaks connections when the instance is dropped, breaks when the same task runs on another worker or in parallel, and goes stale when properties are re-rendered.
 
 ---
 
@@ -90,6 +134,11 @@ Ensure properties are declared and validated consistently.
 - You can model JSON with a simple `Property<Map<String, Object>>`.
 - Inputs that accept either an inline list or a `kestra://` internal-storage URI (a batch of records, rows, messages, …) must use `io.kestra.core.models.property.Data` — never hand-roll URI detection or ION/NDJSON parsing.
 - `version` is a reserved property name — never use it in custom plugins; it conflicts with Kestra internals.
+- Never reuse a base-class property name with a different type. These names keep the meaning and type they have in the base class, even if your task does not extend it yet:
+  - `Task`: `id`, `type`, `version`, `description`, `retry`, `timeout`, `disabled`, `workerSelector`, `logLevel`, `allowFailure`, `allowWarning`, `logToFile`, `runIf`, `taskCache`, `assets`.
+  - `AbstractExecScript`: `runner`, `taskRunner`, `containerImage`, `docker`, `beforeCommands`, `env`, `interpreter`, `failFast`, `warningOnStdErr`, `namespaceFiles`, `inputFiles`, `outputFiles`, `outputDirectory`, `executionContext`, `targetOS`, `durable`.
+
+  For example, `env` is always `Property<Map<String, String>>`. A task that declares `env` as a nested object can never extend `AbstractExecScript` (and inherit features such as `durable`) without a breaking rename. Name task-specific configuration after what it holds instead.
 
 ### Secret properties
 
@@ -105,6 +154,7 @@ Use the shared HTTP client for all outbound requests.
 - Must use Kestra's internal HTTP client from `io.kestra.core.http.client`, unless an official or well-maintained SDK is explicitly required — prefer the SDK over raw HTTP calls when one is specified.
 - Handle timeouts, non-2xx responses, and partial failures explicitly.
 - Guard against a null or empty response body before typed deserialization: a `200` with an empty body still reaches the mapper and throws a raw, unhelpful error. Default to an empty collection or fail with a clear `"empty response from <Service> API"` message, applied consistently across every call site that parses the same endpoint shape.
+- Never hand-roll a retry loop or use `io.kestra.core.utils.RetryUtils`. Tasks that expose `HttpConfiguration` get retry through `options.retry` (constant, exponential or random policy, plus `retryOn*` status codes and transport failures), available from Kestra 1.3.42 and 2.1. Core has no `Retry-After` hook, so a plugin that needs one documents the exception in its PR.
 - Log meaningful context without leaking secrets.
 
 ---
@@ -116,6 +166,7 @@ Use the standard serializers and avoid breaking changes from upstream APIs.
 - Must use Jackson mappers provided by core (`io.kestra.core.serializers`).
 - Add `@JsonIgnoreProperties(ignoreUnknown = true)` at the mapped class level when serializing responses from external APIs to prevent crashes when providers add new fields. Never assume response stability.
 - **Never mutate the mappers returned by `JacksonMapper.of*()`**: they are process-wide shared singletons, and reconfiguring one (`registerModule`, `configure`, `setSerializationInclusion`, …) changes serialization for every plugin in the JVM. If you need a customized mapper, `.copy()` it first and mutate the copy.
+- **Never call `activateDefaultTyping(...)` or use `@JsonTypeInfo(use = Id.CLASS)`**: both let the payload choose which class to instantiate. Use `Id.NAME` with registered subtypes.
 
 ---
 
@@ -156,6 +207,29 @@ Keep new packages aligned with project conventions and metadata.
 - Use `"{{ secret('YOUR_SECRET') }}"` in the examples for sensitive info such as an API key.
 - Align the `"""` to close examples blocks with the flow id.
 - Update the existing `index.yaml` for the main plugin, and for each new subpackage add a metadata file named exactly after the subpackage (e.g. `s3.yaml` for `io.kestra.plugin.aws.s3`) under `src/main/resources/metadata/`, following the same schema — never invent fields, and make sure `group` matches the Java package name of the subpackage.
+- **Ticketing systems** (Jira, GitHub issues, ServiceNow, Zendesk, …): the task that **creates** a ticket must implement the marker interface `io.kestra.core.models.tasks.TicketingTaskInterface`, alongside `RunnableTask` (e.g., `public class Create extends JiraClient implements RunnableTask<Create.Output>, TicketingTaskInterface`). Kestra lists the plugin in `GET /api/v1/plugins/ticketing-systems` only through that marker — without it, the ticketing system is invisible to the catalog. Annotate its properties with `@TicketingField(role = ...)` so Cases knows how to use them: `CASE_TITLE`, `CASE_DESCRIPTION` (or `CASE_DESCRIPTION_HTML`), `CASE_ID`, `CASE_URL`, `CASE_SEVERITY` on inputs, `TICKET_KEY` and `TICKET_URL` on outputs. Use each role once, except `CASE_SEVERITY`. Optional `valueMap` (e.g. `CRITICAL=URGENT`) translates the case severity, `defaultValue` pre-fills the Cases form. See [kestra-io/plugin-jira#104](https://github.com/kestra-io/plugin-jira/pull/104).
+  - Implement it on the ticket-creating task **only**: tasks that comment on, search, update, or transition a ticket are not ticketing tasks.
+  - The interface ships from Kestra `1.3.42` and `2.0.5`: bump `kestraVersion` in `gradle.properties` to at least that patch of the plugin's line if it is older, or the build fails to resolve the import.
+  - Add no test asserting the class implements the interface — the catalog behavior is covered by the Kestra core tests.
+
+### Agent context files
+
+Every plugin, storage and secret repository carries three files at its root so AI agents get immediate context:
+
+- `AGENTS.md`: the real content, described below.
+- `CLAUDE.md` and `GEMINI.md`: identical, containing the single line `@AGENTS.md`.
+
+Write `AGENTS.md` for agents, not for people browsing docs: concise and factual, with real class names and package paths and no pasted blocks of source code. Never include real credentials, use `{{ secret('SECRET_NAME') }}` placeholders. Use this structure:
+
+1. `# <Repository Display Name>`
+2. `## What`: what the repository provides. For a plugin, the packages, the key tasks, triggers and conditions, and the external system it integrates with. For a storage or secret repository, the backend it implements.
+3. `## Why`: 1 to 3 sentences on the problem it solves and the Kestra use case it enables.
+4. `## How`: `### Architecture` (submodules, source packages, external APIs or SDKs, infrastructure and credential requirements), `### Key Plugin Classes` (fully qualified class names and their role), `### Project Structure` (a tree of the important directories and files). Add `### Important Commands` and `### Configuration` when they help an agent navigate the repository.
+5. `## Local rules`: repository-specific rules for agents, based on the implemented packages and classes and not on template README text.
+6. `## References`: the plugin developer guide and these contribution guidelines.
+7. `## Agents`: states that the repository is a Kestra plugin repository (prefixed `plugin-`, `storage-` or `secret-`) and that coding tasks must be delegated to the `kestra-plugins:developer` agent.
+
+Regenerate an outdated `AGENTS.md` instead of patching around it, and keep `CLAUDE.md` and `GEMINI.md` pointing to `@AGENTS.md`.
 
 ---
 

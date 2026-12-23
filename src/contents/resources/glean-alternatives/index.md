@@ -50,7 +50,7 @@ The most valuable enterprise platforms bridge the gap between static knowledge d
 ## The 6 best Glean alternatives and competitors
 
 ### 1. Kestra (Best for workflow orchestration and automated AI pipelines)
-Kestra is an open-source workflow orchestration platform that unifies data, AI, infrastructure, and business processes under a single declarative control plane. Rather than functioning as a standalone search bar, Kestra provides the foundational execution engine to build custom enterprise search and RAG pipelines using YAML. With over 1,700 plugins connecting vector databases, LLM providers (OpenAI, Anthropic, Mistral, Vertex AI), and SaaS tools, Kestra enables engineering teams to ingest documents, generate embeddings, and orchestrate complex AI workflows without vendor lock-in.
+Kestra is an open-source workflow orchestration platform that unifies data, AI, infrastructure, and business processes under a single declarative control plane. Rather than functioning as a standalone search bar, Kestra provides the foundational execution engine to build custom enterprise search and RAG pipelines using YAML. With {totalPlugins}+ plugins connecting vector databases, LLM providers (OpenAI, Anthropic, Mistral, Vertex AI), and SaaS tools, Kestra enables engineering teams to ingest documents, generate embeddings, and orchestrate complex AI workflows without vendor lock-in.
 
 - **Best for:** Engineering and platform teams building custom, event-driven AI pipelines and automated enterprise search solutions.
 - **Distinctive feature:** Language-agnostic execution paired with native event-driven triggers and human-in-the-loop approvals.
@@ -92,16 +92,24 @@ Workato is an enterprise-grade integration platform (iPaaS) that combines robust
 - **Distinctive feature:** Massive enterprise connector library and advanced error-handling governance.
 - **Honest limitation:** High cost structure and steeper learning curve compared to lightweight search tools.
 
+### Also worth watching: Mithrandir (self-hosted company memory for AI agents)
+Mithrandir is a proprietary product from a company founded in 2026. It builds a sourced record of company knowledge from tools such as Slack, Google Drive, Jira, and GitHub, then makes it available to AI agents over the Model Context Protocol (MCP). Employees keep asking questions in the assistant they already use, such as Claude, Cursor, or GitHub Copilot. It runs in the customer's own cloud account (AWS, Azure, or Google Cloud) or on their own hardware, and follows the access permissions of each source tool.
+
+- **Best for:** Teams that already use MCP-compatible assistants and want to evaluate a self-hosted knowledge layer behind them.
+- **Distinctive feature:** One permission-aware knowledge source shared by several AI agents.
+- **Honest limitation:** As of December 2026, the vendor describes itself as pre-launch and holds no security certifications of its own. The product is not open source and has no hosted version.
+
 ## Comparing leading Glean competitors
 
 | Tool | License | Primary Focus | Open Source | Custom RAG / Workflows | Deployment Model |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Kestra** | Open Source (Apache 2.0) / EE | Workflow Orchestration & AI Pipelines | Yes | Advanced (YAML / 1700+ plugins) | Self-Hosted, K8s, Cloud |
+| **Kestra** | Open Source (Apache 2.0) / EE | Workflow Orchestration & AI Pipelines | Yes | Advanced (YAML / {totalPlugins}+ plugins) | Self-Hosted, K8s, Cloud |
 | **Onyx** | Open Source | Enterprise Search & Chat | Yes | Moderate (Self-hosted RAG) | Self-Hosted |
 | **Dust** | Proprietary (SaaS) | Tailored Team AI Assistants | No | Moderate (Modular Builders) | Cloud SaaS |
 | **Microsoft Copilot** | Proprietary (SaaS) | M365 Productivity & Search | No | Limited (Microsoft Ecosystem) | Cloud SaaS |
 | **GoSearch** | Proprietary (SaaS) | Lightweight Team Discovery | No | Limited (Out-of-the-box) | Cloud SaaS |
 | **Workato** | Proprietary (SaaS) | Enterprise iPaaS & Automation | No | Advanced (Process Automation) | Cloud SaaS |
+| **Mithrandir** | Proprietary (pre-launch) | Company Knowledge for AI Agents | No | Limited (MCP access, choice of model) | Self-Hosted |
 
 ## How to choose the right enterprise AI and search tool
 

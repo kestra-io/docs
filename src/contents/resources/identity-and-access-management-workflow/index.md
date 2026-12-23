@@ -62,7 +62,7 @@ Key benefits of automation include:
 *   **Preventing Unauthorized Access:** Automation ensures that access policies are enforced consistently and immediately. Deprovisioning happens automatically, closing security gaps that manual processes might leave open for days or weeks.
 *   **Ensuring Regulatory Compliance:** Regulations like GDPR, SOX, and HIPAA mandate strict controls over data access. Automation provides the auditable, repeatable processes necessary to prove compliance and pass audits.
 *   **Reducing Human Error:** Manual data entry and ticket-based requests are fraught with potential for mistakes. Automation eliminates typos, missed steps, and inconsistent application of rules, leading to a stronger security posture.
-*   **Improving Operational Efficiency:** Automating routine tasks like account creation and password resets frees up IT and security teams to focus on strategic initiatives instead of repetitive administrative work. This is a core aspect of effective [workflow governance](/resources/infrastructure/workflow-governance).
+*   **Improving Operational Efficiency:** Automating routine tasks like account creation and password resets frees up IT and security teams to focus on strategic initiatives instead of repetitive administrative work. This is a core aspect of effective [workflow governance](/resources/ai/ai-governance-workflows).
 *   **Enhancing User Experience:** New hires get the access they need on day one, and existing employees get faster responses to access requests, improving productivity and reducing frustration. This is a key part of building a secure but agile [workflow orchestration security](/resources/infrastructure/workflow-orchestration-security) posture.
 
 ## Orchestrating IAM with Kestra: A Declarative Approach
@@ -139,7 +139,7 @@ A few things are worth noticing in this workflow:
 *   **System Integration:** The workflow seamlessly integrates an external identity provider (Keycloak) and a communication tool (Slack) using standard HTTP requests.
 *   **Robust Error Handling:** The `errors` block ensures that if any step fails, the security team is immediately notified, preventing silent failures.
 
-This approach allows you to manage everything from [Keycloak workflow integration](/resources/infrastructure/keycloak-workflow-integration) to complex [authentication](/docs/enterprise/auth/authentication) sequences within a single, governable platform. You can compare Kestra's [Open-Source vs. Enterprise offerings](/docs/oss-vs-paid) to see how features like advanced [RBAC](/docs/enterprise/auth/rbac) and audit logs in the [Enterprise Edition](/docs/enterprise/overview/enterprise-edition) further enhance IAM governance.
+This approach allows you to manage everything from [Keycloak workflow integration](/resources/infrastructure/keycloak-workflow-integration) to complex [authentication](/docs/enterprise/auth/authentication) sequences within a single, governable platform. You can compare Kestra's [Open-Source vs. Enterprise offerings](/pricing) to see how features like advanced [RBAC](/docs/enterprise/auth/rbac) and audit logs in the [Enterprise Edition](/docs/enterprise/overview/enterprise-edition) further enhance IAM governance.
 
 ### Choosing the Right IAM Orchestration Solution
 

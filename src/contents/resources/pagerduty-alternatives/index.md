@@ -29,7 +29,7 @@ This article explores the top PagerDuty alternatives and competitors for 2026, i
 While PagerDuty is a powerful tool, several factors drive teams to explore alternatives:
 
 -   **Pricing and Cost Efficiency**: PagerDuty's pricing, often based on per-user or consumption models, can become a significant operational expense as teams and services scale. Organizations may seek more cost-effective solutions, especially open-source alternatives, to manage their budgets.
--   **Operational Complexity**: As the number of services and integrations grows, managing on-call schedules, escalation policies, and automation rules within PagerDuty can become complex. Teams may look for tools with a more intuitive interface or a simpler configuration model to [reduce orchestration complexity](/resources/infrastructure/orchestration-problems-complexity).
+-   **Operational Complexity**: As the number of services and integrations grows, managing on-call schedules, escalation policies, and automation rules within PagerDuty can become complex. Teams may look for tools with a more intuitive interface or a simpler configuration model to [reduce orchestration complexity](/resources/orchestration).
 -   **Limited Workflow Orchestration**: PagerDuty excels at alerting and incident notification. However, its automation capabilities are primarily focused on the incident response lifecycle. Teams needing to orchestrate complex, cross-domain workflows—such as triggering data pipeline backfills, running infrastructure remediation scripts, and coordinating with AI models—often require a more powerful and flexible orchestration platform.
 -   **Vendor Lock-in and Flexibility**: Some organizations prefer to avoid vendor lock-in and seek open, extensible, or self-hosted solutions that offer greater control and customization. The desire for a more integrated, code-driven approach to automation (GitOps) also leads teams to platforms where workflows are managed as declarative code.
 
@@ -46,7 +46,7 @@ With its polyglot nature, Kestra can execute tasks in any language—Python, She
 -   **Best for:** Platform engineers and SREs looking to build comprehensive, automated incident response workflows that span multiple domains, integrate diverse tools, and require GitOps-driven governance.
 -   **Limitation:** Kestra is an automation engine, not a standalone human-centric alerting and scheduling tool. It works best when integrated with an alerting source like PagerDuty, Grafana OnCall, or Datadog.
 
-Learn more about [Kestra's approach to infrastructure automation](/resources/infrastructure/automation), how it fits into an [IT automation platform](/resources/infrastructure/it-automation-platform) strategy, and [why it's built for modern engineering teams](/docs/why-kestra).
+Learn more about [Kestra's approach to infrastructure automation](/resources/infrastructure/automation), how it fits into an [IT automation platform](/resources/infrastructure/it-automation-platform) strategy, and [why it's built for modern engineering teams](/overview).
 
 ## 2. Opsgenie / Jira Service Management Operations: Best for Atlassian-Centered Teams
 
@@ -154,5 +154,3 @@ Selecting the right tool depends on your team's specific context, existing stack
 Ultimately, the best choice is one that not only solves your immediate alerting needs but also provides a path toward a more automated and resilient incident management practice.
 
 While many tools can tell you when something is broken, a true orchestration platform can help you fix it automatically. If your goal is to move beyond manual response and build a governed, automated system for incident resolution, Kestra offers a flexible and powerful foundation.
-
-Ready to see how orchestration can transform your incident response? [Get started with Kestra](/get-started) and explore our blueprints for automated workflows.

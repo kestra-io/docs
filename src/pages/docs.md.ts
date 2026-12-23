@@ -1,5 +1,9 @@
 import type { APIRoute } from "astro"
 import { getEntry } from "astro:content"
+import { buildDocMarkdown } from "~/utils/docMarkdown"
+import { loadLatestDocComponents } from "~/utils/latestDocComponents"
+import { resolveDocsPagePath, resolvePageUrl } from "~/utils/markdown-actions"
+import { docSourceFile, latestDocLinkResolver } from "~/utils/latestDocLinks"
 
 /**
  * Serves the docs index page (`/docs`) as raw Markdown at `/docs.md`.
@@ -16,7 +20,19 @@ export const GET: APIRoute = async () => {
         return new Response("Not found", { status: 404 })
     }
 
-    return new Response(`# ${doc.data.title}\n\n${doc.body}`, {
+    const pagePath = resolveDocsPagePath(doc.id)
+    const url = resolvePageUrl(pagePath)
+    const resolveLink = doc.filePath
+        ? latestDocLinkResolver(url, docSourceFile(doc.filePath))
+        : undefined
+    const markdown = buildDocMarkdown(
+        { title: doc.data.title, h1: doc.data.h1, description: doc.data.description, url },
+        doc.body ?? "",
+        resolveLink,
+        await loadLatestDocComponents(doc.body, pagePath),
+    )
+
+    return new Response(markdown, {
         status: 200,
         headers: {
             "Content-Type": "text/markdown; charset=utf-8",
