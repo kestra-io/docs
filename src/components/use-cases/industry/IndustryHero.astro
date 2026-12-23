@@ -1,6 +1,5 @@
 ---
 import { Icon } from "astro-icon/components"
-import { Image } from "astro:assets"
 import Rails from "~/components/platform/Rails.astro"
 import PixelEdges from "~/components/about/PixelEdges.astro"
 
@@ -15,7 +14,6 @@ interface Props {
     claim: string
     lead: string
     facts?: string[]
-    photo?: ImageMetadata
     primary: Cta
     secondary?: Cta
 }
@@ -26,7 +24,6 @@ const {
     claim,
     lead,
     facts = [],
-    photo,
     primary,
     secondary,
 } = Astro.props
@@ -42,17 +39,6 @@ const {
         <span class="light lavender"></span>
         <span class="light graphite"></span>
     </div>
-    {photo && (
-        <div class="photo" aria-hidden="true">
-            <Image
-                src={photo}
-                alt=""
-                widths={[720, 960, 1440]}
-                sizes="(max-width: 992px) 100vw, 60vw"
-                loading="eager"
-            />
-        </div>
-    )}
     <PixelEdges left="tall" right="wide" />
     <Rails dark top="none" bottom="none" lines={false}>
         <div class="grid">
@@ -129,47 +115,6 @@ const {
         @include media-breakpoint-down(lg) {
             grid-template-columns: 1fr;
             gap: 3rem;
-        }
-    }
-
-    .photo {
-        --photo-opacity: var(--uc-photo-opacity, 0.6);
-
-        position: absolute;
-        z-index: -1;
-        inset: 0 var(--uc-photo-right, 0) 0 auto;
-        width: var(--uc-photo-width, min(62%, 72rem));
-        pointer-events: none;
-        mask-image:
-            linear-gradient(
-                to right,
-                transparent 0%,
-                #000 var(--uc-photo-fade-left, 45%)
-            ),
-            linear-gradient(
-                to top,
-                transparent 0%,
-                #000 var(--uc-photo-fade-bottom, 40%)
-            );
-        mask-composite: intersect;
-
-        @include media-breakpoint-down(lg) {
-            --photo-opacity: var(
-                --uc-photo-opacity-sm,
-                var(--uc-photo-opacity, 0.6)
-            );
-
-            inset: 0;
-            width: 100%;
-        }
-
-        :global(img) {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: var(--uc-photo-position, 42% 40%);
-            opacity: var(--photo-opacity);
-            filter: saturate(var(--uc-photo-saturate, 0.75));
         }
     }
 
