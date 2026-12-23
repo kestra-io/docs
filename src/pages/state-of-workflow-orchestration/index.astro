@@ -3,6 +3,7 @@ import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
 import CheckDecagramOutline from "vue-material-design-icons/CheckDecagramOutline.vue"
 import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
+import ReportQuote from "~/components/state-of-workflow-orchestration/ReportQuote.astro"
 import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
 import HeadlineNumbers from "~/components/state-of-workflow-orchestration/HeadlineNumbers.astro"
 import HeroVisual from "~/components/state-of-workflow-orchestration/HeroVisual.astro"
@@ -64,26 +65,7 @@ const schema = {
     <HeroVisual slot="visual" />
     <HeadlineNumbers slot="band" />
 
-    <p class="opening">
-        <strong>
-            Workflow orchestration is the software that runs work in the right
-            order across many systems.
-        </strong>
-        It starts each step, tracks it and handles failures, across the data
-        pipelines, infrastructure, applications and business processes an
-        enterprise already owns. For years it was plumbing that engineers and
-        process analysts saw and executives did not. In 2026 it became a topic
-        for boards and CIOs, because AI agents need it and because investors put
-        large sums into it.
-    </p>
-    <div class="neutrality">
-        <CheckDecagramOutline class="neutrality-icon" />
-        <p>
-            Kestra publishes the report. It draws on public sources, applies the
-            same rules to every vendor, Kestra included, and no vendor paid to
-            be included.
-        </p>
-    </div>
+    <ReportQuote />
 
     <h2 id="main-findings">The main findings</h2>
     <ol class="findings">
@@ -110,6 +92,26 @@ const schema = {
     </aside>
 
     <h2 id="market">The workflow orchestration market in 2027</h2>
+    <p class="opening">
+        <strong>
+            Workflow orchestration is the software that runs work in the right
+            order across many systems.
+        </strong>
+        It starts each step, tracks it and handles failures, across the data
+        pipelines, infrastructure, applications and business processes an
+        enterprise already owns. For years it was plumbing that engineers and
+        process analysts saw and executives did not. In 2026 it became a topic
+        for boards and CIOs, because AI agents need it and because investors put
+        large sums into it.
+    </p>
+    <div class="neutrality">
+        <CheckDecagramOutline class="neutrality-icon" />
+        <p>
+            Kestra publishes the report. It draws on public sources, applies the
+            same rules to every vendor, Kestra included, and no vendor paid to
+            be included.
+        </p>
+    </div>
     <p>
         A core of nineteen platforms with bands of tools around it. A dashed
         outline marks an open source core under Apache 2.0 or MIT. Read the full

@@ -1,0 +1,101 @@
+---
+import { Image } from "astro:assets"
+import kai from "~/components/about/assets/leaders/kai.jpg"
+---
+
+<figure class="report-quote">
+    <Image
+        src={kai}
+        alt=""
+        widths={[240, 480, 720]}
+        sizes="15rem"
+        class="portrait"
+    />
+    <div class="words">
+        <blockquote>
+            <p>
+                “AI agents now act on real systems. That made workflow
+                orchestration a topic for CIOs and boards in 2026.”
+            </p>
+        </blockquote>
+        <figcaption>
+            <strong>Kai Waehner</strong>
+            Global Field CTO at Kestra
+        </figcaption>
+    </div>
+</figure>
+
+<style lang="scss">
+    .report-quote {
+        --surface: #f0f0fd;
+
+        display: grid;
+        grid-template-columns: 15rem minmax(0, 1fr);
+        margin: 0 0 3rem;
+        overflow: hidden;
+        border-radius: 1rem;
+        background: var(--surface);
+
+        :global(html.dark) & {
+            --surface: #1c1b2e;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .portrait {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        object-position: center 10%;
+
+        @include media-breakpoint-down(md) {
+            aspect-ratio: 4 / 3;
+        }
+    }
+
+    .words {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.75rem;
+        padding: 2rem 2.5rem;
+
+        @include media-breakpoint-down(md) {
+            padding: 1.5rem;
+        }
+    }
+
+    .words blockquote {
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: none;
+
+        p {
+            margin: 0;
+            font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+            font-weight: 500;
+            line-height: 1.35;
+            text-wrap: pretty;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    figcaption {
+        display: flex;
+        flex-direction: column;
+        font-size: $font-size-sm;
+        line-height: 1.4;
+        color: var(--ks-content-tertiary);
+
+        strong {
+            font-size: $font-size-base;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+</style>
