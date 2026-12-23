@@ -689,8 +689,9 @@ kestractl users set-super-admin <user_id> --super-admin=false
 kestractl users set-restricted <user_id> --restricted=true
 kestractl users set-restricted <user_id> --restricted=false
 
-# Delete an auth method for a user
-kestractl users delete-auth-method <user_id> BASIC_AUTH
+# Delete an auth method for a user, by its uid: BasicAuth, LdapAuth, PasswordlessAuth,
+# or OpenIdAuth-<provider> and SamlAuth-<provider> for SSO
+kestractl users delete-auth-method <user_id> BasicAuth
 
 # Assign a user to groups in the active tenant
 # Passing no --group clears all group memberships for that tenant
