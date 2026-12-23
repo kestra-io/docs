@@ -33,7 +33,11 @@ const items = examples.map((example) => ({
     <Rails>
         <Head {id} {title} {lead} />
         <div data-uc-tabs>
-            <ul class="tabs" role="tablist" aria-label="Blueprint examples">
+            <ul
+                class:list={["tabs", { three: items.length === 3 }]}
+                role="tablist"
+                aria-label="Blueprint examples"
+            >
                 {items.map((example, idx) => (
                     <li role="presentation">
                         <button
@@ -102,6 +106,10 @@ const items = examples.map((example) => ({
 
     .tabs {
         @include tab-strip(4);
+
+        &.three {
+            @include tab-strip(3, 3);
+        }
     }
 
     .grid {
