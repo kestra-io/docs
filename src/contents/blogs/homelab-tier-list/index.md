@@ -349,3 +349,9 @@ Immich is our own Google Photos, hosted locally, with cool features like automat
 **Why D:** It is a nice-to-have, and nothing in the lab depends on it.
 
 **Install:** [Install Immich](https://docs.immich.app/install/docker-compose/)
+
+There is a full video on this ranking, with the reason for every tier:
+
+<div class="video-container">
+    <iframe src="https://www.youtube.com/embed/vwP9b0bZo98" title="The Only Homelab Apps You Actually Need in 2027" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
