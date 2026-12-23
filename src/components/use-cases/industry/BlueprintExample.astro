@@ -1,0 +1,162 @@
+---
+import Rails from "~/components/platform/Rails.astro"
+import CodeCard from "~/components/platform/CodeCard.astro"
+import TaskIcon from "~/components/common/TaskIcon.astro"
+import Head from "./Head.astro"
+
+interface Example {
+    name: string
+    title: string
+    description: string
+    code: string
+    plugins: string[]
+    href?: string
+    ctaText?: string
+}
+
+interface Props {
+    id: string
+    title: string
+    lead?: string
+    examples: Example[]
+}
+
+const { id, title, lead, examples } = Astro.props
+const items = examples.map((example) => ({
+    ...example,
+    plugins: [...new Set(example.plugins)],
+    flowId: example.code.match(/^id:\s*(\S+)/m)?.[1] ?? "flow",
+}))
+---
+
+<section class="blueprint-example" aria-labelledby={id}>
+    <Rails>
+        <Head {id} {title} {lead} />
+        <div data-uc-tabs>
+            <ul class="tabs" role="tablist" aria-label="Blueprint examples">
+                {items.map((example, idx) => (
+                    <li role="presentation">
+                        <button
+                            type="button"
+                            role="tab"
+                            id={`${id}-tab-${idx}`}
+                            aria-controls={`${id}-panel-${idx}`}
+                            aria-selected={idx === 0 ? "true" : "false"}
+                            tabindex={idx === 0 ? 0 : -1}
+                        >
+                            {example.name}
+                        </button>
+                    </li>
+                ))}
+            </ul>
+            {items.map((example, idx) => (
+                <div
+                    class="grid"
+                    role="tabpanel"
+                    id={`${id}-panel-${idx}`}
+                    aria-labelledby={`${id}-tab-${idx}`}
+                    hidden={idx !== 0}
+                >
+                    <div class="copy">
+                        <h3>{example.title}</h3>
+                        <p class="description">{example.description}</p>
+                        <ul class="plugins" aria-label="Plugins used">
+                            {example.plugins.map((cls) => (
+                                <li>
+                                    <TaskIcon {cls} />
+                                </li>
+                            ))}
+                        </ul>
+                        {example.href && (
+                            <a href={example.href} class="btn-ghost">
+                                {example.ctaText ?? "Explore Blueprints"}
+                            </a>
+                        )}
+                    </div>
+                    <CodeCard
+                        file={`${example.flowId}.yml`}
+                        code={example.code}
+                        dots
+                        dark
+                        class="code"
+                    />
+                </div>
+            ))}
+        </div>
+    </Rails>
+</section>
+
+<script>
+    import { initTabs } from "../tabs"
+
+    document.addEventListener("astro:page-load", initTabs)
+    initTabs()
+</script>
+
+<style lang="scss">
+    @use "../style/tabs" as *;
+
+    .blueprint-example {
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .tabs {
+        @include tab-strip(4);
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+        gap: 4rem;
+        align-items: start;
+        padding-top: 3.5rem;
+
+        &[hidden] {
+            display: none;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2.5rem;
+        }
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        color: var(--ks-content-primary);
+    }
+
+    .description {
+        margin: 1rem 0 0;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .plugins {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1.75rem 0 2rem;
+        padding: 0;
+        list-style: none;
+
+        li {
+            width: 2.5rem;
+            height: 2.5rem;
+            padding: 0.5rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.5rem;
+            background: var(--ks-background-body);
+        }
+    }
+
+    .grid :global(.code pre) {
+        height: 30rem;
+        overflow: auto;
+    }
+</style>

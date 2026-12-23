@@ -1,0 +1,146 @@
+---
+import Rails from "~/components/platform/Rails.astro"
+import TaskIcon from "~/components/common/TaskIcon.astro"
+import { capitalize } from "~/utils/plugins/pluginUtils"
+import Head from "../industry/Head.astro"
+
+interface Blueprint {
+    id: string
+    title?: string
+    includedTasks?: string[]
+}
+
+interface Props {
+    id: string
+    title: string
+    blueprints: Blueprint[]
+    link: { href: string; text: string }
+}
+
+const { id, title, blueprints, link } = Astro.props
+
+const items = blueprints.slice(0, 6).map((blueprint) => ({
+    href: `/blueprints/${blueprint.id}`,
+    title: capitalize(blueprint.title ?? ""),
+    tasks: [
+        ...new Set(
+            (blueprint.includedTasks ?? []).filter(
+                (cls) => !cls.startsWith("io.kestra.plugin.ee.assets."),
+            ),
+        ),
+    ].slice(0, 5),
+}))
+---
+
+{items.length > 0 && (
+    <section class="hub-blueprints" aria-labelledby={id}>
+        <Rails>
+            <div class="top">
+                <Head {id} {title} />
+                <a href={link.href} class="all">
+                    {link.text} <span class="arrow">→</span>
+                </a>
+            </div>
+            <ul class="cards">
+                {items.map((item) => (
+                    <li>
+                        <ul class="tasks" aria-hidden="true">
+                            {item.tasks.map((cls) => (
+                                <li>
+                                    <TaskIcon {cls} />
+                                </li>
+                            ))}
+                        </ul>
+                        <h3>
+                            <a href={item.href}>{item.title}</a>
+                        </h3>
+                    </li>
+                ))}
+            </ul>
+        </Rails>
+    </section>
+)}
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+    @use "../style/cells" as *;
+
+    .hub-blueprints {
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        margin-bottom: 3.5rem;
+
+        :global(.industry-head) {
+            margin-bottom: 0;
+        }
+    }
+
+    .all {
+        @include text-link;
+        font-size: 1rem;
+    }
+
+    .cards {
+        @include cells(3, 2);
+
+        > li {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 2rem;
+
+            @include cell-hover;
+        }
+    }
+
+    .tasks {
+        display: flex;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            width: 2.5rem;
+            height: 2.5rem;
+            padding: 0.5rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 0.5rem;
+            background: var(--ks-background-body);
+        }
+    }
+
+    h3 {
+        margin: 0;
+        font-size: 1.0625rem;
+        font-weight: 600;
+        line-height: 1.4;
+
+        a {
+            color: var(--ks-content-primary);
+            text-decoration: none;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+
+            &:focus-visible {
+                outline: none;
+
+                &::after {
+                    outline: 2px solid var(--ks-border-active);
+                    outline-offset: -2px;
+                }
+            }
+        }
+    }
+</style>

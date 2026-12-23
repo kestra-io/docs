@@ -1,0 +1,444 @@
+---
+import { Icon } from "astro-icon/components"
+import { Image } from "astro:assets"
+import Rails from "~/components/platform/Rails.astro"
+import PixelEdges from "~/components/about/PixelEdges.astro"
+
+interface Cta {
+    text: string
+    href: string
+}
+
+interface Props {
+    id: string
+    product: string
+    claim: string
+    lead: string
+    facts?: string[]
+    photo?: ImageMetadata
+    primary: Cta
+    secondary?: Cta
+}
+
+const {
+    id,
+    product,
+    claim,
+    lead,
+    facts = [],
+    photo,
+    primary,
+    secondary,
+} = Astro.props
+---
+
+<section
+    class="industry-hero surface-dark"
+    aria-labelledby={id}
+    data-header-dark
+>
+    <div class="mesh" aria-hidden="true">
+        <span class="light violet"></span>
+        <span class="light lavender"></span>
+        <span class="light graphite"></span>
+    </div>
+    {photo && (
+        <div class="photo" aria-hidden="true">
+            <Image
+                src={photo}
+                alt=""
+                widths={[720, 960, 1440]}
+                sizes="(max-width: 992px) 100vw, 60vw"
+                loading="eager"
+            />
+        </div>
+    )}
+    <PixelEdges left="tall" right="wide" />
+    <Rails dark top="none" bottom="none" lines={false}>
+        <div class="grid">
+            <div class="copy">
+                <h1 {id}>
+                    <span class="product">
+                        {product}
+                        <span class="visually-hidden">:</span>
+                    </span>
+                    <span class="claim">
+                        {claim}<span class="brand-dot" aria-hidden="true"
+                        ></span><span class="visually-hidden">.</span>
+                    </span>
+                </h1>
+                <p class="lead">{lead}</p>
+                <div class="buttons">
+                    <a href={primary.href} class="btn-solid">
+                        {primary.text}
+                        <Icon name="mdi:chevron-right" />
+                    </a>
+                    {secondary && (
+                        <a href={secondary.href} class="btn-ghost">
+                            {secondary.text}
+                        </a>
+                    )}
+                </div>
+            </div>
+            <div class="stage">
+                <span class="aura" aria-hidden="true"></span>
+                <slot name="visual" />
+            </div>
+        </div>
+        {facts.length > 0 && (
+            <ul class="key" data-key-facts>
+                {facts.map((fact, idx) => (
+                    <li style={`--i: ${idx}`}>{fact}</li>
+                ))}
+            </ul>
+        )}
+    </Rails>
+</section>
+
+<style lang="scss">
+    .industry-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: calc(min(80vh, 800px) + 67px);
+        margin-top: -67px;
+        padding: calc(67px + 4rem) 0 4rem;
+        background: #09090b;
+        color: #ffffff;
+
+        @include media-breakpoint-down(md) {
+            min-height: 0;
+            padding: calc(67px + 3rem) 0 4rem;
+        }
+
+        :global(.pixel-edges .edge) {
+            background: rgba(190, 176, 255, 0.16);
+        }
+    }
+
+    .grid {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        gap: 4rem;
+        align-items: center;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+    }
+
+    .photo {
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 0 auto;
+        width: min(62%, 72rem);
+        pointer-events: none;
+        mask-image: linear-gradient(to right, transparent 0%, #000 45%),
+            linear-gradient(to top, transparent 0%, #000 40%);
+        mask-composite: intersect;
+
+        @include media-breakpoint-down(lg) {
+            width: 100%;
+        }
+
+        :global(img) {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 42% 40%;
+            opacity: 0.6;
+            filter: saturate(0.75);
+        }
+    }
+
+    .mesh {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        pointer-events: none;
+
+        &::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            background: radial-gradient(
+                    circle,
+                    rgba(255, 255, 255, 0.5) 0.6px,
+                    transparent 1px
+                )
+                0 0 / 4px 4px;
+            opacity: 0.12;
+            mask: radial-gradient(
+                ellipse 70% 80% at 50% 50%,
+                rgba(0, 0, 0, 0.25),
+                #000
+            );
+            mix-blend-mode: overlay;
+        }
+    }
+
+    .light {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(40px);
+        animation: glow-drift 28s ease-in-out infinite alternate;
+
+        &.violet {
+            top: -35%;
+            left: -20%;
+            width: 80%;
+            height: 120%;
+            background: radial-gradient(
+                closest-side,
+                rgba(98, 48, 255, 0.52),
+                rgba(88, 58, 255, 0.16) 55%,
+                transparent
+            );
+        }
+
+        &.lavender {
+            top: -25%;
+            right: 5%;
+            width: 55%;
+            height: 80%;
+            background: radial-gradient(
+                closest-side,
+                rgba(205, 182, 251, 0.18),
+                rgba(205, 182, 251, 0.05) 55%,
+                transparent
+            );
+            animation-duration: 34s;
+            animation-delay: -12s;
+        }
+
+        &.graphite {
+            right: -20%;
+            bottom: -45%;
+            width: 75%;
+            height: 115%;
+            background: radial-gradient(
+                closest-side,
+                rgba(120, 118, 135, 0.35),
+                rgba(120, 118, 135, 0.1) 55%,
+                transparent
+            );
+            animation-duration: 40s;
+            animation-delay: -20s;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    @keyframes glow-drift {
+        0% {
+            transform: translate(0, 0) scale(1);
+        }
+
+        50% {
+            transform: translate(5%, 4%) scale(1.06);
+        }
+
+        100% {
+            transform: translate(-3%, 6%) scale(0.96);
+        }
+    }
+
+    h1 {
+        margin: 0;
+        font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        line-height: 1.05;
+        text-wrap: balance;
+        color: #ffffff;
+    }
+
+    .product {
+        display: block;
+        width: fit-content;
+        background: linear-gradient(
+                90deg,
+                #ffffff 0%,
+                #e4dcff 25%,
+                #a996ff 50%,
+                #e4dcff 75%,
+                #ffffff 100%
+            )
+            0 0 / 200% 100% repeat-x;
+        background-clip: text;
+        text-transform: uppercase;
+        color: transparent;
+
+        @media (prefers-reduced-motion: no-preference) {
+            animation: hero-sheen 8s linear infinite;
+        }
+    }
+
+    @keyframes hero-sheen {
+        to {
+            background-position-x: 200%;
+        }
+    }
+
+    .claim {
+        display: block;
+        margin-top: 0.5em;
+        font-size: 0.57em;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+
+        @include media-breakpoint-down(md) {
+            font-size: 0.68em;
+        }
+    }
+
+    .brand-dot {
+        display: inline-block;
+        width: 0.15em;
+        height: 0.15em;
+        margin-left: 0.05em;
+        background: #fe0071;
+    }
+
+    .lead {
+        margin: 1.5rem 0 0;
+        max-width: 34rem;
+        font-size: $font-size-lg;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+
+    .key {
+        --run: 0.25s;
+
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.625rem 1.5rem;
+        margin: clamp(3rem, 5vw, 4.5rem) 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.875rem;
+        letter-spacing: 0.01em;
+
+        @include media-breakpoint-up(lg) {
+            gap: 0;
+        }
+
+        li {
+            color: rgba(255, 255, 255, 0.55);
+            white-space: nowrap;
+
+            @include media-breakpoint-up(lg) {
+                & + li::before {
+                    content: "·";
+                    margin-inline: 0.875rem;
+                    color: rgba(255, 255, 255, 0.3);
+                }
+            }
+        }
+
+        &.running li {
+            animation: fact-lit 1.2s ease;
+            animation-delay: calc(0.6s + var(--i) * var(--run));
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &.running li {
+                animation: none;
+            }
+        }
+    }
+
+    @keyframes fact-lit {
+        20% {
+            color: #ffffff;
+        }
+    }
+
+    .stage {
+        position: relative;
+        isolation: isolate;
+    }
+
+    .aura {
+        position: absolute;
+        z-index: -1;
+        inset: -12% -10%;
+        border-radius: 50%;
+        background: conic-gradient(
+            from 0deg,
+            #8405ff,
+            #3a26ff,
+            #b48cff,
+            #e94bd8,
+            #5f4dff,
+            #8405ff
+        );
+        filter: blur(64px);
+        opacity: 0.28;
+        animation: aura 14s linear infinite;
+        pointer-events: none;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
+    }
+
+    @keyframes aura {
+        to {
+            rotate: 1turn;
+        }
+    }
+</style>
+
+<script>
+    const REPLAY_MS = 9000
+
+    function loopKeyFacts() {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+        for (const strip of document.querySelectorAll<HTMLElement>(
+            "[data-key-facts]:not([data-looping])",
+        )) {
+            strip.dataset.looping = "true"
+            const run = () => {
+                strip.classList.remove("running")
+                void strip.offsetWidth
+                strip.classList.add("running")
+            }
+            let visible = false
+            const observer = new IntersectionObserver(([entry]) => {
+                if (entry.isIntersecting && !visible) run()
+                visible = entry.isIntersecting
+            })
+            observer.observe(strip)
+            const timer = setInterval(() => {
+                if (!strip.isConnected) {
+                    clearInterval(timer)
+                    observer.disconnect()
+                    return
+                }
+                if (visible && !document.hidden) run()
+            }, REPLAY_MS)
+        }
+    }
+
+    document.addEventListener("astro:page-load", loopKeyFacts)
+    loopKeyFacts()
+</script>

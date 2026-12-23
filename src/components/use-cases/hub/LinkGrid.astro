@@ -1,0 +1,130 @@
+---
+import { Icon } from "astro-icon/components"
+import { Image } from "astro:assets"
+import Rails from "~/components/platform/Rails.astro"
+import Head from "../industry/Head.astro"
+
+interface Item {
+    title: string
+    description: string
+    href: string
+    linkText?: string
+    icon?: string
+    image?: ImageMetadata
+}
+
+interface Props {
+    id: string
+    title: string
+    lead?: string
+    items: Item[]
+}
+
+const { id, title, lead, items } = Astro.props
+---
+
+<section class="link-grid" aria-labelledby={id}>
+    <Rails>
+        <Head {id} {title} {lead} />
+        <ul>
+            {items.map((item) => (
+                <li>
+                    {item.image && (
+                        <Image src={item.image} alt="" class="art" />
+                    )}
+                    {item.icon && <Icon name={item.icon} class="icon" />}
+                    <h3>
+                        <a href={item.href}>{item.title}</a>
+                    </h3>
+                    <p>{item.description}</p>
+                    <span class="more" aria-hidden="true">
+                        {item.linkText ?? "Learn more"}
+                        <span class="arrow">→</span>
+                    </span>
+                </li>
+            ))}
+        </ul>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+    @use "../style/cells" as *;
+
+    .link-grid {
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    ul {
+        @include cells(3, 2);
+    }
+
+    li {
+        display: flex;
+        flex-direction: column;
+        padding: 2.25rem 2rem 2.25rem;
+
+        @include cell-hover;
+        @include arrow-nudge;
+
+        &:hover :global(.icon) {
+            color: var(--ks-content-link);
+        }
+    }
+
+    li :global(.icon) {
+        width: 1.75rem;
+        height: 1.75rem;
+        margin-bottom: 1.25rem;
+        color: var(--ks-content-tertiary);
+        transition: color 0.3s ease;
+    }
+
+    li :global(.art) {
+        width: 100%;
+        height: 9rem;
+        margin-bottom: 1.75rem;
+        object-fit: contain;
+    }
+
+    h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.35;
+
+        a {
+            color: var(--ks-content-primary);
+            text-decoration: none;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+
+            &:focus-visible {
+                outline: none;
+
+                &::after {
+                    outline: 2px solid var(--ks-border-active);
+                    outline-offset: -2px;
+                }
+            }
+        }
+    }
+
+    p {
+        margin: 0 0 1.5rem;
+        font-size: $font-size-sm;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .more {
+        margin-top: auto;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-link);
+    }
+</style>
