@@ -456,6 +456,8 @@ The `fetchType` property controls how iteration outputs are collected:
 - `STORE` writes each iteration's declared outputs to an ION file in internal storage. Each entry in `outputs.<loop_id>.outputs` then holds only a `uri` to that file, so `loopOutputs()` returns `null` for your declared output IDs. Use it for large iteration counts.
 - `AUTO` (the default) uses `STORE` when `values` is a URI and `FETCH` otherwise.
 
+When no iteration produces the declared outputs, for example because `values` is empty or every iteration failed with `transmitFailed: false`, `outputs.<loop_id>.outputs` is an empty list and `loopOutputs()` returns `[]`.
+
 #### Processing large files
 
 When `values` is a list of URIs from a [`Split`](/plugins/core/storage/io.kestra.plugin.core.storage.split) task, each iteration receives one chunk URI as `item.value`. The following example splits a large file into chunks, processes each in parallel, and merges the results:
@@ -572,7 +574,7 @@ tasks:
       Kestra.outputs({"total": sum(squared_values)})
 ```
 
-`outputs.process_items.iterationCount` is always available after the loop finishes. With an empty `values` list, the loop ends in `SUCCESS` with an `iterationCount` of `0`, and when the Loop declares `outputs`, `outputs.process_items.outputs` is an empty list, so `loopOutputs()` returns `[]`. `outputs.process_items.outputs` is a list of iteration results: each entry contains an `item` object (`value`, the zero-based `iteration`, and `key` when `values` is a map) and an `outputs` map of the declared output values. The list follows the order in which iterations finished, so `outputs.process_items.outputs[0]` isn't necessarily the first iteration. To read a specific iteration, filter on `item.iteration`: `{{ outputs.process_items.outputs | jq('.[] | select(.item.iteration == 0) | .outputs.squared') | first }}`. To extract one output across all iterations as a list, use the `loopOutputs()` function: `{{ loopOutputs(outputs.process_items.outputs, 'squared') }}`. That list is also in completion order and holds the output values only, so to pair each result with its input, read `item.iteration` from the same entry of `outputs.process_items.outputs`. Use the iteration index rather than `item.value`, because `values` can contain duplicates.
+`outputs.process_items.iterationCount` is always available after the loop finishes. With an empty `values` list, the loop ends in `SUCCESS` with an `iterationCount` of `0`. `outputs.process_items.outputs` is a list of iteration results: each entry contains an `item` object (`value`, the zero-based `iteration`, and `key` when `values` is a map) and an `outputs` map of the declared output values. The list follows the order in which iterations finished, so `outputs.process_items.outputs[0]` isn't necessarily the first iteration. To read a specific iteration, filter on `item.iteration`: `{{ outputs.process_items.outputs | jq('.[] | select(.item.iteration == 0) | .outputs.squared') | first }}`. To extract one output across all iterations as a list, use the `loopOutputs()` function: `{{ loopOutputs(outputs.process_items.outputs, 'squared') }}`. That list is also in completion order and holds the output values only, so to pair each result with its input, read `item.iteration` from the same entry of `outputs.process_items.outputs`. Use the iteration index rather than `item.value`, because `values` can contain duplicates.
 
 For more details, see the [Loop task documentation](/plugins/core/flow/io.kestra.plugin.core.flow.loop).
 

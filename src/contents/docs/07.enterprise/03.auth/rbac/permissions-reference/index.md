@@ -171,7 +171,7 @@ KILL
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/interrupt` (interrupt a running task run)
 
 REPLAY
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay` (also `ACCESS_OUTPUTS` when the body replaces task run outputs; see [Replay with overrides](../../../../15.how-to-guides/replay/index.md#replay-with-overrides))
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/replay-with-inputs`
 - `POST /api/v1/{tenant}/executions/replay/by-ids`
 - `POST /api/v1/{tenant}/executions/replay/by-query`
@@ -208,6 +208,7 @@ ACCESS_OUTPUTS
 - `GET /api/v1/{tenant}/outputs/tasks/{executionId}/{taskRunId}`
 - `GET /api/v1/{tenant}/outputs/tasks/{executionId}`
 - `GET /api/v1/{tenant}/outputs/executions/{executionId}`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay` with outputs in the body (also `REPLAY`)
 
 ACCESS_FILES
 - `GET /api/v1/{tenant}/executions/{executionId}/file`
@@ -305,12 +306,12 @@ BACKFILL
 **Scope:** Namespace
 
 **Actions and their meaning**
-- `VIEW`: read a namespace's details and inherited variables.
+- `VIEW`: read a namespace's details, inherited variables, and namespace files.
 - `LIST`: search or browse namespaces.
 - `CREATE`: create a namespace.
 - `UPDATE`: update namespace configuration.
 - `DELETE`: delete a namespace.
-- `MANAGE_FILES`: all namespace file operations (search, read, create, move, delete, export).
+- `MANAGE_FILES`: read namespace files, and create, move, and delete files and directories.
 
 **Endpoints**
 
@@ -331,13 +332,15 @@ UPDATE
 DELETE
 - `DELETE /api/v1/{tenant}/namespaces/{id}`
 
-MANAGE_FILES (all namespace file operations)
+VIEW or MANAGE_FILES (read namespace files)
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/search`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/stats`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/revisions`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/directory`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/export`
+
+MANAGE_FILES (change namespace files)
 - `POST /api/v1/{tenant}/namespaces/{namespace}/files/directory` (create directory)
 - `POST /api/v1/{tenant}/namespaces/{namespace}/files` (create file)
 - `PUT /api/v1/{tenant}/namespaces/{namespace}/files` (move file or directory)
@@ -738,7 +741,7 @@ Notes
 - Cross-tenant audit log endpoints under `/api/v1/auditlogs/...` (no tenant segment) are instance-owner-only and are not controlled by `AUDITLOG` permissions.
 - `GET /api/v1/{tenant}/auditlogs/history` and `GET /api/v1/{tenant}/auditlogs/{id}/diff` are not controlled by `AUDITLOG`. They check your permission on the audited resource instead:
   - Most entries require `VIEW` on the audited resource type in the entry's namespace. Entries without a namespace, such as App, Asset, Case, Namespace, Test suite, and Dashboard entries, require a tenant-wide `VIEW` grant.
-  - Namespace file entries require `NAMESPACE` `MANAGE_FILES`.
+  - Namespace file entries require `NAMESPACE` `VIEW` or `MANAGE_FILES` in the entry's namespace.
   - Entries for instance-level resources, such as banners, tenants, settings (`SYSTEM_SETTINGS`), worker groups, and security integrations, require an instance owner. So do policies with `INSTANCE` or `STATIC` scope.
   - An instance owner with `AUDITLOG` `VIEW` can view entries for `ROLE`, `INVITATION`, `GROUP`, `BINDING`, `USER`, and `SERVICE_ACCOUNT`.
   - The history endpoint checks your permission on the resource type and namespace in its filters before it reads any entry, so a resource that doesn't exist and one you can't view both return `403`. Policies with `INSTANCE` or `STATIC` scope are left out of the results unless you are an instance owner.

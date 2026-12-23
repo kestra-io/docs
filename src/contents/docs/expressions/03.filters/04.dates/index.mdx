@@ -30,10 +30,12 @@ When you are formatting an already parsed datetime, only `format` is usually nee
 {{ 1735689600000 | date("yyyy-MM-dd HH:mm:ss", timeZone="UTC") }}
 ```
 
-This returns `2025-01-01 00:00:00`. When the timestamp is a string, for example a field from a JSON payload, convert it with `number('LONG')` first. Without the `LONG` type, `number` returns an integer for a 10-digit value, and `date` fails on it.
+{/* TODO(runtime test): verified from kestra develop AbstractDate (kestra#21733); run both expressions on a develop image built after 2026-12-16, then remove this marker. */}
+
+This returns `2025-01-01 00:00:00`. When the timestamp is a string, for example a field from a JSON payload, convert it with `number` first. Integer values, such as an `INT` input or a number parsed with `fromJson`, work directly.
 
 ```twig
-{{ "1735689600" | number('LONG') | date("yyyy-MM-dd HH:mm:ss", timeZone="UTC") }}
+{{ "1735689600" | number | date("yyyy-MM-dd HH:mm:ss", timeZone="UTC") }}
 ```
 
 To go the other way, from a date to epoch milliseconds, use [`timestampMilli`](#timestamp-helpers).

@@ -145,7 +145,7 @@ Each resource defines its own set of allowed actions. Not every action applies t
 | `FLOW` | `EXECUTE` (trigger an execution), `DISABLE`, `ENABLE`, `VALIDATE`, `EXPORT`, `IMPORT`, `PROMOTE` (promote to another environment), `UPDATE_CONCURRENCY_LIMIT` (reset [concurrency counters](../../../05.workflow-components/14.concurrency/index.md#reset-a-stuck-running-counter)) |
 | `EXECUTION` | `RESTART`, `KILL`, `REPLAY`, `PAUSE`, `RESUME`, `REVIEW` (approve, deny, or cancel an `Approval` task), `CHANGE_LABELS`, `ACCESS_LOGS`, `ACCESS_OUTPUTS`, `ACCESS_FILES`, `FOLLOW` (live SSE stream), `EXPORT`, `UNQUEUE`, `FORCE_RUN` |
 | `TRIGGER` | `UNLOCK`, `RESTART`, `DISABLE`, `ENABLE`, `EXPORT`, `BACKFILL` |
-| `NAMESPACE` | `MANAGE_FILES` (all namespace file operations) |
+| `NAMESPACE` | `MANAGE_FILES` (create, move, and delete namespace files; `VIEW` is enough to read them) |
 | `POLICY` | `EXECUTE` (dry-run evaluate a policy against its scope), `EXPORT`, `IMPORT` |
 | `APP` | `EXECUTE`, `ACCESS_FILES`, `ACCESS_LOGS` |
 | `TESTSUITE` | `EXECUTE` |
@@ -185,9 +185,9 @@ Kestra ships five managed roles. Each role's full permission set is visible unde
 |---|---|
 | **Admin** | All actions on all resources, including granting any access to anyone. See [Who can grant access](#who-can-grant-access). |
 | **Developer** | Everything Editor has, plus: full namespace management (including file management), secrets, credentials, and full blueprint CRUD. For engineers who also need platform-level access. |
-| **Editor** | Full flow and execution management (create, update, delete, execute, restart, kill, review approvals, etc.), triggers, KV, reusable inputs, dashboards, apps, test suites, assets, MCP servers, Copilot, and read-only cases. No namespace file management, no secrets or credentials, blueprint read-only. No IAM resources. |
+| **Editor** | Full flow and execution management (create, update, delete, execute, restart, kill, review approvals, etc.), triggers, KV, reusable inputs, dashboards, apps, test suites, assets, MCP servers, Copilot, and read-only cases. Read-only access to namespace files. No secrets or credentials, blueprint read-only. No IAM resources. |
 | **Launcher** | Execute flows and monitor executions (`EXECUTE`, `REPLAY`, `RESTART`, `CHANGE_LABELS`, `ACCESS_LOGS`, `ACCESS_OUTPUTS`, `ACCESS_FILES`, `FOLLOW`, `EXPORT`). Read-only on triggers, KV, dashboards, and assets. No flow write access, no namespace management. |
-| **Viewer** | `VIEW` and `LIST` on flows, executions, triggers, namespaces, blueprints, KV, reusable inputs, dashboards, apps, test suites, assets, and MCP servers, plus `EXPORT` on flows, executions, triggers, and dashboards. Can access execution logs, outputs, files, and live-follow executions. No execution state changes (no restart, kill, replay, etc.). No write access anywhere. |
+| **Viewer** | `VIEW` and `LIST` on flows, executions, triggers, namespaces, blueprints, KV, reusable inputs, dashboards, apps, test suites, assets, and MCP servers, plus `EXPORT` on flows, executions, triggers, and dashboards. Can read namespace files. Can access execution logs, outputs, files, and live-follow executions. No execution state changes (no restart, kill, replay, etc.). No write access anywhere. |
 
 Admin, Developer, Editor and Viewer hold tenant-level permissions, so they can only be bound to the whole tenant. Launcher can be bound to a namespace. See [Namespace bindings](#namespace-bindings).
 
