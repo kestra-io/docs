@@ -16,19 +16,22 @@ Kestra 2.0 moves task run outputs to a dedicated storage layer and changes what 
 
 ## What changed
 
-**Single execution endpoint** (`GET /api/v1/{tenant}/executions/{executionId}` and `POST /api/v1/{tenant}/executions/{namespace}/{id}?wait=true`):
+**Single execution endpoint** (`GET /api/v1/{tenant}/executions/{executionId}`):
 
 - `taskRunList` is still present but each task run now uses a slimmer shape. The following fields are removed from each task run entry:
   - `outputs` — task run outputs are no longer included in the execution response
   - `executionId`, `namespace`, `flowId` — removed from each task run entry
+- Flow-level `outputs` are removed from the execution; get them from `GET /api/v1/{tenant}/outputs/executions/{executionId}`.
 
 **Paginated execution list** (`GET /api/v1/{tenant}/executions/search`):
 
-- `taskRunList` is removed entirely from list responses. Each item in the list contains execution-level fields only (`id`, `namespace`, `flowId`, `state`, `labels`, `kind`, `originalId`, etc.). Flow-level `outputs` are not included in list items — fetch the single execution endpoint to get them.
+- `taskRunList` is removed entirely from list responses. Each item in the list contains execution-level fields only (`id`, `namespace`, `flowId`, `state`, `labels`, `kind`, `originalId`, etc.). Flow-level `outputs` are not included in list items; get them from `GET /api/v1/{tenant}/outputs/executions/{executionId}`.
 
 **Both endpoints:**
 
 - `deleted` field removed (was always `false` and never meaningful in responses).
+
+`POST /api/v1/{tenant}/executions/{namespace}/{id}?wait=true` still returns the full execution, including flow-level `outputs`.
 
 ## How to get task run outputs
 

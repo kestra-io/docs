@@ -37,7 +37,7 @@ Precedence is preserved. Policies apply along a scope chain `STATIC → INSTANCE
 
 ## Before you migrate — build your inventory
 
-Collect every place plugin defaults are defined **before** upgrading. The 1.x UI for namespace and tenant defaults does not exist in 2.x.
+Collect every place plugin defaults are defined **before** upgrading. The 1.x namespace Plugin Defaults UI does not exist in 2.x.
 
 1. **Server configuration**: every entry under `kestra.plugins.defaults` in your `application.yml` or Helm values.
 2. **Namespace defaults** (EE): export them from each namespace's **Plugin Defaults** settings page, or via the 1.x API.
@@ -111,7 +111,7 @@ POST /api/v1/{tenant}/namespaces/{namespace}/policies
 Namespace policies apply to the namespace and all its child namespaces, matching 1.x namespace-default inheritance.
 
 :::alert{type="info"}
-Existing namespace-level Plugin Defaults are migrated to Policies automatically during the 2.0 upgrade. Review the migrated Policies and adjust if needed.
+Existing namespace-level Plugin Defaults are migrated to Policies during the 2.0 upgrade, by the `2.0.04-plugin-defaults-to-policies-ee` database migration. Each namespace gets one `ACTIVE` Policy with the ID `plugin-defaults`, and each default becomes an `Add` rule that matches its `type` as a prefix. Named defaults (`ref`, used with `pluginDefaultsRef` since 1.3.25) lose their opt-in behavior: they become rules that apply to every matching plugin. Move them to a Policy with `enforcement: REFERENCE` and replace `pluginDefaultsRef: <id>` in flows with `policyRefs: [<id>]`. Review the migrated Policies and adjust if needed.
 :::
 
 **Before (1.x namespace Plugin Default):**
@@ -172,7 +172,7 @@ Create this via `POST /api/v1/{tenant}/policies` (tenant level). The `target.nam
 
 ### Step 3 — flow-level pluginDefaults
 
-Flow-level `pluginDefaults` never supported `forced` in 1.x (it was stripped with a warning). Three migration options:
+Flow-level `pluginDefaults` honored `forced: true` in 1.x, but a forced namespace or global default took precedence over a forced flow-level one. A forced flow-level default corresponds to `override: true` on an `Add` rule. Three migration options:
 
 **Option A — inline the values (recommended for one or two flows).** Copy each default's `values` onto the matching tasks and delete the `pluginDefaults:` block.
 
@@ -331,7 +331,7 @@ Your options are:
 
 A few behaviors differ from 1.x `pluginDefaults`:
 
-- **Lists are replaced, not merged.** Map-valued properties deep-merge as before, but if a Policy injects a list (for example, a list of environment variables), it replaces the author's list entirely when `override: true`. Check any default whose `values` contain lists.
+- **Lists are replaced, not merged.** Map-valued properties deep-merge as before, and a list is replaced whole: with `override: true`, a Policy's list (for example, a list of environment variables) replaces the author's; with `override: false`, a list the author set is kept and the Policy's list is ignored. In 1.x, the two lists were concatenated. Check any default whose `values` contain lists.
 - **Plugin aliases are not resolved.** 1.x resolved deprecated plugin aliases through the plugin registry. Policy conditions match the `type` string literally. If your flows use an alias, cover both the alias and the canonical name — or migrate all flows to the canonical name first.
 - **`EVALUATE` mode does not inject values.** Only `ACTIVE` and attached `REFERENCE` Policies mutate flows. Do not leave a migrated Policy in `EVALUATE` in production — tasks run without their former defaults.
 - **`Add` + `Delete` conflicts are rejected at save time.** 1.x had no `Delete` concept, so this only matters if you also adopt new validation rules. If one Policy injects a property and another removes it, saving any affected flow fails with an error citing both policies.
@@ -357,12 +357,13 @@ GET /api/v1/{tenant}/namespaces/{namespace}/policies/{id}/evaluate
 
 ## Migration checklist
 
-1. Inventory all plugin defaults before upgrading — server config, namespace/tenant UI, and flow YAML files.
+1. Inventory all plugin defaults before upgrading — server config, namespace Plugin Defaults, and flow YAML files.
 2. Remove `kestra.plugins.defaults` from server config and add equivalent static policies under `kestra.policies`.
 3. For each namespace that had Plugin Defaults, review the auto-migrated Policies and adjust if needed.
-4. For each flow with a `pluginDefaults:` block, either inline the values onto tasks or create a reference Policy and add `policyRefs` to the flow or to each task that needs it.
-5. Verify flows parse correctly: `kestractl flows validate /path/to/flow.yml`
-6. Grant teams that managed namespace defaults the `POLICY` permission (`VIEW`, `CREATE`, `UPDATE`, `DELETE`) — it is separate from namespace edit rights.
+4. Replace `pluginDefaultsRef` on tasks with `policyRefs`, which references a Policy with `enforcement: REFERENCE`.
+5. For each flow with a `pluginDefaults:` block, either inline the values onto tasks or create a reference Policy and add `policyRefs` to the flow or to each task that needs it.
+6. Verify flows parse correctly: `kestractl flows validate /path/to/flow.yml`
+7. Grant teams that managed namespace defaults the `POLICY` permission (`VIEW`, `LIST`, `CREATE`, `UPDATE`, `DELETE`, plus `EXECUTE` to run the evaluate dry run) — it is separate from namespace edit rights.
 
 :::alert{type="info"}
 See [Policies](../../../07.enterprise/02.governance/policies/index.md) for the full Policy DSL reference, enforcement modes, inheritance behavior, and examples.
