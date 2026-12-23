@@ -5,7 +5,7 @@ sidebarTitle: RBAC Action Model
 icon: /src/contents/docs/icons/migration-guide.svg
 release: 2.0.0
 editions: ["EE", "Cloud"]
-description: Kestra 2.0 replaces the CRUD-based permission model with a resource and action model. Existing roles are migrated automatically; this guide covers what changed, how migration maps old values, and how to update CLI role definitions.
+description: Kestra 2.0 replaces the CRUD-based permission model with a resource and action model. The 2.0 database migration converts existing roles; this guide covers what changed, how migration maps old values, and how to update CLI role definitions.
 ---
 
 Kestra 2.0 replaces the CRUD-based permission model (`READ`, `CREATE`, `UPDATE`, `DELETE`) with a resource and action model where each resource has its own set of specific actions.
