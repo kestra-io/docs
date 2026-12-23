@@ -157,8 +157,10 @@ Use this section to find working code for a specific tool or integration, unders
 
 Use this section when interacting with Kestra programmatically — deploying flows, triggering executions, querying results, or managing resources as code.
 
-- [REST API reference — OSS](https://kestra.io/docs/api-reference/open-source.md): All endpoints for flows, executions, logs, triggers, namespaces, storage, and more
-- [REST API reference — Enterprise](https://kestra.io/docs/api-reference/enterprise.md): Additional endpoints for tenants, users, roles, audit logs, and worker groups
+- [REST API reference — OSS](https://kestra.io/docs/api-reference/open-source.md): Every endpoint for flows, executions, logs, triggers, namespaces, storage, and more, listed by method and path, with a one-line summary where the spec provides one
+- [REST API reference — Enterprise](https://kestra.io/docs/api-reference/enterprise.md): Every Enterprise and Cloud endpoint, including tenants, users, roles, audit logs, and worker groups, listed by method and path, with a one-line summary where the spec provides one
+- [OpenAPI specification — OSS](https://kestra.io/kestra.yml): Full request and response schemas for the Open Source API
+- [OpenAPI specification — Enterprise](https://kestra.io/kestra-ee.yml): Full request and response schemas for the Enterprise and Cloud API
 - [kestractl CLI](https://kestra.io/docs/kestra-cli/kestractl.md): CLI for flow deployment, execution management, and namespace operations
 - [Terraform provider](https://kestra.io/docs/terraform.md): Manage flows, namespaces, users, roles, and secrets as code using the official Kestra Terraform provider
 - [Kestra SDK](https://kestra.io/docs/api-reference/kestra-sdk.md): Java, Python, and Node.js API clients
