@@ -196,7 +196,7 @@ The core practice of EaC is to represent every component as a declarative defini
 - An Ansible playbook defines the software to be installed on a server.
 - A Kubernetes manifest defines the deployment of a microservice.
 
-These definitions are stored in Git and managed through pull requests and CI/CD pipelines. An orchestration platform like Kestra can then execute these definitions in the correct sequence, for example, by running a Terraform apply, followed by an Ansible playbook, and then a database migration script. This is the essence of [declarative orchestration](https://kestra.io/features/declarative-data-orchestration).
+These definitions are stored in Git and managed through pull requests and CI/CD pipelines. An orchestration platform like Kestra can then execute these definitions in the correct sequence, for example, by running a Terraform apply, followed by an Ansible playbook, and then a database migration script. This is the essence of [declarative orchestration](/blogs/yaml-vs-python-workflow).
 
 ### Is Terraform still relevant in 2026 for Everything as Code?
 

@@ -1,4 +1,9 @@
 {
+  "name": "kestra-docs",
+  "serverInfo": {
+    "name": "kestra-docs",
+    "version": "1.0.0"
+  },
   "version": "1.0.0",
   "transport": "http",
   "url": "https://api.kestra.io/v1/mcp",

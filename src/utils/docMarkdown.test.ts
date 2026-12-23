@@ -6,6 +6,7 @@ import {
     parseComponentProps,
     parseDocFrontmatter,
     parseLiteral,
+    renderDocBody,
     rewriteRelativeLinks,
     splitLinkTarget,
     stripMdxScaffolding,
@@ -557,5 +558,54 @@ describe("buildDocMarkdown with components", () => {
         const body = 'import ChildCard from "~/components/docs/ChildCard.astro"\n\nIntro.'
         const out = buildDocMarkdown({ title: "T", url: "https://kestra.io/docs/t" }, body)
         expect(out.endsWith("# T\n\nIntro.")).toBe(true)
+    })
+})
+
+describe("renderDocBody", () => {
+    const body = [
+        "",
+        'import PluginCount from "~/components/content/PluginCount.astro"',
+        "",
+        "Thanks to <PluginCount /> plugins, see [Concepts](../concepts/index.md).",
+        "",
+        "```mdx",
+        "<PluginCount />",
+        "```",
+    ].join("\n")
+    const resolveLink = (target: string) => `https://kestra.io/resolved?from=${target}`
+    const components = { PluginCount: () => "3,000+" }
+
+    it("resolves the plugin count, its import and links, leaving code untouched", () => {
+        expect(renderDocBody(body, resolveLink, components)).toBe(
+            [
+                "Thanks to 3,000+ plugins, see [Concepts](https://kestra.io/resolved?from=../concepts/index.md).",
+                "",
+                "```mdx",
+                "<PluginCount />",
+                "```",
+            ].join("\n"),
+        )
+    })
+
+    it("is the body buildDocMarkdown puts under the heading", () => {
+        const out = buildDocMarkdown(
+            { title: "T", url: "https://kestra.io/docs/t" },
+            body,
+            resolveLink,
+            components,
+        )
+        expect(out.endsWith(`# T\n\n${renderDocBody(body, resolveLink, components)}`)).toBe(true)
+    })
+
+    it("only strips the scaffolding without a resolver or components", () => {
+        expect(renderDocBody(body)).toBe(
+            [
+                "Thanks to <PluginCount /> plugins, see [Concepts](../concepts/index.md).",
+                "",
+                "```mdx",
+                "<PluginCount />",
+                "```",
+            ].join("\n"),
+        )
     })
 })

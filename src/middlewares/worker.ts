@@ -6,6 +6,13 @@ import { withConsentRegion } from "./consentRegion";
 import { previewAuth } from "./previewAuth";
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, PREVIEW_AUTH_SECRET } from "astro:env/server";
 import { VERSIONED_DOCS_PATH } from "../utils/versionedDocs";
+import {
+    isNegotiatedPath,
+    markdownTwinPath,
+    markdownTwinResponse,
+    prefersMarkdown,
+    withVaryAccept,
+} from "./markdownNegotiation";
 
 const setupContentSecurityPolicyHeaders = defineCFMiddleware(async (url, next) => {
     // disable for tracking
@@ -98,13 +105,32 @@ const setupHtmlCacheControl = defineCFMiddleware(async (url, next) => {
 })
 
 
+// RFC 8288 Link headers on the homepage so agents can find the machine-readable resources.
+const AGENT_DISCOVERY_LINKS = [
+    '</.well-known/api-catalog>; rel="api-catalog"',
+    '</docs/api-reference>; rel="service-doc"',
+    '</llms.txt>; rel="describedby"; type="text/plain"',
+].join(", ")
+
+const setupAgentDiscoveryLinks = defineCFMiddleware(async (url, next) => {
+    const nextResponse = await next()
+    if (url.pathname !== "/") {
+        return nextResponse
+    }
+
+    const response = new Response(nextResponse.body, nextResponse)
+    response.headers.append("link", AGENT_DISCOVERY_LINKS)
+
+    return response
+})
+
 // `withConsentRegion` is intentionally absent from this chain — it must run
 // outside the edge-cache boundary, so it wraps each returned response below
 // instead. It also re-sets the `Cache-Control` that `setupHtmlCacheControl`
 // just wrote: `max-age=0, must-revalidate` is preserved (that's what #5196
 // needs), but `public` becomes `private` because the body it returns carries a
 // per-visitor region attribute.
-const middlewares: CFMiddleware[] = [setupContentSecurityPolicyHeaders, noIndex, setupHtmlCacheControl]
+const middlewares: CFMiddleware[] = [setupContentSecurityPolicyHeaders, noIndex, setupHtmlCacheControl, setupAgentDiscoveryLinks]
 
 // TTL (seconds) for edge-cached SSR HTML. Kept in sync with the 1h upstream
 // API cache in src/utils/fetch.ts so a page's HTML and its data expire
@@ -235,9 +261,43 @@ export default {
             return Response.redirect(url.toString(), 301)
         }
 
+        // Agents asking for Markdown get the page's authored `.md` twin
+        // (see ./markdownNegotiation). Runs before the static-file shortcut,
+        // since a version home such as /docs/1.3 looks like a file name, and
+        // before the edge-cache lookup, so a cached HTML page is never served
+        // to them and the twin is never stored under the HTML page's key.
+        const twinPath =
+            (request.method === "GET" || request.method === "HEAD") &&
+            prefersMarkdown(request.headers.get("accept"))
+                ? markdownTwinPath(url.pathname)
+                : null
+        if (twinPath) {
+            const twinUrl = new URL(url.toString())
+            twinUrl.pathname = twinPath
+            const twin = await handle(
+                new Request(
+                    twinUrl.toString(),
+                    request as unknown as Request,
+                ) as unknown as Parameters<typeof handle>[0],
+                env,
+                ctx,
+            )
+            const contentType = twin.headers.get("content-type") || ""
+            if (twin.status === 200 && !contentType.includes("text/html")) {
+                return markdownTwinResponse(twin, twinPath)
+            }
+            // No twin for this page: fall through to the HTML response.
+        }
+
+        // Pages with a Markdown twin answer differently depending on Accept,
+        // so their HTML says so too (shared caches must not reuse it for an
+        // agent). Added after the edge-cache write: the stored copy stays as is.
+        const varyIfNegotiated = (response: Response) =>
+            isNegotiatedPath(url.pathname) ? withVaryAccept(response) : response
+
         // Serve static assets directly without middleware overhead
         if (/\.[a-zA-Z0-9]+$/.test(url.pathname)) {
-            return handle(request, env, ctx)
+            return varyIfNegotiated(await handle(request, env, ctx))
         }
 
         // Edge-cache the rendered HTML of the SSR plugin & blueprint pages.
@@ -256,7 +316,7 @@ export default {
             if (hit) {
                 // A hit short-circuits the middleware chain, so the region has
                 // to be injected here too — the cached body carries none.
-                return withConsentRegion(hit, request)
+                return varyIfNegotiated(withConsentRegion(hit, request))
             }
         }
 
@@ -311,9 +371,9 @@ export default {
                     }),
             )
 
-            return withConsentRegion(response, request)
+            return varyIfNegotiated(withConsentRegion(response, request))
         }
 
-        return withConsentRegion(finalResponse, request)
+        return varyIfNegotiated(withConsentRegion(finalResponse, request))
     },
 }

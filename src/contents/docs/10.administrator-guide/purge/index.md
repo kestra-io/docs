@@ -316,7 +316,7 @@ Both tasks run sequentially in the same execution. Check the `dry_run` task outp
 
 ### Namespace scoping
 
-`namespace` matching is recursive: `namespace: company` also reaches `company.team` and `company.team.prod`. Omitting `namespace` purges across every namespace under the tenant (requires tenant-admin level access). Narrowing with `flowId` is also supported but requires `namespace` to be set.
+`namespace` matching is recursive: `namespace: company` also reaches `company.team` and `company.team.prod`. Omitting `namespace` purges across every namespace under the tenant. Any flow can do this, unless a namespace's [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) excludes the flow's namespace, in which case the task fails. See [Business unit separation](../../14.best-practices/8.business-unit-separation/index.md). Narrowing with `flowId` is also supported but requires `namespace` to be set.
 
 :::alert{type="info"}
 In the Enterprise Edition, sub-namespaces configured with their own dedicated storage are **not** reached by recursive namespace scoping; they must be targeted explicitly by setting `namespace` to that sub-namespace. This applies directly to the isolated worker group pattern above.

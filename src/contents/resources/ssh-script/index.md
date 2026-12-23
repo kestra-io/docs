@@ -153,5 +153,6 @@ By running remote commands as orchestrated tasks, you can build reliable, audita
 - [GitOps: Principles, Benefits, and Best Practices for Infrastructure Automation](/resources/infrastructure/gitops)
 - [Kubernetes Job Orchestration: Managing Batch Workloads](/resources/infrastructure/kubernetes-job-orchestration)
 - [Infrastructure Orchestration: Automating IT Operations](/resources/infrastructure/infrastructure-orchestration)
+- [Useful Bash Script Examples](/resources/infrastructure/bash-script-examples)
 
 To go further, see how Kestra can [orchestrate your entire infrastructure from one control plane](/infra-automation).

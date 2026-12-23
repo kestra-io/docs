@@ -48,6 +48,8 @@ A binding scoped to a namespace can only use a role whose permissions are all na
 
 Of the [managed roles](#managed-roles), only Launcher can be bound to a namespace. To give a team access to one namespace, bind Launcher or a custom role that only holds namespace-level permissions to that namespace. `GET /api/v1/{tenant}/acls/scopes` returns the scope of each resource and action.
 
+Namespace bindings control what users can do, not what flows can read. A flow in another namespace can still read the namespace's secrets, KV pairs, and files unless the namespace sets [Allowed Namespaces](../../02.governance/07.namespace-management/index.md#allowed-namespaces). Because users, roles, and audit logs can only be administered tenant-wide, units that need their own administrators need their own tenant. See [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
+
 In the UI, the role editor marks tenant-level permissions with a **Tenant** tag. When you pick a role for a binding restricted to one or more namespaces, roles that hold a tenant-level permission are disabled and list the tenant-level resources they grant. If such a role is already selected when you restrict the binding to a namespace, it is removed and a warning names it.
 
 When upgrading to 2.1.0, existing namespace bindings of roles with tenant-level permissions move to a `<Role name> (namespace)` role that only holds the namespace-level permissions. Keep those roles free of tenant-level permissions. See the [2.1.0 migration guide](../../../11.migration-guide/v2.1.0/namespace-binding-scope/index.md).
@@ -73,7 +75,13 @@ curl -s -o /dev/null -D - -X POST https://your-kestra-instance/api/v1/users/{use
 
 Send that token as the `JWT` cookie or as a `Bearer` token to act as the impersonated user or service account. A request from anyone other than an Instance Owner returns `403`.
 
-<!-- TODO(eng): kestractl users impersonate fails because it follows the 303 redirect (kestra-io/kestractl#212). Document it here again once fixed. -->
+**From kestractl:** the [`kestractl`](../../../kestra-cli/kestractl/index.md#installation) `users impersonate` command calls the same endpoint and prints the token, with its lifetime in seconds as `expiresIn`:
+
+```bash
+kestractl users impersonate <user_id>
+kestractl users impersonate <user_id> --output json
+```
+
 <!-- TODO(runtime test): reading a stored role that still holds USER IMPERSONATE (it should come back without the action) was not tested live: it needs a direct database write. Everything else in ee#7018 was live-verified on 2026-11-11. -->
 
 ### Resources

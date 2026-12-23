@@ -163,6 +163,8 @@ defaultWorkerSelector:
 
 Every task in that namespace (and its child namespaces, unless overridden closer) inherits this selector. Any selector closer to the task, on the task itself or the flow, wins over the namespace or tenant default.
 
+A namespace default doesn't reserve workers: any flow in the tenant can name other tags in `workerSelector`. To reserve workers for one or more tenants, restrict a Worker Queue with [tenant scoping](#creating-worker-queues). See [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
+
 ### Applying workerSelector with Policies
 
 A [Policy](../../02.governance/policies/index.md) routes all tasks of a given plugin type to a specific Worker Queue without per-task configuration:
@@ -310,7 +312,7 @@ In a distributed deployment, each server role needs a different subset:
 | Setting | Webserver, executor, scheduler, Worker Controller | Worker |
 |---|---|---|
 | `kestra.ee.worker.auth.enabled: true` | Required | Required |
-| `kestra.ee.worker.auth.jwt-signing-key` | Optional. Same value on every server | Not used |
+| `kestra.ee.worker.auth.jwt-signing-key` | Recommended. Same value on every server, distinct from `kestra.encryption.secret-key` | Never set |
 | `kestra.ee.worker.auth.access-token-lifetime`, `refresh-token-lifetime` | Optional | Not used |
 | `kestra.worker.auth.registration-token` | Not used | Required |
 | `kestra.worker.controllers` | Not used | Required, unless the controller runs on the same host as the worker |
@@ -331,12 +333,14 @@ kestra:
     worker:
       auth:
         enabled: true
-        jwt-signing-key: "{{ a strong shared secret, >= 32 bytes }}"  # optional, defaults to kestra.encryption.secret-key
+        jwt-signing-key: ${KESTRA_WORKER_JWT_SIGNING_KEY}  # recommended, defaults to kestra.encryption.secret-key
         access-token-lifetime: PT5M    # optional, default PT5M
         refresh-token-lifetime: P7D    # optional, default P7D
 ```
 
-If you set `jwt-signing-key`, use the same value on every server. If you leave it out, every server must share the same `kestra.encryption.secret-key`. Either way, the key must be at least 32 bytes long, or the server fails to start. If controllers use different keys, workers fail with `Invalid or expired access token`.
+Set `jwt-signing-key` to a key of its own, and use the same value on every server. Without it, Kestra signs worker access tokens with `kestra.encryption.secret-key`, which the controller also sends to every worker: a worker could then sign an access token for any Worker Group. See [signing keys](../../../security-hardening/index.md#signing-keys-ee).
+
+The key must be at least 32 bytes long, or the server fails to start. If controllers use different keys, workers fail with `Invalid or expired access token`.
 
 ### Worker-side configuration
 
@@ -346,7 +350,7 @@ Each worker needs three things to join a group:
 - a registration token that identifies the group
 - a controller endpoint that tells the worker where to connect
 
-A worker started without a controller endpoint tries `localhost` and fails. Workers do not sign tokens, so they need no `jwt-signing-key`.
+A worker started without a controller endpoint tries `localhost` and fails. Workers do not sign tokens, so never set `jwt-signing-key` on a worker.
 
 ```yaml
 kestra:
@@ -392,6 +396,45 @@ kestra:
       dns:
         hostname: kestra-controller-headless.kestra.svc.cluster.local
         default-port: 50051   # port used for every resolved address
+```
+
+With `type: STORAGE`, each controller registers its address in internal storage, and workers read the registry every `refresh-interval`. Enable registration on the controllers and set the address workers should use:
+
+```yaml
+# On each controller
+kestra:
+  controller:
+    advertise:
+      enabled: true
+      host: kestra-controller-1.internal   # must be reachable from workers
+
+# On each worker
+kestra:
+  worker:
+    controllers:
+      type: STORAGE
+      storage:
+        refresh-interval: PT30S   # default
+```
+
+When `advertise.host` isn't set, the controller registers the server's local host name, such as a Docker container ID or a Kubernetes pod name. Workers can use it only if they resolve that name, for example on the same Docker network. Otherwise, set `advertise.host`.
+
+By default (`kestra.worker.controllers.load-balancing.policy: ROUND_ROBIN`), a worker connects to every controller address it knows: each `STATIC` endpoint, each address a `DNS` name resolves to, or each controller registered for `STORAGE`. Its job stream stays on one controller, and its other calls, such as heartbeats and KV reads, are spread across all of them. With `PICK_FIRST`, the worker uses only the first controller that answers. When a controller shuts down, workers move their job stream to another controller within a few seconds.
+
+:::alert{type="warning"}
+A `STATIC` endpoint is one address, even when its host name resolves to several IPs, such as a Docker Compose service with `deploy.replicas: 2`. The worker connects to one of those IPs and keeps retrying it if that controller stops, so it never fails over to the other replicas. Use `type: DNS` for a host name that resolves to several controllers, or list each controller as its own `STATIC` endpoint.
+:::
+
+For example, with a Docker Compose service named `controller` that runs two replicas:
+
+```yaml
+kestra:
+  worker:
+    controllers:
+      type: DNS
+      dns:
+        hostname: controller
+        default-port: 50051
 ```
 
 A regular Kubernetes `ClusterIP` Service resolves to a single virtual IP, so `STATIC` and `DNS` behave the same against it. To spread workers across several controller pods, point `DNS` at a headless Service (`clusterIP: None`), which resolves to each pod's address.
@@ -759,7 +802,8 @@ Published by each worker process — the worker-side view of capacity and throug
 | `worker.queued.duration` | timer | Time a task spent waiting before a thread was available |
 | `worker.started.count` | counter | Total tasks started |
 | `worker.ended.count` | counter | Total tasks completed (any terminal state) |
-| `worker.ended.duration` | timer | Task run duration as measured by the worker |
+| `worker.task.duration` | timer | Time the worker spent processing a task attempt, without queue time |
+| `worker.ended.duration` | timer | Task run duration from the task run's creation, including queue time and earlier attempts |
 | `worker.timeout.count` | counter | Tasks that exceeded their configured timeout |
 | `worker.killed.count` | counter | Kill events received from the controller |
 | `worker.queue.enqueued` | counter | Total items put into a buffer |

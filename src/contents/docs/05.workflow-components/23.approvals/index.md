@@ -12,6 +12,8 @@ The `Approval` task pauses an execution until a reviewer approves or denies it, 
 
 This page covers the task in every edition. To restrict who can review a request, track requests on the **Approvals** page, or chain several sign-offs, see [Approvals in Kestra Enterprise](../../07.enterprise/02.governance/approvals/index.md).
 
+For a complete example that checks a firewall change against an Open Policy Agent policy and then waits for an approval before applying it, see [Check a change against an OPA policy](../../security-automation/02.opa-policy-check/index.md).
+
 ## Approval, Pause, and HumanTask
 
 Use `Approval` when a person has to make a decision. [`Pause`](/plugins/core/flow/io.kestra.plugin.core.flow.pause) and [`HumanTask`](/plugins/core/flow/io.kestra.plugin.ee.flow.humantask) only wait to be resumed, so a flow that needs a "no" has to model it with inputs and an `If` task.
@@ -29,7 +31,7 @@ Use `Approval` when a person has to make a decision. [`Pause`](/plugins/core/flo
 
 ## Request an approval
 
-The following flow asks for an approval before it deploys a release. The `onWait` task posts the request to Slack with a link to the execution, and each decision runs its own branch:
+The following flow asks for an approval before it deploys a release. The `onWait` task posts the request to Slack with a link to the execution, and each decision runs its own branch. It reads the Slack webhook URL from a `SLACK_WEBHOOK` [secret](../../06.concepts/04.secret/index.md): create it first, or the `onWait` task fails and the execution ends in `FAILED`.
 
 ```yaml
 id: deploy_release
@@ -174,7 +176,7 @@ Killing the execution also ends the request.
 |---|---|
 | `decision` | `APPROVED`, `DENIED`, or `EXPIRED`. Empty while the request waits. |
 | `auto` | `true` when `autoApprove` approved the request. |
-| `by` | Username of the reviewer. Empty when the request was approved automatically or expired. |
+| `by` | Username of the reviewer, in Enterprise Edition. Empty in the open-source edition, and when the request was approved automatically or expired. |
 | `on` | When the decision was made. |
 | `comment` | The reviewer's comment. |
 | `inputs` | The values the reviewer entered in the review `inputs`. |

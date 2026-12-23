@@ -73,7 +73,7 @@ That being said, Airflow isn't without its flaws. Here are some you might find a
 
 
 ### 2. Kestra
-[Kestra](https://github.com/kestra-io/kestra) is an open-source universal orchestration platform with a [declarative YAML](/features/declarative-data-orchestration) interface for workflow definition. It's primarily built for software engineers but simple enough to be used by anyone in your organization. For more information, check the [documentation](../../docs/index.mdx) or browse [blueprints](/blueprints) to see real workflow examples.
+[Kestra](https://github.com/kestra-io/kestra) is an open-source universal orchestration platform with a [declarative YAML](/blogs/yaml-vs-python-workflow) interface for workflow definition. It's primarily built for software engineers but simple enough to be used by anyone in your organization. For more information, check the [documentation](../../docs/index.mdx) or browse [blueprints](/blueprints) to see real workflow examples.
 
 ![Image 2 - Kestra](./2.png)
 

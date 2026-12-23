@@ -62,8 +62,6 @@ CREATE
 UPDATE
 - `PUT /api/v1/{tenant}/flows/{namespace}/{id}`
 - `POST /api/v1/{tenant}/flows/bulk` (also requires `CREATE` and `DELETE`)
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval`
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}`
 
 DELETE
 - `DELETE /api/v1/{tenant}/flows/{namespace}/{id}`
@@ -75,6 +73,8 @@ EXECUTE
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}` (create execution)
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}/validate`
 - `GET /api/v1/{tenant}/executions/namespaces/{namespace}/flows`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval` (also requires `EXECUTION: VIEW` on the execution)
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}` (also requires `EXECUTION: VIEW` on the execution)
 
 DISABLE
 - `POST /api/v1/{tenant}/flows/disable/by-query`
@@ -122,7 +122,7 @@ Notes
 - `LIST`: search or browse executions.
 - `DELETE`: delete executions.
 - `RESTART`: restart one or more executions from the beginning or a specific task.
-- `KILL`: kill a running execution.
+- `KILL`: kill a running execution, or interrupt one of its running task runs.
 - `REPLAY`: replay an execution (creates a new execution from a previous one).
 - `PAUSE`: pause a running execution.
 - `RESUME`: resume a paused execution. An execution paused only on an `Approval` task cannot be resumed this way; decide it with `REVIEW` instead.
@@ -168,6 +168,7 @@ KILL
 - `DELETE /api/v1/{tenant}/executions/{executionId}/actions/kill`
 - `DELETE /api/v1/{tenant}/executions/kill/by-ids`
 - `DELETE /api/v1/{tenant}/executions/kill/by-query`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/interrupt` (interrupt a running task run)
 
 REPLAY
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/replay`

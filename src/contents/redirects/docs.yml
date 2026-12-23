@@ -44,7 +44,7 @@
   to: "/docs/quickstart.md"
 - regexp: "^/docs/plugins/?$"
   to: "/plugins"
-# Release pages exist only for the releases the changelog fetches, and have no .md route.
+# Release pages and their .md twins exist only for the releases the changelog fetches. These rules catch the older ones.
 - regexp: "^/docs/changelog/(v[0-9]+\\.[0-9]+\\.[0-9]+)\\.md$"
   to: "/docs/changelog/$1"
 - regexp: "^/docs/changelog/(v[0-9]+\\.[0-9]+\\.[0-9]+)/?$"

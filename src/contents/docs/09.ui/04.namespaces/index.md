@@ -28,9 +28,7 @@ The **Flows** tab lists all flows within the namespace, showing flow ID, labels,
 
 ## Dependencies
 
-The **Dependencies** tab visualizes relationships between flows, showing which flows depend on one another (for example, through subflows or flow triggers).
-
-This view is similar to the **Dependencies** page in the Flow Editor but focuses on inter-flow relationships within a single Namespace — even if some flows are independent.
+The **Dependencies** tab shows how the flows in the namespace and its child namespaces depend on one another, through subflows, Flow triggers, and `subflow()` inputs. It also lists the namespace's flows that have no links. See [Flow dependencies](../../06.concepts/flow-dependencies/index.md).
 
 ## KV store
 

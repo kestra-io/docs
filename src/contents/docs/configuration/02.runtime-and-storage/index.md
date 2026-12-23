@@ -358,6 +358,62 @@ kestra:
 
 ---
 
+### Proxy
+
+Set `proxy` when Kestra must reach the internal storage through a proxy, for example in a network where an authenticated proxy is the only way out. The same `proxy` block works under AWS S3, Google Cloud Storage, Azure Blob Storage, and Cloudflare R2. S3-compatible storage takes the same properties under `proxy-configuration`.
+
+```yaml
+kestra:
+  storage:
+    type: s3
+    s3:
+      bucket: my-kestra-bucket
+      region: us-east-1
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored. Azure Blob Storage and Cloudflare R2 default to `HTTP`, and only Azure Blob Storage and S3-compatible storage support `SOCKS`: see [Proxy differences by backend](#proxy-differences-by-backend). |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme or path. With AWS S3 and Google Cloud Storage, an empty `address` means no proxy. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from `1` to `65535`. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Set it together with `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Set it together with `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the `HTTPS_PROXY` and `HTTP_PROXY` environment variables and the JVM proxy settings. Without `proxy`, Kestra keeps using those settings as before.
+- Values are read as is: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` for the password.
+- Kestra fails to start with a configuration error if `type` is `SOCKS` on a backend that does not support it, if `port` is missing or out of range, or if only one of `username` and `password` is set. The password is never logged.
+
+#### What goes through the proxy
+
+- **AWS S3**: every client of the storage: S3, S3 CRT transfers, and STS (`sts-role-arn` and web identity tokens). There is no list of hosts that bypass the proxy, so a custom `endpoint` also goes through it.
+- **Google Cloud Storage**: the storage calls and the credential calls: token refresh, default credentials, and IAM `signBlob`. The GCE metadata server (`169.254.169.254`, `metadata.google.internal`, `metadata`, and the `GCE_METADATA_HOST` host), used by the default credentials on GCE and GKE, is always reached directly.
+- **Azure Blob Storage**: Blob Storage calls and Microsoft Entra ID token calls. `169.254.169.254`, `localhost`, and `127.0.0.1` always bypass the proxy, so managed identity and workload identity keep reaching their local token endpoints.
+- **S3-compatible storage**: the S3 endpoint, and the STS credential calls when `access-key` and `secret-key` are not set. Instance metadata endpoints (EC2 IMDS, ECS and EKS container credentials) are always reached directly.
+- **Cloudflare R2**: every R2 call, from both the synchronous and the asynchronous client. Hosts listed in `NO_PROXY` or the JVM `http.nonProxyHosts` setting still go direct.
+
+#### Proxy differences by backend
+
+- **Google Cloud Storage**: Kestra sends the credentials after the proxy answers `407` with a `Proxy-Authenticate` challenge. A proxy that rejects an unauthenticated request without this challenge is not supported.
+- **Azure Blob Storage**:
+  - `type` defaults to `HTTP`, and `SOCKS` selects a SOCKS5 proxy. `DIRECT` disables the proxy.
+  - `address` and `port` are required: Kestra fails to start if either is missing.
+  - `proxy.non-proxy-hosts` lists hosts that bypass the proxy, separated by `|`, with `*` wildcards. For example, `"*.internal.example.com|10.0.0.1"`.
+  - Kestra sends the credentials on the first connection to the proxy, and fails to start with a `407 Proxy Authentication Required` error if the proxy rejects them.
+- **S3-compatible storage**:
+  - The block is named `proxy-configuration`, and `type` accepts `SOCKS`.
+  - `username` and `password` are used only with an `HTTP` proxy.
+  - `proxy-configuration` takes precedence over the JVM proxy settings (`http.proxyHost`, `https.proxyHost`).
+  - If the proxy rejects the credentials, the call fails after one authenticated attempt instead of retrying.
+- **Cloudflare R2**: `type` defaults to `HTTP`, so `address` and `port` are required as soon as `proxy` is set. `address` must not contain user information. With `type: DIRECT`, Kestra keeps using the environment and JVM proxy settings.
+
 ### Local
 
 ```yaml
@@ -418,6 +474,7 @@ kestra:
 | `sts-role-session-name` | string | No | — | Session name for the assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to S3 and STS. See [Proxy](#proxy). |
 | `s3-files-compatible` | boolean | No | `false` | Enable S3 bucket versioning when the bucket is first initialized. Set to `true` when the same bucket is shared with the `S3FilesStorage` backend (`type: s3-files`), which mounts S3 Files as a local NFS filesystem and requires versioning to be enabled. |
 
 #### S3-compatible endpoints
@@ -509,6 +566,7 @@ kestra:
 | `project-id` | string | No | — | GCP project ID. |
 | `service-account` | string | No | — | Service account JSON key. Falls back to `GOOGLE_APPLICATION_CREDENTIALS` or ambient credentials (GKE Workload Identity, GCE metadata) if omitted. |
 | `path` | string | No | — | Object prefix within the bucket (e.g. `kestra/`). |
+| `proxy` | object | No | — | HTTP proxy for every call to GCS and the Google authentication endpoints. See [Proxy](#proxy). |
 
 #### Credential resolution order
 
@@ -581,6 +639,7 @@ kestra:
 |---|---|---|---|---|
 | `endpoint` | string | **Yes** | — | Azure Blob service endpoint (e.g. `https://<account>.blob.core.windows.net`). |
 | `container` | string | **Yes** | — | Container name used for internal storage. |
+| `proxy` | object | No | — | HTTP or SOCKS proxy for Blob Storage and Microsoft Entra ID token calls. Also accepts `non-proxy-hosts`. See [Proxy](#proxy). |
 
 **Connection string auth**
 
@@ -682,7 +741,7 @@ kestra:
 | `http-read-timeout` | duration | No | — | HTTP read timeout. |
 | `http-write-timeout` | duration | No | — | HTTP write timeout. |
 | `http-connection-keep-alive` | duration | No | — | HTTP keep-alive duration. |
-| `proxy-configuration` | object | No | — | HTTP proxy settings (host, port, type, username, password). |
+| `proxy-configuration` | object | No | — | HTTP or SOCKS proxy used to reach the S3 endpoint and the STS credential calls. Same properties as `proxy`. See [Proxy](#proxy). |
 | `ssl-options` | object | No | — | Advanced SSL/TLS options (protocols, cipher suites, trust manager). |
 
 If your object store requires virtual-hosted style addressing, set `vhost: true` and point `endpoint` at the base domain rather than `bucket.domain`.
@@ -730,10 +789,16 @@ kestra:
 |---|---|---|---|---|
 | `filer-host` | string | **Yes** | — | Hostname or IP of the SeaweedFS filer server. |
 | `filer-port` | integer | No | `18888` | gRPC port of the SeaweedFS filer server. |
-| `prefix` | string | No | `""` | Root prefix path for all storage operations. |
+| `prefix` | string | No | `""` | Filer folder under which Kestra stores all data. For example, `kestra` stores files under `/kestra/<tenant>/...`. Applied from `storage-seaweedfs` 2.0.0; earlier versions ignore it and write to the filer root. |
 | `replication` | string | No | `"000"` | Replication factor (`000` = no replication, `001` = 1 copy). |
 
 SeaweedFS has no built-in authentication. Control access at the network level by restricting which hosts can reach the filer gRPC port.
+
+:::alert{type="warning"}
+If you set `prefix` before upgrading to `storage-seaweedfs` 2.0.0, your data is still at the filer root. Either remove `prefix` from the configuration, or stop every Kestra component and, in `weed shell`, run `fs.mkdir /<prefix>` and `fs.mv /<folder> /<prefix>/` for each tenant folder and instance-level folder such as `_plugins` before restarting. Don't run old and new plugin versions side by side.
+:::
+
+To move existing data from MinIO or Amazon S3 to SeaweedFS, see [Migrate to SeaweedFS](../../10.administrator-guide/backup-and-restore/index.md#migrate-to-seaweedfs).
 
 ---
 
@@ -758,6 +823,7 @@ kestra:
 | `secret-access-key` | string | No | — | R2 API token secret access key. |
 | `path` | string | No | — | Object key prefix within the bucket. |
 | `endpoint-override` | string | No | — | Override the R2 endpoint URL (used for testing with S3-compatible services). |
+| `proxy` | object | No | — | HTTP proxy for every R2 call. See [Proxy](#proxy). |
 
 #### Permissions
 
@@ -917,6 +983,46 @@ kestra:
           allowed-paths:
             - /data/uploads
 ```
+
+The DuckDB tasks `io.kestra.plugin.jdbc.duckdb.Query`, `io.kestra.plugin.jdbc.duckdb.Queries`, and `io.kestra.plugin.jdbc.duckdb.Trigger` can read and write files only inside the task working directory. They also use their own `allowed-paths` check rather than `kestra.local-files.allowed-paths`. To let them reach a host directory, such as one that holds a persistent database file set in `url`, list it under `plugins.configurations`. Plugin configurations match the exact task type, so add one entry per task type you use:
+
+```yaml
+kestra:
+  plugins:
+    configurations:
+      - type: io.kestra.plugin.jdbc.duckdb.Query
+        values:
+          allowed-paths:
+            - /data/warehouse
+      - type: io.kestra.plugin.jdbc.duckdb.Queries
+        values:
+          allowed-paths:
+            - /data/warehouse
+      - type: io.kestra.plugin.jdbc.duckdb.Trigger
+        values:
+          allowed-paths:
+            - /data/warehouse
+```
+
+Each listed directory must exist on the worker and be an absolute path.
+
+From version 3.0.1 of the File System plugin, the NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger` under `io.kestra.plugin.fs.nfs`) require their own `allowed-paths` configuration and fail without it. They access only paths below the listed directories, and `kestra.local-files.allowed-paths` doesn't apply to them. Add one entry per task type you use, for example:
+
+```yaml
+kestra:
+  plugins:
+    configurations:
+      - type: io.kestra.plugin.fs.nfs.List
+        values:
+          allowed-paths:
+            - /mnt/nfs
+      - type: io.kestra.plugin.fs.nfs.Copy
+        values:
+          allowed-paths:
+            - /mnt/nfs
+```
+
+Each entry must be an absolute directory other than `/`, without wildcards. Don't list a directory that holds Kestra's configuration, internal storage, or working directory (`/app` in the Docker image), or a parent of one.
 
 ## When to use this page
 

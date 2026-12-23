@@ -186,6 +186,58 @@ taskRunner:
   vpcEgress: ALL_TRAFFIC
 ```
 
+## Private Service Connect endpoints
+
+When Kestra runs where the public `*.googleapis.com` hosts aren't reachable, such as on-premises or in a locked-down network, the task runner can reach Google APIs through [Private Service Connect](https://cloud.google.com/vpc/docs/private-service-connect) endpoints instead. Each property overrides one API endpoint. Leave a property unset to use the default host:
+
+| Property | API | Format |
+|---|---|---|
+| `runEndpoint` | Cloud Run Admin API | `host:port`, for example `run-psc.p.googleapis.com:443` |
+| `loggingEndpoint` | Cloud Logging API | `host:port`, for example `logging-psc.p.googleapis.com:443` |
+| `storageEndpoint` | Cloud Storage API | URL, for example `https://storage-psc.p.googleapis.com` |
+| `iamCredentialsEndpoint` | IAM Credentials API, used to impersonate `impersonatedServiceAccount` | URL, for example `https://iamcredentials-psc.p.googleapis.com` |
+
+```yaml
+taskRunner:
+  type: io.kestra.plugin.ee.gcp.runner.CloudRun
+  projectId: "{{ secret('GCP_PROJECT_ID') }}"
+  region: europe-west1
+  impersonatedServiceAccount: kestra-runner@my-project.iam.gserviceaccount.com
+  runEndpoint: run-psc.p.googleapis.com:443
+  loggingEndpoint: logging-psc.p.googleapis.com:443
+  storageEndpoint: https://storage-psc.p.googleapis.com
+  iamCredentialsEndpoint: https://iamcredentials-psc.p.googleapis.com
+```
+
+The access token is sent to `storageEndpoint` and `iamCredentialsEndpoint`, so they must use HTTPS: a bare host gets `https://` added, and an `http://` URL is rejected. Point every endpoint only at a Google API or Private Service Connect host you trust.
+
+When `loggingEndpoint` is set and the task runner reads logs from Cloud Logging, it checks the endpoint with one log read before it creates the job, so a wrong endpoint fails the task before anything runs. With `useBucketForLog`, logs are read from the bucket and `loggingEndpoint` isn't used.
+
+With Workload Identity Federation, the `sts` and `oauth2` hosts aren't set on the task runner. Set them as `token_url` and `service_account_impersonation_url` in the credential configuration JSON.
+
+The [`cloudrun.Run`](/plugins/plugin-ee-gcp/google-cloud-run/io.kestra.plugin.ee.gcp.cloudrun.run) task accepts the same `runEndpoint`, `loggingEndpoint`, and `iamCredentialsEndpoint` properties.
+
+## Behind a proxy
+
+<!-- TODO(runtime test): verified from plugin-ee-gcp source (kestra-io/plugin-ee-gcp#293, merge 755b78e36) and plugin-gcp-lib v1.3.0 GcpProxy; not released yet. Test behind an authenticated proxy on the first plugin-ee-gcp release after v1.21.3, then remove this marker. -->
+If the Kestra Worker reaches Google Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes the calls the worker makes to Google through the proxy: the Cloud Run Admin API, Cloud Logging, the staging bucket, the IAM Credentials API, and the token calls. With [Private Service Connect endpoints](#private-service-connect-endpoints), the calls to those endpoints go through the proxy too. Without `proxy`, the runner keeps its default network settings, including any JVM proxy settings.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+- `type` defaults to `HTTP`. The runner calls Google over gRPC, so a `SOCKS` proxy fails the task before it creates anything. A proxy that rejects the credentials returns HTTP 407, which shows up as an `UNAVAILABLE` error. The error message then names the `proxy` properties to check.
+- `address` takes a bare host name or IP address, without a scheme, credentials, or path. `port` is required.
+- `username` and `password` authenticate to an `HTTP` proxy with Basic authentication. Store them as secrets.
+- The metadata server, link-local addresses, and loopback addresses are always reached directly, never through the proxy.
+
+The proxy applies only to calls from the Kestra Worker. The Cloud Run job's own outbound traffic, including the bucket mount, uses the job's network. The [`cloudrun.Run`](/plugins/plugin-ee-gcp/google-cloud-run/io.kestra.plugin.ee.gcp.cloudrun.run) task accepts the same `proxy` property.
+
 ## Mounting GCS buckets as volumes
 
 Use `volumes` to mount one or more GCS buckets directly into the container at specified paths. This is independent of the `bucket` property used for file transfer, and is useful for mounting reference datasets or shared outputs:
