@@ -141,8 +141,16 @@ const {
         width: var(--uc-photo-width, min(62%, 72rem));
         pointer-events: none;
         mask-image:
-            linear-gradient(to right, transparent 0%, #000 45%),
-            linear-gradient(to top, transparent 0%, #000 40%);
+            linear-gradient(
+                to right,
+                transparent 0%,
+                #000 var(--uc-photo-fade-left, 45%)
+            ),
+            linear-gradient(
+                to top,
+                transparent 0%,
+                #000 var(--uc-photo-fade-bottom, 40%)
+            );
         mask-composite: intersect;
 
         @include media-breakpoint-down(lg) {

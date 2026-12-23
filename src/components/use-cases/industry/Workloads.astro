@@ -129,8 +129,16 @@ const { id, title, lead, categories } = Astro.props
         gap: 2.5rem 5rem;
         align-items: center;
 
+        :global(.hairline-figure) {
+            --hairline-hi: var(--uc-tint, #8405ff);
+        }
+
         :global(html.dark) & {
             --tint: var(--uc-tint-dark, #9869f7);
+
+            :global(.hairline-figure) {
+                --hairline-hi: var(--uc-tint-dark, #a796ff);
+            }
         }
 
         @include media-breakpoint-down(lg) {

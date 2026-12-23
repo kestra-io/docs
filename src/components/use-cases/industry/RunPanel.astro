@@ -166,9 +166,9 @@ const icons = await Promise.all(
 
 <style lang="scss">
     .run-panel {
-        --chrome: #1e1e26;
-        --panel: #15151b;
-        --line: #2e2e3c;
+        --chrome: rgba(30, 30, 38, 0.32);
+        --panel: rgba(21, 21, 27, 0.38);
+        --line: rgba(255, 255, 255, 0.09);
         --muted: #adadbf;
         --faint: #7d7d8f;
         --success: #06f0b1;
@@ -185,7 +185,11 @@ const icons = await Promise.all(
         border: 1px solid var(--line);
         border-radius: 0.75rem;
         background: var(--panel);
-        box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.6);
+        box-shadow:
+            0 0 60px -10px
+                color-mix(in srgb, var(--uc-tint, #8405ff) 45%, transparent),
+            0 30px 80px -24px rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(12px) saturate(1.6);
         color: #ffffff;
         text-align: left;
     }
@@ -209,7 +213,7 @@ const icons = await Promise.all(
         border: 1px solid var(--line);
         border-bottom: 0;
         border-radius: 8px 8px 0 0;
-        background: var(--panel);
+        background: transparent;
         font-size: 0.875rem;
         font-weight: 500;
 
