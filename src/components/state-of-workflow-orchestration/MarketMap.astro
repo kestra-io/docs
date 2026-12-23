@@ -1,5 +1,4 @@
 ---
-import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
 import {
     BOTTOM_BANDS,
     CORE,
@@ -35,10 +34,7 @@ const { caption = true, vendors = true } = Astro.props
                     {vendors && (
                         <ul>
                             {band.names.map((name) => (
-                                <li>
-                                    <VendorLogo name={name} />
-                                    {name}
-                                </li>
+                                <li>{name}</li>
                             ))}
                         </ul>
                     )}
@@ -53,7 +49,6 @@ const { caption = true, vendors = true } = Astro.props
                     <ul>
                         {CORE.map(({ name, openSource }) => (
                             <li class:list={{ oss: openSource }}>
-                                <VendorLogo name={name} />
                                 {name}
                                 {openSource && (
                                     <span class="visually-hidden">
@@ -84,10 +79,7 @@ const { caption = true, vendors = true } = Astro.props
                     {vendors && (
                         <ul>
                             {band.names.map((name) => (
-                                <li>
-                                    <VendorLogo name={name} />
-                                    {name}
-                                </li>
+                                <li>{name}</li>
                             ))}
                         </ul>
                     )}
@@ -100,14 +92,17 @@ const { caption = true, vendors = true } = Astro.props
             {vendors && (
                 <ul>
                     {WORKLOAD_BAND.names.map((name) => (
-                        <li>
-                            <VendorLogo name={name} />
-                            {name}
-                        </li>
+                        <li>{name}</li>
                     ))}
                 </ul>
             )}
         </section>
+        {vendors && (
+            <p class="legend">
+                <span aria-hidden="true" />
+                Open source core under Apache 2.0 or MIT
+            </p>
+        )}
     </div>
     {caption && vendors && <figcaption>{MAP_CAPTION}</figcaption>}
 </figure>
@@ -159,6 +154,25 @@ const { caption = true, vendors = true } = Astro.props
         }
     }
 
+    .legend {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-size: $font-size-xs;
+        line-height: 1.4;
+        color: var(--ks-content-secondary);
+
+        span {
+            flex: none;
+            width: 2rem;
+            height: 1.125rem;
+            border: 1px dashed var(--ks-border-active);
+            border-radius: 999px;
+            background: var(--ks-background-body);
+        }
+    }
+
     .compact .band p {
         margin: 0;
     }
@@ -166,11 +180,11 @@ const { caption = true, vendors = true } = Astro.props
     .core {
         @include highlight;
         padding: 1.5rem;
+        border-style: solid;
 
         h3 {
             margin-bottom: 0.75rem;
             font-size: $font-size-lg;
-            color: var(--ks-content-color-highlight);
         }
 
         li.oss {
