@@ -321,13 +321,17 @@ services:
 - `http.nonProxyHosts` is matched against the host name in the URL, not the IP address it resolves to. `10.*` matches `http://10.1.2.3/` but not `https://wiki.example.local/` even when that host resolves to `10.1.2.3`, so list every internal domain.
 - `proxyUser` and `proxyPassword` are sent only when the proxy answers `407 Proxy Authentication Required`.
 - `options.proxy` on a task still takes precedence over the JVM proxy settings.
-- `denied-list` still applies to every request, whether it goes through the proxy or directly.
+- Tasks and triggers of the Kestra plugin (`io.kestra.plugin.kestra`), except `ScheduleMonitor`, ignore the JVM proxy settings and URL filtering. From plugin-kestra 4.0.0, set their `proxy` property instead.
+- From plugin-kestra 4.0.0, the `ScheduleMonitor` trigger follows `use-system-proxy` and URL filtering. Earlier versions follow the JVM proxy settings by default.
+- `denied-list` still applies whether a request goes through the proxy or directly.
 
 :::alert{type="warning"}
 Before enabling `use-system-proxy` on an instance that already sets JVM proxy properties, check that `http.nonProxyHosts` lists every internal host your HTTP tasks call. A host missing from the list is sent to the proxy, which usually cannot reach internal services.
 :::
 
 Kestra is a Java application, so it does not read the `HTTP_PROXY`, `HTTPS_PROXY` or `NO_PROXY` environment variables. Use the JVM properties above instead.
+
+Plugins that call a cloud or SaaS API through their own client, such as AWS, Azure, Google Cloud, or Databricks, don't follow `use-system-proxy`. Set their `proxy` property instead: see [Plugins behind a forward proxy](../../10.administrator-guide/plugins-behind-a-proxy/index.md).
 
 Reserve `system` for background workflows, or rename it if your organization already uses that namespace for something else:
 
