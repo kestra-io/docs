@@ -199,6 +199,16 @@ const { id, title, lead, stages, foot } = Astro.props
             line-height: 1.4;
             color: var(--ks-content-secondary);
         }
+
+        @include media-breakpoint-down(sm) {
+            flex-flow: row wrap;
+            gap: 0.375rem;
+
+            li {
+                padding: 0.375rem 0.625rem;
+                font-size: 0.8125rem;
+            }
+        }
     }
 
     .arrow {

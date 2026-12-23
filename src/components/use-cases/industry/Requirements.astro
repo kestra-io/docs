@@ -170,6 +170,10 @@ const {
             margin-right: 0.5rem;
             font-size: $font-size-sm;
             color: rgba(255, 255, 255, 0.56);
+
+            @include media-breakpoint-down(sm) {
+                flex-basis: 100%;
+            }
         }
 
         button {
