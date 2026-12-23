@@ -252,6 +252,7 @@ Notes
 
 **Actions and their meaning**
 - `LIST`: search or browse triggers.
+- `VIEW`: see a namespace's triggers in search results. A trigger search requires `LIST` and returns only the triggers of namespaces where you also have `VIEW`.
 - `UNLOCK`: unlock a locked trigger.
 - `RESTART`: restart a trigger.
 - `DISABLE` / `ENABLE`: disable or enable triggers (both operations check the `DISABLE` action).
