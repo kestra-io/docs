@@ -303,6 +303,24 @@ describe("latestDocComponents", () => {
         expect(components.ApiDocEE({})).toBe("[OpenAPI specification](https://kestra.io/kestra-ee.yml)")
     })
 
+    it("lists the operations of each edition's spec when it is loaded", () => {
+        const operation = (tag: string, summary: string) => ({ tags: [tag], summary })
+        const withSpecs = latestDocComponents({
+            pagePath: "/docs/api-reference/open-source",
+            today: "2026-12-22",
+            apiSpecs: {
+                oss: { paths: { "/api/v1/flows": { post: operation("Flows", "Create") } } },
+                ee: { paths: { "/api/v1/tenants": { get: operation("Tenants", "List tenants") } } },
+            },
+        })
+        const oss = withSpecs.ApiDoc({})
+        const ee = withSpecs.ApiDocEE({})
+        expect(oss).toContain("- `POST /api/v1/flows`: Create")
+        expect(oss).toContain("[OpenAPI specification](https://kestra.io/kestra.yml)")
+        expect(ee).toContain("- `GET /api/v1/tenants`: List tenants")
+        expect(ee).toContain("[OpenAPI specification](https://kestra.io/kestra-ee.yml)")
+    })
+
     it("has a renderer for every listed name", () => {
         expect(Object.keys(components).sort()).toEqual([...LATEST_DOC_COMPONENTS].sort())
     })

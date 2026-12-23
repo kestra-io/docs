@@ -186,6 +186,7 @@ export interface LatestDocData {
     navTree?: readonly TocItem[]
     posts?: readonly RecentPost[]
     pluginCount?: string
+    apiSpecs?: { oss?: unknown; ee?: unknown }
 }
 
 export function latestDocComponents(data: LatestDocData): ComponentRenderers {
@@ -240,7 +241,7 @@ export function latestDocComponents(data: LatestDocData): ComponentRenderers {
                 })),
                 "What's New in Kestra",
             ),
-        ApiDoc: () => apiReferenceMarkdown(absolute("/kestra.yml")),
-        ApiDocEE: () => apiReferenceMarkdown(absolute("/kestra-ee.yml")),
+        ApiDoc: () => apiReferenceMarkdown(absolute("/kestra.yml"), data.apiSpecs?.oss),
+        ApiDocEE: () => apiReferenceMarkdown(absolute("/kestra-ee.yml"), data.apiSpecs?.ee),
     }
 }
