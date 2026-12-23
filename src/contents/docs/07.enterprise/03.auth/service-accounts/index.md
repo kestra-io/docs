@@ -20,7 +20,7 @@ A Service Account represents an **application** that can access Kestra. It is no
 
 ## Service accounts vs. users
 
-In contrast to regular users, Service Accounts don't have a password and they do not have access to the Kestra UI — they only have a programmatic API access to Kestra. You can think of Service Accounts as bots authenticating with Kestra using an API token.
+A service account authenticates with an API token. It has no personal information, and it has no password unless a Superadmin sets one. You can think of Service Accounts as bots authenticating with Kestra using an API token.
 
 ## Creating a Service Account
 
@@ -48,7 +48,13 @@ You can create an **API token** for a regular user as well. While Service Accoun
 
 ![service_account_create_3](./service_account_create_3.png)
 
-Therefore, the difference between a service account and a user is that a service account is designed for programmatic access and doesn't have a password or personal information attached to it. Instead, it is authenticated exclusively using an API token. A user, on the other hand, can interact with both the Kestra UI and the API, and can be authenticated using a password or an API token.
+Therefore, the difference between a service account and a user is that a service account is designed for programmatic access and doesn't have personal information attached to it. A user can interact with both the Kestra UI and the API, and can be authenticated using a password or an API token.
+
+## Basic authentication for a service account
+
+Some tools can only send a username and a password. To use one with a service account, give the service account a username when you create it. The username accepts lowercase letters, digits, and hyphens, and you can't change it after creation. If you leave it empty, Kestra generates a UUID.
+
+A Superadmin then sets the password with **Set password** on the service account's page in the instance administration, or with `PATCH /api/v1/users/{id}/password`, where `{id}` is the service account's ID. The service account can then authenticate with its username and password, the same way a user does with [basic authentication](../04.authentication/index.md#basic-authentication).
 
 ## The purpose of service accounts
 
