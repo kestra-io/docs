@@ -99,7 +99,7 @@ resource "kestra_role" "operator" {
 Use the [RBAC action model migration guide](../rbac-action-model) for the complete mapping of each CRUD verb to its new action names. The same mapping applies to Terraform `actions` values.
 
 :::alert{type="info"}
-Existing role permissions in the database are migrated automatically. You only need to update `.tf` files — `terraform apply` will show a plan that reflects the renamed attributes.
+The 2.0 database migration converts existing role permissions in the database. Update your `.tf` files to match, and add the `TRIGGER` actions, which the migration doesn't grant, and `NAMESPACE: MANAGE_FILES` for roles that had no `NAMESPACE: UPDATE`. See [Migration of existing roles](../rbac-action-model/index.md#migration-of-existing-roles).
 :::
 
 ## `kestra_namespace` — plugin_defaults and worker_group removed
