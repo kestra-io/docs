@@ -54,7 +54,7 @@ Responses now emit `instanceOwner` instead of `superAdmin`:
 + if (user.instanceOwner) { ... }
 ```
 
-Deprecated HTTP paths under `/superadmin` still work but will be removed in a future major version.
+The deprecated `PATCH .../users/{id}/superadmin` and `PATCH .../service-accounts/{id}/superadmin` endpoints still work but will be removed in a future major version. Use `.../{id}/instanceowner` instead.
 
 ## What requires action
 
@@ -62,7 +62,7 @@ Deprecated HTTP paths under `/superadmin` still work but will be removed in a fu
 2. **Config using `kestra.security.super-admin`** — update to `kestra.security.instance-owner` before the alias is removed.
 3. **CLI scripts using `--superadmin` or `set-superadmin`** — update to `--instance-owner` and `set-instance-owner` before the aliases are removed.
 
-No database migration is required. Existing users and service accounts with the Instance Owner privilege are unaffected.
+The 2.0 database migrations, run with `kestra migrate run`, rename the stored field. No other step is needed: existing Superadmins become Instance Owners.
 
 ## Related
 

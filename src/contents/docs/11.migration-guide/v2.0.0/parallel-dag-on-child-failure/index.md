@@ -8,7 +8,7 @@ editions: ["OSS", "EE"]
 description: Parallel and Dag tasks now interrupt their other running tasks when one task fails. Set onChildFailure to CONTINUE to keep the 1.x behavior.
 ---
 
-`Parallel` and `Dag` tasks now interrupt their other running tasks when one task fails. The new `onChildFailure` property controls this behavior, and its default is `FAIL` on both tasks.
+`Parallel` and `Dag` tasks now interrupt their other running tasks when one task fails. The new `onChildFailure` property controls this behavior. Its default is `FAIL`, on `Dag` from 2.0.8.
 
 | Task | `onChildFailure` default |
 |---|---|
@@ -22,7 +22,7 @@ In 1.x, the other tasks kept running to completion after a failure.
 When a task inside a `Parallel` or `Dag` fails with no retry left, and `onChildFailure` is `FAIL`:
 
 - Tasks that are still running are interrupted and end in the `FAILED` state. This includes tasks nested at any depth, such as tasks inside a `Sequential` branch.
-- Each interrupted task logs a warning that names the task that caused the interruption: `Task terminated because sibling task '<task_id>' failed`.
+- Each interrupted task logs `Cancelling running task`.
 - The `Parallel` or `Dag` task itself ends in the `FAILED` state, and its `errors` and `finally` tasks run as before.
 
 ## Migration steps
@@ -89,7 +89,7 @@ The same property works on `Dag`:
 To set interrupted tasks to `CANCELLED` instead of `FAILED`, use `onChildFailure: CANCEL`.
 
 :::alert{type="warning"}
-Kestra saves a flow with an unrecognized `onChildFailure` value, such as `CANCELLED` or `FAILED`, without a validation error. When a task fails, the `Parallel` or `Dag` task fails with an error log and the other running tasks are not interrupted.
+Kestra saves a flow with an unrecognized `onChildFailure` value, such as `CANCELLED` or `FAILED`, without a validation error. From 2.0.6, when a task fails, the `Parallel` or `Dag` task fails with an error log and the other running tasks are not interrupted. In 2.0.0 to 2.0.5, an unrecognized value behaves like `CONTINUE`.
 :::
 
 ## Related

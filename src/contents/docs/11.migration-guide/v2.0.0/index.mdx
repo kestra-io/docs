@@ -67,12 +67,12 @@ Changes that affect how flows are written or behave at runtime. Review all of th
 | [Trigger conditions redesign](./trigger-conditions-redesign) | OSS, EE | The `conditions` list and `preconditions` block on triggers are removed. All trigger types now use a top-level `when` Pebble expression. |
 | [condition → when (Checks)](./checks-condition-renamed-when) | OSS, EE | The `condition` property on flow-level checks is renamed to `when`. `kestra-migrate` rewrites it automatically. |
 | [json() → fromJson()](./json-function-removed) | OSS, EE | The `json()` Pebble function and `\| json` filter are removed. Replace `json(x)` with `fromJson(x)` and `\| json` with `\| toJson`. `kestra-migrate` rewrites both automatically. |
-| [local.Delete recursive default](./local-delete-recursive-default) | OSS, EE | `io.kestra.plugin.fs.local.Delete` now defaults `recursive` to `false`. Flows deleting directories without setting `recursive` explicitly will stop removing subdirectory contents. `kestra-migrate` adds `recursive: true` to keep the 1.x behavior. |
+| [local.Delete recursive default](./local-delete-recursive-default) | OSS, EE | `io.kestra.plugin.fs.local.Delete` now defaults `recursive` to `false`. Flows deleting a non-empty directory without setting `recursive` explicitly now fail. `kestra-migrate` adds `recursive: true` to keep the 1.x behavior. |
 | [Parallel and Dag onChildFailure](./parallel-dag-on-child-failure) | OSS, EE | `Parallel` and `Dag` now interrupt their other running tasks when one task fails. Set `onChildFailure: CONTINUE` to keep the 1.x behavior. `Dag` uses this default from 2.0.8. |
 | [Protected expression variables](./protected-expression-variables) | OSS, EE | From Kestra 2.0.16, a `set` tag, `for` loop, or `macro` argument can't use the name of a variable Kestra provides, such as `flow`, `task`, or `labels`. Rename the variable in the expression. |
 | [Debug Expression functions](./eval-expression-functions) | OSS, EE | From Kestra 2.0.16, Debug Expression and the execution eval API no longer run `http()`, `subflow()`, `credential()` (EE). Test these functions in a flow instead. |
 
-Two additional removals have no dedicated guide. The four tasks `io.kestra.plugin.core.execution.Count`, `Resume`, `trigger.Toggle`, and `log.Fetch` are removed from core; replace them with the equivalent tasks from `plugin-kestra`. `kestra-migrate` renames `log.Fetch` to `io.kestra.plugin.kestra.logs.Fetch` and flags the other three for a manual rewrite. The `CANCELED` state name (single-L) was never a valid `State.Type` value and is not accepted in `states:` lists on either 1.x or 2.0. `kestra-migrate` rewrites any occurrences to `CANCELLED` (double-L) automatically. Update any external API clients or tooling that sends `CANCELED`.
+Two additional removals have no dedicated guide. The four tasks `io.kestra.plugin.core.execution.Count`, `Resume`, `trigger.Toggle`, and `log.Fetch` are removed from core; replace them with the equivalent tasks from `plugin-kestra`. `kestra-migrate` renames `log.Fetch` to `io.kestra.plugin.kestra.logs.Fetch` and flags the other three for a manual rewrite. The `CANCELED` state name (single-L) was never a valid `State.Type` value and is not accepted in `states:` lists. The `Exit` task accepted `state: CANCELED` in 1.3, but 2.0 removed it. `kestra-migrate` rewrites any occurrences to `CANCELLED` (double-L) automatically. Update any external API clients or tooling that sends `CANCELED`.
 
 #### HTTP task and trigger properties
 
@@ -101,7 +101,7 @@ Changes to flow configuration, permissions, and plugin defaults. The SDK auth an
 | [Git dashboard tasks moved to EE](./git-dashboard-tasks-moved-to-ee) | EE | `io.kestra.plugin.git.SyncDashboards` and `PushDashboards` are removed from the OSS plugin and replaced by `io.kestra.plugin.ee.git.SyncDashboards` and `PushDashboards`. OSS flows referencing the old types will fail to load. `PushDashboards` output field `flows` is renamed to `dashboards`. |
 | [EE Git Clone removed](./ee-git-clone-removed) | EE | `io.kestra.plugin.ee.git.Clone` is removed. Flows that reference it return `422 Invalid type` on save. Replace with `io.kestra.plugin.git.Clone`; SSH flows using `privateKey` also require `strictHostKeyChecking: true` to preserve the host-key verification behavior the EE task had by default. |
 | [pluginDefaults removed](./plugin-defaults-removed) | OSS, EE | The `pluginDefaults` keyword is removed at all scopes. EE users migrate to Policies; OSS users inline task values manually. |
-| [pluginDefaults.forced removed from flows](./plugin-defaults-forced-removed) | OSS, EE | The `forced` property on flow-level `pluginDefaults` is removed. Use `Add` rules with `override: true` in a Policy (EE) or inline the values (OSS). |
+| [pluginDefaults.forced removed from flows](./plugin-defaults-forced-removed) | OSS, EE | Flow-level `pluginDefaults` is removed, so a block fails to parse with or without `forced`. For a forced default, use `Add` rules with `override: true` in a Policy (EE) or inline the values (OSS). |
 | [RBAC action model](./rbac-action-model) | EE | The CRUD-based permission model is replaced by a resource and action model. Existing roles are migrated by the database migration, but trigger access and some namespace file access must be granted again; CLI role definitions require updates. |
 | [Group sync joins existing groups](./idp-groups-existing-only) | EE | From 2.0.9, LDAP and OIDC logins no longer create groups. Users join only the groups created in Kestra with the same name as their identity provider groups, and LDAP creates a user only when a group, a default role, or an invitation gives them access. |
 
@@ -111,7 +111,7 @@ Changes to execution data formats, API responses, and storage configuration.
 
 | Guide | Editions | What changed |
 |---|---|---|
-| [Execution API response](./execution-api-response) | OSS, EE | The execution endpoint response no longer includes task run outputs. Update any API consumers that read `taskRunList[*].outputs`. |
+| [Execution API response](./execution-api-response) | OSS, EE | The execution endpoint response no longer includes task run outputs or flow-level outputs. Update any API consumers that read `taskRunList[*].outputs` or `outputs`. |
 | [ION binary format](./ion-binary-format) | OSS, EE | ION task output files are now written in binary format. Expressions that call `read()` on ION output and then perform string operations will fail; wrap with `fromIon()`. |
 | [Execution data in internal storage removed](./execution-data-internal-storage) | EE | The configuration option that stored task run outputs in internal storage is removed. Remove the affected keys from your configuration. |
 
@@ -143,7 +143,7 @@ Changes to the server CLI and to [`kestractl`](../../kestra-cli/kestractl/index.
 | Guide | Editions | What changed |
 |---|---|---|
 | [Server CLI flow commands removed](./server-cli-flow-commands-removed) | OSS, EE | `kestra flow validate`, `create`, `update`, `updates`, `namespace update`, `expand`, and `kestra namespace files update` are removed, along with the `[[> file]]` include helper. Use `kestractl` in CI/CD pipelines. |
-| [flows bulk-update --delete default](./bulk-update-delete-default) | OSS, EE | `--delete` now defaults to `false`. Pipelines relying on the previous default must pass `--delete` explicitly to delete flows absent from the file. |
+| [flows bulk-update --delete default](./bulk-update-delete-default) | OSS, EE | From kestractl 3.0.0, `--delete` defaults to `false`. Pipelines relying on the previous default must pass `--delete` explicitly to delete flows absent from the file. |
 
 ## Completing the migration
 

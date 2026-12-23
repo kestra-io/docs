@@ -38,7 +38,7 @@ The table below maps every `ForEach` expression to its `Loop` equivalent. The se
 | `parents[0].taskrun.value` | `item.parent.value` | Only when inside the inner Loop of two nested Loops. When used inside a nested flowable (If, Parallel) within a single Loop, use `item.value` instead |
 | `parents[1].taskrun.value` | `item.parents[0].value` (three nested Loops) | `item.parents` counts from the outermost loop, the reverse of ForEach `parents`. Count from the outermost loop to pick the index |
 | `outputs.task_id[taskrun.value].value` | `outputs.task_id.value` | Inside the iteration; task outputs are scoped to the current sub-execution |
-| `outputs.foreach_id[value].field` (after the loop) | `loopOutputs(outputs.loop_id.outputs, 'output_id')` (all values as a list) or a `jq` filter on `item.iteration` (one iteration) | Outside the loop; outputs are now a list in completion order; key-based access by value string is no longer supported |
+| `outputs.task_id[value].field` (after the loop) | `loopOutputs(outputs.loop_id.outputs, 'output_id')` (all values as a list) or a `jq` filter on `item.iteration` (one iteration) | Outside the loop; outputs are now a list in completion order; key-based access by value string is no longer supported |
 
 ## Pattern quick reference
 
@@ -46,7 +46,7 @@ The table below maps the common 1.0 iteration patterns to their 2.0 equivalents.
 
 | 1.0 pattern | 2.0 replacement | What changed |
 |---|---|---|
-| `ForEach` | `Loop` | Same shape. Adds typed `outputs:`, `finally:`, and `item.parents[N]`. |
+| `ForEach` | `Loop` | Same shape. Adds typed `outputs:` and `fetchType`; `parents[N].taskrun.value` becomes `item.parent` and `item.parents[N]`. |
 | `ForEach + If` | `Loop + If` | No change to the inner `If` task; update expressions only. |
 | `ForEachItem` | `Loop + Subflow` | Isolation is now opt-in via `Subflow`. Same per-batch execution model, explicit instead of implicit. |
 | `subflowOutputs` | `outputs: [{id, type, value}]` | Per-iteration outputs are declared, not auto-surfaced. |
@@ -135,7 +135,7 @@ tasks:
 
 ### Concurrent execution
 
-The `concurrencyLimit` property carries over unchanged when set explicitly. However, note that `Loop` now defaults to `concurrencyLimit: 0` (unlimited parallel). If your `ForEach` task relied on sequential execution without an explicit value, add `concurrencyLimit: 1` to the migrated `Loop` task to preserve that behavior. Any value set on the task or via a policy takes precedence over the default.
+The `concurrencyLimit` property carries over unchanged when set explicitly. However, from 2.0.5 `Loop` defaults to `concurrencyLimit: 0` (unlimited parallel); 2.0.0 to 2.0.4 default to `1`. If your `ForEach` task relied on sequential execution without an explicit value, add `concurrencyLimit: 1` to the migrated `Loop` task to preserve that behavior. Any value set on the task or via a policy takes precedence over the default.
 
 **Before**
 
@@ -315,9 +315,9 @@ In `Loop`, each iteration runs in its own sub-execution. Task outputs inside an 
 |---|---|---|
 | `AUTO` | Default; uses `STORE` when `values` is a URI, `FETCH` otherwise | General use |
 | `FETCH` | `outputs.<loop_id>.outputs`: in-memory list of all iterations | Small iteration counts |
-| `STORE` | `outputs.<loop_id>.uri`: URI to a file in internal storage | Large iteration counts |
+| `STORE` | `outputs.<loop_id>.outputs`: each iteration's entry has `outputs.uri`, a file in internal storage that holds the iteration's declared outputs | Large iteration counts |
 
-With `FETCH`, after the loop completes, `outputs.<loop_id>.outputs` is a list of iteration results; each entry has an `item` object (with `value`, `iteration`, and `key`) and an `outputs` map of the declared output values. The list follows the order in which iterations finished, so when iterations run in parallel, `outputs.<loop_id>.outputs[0]` isn't necessarily the first iteration. To read one iteration, filter on `item.iteration`, as in the example below. To extract one output across all iterations as a list, use the [`loopOutputs()` function](../../../expressions/04.functions/04.workflow/index.mdx#loopoutputs). With `STORE`, the results are written to internal storage and exposed as `outputs.<loop_id>.uri`; use this for loops with large iteration counts where loading everything into memory is not practical.
+With `FETCH`, after the loop completes, `outputs.<loop_id>.outputs` is a list of iteration results; each entry has an `item` object (with `value`, `iteration`, and `key`) and an `outputs` map of the declared output values. The list follows the order in which iterations finished, so when iterations run in parallel, `outputs.<loop_id>.outputs[0]` isn't necessarily the first iteration. To read one iteration, filter on `item.iteration`, as in the example below. To extract one output across all iterations as a list, use the [`loopOutputs()` function](../../../expressions/04.functions/04.workflow/index.mdx#loopoutputs). With `STORE`, each iteration's declared outputs are written to their own file in internal storage, and the iteration's entry in `outputs.<loop_id>.outputs` holds only its `uri`, so `loopOutputs(outputs.<loop_id>.outputs, 'uri')` lists the files. Use this for loops with large iteration counts where loading everything into memory is not practical.
 
 **Before**
 
@@ -496,7 +496,7 @@ For flows that used `ForEachItem` with batch sizes larger than 1, set `rows` on 
 2. Replace every `{{ taskrun.value }}` inside the loop with `{{ item.value }}`.
 3. Replace every `{{ taskrun.iteration }}` inside the loop with `{{ item.index }}`.
 4. Remove `parent.taskrun.value` and `parents[0].taskrun.value` references inside nested flowables; `{{ item.value }}` works directly at any nesting depth.
-5. Update post-loop output access: declare `outputs` on the Loop task and set `fetchType`. With `FETCH`, `outputs.<loop_id>.outputs` is an in-memory list of iteration results in completion order; extract one field across all iterations as a list with `{{ loopOutputs(outputs.<loop_id>.outputs, '<output_id>') }}`, or filter on `item.iteration` to read one iteration. With `STORE`, results are written to internal storage and exposed as `outputs.<loop_id>.uri`. See the [fetchType table](#outputs) in the Outputs section for all modes.
+5. Update post-loop output access: declare `outputs` on the Loop task and set `fetchType`. With `FETCH`, `outputs.<loop_id>.outputs` is an in-memory list of iteration results in completion order; extract one field across all iterations as a list with `{{ loopOutputs(outputs.<loop_id>.outputs, '<output_id>') }}`, or filter on `item.iteration` to read one iteration. With `STORE`, each iteration's outputs are written to a file in internal storage, and its entry holds the file's `uri`. See the [fetchType table](#outputs) in the Outputs section for all modes.
 6. Search all flows for `io.kestra.plugin.core.flow.ForEachItem` and migrate to `Loop` with a URI value as described above.
 7. Validate each updated flow by saving it in the Kestra UI or via the API and confirming no parse errors.
 8. If a migrated flow has unit tests, update its test suites as described in [Unit tests](#unit-tests), then run them.
