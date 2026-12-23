@@ -110,6 +110,7 @@ Notes
 - `POST /api/v1/{tenant}/flows/graph` has no action check.
 - Promotion history (`GET /api/v1/{tenant}/flows/{namespace}/{id}/promotions` and `GET /api/v1/{tenant}/flows/{namespace}/{id}/promotions/{auditId}/diff`) requires `VIEW`.
 - Instance Owners can search and reset concurrency counters in any tenant without a role in it.
+- An input that calls the [`subflow()` function](../../../../15.how-to-guides/dynamic-inputs/index.md#populate-a-dropdown-from-a-subflow) checks `EXECUTE` on the subflow's namespace for the user who opens the Execute form or creates the execution.
 :::
 
 ---
