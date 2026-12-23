@@ -15,6 +15,10 @@ interface Props {
         | "ledger"
         | "stamp"
         | "profile"
+        | "assembly"
+        | "carlift"
+        | "gears"
+        | "ecu"
     // Draws the figure in its dark palette on this ground colour, whatever
     // the page's theme: for figures that sit on a dark tile.
     dark?: string
@@ -46,6 +50,10 @@ const { name, dark } = Astro.props
     import ledger from "./illustrations/ledger.js"
     import stamp from "./illustrations/stamp.js"
     import profile from "./illustrations/profile.js"
+    import assembly from "./illustrations/assembly.js"
+    import carlift from "./illustrations/carlift.js"
+    import gears from "./illustrations/gears.js"
+    import ecu from "./illustrations/ecu.js"
 
     const FIGURES = {
         deploy,
@@ -62,6 +70,10 @@ const { name, dark } = Astro.props
         ledger,
         stamp,
         profile,
+        assembly,
+        carlift,
+        gears,
+        ecu,
     }
 
     function mountAll() {
