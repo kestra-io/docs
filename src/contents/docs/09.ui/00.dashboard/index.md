@@ -568,6 +568,7 @@ After defining the data source, specify the columns to display in the chart. Eac
 | `EXECUTION_ID` | Last execution ID triggered |
 | `NEXT_EXECUTION_DATE` | Scheduled next execution date |
 | `WORKER_ID` | Worker handling the trigger |
+| `DISABLED` | Whether the trigger is disabled, either from the Triggers page or with `disabled: true` in its flow |
 
 #### Assets (EE and Cloud only)
 
