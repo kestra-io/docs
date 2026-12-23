@@ -341,6 +341,14 @@ const jsonLd = {
         justify-content: flex-end;
         margin-bottom: 1rem;
 
+        @include media-breakpoint-up(xl) {
+            position: absolute;
+            top: 1rem;
+            right: calc(1rem + 1px);
+            z-index: 2;
+            margin: 0;
+        }
+
         :global(.markdown-actions) {
             padding: 0;
         }
