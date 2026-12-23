@@ -29,7 +29,7 @@ Every resource in Kestra belongs to exactly one tenant. The following are fully 
 | [Audit logs](../../07.enterprise/02.governance/06.audit-logs/index.md) | Activity logs are isolated and queryable per tenant |
 | [Internal storage](../data-components/index.md#internal-storage) | Execution outputs and task data are stored in tenant-specific paths |
 
-Instance-level resources — configuration, license, static policies, and instance owner banners — sit above the tenant layer and require Instance Owner access.
+Instance-level resources, such as static policies and instance owner banners, sit above the tenant layer, and only an Instance Owner can manage them. Every signed-in user can read the instance configuration and license information, because the UI needs them.
 
 Users switch between tenants using the tenant dropdown in the bottom-left corner of the UI. The dropdown lists every tenant the user has access to; the active tenant is indicated with a checkmark. Each UI page also includes the tenant ID in the URL (e.g., `https://demo.kestra.io/ui/yourTenantId/executions/namespace/flow/executionId`).
 
