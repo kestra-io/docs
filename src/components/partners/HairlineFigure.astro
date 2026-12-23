@@ -17,6 +17,9 @@ interface Props {
         | "profile"
         | "assembly"
         | "carlift"
+        | "slices"
+        | "blister"
+        | "helix"
         | "gears"
         | "ecu"
     // Draws the figure in its dark palette on this ground colour, whatever
@@ -52,6 +55,9 @@ const { name, dark } = Astro.props
     import profile from "./illustrations/profile.js"
     import assembly from "./illustrations/assembly.js"
     import carlift from "./illustrations/carlift.js"
+    import slices from "./illustrations/slices.js"
+    import blister from "./illustrations/blister.js"
+    import helix from "./illustrations/helix.js"
     import gears from "./illustrations/gears.js"
     import ecu from "./illustrations/ecu.js"
 
@@ -72,6 +78,9 @@ const { name, dark } = Astro.props
         profile,
         assembly,
         carlift,
+        slices,
+        blister,
+        helix,
         gears,
         ecu,
     }

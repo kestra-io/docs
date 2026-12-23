@@ -65,12 +65,14 @@ const {
                         )}
                     </li>
                 ))}
-                <li class="cta">
-                    <a href={cta.href} class="btn-solid">
-                        {cta.text}
-                        <Icon name="mdi:chevron-right" />
-                    </a>
-                </li>
+                {features.length % 3 !== 0 && (
+                    <li class="cta">
+                        <a href={cta.href} class="btn-solid">
+                            {cta.text}
+                            <Icon name="mdi:chevron-right" />
+                        </a>
+                    </li>
+                )}
             </ul>
         </div>
     </div>
