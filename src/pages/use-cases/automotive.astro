@@ -22,6 +22,7 @@ import MichelinLogoImg from "~/assets/trusted-companies/Michelin.svg"
 import XiaomiLogoImg from "~/assets/landing/infrastructure/companies/xiaomi.svg"
 import quadisPhoto from "~/contents/customer-stories/quadis-drives-innovation-transforming-car-retail-operations-with-kestra/hero.jpg"
 import quadis from "~/contents/customer-stories/quadis-drives-innovation-transforming-car-retail-operations-with-kestra/logo.svg?raw"
+import heroPhoto from "~/components/use-cases/assets/automotive-hero.jpg"
 import manufacturerPhoto from "~/components/enterprise/assets/manufacturer.jpg"
 import fortune500 from "~/components/enterprise/assets/fortune500.svg?raw"
 import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
@@ -610,6 +611,7 @@ const COMPANIES = [
             claim="Workflow orchestration for automotive manufacturing and connected vehicles"
             lead="Automakers and suppliers use Kestra to orchestrate quality, warranty, recall, engineering release, and telemetry workflows across MES, SAP, PLM, dealer DMS, and connected-vehicle stacks. Without ripping anything out. With IATF-grade audit evidence."
             facts={HERO_FACTS}
+            photo={heroPhoto}
             primary={{ text: "Book a Demo", href: "/demo" }}
         >
             <RunPanel
@@ -681,3 +683,26 @@ const COMPANIES = [
     document.addEventListener("astro:page-load", watchDarkSections)
     watchDarkSections()
 </script>
+
+<style lang="scss">
+    :global(.home-page) {
+        --uc-tint: #dc2626;
+        --uc-tint-dark: #f87171;
+        --uc-link: #dc2626;
+        --uc-soft: #f87171;
+        --uc-soft-bg: rgba(248, 113, 113, 0.12);
+        --uc-edge: rgba(254, 202, 202, 0.16);
+        --uc-sheen: #fecaca;
+        --uc-sheen-mid: #f87171;
+        --uc-aura: #dc2626, #7f1d1d, #f87171, #fb923c, #b91c1c, #dc2626;
+        --uc-glow: rgba(220, 38, 38, 0.42);
+        --uc-glow-soft: rgba(185, 28, 28, 0.14);
+        --uc-haze: rgba(254, 202, 202, 0.14);
+        --uc-haze-soft: rgba(254, 202, 202, 0.04);
+        --uc-photo-position: 55% 60%;
+    }
+
+    :global(html.dark .home-page) {
+        --uc-link: #f87171;
+    }
+</style>

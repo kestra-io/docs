@@ -122,7 +122,7 @@ const { id, title, lead, categories } = Astro.props
     }
 
     .layout {
-        --tint: #8405ff;
+        --tint: var(--uc-tint, #8405ff);
 
         display: grid;
         grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -130,7 +130,7 @@ const { id, title, lead, categories } = Astro.props
         align-items: center;
 
         :global(html.dark) & {
-            --tint: #9869f7;
+            --tint: var(--uc-tint-dark, #9869f7);
         }
 
         @include media-breakpoint-down(lg) {

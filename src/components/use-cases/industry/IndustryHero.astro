@@ -115,7 +115,7 @@ const {
         }
 
         :global(.pixel-edges .edge) {
-            background: rgba(190, 176, 255, 0.16);
+            background: var(--uc-edge, rgba(190, 176, 255, 0.16));
         }
     }
 
@@ -138,7 +138,8 @@ const {
         inset: 0 0 0 auto;
         width: min(62%, 72rem);
         pointer-events: none;
-        mask-image: linear-gradient(to right, transparent 0%, #000 45%),
+        mask-image:
+            linear-gradient(to right, transparent 0%, #000 45%),
             linear-gradient(to top, transparent 0%, #000 40%);
         mask-composite: intersect;
 
@@ -150,7 +151,7 @@ const {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: 42% 40%;
+            object-position: var(--uc-photo-position, 42% 40%);
             opacity: 0.6;
             filter: saturate(0.75);
         }
@@ -196,8 +197,8 @@ const {
             height: 120%;
             background: radial-gradient(
                 closest-side,
-                rgba(98, 48, 255, 0.52),
-                rgba(88, 58, 255, 0.16) 55%,
+                var(--uc-glow, rgba(98, 48, 255, 0.52)),
+                var(--uc-glow-soft, rgba(88, 58, 255, 0.16)) 55%,
                 transparent
             );
         }
@@ -209,8 +210,8 @@ const {
             height: 80%;
             background: radial-gradient(
                 closest-side,
-                rgba(205, 182, 251, 0.18),
-                rgba(205, 182, 251, 0.05) 55%,
+                var(--uc-haze, rgba(205, 182, 251, 0.18)),
+                var(--uc-haze-soft, rgba(205, 182, 251, 0.05)) 55%,
                 transparent
             );
             animation-duration: 34s;
@@ -267,9 +268,9 @@ const {
         background: linear-gradient(
                 90deg,
                 #ffffff 0%,
-                #e4dcff 25%,
-                #a996ff 50%,
-                #e4dcff 75%,
+                var(--uc-sheen, #e4dcff) 25%,
+                var(--uc-sheen-mid, #a996ff) 50%,
+                var(--uc-sheen, #e4dcff) 75%,
                 #ffffff 100%
             )
             0 0 / 200% 100% repeat-x;
@@ -384,12 +385,7 @@ const {
         border-radius: 50%;
         background: conic-gradient(
             from 0deg,
-            #8405ff,
-            #3a26ff,
-            #b48cff,
-            #e94bd8,
-            #5f4dff,
-            #8405ff
+            var(--uc-aura, #8405ff, #3a26ff, #b48cff, #e94bd8, #5f4dff, #8405ff)
         );
         filter: blur(64px);
         opacity: 0.28;

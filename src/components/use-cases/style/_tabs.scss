@@ -4,10 +4,10 @@
 @mixin tab-strip($cols, $mid: 2) {
     @include cells($cols, $mid);
 
-    --tint: #8405ff;
+    --tint: var(--uc-tint, #8405ff);
 
     :global(html.dark) & {
-        --tint: #9869f7;
+        --tint: var(--uc-tint-dark, #9869f7);
     }
 
     li {

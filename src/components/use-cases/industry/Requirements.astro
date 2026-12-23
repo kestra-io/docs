@@ -193,13 +193,13 @@ const {
 
             &.lit,
             &[aria-pressed="true"] {
-                border-color: #b48cff;
-                background: rgba(180, 140, 255, 0.12);
+                border-color: var(--uc-soft, #b48cff);
+                background: var(--uc-soft-bg, rgba(180, 140, 255, 0.12));
                 color: #ffffff;
             }
 
             &:focus-visible {
-                outline: 2px solid #b48cff;
+                outline: 2px solid var(--uc-soft, #b48cff);
                 outline-offset: 2px;
             }
         }
@@ -209,7 +209,7 @@ const {
         display: flex;
         flex-direction: column;
         padding: 2.25rem 2rem 2.5rem;
-        @include cell-hover(rgba(255, 255, 255, 0.04), #b48cff);
+        @include cell-hover(rgba(255, 255, 255, 0.04), var(--uc-soft, #b48cff));
 
         transition:
             background-color 0.3s ease,
@@ -243,7 +243,7 @@ const {
                 color 0.25s ease;
 
             &.lit {
-                border-color: #b48cff;
+                border-color: var(--uc-soft, #b48cff);
                 color: #ffffff;
             }
         }
@@ -253,7 +253,7 @@ const {
         width: 1.75rem;
         height: 1.75rem;
         margin-bottom: 1.25rem;
-        color: #b48cff;
+        color: var(--uc-soft, #b48cff);
     }
 
     h3 {

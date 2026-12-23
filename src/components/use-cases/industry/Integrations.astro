@@ -64,7 +64,7 @@ const { id, title, lead, plugins } = Astro.props
     }
 
     .media {
-        --tint: #8405ff;
+        --tint: var(--uc-tint, #8405ff);
 
         position: relative;
         display: flex;
@@ -87,7 +87,7 @@ const { id, title, lead, plugins } = Astro.props
             color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
 
         :global(html.dark) & {
-            --tint: #9869f7;
+            --tint: var(--uc-tint-dark, #9869f7);
 
             background:
                 radial-gradient(
@@ -113,7 +113,13 @@ const { id, title, lead, plugins } = Astro.props
         > :global(.plugins) {
             @include tokens;
 
+            --run: var(--uc-tint, #8405ff);
+
             position: relative;
+
+            :global(html.dark) & {
+                --run: var(--uc-soft, #b9a6ff);
+            }
         }
 
         :global(.count:hover) {
