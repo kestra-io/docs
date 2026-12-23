@@ -385,6 +385,7 @@ DELETE
 - `CREATE`: create dashboards.
 - `UPDATE`: update dashboard configuration.
 - `DELETE`: delete dashboards.
+- `EXPORT`: export chart data to a file.
 
 **Endpoints**
 
@@ -397,6 +398,8 @@ VIEW / LIST (any `DASHBOARD` action — no dedicated per-action check at control
 - `POST /api/v1/{tenant}/dashboards/charts/state-counts`
 - `POST /api/v1/{tenant}/dashboards/validate`
 - `POST /api/v1/{tenant}/dashboards/validate/chart`
+
+EXPORT
 - `POST /api/v1/{tenant}/dashboards/{id}/charts/{chartId}/export`
 - `POST /api/v1/{tenant}/dashboards/charts/export`
 
