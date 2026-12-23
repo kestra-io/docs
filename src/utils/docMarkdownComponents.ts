@@ -244,8 +244,11 @@ export function apiReferenceMarkdown(specUrl: string, spec?: unknown): string {
     const version = text(info.version)
     const total = `${count} ${count === 1 ? "operation" : "operations"}`
     const release = version ? ` in Kestra ${version}` : ""
+    const repeated = apiOperations(spec).some((operation) => operation.tags.length > 1)
+        ? " An operation with several tags is listed under each of them."
+        : ""
     return [
-        `${total}${release}, grouped by tag. Request and response schemas are in the ${link}.`,
+        `${total}${release}, grouped by tag.${repeated} Request and response schemas are in the ${link}.`,
         ...[oneLine(info.description)].filter((description) => description !== undefined),
         ...apiOperationGroups(spec).map(([tag, operations]) =>
             [`### ${tag}`, "", ...operations.map(operationLine)].join("\n"),

@@ -226,7 +226,8 @@ describe("apiReferenceMarkdown", () => {
     it("lists every operation by tag, declared tags first, then the spec link", () => {
         expect(apiReferenceMarkdown(specUrl, spec)).toBe(
             [
-                `5 operations in Kestra 2.1.1, grouped by tag. ${schemas}`,
+                "5 operations in Kestra 2.1.1, grouped by tag. " +
+                    `An operation with several tags is listed under each of them. ${schemas}`,
                 "",
                 "### Flows",
                 "",
