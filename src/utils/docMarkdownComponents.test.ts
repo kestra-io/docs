@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
 import {
+    apiOperationGroups,
+    apiOperations,
+    apiReferenceMarkdown,
     buttonLinks,
     codeTabsMarkdown,
     linkListMarkdown,
@@ -190,5 +193,113 @@ describe("staticDocComponents", () => {
         )
         expect(components.CardLogos({})).toBe("")
         expect(components.LegacyAnchorRedirect({ anchors: { a: "/docs/x#a" } })).toBe("")
+    })
+})
+
+describe("apiReferenceMarkdown", () => {
+    const specUrl = "https://kestra.io/kestra.yml"
+    const link = `[OpenAPI specification](${specUrl})`
+    const schemas = `Request and response schemas are in the ${link}.`
+    const spec = {
+        info: { version: "2.1.1" },
+        tags: [{ name: "Flows" }, { name: "Unused" }, { name: "Executions" }],
+        paths: {
+            "/api/v1/{tenant}/executions/{executionId}": {
+                parameters: [{ name: "tenant" }],
+                get: { tags: ["Executions"], summary: "Get an execution" },
+                delete: { tags: ["Executions"], summary: "Delete it", deprecated: true },
+            },
+            "/api/v1/{tenant}/flows": {
+                post: { tags: ["Flows"], summary: "Create a flow\n  from yaml source" },
+                get: { tags: ["Flows", "Search"] },
+            },
+            "/api/v1/configs": { get: { summary: "Retrieve the instance configuration" } },
+        },
+    }
+
+    it("links the spec alone when no spec is given or it has no operations", () => {
+        expect(apiReferenceMarkdown(specUrl)).toBe(link)
+        expect(apiReferenceMarkdown(specUrl, { paths: {} })).toBe(link)
+        expect(apiReferenceMarkdown(specUrl, "not a spec")).toBe(link)
+    })
+
+    it("lists every operation by tag, declared tags first, then the spec link", () => {
+        expect(apiReferenceMarkdown(specUrl, spec)).toBe(
+            [
+                "5 operations in Kestra 2.1.1, grouped by tag. " +
+                    `An operation with several tags is listed under each of them. ${schemas}`,
+                "",
+                "### Flows",
+                "",
+                "- `POST /api/v1/{tenant}/flows`: Create a flow from yaml source",
+                "- `GET /api/v1/{tenant}/flows`",
+                "",
+                "### Executions",
+                "",
+                "- `GET /api/v1/{tenant}/executions/{executionId}`: Get an execution",
+                "- `DELETE /api/v1/{tenant}/executions/{executionId}`: Delete it (deprecated)",
+                "",
+                "### Search",
+                "",
+                "- `GET /api/v1/{tenant}/flows`",
+                "",
+                "### Other",
+                "",
+                "- `GET /api/v1/configs`: Retrieve the instance configuration",
+            ].join("\n"),
+        )
+    })
+
+    it("counts an operation once even when it carries several tags", () => {
+        expect(apiOperations(spec)).toHaveLength(5)
+        const sizes = apiOperationGroups(spec).map(([tag, operations]) => [tag, operations.length])
+        expect(sizes).toEqual([
+            ["Flows", 2],
+            ["Executions", 2],
+            ["Search", 1],
+            ["Other", 1],
+        ])
+    })
+
+    it("ignores path-level keys that are not HTTP methods", () => {
+        expect(apiOperations(spec).map((operation) => operation.method)).not.toContain("PARAMETERS")
+    })
+
+    it("labels an operation without a summary by its description", () => {
+        const described = {
+            paths: {
+                "/a": {
+                    get: { description: "Find by id" },
+                    put: { summary: "Update", description: "Replaces the whole resource" },
+                    post: { description: "Create<br/>\n  a resource" },
+                },
+            },
+        }
+        expect(apiOperations(described).map((operation) => operation.summary)).toEqual([
+            "Find by id",
+            "Update",
+            "Create a resource",
+        ])
+    })
+
+    it("prints the spec's description under the count", () => {
+        const described = {
+            info: { version: "2.1.1", description: "Tenant in the path.<br/>\nExcept for some." },
+            paths: { "/a": { get: {} } },
+        }
+        expect(apiReferenceMarkdown(specUrl, described)).toBe(
+            [
+                `1 operation in Kestra 2.1.1, grouped by tag. ${schemas}`,
+                "Tenant in the path. Except for some.",
+                "### Other",
+                "- `GET /a`",
+            ].join("\n\n"),
+        )
+    })
+
+    it("omits the version when the spec has none", () => {
+        expect(apiReferenceMarkdown(specUrl, { paths: { "/a": { get: {} } } })).toBe(
+            `1 operation, grouped by tag. ${schemas}\n\n### Other\n\n- \`GET /a\``,
+        )
     })
 })

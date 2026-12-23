@@ -442,6 +442,20 @@ export function rewriteEmbeds(body: string): string {
     )
 }
 
+export function renderDocBody(
+    body: string,
+    resolveLink?: RelativeLinkResolver,
+    components?: ComponentRenderers,
+): string {
+    const source = stripMdxScaffolding(body)
+    // A body straight from a stripped source keeps the blank line that followed
+    // its frontmatter; the heading already provides that separation.
+    const trimmed = source.body.replace(/^(?:[ \t]*\r?\n)+/, "")
+    const linked = resolveLink ? rewriteRelativeLinks(trimmed, resolveLink) : trimmed
+    const content = components ? expandComponents(linked, components, source.scope) : linked
+    return rewriteEmbeds(content)
+}
+
 export function buildDocMarkdown(
     meta: DocMarkdownMeta,
     body: string,
@@ -453,11 +467,6 @@ export function buildDocMarkdown(
         { lineWidth: 0 },
     )
     const heading = meta.h1 ?? meta.title
-    const source = stripMdxScaffolding(body)
-    // A body straight from a stripped source keeps the blank line that followed
-    // its frontmatter; the heading already provides that separation.
-    const trimmed = source.body.replace(/^(?:[ \t]*\r?\n)+/, "")
-    const linked = resolveLink ? rewriteRelativeLinks(trimmed, resolveLink) : trimmed
-    const content = components ? expandComponents(linked, components, source.scope) : linked
-    return `---\n${frontmatter}---\n\n# ${heading}\n\n${rewriteEmbeds(content)}`
+    const content = renderDocBody(body, resolveLink, components)
+    return `---\n${frontmatter}---\n\n# ${heading}\n\n${content}`
 }
