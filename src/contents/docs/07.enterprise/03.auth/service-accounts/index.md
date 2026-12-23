@@ -9,7 +9,7 @@ version: ">= 0.15.0"
 docId: service-accounts
 ---
 
-Service accounts represent applications or CI/CD systems that access Kestra programmatically, without a password or UI access. Each service account has a name, an optional description, an optional group assignment, and a list of roles that grant it permissions to specific resources.
+Service accounts represent applications or CI/CD systems that access Kestra programmatically. Each service account has a name, an optional description, an optional group assignment, and a list of roles that grant it permissions to specific resources.
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/5_rVseynye4?si=LdgbY4LOwYLgIat2" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -17,7 +17,7 @@ Service accounts represent applications or CI/CD systems that access Kestra prog
 
 ## Service accounts vs. users
 
-Service accounts have no password and no access to the Kestra UI — they authenticate exclusively via API token. Users, by contrast, can interact with both the UI and the API using a password or an API token.
+A service account authenticates with an API token. It has no personal information, and it has no password unless an Instance Owner sets one. Users interact with both the UI and the API, using a password or an API token.
 
 ## Creating a service account
 
@@ -27,7 +27,11 @@ Service accounts are created under **IAM → Service Accounts**. Each has a name
 
 You can create an API token for a regular user as well. While service accounts are recommended for programmatic access from CI/CD or external applications, user API tokens are useful when you want programmatic actions to be tracked and audited against a specific person.
 
-The key difference: a service account has no password or personal information and is authenticated exclusively with an API token. A user can interact with both the UI and the API, using either a password or an API token.
+## Basic authentication for a service account
+
+Some tools can only send a username and a password. To use one with a service account, give the service account a username when you create it. The username accepts lowercase letters, digits, and hyphens, and you can't change it after creation. If you leave it empty, Kestra generates a UUID.
+
+An Instance Owner then sets the password with **Set password** on the service account's page, or with `PATCH /api/v1/users/{id}/password`, where `{id}` is the service account's ID. The service account can then authenticate with its username and password, the same way a user does with [basic authentication](../04.authentication/index.md#basic-authentication). The password doesn't [expire](../rbac/index.md#password-expiration-and-reuse) with `password-max-age`.
 
 ## Allocating service accounts to groups
 
