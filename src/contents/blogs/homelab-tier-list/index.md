@@ -1,6 +1,7 @@
 ---
 title: "The Full Homelab Tier List: 21 Apps, With Install Links"
-description: "21 homelab apps ranked from S to D: what each one does, why it earned its tier, and the official page to install it."
+metaTitle: "Homelab Tier List: 21 Best Self-Hosted Apps, Ranked"
+description: "21 self-hosted homelab apps ranked from S to D, from Proxmox and Docker to Immich: what each one does, why it earned its tier, and where to install it."
 date: 2026-12-23T16:00:00
 category: Solutions
 author:
@@ -155,7 +156,7 @@ Proxmox Backup Server backs up all our virtual machines, so we can restore any o
 
 </div>
 
-Kestra is an open-source orchestrator, and where I work. It is where we put all the automation of the homelab, with official plugins for tools like Proxmox, Docker, Kubernetes and Prometheus. For example, restarting a service when Uptime Kuma reports it down, or running the backups every night and alerting us if one fails.
+Kestra is an open-source orchestrator, and where I work. It is where we put all the automation of the homelab: [self-hosted workflow orchestration](/resources/infrastructure/self-hosted-workflow-orchestration), with official plugins for tools like [Proxmox](/plugins/plugin-proxmox), [Docker](/plugins/plugin-docker), [Kubernetes](/plugins/plugin-kubernetes) and [Prometheus](/plugins/plugin-prometheus). For example, restarting a service when Uptime Kuma reports it down, or running the backups every night and alerting us if one fails.
 
 **Why A:** Every automated job in the lab lives in one place, with its logs and its history.
 
