@@ -128,6 +128,8 @@ The **Input/Output** tab shows execution inputs and all task outputs — variabl
 
 The **Debug Expression** button evaluates [expressions](../../expressions/index.mdx) against task outputs. A task must be selected first to enable it.
 
+Debug Expression masks `secret()` and `kv()`, and doesn't run functions that act as the flow: `http()`, `subflow()`, and in Enterprise Edition `credential()` and `oidcToken()`. Calling one returns `Function or Macro [<name>] does not exist.` Test those functions in a flow instead.
+
 ![Kestra User Interface Execution Debug Expression](./execution-debug-expression.png)
 
 ## Metrics
@@ -152,6 +154,6 @@ For the plugins that provide artifacts, see [Plugin artifacts and assets](../../
 
 ## Dependencies
 
-The **Dependencies** tab shows the relationship between other flows and the selected execution, including extra execution metadata such as state.
+The **Dependencies** tab shows the flows linked to this execution's flow, colored by the state of the executions in the same chain, such as the subflows and triggered flows it started. See [Flow dependencies](../../06.concepts/flow-dependencies/index.md).
 
 ![Execution Dependencies](./executions-dependencies-1-0.png)

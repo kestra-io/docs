@@ -33,6 +33,10 @@ Kill Switches are managed under **Instance Owner → Instance → Kill Switch**.
 
 Matching executions receive the `system.killSwitch` [system label](../../../06.concepts/system-labels/index.md), set to the action applied: `killed` or `cancelled`. New executions that match **IGNORE** are labeled `ignored`.
 
+:::alert{type="danger"}
+An execution ignored by an **IGNORE** Kill Switch never ends, so a trigger that started it, such as a Schedule trigger, stays locked and stops firing. Kestra doesn't release the lock on its own, even after you disable the Kill Switch. [Unlock the affected triggers](../../../05.workflow-components/07.triggers/index.mdx#unlock-triggers-after-ignoring-executions) once the incident is over, and expect each one to run every schedule it missed.
+:::
+
 ### Scope
 
 Scope sets the reach of the Kill Switch with **Tenant** being the most inclusive and **Execution** the most specific. A **Namespace** scope requires a **Tenant**, and a **Flow** scope requires a **Tenant** and **Namespace**. The UI automatically adjusts to show only the relevant scope requirements depending on your first selection. 
@@ -81,7 +85,7 @@ The `kestra server executor` and `kestra server standalone` commands accept thes
 | Flag | Ignores |
 |---|---|
 | `--ignore-executions` | Execution IDs |
-| `--ignore-flows` | Flows, as `namespace.flowId` |
+| `--ignore-flows` | Flows, as `tenant\|namespace\|flowId` |
 | `--ignore-namespaces` | Namespaces, as `tenant\|namespace` |
 | `--ignore-tenants` | Tenant IDs |
 | `--ignore-queue-records` | Queue record keys. Also available on the `controller`, `indexer`, and `webserver` commands. |

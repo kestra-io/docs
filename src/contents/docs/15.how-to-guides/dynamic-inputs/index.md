@@ -206,7 +206,7 @@ inputs:
 - `subflow()` only runs when an execution is created from the UI or the API. A flow started by a `Subflow` task or a trigger needs its values passed in, as described in the next section.
 - The subflow must complete within the timeout (default `PT1M`, max `PT5M`). Keep data-fetching subflows fast.
 - Recursion is capped at depth 3.
-- Each subflow referenced in a `SELECT` or `MULTISELECT` expression appears in the parent flow's **Dependencies** graph automatically.
+- Each subflow referenced in a `SELECT` or `MULTISELECT` expression appears in the parent flow's **Dependencies** graph automatically. See [Flow dependencies](../../06.concepts/flow-dependencies/index.md).
 
 ### Start the flow from a Subflow task or a trigger
 

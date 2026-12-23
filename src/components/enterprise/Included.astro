@@ -2,11 +2,26 @@
 import { Icon } from "astro-icon/components"
 import BlockTitle from "./BlockTitle.astro"
 
-interface Props {
-    items: { icon: string; text: string }[]
+interface Cta {
+    label: string
+    href: string
+    solid?: boolean
 }
 
-const { items } = Astro.props
+interface Props {
+    items: { icon: string; text: string }[]
+    title?: string
+    ctas?: Cta[]
+}
+
+const {
+    items,
+    title = "What's included in Kestra Enterprise",
+    ctas = [
+        { label: "Book a demo", href: "/demo", solid: true },
+        { label: "Compare editions", href: "/pricing#comparison-table" },
+    ],
+} = Astro.props
 ---
 
 <section
@@ -17,9 +32,7 @@ const { items } = Astro.props
     <div class="container-xl">
         <div class="rails">
             <h2 id="what-is-included">
-                <span class="visually-hidden">
-                    What's included in Kestra Enterprise
-                </span>
+                <span class="visually-hidden">{title}</span>
                 <BlockTitle text="INCLUDED" prefix="ee-included" />
             </h2>
             <div class="column">
@@ -32,12 +45,15 @@ const { items } = Astro.props
                     ))}
                 </ul>
                 <div class="ctas">
-                    <a href="/demo" class="btn-solid">
-                        Book a demo <Icon name="mdi:chevron-right" />
-                    </a>
-                    <a href="/pricing#comparison-table" class="btn-ghost">
-                        Compare editions
-                    </a>
+                    {ctas.map((cta) => (
+                        <a
+                            href={cta.href}
+                            class={cta.solid ? "btn-solid" : "btn-ghost"}
+                        >
+                            {cta.label}
+                            {cta.solid && <Icon name="mdi:chevron-right" />}
+                        </a>
+                    ))}
                 </div>
             </div>
         </div>

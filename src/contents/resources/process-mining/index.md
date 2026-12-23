@@ -182,7 +182,7 @@ This ensures your analysis is always based on fresh, accurate data without manua
 
 Once process mining identifies an opportunity for improvement—such as a manual step that can be automated or a new approval rule—Kestra can execute the new, optimized process. With declarative, event-driven workflows, you can:
 *   Automate tasks that were previously manual, such as sending notifications, updating systems, or running scripts.
-*   Implement complex business logic and [approval processes](/docs/use-cases/approval-processes) directly in code.
+*   Implement complex business logic and [approval processes](/docs/workflow-components/approvals) directly in code.
 *   Trigger workflows based on real-time business events, ensuring that the optimized process runs consistently every time.
 
 You can get started quickly by exploring [business process blueprints](/blueprints/business-processes) that show how to model and automate common operational tasks.

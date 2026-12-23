@@ -80,7 +80,7 @@ You can implement these practices by creating dedicated workflows to [export aud
 
 ### How Kestra approaches audit log management
 
-Kestra's [Enterprise Edition](https://kestra.io/enterprise) is designed with governance and security at its core, providing comprehensive audit capabilities out of the box. Unlike the [open-source version](https://kestra.io/docs/oss-vs-paid), the Enterprise Edition captures a detailed audit trail of every user action and resource change, including:
+Kestra's [Enterprise Edition](https://kestra.io/enterprise) is designed with governance and security at its core, providing comprehensive audit capabilities out of the box. Unlike the [open-source version](https://kestra.io/pricing), the Enterprise Edition captures a detailed audit trail of every user action and resource change, including:
 
 -   Flow creation, updates, and deletions.
 -   Workflow executions and their triggers.

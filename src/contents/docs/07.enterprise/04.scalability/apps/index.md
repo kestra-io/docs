@@ -345,7 +345,7 @@ tasks:
 
   - id: await_approval
     type: io.kestra.plugin.core.flow.Pause
-    onResume:
+    inputs:
       - id: notes
         type: STRING
         displayName: Reviewer Notes
@@ -355,10 +355,10 @@ tasks:
     type: io.kestra.plugin.core.log.Log
     message: |
       Provisioning {{ inputs.vm_size }} in {{ inputs.environment }}/{{ inputs.region }} for {{ inputs.requested_by }}.
-      Reviewer notes: {{ resume.notes }}
+      Reviewer notes: {{ outputs.await_approval.inputs.notes ?? 'none' }}
 ```
 
-The [Pause](/plugins/core/flow/io.kestra.plugin.core.flow.pause) task's `onResume` inputs define what the reviewer submits when approving — in this case, optional notes. Those values are available to downstream tasks as `{{ resume.<id> }}`.
+The [Pause](/plugins/core/flow/io.kestra.plugin.core.flow.pause) task's `inputs` define what the reviewer submits when approving, in this case optional notes. Downstream tasks read them as `{{ outputs.<pause_task_id>.inputs.<id> }}`. An optional input left blank is missing from the outputs, so add a fallback such as `?? 'none'`.
 
 **App:**
 
@@ -429,7 +429,7 @@ layout:
           logLevel: ERROR
 ```
 
-The `PAUSE` stage shows the original request inputs (`ExecutionInputs`), the `onResume` form for reviewer notes (`ResumeExecutionForm`), and the approve/reject buttons. Clicking **Approve** resumes the execution; clicking **Reject** cancels it.
+The `PAUSE` stage shows the original request inputs (`ExecutionInputs`), the form for the Pause task's `inputs`, here the reviewer notes (`ResumeExecutionForm`), and the approve/reject buttons. Clicking **Approve** resumes the execution; clicking **Reject** cancels it.
 
 When the flow uses an [`Approval`](../../../05.workflow-components/23.approvals/index.md) task instead of `Pause`, use the `ApprovalReview` block for the review and the `APPROVED` and `DENIED` stages for the outcome. See [Review from an App](../../02.governance/approvals/index.md#review-from-an-app).
 
@@ -570,7 +570,7 @@ Customize the catalog's title, colors, and banner image to match your organizati
 
 ![Apps Catalog Customization](./apps-catalog-customization.png)
 
-The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page.
+The configuration panel lets you set a **Title**, **Title Color**, **Primary Color** (used for buttons), **Background Color**, **Tile Color**, **Button Text Color**, and a **Banner** image displayed at the top of the catalog page. The banner can be an SVG, PNG, JPEG, GIF, or WebP file of up to 2 MB.
 
 :::alert{type="info"}
 The banner image must be an `.svg` file.
@@ -818,7 +818,7 @@ An `ERROR` stage only handles errors raised while the app processes a request. I
 :::
 
 :::alert{type="info"}
-An input refused by its `validator` never reaches the `ERROR` stage. No execution exists yet, so the request is answered with a 422 carrying the validator's message, and the form stays on screen with that message shown above it. An `ERROR` stage can still run before an execution exists, for example when a blocking flow check fails, so a block there must not rely on the `execution` variable.
+An input refused by its `validator`, or a request refused by a flow check with `behavior: BLOCK_EXECUTION`, never reaches the `ERROR` stage. No execution exists yet, so the request is answered with a 422 and the form stays on screen. For a refused input, the 422 carries the validator's message. For a failed check, it carries the `message` and `style` of each failed check, shown as alerts above the form just as the form shows them while the requester fills it in. This also covers a check that starts failing between the page load and the submit, for example when another request used up the last allowed resource. An `ERROR` stage can still run before an execution exists, for example when the flow no longer exists, so a block there must not rely on the `execution` variable.
 :::
 
 | Block type               | Available on                                                             | Properties                                                                                  | Example                                                                                                                                                                                                                               |
@@ -884,6 +884,10 @@ layout:
 :::alert{type="info"}
 When the flow uses [`FORM` inputs](../../../05.workflow-components/05.inputs/index.md#form-inputs), `CreateExecutionForm` renders a multi-step Next/Back wizard — one step per FORM group, a step for ungrouped inputs, then a recap. No additional App configuration is required; the wizard is driven entirely by the flow's input definition.
 :::
+
+### Secrets in app blocks
+
+App blocks render their expressions before Kestra sends the page to the browser, including for `PUBLIC` apps. To keep secrets out of the page, `{{ secret('...') }}` renders as `******` in every block, as it does in execution logs. This includes the URL of a `Button` or `RedirectTo` block. Other functions such as `kv()` aren't masked, so don't use them to read sensitive values in a block.
 
 ### Embedding images
 

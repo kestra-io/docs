@@ -120,7 +120,7 @@ BPMN-native engines like Camunda are powerful for orchestrating complex, long-ru
 
 Platforms like Kestra offer a complementary, declarative approach centered on YAML. This model is ideal for engineering-led automation, where workflows are treated as code and managed through GitOps practices. While Kestra is not a BPMN engine, it can orchestrate the technical tasks that form part of a larger, BPMN-modeled business process. For example, a BPMN diagram might specify a "Process Customer Data" task, and a Kestra flow could implement the underlying data pipeline that executes this task.
 
-This separation of concerns allows business analysts to model the high-level process in BPMN, while engineers build and manage the robust, scalable technical components in Kestra. This approach avoids the limitations of trying to fit all types of automation into a single paradigm, offering a more flexible and powerful solution. For more on [why Kestra](/docs/why-kestra) takes this approach, and to see how it compares to other tools like [Temporal](/resources/infrastructure/temporal-alternatives), you can explore our documentation.
+This separation of concerns allows business analysts to model the high-level process in BPMN, while engineers build and manage the robust, scalable technical components in Kestra. This approach avoids the limitations of trying to fit all types of automation into a single paradigm, offering a more flexible and powerful solution. For more on [why Kestra](/overview) takes this approach, and to see how it compares to other tools like [Temporal](/resources/infrastructure/temporal-alternatives), you can explore our documentation.
 
 ## Looking ahead: The future of BPMN and unified orchestration
 

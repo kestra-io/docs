@@ -36,7 +36,7 @@ Sign-in to Kestra Cloud is passwordless: each user receives a login code by emai
 
 Your team opens Kestra Cloud in a browser, and your own services may call it too: a CI pipeline deploying flows, or a system sending webhooks to start a flow.
 
-**What you do:** if your network or proxy restricts outbound traffic, allow HTTPS (port 443) to your instance URL (`<your-instance>.kestra.cloud`) and to the Kestra Cloud Console (`console.kestra.io`).
+**What you do:** if your network or proxy restricts outbound traffic, allow HTTPS (port 443) to your instance URL (`<your-instance>.kestra.cloud`) and to the Kestra Cloud Console (`console.kestra.io`). If your instance also uses a custom domain, allow that too. Custom domains are available on request: [contact sales](https://kestra.io/demo).
 
 ## Allow Kestra Cloud to reach your systems
 
@@ -61,7 +61,9 @@ Kestra Cloud runs outside your cloud account, so it has no ambient identity ther
 2. Give your team the user's access key. They store it as secrets and set `accessKeyId`, `secretKeyId`, `stsRoleArn`, and `stsRoleExternalId` on the tasks, so each task run gets short-lived credentials for that role.
 3. Optionally, restrict the role to Kestra Cloud's IP addresses.
 
-Keyless access through OIDC federation is not available. Details: [Running from Kestra Cloud](../../../task-runners/04.types/04.aws-batch-task-runner/index.md#running-from-kestra-cloud) and the [AWS plugin](https://kestra.io/plugins/plugin-aws).
+Details: [Running from Kestra Cloud](../../../task-runners/04.types/04.aws-batch-task-runner/index.md#running-from-kestra-cloud) and the [AWS plugin](https://kestra.io/plugins/plugin-aws).
+
+**Keyless access:** Kestra can act as an [OIDC issuer](../../03.auth/oidc-issuer/index.md), so flows get short-lived AWS or Google Cloud credentials with no access key or service account key stored in Kestra. In AWS or Google Cloud, you register your instance's `kestra.cloud` URL as a trusted identity provider. Available on request: [contact sales](https://kestra.io/demo).
 
 **Google Cloud:** create a service account with the roles the flows need, and give your team a JSON key for it. They store the key as a secret and set it as `serviceAccount` on the tasks. To act as another service account, they can also set `impersonatedServiceAccount`. Details: the [Google Cloud plugin](https://kestra.io/plugins/plugin-gcp).
 
@@ -69,12 +71,9 @@ Keyless access through OIDC federation is not available. Details: [Running from 
 
 ## Set up single sign-on
 
-Kestra Cloud supports single sign-on over OpenID Connect with Google, Microsoft Entra ID, Okta, and Keycloak. Other OpenID Connect providers are available on request.
+Kestra Cloud supports single sign-on over OpenID Connect. Google and Microsoft Entra ID (formerly Azure AD) can be set up in Console without Kestra's help. Okta, Keycloak, and other OpenID Connect providers are available on request: contact [Kestra support](mailto:support@kestra.io).
 
-**What you do:** contact [Kestra support](mailto:support@kestra.io) to set up single sign-on. Kestra sets it up with you in a short call. Before the call:
-
-1. Create an OpenID Connect application in your identity provider. Kestra gives you the redirect URL for your instance.
-2. Have the client ID, the client secret, and the issuer URL ready.
+**What you do:** create an OpenID Connect application in your identity provider, with `https://<your-instance>.kestra.cloud/oauth/callback/<provider>` as the redirect URL, where `<provider>` is `google` or `microsoft`. Then enter the client ID, client secret, and issuer URL in Console, or give them to the admin who manages your Kestra Cloud instance. See [Set up single sign-on](../06.console/index.md#set-up-single-sign-on).
 
 ### Users and roles
 
@@ -86,7 +85,7 @@ For CI/CD and other machine access, use a [service account](../../03.auth/servic
 
 ## Keep credentials in secrets
 
-Kestra Cloud includes a secret store. Secrets are encrypted, scoped to a namespace, and referenced by name in flows, so credentials never appear in flow code. See [secrets](../../../06.concepts/04.secret/index.md).
+Kestra Cloud includes a secret store. Secrets are encrypted, scoped to a namespace, and referenced by name in flows, so credentials never appear in flow code. Flows in other namespaces of the tenant can read them unless you restrict the namespace with [Allowed Namespaces](../../02.governance/07.namespace-management/index.md#allowed-namespaces). See [secrets](../../../06.concepts/04.secret/index.md) and [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
 
 **What you do:** nothing, if your team uses the built-in secret store. To read secrets from your own secrets manager instead, such as AWS Secrets Manager, Azure Key Vault, Google Secret Manager, HashiCorp Vault, 1Password, Doppler, Bitwarden, or CyberArk, contact [Kestra support](mailto:support@kestra.io). This is available on request.
 
@@ -105,7 +104,7 @@ Kestra Cloud can pull flows from Git with [Git Sync](../../../version-control-ci
 
 ### Compliance
 
-Kestra Technologies holds a SOC 2 Type 2 report covering Security, Availability, and Confidentiality, with GDPR Article 5 audited in the same report. Kestra Cloud is in scope. Request the report, read Kestra's policies, and see the current list of sub-processors on the [Trust Center](https://kestra.io/trust).
+Kestra Technologies holds a SOC 2 Type 2 report covering Security, Availability, and Confidentiality, with GDPR Article 5 audited in the same report. Kestra Cloud is in scope. Request the report, read Kestra's policies, and see the current list of sub-processors on the [Trust Center](https://trust.kestra.io).
 
 ### Where your data lives
 
@@ -125,7 +124,7 @@ Each customer instance is isolated from the others. Traffic to the UI and API is
 - [Security overview](https://hs.kestra.io/hubfs/kestra-security-overview-enterprise-edition.pdf) (2-page PDF)
 - [Kestra security](https://kestra.io/security)
 
-To report a vulnerability, email [security@kestra.io](mailto:security@kestra.io).
+To report a vulnerability, open a [GitHub security advisory](https://github.com/kestra-io/kestra/security/advisories/new) or email [security@kestra.io](mailto:security@kestra.io).
 
 ## Get help
 

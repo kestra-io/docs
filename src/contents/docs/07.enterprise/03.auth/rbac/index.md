@@ -48,6 +48,8 @@ A binding scoped to a namespace can only use a role whose permissions are all na
 
 Of the [managed roles](#managed-roles), only Launcher can be bound to a namespace. To give a team access to one namespace, bind Launcher or a custom role that only holds namespace-level permissions to that namespace. `GET /api/v1/{tenant}/acls/scopes` returns the scope of each resource and action.
 
+Namespace bindings control what users can do, not what flows can read. A flow in another namespace can still read the namespace's secrets, KV pairs, and files unless the namespace sets [Allowed Namespaces](../../02.governance/07.namespace-management/index.md#allowed-namespaces). Because users, roles, and audit logs can only be administered tenant-wide, units that need their own administrators need their own tenant. See [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
+
 In the UI, the role editor marks tenant-level permissions with a **Tenant** tag. When you pick a role for a binding restricted to one or more namespaces, roles that hold a tenant-level permission are disabled and list the tenant-level resources they grant. If such a role is already selected when you restrict the binding to a namespace, it is removed and a warning names it.
 
 When upgrading to 2.1.0, existing namespace bindings of roles with tenant-level permissions move to a `<Role name> (namespace)` role that only holds the namespace-level permissions. Keep those roles free of tenant-level permissions. See the [2.1.0 migration guide](../../../11.migration-guide/v2.1.0/namespace-binding-scope/index.md).
@@ -73,7 +75,13 @@ curl -s -o /dev/null -D - -X POST https://your-kestra-instance/api/v1/users/{use
 
 Send that token as the `JWT` cookie or as a `Bearer` token to act as the impersonated user or service account. A request from anyone other than an Instance Owner returns `403`.
 
-<!-- TODO(eng): kestractl users impersonate fails because it follows the 303 redirect (kestra-io/kestractl#212). Document it here again once fixed. -->
+**From kestractl:** the [`kestractl`](../../../kestra-cli/kestractl/index.md#installation) `users impersonate` command calls the same endpoint and prints the token, with its lifetime in seconds as `expiresIn`:
+
+```bash
+kestractl users impersonate <user_id>
+kestractl users impersonate <user_id> --output json
+```
+
 <!-- TODO(runtime test): reading a stored role that still holds USER IMPERSONATE (it should come back without the action) was not tested live: it needs a direct database write. Everything else in ee#7018 was live-verified on 2026-11-11. -->
 
 ### Resources
@@ -283,7 +291,16 @@ The key attributes are:
 - `monitoring-window`: Defines the period during which failed login attempts are counted before triggering a lock.
 - `lock-duration`: Defines how long the account remains locked.
 
-With the configuration above, a user gets 10 failed login attempts in a 5-minute window before lockout. They must wait 30 minutes, be unlocked by an Admin, or reset their password using the Forgot Password link. An Instance Owner can also unlock a user manually from the user's detail page.
+With the configuration above, a user gets 10 failed login attempts in a 5-minute window before lockout. They must wait 30 minutes or reset their password using the Forgot Password link.
+
+## User personal information
+
+A user's personal information is managed by the user, never by an Admin or an Instance Owner. The user's detail page in **Instance Owner → Instance IAM → Users** shows the email, first name, and last name as read-only, next to the access an Admin manages: tenants, groups, roles, and the invitation status.
+
+- **Basic authentication users** edit their first name, last name, and email from their profile (user avatar, bottom-left of the UI).
+- **SSO and SCIM users** cannot edit them, because they are managed by the identity provider. Their profile shows the fields as read-only, and the API rejects an update with a `403` response.
+
+The profile also lists the sign-in methods of the user and the status of each invitation.
 
 ## Change password
 
@@ -300,13 +317,11 @@ kestra:
           window: PT1H         # Time window during which password reset requests are counted for rate limiting
 ```
 
-### Reset a password as an Instance Owner
+### Reset a forgotten password
 
-Users can reset their password via the Forgot Password link on the login page. An Instance Owner can also set a user's password: open the user from **Instance Owner → Instance IAM → Users**, then select **Create User Password** from the **⋮** menu.
+Users can reset their password via the Forgot Password link on the login page. Passwords are managed by the users themselves: an Instance Owner cannot set or reset a user's password from the user's detail page.
 
 ![Reset Password](./forgot-password.png)
-
-![Create User Password dialog with the New password and Confirm password fields and the password policy criteria](./create-user-password.png)
 
 ## Password expiration and reuse
 
@@ -330,7 +345,7 @@ Password expiry applies to users only. Service account passwords never expire be
 
 ### Expired passwords
 
-A password expires `password-max-age` after it was last changed, whoever changed it: the user from their profile or the reset page, or an Instance Owner from the user's detail page.
+A password expires `password-max-age` after it was last changed, whether the user changed it from their profile or from the reset page.
 
 - **Warning:** during the last `password-expiry-warning` before expiry, a banner at the top of the UI tells the user when their password expires, with a link to their profile to change it.
 - **Login:** a user who signs in with an expired password is not logged in. Kestra sends them to the reset page with a message explaining that their password has expired, where they choose a new one. This link is valid for one hour and does not need the mail service.
@@ -349,7 +364,7 @@ Passwords set before this feature have no recorded change date. During the upgra
 
 ### Password reuse
 
-With `prevent-reuse-of-last-passwords` set to `N`, a new password is rejected if it matches the current password or one of the `N - 1` before it. The check applies everywhere a password is set: the user profile, the reset page, and the user detail page used by an Instance Owner. A rejected password does not change anything, and the user can try another one.
+With `prevent-reuse-of-last-passwords` set to `N`, a new password is rejected if it matches the current password or one of the `N - 1` before it. The check applies everywhere a password is set: the user profile and the reset page. A rejected password does not change anything, and the user can try another one.
 
 The history has these limits:
 

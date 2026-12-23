@@ -118,7 +118,7 @@ tasks:
     message: "{{ secret('SHARED_TOKEN', namespace='shared.secrets') }}"
 ```
 
-The secret resolves using the target namespace's own backend, so a flow can read a value from a namespace backed by a different secrets manager. Cross-namespace reads stay within the same tenant. Access is allowed by default; restrict it by configuring `allowedNamespaces` on the target namespace.
+The secret resolves using the target namespace's own backend, so a flow can read a value from a namespace backed by a different secrets manager. Cross-namespace reads stay within the same tenant. Access is allowed by default; restrict it by configuring [`allowedNamespaces`](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) on the target namespace. To keep secrets of separate business units apart, see [Business unit separation](../../14.best-practices/8.business-unit-separation/index.md).
 
 ## Keep secrets out of logs
 
@@ -142,11 +142,12 @@ Only the full JSON value is registered for masking, so the token appears in the 
 You can see my secret token ["SUPER_SECRET"]
 ```
 
-The **Debug Expression** tool on an execution's **Outputs** tab never reveals secrets: `secret()` returns `******` there.
+The **Debug Expression** tool on an execution's **Input/Output** tab never reveals secrets: `secret()` returns `******` there. In Enterprise Edition, `credential()` and `oidcToken()` don't run there at all, so it never returns a token either.
 
 To limit exposure:
 
 - Never log secrets, even in debug or test flows.
+- Don't print secrets from scripts. Kestra masks secrets in its own logs only. Whatever a script task prints, including a resolved secret or a command that echoes credentials, also goes to the container's standard output unmasked, and from there reaches `docker logs`, Kubernetes pod logs, and log collectors.
 - Avoid filters and string functions on secrets in messages or outputs. See the [filter reference](../../expressions/03.filters/index.mdx) for the transformations that can bypass masking.
 - Pass secrets only to the tasks that need them, and keep them out of flow outputs.
 - In Enterprise Edition, use [RBAC](../../07.enterprise/03.auth/rbac/index.md) to control who can view and manage secrets.

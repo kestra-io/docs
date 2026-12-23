@@ -63,7 +63,7 @@ const button = (
         "a",
         {
             href,
-            className: ["btn", variant],
+            className: [variant],
             dataEvent: `resource_${placement}_cta_${action}_click`,
         },
         [text(label)],
@@ -103,18 +103,18 @@ function fillCta(
                 ? button(
                       placement,
                       override.href,
-                      "btn-primary",
+                      "btn-solid",
                       override.label,
                       override.action ?? "guide",
                   )
                 : button(
                       placement,
                       "/get-started",
-                      "btn-primary",
+                      "btn-solid",
                       "Get Started",
                       "get_started",
                   ),
-            button(placement, "/demo", "btn-secondary", "Book a Demo", "demo"),
+            button(placement, "/demo", "btn-ghost", "Book a Demo", "demo"),
         ]),
     ]
     return node

@@ -46,7 +46,7 @@ To provide a clear comparison, we evaluated each Stonebranch alternative based o
 *   **Scalability and Reliability:** We considered the architecture's ability to handle enterprise-scale workloads reliably.
 *   **Pricing Transparency:** The clarity and predictability of the pricing model were evaluated.
 
-For a deeper understanding of [why Kestra](https://kestra.io/docs/why-kestra) was built with these principles in mind, you can explore our documentation on its architecture and design philosophy, including the differences between our [open-source and paid editions](https://kestra.io/docs/oss-vs-paid).
+For a deeper understanding of [why Kestra](https://kestra.io/overview) was built with these principles in mind, you can explore our documentation on its architecture and design philosophy, including the differences between our [open-source and paid editions](https://kestra.io/pricing).
 
 ## 1. Kestra: The open-source control plane for everything-as-code
 
