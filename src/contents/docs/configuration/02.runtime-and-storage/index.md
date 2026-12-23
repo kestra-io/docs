@@ -882,7 +882,7 @@ Common runtime areas include:
 - `kestra.url` for the instance URL
 - `kestra.environment.*` for environment display metadata
 - `JAVA_OPTS` for JVM tuning such as timezone and heap settings
-- `kestra.variables.*` for global variables and recursive rendering behavior
+- `kestra.variables.*` for global variables, recursive rendering behavior, and rendering limits
 
 Environment metadata shown in the UI:
 
@@ -926,6 +926,26 @@ kestra:
   variables:
     cache-size: 1000
 ```
+
+Rendering limits stop an expression from using more memory than the server has. By default, an expression that goes over a limit fails to render:
+
+```yaml
+kestra:
+  variables:
+    max-output-size: 10485760
+    max-render-depth: 16
+    max-computed-size: 104857600
+    max-computed-size-action: FAIL
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `max-output-size` | `10485760` (10 MiB) | Maximum number of characters in the rendered result of one expression. Set it to `0` or less to disable the check. |
+| `max-render-depth` | `16` | Maximum nesting depth of `render()` calls. |
+| `max-computed-size` | `104857600` | Maximum number of characters and collection elements that one render computes in total. This counts the intermediate values that operators, filters, functions, macros, and `set` tags compute, not only the result, and nested `render()` calls share the same budget. Set it to `0` or less to disable the check. |
+| `max-computed-size-action` | `FAIL` | What happens when a render goes over `max-computed-size`. `FAIL` fails the render. `WARN` lets the render finish, then logs a warning with the flow, tenant, execution, and total size, but not the expression. `NONE` disables the check. |
+
+<!-- TODO(runtime test): max-computed-size and max-computed-size-action verified against kestra releases/v2.1.x source (VariableConfiguration, RenderBudget, RenderLimitAction; backport c5484d5ddc), not in v2.1.2. Live-test FAIL and WARN on the next 2.1 patch image. -->
 
 ## Optional runtime features
 
