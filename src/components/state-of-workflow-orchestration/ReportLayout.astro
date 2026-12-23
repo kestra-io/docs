@@ -468,20 +468,34 @@ const jsonLd = {
             grid-template-rows: repeat(6, auto);
             column-gap: 3rem;
             margin: 0;
-            padding: 0;
+            padding: 2rem;
+            border-radius: 1rem;
+            background: var(--ks-background-secondary);
             list-style: none;
 
             @include media-breakpoint-down(md) {
                 grid-auto-flow: row;
                 grid-template-rows: none;
+                padding: 1.5rem 1.25rem;
             }
         }
 
         :global(.sowo-timeline li) {
             position: relative;
-            padding: 0 0 1.25rem 7rem;
+            margin: 0;
+            padding: 0 0 1.75rem 7rem;
             line-height: 1.5;
             color: var(--ks-content-primary);
+        }
+
+        :global(.sowo-timeline li:last-child) {
+            padding-bottom: 0;
+        }
+
+        :global(.sowo-timeline li:nth-child(6n)) {
+            @include media-breakpoint-up(md) {
+                padding-bottom: 0;
+            }
         }
 
         :global(.sowo-timeline li::before) {
@@ -491,7 +505,7 @@ const jsonLd = {
             bottom: 0;
             left: 5.75rem;
             width: 1px;
-            background: var(--ks-border-primary);
+            background: var(--ks-border-secondary);
         }
 
         :global(.sowo-timeline li:nth-child(6n + 1)::before) {
