@@ -133,10 +133,12 @@ const {
     }
 
     .photo {
+        --photo-opacity: var(--uc-photo-opacity, 0.6);
+
         position: absolute;
         z-index: -1;
-        inset: 0 0 0 auto;
-        width: min(62%, 72rem);
+        inset: 0 var(--uc-photo-right, 0) 0 auto;
+        width: var(--uc-photo-width, min(62%, 72rem));
         pointer-events: none;
         mask-image:
             linear-gradient(to right, transparent 0%, #000 45%),
@@ -144,6 +146,12 @@ const {
         mask-composite: intersect;
 
         @include media-breakpoint-down(lg) {
+            --photo-opacity: var(
+                --uc-photo-opacity-sm,
+                var(--uc-photo-opacity, 0.6)
+            );
+
+            inset: 0;
             width: 100%;
         }
 
@@ -152,8 +160,8 @@ const {
             height: 100%;
             object-fit: cover;
             object-position: var(--uc-photo-position, 42% 40%);
-            opacity: 0.6;
-            filter: saturate(0.75);
+            opacity: var(--photo-opacity);
+            filter: saturate(var(--uc-photo-saturate, 0.75));
         }
     }
 
