@@ -39,13 +39,13 @@ As you scale beyond a single machine, you need a different architecture. For tea
 
 Managed data platforms like Snowflake or BigQuery come with a suite of enterprise-grade features out of the box, including Role-Based Access Control (RBAC), advanced security protocols, and comprehensive monitoring tools. DuckDB, being a lightweight library, lacks these built-in features. Implementing robust security, governance, and observability requires significant manual effort and additional tooling around it.
 
-This is where an orchestration layer becomes crucial. A platform like Kestra can unify diverse data stacks, providing the governance and visibility needed to manage a complex data ecosystem. It allows teams to build robust [data warehouse ETL pipelines](/resources/data/data-warehouse-etl) that incorporate various tools while maintaining centralized control.
+This is where an orchestration layer becomes crucial. A platform like Kestra can unify diverse data stacks, providing the governance and visibility needed to manage a complex data ecosystem. It allows teams to build robust [data warehouse ETL pipelines](/resources/data/etl-workflow) that incorporate various tools while maintaining centralized control.
 
 ### When DuckDB is Not the Optimal Solution
 
 Certain workloads are simply better suited to other technologies. These include:
 *   **Petabyte-scale processing:** While DuckDB can handle datasets larger than memory, truly massive analytics at the petabyte scale require distributed systems like Apache Spark or cloud data warehouses.
-*   **Low-latency streaming analytics:** Tools like ClickHouse are specifically designed for real-time analytical queries on high-velocity data streams.
+*   **Low-latency streaming analytics:** Tools like [ClickHouse](/resources/data/postgres-vs-clickhouse) are specifically designed for real-time analytical queries on high-velocity data streams.
 *   **Complex data governance:** Organizations with strict regulatory and compliance requirements often need the sophisticated data governance and lineage capabilities found in enterprise data platforms.
 
 Effective [data orchestration](/resources/data/data-orchestration) involves selecting the right tool for each job and ensuring they work together seamlessly.
@@ -62,7 +62,7 @@ The analytical database landscape is vast. Here are eight leading alternatives, 
 
 Kestra is not a database but an orchestration platform that works with DuckDB and all its alternatives. In a modern data stack, you rarely use a single tool. Kestra provides the control plane to connect and manage workflows across your entire analytical ecosystem, from data ingestion and transformation to machine learning and reporting.
 
-Workflows are defined in declarative YAML, making them easy to version, review, and maintain. With over 1,700 plugins and polyglot task execution (Python, SQL, Shell), Kestra can run dbt models, execute Spark jobs, query ClickHouse, and load data into Snowflake, all within a single, unified workflow. Its event-driven architecture and robust error handling ensure that complex data pipelines run reliably and efficiently.
+Workflows are defined in declarative YAML, making them easy to version, review, and maintain. With {totalPlugins}+ plugins and polyglot task execution (Python, SQL, Shell), Kestra can run dbt models, execute Spark jobs, query ClickHouse, and load data into Snowflake, all within a single, unified workflow. Its event-driven architecture and robust error handling ensure that complex data pipelines run reliably and efficiently.
 
 **Best for:** Teams needing to orchestrate complex data pipelines that involve multiple analytical tools, ensuring reliability, visibility, and governance across their entire data stack.
 
@@ -132,7 +132,7 @@ It provides a seamless scaling path for DuckDB users who love the local experien
 | **SQLite** | Public Domain | Embedded | Simple, transactional embedded storage | Low (for writes) | SQL | GBs | [JDBC Plugin](/plugins/plugin-jdbc-sqlite) |
 | **Cloud DWs** | Commercial | Cloud-Native | Managed enterprise data warehousing | Very High | SQL | PB+ | Native Plugins |
 | **Apache Spark** | Apache 2.0 | Distributed Cluster | Massive-scale distributed ETL & ML | Very High | Python, Scala, SQL, R | PB+ | [Spark Plugin](/plugins/plugin-spark) |
-| **Polars** | MIT | Embedded Library | High-performance in-memory dataframes | Single-process | Python, Rust | GBs-TBs | [Python Plugin](/plugins/plugin-scripts-python) |
+| **Polars** | MIT | Embedded Library | High-performance in-memory dataframes | Single-process | Python, Rust | GBs-TBs | [Python Plugin](/plugins/plugin-script-python) |
 | **MotherDuck** | Commercial | Cloud (Hybrid) | Scaling and sharing DuckDB analytics | Moderate | SQL | TBs | [DuckDB Plugin](/plugins/plugin-jdbc-duckdb) |
 
 ## Choosing the Right DuckDB Alternative for Your Project

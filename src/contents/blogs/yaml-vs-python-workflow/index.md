@@ -181,7 +181,7 @@ tasks:
 
 The Python script runs in its own Docker container with Polars installed, exactly as it would standalone. The YAML handles task ordering and passes outputs between steps. The SQL query doesn't know Python ran before it — it just reads the file the orchestrator passed in.
 
-Kestra's [AI Copilot](/docs/ai-tools/ai-copilot) extends this further: describe the workflow in plain language and it generates schema-validated YAML. The AI generates the coordination layer; your team writes the execution scripts. Teams migrating from Python-first orchestrators can compare the approach directly: [Kestra vs Airflow](/vs/airflow) and [Kestra vs Prefect](/vs/prefect) both cover what changes when you move the workflow definition out of Python.
+Kestra's [AI Copilot](/docs/develop-with-ai/ai-copilot) extends this further: describe the workflow in plain language and it generates schema-validated YAML. The AI generates the coordination layer; your team writes the execution scripts. Teams migrating from Python-first orchestrators can compare the approach directly: [Kestra vs Airflow](/vs/airflow) and [Kestra vs Prefect](/vs/prefect) both cover what changes when you move the workflow definition out of Python.
 
 ## Where to go from here
 
@@ -189,4 +189,4 @@ Kestra's [AI Copilot](/docs/ai-tools/ai-copilot) extends this further: describe 
 - **Browse more workflows.** Kestra's [260+ Blueprints](/blueprints) are production-ready YAML workflow templates covering data pipelines, infrastructure automation, and business processes.
 - **Try Python orchestration.** The Python orchestration docs show how Python scripts run as Kestra tasks, with full access to libraries and dependencies.
 - **Try it live.** [Install Kestra](/docs/quickstart) (one Docker command), open the editor, and paste any example from this post. The visual editor shows the DAG topology updating as you type.
-- **Why Kestra.** For a broader look at the design decisions behind YAML-first orchestration, [Why Kestra](/docs/why-kestra) covers the architectural reasoning.
+- **Why Kestra.** For a broader look at the design decisions behind YAML-first orchestration, [Why Kestra](/overview) covers the architectural reasoning.

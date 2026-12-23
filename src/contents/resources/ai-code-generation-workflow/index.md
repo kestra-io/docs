@@ -113,7 +113,7 @@ Several tools have emerged to integrate LLMs directly into the developer's envir
 The workflow extends beyond simple code generation. Advanced tools and concepts are becoming integral:
 
 *   **Automated Issue Detection:** Static analysis tools (e.g., SonarQube, CodeQL) can be integrated into the workflow to automatically scan AI-generated code for security vulnerabilities, bugs, and code smells before it's ever committed.
-*   **Modular AI Agents:** Instead of a single monolithic AI, a modern workflow can use a team of specialized agents. One agent might be an expert in database schema design, another in frontend component creation, and a third in writing secure authentication logic. These agents can be orchestrated to collaborate on a single project. Kestra's [AI tools](/docs/ai-tools) provide the framework to build and manage such multi-agent systems, even enabling [AI orchestration for non-technical teams](/resources/ai/ai-orchestration-for-non-technical-teams) through user-friendly interfaces.
+*   **Modular AI Agents:** Instead of a single monolithic AI, a modern workflow can use a team of specialized agents. One agent might be an expert in database schema design, another in frontend component creation, and a third in writing secure authentication logic. These agents can be orchestrated to collaborate on a single project. Kestra's [AI orchestration tools](/docs/ai-orchestration) provide the framework to build and manage such multi-agent systems, even enabling [AI orchestration for non-technical teams](/resources/ai/ai-orchestration-for-non-technical-teams) through user-friendly interfaces. For a production account of that pattern with a specific toolchain, see [Claude Code agents](/resources/ai/claude-code-agents).
 
 ## Architecting Reliable AI Code Generation Workflows
 
@@ -150,7 +150,7 @@ Code that works in isolation may not be ready for production. The final steps in
 
 ## Kestra's Role in Orchestrating AI Code Generation Workflows
 
-While AI tools generate code, an orchestration platform is needed to manage the end-to-end workflow, ensuring governance, reliability, and integration with the broader software development lifecycle. Kestra serves as the control plane for these complex, multi-stage processes.
+While AI tools generate code, an orchestration platform is needed to manage the end-to-end workflow, [ensuring governance](/resources/ai/enterprise-vibe-coding), reliability, and integration with the broader software development lifecycle. Kestra serves as the control plane for these complex, multi-stage processes.
 
 ### Declarative YAML for auditable AI workflows
 

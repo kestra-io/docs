@@ -31,15 +31,18 @@ Depending on the internal queue and repository implementation, there may be a ha
 
 ## Tasks in the same execution
 
-While a flow can contain many tasks, it’s not recommended to include a large number of tasks within a single execution.
-
-A flow can contain either manually defined tasks or dynamically generated ones. While [ForEach](/plugins/core/flow/io.kestra.plugin.core.flow.foreach) and [ForEachItem](/plugins/core/flow/io.kestra.plugin.core.flow.foreachitem) are powerful for looping over results, they can create hundreds of TaskRuns if used on large datasets. For example, a nested loop of 20 × 20 tasks results in **400 TaskRuns**.
+Every task run of an execution lives in the same execution context, so the more task runs an execution has, the more work the Executor does on each state change.
 
 :::alert{type="warning"}
-Flows with **over 100 tasks** tend to experience performance degradation and longer execution times.
+Flows with **over 100 tasks** in a single execution tend to experience performance degradation and longer execution times.
 :::
 
-To avoid this, consider breaking the workflow into subflows using the [Subflow task](../../05.workflow-components/10.subflows/index.md). Since a `Subflow` task creates a new execution, its tasks are **isolated** and do not affect the parent flow’s performance.
+This guidance applies to one execution, not to the size of the workload. To run thousands of tasks, spread them across executions:
+
+- To repeat the same tasks for many items, use the [Loop task](/plugins/core/flow/io.kestra.plugin.core.flow.loop). Each iteration runs as its own sub-execution, so the parent execution holds the `Loop` task run and its outputs, not every task of every iteration. A `Loop` over 5,000 items with five tasks each runs 25,000 tasks while the parent execution stays small. By default, every iteration starts at once, so set `concurrencyLimit` to cap how many run in parallel, and use `fetchType: STORE` to keep iteration outputs out of the execution context. See [Loop best practices](../11.loop/index.md).
+- To split a long pipeline into stages, use the [Subflow task](../../05.workflow-components/10.subflows/index.md). A `Subflow` task creates a new execution, so its tasks are isolated and don't affect the parent flow's performance.
+
+Nested loops multiply: a `Loop` over 20 items inside another `Loop` over 20 items creates 400 sub-executions. Each one stays small, but they all add to your instance's execution load, so set `concurrencyLimit` on both.
 
 ## Managing output data volume
 
@@ -48,7 +51,7 @@ While powerful, this feature **should not be used to transfer large amounts of d
 
 For example, the [Query](/plugins/plugin-gcp/google-cloud-bigquery/io.kestra.plugin.gcp.bigquery.query) task in BigQuery has a `fetch` property that retrieves query results as an output attribute. If the query returns a large dataset, the result will be stored in the execution context — meaning it will be serialized and deserialized on each task state change, severely impacting performance.
 
-This feature is best suited for small datasets, such as querying a few rows to feed into a [Switch](/plugins/core/flow/io.kestra.plugin.core.flow.switch) or [ForEach](/plugins/core/flow/io.kestra.plugin.core.flow.foreach) task.
+This feature is best suited for small datasets, such as querying a few rows to feed into a [Switch](/plugins/core/flow/io.kestra.plugin.core.flow.switch) or [Loop](/plugins/core/flow/io.kestra.plugin.core.flow.loop) task.
 
 :::alert{type="info"}
 For large data volumes, use the `stores` property instead. Stored outputs are written to Kestra’s internal storage, and only the file URL is referenced in the execution context.
@@ -74,38 +77,16 @@ This helps prevent stalled executions and ensures resource efficiency.
 
 ## Flow trigger on state change
 
-Kestra can automatically start a flow as soon as another flow completes. This makes it easy to create dependencies between flows, even when they are owned by different teams. For example, a flow can trigger based on the `state` of another flow’s execution. There are multiple ways to configure this behavior, but one approach is recommended as a best practice.
-
-Take the following two triggers polling one specific flow: one using `preconditions.flows.states` to define the required `states` and the other using the `states` property.
-
-**Option 1**
+Kestra can automatically start a flow as soon as another flow completes. This makes it easy to create dependencies between flows, even when they are owned by different teams. Use `dependsOn` to declare the upstream flow and the required states:
 
 ```yaml
 triggers:
   - id: release
     type: io.kestra.plugin.core.trigger.Flow
-    preconditions:
-      id: flows
-      flows:
-        - namespace: company.release
-          flowId: parent
-          states:
-            - SUCCESS
+    dependsOn:
+      - namespace: company.release
+        flowId: parent
+        states: [SUCCESS]
 ```
 
-or **Option 2**
-
-```yaml
-triggers:
-  - id: release
-    type: io.kestra.plugin.core.trigger.Flow
-    states:
-      - SUCCESS
-    preconditions:
-      id: flows
-      flows:
-        - namespace: company.release
-          flowId: parent
-```
-
-While both configurations will work, **Option 1** is the recommended approach. It is more performant and declarative compared to **Option 2**, especially when working with flow triggers dependent on state.
+`states` defaults to all terminal states and `PAUSED` when omitted. Declare it explicitly when you need a narrower set.

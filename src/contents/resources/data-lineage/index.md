@@ -74,7 +74,7 @@ Implementing data lineage involves discovering, capturing, and visualizing the r
 *   **Pros:** Highly accurate, scalable, always up-to-date, provides deep granularity (often to the column level).
 *   **Cons:** Requires investment in tooling, can be complex to set up and integrate across a diverse data stack.
 
-For most organizations, a hybrid approach is most effective, combining automated discovery with manual enrichment to add business context and validate the generated lineage. The goal is to [automate your data pipeline](https://kestra.io/resources/data/automate-data-pipeline) not just for execution but for governance and observability as well.
+For most organizations, a hybrid approach is most effective, combining automated discovery with manual enrichment to add business context and validate the generated lineage. The goal is to [automate your data pipeline](https://kestra.io/resources/data/create-data-pipeline) not just for execution but for governance and observability as well.
 
 ### The role of metadata in building a comprehensive lineage graph
 
@@ -89,10 +89,11 @@ By collecting and correlating these different types of metadata, a data lineage 
 ### Key tools and technologies for data lineage implementation
 
 The data lineage tool market has matured significantly, with solutions catering to different needs and ecosystems.
-*   **Data Catalogs:** Tools like Alation, Collibra, and Atlan often include data lineage as a core feature. They focus on data discovery, governance, and providing a unified view of all data assets.
+*   **Data Catalogs:** Tools like Alation, Collibra, and [Atlan](/resources/data/atlan-alternatives) often include data lineage as a core feature. They focus on data discovery, governance, and providing a unified view of all data assets.
 *   **Orchestration Platforms:** Modern orchestrators are increasingly providing native lineage capabilities. For instance, comparing [Kestra vs. Dagster](https://kestra.io/vs/dagster) shows a focus on asset-based lineage, where the orchestrator understands the data assets being produced and consumed. Similarly, managed platforms like [Astronomer](https://kestra.io/vs/astronomer) offer lineage features built around the Airflow ecosystem.
 *   **Open-Source Standards:** OpenLineage is an open standard for collecting lineage metadata from various sources. By adopting this standard, tools can send lineage events to a central collector, creating a unified view even in a heterogeneous environment.
 *   **Specialized Lineage Tools:** Some vendors focus exclusively on data lineage, offering deep parsing capabilities for complex SQL dialects and proprietary ETL tools.
+*   **Catalog-Integrated Lineage:** Most teams consume lineage inside the catalog rather than as a standalone view; [data catalog lineage](/resources/data/data-catalog-lineage) covers how the two fit together.
 
 The best solution often involves integrating your orchestration platform with a dedicated data catalog, using a standard like OpenLineage to bridge the gap.
 
@@ -132,7 +133,7 @@ A hospital needs to report patient admission rates to a public health agency. Ac
 4.  **Aggregation:** The anonymized records are loaded into a secure data mart, where they are aggregated by day, demographic group, and diagnosis code.
 5.  **Reporting:** A reporting tool generates the final admission rate report from the aggregated data.
 
-Data lineage here is crucial for auditing. It proves that the PII was correctly removed and that the aggregation logic matches the agency's specifications. This is a common pattern in many [data pipeline use cases](https://kestra.io/docs/use-cases/data-pipelines) — and a baseline expectation for [healthcare orchestration workflows](/use-cases/healthcare) — where compliance and accuracy are non-negotiable.
+Data lineage here is crucial for auditing. It proves that the PII was correctly removed and that the aggregation logic matches the agency's specifications. This is a common pattern in many [data pipeline use cases](https://kestra.io/data) — and a baseline expectation for [healthcare orchestration workflows](/use-cases/healthcare) — where compliance and accuracy are non-negotiable.
 
 ## The Tangible Benefits of Robust Data Lineage
 
@@ -249,7 +250,7 @@ Kestra parses this, understands the dependency, and automatically updates the li
 
 ### Integrating with external data catalogs and governance tools
 
-While Kestra provides powerful native lineage capabilities, it also embraces the broader ecosystem. Kestra can emit lineage events using the OpenLineage standard, allowing it to feed its operational metadata into enterprise data catalogs like Collibra, Alation, or DataHub. This provides a single pane of glass for governance, combining Kestra's real-time execution context with the business metadata managed in the catalog. This approach is beneficial for both [data pipeline](https://kestra.io/docs/use-cases/data-pipelines) and [software engineering](https://kestra.io/use-cases/software-engineers) use cases.
+While Kestra provides powerful native lineage capabilities, it also embraces the broader ecosystem. Kestra can emit lineage events using the OpenLineage standard, allowing it to feed its operational metadata into enterprise data catalogs like Collibra, Alation, or DataHub. This provides a single pane of glass for governance, combining Kestra's real-time execution context with the business metadata managed in the catalog. This approach is beneficial for both [data pipeline](https://kestra.io/data) and [software engineering](https://kestra.io/use-cases/software-engineers) use cases.
 
 ### Real-time visibility and auditability for every data transformation
 

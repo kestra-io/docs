@@ -56,6 +56,7 @@ The decision to seek an alternative to Snowflake Tasks usually stems from a need
 - **Operational efficiency & cost:** While convenient, the compute costs associated with running orchestration logic directly within Snowflake can add up. Dedicated orchestrators often offer more cost-efficient execution models, especially for complex or frequent workflows.
 - **Developer experience & governance:** External orchestrators often provide richer developer tooling, GitOps integration, and more advanced governance features like RBAC, audit logs, and version control for workflows as code. This also makes [data observability](/resources/data/data-observability) across your entire stack far more achievable.
 - **Event-driven architectures:** The shift towards real-time data processing and event-driven patterns is poorly supported by the scheduled nature of Snowflake Tasks. External orchestrators excel at reacting to events from various sources.
+- **Ingestion is a separate concern:** Tasks schedule transformations, not loading. Continuous file ingestion is handled by [Snowpipe](/resources/data/snowpipe), which most teams end up orchestrating alongside them.
 
 ## How we evaluated these alternatives
 We evaluated each alternative based on its ability to address the limitations of Snowflake Tasks and provide superior workflow orchestration capabilities. Key criteria included:
@@ -71,14 +72,14 @@ We evaluated each alternative based on its ability to address the limitations of
 ## Top Alternatives to Snowflake Tasks for Workflow Orchestration
 
 ### 1. Kestra: The Universal Orchestration Control Plane
-[Kestra](/) is an open-source, [declarative orchestration platform](/features/declarative-data-orchestration) designed to unify data, AI, infrastructure, and business workflows under a single control plane. Workflows are defined in YAML, enabling GitOps practices and making them easily reviewable and version-controlled. Kestra's JVM-based engine is language-agnostic, allowing it to execute tasks written in Python, R, Julia, SQL, Bash, or within Docker containers, making it a powerful solution for heterogeneous environments.
+[Kestra](/) is an open-source, [declarative orchestration platform](/overview) designed to unify data, AI, infrastructure, and business workflows under a single control plane. Workflows are defined in YAML, enabling GitOps practices and making them easily reviewable and version-controlled. Kestra's JVM-based engine is language-agnostic, allowing it to execute tasks written in Python, R, Julia, SQL, Bash, or within Docker containers, making it a powerful solution for heterogeneous environments.
 
 **Key Differentiators:**
 - **Declarative YAML:** Workflows are code, enabling GitOps, easy versioning, and collaboration.
 - **Polyglot Execution:** First-class support for any language or Docker container, breaking free from SQL-only limitations.
 - **Event-Driven by Default:** Native support for real-time triggers from various sources (Kafka, S3, webhooks) alongside scheduled jobs.
 - **Cross-Platform & Hybrid:** Orchestrates across clouds, on-prem, and air-gapped environments, seamlessly integrating with [Snowflake](/orchestration/snowflake) and other tools.
-- **Unified Control Plane:** Coordinates [data pipelines](/resources/data/data-pipeline), ML workflows, infrastructure automation (Terraform, Ansible), and human approvals from one platform.
+- **Unified Control Plane:** Coordinates [data pipelines](/resources/data/create-data-pipeline), ML workflows, infrastructure automation (Terraform, Ansible), and human approvals from one platform.
 - **AI-Native:** Includes [Copilot for YAML generation and AI agents](/blogs/release-1-0) for autonomous orchestration with full auditability.
 
 **Best for:** Organizations seeking a unified, language-agnostic orchestration control plane across data, AI, and infrastructure, especially those with heterogeneous tech stacks, a need for fine-grained control, auditability, and modern GitOps practices. Kestra is ideal for breaking free from vendor lock-in and building future-proof automation.

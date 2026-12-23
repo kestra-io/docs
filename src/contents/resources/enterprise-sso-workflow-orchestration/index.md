@@ -45,7 +45,7 @@ In an [enterprise context](https://kestra.io/enterprise), where a mix of modern 
 
 A [workflow orchestration tool](https://kestra.io/resources/data/orchestrator) is a platform designed to automate, manage, and monitor complex sequences of tasks that span multiple systems. While a simple script can automate a single task, an orchestrator coordinates the end-to-end process, managing dependencies, handling errors, and ensuring that tasks execute in the correct order.
 
-The purpose of an [orchestrator](https://kestra.io/docs/why-kestra) extends far beyond SSO. It can manage data pipelines, infrastructure provisioning, CI/CD processes, and AI model training. By providing a central control plane, it brings reliability, visibility, and scalability to business-critical automations. Kestra, for instance, uses declarative [workflow components](https://kestra.io/docs/workflow-components) to define these processes as code, making them versionable, auditable, and easy to manage.
+The purpose of an [orchestrator](https://kestra.io/overview) extends far beyond SSO. It can manage data pipelines, infrastructure provisioning, CI/CD processes, and AI model training. By providing a central control plane, it brings reliability, visibility, and scalability to business-critical automations. Kestra, for instance, uses declarative [workflow components](https://kestra.io/docs/workflow-components) to define these processes as code, making them versionable, auditable, and easy to manage.
 
 ### What is the difference between workflow and orchestration?
 
@@ -54,7 +54,7 @@ The terms "workflow" and "orchestration" are often used interchangeably, but the
 *   **Workflow**: A workflow is a defined sequence of tasks designed to achieve a specific outcome. For example, a user onboarding workflow might include creating an account in Active Directory, assigning permissions in Salesforce, and adding the user to a Slack channel.
 *   **Orchestration**: Orchestration is the automated coordination of multiple, interconnected workflows. It's the "conductor" that ensures all the different "instruments" (workflows, systems, APIs) play together harmoniously. It manages dependencies between workflows, handles complex error recovery logic, and provides a unified view of the entire automated process.
 
-Effective [workflow management](https://kestra.io/resources/infrastructure/workflow-management) is about defining the steps, while orchestration is about making sure those steps execute reliably at scale across the entire enterprise.
+Effective [workflow management](https://kestra.io/resources/infrastructure/workflow-orchestration-tools) is about defining the steps, while orchestration is about making sure those steps execute reliably at scale across the entire enterprise.
 
 ## Key Benefits of Enterprise SSO Workflow Orchestration
 
@@ -76,7 +76,7 @@ An onboarding workflow can be triggered automatically from an HR system like Ser
 
 Manual user provisioning and de-provisioning are time-consuming and error-prone. Orchestration automates these repetitive tasks, freeing up IT and security teams to focus on more strategic initiatives. By defining access policies as code within an orchestration platform, enterprises can ensure that every user receives the correct permissions based on their role, and that these permissions are updated automatically as their role changes.
 
-This approach to [infrastructure automation](https://kestra.io/resources/infrastructure/automation) not only reduces the administrative burden but also helps [solve orchestration complexity](https://kestra.io/resources/infrastructure/orchestration-problems-complexity) by providing a single, auditable source of truth for access control logic.
+This approach to [infrastructure automation](https://kestra.io/resources/infrastructure/automation) not only reduces the administrative burden but also helps [solve orchestration complexity](https://kestra.io/resources/orchestration) by providing a single, auditable source of truth for access control logic.
 
 ## Implementing Enterprise SSO Workflow Orchestration
 
@@ -94,7 +94,7 @@ Three protocols form the backbone of modern SSO systems:
 
 Enterprises rarely have the luxury of a greenfield environment. SSO workflows must integrate with a mix of modern SaaS applications, legacy on-premise systems, and homegrown tools. A robust orchestration platform with a rich library of [plugins](https://kestra.io/plugins) and API-first design is essential for bridging these gaps.
 
-For example, an onboarding workflow might need to interact with an ITSM platform like [ServiceNow](https://kestra.io/orchestration/servicenow) to create a ticket, call a legacy system's API to create an account, and then use an AI service to determine the appropriate level of access based on the user's risk profile. Platforms that support [AI workflows](https://kestra.io/docs/ai-tools/ai-workflows) can enable these kinds of adaptive security measures.
+For example, an onboarding workflow might need to interact with an ITSM platform like [ServiceNow](https://kestra.io/orchestration/servicenow) to create a ticket, call a legacy system's API to create an account, and then use an AI service to determine the appropriate level of access based on the user's risk profile. Platforms that support [AI workflows](https://kestra.io/docs/ai-orchestration/ai-agents#call-an-llm-as-a-task) can enable these kinds of adaptive security measures.
 
 ## Choosing an Enterprise Orchestration Platform
 
@@ -116,7 +116,7 @@ When evaluating platforms, consider the following factors:
 *   **Declarative Approach**: Are workflows defined as code (e.g., YAML)? This enables GitOps practices, making your automation versionable, auditable, and collaborative.
 *   **AI Capabilities**: Does the platform support the integration of AI models for more intelligent and adaptive workflows?
 
-Comparing the [open-source and paid editions](https://kestra.io/docs/oss-vs-paid) can also reveal a vendor's commitment to both community and enterprise needs.
+Comparing the [open-source and paid editions](https://kestra.io/pricing) can also reveal a vendor's commitment to both community and enterprise needs.
 
 ### Exploring adaptive SSO workflows
 
@@ -153,7 +153,7 @@ This often requires a more sophisticated orchestration strategy to handle the di
 The future of identity management lies in more intelligent, proactive, and automated systems. Key trends include:
 *   **Zero Trust Architecture**: SSO is a key component of a Zero Trust model, where every access request is verified, regardless of its origin.
 *   **Continuous Authentication**: Instead of a one-time login, systems will continuously evaluate user behavior and risk factors to ensure the session remains secure.
-*   **AI-Driven Policy Enforcement**: [AI agents](https://kestra.io/docs/ai-tools/ai-agents) will not only detect anomalies but also autonomously create and enforce new security policies in response to emerging threats.
+*   **AI-Driven Policy Enforcement**: [AI agents](https://kestra.io/docs/ai-orchestration/ai-agents) will not only detect anomalies but also autonomously create and enforce new security policies in response to emerging threats.
 *   **Self-Healing Identity Workflows**: Orchestrated workflows will automatically detect and remediate issues like misconfigured permissions or orphaned accounts, further strengthening the security posture.
 
 The evolution towards [multi-agent collaboration](https://kestra.io/resources/ai/multi-agent-collaboration-evolving-orchestration) will make these sophisticated security automations more accessible and powerful, placing orchestration at the heart of the modern, secure enterprise.

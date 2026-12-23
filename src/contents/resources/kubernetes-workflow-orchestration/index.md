@@ -63,9 +63,9 @@ While Argo is Kubernetes-native, many general-purpose orchestrators can be deplo
 [AI and ML pipelines](https://kestra.io/resources/ai/ai-pipeline) have unique requirements, including GPU scheduling, data versioning, and model reproducibility. Several tools specialize in this domain on Kubernetes:
 - **KubeFlow**: A comprehensive ML platform for Kubernetes, offering components for the entire ML lifecycle.
 - **KubeRay**: Simplifies running Ray, a popular framework for distributed computing, on Kubernetes.
-- **Flyte**: An open-source, container-native workflow engine specifically designed for ML and data processing.
+- **[Flyte](/resources/ai/flyte-alternatives)**: An open-source, container-native workflow engine specifically designed for ML and data processing.
 
-The best AI orchestration tool depends on the specific need. While specialized tools are powerful, a universal orchestrator that can manage the entire [agentic orchestration](https://kestra.io/resources/ai/agentic-orchestration) lifecycle—from data ingestion to model training and deployment—is often more efficient. This is where platforms that support polyglot execution and integrate with various [AI agents](https://kestra.io/docs/ai-tools/ai-agents) and providers like [OpenAI](https://kestra.io/plugins/plugin-ai/provider/io.kestra.plugin.ai.provider.openai) can provide a significant advantage.
+The best AI orchestration tool depends on the specific need. While specialized tools are powerful, a universal orchestrator that can manage the entire [agentic orchestration](https://kestra.io/resources/ai/agentic-orchestration) lifecycle—from data ingestion to model training and deployment—is often more efficient. This is where platforms that support polyglot execution and integrate with various [AI agents](https://kestra.io/docs/ai-orchestration/ai-agents) and providers like [OpenAI](https://kestra.io/plugins/plugin-ai/provider/io.kestra.plugin.ai.provider.openai) can provide a significant advantage.
 
 ## How Kestra Unifies Kubernetes Workflow Orchestration
 
@@ -76,7 +76,7 @@ With Kestra, you can [orchestrate Kubernetes resources](https://kestra.io/orches
 Key features that set Kestra apart on Kubernetes include:
 - **Polyglot Execution**: Run tasks in any language—Python, Shell, SQL, Go, R—as first-class citizens. You are not forced to wrap every script in a Docker container or Python operator.
 - **Native Kubernetes Integration**: Use the [Kubernetes Task Runner](https://kestra.io/docs/how-to-guides/long-running-intensive-tasks) to execute tasks in isolated pods, inheriting the scalability and resilience of Kubernetes.
-- **Declarative and Low-Code**: Define all workflows in YAML. Kestra's UI provides a [visual flow editor](https://kestra.io/docs/no-code/no-code-flow-building) that simplifies development without abstracting away the power of code.
+- **Declarative and Low-Code**: Define all workflows in YAML. Kestra's UI provides a [visual flow editor](https://kestra.io/docs/ui/flows) that simplifies development without abstracting away the power of code.
 - **Event-Driven Architecture**: Use [triggers](https://kestra.io/docs/workflow-components/triggers) to start workflows based on Kubernetes events, API calls, messages, or schedules, enabling reactive and real-time automation.
 
 Here is an example of a Kestra task that runs a command inside a dedicated Kubernetes pod:
@@ -110,7 +110,7 @@ Observability is also critical. Integrating with tools like Prometheus and OpenT
 
 ### Integrating with External Systems and Visual Builders
 
-Workflows rarely exist in isolation. A powerful orchestration engine must connect to a wide range of external systems, including databases, APIs, and cloud services. Kestra’s extensive library of over [1,400 plugins](https://kestra.io/plugins) enables seamless integration across your entire stack.
+Workflows rarely exist in isolation. A powerful orchestration engine must connect to a wide range of external systems, including databases, APIs, and cloud services. Kestra’s extensive library of [{totalPlugins}+ plugins](https://kestra.io/plugins) enables seamless integration across your entire stack.
 
 While YAML is the source of truth, visual workflow builders can accelerate development and empower less technical users. These tools help automate tasks without requiring deep Kubernetes expertise. It's also important to distinguish between different cloud-native orchestrators. For example, Amazon ECS is a powerful container orchestrator, but it is proprietary and designed for the AWS ecosystem, unlike Kubernetes, which is open and multi-cloud.
 

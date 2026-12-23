@@ -94,7 +94,7 @@ triggers:
     # Other Debezium connector properties here
 ```
 
-Companies like [Leroy Merlin France](/customers/leroy-merlin-france) have used Kestra to build a Data Mesh at scale, increasing data production by 900%, while [JPMorgan Chase](/customers/jpmorgan-chase) orchestrates complex cybersecurity analytics workflows processing billions of rows. Kestra's strength lies in its ability to provide a single, unified platform for all your [data orchestration](/data) needs.
+Companies like [Leroy Merlin France](/stories/leroy-merlin-france) have used Kestra to build a Data Mesh at scale, increasing data production by 900%, while [JPMorgan Chase](/stories/jpmorgan-chase) orchestrates complex cybersecurity analytics workflows processing billions of rows. Kestra's strength lies in its ability to provide a single, unified platform for all your [data orchestration](/data) needs.
 
 **Best for:** Teams seeking a flexible, event-driven orchestrator to manage CDC alongside other data, infra, and AI workflows, simplifying operations and enabling a Kafka-less approach when desired.
 
@@ -108,7 +108,7 @@ Unlike Debezium, which is a specialized CDC engine, Airbyte is a complete ELT to
 
 ### 3. Maxwell's Daemon: Lightweight MySQL CDC
 
-Maxwell's Daemon is an open-source CDC application specifically for MySQL and its variants (MariaDB, Aurora). It reads MySQL binlogs, transforms row changes into JSON, and pushes them to various targets, including Kafka, Kinesis, Google Cloud Pub/Sub, or standard output.
+Maxwell's Daemon is an open-source CDC application specifically for MySQL and its variants (MariaDB, Aurora). It reads MySQL binlogs, transforms row changes into JSON, and pushes them to various targets, including Kafka, [Kinesis](/resources/data/kinesis-vs-kafka), Google Cloud Pub/Sub, or standard output.
 
 Its key advantage over Debezium is its simplicity and lightweight nature. It runs as a single process and is significantly easier to configure and operate for MySQL-only environments. If your entire data ecosystem is built on MySQL and you need a straightforward, no-frills CDC tool, Maxwell is a strong contender.
 
@@ -134,15 +134,15 @@ As a fully managed service, Integrate.io handles all the underlying infrastructu
 
 For large enterprises with complex, heterogeneous environments and strict requirements for security, governance, and support, established commercial platforms are often the preferred choice.
 
-*   **Qlik Replicate (formerly Attunity):** A leader in enterprise data replication, Qlik provides high-performance, real-time CDC across a wide range of databases, mainframes, and SaaS applications.
-*   **Talend:** A comprehensive data integration suite that includes CDC as part of its broader capabilities, which also cover data quality, master data management, and an enterprise service bus.
+*   **[Qlik](/resources/data/qlik-alternatives) Replicate (formerly Attunity):** A leader in enterprise data replication, Qlik provides high-performance, real-time CDC across a wide range of databases, mainframes, and SaaS applications.
+*   **[Talend](/resources/data/talend-alternatives):** A comprehensive data integration suite that includes CDC as part of its broader capabilities, which also cover data quality, master data management, and an enterprise service bus.
 *   **Oracle GoldenGate:** A premium, high-performance solution for real-time data integration and replication, especially powerful within Oracle ecosystems but also supporting heterogeneous environments.
 
 These tools come with a significant price tag but offer proven reliability, extensive features, and dedicated enterprise support.
 
 **Best for:** Large enterprises with complex, mission-critical data environments requiring robust, proven, and often proprietary CDC and data integration capabilities.
 
-### 7. Estuary Flow (formerly OLake): Real-time Data Integration Platform
+### 7. Estuary Flow: Real-time Data Integration Platform
 
 Estuary Flow is a fully managed, real-time data integration platform built around CDC. It aims to provide a unified solution for capturing, transforming, and delivering data with strong guarantees of correctness and consistency.
 
@@ -158,6 +158,14 @@ A common pattern is to have Debezium publish changes to Kafka, and then have NiF
 
 **Best for:** Organizations with complex data routing, transformation, and governance needs for their CDC-derived data streams.
 
+### 9. OLake: Kafka-less CDC into Apache Iceberg
+
+[OLake](https://github.com/datazip-inc/olake-go) is an open-source (Apache 2.0) ingestion engine written in Go that replicates databases straight into Apache Iceberg or Parquet on object storage. It supports full loads and log-based CDC for PostgreSQL, MySQL, MongoDB and SQL Server, plus Oracle, DB2, Kafka and S3 sources, and writes through Glue, Hive, JDBC or REST catalogs such as Polaris, Nessie, Unity and Lakekeeper.
+
+Unlike a Debezium-based stack, OLake needs no Kafka, Kafka Connect, Spark or Flink: one process captures changes and commits them as Iceberg snapshots with automatic schema evolution and exactly-once delivery. It ships with a web UI and CLI, and runs on Docker Compose, Kubernetes (Helm) or Airflow, so it fits naturally into an orchestrated pipeline.
+
+**Best for:** Teams building an open lakehouse who want database CDC landing directly in Iceberg tables without operating Kafka.
+
 ## Comparison Table: Debezium Alternatives at a Glance
 
 | Tool | License | Deployment | Primary Use Case | Kafka Dependency | Best For |
@@ -170,6 +178,7 @@ A common pattern is to have Debezium publish changes to Kafka, and then have NiF
 | **Qlik/Talend/GoldenGate** | Commercial | Self-hosted, Cloud | Enterprise Data Integration | Varies | Large enterprises with complex, mission-critical requirements. |
 | **Estuary Flow** | Commercial | Cloud | Managed Real-time Pipelines | No | End-to-end managed CDC with strong consistency guarantees. |
 | **Apache NiFi** | Apache 2.0 | Self-hosted | Dataflow Management | No (but often used with it) | Complex data routing and processing of CDC streams. |
+| **OLake** | Apache 2.0 | Self-hosted | CDC into Apache Iceberg | No | Database CDC landing directly in Iceberg tables without Kafka. |
 
 ## How to Choose the Right Debezium Alternative for Your Stack
 

@@ -23,7 +23,7 @@ hub: data
 
 Dagster has emerged as a powerful orchestrator for data teams embracing software engineering principles. Its unique asset-centric view provides strong lineage and observability, making it a favorite among analytics engineers. Yet, as data stacks grow more complex and teams become more polyglot, many organizations find themselves exploring alternatives that offer broader language support, simplified operational models, or extended capabilities beyond purely data-focused workflows. The increasing demand for a unified control plane across data, AI, and infrastructure further drives this search.
 
-The leading alternatives to Dagster in 2026 include Kestra, Apache Airflow, Prefect, Mage, and more lightweight options like Luigi and Metaflow. Each offers a distinct approach to [data orchestration](https://kestra.io/resources/data/data-orchestration), from polyglot declarative workflows to Python-native pipeline management, catering to different team structures and scalability needs. This guide evaluates these top alternatives, focusing on their core strengths, potential trade-offs, and ideal use cases to help you identify the best fit for your modern data stack.
+The leading alternatives to Dagster in 2026 include Kestra, Apache Airflow, Prefect, [Mage](/resources/data/mage-alternatives), and more lightweight options like [Luigi](/resources/data/luigi-alternatives) and Metaflow. Each offers a distinct approach to [data orchestration](https://kestra.io/resources/data/data-orchestration), from polyglot declarative workflows to Python-native pipeline management, catering to different team structures and scalability needs. This guide evaluates these top alternatives, focusing on their core strengths, potential trade-offs, and ideal use cases to help you identify the best fit for your modern data stack.
 
 ## Why Look for an Alternative to Dagster?
 
@@ -42,7 +42,7 @@ We evaluated each alternative on several key criteria: deployment model (self-ho
 
 ### 1. Kestra: Unifying Workflows Across Domains
 
-Kestra stands out as an open-source, declarative orchestration platform designed to unify data, AI, infrastructure, and business workflows under a single control plane. Workflows are defined in YAML, enabling GitOps practices for all automation. Its JVM-based engine supports polyglot task execution, allowing teams to run Python, SQL, Shell, Go, R, and more as first-class citizens. Kestra's event-driven architecture and extensive plugin ecosystem simplify complex integrations and reduce operational overhead. This versatility is demonstrated in use cases like [Apple's ML team orchestrating large-scale data pipelines](/customers/apple).
+Kestra stands out as an open-source, declarative orchestration platform designed to unify data, AI, infrastructure, and business workflows under a single control plane. Workflows are defined in YAML, enabling GitOps practices for all automation. Its JVM-based engine supports polyglot task execution, allowing teams to run Python, SQL, Shell, Go, R, and more as first-class citizens. Kestra's event-driven architecture and extensive plugin ecosystem simplify complex integrations and reduce operational overhead. This versatility is demonstrated in use cases like [Apple's ML team orchestrating large-scale data pipelines](/stories/apple).
 
 *   **Best for:** Organizations seeking a versatile, language-agnostic orchestrator for cross-domain automation with a strong emphasis on declarative configuration and GitOps.
 
@@ -114,5 +114,3 @@ Kestra is a strong open-source alternative to Dagster, offering a declarative, e
 ## Conclusion
 
 Choosing the right data orchestrator is a critical decision that impacts team productivity, operational efficiency, and scalability. While Dagster offers a powerful, asset-centric model for Python-heavy data teams, the market provides a rich array of [alternatives](/vs). From Kestra's unified, polyglot, and declarative approach to Airflow's vast ecosystem or Prefect's modern Pythonic experience, the ideal tool aligns with your specific technical stack, team composition, and long-term automation strategy. Evaluating these options against your core requirements will ensure you select a platform that not only solves today's challenges but also scales with your evolving needs.
-
-Ready to simplify your data, AI, and infrastructure workflows with a single, declarative platform? [Book a demo](/demo) to see Kestra in action.

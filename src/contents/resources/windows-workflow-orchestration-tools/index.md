@@ -29,7 +29,7 @@ This guide explores the landscape of Windows workflow orchestration, from defini
 
 ## What is Windows Workflow Orchestration?
 
-Windows workflow orchestration is the process of automating, managing, and coordinating multi-step tasks and processes within a Windows environment. It goes beyond simple task scheduling by handling complex dependencies, managing error conditions, and providing a centralized platform for visibility and control. Instead of relying on a patchwork of PowerShell scripts, batch files, and the Windows Task Scheduler, orchestration provides a structured framework to define, execute, and monitor end-to-end [workflows](https://kestra.io/docs/workflow-components/flow).
+Windows workflow orchestration is the process of automating, managing, and coordinating multi-step tasks and processes within a Windows environment. It goes beyond simple task scheduling by handling complex dependencies, managing error conditions, and providing a centralized platform for visibility and control. Instead of relying on a patchwork of [PowerShell](/resources/infrastructure/powershell-automation-alternatives) scripts, batch files, and the Windows Task Scheduler, orchestration provides a structured framework to define, execute, and monitor end-to-end [workflows](https://kestra.io/docs/workflow-components/flow).
 
 In a Windows context, this means seamlessly connecting actions across various systems, such as:
 - Executing a PowerShell script to configure a server.
@@ -82,7 +82,7 @@ These platforms are strong choices for their intended use cases but may not prov
 
 Windmill is an open-source platform designed for developers to build internal tools and scripts. It has excellent support for Python, TypeScript, and Go, and can run on Windows. Its strength lies in turning scripts into manageable applications and workflows quickly.
 
-However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](https://kestra.io/features/declarative-data-orchestration) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/docs/why-kestra).
+However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](/blogs/yaml-vs-python-workflow) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/overview).
 
 ## Benefits of Implementing Workflow Orchestration in Windows
 
@@ -102,17 +102,17 @@ Selecting the right tool requires evaluating several factors specific to the Win
 3.  **Declarative vs. Imperative:** A [declarative approach](https://kestra.io/features) (e.g., YAML) defines the "what," not the "how," making workflows easier to read, maintain, and version control compared to imperative scripts.
 4.  **Scalability and Architecture:** How does the tool scale? Can you add more workers to handle increased load? Understand the underlying [architecture](https://kestra.io/docs/architecture) to ensure it can grow with your needs.
 5.  **Extensibility:** Does it have a rich ecosystem of plugins for the tools you already use, such as SQL Server, Azure services, Active Directory, and more?
-6.  **AI and Modern Features:** Look for forward-looking capabilities. For instance, Kestra’s [AI agents](https://kestra.io/docs/ai-tools/ai-agents) can autonomously manage and execute workflows, bringing a new level of automation.
-7.  **Total Cost of Ownership:** Consider both licensing costs and the operational overhead. An open-source solution might have no upfront cost but requires management, while enterprise or cloud editions offer support and managed services. Compare the different [deployment models](https://kestra.io/docs/oss-vs-paid) and [pricing](https://kestra.io/pricing) to find the best fit.
+6.  **AI and Modern Features:** Look for forward-looking capabilities. For instance, Kestra’s [AI agents](https://kestra.io/docs/ai-orchestration/ai-agents) can autonomously manage and execute workflows, bringing a new level of automation.
+7.  **Total Cost of Ownership:** Consider both licensing costs and the operational overhead. An open-source solution might have no upfront cost but requires management, while enterprise or cloud editions offer support and managed services. Compare the different [deployment models](https://kestra.io/pricing) and [pricing](https://kestra.io/pricing) to find the best fit.
 
 ## How Workflow Orchestration Impacts Data Engineering on Windows
 
 Many data engineering tools and practices originated in the Linux world, but a significant number of organizations run their data workloads on or in conjunction with Windows systems. An orchestrator that bridges this gap is essential.
 
-For data teams, this means you can orchestrate complex [data pipelines](https://kestra.io/docs/use-cases/data-pipelines) that interact with Windows-based sources or destinations. For example, a workflow could:
+For data teams, this means you can orchestrate complex [data pipelines](https://kestra.io/data) that interact with Windows-based sources or destinations. For example, a workflow could:
 1.  Use a PowerShell script to pull a daily file from a legacy Windows application's network share.
 2.  Load that data into a SQL Server database.
-3.  Trigger a [dbt](https://kestra.io/docs/use-cases/dbt) transformation job (running via a [Python workflow](https://kestra.io/docs/use-cases/python-workflows)) to clean and model the data.
+3.  Trigger a [dbt](https://kestra.io/docs/how-to-guides/dbt) transformation job (running via a [Python workflow](https://kestra.io/docs/how-to-guides/python)) to clean and model the data.
 4.  Push the transformed data to a BI tool or another system.
 
 With a polyglot orchestrator like Kestra, these steps can be defined in a single, unified workflow, with dependencies and error handling managed automatically. This eliminates the need for complex, multi-platform scripting and provides data engineers with a reliable way to manage their pipelines, even in a Windows-heavy environment.
@@ -122,12 +122,10 @@ With a polyglot orchestrator like Kestra, these steps can be defined in a single
 - **Automated Patch Management:** Create a workflow that uses PowerShell to check for, download, and apply Windows updates across a fleet of servers on a schedule, with built-in checks and reporting to Slack. See how to implement [automated patch management](https://kestra.io/resources/infrastructure/patch-management-automation).
 - **IT Operations and Active Directory:** Automate user onboarding by creating a workflow that receives input from an HR system, then uses PowerShell tasks to create an Active Directory account, set permissions, and provision a mailbox.
 - **SQL Server Data Pipelines:** Orchestrate nightly ETL jobs that extract data from production applications, load it into a [Microsoft SQL Server](https://kestra.io/plugins/plugin-jdbc-sqlserver) data warehouse, and trigger data model transformations.
-- **Hybrid Infrastructure Management:** Use Kestra to manage both on-premise Windows servers and cloud resources. For example, a workflow could provision a new VM on-prem, configure it using [Ansible](https://kestra.io/orchestration/ansible), and then update DNS records in a cloud provider. You can even [detect configuration drift](https://kestra.io/blueprints/ansible-config-drift) automatically.
+- **Hybrid Infrastructure Management:** Use Kestra to manage both on-premise Windows servers and cloud resources. For example, a workflow could provision a new VM on-prem, configure it using [Ansible](https://kestra.io/orchestration/ansible), and then update DNS records in a cloud provider. You can even [detect configuration drift](https://kestra.io/blueprints/ansible-config-drift) automatically. On-premises Windows estates frequently run these workloads on failover clusters; see [Windows cluster](/resources/infrastructure/windows-cluster) for how they are built and managed.
 
 ## Conclusion: Modernizing Windows Workflows with Kestra
 
 Windows workflow orchestration no longer needs to be a compromise between legacy tools and Linux-first platforms. A modern, declarative orchestrator like Kestra provides a unified control plane that embraces the Windows ecosystem while offering the flexibility, scalability, and developer-friendly experience that today's engineering teams demand.
 
 By moving from fragmented scripts to version-controlled, auditable YAML workflows, organizations can enhance reliability, improve efficiency, and empower their teams to build robust automation across IT, data, and business domains.
-
-Ready to see how Kestra can transform your Windows workflows? [Get started](https://kestra.io/get-started) today and explore a better way to orchestrate.

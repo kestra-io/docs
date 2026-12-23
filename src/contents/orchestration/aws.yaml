@@ -4,6 +4,7 @@ description: "Trigger S3, Lambda, Glue, EMR, DynamoDB, Athena from one flow. Nat
 tool:
   name: "AWS"
   pluginClass: "io.kestra.plugin.aws.cli.AwsCLI"
+  category: "Cloud"
   color: "#FF9900"
 
 hero:
@@ -180,27 +181,23 @@ useCases:
 quotes:
   - quote: "Kestra was the only tool that combined true multi-tenant isolation, metadata-driven orchestration, and easy integration with our existing AWS and Databricks environments. It provided the foundation we needed to scale confidently."
     author: "Director of Engineering, Acxiom"
-    storyLink: "/customers/acxiom"
+    storyLink: "/stories/acxiom"
 
 blueprints:
   title: "Blueprints for AWS orchestration."
-  lead: "One blueprint per use case above. Copy the YAML, set your AWS credentials in Kestra secrets, point at your resources, ship it."
   items:
     - name: "S3 file landed, fan out by prefix"
       blueprintId: "aws-s3-fanout"
       title: "Route incoming S3 objects to dbt or Lambda based on prefix"
       description: "s3.Trigger polls the bucket. An If task routes /raw/orders/ to dbt build and /raw/clicks/ to a Lambda. Both paths publish to SNS on completion and notify Slack."
-      href: "/blueprints?tags=Infrastructure"
     - name: "EMR Serverless backlog autoscale"
       blueprintId: "aws-emr-serverless-spark"
       title: "Watch SQS depth on a schedule, spin Spark only when needed"
       description: "Every 5 minutes, the flow reads SQS queue depth via CloudWatch. If above threshold, it starts an EMR Serverless Spark job and polls until SUCCEEDED. Below threshold, the flow exits. No idle compute on quiet weekends."
-      href: "/blueprints?tags=Infrastructure"
     - name: "Glue ETL, Athena validation, DynamoDB write"
       blueprintId: "aws-glue-athena-dynamodb"
       title: "Daily pipeline across three AWS services in one execution"
       description: "Starts a Glue job, polls until SUCCEEDED, runs an Athena validation query, gates a DynamoDB write on the row count. Failed validation pages on-call instead of writing bad data."
-      href: "/blueprints?tags=Infrastructure"
 comparison:
   title: "Kestra vs AWS orchestration alternatives"
   subtitle: "Kestra wraps the AWS API with first-class tasks across 46 services. The competitors below are the AWS-native ways teams glue services together today, each with strengths and trade-offs."
@@ -261,7 +258,7 @@ comparison:
         - "AWS-managed only"
         - "Self-hosted"
     - feature: "Vendor lock-in"
-      kestra: "✓ AWS plugin is one of 1300+; portable orchestration"
+      kestra: "✓ AWS plugin is one of {totalPlugins}+; portable orchestration"
       values:
         - "Step Functions ASL is AWS-only"
         - "EventBridge rules are AWS-only"
@@ -277,7 +274,7 @@ postCompareCta:
 
 faq:
   - question: "Does Kestra replace Step Functions?"
-    answer: "Step Functions is great for AWS-native state machines that live entirely inside AWS, especially with deep integration into Lambda and Map states for parallel processing. Kestra is a general-purpose orchestrator that calls the AWS API as one of 1400+ plugins. Use Step Functions when every step is AWS and you want the ASL state machine. Use Kestra when the flow spans AWS plus non-AWS tools (dbt, Snowflake, Slack, GitHub, ServiceNow), needs approval gates from your team UI, and benefits from portable YAML over AWS-only ASL."
+    answer: "Step Functions is great for AWS-native state machines that live entirely inside AWS, especially with deep integration into Lambda and Map states for parallel processing. Kestra is a general-purpose orchestrator that calls the AWS API as one of {totalPlugins}+ plugins. Use Step Functions when every step is AWS and you want the ASL state machine. Use Kestra when the flow spans AWS plus non-AWS tools (dbt, Snowflake, Slack, GitHub, ServiceNow), needs approval gates from your team UI, and benefits from portable YAML over AWS-only ASL."
   - question: "How does Kestra authenticate to AWS?"
     answer: "Standard AWS auth chain. Static credentials (accessKeyId, secretAccessKey) for local dev. Instance role for Kestra workers running on EC2 or ECS. IRSA (IAM Roles for Service Accounts) when Kestra runs on EKS. For cross-account ops, every task accepts stsRoleArn, stsRoleSessionName, and stsRoleExternalId to assume a role per task. Secrets go through Kestra's secrets backend; nothing AWS-credential-shaped lives in flow YAML."
   - question: "How does the S3 trigger handle high-throughput buckets?"
@@ -299,7 +296,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates AWS, Kubernetes, Terraform, Cloudflare, and the rest of the stack in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Run AWS workloads alongside Kubernetes and GitHub Actions"
       description: "The common pattern: GitHub Actions builds and pushes to ECR, Kestra dispatches an EMR Serverless job from the new image, results land in DynamoDB. One execution across three platforms."

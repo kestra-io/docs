@@ -47,7 +47,7 @@ A well-designed approval process consists of several distinct components that wo
 *   **Notifications:** Automated alerts that inform stakeholders of pending requests, decisions, and status changes. This eliminates the need for manual follow-ups.
 *   **Audit Trail:** A complete, unchangeable record of every action taken within the workflow, including who submitted the request, who approved or rejected it, when they did so, and any comments they provided. This is crucial for compliance and accountability.
 
-For a deeper dive into how these components come together, you can explore guides on how to [automate manual approval processes](/docs/use-cases/approval-processes).
+For a deeper dive into how these components come together, you can explore guides on how to [automate manual approval processes](/docs/workflow-components/approvals).
 
 ## Types of Approval Flows for Every Scenario
 
@@ -194,11 +194,11 @@ Approval workflows are applicable across virtually every department in an organi
 *   **Data and Analytics:** Before promoting a dbt model to production, an approval gate can ensure a senior engineer has reviewed the code and its impact, as shown in this [dbt Core approval blueprint](/blueprints/dbt-core-approval-gate).
 
 ## Related concepts
-*   [Workflow Governance: Manage & Automate Operations](/resources/infrastructure/workflow-governance)
+*   [Workflow Governance: Manage & Automate Operations](/resources/ai/ai-governance-workflows)
 *   [RBAC Workflow Orchestration: Secure Access with Kestra](/resources/infrastructure/rbac-workflow-orchestration)
 *   [Human-in-the-Loop (HITL) Orchestration Explained](/resources/ai/human-in-the-loop-orchestration)
 *   [Kestra Blueprints for Approval Workflows](/blueprints)
 *   [Introducing Apps: Custom UIs for Kestra Workflows](/blogs/introducing-apps)
-*   [Automate Manual Approval Processes](/docs/use-cases/approval-processes)
+*   [Automate Manual Approval Processes](/docs/workflow-components/approvals)
 
 Ready to automate your approval processes? Explore Kestra's capabilities and blueprints.

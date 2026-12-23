@@ -121,7 +121,7 @@ Developing a Multi-Agent System involves more than just writing code for individ
 
 Several frameworks have emerged to simplify the creation of MAS by providing pre-built components for agent communication, behavior modeling, and interaction protocols.
 
-*   **LangChain & CrewAI:** These are popular in the LLM space for creating agentic applications. While not strictly traditional MAS frameworks, they provide powerful primitives for defining agents with specific roles, tools, and goals. They excel at structuring collaborative tasks for small teams of LLM-based agents.
+*   **[LangChain](/resources/ai/langchain-alternatives) & CrewAI:** These are popular in the LLM space for creating agentic applications. While not strictly traditional MAS frameworks, they provide powerful primitives for defining agents with specific roles, tools, and goals. They excel at structuring collaborative tasks for small teams of LLM-based agents.
 *   **Google Agent Development Kit (ADK):** This is a more complete toolkit for building distributed multi-agent systems, focusing on production readiness. It provides a protocol (A2A) and infrastructure for creating scalable and interoperable agent networks.
 *   **JADE (Java Agent DEvelopment Framework):** A long-standing, mature framework that implements the FIPA specifications for agent interoperability. It's a powerful choice for building complex, standards-compliant MAS.
 
@@ -156,7 +156,7 @@ This has several advantages for MAS:
 *   **Auditability:** The YAML definition provides a clear, auditable record of how the system is designed to work. Every execution is logged, providing a complete history for compliance and debugging.
 *   **Separation of Concerns:** The orchestration logic (in YAML) is decoupled from the agent's internal implementation (in Python, Java, etc.). This allows different teams to work on agents and workflows independently.
 
-You can learn more about how Kestra enables [autonomous orchestration with AI Agents in the documentation](/docs/ai-tools/ai-agents).
+You can learn more about how Kestra enables [autonomous orchestration with AI Agents in the documentation](/docs/ai-orchestration/ai-agents).
 
 ### Integrating diverse AI agents and tools within a unified platform
 
@@ -166,7 +166,7 @@ An agent written in Python can be a task in a Kestra flow, followed by a task th
 
 ### Human-in-the-loop and auditability for agentic workflows
 
-Full autonomy can be risky in business-critical processes. Kestra has built-in support for human-in-the-loop workflows. You can insert approval steps at critical junctures in a multi-agent process, where the system pauses and waits for a human to review the agents' proposed actions before proceeding. This provides an important safety layer, enabling [dynamic multi-agent workflows with explicit human approval gates](/blogs/context-engineering-plugins-squad). Combined with detailed audit logs, this ensures that even the most complex autonomous systems remain under human oversight and control.
+Full autonomy can be risky in business-critical processes. Kestra has built-in support for human-in-the-loop workflows. You can insert approval steps at critical junctures in a multi-agent process, where the system pauses and waits for a human to review the agents' proposed actions before proceeding. This provides an important safety layer, enabling [dynamic multi-agent workflows with explicit human approval gates](/blogs/context-engineering-plugins-squad). Combined with detailed audit logs, this ensures that even the most complex autonomous systems remain under human oversight and control. Coding agents are where these gates matter most, since their output lands directly in a repository — see [Claude Code agents](/resources/ai/claude-code-agents).
 
 ## Advantages and Challenges of Multi-Agent Systems
 
@@ -183,7 +183,7 @@ Implementing a Multi-Agent System offers significant benefits, particularly for 
 
 Despite the advantages, building and deploying MAS is not without its difficulties.
 
-*   **Coordination Overhead:** Designing effective and efficient communication and coordination protocols can be extremely complex. Poorly designed interactions can lead to system-wide deadlocks, conflicts, or inefficient resource usage. The need to manage these interactions is one of the core [orchestration problems that platforms aim to solve](/resources/infrastructure/orchestration-problems-complexity).
+*   **Coordination Overhead:** Designing effective and efficient communication and coordination protocols can be extremely complex. Poorly designed interactions can lead to system-wide deadlocks, conflicts, or inefficient resource usage. The need to manage these interactions is one of the core [orchestration problems that platforms aim to solve](/resources/orchestration).
 *   **Security:** In open systems where agents may be owned by different entities, security is a major concern. Malicious agents could disrupt the system, provide false information, or attempt to exploit other agents.
 *   **Emergent Behavior:** The global behavior of a MAS can be difficult to predict from the rules of its individual agents. While this can lead to innovative solutions, it can also result in unexpected and undesirable outcomes that are hard to debug.
 *   **Ethical Considerations:** As agents become more autonomous, questions of accountability and responsibility arise. Who is responsible if a MAS makes a harmful decision? How can we ensure that agents act in accordance with ethical principles and avoid bias?

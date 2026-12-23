@@ -2,11 +2,18 @@
     <div class="cards">
         <a :href="blog.path" :target="target">
             <div class="img-container">
-                <img :src="blog.image" :alt="blog.title" width="1600" height="900" />
+                <img
+                    :src="blog.image"
+                    :alt="blog.title"
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                />
             </div>
             <div class="content">
                 <small class="meta">
-                    {{ blog.category }} • {{ formatDate(blog.date) }} • {{ authorName }}
+                    {{ meta }}
                 </small>
                 <h6 class="title">{{ blog.title }}</h6>
             </div>
@@ -34,6 +41,12 @@
             year: "numeric",
         }).format(new Date(date)).replace(",", "")
     }
+
+    const meta = computed(() =>
+        [props.blog.category, formatDate(props.blog.date), authorName.value]
+            .filter(Boolean)
+            .join(" • "),
+    )
 </script>
 
 <style lang="scss" scoped>

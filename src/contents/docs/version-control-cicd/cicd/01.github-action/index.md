@@ -16,7 +16,7 @@ Kestra provides three official [GitHub Actions](https://github.com/features/acti
 - **Deploy your flows**
 - **Deploy namespace files**
 
-To use these Actions, your Kestra instance must be reachable by the GitHub Actions runner—either publicly or via a self-hosted runner. If you need to validate flows offline — without connecting to a running Kestra instance — use the legacy marketplace action instead: [kestra-validate-action](https://github.com/marketplace/actions/kestra-validate-action).
+To use these Actions, your Kestra instance must be reachable by the GitHub Actions runner, either publicly or through a self-hosted runner.
 
 :::alert{type="info"}
 For flows managed through CI/CD, add the [`system.readOnly`](../../../06.concepts/system-labels/index.md#systemreadonly) label set to `"true"` so the UI editor is disabled and production configurations stay immutable. This is especially recommended for critical production flows:
@@ -35,9 +35,9 @@ labels:
 
 Kestra provides these three Actions for CI/CD pipelines:
 
-- [`kestra-io/github-actions/validate-flows`](https://github.com/kestra-io/github-actions/tree/main/validate-flows): Validate a folder of flows before deployment.
-- [`kestra-io/github-actions/deploy-flows`](https://github.com/kestra-io/github-actions/tree/main/deploy-flows): Deploy a folder of flows to your Kestra server.
-- [`kestra-io/github-actions/deploy-namespace-files`](https://github.com/kestra-io/github-actions/tree/main/deploy-namespace-files): Deploy namespace files to your Kestra server.
+- [`kestra-io/validate-flows-action-v2`](https://github.com/kestra-io/validate-flows-action-v2): Validate a folder of flows before deployment.
+- [`kestra-io/deploy-flows-action-v2`](https://github.com/kestra-io/deploy-flows-action-v2): Deploy a folder of flows to your Kestra server.
+- [`kestra-io/deploy-namespace-files-action`](https://github.com/kestra-io/deploy-namespace-files-action): Deploy namespace files to your Kestra server.
 
 ---
 
@@ -49,12 +49,13 @@ Kestra provides these three Actions for CI/CD pipelines:
 |-------------|----------|----------|-------------|
 | `directory` | ❌       | `'./'`   | Folder containing your flows (YAMLs). |
 | `server`    | ✅       | —        | URL of your Kestra server. |
-| `apiToken`  | ❌       | —        | API Token for authentication (Enterprise Edition only). |
+| `apiToken`  | ❌       | —        | API Token for authentication (EE and Cloud only). |
 | `user`      | ❌       | —        | Basic auth username. |
 | `password`  | ❌       | —        | Basic auth password. |
-| `tenant`    | ✅       | `"main"` | Tenant identifier (Enterprise Edition only, for multi-tenancy). |
+| `tenant`    | ✅       | `"main"` | Tenant identifier (EE and Cloud only, for multi-tenancy). |
+| `kestractlVersion` | ❌ | `latest` | Version of [`kestractl`](../../../kestra-cli/kestractl/index.md) that the action installs. |
 
-[(See action.yml)](https://github.com/kestra-io/github-actions/blob/main/validate-flows/action.yml)
+[(See action.yml)](https://github.com/kestra-io/validate-flows-action-v2/blob/main/action.yml)
 
 ---
 
@@ -66,12 +67,13 @@ Kestra provides these three Actions for CI/CD pipelines:
 | `namespace` | ❌       | —        | Namespace to deploy flows to (optional). If omitted, each flow uses the namespace defined in its YAML. |
 | `override`  | ❌       | `'false'`| If `true`, override existing flows. |
 | `server`    | ✅       | —        | URL of your Kestra server. |
-| `apiToken`  | ❌       | —        | API Token for authentication (EE only). |
+| `apiToken`  | ❌       | —        | API Token for authentication (EE and Cloud only). |
 | `user`      | ❌       | —        | Basic auth username. |
 | `password`  | ❌       | —        | Basic auth password. |
-| `tenant`    | ✅       | `"main"` | Tenant identifier (Enterprise Edition only, for multi-tenancy). |
+| `tenant`    | ✅       | `"main"` | Tenant identifier (EE and Cloud only, for multi-tenancy). |
+| `kestractlVersion` | ❌ | `latest` | Version of [`kestractl`](../../../kestra-cli/kestractl/index.md) that the action installs. |
 
-[(See action.yml)](https://github.com/kestra-io/github-actions/blob/main/deploy-flows/action.yml)
+[(See action.yml)](https://github.com/kestra-io/deploy-flows-action-v2/blob/main/action.yml)
 
 ---
 
@@ -84,12 +86,13 @@ Kestra provides these three Actions for CI/CD pipelines:
 | `namespace`    | ✅       | —        | Namespace to deploy files to. |
 | `override`     | ❌       | `'false'`| If `true`, override existing files. |
 | `server`       | ✅       | —        | URL of your Kestra server. |
-| `apiToken`     | ❌       | —        | API Token for authentication (EE only). |
+| `apiToken`     | ❌       | —        | API Token for authentication (EE and Cloud only). |
 | `user`         | ❌       | —        | Basic auth username. |
 | `password`     | ❌       | —        | Basic auth password. |
-| `tenant`       | ✅       | `"main"` | Tenant identifier (Enterprise Edition only, for multi-tenancy). |
+| `tenant`       | ✅       | `"main"` | Tenant identifier (EE and Cloud only, for multi-tenancy). |
+| `kestractlVersion` | ❌ | `latest` | Version of [`kestractl`](../../../kestra-cli/kestractl/index.md) that the action installs. |
 
-[(See action.yml)](https://github.com/kestra-io/github-actions/blob/main/deploy-namespace-files/action.yml)
+[(See action.yml)](https://github.com/kestra-io/deploy-namespace-files-action/blob/main/action.yml)
 
 ---
 
@@ -108,7 +111,7 @@ jobs:
       - name: Checkout repository content
         uses: actions/checkout@v4
       - name: Validate flows
-        uses: kestra-io/github-actions/validate-flows@main
+        uses: kestra-io/validate-flows-action-v2@main
         with:
           directory: ./kestra/flows
           server: ${{ secrets.KESTRA_HOSTNAME }}
@@ -122,13 +125,13 @@ jobs:
       - name: Checkout repository content
         uses: actions/checkout@v4
       - name: Deploy product flows
-        uses: kestra-io/github-actions/deploy-flows@main
+        uses: kestra-io/deploy-flows-action-v2@main
         with:
           directory: ./kestra/flows/product
           namespace: product
           server: ${{ secrets.KESTRA_HOSTNAME }}
       - name: Deploy engineering flows
-        uses: kestra-io/github-actions/deploy-flows@main
+        uses: kestra-io/deploy-flows-action-v2@main
         with:
           directory: ./kestra/flows/engineering
           namespace: engineering
@@ -141,7 +144,7 @@ jobs:
       - name: Checkout repository content
         uses: actions/checkout@v4
       - name: Upload config YAML to engineering namespace
-        uses: kestra-io/github-actions/deploy-namespace-files@main
+        uses: kestra-io/deploy-namespace-files-action@main
         with:
           localPath: ./config/eng.yaml
           namespace: engineering
@@ -152,7 +155,7 @@ jobs:
 :::alert{type="info"}
 **Tips:**
 - Store your Kestra server credentials and tokens as GitHub Secrets for security.
-- All actions invoke the Kestra CLI via a managed binary—no manual CLI install needed.
+- Each action installs and runs [`kestractl`](../../../kestra-cli/kestractl/index.md), so you don't need to install a CLI yourself. Set `kestractlVersion` to pin the version it installs.
 
 - You can authenticate using either an **API token** (Enterprise Edition) or basic auth credentials (username and password):
 
@@ -188,7 +191,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/deploy-flows@main
+      - uses: kestra-io/deploy-flows-action-v2@main
         with:
           server: https://kafka-ee.preview.dev.kestra.io
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -200,7 +203,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/deploy-flows@main
+      - uses: kestra-io/deploy-flows-action-v2@main
         with:
           server: https://kafka-ee.preview.dev.kestra.io
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -222,7 +225,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/validate-flows@main
+      - uses: kestra-io/validate-flows-action-v2@main
         with:
           server: ${{ secrets.KESTRA_HOSTNAME }}
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -233,7 +236,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/validate-flows@main
+      - uses: kestra-io/validate-flows-action-v2@main
         with:
           server: ${{ secrets.KESTRA_HOSTNAME }}
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -249,7 +252,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/deploy-flows@main
+      - uses: kestra-io/deploy-flows-action-v2@main
         with:
           server: ${{ secrets.KESTRA_HOSTNAME }}
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -261,7 +264,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/deploy-flows@main
+      - uses: kestra-io/deploy-flows-action-v2@main
         with:
           server: ${{ secrets.KESTRA_HOSTNAME }}
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -279,7 +282,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/deploy-namespace-files@main
+      - uses: kestra-io/deploy-namespace-files-action@main
         with:
           server: ${{ secrets.KESTRA_HOSTNAME }}
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -293,7 +296,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/deploy-namespace-files@main
+      - uses: kestra-io/deploy-namespace-files-action@main
         with:
           server: ${{ secrets.KESTRA_HOSTNAME }}
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -307,7 +310,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: kestra-io/github-actions/deploy-namespace-files@main
+      - uses: kestra-io/deploy-namespace-files-action@main
         with:
           server: ${{ secrets.KESTRA_HOSTNAME }}
           apiToken: ${{ secrets.KESTRA_API_TOKEN }}
@@ -318,11 +321,20 @@ jobs:
           override: true
 ```
 
+## Block broken flows with a branch ruleset
+
+When the deploy workflow runs on every push to `main`, a broken flow merged into `main` goes straight to your Kestra instance. A [branch ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) on `main` makes the validate job a required gate.
+
+1. In your GitHub repository, open **Settings**, then **Rules** > **Rulesets**, and create a new branch ruleset targeting `main`.
+2. Enable **Require a pull request before merging** so no one commits directly to `main`.
+3. Enable **Require status checks to pass** and add the job that runs the Validate Flows Action.
+
+Every change now reaches `main` through a pull request, and the pull request can't merge until validation passes. For example, if a flow has incorrect indentation, the validate check fails and GitHub blocks the merge until the flow is fixed.
+
 ---
 
 ## Additional resources
 
-- [How-to Guide: GitHub Actions CI/CD](../../../15.how-to-guides/github-actions/index.md) — More examples and advanced workflows.
-- [Kestra Validate Flows Action](https://github.com/kestra-io/github-actions/tree/main/validate-flows)
-- [Kestra Deploy Flows Action](https://github.com/kestra-io/github-actions/tree/main/deploy-flows)
-- [Kestra Deploy Namespace Files Action](https://github.com/kestra-io/github-actions/tree/main/deploy-namespace-files)
+- [Kestra Validate Flows Action](https://github.com/kestra-io/validate-flows-action-v2)
+- [Kestra Deploy Flows Action](https://github.com/kestra-io/deploy-flows-action-v2)
+- [Kestra Deploy Namespace Files Action](https://github.com/kestra-io/deploy-namespace-files-action)

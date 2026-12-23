@@ -13,6 +13,7 @@
                 :edit-url="editUrl"
                 :stem="stem"
                 :extension="extension"
+                :exclude-actions="excludeActions"
             />
 
             <template v-if="links?.length" class="bd-contents-list">
@@ -20,8 +21,6 @@
                     class="btn toc-toggle d-lg-none"
                     :class="{ collapsed: !tableOfContentsExpanded }"
                     type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#tocContents"
                     :aria-expanded="tableOfContentsExpanded"
                     aria-controls="tocContents"
                     @click="tableOfContentsExpanded = !tableOfContentsExpanded"
@@ -33,7 +32,12 @@
                     </span>
                 </button>
 
-                <div class="collapse bd-toc-collapse" id="tocContents">
+                <div
+                    class="bd-toc-collapse"
+                    :class="{ open: tableOfContentsExpanded }"
+                    id="tocContents"
+                >
+                    <div class="bd-toc-collapse-inner" :inert="collapsed">
                     <slot name="header"></slot>
                     <strong class="d-none d-lg-block h6 mb-2">Table of Contents</strong>
                     <nav id="nav-toc">
@@ -77,6 +81,7 @@
                             </ul>
                         </ul>
                     </nav>
+                    </div>
                 </div>
             </template>
 
@@ -88,19 +93,14 @@
 </template>
 
 <script setup lang="ts">
-    import { nextTick, ref, onUnmounted } from "vue"
-    import { useEventListener, useScroll, useThrottleFn } from "@vueuse/core"
+    import { useTocCollapse } from "~/composables/useTocCollapse"
+    import { useTocScrollSpy } from "~/composables/useTocScrollSpy"
+    import type { TocLink } from "~/utils/plugins/types"
     import ChevronUp from "vue-material-design-icons/ChevronUp.vue"
     import ChevronDown from "vue-material-design-icons/ChevronDown.vue"
     import SocialsList from "~/components/common/SocialsList.vue"
     import MarkdownActionsMenu from "~/components/docs/MarkdownActionsMenu.vue"
-
-    export interface TocLink {
-        id: string
-        depth: number
-        text: string
-        children?: TocLink[]
-    }
+    import type { MarkdownActionId } from "~/utils/markdown-actions"
 
     const props = withDefaults(
         defineProps<{
@@ -114,114 +114,34 @@
             pagePath?: string,
             pageTitle?: string,
             pageUrl?: string,
+            excludeActions?: MarkdownActionId[],
         }>(),
         {
             links: () => [],
         }
     )
 
-    const { y: scrollY } = useScroll(typeof window !== "undefined" ? window : undefined)
-    const tableOfContentsExpanded = ref(false)
-    const activeLinkId = ref("")
-    const isManualScrolling = ref(false)
-    let manualScrollTimer: ReturnType<typeof setTimeout> | undefined
+    const {
+        expanded: tableOfContentsExpanded,
+        collapsed,
+        close: closeToc,
+    } = useTocCollapse()
 
-    const getFixedHeaderOffset = () => {
-        const selectors = [
-            "header",
-            ".site-header",
-            ".navbar",
-            ".topbar",
-            ".bd-title",
-            ".page-header"
-        ]
-        for (const sel of selectors) {
-            const el = document.querySelector(sel) as HTMLElement | null
-            if (el) {
-                const style = window.getComputedStyle(el)
-                const isFixed = ["fixed", "sticky"].includes(style.position) ||
-                               Math.round(el.getBoundingClientRect().top) === 0
-                if (isFixed) return el.getBoundingClientRect().height
-            }
-        }
-        return 160
-    }
-
-    const scrollToElement = (id: string) => {
-        const element = document.getElementById(id)
-        if (!element) return
-
-        const offset = getFixedHeaderOffset()
-        const rectTop = element.getBoundingClientRect().top + window.pageYOffset
-        const top = Math.max(0, rectTop - offset - 8)
-
-        window.scrollTo({ top, behavior: "smooth" })
-    }
-
-    const updateActiveLink = (id: string) => {
-        if (activeLinkId.value === id) return
-        activeLinkId.value = id
-
-        nextTick(() => {
-            const container = document.querySelector("#nav-toc")
-            const link = document.querySelector(`#nav-toc a.active`) as HTMLElement
-
-            if (container && link) {
-                const cRect = container.getBoundingClientRect()
-                const lRect = link.getBoundingClientRect()
-
-                if (lRect.top < cRect.top || lRect.bottom > cRect.bottom) {
-                    link.scrollIntoView({ block: "nearest" })
-                }
-            }
-        })
-    }
+    const { activeId: activeLinkId, navigateTo } = useTocScrollSpy(
+        () =>
+            (props.links ?? []).flatMap((l) => [
+                l.id,
+                ...(l.children ?? []).map((c) => c.id),
+            ]),
+        { container: "#nav-toc" },
+    )
 
     const menuNavigate = (e: Event) => {
-        const id = (e.currentTarget as HTMLAnchorElement).getAttribute("href")?.substring(1)
-        if (!id) return
-        isManualScrolling.value = true
-        if (manualScrollTimer) clearTimeout(manualScrollTimer)
-        scrollToElement(id)
-        updateActiveLink(id)
-        try {
-            history.pushState(null, "", `#${id}`)
-            window.dispatchEvent(new Event("hashchange"))
-        } catch {
-            if (window?.location) window.location.hash = id
-        }
-        manualScrollTimer = setTimeout(() => isManualScrolling.value = false, 1000)
+        const id = (e.currentTarget as HTMLAnchorElement)
+            .getAttribute("href")
+            ?.substring(1)
+        if (id) navigateTo(id)
     }
-
-    const closeToc = () => {
-        tableOfContentsExpanded.value = false
-        document.getElementById("tocContents")?.classList.remove("show")
-    }
-
-    const handleScroll = useThrottleFn(() => {
-        if (isManualScrolling.value || scrollY.value === 0) {
-            if (scrollY.value === 0) activeLinkId.value = ""
-            return
-        }
-
-        const offset = getFixedHeaderOffset() + 20
-        const allLinks = props.links?.flatMap(l => [l, ...(l.children || [])]) || []
-
-        let currentActive = ""
-        for (const link of allLinks) {
-            const el = document.getElementById(link.id)
-            if (el && el.getBoundingClientRect().top <= offset) {
-                currentActive = link.id
-            } else if (el) {
-                break
-            }
-        }
-
-        if (currentActive) updateActiveLink(currentActive)
-    }, 100)
-
-    useEventListener("scroll", handleScroll)
-    onUnmounted(() => manualScrollTimer && clearTimeout(manualScrollTimer))
 </script>
 
 <style lang="scss" scoped>
@@ -236,13 +156,6 @@
             max-height: 100%;
             min-width: 250px;
             z-index: 10;
-            border: 0;
-            border-left-width: 1px;
-            border-style: solid;
-            border-image: linear-gradient(to bottom, #181818, #5c5c5c, #181818) 1 100%;
-            html.light & {
-                border-image: linear-gradient(to bottom, #e5e5e5, #9c9c9c, #e5e5e5) 1 100%;
-            }
         }
         &::-webkit-scrollbar {
             display: none;
@@ -258,7 +171,7 @@
             }
         }
         nav {
-            @include font-size(0.875rem);
+            font-size: 0.875rem;
             padding-bottom: 1.5rem;
             border-bottom: 1px solid var(--ks-border-primary);
             position: relative;
@@ -278,10 +191,8 @@
                 background: transparent;
             }
             &::-webkit-scrollbar-thumb {
-                background: var(--ks-content-color-highlight);
-                &:hover {
-                    background: var(--ks-border-active);
-                }
+                border-radius: 5px;
+                background: var(--ks-border-primary);
             }
             a {
                 display: block;
@@ -352,7 +263,7 @@
         }
 
         hr {
-            border-color: var(--bs-gray-600);
+            border-color: var(--ks-gray-600);
         }
     }
 
@@ -389,25 +300,45 @@
         border-radius: 8px 8px 0 0;
     }
 
+    // Height transition without JS: 0fr to 1fr on a single-row grid. The mobile
+    // border hangs off `.open` so a closed panel draws no hairline.
     .bd-toc-collapse {
-        border-radius: var(--bs-border-radius, 8px);
-        overflow: hidden;
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.25s ease;
+        border-radius: 8px;
         strong {
             margin-left: 1.5rem;
         }
+        .bd-toc-collapse-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
         @include media-breakpoint-down(lg) {
-            border-top-width: 0 !important;
-            border: 1px solid var(--ks-border-secondary);
-            border-radius: 0 0 8px 8px;
+            &.open .bd-toc-collapse-inner {
+                border: 1px solid var(--ks-border-secondary);
+                border-top-width: 0;
+                border-radius: 0 0 8px 8px;
+            }
             nav {
                 padding-bottom: $spacer;
                 border-radius: inherit;
             }
         }
         @include media-breakpoint-up(lg) {
-            display: block !important;
+            // Above the breakpoint the panel is always open and never
+            // animates, so the grid wrapper and its inner div drop out of
+            // the box model entirely. Leaving them as boxes shifts the
+            // sidebar ~8px (grid suppresses the margin collapse main relied
+            // on) and changes where its max-height clips.
+            display: contents;
+
+            .bd-toc-collapse-inner {
+                display: contents;
+            }
         }
-        &.show {
+        &.open {
+            grid-template-rows: 1fr;
             border-radius: 0 0 8px 8px;
         }
     }

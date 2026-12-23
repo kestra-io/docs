@@ -19,13 +19,14 @@ To isolate orchestration performance, we use workflows with fast tasks, such as:
 
 ## Test environment
 
-Benchmarks were run on a Google Cloud **e2-standard-4** VM (4 vCPUs, 16 GB RAM) with two setups:
+Benchmarks were run on a Google Cloud **n2-standard-4** VM (4 vCPUs, 16 GB RAM) with three setups:
 
 1. **Kestra Open Source (OSS)** — Postgres 16 backend (4 vCPUs, 16 GB RAM). Database runs remotely to simulate production.
-2. **Kestra Enterprise Edition (EE)** — Kafka backend (4 vCPUs, 16 GB RAM). Kafka and Elasticsearch run on separate VMs.
+2. **Kestra Enterprise Edition (EE)** — RabbitMQ and Postgres 16 (4 vCPUs, 16 GB RAM). Both run on separate VMs. Target low-latency and high-throughput use cases.
 
 :::alert{type="info"}
-Benchmark results are for Kestra 1.2.0.
+Benchmark results are for Kestra 2.1.0.
+These results use an `n2-standard-4` VM.
 :::
 
 ---
@@ -61,40 +62,38 @@ tasks:
     message: "{{ outputs.concatenate.values.message }}"
 ```
 
-**Results for Kestra OSS**
+**Results for Kestra OSS (Postgres)**
 
-![Kestra OSS - Benchmark01](./bench01-OSS.png "Kestra OSS Benchmark01 results")
+| step | rate | avg ms | p99 ms | kestra cpu | postgres cpu |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 1000 | 111 | 151 | 19.8% | 29.3% |
+| 2 | 2000 | 108 | 153 |26.1% | 41.6% |
+| 3 | 3000 | 121 | 191 | 36.2% |  50% |
+| 4 | 4000 | 130 | 294 |43.1% | 63.8% |
+| 5 | 5000 | 208 | 1056 |56% | 72.3% |
+| 6 | 6000 | 46936 | 140463 | 30% | 61.6% |
+| 7 | 7000 | 168323 | 338378 |22.4% | 57.1% |
 
-| Executions(per minutes)	| Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:--|:--|:--------------------------------|
-| 250 |	500 | 	0,17                           |
-| 500	| 1000	| 0,17                            |
-| 1000	| 2000	| 0,19                            |
-| 1500	| 3000	| 0,26                            |
-| 2000	| 4000	| 2.5                             |
 
-**Results for Kestra EE**
 
-![Kestra EE - Benchmark01](./bench01-EE.png "Kestra EE Benchmark01 results")
+**Results for Kestra EE (RabbitMQ + Postgres)**
+| step | rate | avg ms | p99 ms | kestra cpu | rabbitmq cpu | postgres cpu |
+|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 1000 | 57 | 71 | 17.8% | 25.9% | 18.6% |
+| 2 | 2000 | 63 | 89 | 27.2% | 36.4% | 29.7% |
+| 3 | 3000 | 74 | 106 | 40.6% | 40.4% | 43% |
+| 4 | 4000 | 75 | 115 | 41.2% | 43% | 44.4% |
+| 5 | 5000 | 74 | 113 | 42.4% | 44.5% | 45% |
+| 6 | 6000 | 72 | 106 | 43% | 41.9% | 46.4% |
+| 7 | 7000 | 72 | 110 | 44.6% | 47.2% | 47.9% |
 
-| Executions(per minutes)	 | Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:-------------------------|:--------------------|:--------------------------------|
-| 250	                     | 500	                | 0,24                            |
-| 500	                     | 1000	               | 0,25                            |
-| 1000	                    | 2000	               | 0,26                            |
-| 1500	                    | 3000	               | 0,29                            |
-| 2000	                    | 4000	               | 0,28                            |
-| 2500	                    | 5000	               | 0,29                            |
-| 3000	                    | 6000	               | 0,32                            |
-| 3500	                    | 7000	               | 1.17                            |
-| 4000	                    | 8000	               | 1.3                             |
-| 4500	                    | 9000	               | 1.9                             |
 
 **Key takeaways**
-- At 250 executions/min (500 tasks/min), execution latency is approximately 170ms — similar to single execution time.
-- Kestra OSS (JDBC backend) sustains up to 1500 executions/min (3000 tasks/min) with an execution duration of less than 1s, which is what we could realistically target for such a workflow.
-- Kestra EE (Kafka backend) sustains up to 4000 executions/min (8000 tasks/min).
-- Kestra EE has a slightly higher latency on low throughput but supports way higher throughput than Kestra OSS.
+- At 1000 executions/min (2000 tasks/min), execution latency is approximately 110ms — similar to a single execution time.
+- Kestra OSS (Postgres backend) sustains up to 5000 executions/min (10000 tasks/min) with an execution duration of less than 1s, which is what we could realistically target for such a workflow.
+- Kestra EE (RabbitMQ + Postgres backend) sustains up to 7000 executions/min (14000 tasks/min); the benchmark harness did not saturate this limit.
+- Kestra EE has 55% lower latency and supports significantly higher throughput than Kestra OSS.
+- At sustained throughput, p99 latency stays well under 1s.
 
 ## Benchmark 2 -- complex flow
 
@@ -174,43 +173,42 @@ tasks:
         message: Hello False 5
 ```
 
-**Results for Kestra OSS**
+**Results for Kestra OSS (Postgres)**
 
-![Kestra OSS - Benchmark02](./bench02-OSS.png "Kestra OSS Benchmark02 results")
+| step | rate | avg ms | p99 ms | kestra cpu | postgres cpu |
+|--:|--:|--:|--:|--:|--:|
+| 1 | 200 | 376 | 456 | 14.4% |22.7% |
+| 2 | 400 | 379 | 467 | 20.1% | 32.9% |
+| 3 | 600 | 383 | 477 | 27.9% | 43.7% |
+| 4 | 800 | 421 | 1200 | 32.6% | 50.4% |
+| 5 | 1000 | 512 | 2313 | 42.5% | 61.7% |
+| 6 | 1200 | 780 | 4047 | 44.3% | 66.9% |
+| 7 | 1400 | 1964 | 6450 | 47.3% | 77.4% |
 
-| Executions(per minutes)	| Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:--|:--|:--------------------------------|
-| 100 |	1000	| 0,7                             |
-| 200	| 2000	| 0,7                             |
-| 300	| 3000	| 0,8                             |
-| 400	| 4000	| 1.5                             |
-| 500	| 5000	| 15                              |
 
-**Results for Kestra EE**
+**Results for Kestra EE (RabbitMQ + Postgres)**
 
-![Kestra EE - Benchmark02](./bench02-OSS.png "Kestra OSS Benchmark02 results")
+| step | rate | avg ms | p99 ms | kestra cpu | rabbitmq cpu | postgres cpu |
+|--:|--:|--:|--:|--:|--:|--:|
+| 1 | 200 | 286 | 393 | 16.9% | 21.1% |11.6% |
+| 2 | 400 | 325 | 454 | 26.3% | 28.7% | 21% |
+| 3 | 600 | 381 | 532 | 34.8% | 31.2% | 27.1% |
+| 4 | 800 | 453 | 622 | 44.5% | 38.5% | 38.3% |
+| 5 | 1000 | 590 | 1098 | 47.7% | 40.7% | 43.3% |
+| 6 | 1200 | 1319 | 2125 | 59.3% | 47% | 54.3% |
+| 7 | 1400 | 14045 | 25809 | 59.6% | 44.6% | 54.5% |
 
-| Executions(per minutes)	 | Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:-------------------------|:--------------------|:--------------------------------|
-| 100                      | 	1000               | 1,3                             |
-| 200	                     | 2000                | 1,4                             |
-| 300	                     | 3000	               | 1,4                             |
-| 400	                     | 4000	               | 1,5                             |
-| 500	                     | 5000	               | 1,7                             |
-| 600	                     | 6000	               | 1.8                             |
-| 700	                     | 7000	               | 2,3                             |
-| 800	                     | 8000	               | 5.3                             |
 
 **Key takeaways**
-- At 250 executions/min (500 tasks/min), execution latency is approximately 700ms — similar to single execution time.
-- Kestra OSS (JDBC backend) sustains up to 400 executions/min (4000 tasks/min) with an execution duration of less than 3s, which is what we could realistically target for such a workflow.
-- Kestra EE (Kafka backend) sustains up to 700 executions/min (7000 tasks/min).
-- The Kestra Executor processing capability is independent of the type of tasks to process; the number of tasks per minute sustained in this benchmark is the same as in the first benchmark.
+- At 200 executions/min (1000 tasks/min), execution latency is approximately 380ms — similar to a single execution time.
+- Kestra OSS (Postgres backend) sustains up to 1200 executions/min (6000 tasks/min) with an execution duration of less than 2s, which is what we could realistically target for such a workflow.
+- Kestra EE (RabbitMQ + Postgres backend) sustains the same peak throughput as OSS at lower latency.
+- The Kestra Executor processing capability is independent of the type of tasks to process; the number of tasks per minute sustained in this benchmark is of the same level as in the first benchmark.
 
-## Benchmark 3 -- large `ForEach` loop
+## Benchmark 3 -- large `Loop` task
 
 **Description**
-Executes 100 iterations of a ForEach loop with unbounded concurrency.
+Executes 100 iterations of a Loop task with unbounded concurrency.
 
 ```yaml
 id: benchmark03
@@ -218,7 +216,7 @@ namespace: benchmarks
 
 tasks:
   - id: foreach
-    type: io.kestra.plugin.core.flow.ForEach
+    type: io.kestra.plugin.core.flow.Loop
     values: "{{range(1, 100)}}"
     concurrencyLimit: 0
     tasks:
@@ -229,139 +227,16 @@ tasks:
 ```
 
 **Observations**
-The `ForEach` task is executed on each iteration, resulting in 200 task executions.
+The `Loop` task is executed once, so the flow results in 101 task executions.
 
-On average, the execution time for the OSS JDBC backend is 5s, that is about 40 tasks/s or 3600 tasks/mn which is on par with the throughput of the previous benchmarks.
-
-On the EE Kafka backend, the average execution time is 8s, that is about 25 tasks/s or 1500 tasks/mn. This is lower than the throughput in the previous benchmarks because a single flow with many task runs creates a large execution context, which is costly to orchestrate.
+On average, the execution time for both backends is around **1.2s**, equivalent to approximately 84 tasks/s or 5050 tasks/min. As each loop iteration runs inside a dedicated sub-execution, the overhead is expected for an iteration with a single task.
 
 ## Benchmark 4 -- realtime trigger with JSON transformation
 
-**Description**
-Consumes messages from a Kafka topic in real time, transforms them with JSONata `TransformValue` task, and outputs new data in the `OutputValues` task. This triples the size of the data in the execution context.
+:::alert{type="info"}
+This benchmark has not been updated for Kestra 2.x. In 2.x, the EE default backend changed from Kafka to RabbitMQ, which changes the characteristics of this benchmark. Updated results will be published in a the future.
+:::
 
-```yaml
-id: benchmark04
-namespace: benchmarks
-
-triggers:
-  - id: kafka-logs
-    type: io.kestra.plugin.kafka.RealtimeTrigger
-    topic: test_kestra
-    properties:
-      bootstrap.servers: localhost:9092
-    groupId: myGroup
-
-tasks:
-  - id: transform
-    type: io.kestra.plugin.transform.jsonata.TransformValue
-    from:  "{{trigger.value}}"
-    expression: |
-      $.{
-        "order_id": order_id,
-        "customer_name": first_name & ' ' & last_name,
-        "address": address.city & ', ' & address.country,
-        "total_price": $sum(items.(quantity * price_per_unit))
-      }
-  - id: hello
-    type: io.kestra.plugin.core.output.OutputValues
-    values:
-      log: "{{outputs.transform.value}}"
-```
-
-Benchmarked with:
-
-- Small messages (~1.6 KB)
-- Medium messages (~16 KB)
-- Large messages (~160 KB)
-
-**Results for Kestra OSS**
-
-With 1.6 KB small-sized messages:
-
-![Kestra OSS - Benchmark04 - Small messages](./bench04-OSS-small.png "Kestra OSS Benchmark04 with small messages results")
-
-| Executions(per minutes)	| Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:--|:--|:--------------------------------|
-| 500 |	1000 | 	0,19                           |
-| 1000	| 2000	| 0,20                            |
-| 1500	| 3000	| 0,31                            |
-| 2000	| 4000	| 5,3                             |
-
-
-With 16 KB medium-sized messages:
-
-![Kestra OSS - Benchmark04 - Medium messages](./bench04-OSS-medium.png "Kestra OSS Benchmark04 with medium messages results")
-
-| Executions(per minutes)	| Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:--|:--|:--------------------------------|
-| 500	| 1000	| 0,21                            |
-| 750	| 1500	| 0,23                            |
-| 1000	| 2000	| 0,27                            |
-| 1250	| 2500	| 0,36                            |
-| 1500	| 3000	| 4,6                             |
-
-With 160 KB large-sized messages:
-
-![Kestra OSS - Benchmark04 - Big messages](./bench04-OSS-big.png "Kestra OSS Benchmark04 with big messages results")
-
-| Executions(per minutes)	| Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:--|:--|:--------------------------------|
-| 250	| 500 | 0,48                            |
-| 375	| 750	| 0,77                            |
-| 500	| 1000	| 15                              |
-| 625	| 1250	| 25                              |
-
-**Results for Kestra EE**
-
-With 1.6 KB small-sized messages:
-
-![Kestra EE - Benchmark04 - Small messages](./bench04-EE-small.png "Kestra EE Benchmark04 with small messages results")
-
-| Executions(per minutes)	 | Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:-------------------------|:--------------------|:--------------------------------|
-| 500	                     | 1000	               | 0,26                            |
-| 1000	                    | 2000	               | 0,28                            |
-| 1500	                    | 3000	               | 0,30                            |
-| 2000	                    | 4000	               | 0,29                            |
-| 2500                     | 	5000	              | 0,31                            |
-| 3000                     | 	6000	              | 0,36                            |
-| 3500                     | 	7000	              | 0,48                            |
-| 4000                     | 	8000	              | 0.48                            |
-
-With 16 KB medium-sized messages:
-
-![Kestra EE - Benchmark04 - Meidum messages](./bench04-EE-medium.png "Kestra OSS Benchmark04 with medium messages results")
-
-| Executions(per minutes)	 | Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:-------------------------|:--------------------|:--------------------------------|
-| 500	                     | 1000	               | 0,26                            |
-| 750	                     | 1500	               | 0,28                            |
-| 1000	                    | 2000	               | 0,30                            |
-| 1250	                    | 2500	               | 0.31                            |
-| 1500	                    | 3000	               | 0.31                            |
-| 1750	                    | 3400	               | 0,36                            |
-| 2000	                    | 4000	               | 0,36                            |
-| 2250	                    | 4500	               | 0,38                            |
-| 2500	                    | 5000	               | 0.61                            |
-
-With 160 KB large-sized messages:
-
-![Kestra EE - Benchmark04 - Big messages](./bench04-OSS-big.png "Kestra OSS Benchmark04 with big messages results")
-
-| Executions(per minutes)	 | Tasks (per minutes) | 	Execution Latency (in seconds) |
-|:-------------------------|:--------------------|:--------------------------------|
-| 250	                     | 500	               | 0,28                            |
-| 375	                     | 750	               | 0,36                            |
-| 500	                     | 1000	               | 0,29                            |
-| 625	                     | 1250	               | 0,33                            |
-| 750	                     | 1500	               | 0,97                            |
-
-**Key takeaways**
-- Small messages: Similar performance to Benchmark 1, which is expected.
-- Medium messages: Kestra sustains up to 1250 executions/min (2500 tasks/min) with an execution duration of less than 1s, which is what we could realistically target for such a workflow.
-- Large messages: Performance starts to degrade significantly, which is expected due to the increased Worker workload and Executor sensitivity to execution size.
-- EE sustains higher throughput than Kestra OSS (8000 tasks/min vs. 2500 tasks/min) in real-time scenarios for small messages.
 
 ## Conclusion
 

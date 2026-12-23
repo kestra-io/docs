@@ -32,7 +32,7 @@ Apache NiFi's strength lies in its visual, flow-based programming model and its 
 
 One of the most significant challenges is its operational complexity at scale. Managing state, scaling clusters, and ensuring high availability can require significant expertise and resources. Furthermore, while the visual interface is intuitive for some tasks, it can pose challenges for version control and GitOps practices. The traditional method of versioning flows using the NiFi Registry is a case in point. The Apache community voted to deprecate the NiFi Registry in February 2026, with plans to remove it in the upcoming NiFi 3.0. This move toward Git-based flow registries addresses a long-standing community request but also signals that the platform is adapting to modern development paradigms that were not part of its original design.
 
-For teams with diverse skill sets, NiFi's Java-centric ecosystem can be a hurdle. Modern data teams are often polyglot, using Python, SQL, and shell scripts interchangeably. Tools that require wrapping these scripts in platform-specific constructs can add friction. Finally, NiFi's resource consumption, particularly memory usage, can be substantial, requiring careful capacity planning. These factors lead many to explore alternatives that may offer a more declarative, code-native, or lightweight approach to building a [data pipeline](https://kestra.io/resources/data/data-pipeline).
+For teams with diverse skill sets, NiFi's Java-centric ecosystem can be a hurdle. Modern data teams are often polyglot, using Python, SQL, and shell scripts interchangeably. Tools that require wrapping these scripts in platform-specific constructs can add friction. Finally, NiFi's resource consumption, particularly memory usage, can be substantial, requiring careful capacity planning. These factors lead many to explore alternatives that may offer a more declarative, code-native, or lightweight approach to building a [data pipeline](https://kestra.io/resources/data/create-data-pipeline).
 
 ## How we evaluated these alternatives
 
@@ -83,7 +83,7 @@ Its ability to detect and handle data drift automatically makes it a strong choi
 
 ### 5. Talend: Powerful ETL Capabilities
 
-Talend is a comprehensive data integration and data management platform known for its powerful ETL capabilities. It provides a visual, Eclipse-based design environment (Talend Studio) where users can build complex data pipelines using a vast library of pre-built components and connectors.
+[Talend](/resources/data/talend-alternatives) is a comprehensive data integration and data management platform known for its powerful ETL capabilities. It provides a visual, Eclipse-based design environment (Talend Studio) where users can build complex data pipelines using a vast library of pre-built components and connectors.
 
 Talend offers both open-source (Talend Open Studio) and commercial versions, with the latter providing more advanced features for data quality, master data management, and enterprise-scale collaboration. It's a mature and robust solution, well-suited for traditional data warehousing, data migration, and complex, high-volume ETL processes.
 
@@ -99,7 +99,7 @@ The platform's focus on ease of use and its fully managed nature make it an attr
 
 ### 7. Fivetran: Automated Data Movement
 
-Fivetran is a cloud-native, fully automated data movement platform that simplifies the ELT process. It specializes in providing zero-maintenance connectors that automatically adapt to schema and API changes from the source. This "set it and forget it" approach makes it highly reliable and frees up engineering teams from the burden of building and maintaining data connectors.
+[Fivetran](/resources/data/fivetran-alternatives) is a cloud-native, fully automated data movement platform that simplifies the ELT process. It specializes in providing zero-maintenance connectors that automatically adapt to schema and API changes from the source. This "set it and forget it" approach makes it highly reliable and frees up engineering teams from the burden of building and maintaining data connectors.
 
 Unlike NiFi, which requires users to build and manage their data flows, Fivetran abstracts away the entire ingestion process. It is an excellent choice for teams that want to focus on data analysis and transformation rather than data ingestion.
 
@@ -129,7 +129,7 @@ Choosing the right tool requires a clear understanding of their fundamental diff
 | **Fivetran** | Commercial | Cloud | Automated data movement (ELT) | Very High | High | Data Analyst |
 | **SnapLogic** | Commercial | Cloud, Hybrid | Enterprise iPaaS | High | High | Integration Specialist |
 
-While NiFi's visual approach is powerful, alternatives like Kestra offer a declarative, YAML-based experience that aligns better with modern GitOps and CI/CD practices. Code-first tools like Airflow provide unparalleled flexibility for Python developers, whereas fully managed services like Fivetran and Integrate.io prioritize ease of use and low operational overhead. The choice often comes down to balancing control, flexibility, and the total cost of ownership, which includes both licensing fees and the operational burden of self-hosting. For more on this, see our breakdown of [Open-Source vs. Enterprise editions](https://kestra.io/docs/oss-vs-paid).
+While NiFi's visual approach is powerful, alternatives like Kestra offer a declarative, YAML-based experience that aligns better with modern GitOps and CI/CD practices. Code-first tools like Airflow provide unparalleled flexibility for Python developers, whereas fully managed services like Fivetran and Integrate.io prioritize ease of use and low operational overhead. The choice often comes down to balancing control, flexibility, and the total cost of ownership, which includes both licensing fees and the operational burden of self-hosting. For more on this, see our breakdown of [Open-Source vs. Enterprise editions](https://kestra.io/pricing).
 
 ## Choosing the Best Apache NiFi Alternative for Your Needs
 

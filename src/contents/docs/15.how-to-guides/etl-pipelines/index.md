@@ -20,7 +20,7 @@ We have used AWS access key and secret key in the example workflows below. To kn
 
 DuckDB transforms data directly using SQL queries.
 
-In the example below, we fetch CSV files, perform the join transformation using DuckDB Query task, store the result, upload the detailed orders onto S3, perform another transformation on the stored result, and finally upload the file as CSV onto S3.
+In the example below, we fetch CSV files, perform the join transformation using [DuckDB Query](/plugins/plugin-jdbc-duckdb/io.kestra.plugin.jdbc.duckdb.query) task, store the result, upload the detailed orders onto S3, perform another transformation on the stored result, and finally upload the file as CSV onto S3.
 
 ```yaml
 id: etl_using_duckdb
@@ -72,7 +72,7 @@ tasks:
     accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
     secretKeyId: "{{ secret('AWS_SECRET_KEY_ID') }}"
     region: "eu-central-1"
-    from: "{{ outputs.get_orders_per_product_csv.uri }}"
+    from: "{{ outputs.ion_to_csv.uri }}"
     bucket: "my_bucket"
     key: "orders/detailed_orders"
 
@@ -176,7 +176,7 @@ tasks:
 
 When the python scripts get more compute-intesive or memory-intensive, it is advised to run them on remote batch compute resources using Batch Task Runners.
 
-Kestra provides a variety of [Batch Task Runners](../../07.enterprise/04.scalability/task-runners/index.md#task-runner-types). Here is an example of how the ETL python script can be run on a AWS Batch Task Runner.
+Kestra provides a variety of [Batch Task Runners](../../task-runners/index.mdx#task-runner-types). Here is an example of how the ETL python script can be run on a AWS Batch Task Runner.
 
 ```yaml
 id: aws_batch_task_runner_etl

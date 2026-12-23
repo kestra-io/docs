@@ -15,13 +15,13 @@ faq:
   - question: "Is Dollar Universe the same as AutoSys?"
     answer: "No. Dollar Universe and AutoSys are separate Broadcom products with different origins. Dollar Universe was originally developed by ORSYP and is optimized for decentralized, fault-tolerant scheduling in distributed environments. AutoSys (formerly from CA Technologies) is a broader batch job scheduling platform. Both are now owned by Broadcom following its 2018 acquisition of CA Technologies."
   - question: "Can Kestra replace Broadcom Dollar Universe?"
-    answer: "Yes. Kestra can serve as a modern replacement for Broadcom Dollar Universe, particularly for organizations seeking a declarative, open-source, and language-agnostic orchestration platform. Kestra unifies data, AI, and infrastructure workflows with over 1,400 plugins, offering cloud-native flexibility and GitOps-friendly workflow definitions that address the key limitations of legacy schedulers."
+    answer: "Yes. Kestra can serve as a modern replacement for Broadcom Dollar Universe, particularly for organizations seeking a declarative, open-source, and language-agnostic orchestration platform. Kestra unifies data, AI, and infrastructure workflows with {totalPlugins}+ plugins, offering cloud-native flexibility and GitOps-friendly workflow definitions that address the key limitations of legacy schedulers."
   - question: "Is JS7 JobScheduler free to use?"
     answer: "JS7 JobScheduler from SOS GmbH is available under a dual license model: the open-source edition is licensed under GPLv3 and is free to use, while a commercial license is required for high-availability clustering features and professional support."
 ---
 The landscape of enterprise workload automation is shifting, driven by the need for greater agility, cloud-native capabilities, and a unified approach to orchestrating diverse workflows. For many organizations, legacy platforms like Broadcom Dollar Universe, a cornerstone for batch job scheduling and IT process automation, have served their purpose. However, the complexities of managing these systems, coupled with evolving business demands and Broadcom's broader portfolio changes, are prompting a re-evaluation. Data and platform engineers are increasingly seeking alternatives that offer declarative definitions, multi-cloud flexibility, and seamless integration across data, AI, and infrastructure.
 
-This article explores the top alternatives to Broadcom Dollar Universe in 2026, including Kestra, Redwood RunMyJobs, Stonebranch Universal Automation Center, ActiveBatch, BMC Control-M, JAMS Scheduler, and JS7 JobScheduler. We’ll delve into why organizations are looking to move beyond traditional workload automation, the key factors to consider when choosing a new platform, and how each alternative addresses modern enterprise needs. Whether you're grappling with operational overhead, vendor lock-in, or the limitations of a domain-specific orchestrator, understanding these alternatives is crucial for future-proofing your automation strategy.
+This article explores the top alternatives to Broadcom Dollar Universe in 2026, including Kestra, Redwood RunMyJobs, Stonebranch Universal Automation Center, ActiveBatch, BMC Control-M, [JAMS Scheduler](/resources/infrastructure/jams-scheduler-alternatives), and JS7 JobScheduler. We’ll delve into why organizations are looking to move beyond traditional workload automation, the key factors to consider when choosing a new platform, and how each alternative addresses modern enterprise needs. Whether you're grappling with operational overhead, vendor lock-in, or the limitations of a domain-specific orchestrator, understanding these alternatives is crucial for future-proofing your automation strategy.
 
 ## Why look for an alternative to Broadcom Dollar Universe?
 
@@ -36,7 +36,7 @@ The search for alternatives to Dollar Universe is often driven by a combination 
 
 ## How we evaluated these alternatives
 
-To provide a balanced comparison, we evaluated each alternative based on a core set of criteria relevant to modern engineering and IT operations teams. We considered the deployment model (cloud, hybrid, on-prem, Kubernetes), license type (open-source vs. proprietary), and primary use case fit. We also assessed each platform's integration ecosystem, polyglot support, operational overhead, and overall developer experience. Finally, we looked at pricing transparency and the ability to scale efficiently as workloads grow. For more on [why Kestra's architecture was chosen](https://kestra.io/docs/why-kestra), you can explore our design philosophy.
+To provide a balanced comparison, we evaluated each alternative based on a core set of criteria relevant to modern engineering and IT operations teams. We considered the deployment model (cloud, hybrid, on-prem, Kubernetes), license type (open-source vs. proprietary), and primary use case fit. We also assessed each platform's integration ecosystem, polyglot support, operational overhead, and overall developer experience. Finally, we looked at pricing transparency and the ability to scale efficiently as workloads grow. For more on [why Kestra's architecture was chosen](https://kestra.io/overview), you can explore our design philosophy.
 
 ## Top Broadcom Dollar Universe Alternatives
 
@@ -44,7 +44,7 @@ To provide a balanced comparison, we evaluated each alternative based on a core 
 
 Kestra is an open-source, declarative orchestration platform that unifies data, AI, infrastructure, and business workflows. It uses a simple YAML interface to define even the most complex workflows, making them easy to version, review, and manage with GitOps principles. With a language-agnostic architecture, Kestra can run any code, script, or container, acting as a central control plane that coordinates existing tools rather than forcing a replacement.
 
-*   **Strengths:** Its event-driven architecture is ideal for real-time processing, and its highly scalable design supports everything from simple cron jobs to millions of parallel executions. With over 1,400 plugins, Kestra offers extensive connectivity across the tech stack.
+*   **Strengths:** Its event-driven architecture is ideal for real-time processing, and its highly scalable design supports everything from simple cron jobs to millions of parallel executions. With {totalPlugins}+ plugins, Kestra offers extensive connectivity across the tech stack.
 *   **Proof point:** Enterprises like Crédit Agricole use Kestra to consolidate fragmented infrastructure scripts into a single, auditable platform, while Apple leverages it for large-scale AI/ML data pipelines.
 *   **Best for:** Organizations seeking a modern, vendor-neutral control plane to manage complex, cross-domain workflows with a strong focus on developer experience and GitOps.
 *   **Honest limitation:** Kestra requires a shift to a declarative, YAML-first mindset. This can be a change for teams deeply ingrained in GUI-driven or code-heavy imperative systems, but it unlocks significant operational benefits in the long run.
@@ -122,7 +122,7 @@ If your goal is to establish a unified, declarative control plane for all infras
 
 ### For data engineering teams
 
-If your focus is on building, scheduling, and monitoring complex data pipelines, **Kestra** provides a flexible, polyglot platform. Its ability to natively handle Python, SQL, dbt, and event-driven triggers makes it a strong foundation for a modern data stack. It allows you to orchestrate ingestion, transformation, and delivery workflows in a single, observable platform. Learn more about [data orchestration](/resources/data/data-orchestration) and how to [automate data pipelines](/resources/data/automate-data-pipeline) with Kestra.
+If your focus is on building, scheduling, and monitoring complex data pipelines, **Kestra** provides a flexible, polyglot platform. Its ability to natively handle Python, SQL, dbt, and event-driven triggers makes it a strong foundation for a modern data stack. It allows you to orchestrate ingestion, transformation, and delivery workflows in a single, observable platform. Learn more about [data orchestration](/resources/data/data-orchestration) and how to [automate data pipelines](/resources/data/create-data-pipeline) with Kestra.
 
 ### For small to mid-sized teams
 
@@ -130,8 +130,6 @@ For smaller teams or those just beginning their automation journey, the accessib
 
 ## Conclusion
 
-Moving away from a legacy platform like Broadcom Dollar Universe is an opportunity to modernize your entire automation strategy. The shift from traditional, imperative job schedulers to modern, declarative orchestration platforms enables greater agility, better governance, and a more unified approach to [workflow management](/resources/infrastructure/workflow-management) across your organization.
+Moving away from a legacy platform like Broadcom Dollar Universe is an opportunity to modernize your entire automation strategy. The shift from traditional, imperative job schedulers to modern, declarative orchestration platforms enables greater agility, better governance, and a more unified approach to [workflow management](/resources/infrastructure/workflow-orchestration-tools) across your organization.
 
 The best alternative depends entirely on your specific needs. For enterprises seeking a managed SaaS solution for business processes, Redwood RunMyJobs is a strong contender. For complex hybrid IT environments, Stonebranch provides extensive connectivity. However, for organizations looking to build a future-proof, vendor-neutral control plane that empowers developers and unifies data, AI, and infrastructure workflows, Kestra offers a compelling path forward.
-
-Explore Kestra to experience modern, declarative orchestration that unifies your entire workflow landscape. You can [book a demo](https://kestra.io/demo) with our team or explore the [Kestra Cloud](https://kestra.io/cloud) early adopter program.

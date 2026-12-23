@@ -20,6 +20,48 @@ faq:
   - question: "Which orchestration tool is best for combining Databricks with other cloud services?"
     answer: "For orchestrating Databricks alongside a diverse set of other cloud services and on-premises systems, Kestra stands out. Its vendor-agnostic and declarative YAML approach allows seamless coordination of tasks across AWS, GCP, Azure, and your Databricks environment. This unified control plane reduces complexity and provides end-to-end visibility, making it ideal for multi-cloud or hybrid data strategies that include Databricks."
 author: "elliot"
+schema:
+  "@context": "https://schema.org"
+  "@type": "ItemList"
+  name: "Top Databricks Workflows Alternatives"
+  description: "A curated list of the best alternatives to Databricks Workflows for data, AI, and infrastructure orchestration."
+  itemListElement:
+    - "@type": "ListItem"
+      position: 1
+      item:
+        "@type": "SoftwareApplication"
+        name: "Kestra"
+        url: "https://kestra.io"
+    - "@type": "ListItem"
+      position: 2
+      item:
+        "@type": "SoftwareApplication"
+        name: "Apache Airflow"
+        url: "https://airflow.apache.org/"
+    - "@type": "ListItem"
+      position: 3
+      item:
+        "@type": "SoftwareApplication"
+        name: "Prefect"
+        url: "https://www.prefect.io/"
+    - "@type": "ListItem"
+      position: 4
+      item:
+        "@type": "SoftwareApplication"
+        name: "Matillion"
+        url: "https://www.matillion.com/"
+    - "@type": "ListItem"
+      position: 5
+      item:
+        "@type": "SoftwareApplication"
+        name: "Prophecy"
+        url: "https://www.prophecy.io/"
+    - "@type": "ListItem"
+      position: 6
+      item:
+        "@type": "SoftwareApplication"
+        name: "Pixeltable"
+        url: "https://pixeltable.com/"
 ---
 
 Databricks Workflows offers powerful, native orchestration for jobs within the Databricks Lakehouse Platform. It provides a streamlined experience for data and AI workloads, tightly integrated with the Databricks ecosystem. Yet, as organizations scale and diversify their technology stacks, the very strength of platform-native tools—deep integration—can become a limitation. Teams increasingly face challenges related to vendor lock-in, escalating costs, or the need to orchestrate workflows that span beyond a single cloud platform or domain.
@@ -37,15 +79,15 @@ While Databricks Workflows excels at managing jobs within its own environment, s
 
 ## How we evaluated these alternatives
 
-To provide a clear comparison, we evaluated each alternative based on a consistent set of criteria relevant to teams looking beyond Databricks Workflows. Our assessment considers deployment flexibility, licensing models, primary use cases, and the breadth of integration capabilities. We also looked at language support, cost efficiency, and the strength of community and enterprise support. This framework helps highlight how each tool addresses different pain points, from reducing operational overhead to enabling a truly universal orchestration strategy. You can explore the differences between [open-source and enterprise offerings](https://kestra.io/docs/oss-vs-paid) to see which model best fits your organization's needs.
+To provide a clear comparison, we evaluated each alternative based on a consistent set of criteria relevant to teams looking beyond Databricks Workflows. Our assessment considers deployment flexibility, licensing models, primary use cases, and the breadth of integration capabilities. We also looked at language support, cost efficiency, and the strength of community and enterprise support. This framework helps highlight how each tool addresses different pain points, from reducing operational overhead to enabling a truly universal orchestration strategy. You can explore the differences between [open-source and enterprise offerings](https://kestra.io/pricing) to see which model best fits your organization's needs.
 
 ## 1. Kestra: The Universal Orchestration Control Plane
 
 Kestra is an open-source, declarative orchestration platform designed to unify data, AI, infrastructure, and business workflows under a single control plane. Instead of defining pipelines in a specific programming language, Kestra uses a simple, declarative YAML interface. This makes workflows easy to create, review, and manage, following GitOps best practices.
 
-Its language-agnostic architecture allows you to run tasks in Python, SQL, Bash, Go, Java, or as Docker containers, providing maximum flexibility for polyglot teams. Kestra is event-driven by default, making it ideal for modern, real-time data stacks. With over 1,400 [plugins](https://kestra.io/plugins), it integrates seamlessly with your existing tools, including Databricks.
+Its language-agnostic architecture allows you to run tasks in Python, SQL, Bash, Go, Java, or as Docker containers, providing maximum flexibility for polyglot teams. Kestra is event-driven by default, making it ideal for modern, real-time data stacks. With over 1,400 [plugins](https://kestra.io/plugins), it integrates seamlessly with your existing tools, including Databricks: see [how Kestra orchestrates Databricks jobs](/orchestration/databricks).
 
-Leading enterprises like Apple, JPMorgan Chase, and Toyota use Kestra to manage large-scale data and AI pipelines, demonstrating its scalability and reliability in mission-critical environments.
+Leading enterprises like Apple and JPMorgan Chase use Kestra to manage large-scale data and AI pipelines, demonstrating its scalability and reliability in mission-critical environments.
 
 **Best for**: Organizations seeking a flexible, vendor-agnostic, and scalable orchestrator that unifies diverse workloads across clouds and on-premises environments.
 
@@ -108,7 +150,7 @@ Selecting the right orchestrator depends on your team's specific needs, existing
 
 If your primary focus is on robust, scalable, and maintainable ETL/ELT pipelines, you need a tool that handles complex dependencies and integrates with a wide range of data sources and destinations.
 *   **Recommendation**: **Kestra** for its polyglot support and declarative YAML, which simplifies complex data pipelines. **Airflow** is a solid choice for teams deeply invested in the Python ecosystem.
-*   **Learn more**: Explore how to [automate data pipelines](/resources/data/automate-data-pipeline) and see how you can [schedule data workflows](/resources/data/schedule-data-workflows) effectively.
+*   **Learn more**: Explore how to [automate data pipelines](/resources/data/create-data-pipeline) and see how you can [schedule data workflows](/resources/data/schedule-data-workflows) effectively.
 
 ### For AI / ML Platform teams
 
@@ -131,159 +173,3 @@ For smaller teams, ease of use, a low barrier to entry, and strong community sup
 ## Conclusion
 
 While Databricks Workflows is an effective tool for jobs contained within the Lakehouse, the modern data landscape often requires more. The shift is toward universal orchestration platforms that can manage diverse workloads across any cloud, system, or language. Solutions like Kestra offer a path away from vendor lock-in and toward a more flexible, scalable, and future-proof automation strategy. By choosing a declarative and extensible orchestrator, you empower your teams to build reliable workflows that unify your entire technology stack.
-
-Explore how Kestra can unify your data, AI, and infrastructure workflows. [Book a demo today](/demo) or [get started for free](/get-started).
-
-## Structured data
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Is Databricks Workflows still worth using in 2026?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Databricks Workflows remains a strong choice for workloads that are entirely contained within the Databricks Lakehouse platform. Its native integration with Databricks services offers a streamlined experience for existing users. However, if your orchestration needs extend beyond the Databricks ecosystem, or if you're seeking to reduce vendor lock-in and optimize costs, exploring alternatives becomes essential to avoid fragmented automation."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What are the main limitations of Databricks Workflows?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Key limitations include platform lock-in, as it's primarily designed for Databricks-native workloads, making cross-cloud or hybrid orchestration challenging. It may also present cost considerations for larger scale or diverse workloads. Furthermore, its focus on data and AI workflows means it's less suited for broader infrastructure or business process orchestration, which might necessitate additional tools."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Can Kestra replace Databricks Workflows for data orchestration?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Yes, Kestra can replace or complement Databricks Workflows, especially for teams seeking a universal orchestration control plane. Kestra excels at coordinating heterogeneous workloads across various platforms, including Databricks, other clouds, and on-premises systems. It allows you to run Databricks jobs as tasks within a broader, declarative YAML-defined workflow, offering greater flexibility, polyglot execution, and reduced vendor lock-in."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What is the best open-source alternative to Databricks Workflows?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "For open-source alternatives, Apache Airflow is a long-standing option, especially for Python-centric data teams. However, Kestra provides a more modern, declarative, and language-agnostic approach that extends beyond just data workflows to cover AI, infrastructure, and business processes. Kestra's open-source core offers high extensibility and deploy-anywhere flexibility without the operational overhead often associated with Airflow at scale."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "How does Databricks Workflows compare to Apache Airflow?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Databricks Workflows is tightly integrated with the Databricks Lakehouse, ideal for jobs running exclusively on that platform. Apache Airflow, in contrast, is a more generalized, Python-centric data orchestrator with a vast ecosystem. While Airflow offers flexibility, it comes with higher operational complexity. Kestra combines the best of both: the declarative simplicity and extensibility of a modern orchestrator, with the ability to integrate seamlessly with Databricks and other tools."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Which orchestration tool is best for combining Databricks with other cloud services?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "For orchestrating Databricks alongside a diverse set of other cloud services and on-premises systems, Kestra stands out. Its vendor-agnostic and declarative YAML approach allows seamless coordination of tasks across AWS, GCP, Azure, and your Databricks environment. This unified control plane reduces complexity and provides end-to-end visibility, making it ideal for multi-cloud or hybrid data strategies that include Databricks."
-      }
-    }
-  ]
-}
-```
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "name": "Top Databricks Workflows Alternatives",
-  "description": "A curated list of the best alternatives to Databricks Workflows for data, AI, and infrastructure orchestration.",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Kestra",
-        "url": "https://kestra.io"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Apache Airflow",
-        "url": "https://airflow.apache.org/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Prefect",
-        "url": "https://www.prefect.io/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Matillion",
-        "url": "https://www.matillion.com/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 5,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Prophecy",
-        "url": "https://www.prophecy.io/"
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 6,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Pixeltable",
-        "url": "https://pixeltable.com/"
-      }
-    }
-  ]
-}
-```
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://kestra.io"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Resources",
-      "item": "https://kestra.io/resources"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Data",
-      "item": "https://kestra.io/resources/data"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "Databricks Workflows Alternatives: Unify Your Data Orchestration"
-    }
-  ]
-}
-```

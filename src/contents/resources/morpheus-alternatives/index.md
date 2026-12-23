@@ -20,6 +20,8 @@ faq:
 
 The landscape of enterprise cloud management is in constant flux, and the recent acquisition of Morpheus Data by HPE in 2024 has introduced new considerations for IT and platform teams. Coupled with the ongoing ripple effects of Broadcom's acquisition of VMware and its subsequent licensing changes, many organizations are re-evaluating their infrastructure automation strategies. This article will help you navigate the top alternatives to HPE Morpheus Enterprise Software, offering a comprehensive comparison to find the ideal solution for your specific needs in 2026. From multi-cloud governance to universal workflow orchestration, we’ll explore how different tools address the evolving challenges of enterprise IT.
 
+Replacing VMware Aria Automation as well? Our [vRA to Kestra migration guide](/resources/migration/vra) covers that move in four stages, from assessing the estate to retiring vRA at renewal.
+
 ## Quick disambiguation — HPE Morpheus software vs Morpheus8 treatment
 
 This article focuses exclusively on HPE Morpheus, an enterprise software platform for hybrid cloud management and orchestration. We will not be covering Morpheus8, which is a cosmetic microneedling treatment. All comparisons and alternatives discussed here relate to the IT and infrastructure software domain.
@@ -30,7 +32,7 @@ Several market shifts have prompted enterprises to explore alternatives to HPE M
 
 *   **The HPE Acquisition and Product Shift:** Since being acquired by HPE in 2024, the Morpheus product line has been restructured. This has led to a two-tiered offering that can be confusing for new and existing customers trying to align features with their needs.
 *   **Per-Socket Licensing Model:** HPE Morpheus employs a per-socket licensing model, which can be costly and difficult to predict. The **HPE Morpheus VM Essentials** tier, focused on VMware vSphere and KVM, is priced around **$600 to $740 per socket per year**. The full **HPE Morpheus Enterprise** platform, which includes multi-cloud orchestration and FinOps, ranges from **$2,500 to $4,400 per socket per year**, often with additional workload quotas. For larger deployments, an enterprise pack on the AWS Marketplace can cost nearly $200,000 per year.
-*   **The VMware/Broadcom Ripple Effect:** Broadcom's acquisition of VMware has caused widespread uncertainty in the virtualization market, pushing many companies to seek more vendor-neutral and flexible solutions. This has intensified the search for alternatives that are not tightly coupled to a single hypervisor ecosystem. For more on this, see our analysis of [VMware Cloud Foundation alternatives](/vs/vmware-cloud-foundation).
+*   **The VMware/Broadcom Ripple Effect:** Broadcom's acquisition of VMware has caused widespread uncertainty in the virtualization market, pushing many companies to seek more vendor-neutral and flexible solutions. This has intensified the search for alternatives that are not tightly coupled to a single hypervisor ecosystem. For more on this, see our analysis of [VMware Cloud Foundation alternatives](/resources/infrastructure/vmware-cloud-alternatives).
 
 ## Top 7 Morpheus alternatives for enterprise software
 
@@ -41,7 +43,7 @@ Navigating the landscape of [infrastructure automation resources](/resources/inf
 | Alternative | Best for | Pricing model | Deployment |
 |---|---|---|---|
 | **Kestra** | Universal workflow orchestration (data, infra, AI, business) | Open-source + Enterprise tier | Self-hosted / Cloud |
-| **VMware Aria Automation** | Multi-cloud automation in VMware shops | Per-CPU subscription | Self-hosted / SaaS |
+| **VMware Aria Automation** | Multi-cloud automation in VMware shops | Per core, inside VMware Cloud Foundation | Self-hosted / SaaS |
 | **Flexera Cloud Management Platform** | FinOps and cost governance | Per-managed-resource | SaaS |
 | **IBM Terraform / Cloudability** | IaC + cost visibility | Per-user / consumption | SaaS |
 | **Cycloid** | Internal developer platform + FinOps | Per-user subscription | SaaS / Self-hosted |
@@ -49,7 +51,7 @@ Navigating the landscape of [infrastructure automation resources](/resources/inf
 | **SUSE Rancher** | Kubernetes cluster management | Subscription | Self-hosted / Cloud |
 
 ### Kestra
-Kestra is a [universal orchestration platform](/docs/why-kestra) that unifies data, infrastructure, AI, and business workflows under a single, declarative control plane. Workflows are defined in language-agnostic YAML and can be triggered by events, schedules, or API calls. With over 1,400 [plugins](/plugins), Kestra can coordinate tools across your entire stack. It is best for teams that need to orchestrate complex, cross-domain workflows rather than just provision infrastructure. While it's a powerful orchestration engine, it is not a full-featured Cloud Management Platform (CMP) with a built-in CMDB.
+Kestra is a [universal orchestration platform](/overview) that unifies data, infrastructure, AI, and business workflows under a single, declarative control plane. Workflows are defined in language-agnostic YAML and can be triggered by events, schedules, or API calls. With over 1,400 [plugins](/plugins), Kestra can coordinate tools across your entire stack. It is best for teams that need to orchestrate complex, cross-domain workflows rather than just provision infrastructure. While it's a powerful orchestration engine, it is not a full-featured Cloud Management Platform (CMP) with a built-in CMDB.
 
 ### VMware Aria Automation
 For organizations heavily invested in the VMware ecosystem, Aria Automation (formerly vRealize Automation) is a natural choice. It offers deep integration with vSphere and other VMware products, providing robust multi-cloud automation capabilities. However, its primary drawback is the potential for vendor lock-in and exposure to licensing changes following the Broadcom acquisition. It is best for enterprises committed to the [VMware stack](/vs/vmware-cloud-foundation).
@@ -82,9 +84,9 @@ Selecting the right platform requires a clear understanding of your organization
 
 While both Kestra and Morpheus provide automation, they address different core problems. Understanding this distinction is key to choosing the right tool.
 
-Morpheus is a unified cloud management portal designed for provisioning, maintaining a CMDB, and governing costs. Its primary function is to provide a self-service catalog for infrastructure resources.
+Morpheus is a unified cloud management portal designed for provisioning, maintaining a CMDB, and governing costs. Its primary function is to provide a [self-service catalog for infrastructure resources](/resources/infrastructure/self-service-infrastructure).
 
-Kestra, on the other hand, is a [universal orchestration engine](/docs/why-kestra). It uses declarative YAML to define and execute workflows that can span your entire technology stack. With [event-driven triggers](/docs/workflow-components/triggers) and a library of over 1,400 [plugins](/plugins), Kestra excels at coordinating complex processes. For example, a single Kestra flow can provision infrastructure with Terraform, run a dbt transformation, call a microservice API, and send a Slack notification upon completion.
+Kestra, on the other hand, is a [universal orchestration engine](/overview). It uses declarative YAML to define and execute workflows that can span your entire technology stack. With [event-driven triggers](/docs/workflow-components/triggers) and a library of over 1,400 [plugins](/plugins), Kestra excels at coordinating complex processes. For example, a single Kestra flow can provision infrastructure with Terraform, run a dbt transformation, call a microservice API, and send a Slack notification upon completion.
 
 Teams often choose Kestra over Morpheus when their actual need is not a provisioning portal but a powerful, auditable system for cross-team orchestration. Kestra can orchestrate the tools you already use, including VMware and Ansible, as steps within a larger, more comprehensive workflow.
 

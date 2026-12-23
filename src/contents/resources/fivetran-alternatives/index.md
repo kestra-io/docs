@@ -43,7 +43,7 @@ First, consider **schema drift handling**. Databases evolve. Columns are added, 
 
 Second, evaluate **incremental sync reliability**. Full table reloads are inefficient for large datasets. Look for tools that support native Change Data Capture (CDC) via database transaction logs or reliable cursor-based incremental extraction. 
 
-Third, examine **deployment flexibility**. Managed SaaS tools minimize operational overhead, but self-hosted open-source alternatives provide absolute data sovereignty and predictable fixed infrastructure costs. Finally, consider how ingestion connects to the rest of your data stack. Moving data into a cloud warehouse is only half the battle; those syncs must trigger downstream transformations, data quality tests, and reverse ETL processes without brittle cron scheduling. For foundational principles on building resilient ingestion layers, review our guide on [what is data integration](/resources/data/what-is-data-ingestion).
+Third, examine **deployment flexibility**. Managed SaaS tools minimize operational overhead, but self-hosted open-source alternatives provide absolute data sovereignty and predictable fixed infrastructure costs. Finally, consider how ingestion connects to the rest of your data stack. Moving data into a cloud warehouse is only half the battle; those syncs must trigger downstream transformations, data quality tests, and reverse ETL processes without brittle cron scheduling. For foundational principles on building resilient ingestion layers, review our guide on [what is data integration](/resources/data/what-is-data-ingestion). Airbyte is the most common open-source option in this category, and scheduling it reliably is a subject of its own — see [Airbyte orchestration](/resources/data/airbyte-orchestration).
 
 ## How we evaluated these alternatives
 
@@ -111,7 +111,7 @@ AWS Glue, Azure Data Factory and Google Cloud Dataflow are the integration servi
 
 | Tool | License Model | Deployment Options | Connector Count | Pricing Structure | Best Fit |
 |---|---|---|---|---|---|
-| **Kestra** | Open-source (Apache 2.0) + EE | Self-hosted, K8s, Cloud | 1,700+ plugins | Flat instance-based / SaaS | Unified workflow & data orchestration |
+| **Kestra** | Open-source (Apache 2.0) + EE | Self-hosted, K8s, Cloud | {totalPlugins}+ plugins | Flat instance-based / SaaS | Unified workflow & data orchestration |
 | **Airbyte** | Open-source (MIT/BSL) + Cloud | Self-hosted or SaaS | 300+ | Free self-hosted / Consumption cloud | Open-source data integration |
 | **Hevo Data** | Proprietary SaaS | Managed SaaS | 150+ | Volume-based SaaS | Zero-maintenance managed ELT |
 | **Estuary** | Proprietary / Source-available | Managed SaaS | 100+ | Usage-based streaming | Real-time CDC & streaming |

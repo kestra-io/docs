@@ -37,7 +37,7 @@ Common reasons for exploring the market include:
 *   **Operational Models:** A platform's approach to workflow definition—declarative YAML versus Python code, for example—has profound implications for collaboration, governance, and maintainability. Teams may look for an alternative that better aligns with their DevOps and [GitOps](/resources/infrastructure/gitops) practices.
 *   **Deployment Flexibility:** A cloud-only or proprietary solution might not fit organizations with on-premises, hybrid, or air-gapped deployment requirements due to data sovereignty, security policies, or cost management strategies.
 *   **Vendor Lock-in and Extensibility:** Relying on a single vendor's ecosystem can be limiting. Teams often prefer open-source solutions with a vibrant community and a rich, extensible plugin architecture to ensure the platform can adapt to future technologies.
-*   **Pricing and Total Cost of Ownership (TCO):** Opaque or usage-based pricing models can lead to unpredictable costs. A desire for transparent pricing and a lower TCO, especially when considering the operational burden of self-hosting versus managed services, is a major driver for evaluating alternatives. The inherent [complexity of infrastructure orchestration](/resources/infrastructure/orchestration-problems-complexity) requires a tool that provides both power and cost-efficiency.
+*   **Pricing and Total Cost of Ownership (TCO):** Opaque or usage-based pricing models can lead to unpredictable costs. A desire for transparent pricing and a lower TCO, especially when considering the operational burden of self-hosting versus managed services, is a major driver for evaluating alternatives. The inherent [complexity of infrastructure orchestration](/resources/orchestration) requires a tool that provides both power and cost-efficiency.
 
 ## Our Evaluation Criteria for Orchestration Alternatives
 
@@ -57,7 +57,7 @@ To provide a fair and comprehensive comparison, we evaluated each alternative ba
 
 [Kestra](/) is an open-source, event-driven orchestration platform that uses a declarative YAML interface to manage workflows across any domain. It stands out by providing a single control plane for not just data and AI but also infrastructure, business processes, and application integration.
 
-Kestra's language-agnostic architecture allows teams to run tasks written in any language—Python, SQL, R, Bash, Node.js—natively, without requiring wrapper code. This polyglot approach, combined with an extensive library of over 1400 plugins, makes it highly extensible. Workflows are defined as simple YAML files, making them easy to version, review, and manage through [GitOps](/resources/infrastructure/gitops) practices. This declarative model separates the workflow logic from the execution engine, enhancing reliability and simplifying maintenance.
+Kestra's language-agnostic architecture allows teams to run tasks written in any language—Python, SQL, R, Bash, Node.js—natively, without requiring wrapper code. This polyglot approach, combined with an extensive library of {totalPlugins}+ plugins, makes it highly extensible. Workflows are defined as simple YAML files, making them easy to version, review, and manage through [GitOps](/resources/infrastructure/gitops) practices. This declarative model separates the workflow logic from the execution engine, enhancing reliability and simplifying maintenance.
 
 For example, a simple workflow to fetch data from an API and load it into a database is expressed clearly in YAML:
 ```yaml

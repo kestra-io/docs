@@ -41,30 +41,31 @@ Examples:
 {{ [1, 2, 3] | jq('.[0]') | first }}
 ```
 
-Example flow using `jq` inside a `ForEach`:
+Example flow using `jq` inside a `Loop`:
 
 ```yaml
-id: jq_with_foreach
+id: jq_with_loop
 namespace: company.team
 
 tasks:
   - id: generate
-    type: io.kestra.plugin.core.debug.Return
-    format: |
-      [
-        {"name": "alpha", "value": 1},
-        {"name": "bravo", "value": 2}
-      ]
+    type: io.kestra.plugin.core.output.OutputValues
+    values:
+      result: |
+        [
+          {"name": "alpha", "value": 1},
+          {"name": "bravo", "value": 2}
+        ]
 
-  - id: foreach
-    type: io.kestra.plugin.core.flow.ForEach
-    values: "{{ fromJson(outputs.generate.value) }}"
+  - id: loop
+    type: io.kestra.plugin.core.flow.Loop
+    values: "{{ fromJson(outputs.generate.values.result) }}"
     tasks:
       - id: log_filtered
         type: io.kestra.plugin.core.log.Log
         message: |
-          Name: {{ fromJson(taskrun.value).name }}
-          Doubled value: {{ fromJson(taskrun.value) | jq('.value * 2') | first }}
+          Name: {{ fromJson(item.value).name }}
+          Doubled value: {{ fromJson(item.value) | jq('.value * 2') | first }}
 ```
 
 The practical rule with `jq` is that it is great for extracting or transforming a small part of a larger payload, but it is usually overkill when plain dot access already gets you the value you need.

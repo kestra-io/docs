@@ -22,7 +22,7 @@ faq:
 author: "elliot"
 ---
 
-Managing virtual machines (VMs) effectively across their entire lifespan is a core challenge for platform and infrastructure engineers. From initial provisioning to ongoing operations, security, and eventual decommissioning, the VM lifecycle is complex, often fragmented, and prone to manual errors. Traditional tools struggle to provide a unified view or automate across heterogeneous virtualization platforms.
+Managing virtual machines (VMs) effectively across their entire lifespan is a core challenge for platform and infrastructure engineers. From initial provisioning to [ongoing day 2 operations](/resources/infrastructure/day-2-operations), security, and eventual decommissioning, the VM lifecycle is complex, often fragmented, and prone to manual errors. Traditional tools struggle to provide a unified view or automate across heterogeneous virtualization platforms.
 
 This guide delves into VM lifecycle management, outlining its key stages, critical security considerations, and the immense benefits of automation. We'll explore how modern orchestration platforms like Kestra provide a declarative, event-driven control plane to streamline VM operations, integrate with your existing IaC tools, and ensure auditability from cloud to edge.
 
@@ -32,7 +32,7 @@ This guide delves into VM lifecycle management, outlining its key stages, critic
 
 Virtual machine lifecycle management is the comprehensive process of overseeing every phase of a VM's existence, from the initial request to its final retirement. It's a strategic approach that ensures VMs are provisioned correctly, operated efficiently, secured consistently, and decommissioned cleanly.
 
-The primary goal is to treat VMs not as static assets but as dynamic resources that serve a specific purpose for an application or service. This application-centric view is crucial for modern infrastructure, where agility and reliability are paramount. Without a structured lifecycle management process, organizations face challenges like VM sprawl, inconsistent configurations, security vulnerabilities, and wasted resources. Effective [infrastructure automation](https://kestra.io/resources/infrastructure/automation) helps [solve these orchestration problems](https://kestra.io/resources/infrastructure/orchestration-problems-complexity) by standardizing and governing the entire process.
+The primary goal is to treat VMs not as static assets but as dynamic resources that serve a specific purpose for an application or service. This application-centric view is crucial for modern infrastructure, where agility and reliability are paramount. Without a structured lifecycle management process, organizations face challenges like VM sprawl, inconsistent configurations, security vulnerabilities, and wasted resources. Effective [infrastructure automation](https://kestra.io/resources/infrastructure/automation) helps [solve these orchestration problems](https://kestra.io/resources/orchestration) by standardizing and governing the entire process.
 
 ### The stages of VM lifecycle management
 
@@ -54,7 +54,7 @@ Security must be integrated into every stage of the VM lifecycle, not treated as
 Security starts before the VM is even created. By embedding security practices into the provisioning and deployment phases, you can build a strong foundation.
 
 - **Hardened Templates and Images**: Use standardized, pre-hardened VM templates and images that have been scanned for vulnerabilities and configured according to security best practices. This ensures that every new VM starts from a known-secure state.
-- **Secure Network Configuration**: Automate the setup of network security rules, firewalls, and virtual private clouds (VPCs) as part of the provisioning process. Adhering to [Infrastructure as Code (IaC)](https://kestra.io/resources/infrastructure/what-is-infrastructure-as-code) principles makes these configurations auditable and repeatable.
+- **Secure Network Configuration**: Automate the setup of network security rules, firewalls, and virtual private clouds (VPCs) as part of the provisioning process. Adhering to [Infrastructure as Code (IaC)](https://kestra.io/resources/infrastructure/everything-as-code) principles makes these configurations auditable and repeatable.
 - **Least Privilege Access**: Ensure that the accounts and services used for provisioning have only the minimum necessary permissions to create and configure VMs. This limits the potential damage if credentials are compromised. Policy-as-code tools like Open Policy Agent can be orchestrated to [enforce these guardrails](https://kestra.io/orchestration/opa).
 
 ### Ongoing security practices for running VMs
@@ -76,13 +76,13 @@ By codifying your VM deployment workflows, you can turn a complex manual process
 
 - **Infrastructure as Code (IaC)**: Use tools like [Terraform](https://kestra.io/orchestration/terraform) and [Ansible](https://kestra.io/orchestration/ansible) to define your VMs and their configurations in code. This allows you to version, test, and review infrastructure changes just like application code.
 - **GitOps for VM Configurations**: Store your IaC definitions in a Git repository. A [GitOps](https://kestra.io/resources/infrastructure/gitops) approach uses the Git repository as the single source of truth, with an orchestration engine automatically applying changes to your environment.
-- **Self-Service Portals**: Build self-service portals that allow development teams to request and provision VMs based on pre-approved, automated workflows. This empowers teams while maintaining central governance and control.
+- **[Self-Service Portals](/resources/infrastructure/self-service-infrastructure)**: Build self-service portals that allow development teams to request and provision VMs based on pre-approved, automated workflows. This empowers teams while maintaining central governance and control.
 
 ### Tools and strategies for efficient VM operations
 
 Effective automation relies on a combination of the right tools and strategic implementation.
 
-- **Orchestration Engines**: Use a central orchestration platform to coordinate tasks across different tools and systems. An orchestrator can manage the end-to-end workflow, from provisioning a VM with Terraform to configuring it with Ansible and updating a [ServiceNow](https://kestra.io/orchestration/servicenow) CMDB.
+- **Orchestration Engines**: Use a central orchestration platform to coordinate tasks across different tools and systems. An orchestrator can manage the end-to-end workflow, from provisioning a VM with Terraform to [configuring it with Ansible](/resources/infrastructure/terraform-and-ansible) and updating a [ServiceNow](https://kestra.io/orchestration/servicenow) CMDB.
 - **Event-Driven Automation**: Implement [event-driven orchestration](https://kestra.io/resources/infrastructure/event-driven-orchestration) to react automatically to changes in your environment. For example, a monitoring alert could trigger a workflow to scale a VM's resources, or a new entry in a database could initiate the provisioning of a new VM.
 - **Integration with CMDB/ITSM**: Ensure that your automation workflows are fully integrated with your Configuration Management Database (CMDB) and IT Service Management (ITSM) tools. This keeps your inventory accurate and aligns technical operations with business processes.
 
@@ -91,7 +91,7 @@ Effective automation relies on a combination of the right tools and strategic im
 Kestra provides a unified control plane to automate and govern the entire VM lifecycle across diverse and hybrid environments. By combining declarative workflows with powerful integrations, Kestra brings the principles of DevOps and GitOps to infrastructure management.
 
 - **Declarative YAML for Everything**: With Kestra, you define the entire VM lifecycle—from creation and updates to decommissioning—as code in simple YAML files. This declarative approach makes workflows easy to read, version, and audit.
-- **Unified Control Plane**: Kestra orchestrates across any virtualization platform, including [VMware vCenter](https://kestra.io/plugins/plugin-ee-vmware/vmware-vcenter) and [Nutanix AHV](https://kestra.io/plugins/plugin-ee-nutanix/ahv), as well as cloud providers. This eliminates the need for multiple, siloed automation tools.
+- **Unified Control Plane**: Kestra orchestrates across any virtualization platform, including [VMware vCenter](https://kestra.io/plugins/plugin-ee-vmware) and [Nutanix AHV](https://kestra.io/plugins/plugin-ee-nutanix/ahv), as well as cloud providers. This eliminates the need for multiple, siloed automation tools.
 - **Event-Driven Automation**: Kestra can react to events from your infrastructure, such as vCenter alerts or power state changes, to trigger dynamic workflows. This enables truly responsive, hands-off [infrastructure automation](https://kestra.io/blogs/infra-automation).
 - **Integration with IaC & ITSM**: Kestra seamlessly combines your favorite IaC tools like Terraform and Ansible with ITSM platforms like ServiceNow. You can build end-to-end workflows that provision infrastructure, configure applications, and update service tickets in a single, auditable process.
 - **Governance and Auditability**: Kestra's built-in audit logs, role-based access control, and asset tracking provide complete visibility and governance. You can use [Kestra's Assets](https://kestra.io/blogs/assets-for-infra-automation) to manage VMs, IPs, and snapshots as a live, governed infrastructure catalog.

@@ -32,7 +32,7 @@ The lakehouse is not just an incremental improvement; it represents a fundamenta
 
 A data lakehouse architecture is a modern data management system that combines the low-cost, flexible storage of a data lake with the powerful data management and analytics capabilities of a data warehouse. Historically, data lakes excelled at storing vast amounts of raw, unstructured data, but lacked transactional support and data quality enforcement. Data warehouses, on the other hand, provided structured, high-performance analytics but were expensive and inflexible for modern data types like video, audio, and text.
 
-The lakehouse resolves this by implementing a metadata and transaction layer directly on top of low-cost object storage. This is made possible by open table formats like Apache Iceberg and Delta Lake, which bring key warehouse features to the data lake:
+The lakehouse resolves this by implementing a metadata and transaction layer directly on top of low-cost object storage. This is made possible by open table formats like Apache Iceberg and [Delta Lake](/resources/data/delta-lake), which bring key warehouse features to the data lake:
 - **ACID Transactions:** Ensures data integrity and reliability, allowing multiple users to read and write data concurrently.
 - **Schema Enforcement and Evolution:** Prevents data corruption by enforcing a schema on write, while still allowing the schema to evolve over time.
 - **Time Travel:** Enables data versioning, allowing users to query historical data, audit changes, and roll back errors.
@@ -46,6 +46,7 @@ A typical lakehouse architecture is built on several key components working in c
 - **Metadata Layer:** A centralized catalog (like AWS Glue Data Catalog or Hive Metastore) that stores information about the data, including schemas, table locations, and partitions.
 - **Processing Engines:** A variety of engines can access the data directly. Apache Spark is the most common for large-scale data processing, while query engines like [DuckDB](/blogs/2024-03-14-duck-db) and Trino enable high-performance SQL analytics.
 - **Governance and Access Control:** Tools for managing security, access control, data quality, and lineage are integrated across the platform.
+- **Catalog Layer:** A single catalog exposes those governed assets to every engine that queries the lakehouse. On Databricks this role is played by [Unity Catalog](/resources/data/databricks-unity-catalog), which centralises schemas, access policies, and lineage across workspaces.
 
 This unified structure directly addresses the limitations of maintaining separate data lakes and data warehouses, and increasingly sits at the heart of the [modern data stack](/use-cases/modern-data-stack) Kestra customers operate.
 
@@ -99,7 +100,7 @@ Lakehouse architecture is ideally suited for the ELT (Extract, Load, Transform) 
 
 ### Orchestrating Lakehouse Pipelines with Kestra
 
-Managing the flow of data into and within a lakehouse requires a powerful orchestration tool. Kestra provides a declarative, language-agnostic platform to manage complex [data pipelines](/docs/use-cases/data-pipelines) across the entire lakehouse ecosystem.
+Managing the flow of data into and within a lakehouse requires a powerful orchestration tool. Kestra provides a declarative, language-agnostic platform to manage complex [data pipelines](/data) across the entire lakehouse ecosystem.
 
 With Kestra, you can:
 - **Define Pipelines as Code:** Use simple YAML to define multi-step workflows that are easy to version, review, and deploy.
@@ -151,7 +152,7 @@ The lakehouse is not just a theoretical concept; it's being implemented by leadi
 - **Finance:** Financial institutions leverage lakehouses for fraud detection, risk management, and algorithmic trading, where processing large volumes of real-time data is critical. [Change data capture](/resources/data/change-data-capture) patterns are commonly used to stream transactional events into the lakehouse continuously.
 - **Public Sector:** Government agencies use lakehouse principles to manage large datasets for everything from urban planning to public health, often within sovereign infrastructure as seen in [public services use cases](/use-cases/public-services).
 
-Organizations like Apple and Toyota use unified orchestration platforms to manage large-scale ML and data pipelines, while JPMorgan Chase applies these principles to power cybersecurity analytics, demonstrating the versatility of this approach at enterprise scale.
+Organizations like Apple use unified orchestration platforms to manage large-scale ML and data pipelines, while JPMorgan Chase applies these principles to power cybersecurity analytics, demonstrating the versatility of this approach at enterprise scale.
 
 ### The Evolving Landscape of Data Lakehouse Technologies
 

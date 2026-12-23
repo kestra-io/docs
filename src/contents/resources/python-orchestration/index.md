@@ -115,7 +115,7 @@ triggers:
 
 A few things are worth noticing in this example:
 *   **Declarative Definition:** The entire workflow, including its schedule and tasks, is defined in a single YAML file, perfect for version control and GitOps practices.
-*   **Dependency Management:** The `requirements` block tells Kestra to install `pandas` and `requests` in the execution environment, ensuring the script runs consistently every time. You can learn more about how to [manage Python dependencies in Kestra](/docs/how-to-guides/python-dependencies).
+*   **Dependency Management:** The `requirements` block tells Kestra to install `pandas` and `requests` in the execution environment, ensuring the script runs consistently every time. You can learn more about how to [manage Python dependencies in Kestra](/docs/scripts/installing-dependencies).
 *   **Environment Isolation:** The `docker` property specifies a container image, guaranteeing that the script runs in a clean, isolated environment, preventing conflicts with other workflows.
 *   **Data Passing:** The `Kestra.outputs` function makes the generated CSV file available to subsequent tasks in the workflow, enabling complex, multi-step pipelines.
 
@@ -135,7 +135,7 @@ From data preparation to model training and deployment, [machine learning pipeli
 
 ### Integrating with Existing Systems
 
-Modern enterprises rely on a multitude of applications and services. Python orchestration enables seamless integration by automating API calls, data synchronization, and process handoffs. With over 1,700 plugins, Kestra can orchestrate Python scripts alongside tasks that interact with databases, message queues, and cloud services, all within a single workflow. This allows for powerful automations, such as running Python tasks on a [Kubernetes cluster](/resources/infrastructure/kubernetes-workflow-orchestration) or triggering workflows from cloud events.
+Modern enterprises rely on a multitude of applications and services. Python orchestration enables seamless integration by automating API calls, data synchronization, and process handoffs. With {totalPlugins}+ plugins, Kestra can orchestrate Python scripts alongside tasks that interact with databases, message queues, and cloud services, all within a single workflow. This allows for powerful automations, such as running Python tasks on a [Kubernetes cluster](/resources/infrastructure/kubernetes-workflow-orchestration) or triggering workflows from cloud events.
 
 ## Related Concepts for Python Workflow Management
 

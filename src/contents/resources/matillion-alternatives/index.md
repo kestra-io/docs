@@ -32,7 +32,7 @@ Matillion carved out a significant niche by providing a powerful, low-code inter
 However, the modern data stack is rarely homogenous. Teams often find themselves looking for alternatives for several common reasons:
 *   **Pricing Complexity:** Matillion's credit-based pricing can become costly and unpredictable as data volumes and compute usage scale. Teams often seek more transparent or consumption-based models.
 *   **Limited Customization:** While the visual interface is a strength, it can become a constraint for complex logic, non-SQL transformations, or integrating custom Python scripts, which can feel less integrated into the core workflow.
-*   **Narrow Orchestration Scope:** Matillion excels at ELT but is not designed to be a general-purpose orchestrator. As pipelines grow, teams need to manage dependencies that extend beyond the [data warehouse ETL](/resources/data/data-warehouse-etl) process, involving infrastructure tasks, API calls, or AI model training.
+*   **Narrow Orchestration Scope:** Matillion excels at ELT but is not designed to be a general-purpose orchestrator. As pipelines grow, teams need to manage dependencies that extend beyond the [data warehouse ETL](/resources/data/etl-workflow) process, involving infrastructure tasks, API calls, or AI model training.
 *   **Vendor Lock-in:** Being tightly coupled to a specific cloud data warehouse can be a concern for organizations adopting a multi-cloud strategy or wishing to avoid deep dependencies on a single vendor's ecosystem.
 
 ## Our Evaluation Criteria for Data Integration Alternatives
@@ -50,9 +50,9 @@ To provide a fair comparison, we evaluated each Matillion alternative based on a
 
 Kestra is not a direct, like-for-like replacement for Matillion's visual ELT interface. Instead, it operates at a higher level as a universal, declarative orchestration platform. It acts as the control plane that can manage and coordinate Matillion, any of its alternatives, and the hundreds of other tools and processes that make up a modern data platform.
 
-Workflows in Kestra are defined in simple, declarative YAML, making them easy to version, review, and manage with GitOps practices. Its language-agnostic architecture allows you to run tasks in Python, SQL, R, Bash, or any Docker container, providing ultimate flexibility. With an event-driven design and over 1,400 plugins, Kestra can trigger complex workflows from sources like Kafka, S3, or webhooks, connecting your entire data ecosystem.
+Workflows in Kestra are defined in simple, declarative YAML, making them easy to version, review, and manage with GitOps practices. Its language-agnostic architecture allows you to run tasks in Python, SQL, R, Bash, or any Docker container, providing ultimate flexibility. With an event-driven design and {totalPlugins}+ plugins, Kestra can trigger complex workflows from sources like Kafka, S3, or webhooks, connecting your entire data ecosystem.
 
-For example, a Kestra workflow could first trigger a Fivetran sync, then run a dbt transformation, validate the data with a Python script, and finally notify a Slack channel—all within a single, auditable YAML file. This provides a level of end-to-end [data orchestration](/resources/data/data-orchestration) that specialized [ETL orchestration tools](/resources/data/etl-orchestration-tool-alternatives) cannot match. Companies like Leroy Merlin have used Kestra to manage their Data Mesh at scale, increasing data production by 900%.
+For example, a Kestra workflow could first trigger a [Fivetran](/resources/data/fivetran-alternatives) sync, then run a dbt transformation, validate the data with a Python script, and finally notify a Slack channel—all within a single, auditable YAML file. This provides a level of end-to-end [data orchestration](/resources/data/data-orchestration) that specialized [ETL orchestration tools](/resources/data/etl-orchestration-tool-alternatives) cannot match. Companies like Leroy Merlin have used Kestra to manage their Data Mesh at scale, increasing data production by 900%.
 
 ```yaml
 id: elt-orchestration-with-dbt
@@ -140,7 +140,7 @@ Like Glue, its biggest drawback is vendor lock-in to the Azure platform. While p
 
 ## 8. Talend: Data Integration and Governance for Hybrid Environments
 
-Talend offers a broad data integration platform with both an open-source version (Talend Open Studio) and a commercial cloud offering (Talend Cloud). It supports a wide range of integration scenarios, including ETL, ELT, and Enterprise Application Integration (EAI).
+[Talend](/resources/data/talend-alternatives) offers a broad data integration platform with both an open-source version (Talend Open Studio) and a commercial cloud offering (Talend Cloud). It supports a wide range of integration scenarios, including ETL, ELT, and Enterprise Application Integration (EAI).
 
 One of Talend's key strengths is its ability to operate in complex hybrid and multi-cloud environments, connecting on-premises systems with cloud services. The platform also includes strong features for data quality, data profiling, and master data management, making it a good fit for organizations with mature data governance programs.
 
@@ -166,7 +166,7 @@ The trade-offs include a potentially steep learning curve and high resource requ
 
 Selecting the right tool depends entirely on your team's specific needs, skills, and strategic goals. Here’s a framework to guide your decision:
 
-*   **For Data Engineering Teams:** If your priority is developer experience, custom code support, and seamless integration with tools like dbt and Airbyte, a modular stack orchestrated by a platform like Kestra is ideal. This approach provides maximum flexibility and control over your [data pipelines](/resources/data/data-pipeline).
+*   **For Data Engineering Teams:** If your priority is developer experience, custom code support, and seamless integration with tools like dbt and Airbyte, a modular stack orchestrated by a platform like Kestra is ideal. This approach provides maximum flexibility and control over your [data pipelines](/resources/data/create-data-pipeline).
 *   **For Platform Engineering Teams:** If you are building an internal data platform, focus on tools that support GitOps, declarative configurations (YAML), and can unify data and infrastructure workflows. Kestra excels here, providing a single control plane for both [infrastructure automation](/infra-automation) and data processes.
 *   **For Small Teams or Startups:** If your goal is quick time-to-value and low operational overhead, a managed ingestion tool like Fivetran or Airbyte Cloud can be highly effective. Pair it with dbt Cloud for transformations to get a powerful, scalable stack without managing infrastructure.
 *   **For Business and Analytics Teams:** If your users are less technical and prefer a visual, low-code interface, a direct competitor like Talend or a cloud-native service like Azure Data Factory might be a better fit than more code-centric options.

@@ -58,17 +58,11 @@ kestra:
       region: us-east-1
 ```
 
-**Enable per tenant** — toggle the setting in the **Dedicated secrets manager** configuration under the tenant settings:
+**Enable per tenant** — turn on **Read Only** under **Dedicated secrets manager** in the **Secrets manager** section of the tenant **Settings** page.
 
-![Tenant-level read-only toggle](./read-only-secrets-8.png)
+**Enable per namespace** — turn on **Read Only** under **Dedicated secrets manager** in the **Secrets manager** section of the namespace **Edit** tab.
 
-**Enable per namespace** — toggle the setting in the **Dedicated secrets manager** section of the namespace **Edit** tab:
-
-![Namespace-level read-only toggle](./read-only-secrets-1.png)
-
-Once enabled, secrets display a lock icon and the **Create New Secret** button is hidden:
-
-![Secrets tab showing lock icon in read-only mode](./read-only-secrets-4.png)
+Once enabled, secrets display a lock icon and the **Create New Secret** button is hidden.
 
 Required tags that must be set externally in read-only mode:
 - `namespace` — the namespace the secret belongs to.
@@ -77,13 +71,13 @@ Required tags that must be set externally in read-only mode:
 
 ## Configure a secrets manager
 
-Set the backend globally in your Kestra configuration file using `kestra.secret.type`, or scope it to a specific [tenant](../tenants/index.md) or [namespace](../../../05.workflow-components/02.namespace/index.md) via the **Dedicated secrets manager** setting in the UI. Each backend uses its own sub-key matching the type name.
+Set the backend globally in your Kestra configuration file using `kestra.secret.type`, or scope it to a specific [tenant](../tenants/index.md) or [namespace](../../../05.workflow-components/02.namespace/index.md) via the **Dedicated secrets manager** setting in the UI. Each backend uses its own sub-key matching the type name. In the UI, the configuration is a form that lists the selected backend's properties; see [Dedicated storage and secrets backend per tenant](../tenants/index.md#dedicated-storage-and-secrets-backend-per-tenant) for how saved values are kept and replaced.
 
 :::alert{type="warning"}
-**Property naming differs between global config and the UI.** In your `kestra.yml` configuration file, use kebab-case (e.g., `safe-name`, `auth-method`). When configuring a dedicated secrets manager for a namespace or tenant via the UI, use camelCase (e.g., `safeName`, `authMethod`).
+**Property naming differs between global config and the UI.** In your `kestra.yml` configuration file, use kebab-case (e.g., `safe-name`, `auth-method`). For a dedicated secrets manager on a namespace or tenant, the form and its **Code** view use camelCase (e.g., `safeName`, `authMethod`). See [Use camelCase keys](../tenants/index.md#use-camelcase-keys) for examples and common renames.
 :::
 
-**Supported backends:** [AWS Secrets Manager](#aws-secrets-manager) · [AWS SSM Parameter Store](#aws-ssm-parameter-store) · [Azure Key Vault](#azure-key-vault) · [Google Secret Manager](#google-secret-manager) · [HashiCorp Vault](#hashicorp-vault) · [CyberArk](#cyberark) · [Doppler](#doppler) · [1Password](#1password) · [BeyondTrust](#beyondtrust) · [Delinea Secret Server](#delinea-secret-server) · [Bitwarden](#bitwarden) · [JDBC](#jdbc-postgresql-h2-mysql) · [Elasticsearch](#elasticsearch)
+**Supported backends:** [AWS Secrets Manager](#aws-secrets-manager) · [AWS SSM Parameter Store](#aws-ssm-parameter-store) · [Azure Key Vault](#azure-key-vault) · [Google Secret Manager](#google-secret-manager) · [HashiCorp Vault](#hashicorp-vault) · [CyberArk](#cyberark) · [Doppler](#doppler) · [Infisical](#infisical) · [1Password](#1password) · [BeyondTrust](#beyondtrust) · [Delinea Secret Server](#delinea-secret-server) · [Bitwarden](#bitwarden) · [JDBC](#jdbc-postgresql-h2-mysql) · [Elasticsearch](#elasticsearch)
 
 ---
 
@@ -125,13 +119,14 @@ kestra:
 | `secret-key-id` | string | No | — | AWS secret access key. |
 | `session-token` | string | No | — | Temporary session token. |
 | `region` | string | No | — | AWS region (e.g. `us-east-1`). |
-| `prefix` | string | No | `kestra` | Prefix applied to all secret names. Use to share one backend across multiple Kestra instances. |
+| `prefix` | string | No | `kestra` | Prefix applied to all secret names. Use to share one backend across multiple Kestra instances. ASCII letters, digits, `/`, `_`, `+`, `=`, `.`, `@` and `-`, up to 489 characters. Leading and trailing slashes are stripped, so `/pipeline/dev/` is stored as `pipeline/dev`. |
 | `endpoint-override` | string | No | — | Replace the default AWS endpoint with a compatible service (e.g. LocalStack). |
 | `sts-role-arn` | string | No | — | ARN of an IAM role to assume via STS before accessing secrets. |
 | `sts-role-external-id` | string | No | — | External ID passed with the STS AssumeRole call. |
 | `sts-role-session-name` | string | No | — | Session name for the STS assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to AWS, STS included. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching these tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. |
@@ -227,13 +222,14 @@ kestra:
 | `session-token` | string | No | — | Temporary session token. |
 | `region` | string | No | — | AWS region. |
 | `kms-key-id` | string | No | — | Customer-managed KMS key ID for `SecureString` encryption. Defaults to `alias/aws/ssm`. |
-| `prefix` | string | No | `kestra` | Prefix applied to all parameter names. |
+| `prefix` | string | No | `kestra` | Prefix applied to all parameter names. Lowercase letters, digits, `_` and `-` only, up to 233 characters. |
 | `endpoint-override` | string | No | — | Replace the default SSM endpoint. |
 | `sts-role-arn` | string | No | — | IAM role to assume via STS. |
 | `sts-role-external-id` | string | No | — | External ID for STS AssumeRole. |
 | `sts-role-session-name` | string | No | — | Session name for the assumed role. |
 | `sts-role-session-duration` | duration | No | `PT15M` | Duration of the assumed-role session. |
 | `sts-endpoint-override` | string | No | — | Override the STS endpoint URL. |
+| `proxy` | object | No | — | HTTP proxy for every call to AWS, STS included. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated parameter. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible parameters by matching tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by parameter name prefix. |
@@ -311,11 +307,12 @@ kestra:
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `additionally-allowed-tenants` | string[] | No | — | Additional tenant IDs the credential may acquire tokens for. Use `"*"` to allow any tenant. |
-| `prefix` | string | No | — | Prefix applied to all secret names. |
+| `prefix` | string | No | — | Prefix applied to all secret names. Lowercase letters, digits, `_` and `-` only, up to 233 characters. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching tags. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. Fields: `prefix` (string), `keep-prefix` (boolean). |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+| `proxy` | object | No | — | HTTP or SOCKS proxy for every call to Azure, Microsoft Entra ID token calls included. Also accepts `non-proxy-hosts`. See [Proxy](#proxy). |
 
 ### Credential resolution order
 
@@ -406,13 +403,14 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `project` | string | No | — | GCP project ID. |
+| `project` | string | **Yes** | — | GCP project ID. |
 | `service-account` | string | No | — | Service account JSON key file contents. |
-| `prefix` | string | No | `kestra` | Prefix applied to all secret names. |
+| `prefix` | string | No | `kestra` | Prefix applied to all secret names. Lowercase letters, digits, `_` and `-` only, up to 233 characters. |
 | `tags` | map | No | — | Default labels added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching labels. |
 | `filter-on-prefix` | object | No | — | Read-only mode: filter by secret name prefix. |
 | `excluded-tags` | map | No | — | Secrets with these labels are excluded from Kestra's view. |
+| `proxy` | object | No | — | HTTP proxy for every call to Google Secret Manager and the OAuth token endpoint. See [Proxy](#proxy). |
 
 ### Credential resolution order
 
@@ -420,9 +418,7 @@ kestra:
 2. `GOOGLE_APPLICATION_CREDENTIALS` environment variable pointing to a key file.
 3. Google default application credentials (Workload Identity, GCE metadata server, gcloud CLI).
 
-When configuring via the Kestra UI, only `project` and `service-account` fields appear:
-
-![GCP Secret Manager Configuration via UI](./gcp-secret-configuration.png)
+When configuring via the Kestra UI, only `project` and `service-account` fields are shown.
 
 ### Read-only mode
 
@@ -542,7 +538,7 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `address` | string | No | — | Fully qualified Vault address with scheme and port. |
+| `address` | string | **Yes** | — | Fully qualified Vault address with scheme and port. |
 | `password` | object | No | — | Userpass auth. Sub-fields: `user`, `password`. |
 | `token` | object | No | — | Token auth. Sub-field: `token`. |
 | `app-role` | object | No | — | AppRole auth. Sub-fields: `path`, `role-id`, `secret-id`. |
@@ -553,39 +549,31 @@ kestra:
 | `prefix` | string | No | `""` | Prefix applied to all secret paths. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the engine to scope Kestra's access. |
 | `role` | string | No | — | Vault role name (used with some auth methods). |
-| `read-only` | boolean | No | `false` | Enable read-only mode for this backend. |
 | `connect-timeout` | duration | No | `PT15S` | Vault API connection timeout. |
 | `read-timeout` | duration | No | `PT1M` | Vault API read timeout. |
+| `proxy` | object | No | — | HTTP proxy for every call to Vault, login included. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Read-only mode: filter visible secrets by matching tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
 
-In Vault, secrets created through Kestra are stored under `TENANT_ID/NAMESPACE_PARENT/.../NAMESPACE_CHILD/SECRET_NAME`. For a tenant `internal` and namespace `company.team`:
-
-![Vault Secret Structure](./secret-structure.png)
-
-When using `root-engine: dev`, the engine path appears in Vault as:
-
-![Vault Secret UI](./kv-secret-engine.png)
+In Vault, secrets created through Kestra are stored under `TENANT_ID/NAMESPACE_PARENT/.../NAMESPACE_CHILD/SECRET_NAME`. For a tenant `internal` and namespace `company.team`, the path would be `internal/company/team/SECRET_NAME` under the configured `root-engine`.
 
 ### Read-only mode
-
-Set `read-only: true` inside the `vault` config block (unlike other backends which use `kestra.secret.read-only`):
 
 ```yaml
 kestra:
   secret:
     type: vault
+    read-only: true
     vault:
       address: https://my-vault:8200/
       root-engine: secret
       secret-path-prefix: app1
       token:
         token: my-vault-access-token
-      read-only: true
 ```
 
-Use `secret-path-prefix` to scope Kestra's view to a specific path within the engine. In the example above, only secrets under the `app1` path are visible. Reference a subkey in a flow with:
+`secret-path-prefix` scopes Kestra's view to a specific path within the engine. In the example above, only secrets under the `app1` path are visible. Reference a subkey in a flow with:
 
 ```twig
 {{ secret('my-app', subkey='MY_SUBKEY') }}
@@ -661,12 +649,27 @@ kestra:
 | `reason` | string | No | — | Reason recorded in the CyberArk audit log on CCP credential retrieval. |
 | `query-format` | enum | No | `Exact` | CCP object query matching: `Exact` or `Regexp`. Only used when `auth-method` is `CCP`. |
 | `object-property` | string | No | — | Account property to return as the secret value. Defaults to the password field. Only used when `auth-method` is `CCP`. |
-| `use-proxy` | boolean | No | — | Route API calls through the configured system proxy. |
+| `proxy` | object | No | — | HTTP proxy for every call to CyberArk. See [Proxy](#proxy). |
+| `use-proxy` | boolean | No | — | Turns proxy use on or off for every call to CyberArk, like CyberArk's client `UseProxy` setting. `false` connects directly. Set the proxy itself in [`proxy`](#proxy). See [Turn the CyberArk proxy on or off](#turn-the-cyberark-proxy-on-or-off). |
 | `validate-certs` | boolean | No | `true` | Validate TLS certificates on the CyberArk endpoint. |
 | `secret-path-prefix` | string | No | `""` | Path prefix within the Safe. |
 | `tags` | map | No | — | Default tags added to every new or updated secret. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by matching tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded from Kestra's view. |
+
+#### Turn the CyberArk proxy on or off
+
+`use-proxy` turns proxy use on or off, the same switch as CyberArk's client `UseProxy` setting. [`proxy`](#proxy) holds the address, port, and credentials:
+
+| `use-proxy` | `proxy` | Calls to CyberArk |
+|---|---|---|
+| Not set | Not set | Use the JVM proxy settings, if any. |
+| Not set | Set | Go through `proxy`. |
+| `true` | Set | Go through `proxy`. |
+| `true` | Not set | Use the JVM proxy settings. If none applies to `address`, calls go direct and Kestra logs a warning at startup. |
+| `false` | Not set, or `type: DIRECT` | Go direct. The JVM proxy settings are ignored. |
+| `false` | Set to an HTTP proxy | Configuration error: remove `proxy` or set `use-proxy: true`. |
+| `true` | `type: DIRECT` | Configuration error: set `proxy.address` and `proxy.port`, or set `use-proxy: false`. |
 
 ### Read-only mode
 
@@ -710,12 +713,13 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `token` | string | No | — | Doppler service token with access to the target project and config. |
-| `project` | string | No | — | Doppler project containing the secrets. |
-| `config` | string | No | — | Doppler config (environment) to read from. |
+| `token` | string | **Yes** | — | Doppler service token with access to the target project and config. |
+| `project` | string | **Yes** | — | Doppler project containing the secrets. |
+| `config` | string | **Yes** | — | Doppler config (environment) to read from. |
 | `secret-name-prefix` | string | No | — | Prefix added to secret keys to avoid collisions when sharing a backend. |
 | `connect-timeout` | duration | No | `PT15S` | HTTP connection timeout for Doppler API calls. |
 | `read-timeout` | duration | No | `PT60S` | HTTP read timeout for Doppler API calls. |
+| `proxy` | object | No | — | HTTP proxy for every call to the Doppler API. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
@@ -733,6 +737,61 @@ kestra:
       token: YOUR_SERVICE_TOKEN
       project: my-project
       config: production
+```
+
+---
+
+## Infisical
+
+Kestra integrates with [Infisical](https://infisical.com) as a secrets backend, on Infisical Cloud or a self-hosted instance. Secrets are accessed at runtime via the Infisical REST API (`/api/v3/secrets/raw`) and kept only in memory.
+
+### Minimum configuration
+
+```yaml
+kestra:
+  secret:
+    type: infisical
+    infisical:
+      client-id: YOUR_UNIVERSAL_AUTH_CLIENT_ID
+      client-secret: YOUR_UNIVERSAL_AUTH_CLIENT_SECRET
+      project-id: YOUR_PROJECT_ID
+      environment: prod
+```
+
+### Configuration reference
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `address` | string | No | `https://app.infisical.com` | Base URL of the Infisical instance. Set it for a self-hosted instance. |
+| `client-id` | string | Conditional | — | Universal Auth client ID. Required with `client-secret` unless `token` is set. |
+| `client-secret` | string | Conditional | — | Universal Auth client secret. |
+| `token` | string | Conditional | — | Static access token. Used instead of Universal Auth when set. |
+| `project-id` | string | **Yes** | — | Infisical project ID. |
+| `environment` | string | **Yes** | — | Environment slug, for example `dev` or `prod`. |
+| `secret-path` | string | No | `/` | Folder path of the secrets. |
+| `secret-name-prefix` | string | No | — | Prefix added to secret keys to avoid collisions when sharing a backend. |
+| `connect-timeout` | duration | No | `PT15S` | HTTP connection timeout for Infisical API calls. |
+| `read-timeout` | duration | No | `PT60S` | HTTP read timeout for Infisical API calls. |
+| `tags` | map | No | — | Default tags for new or updated secrets. |
+| `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
+| `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+
+### Read-only mode
+
+Use an identity with read access only. The `project-id`, `environment` and `secret-path` values scope Kestra's view to a single folder.
+
+```yaml
+kestra:
+  secret:
+    type: infisical
+    read-only: true
+    infisical:
+      address: https://infisical.example.com
+      client-id: YOUR_UNIVERSAL_AUTH_CLIENT_ID
+      client-secret: YOUR_UNIVERSAL_AUTH_CLIENT_SECRET
+      project-id: YOUR_PROJECT_ID
+      environment: prod
+      secret-path: /kestra
 ```
 
 ---
@@ -762,6 +821,7 @@ kestra:
 | `vault-id` | string | **Yes** | — | ID of the vault containing the secrets. |
 | `validate-certs` | boolean | No | — | Validate TLS certificates on the Connect server. |
 | `secret-path-prefix` | string | No | `""` | Path prefix for secrets in the vault. |
+| `proxy` | object | No | — | HTTP proxy for every call to the 1Password Connect server. See [Proxy](#proxy). |
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
@@ -822,6 +882,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to BeyondTrust. See [Proxy](#proxy). |
 
 ### Read-only mode
 
@@ -873,6 +934,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to Delinea, OAuth2 token included. See [Proxy](#proxy). |
 
 ### Reading multi-field Delinea secrets
 
@@ -931,8 +993,8 @@ kestra:
 
 | Property | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `access-token` | string | No | — | Machine account access token for authentication and client-side decryption. |
-| `organization-id` | string | No | — | Bitwarden organization the machine account belongs to. |
+| `access-token` | string | **Yes** | — | Machine account access token for authentication and client-side decryption. |
+| `organization-id` | string | **Yes** | — | Bitwarden organization the machine account belongs to. |
 | `api-url` | string | No | `https://api.bitwarden.com` | Bitwarden API URL. Use `https://api.bitwarden.eu` for EU cloud or your instance URL for self-hosted. |
 | `identity-url` | string | No | `https://identity.bitwarden.com` | Bitwarden identity URL. Use `https://identity.bitwarden.eu` for EU cloud. |
 | `project-id` | string | No | — | Restrict resolution to a single Bitwarden project. |
@@ -942,6 +1004,7 @@ kestra:
 | `tags` | map | No | — | Default tags for new or updated secrets. |
 | `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
 | `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+| `proxy` | object | No | — | HTTP proxy for every call to Bitwarden, token exchange included. See [Proxy](#proxy). |
 
 ### Read-only mode
 
@@ -1006,9 +1069,227 @@ kestra:
         environment: prod
 ```
 
+### Filter secrets by tags (read-only mode)
+
+When integrating an external secrets manager in read-only mode, you can filter which secrets are visible in Kestra by matching tags. Set `read-only: true` and configure `filter-on-tags` with the key/value pairs to match.
+
+:::alert{type="info"}
+AWS Secrets Manager, Azure Key Vault, and Google Secret Manager use a nested `tags` sub-key under `filter-on-tags`. All other providers accept `filter-on-tags` as a flat map of key/value pairs.
+:::
+
+```yaml
+kestra:
+  secret:
+    type: aws-secret-manager
+    read-only: true
+    aws-secret-manager:
+      filter-on-tags:
+        tags:
+          application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: azure-key-vault
+    read-only: true
+    azure-key-vault:
+      filter-on-tags:
+        tags:
+          application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: google-secret-manager
+    read-only: true
+    google-secret-manager:
+      filter-on-tags:
+        tags:
+          application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: vault
+    read-only: true
+    vault:
+      filter-on-tags:
+        application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: cyberark
+    read-only: true
+    cyberark:
+      filter-on-tags:
+        application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: doppler
+    read-only: true
+    doppler:
+      filter-on-tags:
+        application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: 1password
+    read-only: true
+    1password:
+      filter-on-tags:
+        application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: beyondtrust
+    read-only: true
+    beyondtrust:
+      filter-on-tags:
+        application: kestra-production
+```
+
+```yaml
+kestra:
+  secret:
+    type: delinea
+    read-only: true
+    delinea:
+      filter-on-tags:
+        application: kestra-production
+```
+
+### Exclude secrets by tags (read-only mode)
+
+Use `excluded-tags` to hide secrets from Kestra based on their tags. Any secret whose tags match at least one key-value pair in `excluded-tags` is excluded from Kestra's view, even if it would otherwise be included by `filter-on-tags`. This filter applies only when `read-only: true` is set.
+
+When both `filter-on-tags` and `excluded-tags` are configured, a secret must match all entries in `filter-on-tags` and must not match any entry in `excluded-tags`.
+
+The following examples exclude secrets tagged `hidden: "true"` for each supported provider:
+
+```yaml
+kestra:
+  secret:
+    type: aws-secret-manager
+    read-only: true
+    aws-secret-manager:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: azure-key-vault
+    read-only: true
+    azure-key-vault:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: google-secret-manager
+    read-only: true
+    google-secret-manager:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: vault
+    read-only: true
+    vault:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: cyberark
+    read-only: true
+    cyberark:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: doppler
+    read-only: true
+    doppler:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: 1password
+    read-only: true
+    1password:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: beyondtrust
+    read-only: true
+    beyondtrust:
+      excluded-tags:
+        hidden: "true"
+```
+
+```yaml
+kestra:
+  secret:
+    type: delinea
+    read-only: true
+    delinea:
+      excluded-tags:
+        hidden: "true"
+```
+
+:::alert{type="info"}
+AWS Secrets Manager does not support negative tag filtering in its `ListSecrets` API. Kestra evaluates `excluded-tags` client-side after fetching the secret list from AWS. For CyberArk, Doppler, 1Password, Vault, BeyondTrust, and Delinea, both `filter-on-tags` and `excluded-tags` are also evaluated client-side.
+:::
+
+### Filter secrets by prefix (AWS, read-only mode)
+
+For AWS Secrets Manager, you can filter secrets by a name prefix when using read-only mode. Use `filter-on-prefix.prefix` to select secrets whose names start with the given prefix and `filter-on-prefix.keep-prefix` to control whether the prefix is kept in the Kestra secret key.
+
+```yaml
+kestra:
+  secret:
+    type: aws-secret-manager
+    read-only: true
+    aws-secret-manager:
+      filter-on-prefix:
+        prefix: prod_
+        keep-prefix: true
+```
+
 ### Secret caching
 
-For cloud-backed secrets managers, enable caching to reduce the number of API calls per execution.
+Kestra caches the secrets it reads from the configured secrets manager, which reduces the number of API calls per execution. The cache is enabled by default:
 
 ```yaml
 kestra:
@@ -1017,13 +1298,23 @@ kestra:
       enabled: true
       maximum-size: 1000
       expire-after-write: 60s
+      negative-cache-enabled: false
+      negative-cache-ttl: 45s
 ```
 
 | Property | Description |
 |---|---|
-| `cache.enabled` | Enable caching (default `false`). |
-| `cache.maximum-size` | Maximum number of cached secret entries. |
-| `cache.expire-after-write` | TTL for each cache entry after creation. |
+| `cache.enabled` | Cache secrets read from the secrets manager (default `true`). |
+| `cache.maximum-size` | Maximum number of cached secret entries (default `1000`). |
+| `cache.expire-after-write` | How long a secret stays cached after it is read (default `60s`). |
+| `cache.negative-cache-enabled` | Also cache lookups that found no secret (default `false`). |
+| `cache.negative-cache-ttl` | How long a lookup that found no secret stays cached (default `45s`). |
+
+#### Caching missing secrets
+
+To resolve a secret, Kestra looks in the flow's namespace first, then in each parent namespace up to the root. By default, Kestra caches only the secrets it finds, so every resolution queries the secrets manager again for each namespace that doesn't hold the secret. With Vault, for example, this shows up as repeated `404` responses. Set `negative-cache-enabled: true` to cache those misses as well.
+
+Each Kestra server keeps its own cache in memory. Creating, updating, or deleting a secret through Kestra clears its cached entries on the server that handles the change. A change made anywhere else, on another server or directly in the secrets manager, takes effect once the cached entry expires: after `expire-after-write` for a cached secret, or after `negative-cache-ttl` for a cached miss. Keep `negative-cache-ttl` short if you create secrets directly in the secrets manager and need them to be usable right away.
 
 ### Secret isolation
 
@@ -1043,6 +1334,139 @@ kestra:
 | `isolation.enabled` | Enable service isolation (default `false`). |
 | `isolation.denied-services` | List of Kestra service names that must not resolve secrets (e.g. `EXECUTOR`, `INDEXER`, `SCHEDULER`). |
 
+### Worker access to secrets
+
+By default, each worker connects to the secrets manager itself, so every worker needs the backend's credentials and network access to it. Workers can instead read secrets through the controller over gRPC. A worker in this mode holds no secrets manager credentials and needs no `kestra.secret.type` configuration of its own.
+
+Use controller access when:
+
+- Workers run in a network zone that cannot reach the secrets manager.
+- Your security policy forbids workers from holding secrets backend credentials.
+- The instance uses the JDBC secret backend. A worker deployed as a dedicated service has no database connection, so any task that calls `secret()` on it fails with `The 'jdbc' secret manager reads secrets from the Kestra repositories, which a worker deployed as a dedicated service does not have.`
+
+Only the secret read goes through the controller. The worker still walks the namespace hierarchy and still falls back to its own `SECRET_*` environment variables.
+
+Enable the secret API on the controller. The controller must have `kestra.secret.type` configured:
+
+```yaml
+# Controller configuration
+kestra:
+  controller:
+    secret-api:
+      enabled: true
+```
+
+Then set the worker access mode on each worker:
+
+```yaml
+# Worker configuration
+kestra:
+  secret:
+    worker-access: CONTROLLER
+```
+
+| Property | Values | Default | Description |
+|---|---|---|---|
+| `kestra.controller.secret-api.enabled` | `true`, `false` | `false` | Set on the controller. Serves secrets to workers that read through the controller. |
+| `kestra.secret.worker-access` | `DIRECT`, `CONTROLLER`, `CONTROLLER_ONLY` | `DIRECT` | Set on the worker. How the worker reaches the secrets manager. |
+
+If the controller's secret API is disabled, any task that calls `secret()` on a worker reading through the controller fails with `Cannot read the secret '<key>' of namespace '<namespace>' through the controller, which serves no secrets to workers.`
+
+The three modes:
+
+- `DIRECT`: the worker connects to the secrets manager itself.
+- `CONTROLLER`: the worker reads secrets through the controller. A tenant or namespace can still choose `DIRECT` for its own dedicated secrets manager.
+- `CONTROLLER_ONLY`: the worker always reads secrets through the controller. Tenant and namespace settings that ask for `DIRECT` are ignored, and the worker logs a warning.
+
+Tenants and namespaces with a dedicated secrets manager have a **Worker access** setting with the options **Direct** and **Through the controller**. Leave it empty to apply the worker's `kestra.secret.worker-access` value. Use it when, for example, one tenant's Vault is reachable from the workers and another's is not. **Through the controller** works even on workers set to `DIRECT`, as long as the controller has the secret API enabled.
+
+Worker access applies only to workers started as a separate `worker` server. A standalone server always connects to the secrets manager itself.
+
+:::alert{type="warning"}
+Enable [gRPC TLS](../../../configuration/06.enterprise-and-advanced/index.md#grpc-tlsmtls-ee-only) and [worker authentication](../../04.scalability/worker-group/index.md#worker-authentication) before you enable the secret API. Without TLS, secret values travel to workers in cleartext. Without worker authentication, any client that reaches the controller can read the secrets of every tenant and namespace. The controller logs a warning at startup if either is disabled.
+:::
+
+If [secret isolation](#secret-isolation) denies the secrets manager to the server that hosts the worker controller, that server fails to start. Run the worker controller as a dedicated `CONTROLLER` server, or remove that server type from `isolation.denied-services`.
+
+### Proxy
+
+Set `proxy` when Kestra must reach the secrets manager through an HTTP proxy, for example in a network where an authenticated proxy is the only way out. The same `proxy` block works under AWS Secrets Manager, AWS SSM Parameter Store, Azure Key Vault, Google Secret Manager, HashiCorp Vault, CyberArk, Doppler, 1Password, BeyondTrust, Delinea Secret Server, and Bitwarden, in the server configuration file and in a tenant's or namespace's dedicated secrets manager configuration.
+
+```yaml
+kestra:
+  secret:
+    type: aws-secret-manager
+    aws-secret-manager:
+      region: us-east-1
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: kestra
+        password: ${PROXY_PASSWORD}
+```
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxy.type` | string | **Yes**, `HTTP` | `DIRECT` | Set `HTTP` to use the proxy. With the default `DIRECT`, the proxy is ignored and Kestra logs a warning if `address` is set. Azure Key Vault and CyberArk default to `HTTP`: see [Backend differences](#proxy-differences-by-backend). |
+| `proxy.address` | string | **Yes**, when `type` is `HTTP` | — | Host name or IP address of the proxy, without a scheme such as `http://`, port, path, or user information. Set the port in `port`. |
+| `proxy.port` | integer | **Yes**, when `type` is `HTTP` | — | Port of the proxy, from 1 to 65535. |
+| `proxy.username` | string | No | — | Username for Basic proxy authentication. Requires `password`. |
+| `proxy.password` | string | No | — | Password for Basic proxy authentication. Requires `username`. |
+
+When `proxy` is set:
+
+- `proxy` takes precedence over the JVM proxy settings (`http.proxyHost`, `https.proxyHost`, `http.nonProxyHosts`) and, for AWS, Azure, and Google, over the `HTTP_PROXY` and `HTTPS_PROXY` environment variables. Without `proxy`, Kestra keeps using those settings as before. The JVM proxy settings carry no credentials: an authenticated proxy needs `proxy`.
+- Values must be literals: expressions are not evaluated in this configuration. Use environment variable placeholders such as `${PROXY_PASSWORD}` in the server configuration file. Placeholders resolve only there: a tenant's or namespace's dedicated secrets manager configuration stores the value exactly as entered.
+- The secrets manager reports a configuration error if `type` is `SOCKS` on a backend that does not support it, if `address` is not a bare host name or IP address, if `port` is missing or out of range, or if only one of `username` and `password` is set.
+- The credentials are never logged. For BeyondTrust, Delinea Secret Server, and Bitwarden, DEBUG logging on the `org.apache.hc.client5.http.headers` or `org.apache.hc.client5.http.wire` loggers prints the `Authorization` and `Proxy-Authorization` headers: keep these loggers off in production.
+
+#### What goes through the proxy
+
+- **AWS Secrets Manager and AWS SSM Parameter Store**: every call to AWS, including STS (`sts-role-arn` and web identity tokens) and the `endpoint-override` and `sts-endpoint-override` endpoints. There is no list of hosts that bypass the proxy. Instance profile and container credentials are never fetched through the proxy.
+- **Azure Key Vault**: Key Vault and the Microsoft Entra ID token calls of the service principal, managed identity, and workload identity auth modes. The managed identity endpoints (`169.254.*`, `localhost`, `127.0.0.1`) always bypass the proxy, and so do the credential sources that run a local command: the Azure CLI, Azure PowerShell, and Azure Developer CLI steps of the Azure default credential chain.
+- **Google Secret Manager**: Secret Manager and the OAuth token calls. The GCE and GKE metadata server (`169.254.0.0/16`, `metadata.google.internal`, `metadata`, and the `GCE_METADATA_HOST` host) is never reached through the proxy.
+- **HashiCorp Vault**: the login of the `password`, `app-role`, and `kubernetes` auth methods, and reading, listing, creating, updating, and deleting secrets, for both `http://` and `https://` Vault addresses. The same configuration works with OpenBao.
+- **CyberArk**: PVWA logon, account operations, and CCP retrieval.
+- **Doppler**: every call to the Doppler API.
+- **1Password**: every call to the Connect server, whether its `address` uses `http://` or `https://`.
+- **BeyondTrust**: sign-in and Secrets Safe calls.
+- **Delinea Secret Server**: the OAuth2 token call and secret calls.
+- **Bitwarden**: the access token exchange on `identity-url` and the secret calls on `api-url`.
+
+Azure Key Vault, BeyondTrust, Delinea Secret Server, and Bitwarden send the proxy credentials with the first request, including the `CONNECT` request of HTTPS endpoints.
+
+#### Proxy differences by backend
+
+- **Azure Key Vault**:
+  - `type` defaults to `HTTP`, and `SOCKS` selects a SOCKS5 proxy. `type: DIRECT`, or a `proxy` block with no value set, disables the proxy.
+  - `proxy.non-proxy-hosts` lists hosts that bypass the proxy, separated by `|`, with `*` wildcards, as in the JVM `http.nonProxyHosts` property. For example, `"*.internal.example.com|10.0.0.1"`.
+- **CyberArk**:
+  - `type` defaults to `HTTP`. `type: DIRECT` without `address` disables any proxy.
+  - `username` can be set without `password`. Setting `username` or `password` without `address` and `port` is a configuration error.
+  - `use-proxy` turns the proxy on or off: see [Turn the CyberArk proxy on or off](#turn-the-cyberark-proxy-on-or-off).
+- **HashiCorp Vault**: set `proxy` in the configuration file, not with flat environment variables such as `KESTRA_SECRET_VAULT_PROXY_TYPE`: Kestra fails to start with those.
+
+#### Proxy errors
+
+When the proxy rejects the credentials, secret calls fail with these errors. CyberArk returns a `407` error.
+
+| Backend | Error |
+|---|---|
+| Google Secret Manager | `Google Secret Manager proxy: authentication failed (407), check proxy.username and proxy.password`. Other proxy errors are retried when reading secrets. |
+| HashiCorp Vault | `Vault proxy <address>:<port> rejected the credentials (407 Proxy Authentication Required)` |
+| Doppler | `Doppler proxy authentication failed at <address>:<port>: check the proxy username and password` |
+| 1Password | `1Password secret proxy: authentication failed (407) at <address>:<port>, check proxy.username and proxy.password` |
+| BeyondTrust | `BeyondTrust proxy authentication failed at <address>:<port>: check the proxy username and password` |
+| Delinea Secret Server | `Delinea proxy authentication failed at <address>:<port>: check the proxy username and password` |
+| Bitwarden | `Bitwarden proxy authentication failed at <address>:<port>: check the proxy username and password` |
+
+Other errors:
+
+- **HashiCorp Vault**: if the proxy refuses the connection to Vault with another status, for example an allow list that does not include Vault, calls fail with `Vault proxy <address>:<port> refused the CONNECT to <vault-address>: status <code>`. Without `proxy`, if a proxy set through the JVM proxy settings requires authentication, calls fail with `An HTTP proxy from the JVM settings (e.g. -Dhttps.proxyHost) requires authentication (407 Proxy Authentication Required)`.
+- **Delinea Secret Server**: without `proxy`, if a proxy set through the JVM proxy settings requires authentication, calls fail with `Delinea proxy authentication required: the proxy requires authentication, configure a proxy block with username and password`.
+- **Bitwarden**: if a call times out, the error names the proxy next to Bitwarden as a host to check, and suggests raising `connect-timeout` or `read-timeout`.
+
 ---
 
 ## Known limitations
@@ -1053,10 +1477,8 @@ When a namespace or tenant switches from Kestra's internal secret backend (JDBC 
 
 Kestra will attempt to resolve those secret keys against the new external backend. Because the external backend does not hold them, resolution fails silently — the Kestra UI shows no error, but the `secret()` function fails at runtime when a flow uses one of those keys.
 
-**Before switching backends:**
-
-1. Export all existing secrets from the current backend.
-2. Re-create them in the new external backend with the correct tags (`namespace`, `key`, `prefix`).
-3. Switch the backend configuration in Kestra.
+Switching backends requires exporting all existing secrets from the current backend, re-creating them in the new external backend with the correct tags (`namespace`, `key`, `prefix`), and then updating the backend configuration in Kestra.
 
 This also applies when adding a dedicated external backend to a namespace that previously used the instance-level JDBC or Elasticsearch backend.
+
+<!-- 1Password proxy (kestra-io/secret-1password#58, PR #61, 12941c75c) verified in source: OnePasswordConfig.proxy, internals/OnePasswordProxySettings (validation and DIRECT warning), OnePasswordClient (Apache HttpClient 5, 407 message), and the PR's tests; the PR's own QA ran behind an authenticating squid proxy. Not live-tested here. -->

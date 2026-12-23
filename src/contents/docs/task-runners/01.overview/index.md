@@ -3,7 +3,6 @@ title: Task Runner Capabilities & Supported Plugins in Kestra
 h1: Understand Task Runner Capabilities and Plugin Support
 sidebarTitle: Task Runner Overview
 icon: /src/contents/docs/icons/concepts.svg
-version: ">= 0.18.0"
 editions: ["OSS", "EE"]
 description: Learn about Kestra Task Runners capabilities and supported plugins for executing tasks in diverse environments.
 ---
@@ -17,11 +16,11 @@ The table below outlines the main capabilities of Task Runners in Kestra.
 | Capability                               | Description                                                                                                                                                                                                                 |
 |------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Fine-grained resource allocation**     | Gain full control over compute resources — allocate the precise amount of CPU, memory, or GPU to individual tasks.                                                                                                         |
-| **Flexible deployment patterns**         | Deploy tasks across diverse environments, including AWS ECS Fargate, Azure Batch, Google Batch, Kubernetes, and more. You can even mix different runners within a single workflow.                                          |
+| **Flexible deployment patterns**         | Deploy tasks across diverse environments, including AWS Batch, Azure Batch, Google Batch, Kubernetes, and more. You can even mix different runners within a single workflow.                                          |
 | **No vendor lock-in**                    | Built on a modular plugin system, Task Runners let you run workloads on any cloud or on-prem infrastructure — without being tied to a specific provider.                                                                   |
-| **Task isolation**                       | Each task runs in a fully isolated container environment, preventing conflicts and ensuring consistent performance.                                                                  |
+| **Task isolation**                       | Container-based runners (Docker and the remote runners) run each task in its own container, so dependencies don't conflict between tasks. The Process runner runs commands directly on the worker host, without isolation. |
 | **Development-to-production consistency**| Develop locally using Docker containers and seamlessly deploy the same code to production in Kubernetes or cloud environments — just by changing one property.                        |
-| **Centralized configuration management** | Define and manage runner configurations globally using `pluginDefaults`. This allows you to govern credentials and environment settings at the namespace or organization level.                                             |
+| **Centralized configuration management** | In Enterprise Edition, define and manage runner configurations globally using [Policies](../../07.enterprise/02.governance/policies/index.md). This allows you to govern credentials and environment settings at the namespace or organization level.                                             |
 | **Built-in documentation and validation**| Each Task Runner plugin includes a schema. The Kestra code editor offers inline documentation, autocompletion, and syntax validation for every property, ensuring correctness and standardization.                          |
 | **No code changes required**             | Move between environments — from local to cloud — without altering your business logic or code.                                                                                                                             |
 | **Fully customizable**                   | Extend functionality by developing your own Task Runner plugin tailored to your infrastructure and deployment requirements.                                                                                                |

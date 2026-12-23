@@ -4,98 +4,35 @@ h1: Monitor Workflows with Kestra Dashboards
 description: Monitor workflows with Kestra Dashboards. Visualize execution metrics, create custom charts, and track performance indicators in the UI.
 sidebarTitle: Dashboards
 icon: /src/contents/docs/icons/ui.svg
+editions: ["EE"]
+docId: dashboards
 ---
 
-Get insights into your workflows with Dashboards.
-
-The first time you access the main **Dashboard**, you'll see the **Welcome Page** and you can click **Create my first flow** to launch a Guided Tour.
-
-Once you have executed a flow, you will see your flow executions in the dashboard.
-
-## Dashboard page
-
-The Dashboard page displays both the **default dashboard** and any **custom dashboards** you've created. To switch between dashboards, use the hamburger menu. If you have over 10 dashboards, type the dashboard name in the search bar to quickly find it. The same menu also lets you edit or delete existing dashboards. From your dashboard, you can apply and save filters, refresh data, and set an automatic periodic refresh.
+The **Dashboards** page displays the default dashboard and any custom dashboards you've created. Switch between them using the hamburger menu — if you have more than 10, use the search bar. The same menu lets you edit or delete dashboards. From any dashboard you can apply and save filters, refresh data, and set an automatic refresh.
 
 ![Dashboard Main Page](./main_page.png)
 
-Dashboards display the following data:
-- Executions over time
-- Execution Status for Today, Yesterday as well as Last 30 days
-- Executions per namespace
-- Execution errors per namespace
-- List of failed Executions
-- List of error logs
-- A ratio of execution successes to total executions
-
 ## Custom dashboards
 
-Dashboards let you define custom queries and charts to visualize data on your executions, logs, and metrics. Rather than relying only on the default dashboard on Kestra's home screen, you can create a custom dashboard with charts that answer specific questions and track key metrics. Each chart's configuration can be modified individually using the pencil icon in the dashboard view.
+Custom dashboards let you define queries and charts to visualize execution, log, and metric data. Edit each chart individually using the pencil icon in the dashboard view.
 
-You can build custom dashboards using the **No Code editor** (form-based, no YAML required) or by **writing YAML directly**. Both produce the same schema-validated output.
+Dashboards can be built with the **No Code editor** (no YAML required) or by **writing YAML directly**. Both produce the same schema-validated output.
 
 ### No Code editor
 
-The No Code editor lets you design dashboards directly in the UI using structured forms. As you configure charts and data sources, the editor generates YAML in real time and stays synchronized with the live preview — switch between views at any time.
-
-- **Speed & accessibility**: Build dashboards without writing YAML — ideal for analysts, operators, or anyone new to Kestra.
-- **Visual clarity**: Live previews let you see your dashboard evolve as you edit.
-- **No ceiling**: Switch to YAML when you need filters, dynamic queries, or advanced layout logic — all in the same editor.
+The No Code editor lets you design dashboards using structured forms. As you configure charts and data sources, YAML is generated in real time and the live preview stays in sync. Switch to YAML at any point for filters, dynamic queries, or advanced layout logic — both views reflect the same underlying definition.
 
 #### Interactive demo
 
-<div style="position: relative; padding-bottom: calc(48.9583% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/osPYHR3VcFqjZ1HDVF8A?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="No Code Dashboard | Kestra" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
+<div style="position: relative; padding-bottom: calc(48.9583% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/A1Gzd3z79SqN1t2cSqGN?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="Dashboard No Code | Kestra" frameborder="0" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write; autoplay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
 
-#### Quick start
-
-Navigate to the **Dashboards** tab, click **Default Dashboard**, and select **+ Create Dashboard**.
-
-![Create Dashboard](./create-dashboard.png)
-
-In the Dashboard YAML editor, select the **No Code** tab. It appears alongside the YAML editor so you can view both as you work.
-
-![No Code Dashboard Editor](./no-code-dashboards.png)
-
-#### Example: build a KPI success ratio chart
-
-Give your dashboard an ID, title, description, and time window. Changes in No Code forms immediately reflect in the YAML editor.
-
-![Time Window](./time-window.png)
-
-Click **+ Add** in the **charts** block to create your first chart. Choose **KPI Chart** as the chart type. Each type has its own options — see the [Chart Plugin documentation](/plugins/core/chart) for the full list. Open the **Documentation** tab at any time to view chart-specific guidance without leaving the editor.
-
-![Documentation Multi-Panel](./documentation-view.png)
-
-Give the chart an ID and set the data type to **Executions**. Set `field` to `ID` and `agg` to `COUNT` to capture all executions. Optionally add a display name.
-
-![KPI Chart](./kpi-chart.png)
-
-Click **+ Add** under the numerator section to add a filter. Choose `IN` for `type`, add `SUCCESS` as a value, and set `field` to `STATE`. This scopes the numerator to successful executions only.
-
-![Add Numerator](./add-numerator.png)
-
-Return to the `charts` No Code tab and open **Optional Properties**. Set `displayName`, change `numberType` to `PERCENTAGE`, and set `width` to `3`.
-
-![Chart Options](./chart-options.png)
-
-Open the **Preview** tab to review the chart. Click **Save** when satisfied. To create a failure ratio chart, copy the generated YAML, paste it into the YAML editor, and replace `SUCCESS` with `FAILED`.
-
-![Chart Preview](./chart-preview.png)
-
-#### Best practices
-
-**Organize by purpose.** Group related charts into dashboards with a clear goal — for example, separate dashboards for system health, execution performance, and user activity.
-
-**Use consistent naming.** A pattern like `team_metric_type` (e.g., `dataops_executions_latency`) makes dashboards easier to find, version, and export.
-
-**Use YAML for reuse.** When charts share the same structure with small differences in filters or fields, copy-paste the YAML and modify — faster than rebuilding forms.
-
-**Preview before saving.** Catch mismatched fields and aggregation errors early before they make it into a published dashboard.
+For a step-by-step walkthrough of building your first KPI chart using the No Code editor, see [Build a KPI success ratio chart](../../15.how-to-guides/dashboard-kpi-chart/index.md).
 
 ### Chart types
 
 Dashboards support six chart types: **Bar**, **Pie**, **TimeSeries**, **Table**, **KPI**, and **Markdown**. Each data chart type is composed of `chartOptions` and `data`.
 
-A chart's `chartOptions` property is where you customize display names and descriptions, and choose whether to add legends and tooltips to complement the visualization. A chart's `data` property is where you specify which Kestra data to use as a column, how you want the data displayed (e.g., an aggregate count or an `ORDER BY`), and add any [filters](#querying-data) you might want applied to the chart (e.g., REGEX match, greater or less than, or not Null).
+A chart's `chartOptions` property controls display names, descriptions, legends, and tooltips. The `data` property specifies the data source, which columns to display (including aggregations and sort order), and any [filters](#querying-data) to apply.
 
 Each chart's options are listed in the [Chart Plugin Documentation](/plugins/core/chart) where you can dive further into the properties of each type.
 
@@ -120,6 +57,7 @@ Additional `chartOptions` properties:
 | Property | Required | Default | Description |
 | --- | --- | --- | --- |
 | `column` | Yes | — | The data column to use as the x-axis categories |
+| `colorByValues` | No | None | Label, color and order of each value, see [Colors and labels per value](#colors-and-labels-per-value) |
 | `legend.enabled` | No | `true` | Show or hide the legend |
 | `tooltip` | No | `ALL` | Tooltip display behavior: `NONE`, `ALL`, or `SINGLE` |
 
@@ -157,6 +95,7 @@ Additional `chartOptions` properties:
 | --- | --- | --- | --- |
 | `graphStyle` | No | `DONUT` | Chart style: `PIE` or `DONUT` |
 | `colorByColumn` | No | — | The column whose values determine segment colors |
+| `colorByValues` | No | None | Label, color and order of each value, see [Colors and labels per value](#colors-and-labels-per-value) |
 | `legend.enabled` | No | `true` | Show or hide the legend |
 | `tooltip` | No | `ALL` | Tooltip display behavior: `NONE`, `ALL`, or `SINGLE` |
 
@@ -192,6 +131,7 @@ Additional `chartOptions` properties:
 | --- | --- | --- | --- |
 | `column` | Yes | — | The data column to use as the time (x) axis |
 | `colorByColumn` | No | — | The column whose values determine series colors |
+| `colorByValues` | No | None | Label, color and order of each value, see [Colors and labels per value](#colors-and-labels-per-value) |
 | `legend.enabled` | No | `true` | Show or hide the legend |
 | `tooltip` | No | `ALL` | Tooltip display behavior: `NONE`, `ALL`, or `SINGLE` |
 
@@ -225,6 +165,51 @@ charts:
           field: DURATION
           agg: SUM
           graphStyle: LINES
+```
+
+#### Colors and labels per value
+
+Bar, Pie and TimeSeries charts can set a label, a color and the order of each value with `colorByValues`. Each entry matches one value of the column the chart is split by.
+
+| Property | Required | Description |
+| --- | --- | --- |
+| `value` | Yes | The value this entry applies to, such as `by_priority.critical` |
+| `label` | No | Text shown instead of the value in the legend and tooltips |
+| `color` | No | A hex color such as `#d32f2f`, or an execution state or log level name such as `failed`, `warning`, `success` or `error` |
+
+- Listed values come first in the chart, its legend and its tooltips, in the order they are listed. The other values follow.
+- A state or log level name follows the light and dark themes. A hex color stays the same in both.
+- A value with no color keeps its state or log level color when it names one. Any other value gets a color from the theme's chart palette, so list a value with a color to keep that color in every chart.
+- Saving fails when a color is not a hex color or an accepted name, or when a value is listed twice. In the editor, press Ctrl+Space after `color:` to see the accepted names.
+
+```yaml
+charts:
+  - id: open_by_priority
+    type: io.kestra.plugin.core.dashboard.chart.Pie
+    chartOptions:
+      displayName: Open issues by priority
+      colorByColumn: name
+      colorByValues:
+        - value: by_priority.critical
+          label: Critical
+          color: failed
+        - value: by_priority.high
+          label: High
+          color: warning
+        - value: by_priority.medium
+          label: Medium
+          color: "#f9a825"
+        - value: by_priority.low
+          label: Low
+          color: success
+    data:
+      type: io.kestra.plugin.core.dashboard.data.Metrics
+      columns:
+        name:
+          field: NAME
+        value:
+          field: VALUE
+          agg: MAX
 ```
 
 #### KPI chart
@@ -350,28 +335,26 @@ charts:
       flowId: my_flow
 ```
 
-:::alert{type="info"}
-The `content` shorthand (used in earlier examples) sets plain text content directly. The `source` property gives you access to the `FlowDescription` type to pull dynamic content from a flow's description field.
-:::
+## Dashboard as code
 
-## Create a new custom dashboard as code
-
-Clicking on the `+ Create new dashboard` button opens a code editor where you can define the dashboard layout and data sources as code.
+The **+ Create new dashboard** button opens the editor. The YAML view accepts dashboard layout and chart definitions directly as code.
 
 The top-level dashboard properties are:
 
 | Property | Description |
 | --- | --- |
+| `id` | Unique identifier of the dashboard. Required. |
 | `title` | Dashboard title |
 | `description` | Optional description |
 | `timeWindow.default` | Default time range, as an ISO 8601 duration (e.g., `P7D`) |
 | `timeWindow.max` | Maximum selectable time range (e.g., `P365D`) |
 | `charts` | List of chart definitions |
 
-Below is an example of a dashboard definition that displays executions over time, flow execution success ratio, a table that uses metrics to display the sum of sales per namespace, a table that shows the log count by level per namespace, and a Markdown insights panel:
+The example below defines a dashboard with a TimeSeries execution chart, a success ratio KPI, two data tables, and a Markdown panel:
 
 :::collapse{title="Expand for an example dashboard definition"}
 ```yaml
+id: getting_started
 title: Getting Started
 description: First custom dashboard
 timeWindow:
@@ -487,15 +470,13 @@ charts:
 ```
 :::
 
-:::alert{type="info"}
-To see all available properties to configure a custom dashboard as code, see examples provided in the [Enterprise Edition Examples](https://github.com/kestra-io/enterprise-edition-examples) repository.
-:::
+More dashboard examples are available in the [Enterprise Edition Examples](https://github.com/kestra-io/enterprise-edition-examples) repository.
 
 ## Exporting data
 
-Table data can be exported as a CSV file by hovering over the top-right corner and clicking the download icon. This enables dashboard users to build custom queries in Dashboards and to export data with one click without having to worry about pagination.
+Table data can be exported as CSV via the download icon in the top-right corner of a table chart — no pagination required.
 
-![Dashboard Table Export](./dashboard-table-export.png)
+![Dashboard Table Export](./dashboard-table-export-2-0.png)
 
 ## Querying data
 
@@ -516,6 +497,8 @@ Dashboards can query data from these source `types`:
 | `io.kestra.plugin.core.dashboard.data.Metrics` | Metrics emitted by your plugins |
 | `io.kestra.plugin.core.dashboard.data.MetricsKPI` | Metrics data for KPI charts (supports `numerator`) |
 | `io.kestra.plugin.core.dashboard.data.Triggers` | Trigger state and scheduling data |
+| `io.kestra.plugin.ee.dashboard.data.Assets` | Asset inventory data (EE and Cloud only). Not filtered by the dashboard time range — charts always reflect the current inventory. |
+| `io.kestra.plugin.ee.dashboard.data.Outputs` | Rows of an ION file that a flow returns as an output (EE and Cloud only). See [Outputs](#outputs-ee-and-cloud-only). |
 
 ### Available fields by data source
 
@@ -586,18 +569,118 @@ After defining the data source, specify the columns to display in the chart. Eac
 | `NEXT_EXECUTION_DATE` | Scheduled next execution date |
 | `WORKER_ID` | Worker handling the trigger |
 
+#### Assets (EE and Cloud only)
+
+| Field | Description |
+| --- | --- |
+| `ID` | Asset identifier |
+| `TYPE` | Asset type (e.g., `io.kestra.plugin.ee.assets.VM`) |
+| `NAMESPACE` | Asset namespace |
+| `DISPLAY_NAME` | Asset display name |
+| `METADATA` | Asset metadata map. Set `key` in the column definition to group or filter by a specific metadata key. |
+| `CREATED` | Asset creation timestamp |
+| `UPDATED` | Asset last updated timestamp |
+
+Asset charts are not filtered by the dashboard time range — they always reflect the current inventory. `Assets` is compatible with `Bar`, `Pie`, and `Table` chart types. Use `NAMESPACE` in a `where` clause to scope results to a specific namespace.
+
+#### Outputs (EE and Cloud only)
+
+:::badge{version=">=2.1" editions="EE,Cloud"}
+:::
+
+The `Outputs` data source charts an [ION](https://amazon-ion.github.io/ion-docs/) file that a flow returns as a [flow output](../../05.workflow-components/06.outputs/index.md#flow-outputs), with one object per line. It reads the file from the flow's latest successful execution, so each execution should write a full snapshot of the data. Let the flow do the heavy aggregation and write a small file already shaped for the chart, because Kestra reads the file from top to bottom each time the chart loads.
+
+The following flow writes the rejected orders of a run to an ION file and returns it as the `rejected` output:
+
+```yaml
+id: orders
+namespace: company.ingest
+
+tasks:
+  - id: write
+    type: io.kestra.plugin.core.storage.Write
+    extension: .ion
+    content: |
+      {order_id:"o1",reason:"MISSING_SKU",amount:10.5,received_at:"2026-11-15T10:00:00Z"}
+      {order_id:"o2",reason:"DUPLICATE",amount:7,received_at:"2026-11-15T12:00:00Z"}
+
+outputs:
+  - id: rejected
+    type: FILE
+    value: "{{ outputs.write.uri }}"
+```
+
+This chart sums the amount of rejected orders per reason, leaving out duplicates:
+
+```yaml
+charts:
+  - id: rejected_orders
+    type: io.kestra.plugin.core.dashboard.chart.Table
+    chartOptions:
+      displayName: Rejected orders
+    data:
+      type: io.kestra.plugin.ee.dashboard.data.Outputs
+      namespace: company.ingest
+      flowId: orders
+      output: rejected
+      dateColumn: received_at
+      columns:
+        reason:
+          key: reason
+          displayName: Reason
+        amount:
+          key: amount
+          displayName: Amount
+          agg: SUM
+      where:
+        - field: COLUMN
+          key: reason
+          type: NOT_EQUAL_TO
+          value: DUPLICATE
+```
+
+| Property | Description |
+| --- | --- |
+| `namespace` | Required. Namespace of the flow. |
+| `flowId` | Required. ID of the flow. |
+| `output` | Required. ID of the flow output that holds the ION file. |
+| `dateColumn` | Column holding each row's date. When set, the dashboard time range filters the rows, and rows without a date are left out. Without it, no time filter applies. |
+
+The file has a single field, `COLUMN`:
+
+- In `columns`, `key` names the column of the file to read, and `field: COLUMN` can be omitted. Without `key`, the column name is used.
+- In `where`, set `field: COLUMN` and `key` on each condition. `OR`, `IS_TRUE`, `IS_FALSE`, `PREFIX`, and `REGEX` aren't supported.
+- With `agg`, the columns without one are grouped, and a `dateColumn` used as a group is bucketed like the dates of other data sources.
+- Dashboard filters other than the time range don't apply, and `Outputs` can't feed a KPI chart.
+
+Next to its title, the chart shows when the execution it reads ended, for example **Updated a minute ago**. If the file was deleted, for example by a [retention policy](../../10.administrator-guide/purge/index.md), the chart shows **Data unavailable** with the reason instead. If the flow has no successful execution, or the execution has no such output, the chart is empty. Reading the chart requires the `ACCESS_FILES` permission on `EXECUTION` in the flow's namespace.
+
+Two settings keep charts fast and server load low. Tune them to your storage backend, since a remote backend such as S3 reads more slowly than a local disk:
+
+```yaml
+kestra:
+  ee:
+    dashboard:
+      outputs:
+        max-rows: 10000
+        max-file-size: 100MB
+```
+
+- `max-rows` (default `10000`): the number of rows Kestra reads from the file, before filters. When the file holds more rows, the chart uses the first ones and shows a warning icon next to its title.
+- `max-file-size` (default `100MB`): the largest file a chart reads. A larger file fails the chart, and the server log names the setting to change.
+
 ### Column properties
 
 Each entry in `data.columns` supports the following properties:
 
 | Property | Description |
 | --- | --- |
-| `field` | The only required property; specifies which field from the data source to use |
+| `field` | Required. The field from the data source to display. |
 | `displayName` | Sets the label displayed in the chart |
 | `agg` | Aggregation function: `AVG`, `COUNT`, `MAX`, `MIN`, or `SUM` |
 | `graphStyle` | Series render style for TimeSeries charts: `LINES`, `BARS`, or `POINTS` (defaults to `LINES` when `agg` is set) |
 | `columnAlignment` | Column text alignment for Table charts: `LEFT`, `RIGHT`, or `CENTER` |
-| `labelKey` | When `field: LABELS`, filters to a specific [label](../../05.workflow-components/08.labels/index.md) key |
+| `key` | When `field` is `LABELS`, the [label](../../05.workflow-components/08.labels/index.md) key to show. When `field` is `METADATA`, the asset metadata key to show. `labelKey` is accepted as an alias. |
 
 ### Filtering data
 
@@ -619,5 +702,6 @@ Available filter types:
 - `NOT_EQUAL_TO`
 - `NOT_IN`
 - `OR`
+- `PREFIX`
 - `REGEX`
 - `STARTS_WITH`

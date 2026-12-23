@@ -34,7 +34,7 @@ To limit context switching, we added a contextual panel in the flow editor displ
 [EachSequential](/plugins/core/flow) and [EachParallel](/plugins/core/flow) are powerful tasks that allow to process a set of tasks multiple times based on some variables. Previously, the variable can only be defined as a string: now, it can be an array of strings or an array of objects.
 
 :::alert{type="info"}
-Now use [ForEach](/plugins/core/flow/io.kestra.plugin.core.flow.foreach) or [ForEachItem](/plugins/core/flow/io.kestra.plugin.core.flow.foreachitem).
+Now use [ForEach](/plugins/core/v1.3.38/flow/io.kestra.plugin.core.flow.foreach) or [ForEachItem](/plugins/core/v1.3.38/flow/io.kestra.plugin.core.flow.foreachitem).
 :::
 
 ## Task metrics
@@ -77,7 +77,7 @@ And we also improved the quality of the [plugin documentation](/plugins), we hop
 
 ## Plugins
 
-Kestra 0.8.0 introduces new plugins like the  [Google Cloud Dataproc serverless](/plugins/plugin-gcp/#dataproc) plugin to launch Dataproc batches (Spark) from Kestra, the [Microsoft Teams notification](/plugins/plugin-microsoft365/teams) plugin to send notification messages to Microsoft Teams and the [SSH Command](/plugins/plugin-fs/ssh-secure-shell/io.kestra.plugin.fs.ssh.command) task so send shell commands to a remote server with the SSH protocol.
+Kestra 0.8.0 introduces new plugins like the  [Google Cloud Dataproc serverless](/plugins/plugin-gcp#dataproc) plugin to launch Dataproc batches (Spark) from Kestra, the [Microsoft Teams notification](/plugins/plugin-microsoft365/teams) plugin to send notification messages to Microsoft Teams and the [SSH Command](/plugins/plugin-fs/ssh-secure-shell/io.kestra.plugin.fs.ssh.command) task so send shell commands to a remote server with the SSH protocol.
 
 ## Enterprise Edition
 
@@ -89,7 +89,7 @@ We made changes to the way triggers of type [Flow](../../docs/05.workflow-compon
 The [Pause](/plugins/core/flow/io.kestra.plugin.core.flow.pause) task has a new `timeout` property that can be used instead of a delay. At timeout, the Pause task will fail whereas at delay expiration it ends in success.
 Flow executions have a new variable `originalId`, this identifier will not change between replays so can be used to uniquely identify a flow execution.
 Flows can now be executed at a revision, this allows the execution of an old version of a flow.
-If you use [helper functions](../../docs/version-control-cicd/cicd/04.helpers/index.md) in your CI/CD, there is a new flow expand command that allows expanding the definition of a flow by including the external files from the helpers.
+If you use [helper functions](/docs/migration-guide/v2.0.0/server-cli-flow-commands-removed#include-helpers) in your CI/CD, there is a new flow expand command that allows expanding the definition of a flow by including the external files from the helpers.
 We also made a lot of small enhancements, fixes, and updates. See the [list of all the changes since 0.7.0](https://github.com/kestra-io/kestra/compare/v0.7.0...0.8.0).
 
 We wanted to thank all the contributors who helped us make this release.

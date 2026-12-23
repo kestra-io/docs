@@ -38,11 +38,11 @@ In Dagster, everything revolves around what *should exist*: software-defined ass
 
 ### From Python-as-orchestration-language to Python-as-task
 
-Your business logic stays in Python. What changes is where orchestration lives: instead of expressing dependencies, schedules, and configuration in Python code, you express them in [declarative YAML](/features/declarative-data-orchestration). Python (or any other language) runs inside script tasks and [task runners](/docs/task-runners).
+Your business logic stays in Python. What changes is where orchestration lives: instead of expressing dependencies, schedules, and configuration in Python code, you express them in [declarative YAML](/blogs/yaml-vs-python-workflow). Python (or any other language) runs inside script tasks and [task runners](/docs/task-runners).
 
 ### What you gain
 
-- **Language-agnostic orchestration.** Not everything is Python anymore: Bash, Node.js, Go, R, Julia, SQL, and containerized workloads are first-class citizens, backed by a plugin ecosystem of 1,800+ plugins.
+- **Language-agnostic orchestration.** Not everything is Python anymore: Bash, Node.js, Go, R, Julia, SQL, and containerized workloads are first-class citizens, backed by a plugin ecosystem of {totalPlugins}+ plugins.
 - **One declarative model for orchestration, triggers, and deployment.** Flow definitions, scheduling, event triggers, and environment configuration all live in the same YAML, versioned in Git.
 - **UI-based development.** Flows can be authored, tested, and monitored from the built-in editor — no local development environment required to get started.
 - **API-first platform with Terraform support.** Everything you can do in the UI is available through the API and infrastructure-as-code.
@@ -55,7 +55,7 @@ Being honest about the trade-offs matters more in a migration guide than anywher
 - **Asset sensors.** There is no standalone asset-materialization event to subscribe to. The closest substitute is a [Flow trigger](/docs/workflow-components/triggers) keyed to the producing flow — this covers the common "run B when A's output updates" case, but couples the trigger to the workflow rather than to the data artifact.
 - **Asset freshness policies.** Dagster's freshness policies (a currently-GA, actively developed feature) flag when an asset's data is staler than expected. Kestra's closest equivalent is a flow-level [SLA](/docs/workflow-components/sla): a `MAX_DURATION` SLA alerts or cancels a run that's taking too long, and an `EXECUTION_ASSERTION` SLA evaluates an expression during execution. Both watch execution behavior, not data staleness on a logical asset, so treat this as a concept you rebuild rather than one you port over.
 - **Non-time-based partitions.** Time-based partitions (daily, hourly) map cleanly to [Schedule backfills](/docs/concepts/backfill). Static or dynamic partitions (per-category, per-customer, per-region) have no first-class equivalent; `ForEachItem` covers fan-out at execution time but doesn't persist a per-partition materialization state.
-- **A single injected resource object.** Dagster resources are defined once and injected wherever they're needed. In Kestra, each task configures its own connection properties, references the [KV Store](/docs/concepts/kv-store) for shared state, or pulls secrets. Configuration is distributed, mitigated by [`pluginDefaults`](/docs/workflow-components/plugin-defaults) at the namespace level.
+- **A single injected resource object.** Dagster resources are defined once and injected wherever they're needed. In Kestra, each task configures its own connection properties, references the [KV Store](/docs/concepts/kv-store) for shared state, or pulls secrets. Configuration is distributed, mitigated by [`pluginDefaults`](/docs/migration-guide/v2.0.0/plugin-defaults-removed) at the namespace level.
 - **Code-location-level Python isolation.** Dagster code locations can pin isolated Python and package versions per location. Kestra's isolation lives one layer lower, at the task-runner/container level: each task can run in its own image.
 - **Branch deployments as a built-in feature.** Dagster+ branch deployments are a product feature; in Kestra the equivalent is a convention — namespace-per-environment plus [flow revisions](/docs/concepts/revision), wired through your CI.
 

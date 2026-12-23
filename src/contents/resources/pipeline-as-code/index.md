@@ -23,7 +23,7 @@ faq:
 
 > **TL;DR** — Pipeline as code is the practice of managing and defining workflows (like CI/CD, data processing, or infrastructure automation) through version-controlled, human-readable configuration files rather than manual UI setup. This brings software development best practices like peer review, versioning, and automated testing to your operational pipelines.
 
-If you have ever tried to debug a critical production deployment triggered by a shell script stored on a network drive or a complex CI server with untracked manual edits, you already understand the operational risk of undocumented automation. 
+If you have ever tried to debug a critical [production deployment](/resources/infrastructure/deploy-to-production) triggered by a shell script stored on a network drive or a complex CI server with untracked manual edits, you already understand the operational risk of undocumented automation. 
 
 Pipeline as code eliminates that ambiguity by treating workflow definitions as first-class software artifacts. By storing pipeline logic in declarative files alongside your application code in Git, engineering teams gain full version control, peer review workflows, and repeatable execution across development, staging, and production environments.
 
@@ -52,7 +52,7 @@ While both are forms of "code," modern orchestration platforms increasingly favo
 
 ## Core Benefits of Version-Controlled Workflows
 
-Adopting a pipeline as code approach provides immediate and tangible benefits for [workflow governance](/resources/infrastructure/workflow-governance) and operational stability.
+Adopting a pipeline as code approach provides immediate and tangible benefits for [workflow governance](/resources/ai/ai-governance-workflows) and operational stability.
 
 ### Auditability, Compliance, and Change Management
 
@@ -144,7 +144,7 @@ This is the classic use case. Developers define build, test, and deployment stag
 
 ### Data Engineering, ETL, and Analytics Workflows
 
-Data teams use pipeline as code to manage complex ETL/ELT processes. A pipeline might define a sequence of tasks to extract data from an API, load it into a data warehouse, and then run dbt transformations. Storing this logic in Git allows data engineers and analytics engineers to collaborate on data models and their orchestration simultaneously, making it easier to [automate data pipelines](/resources/data/automate-data-pipeline).
+Data teams use pipeline as code to manage complex ETL/ELT processes. A pipeline might define a sequence of tasks to extract data from an API, load it into a data warehouse, and then run dbt transformations. Storing this logic in Git allows data engineers and analytics engineers to collaborate on data models and their orchestration simultaneously, making it easier to [automate data pipelines](/resources/data/create-data-pipeline).
 
 ### Infrastructure Automation and GitOps
 

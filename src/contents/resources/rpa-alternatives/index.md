@@ -34,7 +34,7 @@ Teams are increasingly seeking alternatives due to several recurring pain points
 *   **Scalability Limits:** GUI-based automation is inherently slower and more resource-intensive than API-based automation. Scaling RPA to handle high-volume or time-sensitive processes is often complex and expensive, requiring numerous virtual machines and licenses.
 *   **Governance Challenges:** Managing a large fleet of bots, controlling access, and maintaining a clear audit trail can become a significant governance burden. It can be difficult to enforce standards and track changes when automation logic is tied to individual bot configurations.
 *   **Lack of Intelligence:** Traditional RPA is designed for simple, rules-based tasks. It struggles with processes that require complex decision-making, exception handling, or adaptation to variable inputs. Integrating AI and machine learning capabilities can be cumbersome.
-*   **Integration Difficulties:** While RPA can connect to systems without APIs, it does so at the surface level. This creates a fragile integration point that bypasses the more stable, secure, and performant backend interfaces. This can create significant [orchestration problems and complexity](/resources/infrastructure/orchestration-problems-complexity) as automation efforts grow.
+*   **Integration Difficulties:** While RPA can connect to systems without APIs, it does so at the surface level. This creates a fragile integration point that bypasses the more stable, secure, and performant backend interfaces. This can create significant [orchestration problems and complexity](/resources/orchestration) as automation efforts grow.
 
 ## Evaluating RPA Alternatives: Key Criteria for Modern Automation
 
@@ -44,7 +44,7 @@ When moving beyond traditional RPA, it's essential to evaluate alternatives agai
 *   **Polyglot Execution Support:** The ideal platform shouldn't force you into a single language. It should natively support tasks written in Python, Bash, SQL, Java, and run containerized applications, allowing teams to use the best tool for each job.
 *   **Event-Driven Capabilities:** Modern automation is not just about schedules. It's about reacting to events in real-time—an API call, a new file in storage, a message in a queue. Robust event-driven triggers are a must.
 *   **Scalability and Performance:** The architecture should be designed for horizontal scaling to handle thousands of concurrent workflows without performance degradation.
-*   **Governance:** Enterprise-grade features are non-negotiable. This includes Role-Based Access Control (RBAC), audit logs, centralized secrets management, and multi-tenancy for secure [workflow governance](/resources/infrastructure/workflow-governance).
+*   **Governance:** Enterprise-grade features are non-negotiable. This includes Role-Based Access Control (RBAC), audit logs, centralized secrets management, and multi-tenancy for secure [workflow governance](/resources/ai/ai-governance-workflows).
 *   **Integration Ecosystem:** A rich library of pre-built plugins for databases, cloud services, messaging systems, and data tools is critical to avoid writing boilerplate code and accelerate development.
 *   **Deployment Flexibility:** The platform should be deployable anywhere—on-premises, in any cloud, in hybrid environments, or even air-gapped networks—to meet diverse security and operational requirements.
 

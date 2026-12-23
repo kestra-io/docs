@@ -70,7 +70,7 @@ Security and compliance are areas where consistency and auditability are paramou
 
 ### CI/CD and DevOps Automation
 
-ITPA is a cornerstone of a healthy DevOps practice. It automates the software delivery lifecycle, creating a seamless [CI/CD pipeline](/resources/infrastructure/ci-cd-pipeline) from code commit to production deployment. This includes compiling code, running tests, provisioning test environments, and deploying applications. By automating these steps, organizations can release software faster and more reliably.
+ITPA is a cornerstone of a healthy DevOps practice. It automates the software delivery lifecycle, creating a seamless [CI/CD pipeline](/resources/infrastructure/ci-cd-orchestration) from code commit to production deployment. This includes compiling code, running tests, provisioning test environments, and deploying applications. By automating these steps, organizations can release software faster and more reliably.
 
 ## Choosing the Right IT Process Automation Platform
 
@@ -97,7 +97,7 @@ Kestra is an open-source orchestration platform designed to serve as a unified c
 
 Workflows in Kestra are defined as simple YAML files, making them easy to version-control, review, and manage with GitOps practices. Its polyglot nature means you can run any script (Python, Shell, etc.), container, or application as part of a workflow, without being locked into a single language.
 
-With over 1,700 plugins, Kestra integrates seamlessly with the tools modern IT teams rely on, including Terraform, Ansible, Kubernetes, all major cloud providers, and ITSM platforms like ServiceNow. This allows organizations to build powerful, end-to-end automations. For instance, Dataport, Germany's public-sector IT provider, uses Kestra to create a government-grade orchestration control plane on its private cloud. Similarly, Crédit Agricole's IT production arm transformed its operations by using Kestra to scale workflows across more than 100 clusters.
+With {totalPlugins}+ plugins, Kestra integrates seamlessly with the tools modern IT teams rely on, including Terraform, Ansible, Kubernetes, all major cloud providers, and ITSM platforms like ServiceNow. This allows organizations to build powerful, end-to-end automations. For instance, Dataport, Germany's public-sector IT provider, uses Kestra to create a government-grade orchestration control plane on its private cloud. Similarly, Crédit Agricole's IT production arm transformed its operations by using Kestra to scale workflows across more than 100 clusters.
 
 Here is an example of a Kestra workflow that uses Terraform to provision a new AWS S3 bucket, a common ITPA task:
 
@@ -159,7 +159,7 @@ Automation often crosses traditional team boundaries. A workflow might be trigge
 
 ### Prioritize Observability and Governance
 
-As you automate more processes, it's crucial to maintain visibility and control. Ensure your automation platform provides detailed logs, metrics, and alerts. Implement strong [workflow governance](/resources/infrastructure/workflow-governance) practices, including version control for workflows and clear ownership. For critical processes, build in [manual approval processes](/docs/use-cases/approval-processes) to ensure human oversight where needed.
+As you automate more processes, it's crucial to maintain visibility and control. Ensure your automation platform provides detailed logs, metrics, and alerts. Implement strong [workflow governance](/resources/ai/ai-governance-workflows) practices, including version control for workflows and clear ownership. For critical processes, build in [manual approval processes](/docs/workflow-components/approvals) to ensure human oversight where needed.
 
 ## The Future of IT Process Automation: AI and the Control Plane
 

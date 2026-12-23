@@ -84,7 +84,7 @@ The most common solution for the payload size limit is the "Claim Check" pattern
 3.  It then passes a small JSON object containing the S3 bucket name and object key (the "claim check") to the next state.
 4.  Subsequent tasks use this reference to download the data from S3, process it, and upload the results back to S3, passing a new claim check forward.
 
-This pattern keeps the state machine's internal payload minimal, effectively bypassing the 256KB limit. Managing access to this data often involves using [secrets](/docs/how-to-guides/secrets) for credentials and permissions.
+This pattern keeps the state machine's internal payload minimal, effectively bypassing the 256KB limit. Managing access to this data often involves using [secrets](/docs/concepts/secret#secrets-in-open-source) for credentials and permissions.
 
 ### Optimizing Execution History for Long-Running Workflows
 
@@ -119,7 +119,7 @@ Go beyond basic quota monitoring. Use CloudWatch Logs Insights to query your exe
 ### When Step Functions Might Not Be the Optimal Choice
 
 Step Functions are a versatile tool, but they aren't the right fit for every problem. It's important to recognize scenarios where another approach might be better:
-*   **High-Volume Streaming**: For real-time data processing with very low latency requirements, services like Amazon Kinesis or Apache Kafka are often more suitable.
+*   **High-Volume Streaming**: For real-time data processing with very low latency requirements, services like Amazon [Kinesis](/resources/data/kinesis-vs-kafka) or Apache Kafka are often more suitable.
 *   **Complex Custom Logic**: If your workflow is dominated by complex, custom code rather than service coordination, it might be simpler to manage that logic within a single application or container.
 *   **Multi-Cloud or Hybrid Orchestration**: By design, Step Functions are tightly integrated with the AWS ecosystem. If your workflows need to span multiple clouds or on-premise systems, a vendor-agnostic orchestrator may be a better choice. For a comparison, see these [AWS Step Functions alternatives](/resources/infrastructure/aws-step-functions-alternatives).
 *   **Simple Scheduled Tasks**: For basic scheduling needs, a modern [cron replacement](/resources/infrastructure/cron-replacement) might be a more straightforward solution.
@@ -130,7 +130,7 @@ When the limitations of a single-vendor, serverless-focused tool become a bottle
 
 ### Overcoming AWS-Specific Constraints with a Vendor-Agnostic Platform
 
-Unlike Step Functions, Kestra is not tied to any specific cloud provider. It provides a single control plane to orchestrate tasks across AWS, Google Cloud, Azure, on-premise servers, and SaaS applications. This allows you to build workflows that seamlessly integrate your entire tech stack, not just your AWS services. This is a core reason [why teams choose Kestra](/docs/why-kestra) for their infrastructure automation needs.
+Unlike Step Functions, Kestra is not tied to any specific cloud provider. It provides a single control plane to orchestrate tasks across AWS, Google Cloud, Azure, on-premise servers, and SaaS applications. This allows you to build workflows that seamlessly integrate your entire tech stack, not just your AWS services. This is a core reason [why teams choose Kestra](/overview) for their infrastructure automation needs.
 
 ### Declarative YAML for Complex, Polyglot Workflows
 

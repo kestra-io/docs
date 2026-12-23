@@ -94,7 +94,7 @@ Despite its importance, maintaining high data quality is a persistent challenge.
 - **Manual Data Entry:** Human error is a leading cause of inaccuracies. Typos, inconsistent abbreviations, and missing fields are common in manually entered data.
 - **Lack of Standardization:** Without clear, enforced standards for data entry and storage, variations will proliferate (e.g., "USA," "U.S.A.," "United States").
 - **Data Decay:** Information naturally becomes outdated over time. Customers move, change their names, or switch email addresses. Without regular maintenance, data quality degrades.
-- **Complex Integration Processes:** During ETL/ELT processes, data transformations or schema mismatches can introduce errors or data loss. Robust [data pipeline](/resources/data/data-pipeline) design is critical to preventing these quality regressions at ingestion time.
+- **Complex Integration Processes:** During ETL/ELT processes, data transformations or schema mismatches can introduce errors or data loss. Robust [data pipeline](/resources/data/create-data-pipeline) design is critical to preventing these quality regressions at ingestion time.
 
 ### Identifying and Preventing Common Issues
 
@@ -170,7 +170,7 @@ The rewards for investing in data quality are substantial, impacting everything 
 
 ### Enhanced Customer Satisfaction and Trust
 
-When customer data is accurate and consistent, businesses can provide better, more personalized experiences. This builds trust and loyalty. Companies like [Displayce have optimized their operations](https://kestra.io/customers/displayce) by centralizing data flows, which is a prerequisite for ensuring quality.
+When customer data is accurate and consistent, businesses can provide better, more personalized experiences. This builds trust and loyalty. Companies like [Displayce have optimized their operations](https://kestra.io/stories/displayce) by centralizing data flows, which is a prerequisite for ensuring quality.
 
 ### Operational Efficiency and Cost Savings
 
@@ -178,7 +178,7 @@ Clean data reduces the time employees spend hunting for information and correcti
 
 ### Competitive Advantage Through Reliable Data
 
-Organizations that trust their data can move faster and make smarter decisions. They can identify market trends, optimize pricing, and innovate with confidence. For companies like [Leroy Merlin France, implementing a Data Mesh](https://kestra.io/customers/leroy-merlin-france) with strong orchestration was key to scaling their data production and ensuring its quality and reliability.
+Organizations that trust their data can move faster and make smarter decisions. They can identify market trends, optimize pricing, and innovate with confidence. For companies like [Leroy Merlin France, implementing a Data Mesh](https://kestra.io/stories/leroy-merlin-france) with strong orchestration was key to scaling their data production and ensuring its quality and reliability.
 
 ## How Kestra Orchestrates Data Quality
 
@@ -187,12 +187,13 @@ Kestra is not a data quality tool that profiles or cleanses data directly. Inste
 Kestra allows you to embed data quality checks as native steps within any workflow. Whether you're ingesting data, running transformations, or training an ML model, you can add tasks that validate the data at each critical stage.
 
 This is achieved by:
-- **Integrating with Data Quality Tools:** Kestra seamlessly orchestrates popular tools like Soda, Great Expectations, or dbt tests. A workflow can run a dbt transformation and then immediately trigger `dbt test` to validate the output. This approach is critical for teams looking for modern [enterprise Airflow alternatives](https://kestra.io/blogs/2026-01-18-enterprise-airflow-alternatives) that offer better integration with modern data quality frameworks.
+- **Integrating with Data Quality Tools:** Kestra seamlessly orchestrates popular tools like Soda, Great Expectations, or dbt tests. A workflow can run a dbt transformation and then immediately trigger `dbt test` to validate the output. This approach is critical for teams looking for modern [enterprise Airflow alternatives](https://kestra.io/blogs/enterprise-airflow-alternatives) that offer better integration with modern data quality frameworks.
 - **Declarative Workflows:** Data quality checks are defined as code in simple, declarative YAML. This makes your validation rules versionable, auditable, and easy to reuse across multiple pipelines. Whether you use [dbt or SQLMesh](https://kestra.io/blogs/2024-02-28-dbt-or-sqlmesh), the orchestration of tests remains consistent.
 - **Event-Driven Automation:** Kestra can trigger validation workflows based on real-time events, such as a new file arriving in S3 or a new record in a Kafka topic. This enables you to catch quality issues at the source, before they contaminate downstream systems.
 - **Scalability and Governance:** For leading enterprises like JPMorgan Chase and Apple, maintaining data quality at a massive scale is critical. They use robust orchestration to manage complex dependencies and ensure that quality checks are consistently applied across billions of records and thousands of pipelines. At Crédit Agricole, Kestra replaced fragmented scripts with a single, governed orchestration layer, dramatically improving the reliability of their data processes.
+- **Test Coverage:** Assertions belong next to the transformation that produces the data. For the built-in generic tests and when to write custom ones, see [dbt tests explained](/resources/data/dbt-tests-explained).
 
-By using Kestra, you elevate data quality from a manual, reactive cleanup task to a proactive, automated, and integral part of your data operations. You can learn more about [why Kestra](https://kestra.io/docs/why-kestra) is designed for this level of reliability.
+By using Kestra, you elevate data quality from a manual, reactive cleanup task to a proactive, automated, and integral part of your data operations. You can learn more about [why Kestra](https://kestra.io/overview) is designed for this level of reliability.
 
 ## From Data Quality Theory to Practice
 

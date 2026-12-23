@@ -6,15 +6,10 @@ sidebarTitle: Versioned Plugins
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
 version: "0.22.0"
+docId: versioned-plugins
 ---
 
 Install multiple versions of any plugin and run them simultaneously across all your flows — assigned at the task, flow, namespace, or instance level.
-
-## Use cases
-
-<div class="video-container">
-    <iframe src="https://www.youtube.com/embed/h-vmMGlTGM8?si=BC_157leuRzfC0yt" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
 
 Versioned plugins give you fine-grained control over which plugin version runs in each flow, namespace, or across your entire instance. Common use cases include:
 
@@ -30,13 +25,13 @@ Versioned plugins support several properties that can be modified in your Kestra
 - `localRepositoryPath`: The local path where managed plugins will be synced.
 - `autoReloadEnabled`: Whether the server should periodically rescan repositories for new or removed plugins.
 - `autoReloadInterval`: How often to rescan (duration, e.g., `60s`).
-- `defaultVersion`: The version to use when none is specified in a flow. Accepted values: `LATEST`, `CURRENT`, `OLDEST`, `NONE`, or an explicit version (e.g., `0.20.0`).
+- `defaultVersion`: The version to use when none is specified in a flow. Accepted values: `LATEST`, `OLDEST`, `NONE`, or an explicit version (e.g., `0.20.0`).
 
 ```yaml
 kestra:
   plugins:
       management:
-        enabled: true # setting to false will make Versioned plugin tab disappear + API will return an error
+        enabled: true # false removes the management actions from the Plugins page, and the /api/v1/instance/versioned-plugins endpoints return 403
         remoteStorageEnabled: true
         customPluginsEnabled: true # setting to false will disable installing or uploading custom plugins
         localRepositoryPath: /tmp/kestra/plugins-repository
@@ -96,41 +91,48 @@ Versioned plugins can be installed from the Kestra UI as well as programmaticall
 
 ### From the UI
 
-Below is a video demonstration walking through each step from installation to application in a flow.
+Plugins are managed on the **Plugins** page, under **Resources** in the left sidebar. Every user can open it, and only the Instance Owner can install, update, or uninstall plugins.
 
-<div style="position: relative; padding-bottom: calc(48.95833333333333% + 41px); height: 0; width: 100%;"><iframe src="https://demo.arcade.software/xPS6BoFZhJkDgU9hQoCA?embed&embed_mobile=inline&embed_desktop=inline&show_copy_link=true" title="Versioned Plugins | Kestra EE" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
+Each card is one plugin and shows its highest installed version and where it comes from:
 
-Both official and custom plugins can be installed from the UI. Navigate to the **Instance > Versioned Plugins** section. You can click **+ Install** and open up the full library of available plugins.
+- **Included with Kestra**: the version ships with the Kestra image.
+- **Added**: the version was installed through plugin management.
+- **Update available**: a newer version of an official Kestra plugin is compatible with this Kestra version. Kestra checks for new versions in the background about once an hour, so after a restart this can take a moment to appear. Custom plugins never show it.
 
-![versioned-plugins-1](./versioned-plugins-1.png)
+Filter the plugins with **All**, **Bundled**, **Added**, and **Needs update**. A plugin with both a bundled and an added version counts in both **Bundled** and **Added**. When some plugins have an update, a banner says how many, and **Show them** applies the **Needs update** filter. Switch between **Cards** and **Table** to change the layout.
 
-From the list, search and select the plugin to install and select the version.
+A plugin marked **Not versionable** ships one version per Kestra image, so it can't be updated or installed in another version.
 
-![versioned-plugins-2](./versioned-plugins-2.png)
+![Plugins page filtered on Added, with the Upload and Add plugin buttons, the scope filters, and plugin cards showing their version and source](./plugins-page-added.png)
 
-After installing plugins, the full list of versioned plugins is displayed. Kestra alerts you that a newer version of your plugin is available and allows you to upgrade by installing the latest version. When upgrading, the previous version of the plugin is preserved, and a separate, fresh installation of the latest version is added.
+As the Instance Owner, you can:
 
-![versioned-plugins-3](./versioned-plugins-3.png)
+- select **Add plugin** at the top of the page to install a plugin from the Kestra registry or, when custom plugins are enabled, from its Maven coordinates
+- select **Upload** to install a plugin from a `.jar` file, when custom plugins are enabled
+- select **Update to {version}** on a card to install the newer version alongside the current one
 
-For a custom plugin, after clicking **+ Install**, switch from Official plugin to Custom plugin. You need to specify two identifiers for each custom plugin installation:
+Open a plugin to see its **Versions installed** in the right-hand column, each with its source and, for official plugins, a link to its release notes. A version marked **Not loaded on this server** was installed but isn't available on this webserver yet. From there, **Install new version** adds another version, the trash icon next to an added version uninstalls it, and **Uninstall all versions** removes every added version. Versions included with the Kestra image can't be uninstalled.
 
-- Group ID: The group identifier of the plugin to be installed.
-- Artifact ID: The artifact identifier of the plugin to be installed.
+![Versions installed block of the Ansible plugin, with a bundled version whose uninstall icon is disabled and an added version that can be uninstalled](./plugin-versions-installed.png)
 
-![versioned-plugins-5](./versioned-plugins-4.png)
+To read the documentation of another version, open a task or trigger of the plugin and pick a version from **Previous versions** in the **Overview** column. The page shows the newest installed version by default. Picking an installed version switches the page to that version's documentation. Picking a version that isn't installed opens its release notes in a new tab.
 
-Instead of installing a new plugin, you can **Upload** a plugin by choosing a valid Java archive file (`.jar`).
+Installs from **Add plugin**, **Install new version**, and **Update to {version}** run in the background. You can leave the page while a plugin downloads, and the install finishes on its own. An upload completes before its dialog closes.
 
-![versioned-plugins-4](./versioned-plugins-5.png)
+Other users see the same pages in a **Read-only view**: installed versions, their sources, and available updates, with the actions disabled.
+
+When `kestra.plugins.management.enabled` is `false`, the page shows the plugins and their sources, with no management actions and no **Added** or **Needs update** filters.
+
+Links to the former **Instance Owner → Infrastructure → Versioned Plugins** screen open the **Plugins** page filtered on **Added**, and links to a plugin on that screen open the **Plugins** page searched by its artifact ID.
 
 ### From the API
 
-Only Super Admin users can install versioned plugins with the API. To install a versioned plugin, you can use the API POST request with your username and password with `-u` or an [API token](../../03.auth/api-tokens/index.md).
+Only Instance Owner users can install versioned plugins with the API. To install a versioned plugin, you can use the API POST request with your username and password with `-u` or an [API token](../../03.auth/api-tokens/index.md).
 
 With Kestra username and password:
 
 ```bash
-curl -X POST http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/install \
+curl -X POST http://0.0.0.0:8080/api/v1/instance/versioned-plugins/install \
 -u 'admin@kestra.io:kestra' \
 -H "Content-Type: application/json" \
 -d '{"plugins":["io.kestra.plugin:plugin-airbyte:0.21.0"]}'
@@ -139,7 +141,7 @@ curl -X POST http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/install \
 With API Token:
 
 ```bash
-curl -X POST http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/install \
+curl -X POST http://0.0.0.0:8080/api/v1/instance/versioned-plugins/install \
 -H "Authorization: Bearer YOUR-API-TOKEN" \
 -H "Content-Type: application/json" \
 -d '{"plugins":["io.kestra.plugin:plugin-airbyte:0.21.0"]}'
@@ -148,16 +150,18 @@ curl -X POST http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/install \
 To uninstall a versioned plugin, use the following DELETE request:
 
 ```bash
-curl -X DELETE http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/uninstall \
+curl -X DELETE http://0.0.0.0:8080/api/v1/instance/versioned-plugins/uninstall \
 -u 'admin@kestra.io:kestra' \
 -H "Content-Type: application/json" \
 -d '{"plugins":["io.kestra.plugin:plugin-airbyte:0.21.0"]}'
 ```
 
+Starting in 2.1, only plugins installed through plugin management can be uninstalled. A plugin bundled with the Kestra image returns a `409 Conflict` with the message `Plugin artifact '<coordinates>' was not installed through plugin management and cannot be uninstalled.`, and a plugin that isn't installed returns a `404`. In 2.0, uninstalling a bundled plugin returned `200` without removing anything.
+
 To check for all available versions of a plugin, you can use the following API request to resolve:
 
 ```bash
-curl -X POST http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/resolve \
+curl -X POST http://0.0.0.0:8080/api/v1/instance/versioned-plugins/resolve \
 -u 'admin@kestra.io:kestra' \
 -H "Content-Type: application/json" \
 -d '{"plugins":["io.kestra.plugin:plugin-airbyte:0.21.0"]}'
@@ -166,11 +170,54 @@ curl -X POST http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/resolve \
 If you want to install a newer plugin version, use the install request with the specified version or use `LATEST` instead of the version number. This creates a second, separate installation of the plugin, so you can keep using an old version in production flows and test using the newer version in development.
 
 ```bash
-curl -X POST http://0.0.0.0:8080/api/v1/cluster/versioned-plugins/install \
+curl -X POST http://0.0.0.0:8080/api/v1/instance/versioned-plugins/install \
 -u 'admin@kestra.io:kestra' \
 -H "Content-Type: application/json" \
 -d '{"plugins":["io.kestra.plugin:plugin-airbyte:LATEST"]}'
 ```
+
+#### Install in the background
+
+:::badge{version=">=2.1" editions="EE"}
+:::
+
+`POST /api/v1/instance/versioned-plugins/install` waits until every plugin is downloaded. To install without waiting, start an install job with the same body. It returns `202` with the job right away. When custom plugins are disabled, a request that includes a plugin outside `io.kestra` returns `403`, while `/install` skips that plugin:
+
+```bash
+curl -X POST http://0.0.0.0:8080/api/v1/instance/versioned-plugins/install-jobs \
+-H "Authorization: Bearer YOUR-API-TOKEN" \
+-H "Content-Type: application/json" \
+-d '{"plugins":["io.kestra.plugin:plugin-airbyte:LATEST"]}'
+```
+
+The job runs on the webserver that received the request, whether or not the client stays connected. To follow it, open the Server-Sent Events stream at `GET /api/v1/instance/versioned-plugins/install-jobs/{jobId}/follow`. It sends the job's state, then each change with the download progress of each plugin, and ends when the job finishes with `SUCCEEDED` or `FAILED`. Only the user who started a job can follow it; any other job ID returns `404`.
+
+A webserver runs four install jobs at a time and queues the next ones as `PENDING`. It accepts up to 16 unfinished jobs and returns `429` beyond that. Jobs live on the webserver that runs them. If it shuts down, its unfinished jobs fail. If it stops responding, the stream reports them as `FAILED` about a minute later. Start failed jobs again. The user who started a job also sees it in their notifications.
+
+#### List installed plugins
+
+:::badge{version=">=2.1" editions="EE"}
+:::
+
+To see every plugin loaded on the instance, whether it ships with the image or was installed through plugin management, use the installed plugins endpoint. Any authenticated user can call it.
+
+```bash
+curl http://0.0.0.0:8080/api/v1/plugins/installed \
+-H "Authorization: Bearer YOUR-API-TOKEN"
+```
+
+The endpoint isn't tenant-scoped and returns up to 1,000 plugins per page (`size`, default and maximum `1000`). Filter with `filters[q][EQUALS]=<text>` to search plugins, or `filters[artifactId][IN]=<artifactId>` to match artifact IDs. To get a single plugin, use `GET /api/v1/plugins/installed/{groupId}/{artifactId}`.
+
+Each plugin lists its installed `versions`, highest first. Two flags on each version tell you where it came from:
+
+- `bundled`: the plugin ships with the Kestra image.
+- `managed`: the plugin was installed through plugin management and can be uninstalled.
+
+A version can be both. `updateStatus` reports `UP_TO_DATE`, `UPDATE_AVAILABLE`, or `UNKNOWN` when Kestra can't check for a newer version, alongside `latestVersion` and `latestReleaseNotesUrl`.
+
+The `/api/v1/instance/versioned-plugins` endpoints are unchanged: they remain restricted to Instance Owners and list only plugins installed through plugin management.
+
+<!-- Runtime-verified 2026-11-04 on EE develop c1ec09b: response shape, 401 anonymous, size/q/artifactId IN filters. Uninstall 409/404 is source-verified only (needs an Instance Owner). -->
 
 ### From the CLI
 
@@ -221,7 +268,7 @@ When there are multiple versions of a plugin available, Kestra resolves the vers
 4. **Instance-Level**: Using the value set in `kestra.plugins.management.defaultVersion` (default: `LATEST`).
     - This property can be configured to `NONE` to enforce that a version is always explicitly defined.
 
-**Note**: By default, Kestra defaults to `LATEST` for core plugins if no version can be resolved. For other plugins, if no version can be resolved, the Flow will be considered invalid.
+By default, Kestra uses `LATEST` for core plugins when no version can be resolved. For other plugins, an unresolvable version renders the flow invalid.
 
 :::alert{type="info"}
 The version is resolved both at flow creation time and execution time to ensure the correct plugin version is used during both stages. This means that a Task/Trigger can only be deserialized after ensuring that all default versions are properly resolved.

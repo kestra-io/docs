@@ -1,55 +1,77 @@
 <template>
-    <div v-if="markdownBody" class="markdown-actions dropdown">
-        <button
-            class="markdown-actions-trigger"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-            aria-label="Markdown actions"
-        >
-            <component :is="triggerIcon" class="action-icon" />
-            <span class="action-text">{{ triggerLabel }}</span>
-            <ChevronDown class="chevron-icon" />
-        </button>
+    <div
+        v-if="markdownBody || lazyMarkdown"
+        class="markdown-actions"
+        ref="root"
+        :class="{ open }"
+    >
+        <div class="markdown-actions-anchor">
+            <button
+                class="markdown-actions-trigger"
+                type="button"
+                :aria-expanded="open"
+                aria-label="Markdown actions"
+                @click="toggle"
+            >
+                <component :is="triggerIcon" class="action-icon" />
+                <span class="action-text">{{ triggerLabel }}</span>
+                <ChevronDown class="chevron-icon" />
+            </button>
 
-        <ul class="dropdown-menu markdown-actions-menu">
-            <li v-for="action in actions" :key="action.id">
-                <button
-                    class="dropdown-item markdown-actions-item"
-                    type="button"
-                    @click="handleAction(action.id)"
-                >
-                    <component :is="actionIcons[action.id]" class="action-icon" />
-                    <span>{{ actionLabel(action) }}</span>
-                </button>
-            </li>
-        </ul>
+            <ul
+                class="markdown-actions-menu"
+                ref="menu"
+                :class="{ 'align-end': alignEnd }"
+                v-show="open"
+            >
+                <li v-for="action in visibleActions" :key="action.id">
+                    <button
+                        class="markdown-actions-item"
+                        type="button"
+                        @click="handleAction(action.id)"
+                    >
+                        <component :is="actionIcons[action.id]" class="action-icon" />
+                        <span>{{ actionLabel(action) }}</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
     </div>
 </template>
 
 <script setup lang="ts">
-    import { computed } from "vue"
+    import { computed, nextTick, ref, useTemplateRef, watch } from "vue"
     import ContentCopy from "vue-material-design-icons/ContentCopy.vue"
     import Check from "vue-material-design-icons/Check.vue"
     import ChevronDown from "vue-material-design-icons/ChevronDown.vue"
     import FileDocumentOutline from "vue-material-design-icons/FileDocumentOutline.vue"
-    import OpenInNew from "vue-material-design-icons/OpenInNew.vue"
     import Github from "vue-material-design-icons/Github.vue"
+    import ChatGptIcon from "~/components/icons/ChatGptIcon.vue"
+    import ClaudeIcon from "~/components/icons/ClaudeIcon.vue"
     import { useMarkdownActions } from "~/composables/useMarkdownActions"
+    import { useDropdown } from "~/composables/useDropdown"
     import type { MarkdownActionDefinition, MarkdownActionId } from "~/utils/markdown-actions"
 
-    const props = defineProps<{
-        markdownBody: string
-        pagePath: string
-        pageTitle?: string
-        pageUrl?: string
-        editUrl?: string
-        stem?: string
-        extension?: string
-    }>()
+    const props = withDefaults(
+        defineProps<{
+            markdownBody?: string
+            pagePath: string
+            pageTitle?: string
+            pageUrl?: string
+            editUrl?: string
+            stem?: string
+            extension?: string
+            /** Action ids to omit from the menu (e.g. "edit" when there's no repo file to link to). */
+            excludeActions?: MarkdownActionId[]
+            /** Fetch the markdown on copy instead of passing it in `markdownBody`. */
+            lazyMarkdown?: boolean
+        }>(),
+        { markdownBody: "" },
+    )
 
     const context = computed(() => ({
         markdownBody: props.markdownBody,
+        lazyMarkdown: props.lazyMarkdown,
         pagePath: props.pagePath,
         pageTitle: props.pageTitle,
         pageUrl: props.pageUrl,
@@ -60,12 +82,18 @@
 
     const { actions, copied, executeAction } = useMarkdownActions(context)
 
+    const visibleActions = computed(() =>
+        props.excludeActions?.length
+            ? actions.filter((action) => !props.excludeActions!.includes(action.id))
+            : actions,
+    )
+
     const actionIcons: Record<MarkdownActionId, typeof ContentCopy> = {
         edit: Github,
         copy: ContentCopy,
         view: FileDocumentOutline,
-        chatgpt: OpenInNew,
-        claude: OpenInNew,
+        chatgpt: ChatGptIcon,
+        claude: ClaudeIcon,
     }
 
     const triggerIcon = computed(() => (copied.value ? Check : ContentCopy))
@@ -78,8 +106,23 @@
         return action.label
     }
 
+    const root = useTemplateRef<HTMLElement>("root")
+    const { open, close, toggle } = useDropdown(root)
+
+    const menu = useTemplateRef<HTMLElement>("menu")
+    const alignEnd = ref(false)
+
+    watch(open, async (isOpen) => {
+        if (!isOpen) return
+        alignEnd.value = false
+        await nextTick()
+        const rect = menu.value?.getBoundingClientRect()
+        alignEnd.value = !!rect && rect.right > document.documentElement.clientWidth
+    })
+
     const handleAction = async (actionId: MarkdownActionId) => {
         await executeAction(actionId)
+        close()
     }
 </script>
 
@@ -90,6 +133,10 @@
         @include media-breakpoint-up(lg) {
             padding: 1.25rem;
         }
+    }
+
+    .markdown-actions-anchor {
+        position: relative;
     }
 
     .markdown-actions-trigger {
@@ -133,16 +180,27 @@
         }
     }
 
-  .show .markdown-actions-trigger {
+    .markdown-actions.open .markdown-actions-trigger {
         color: var(--ks-content-link);
     }
 
     .markdown-actions-menu {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: 0;
+        z-index: 1000;
+        margin-block-start: 0.125rem;
+        list-style: none;
         background-color: var(--ks-background-input);
         border: $block-border;
         border-radius: 0.25rem;
         padding: 0;
         min-width: 12rem;
+
+        &.align-end {
+            inset-inline-start: auto;
+            inset-inline-end: 0;
+        }
     }
 
     .markdown-actions-item {
@@ -192,7 +250,8 @@
         }
     }
 
-    .show .chevron-icon :deep(svg) {
+    .markdown-actions.open .chevron-icon :deep(svg) {
         transform: rotate(180deg);
     }
+
 </style>

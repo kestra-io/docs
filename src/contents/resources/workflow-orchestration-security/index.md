@@ -45,7 +45,7 @@ The terms "automation" and "orchestration" are often used interchangeably, but t
 *   **Security Automation** refers to the execution of a single, specific task without human intervention. Examples include automatically blocking an IP address, running a malware scan on a file, or creating a ticket from an alert. Automation improves efficiency for isolated, repetitive actions.
 *   **Security Orchestration** is the coordination of multiple automated tasks (and sometimes manual interventions) into a cohesive, end-to-end workflow. For example, an orchestration might chain together several automated tasks: an alert from a SIEM (1) triggers a workflow that (2) enriches the alert data with threat intelligence, (3) scans the affected endpoint, (4) quarantines the device if malware is found, and (5) creates a high-priority ticket with all relevant details for a security analyst.
 
-Orchestration is the missing layer that connects disparate security tools and automated tasks into a unified response system. While a tool like Tines focuses specifically on [security automation](https://kestra.io/vs/tines), a universal orchestration platform like Kestra extends this capability across your entire tech stack, including data and infrastructure.
+Orchestration is the missing layer that connects disparate security tools and automated tasks into a unified response system. While a tool like [Tines](/resources/infrastructure/tines-alternatives) focuses specifically on [security automation](https://kestra.io/vs/tines), a universal orchestration platform like Kestra extends this capability across your entire tech stack, including data and infrastructure.
 
 ### The Core Purpose of Workflow Orchestration in Cybersecurity
 
@@ -66,7 +66,7 @@ Adopting workflow orchestration for security provides tangible benefits that go 
 
 Manual security tasks are not only slow but also prone to human error. Under pressure, an analyst might miss a critical step or make a mistake that could worsen a security incident. Automated workflows execute predefined processes consistently every time, eliminating variability and ensuring that security policies are always followed.
 
-This consistency frees up highly skilled security analysts from repetitive, low-level tasks, allowing them to focus on more complex threat hunting, strategic analysis, and improving security architecture. By codifying response procedures, organizations can [solve orchestration problems](https://kestra.io/resources/infrastructure/orchestration-problems-complexity) and scale their security operations without a linear increase in headcount.
+This consistency frees up highly skilled security analysts from repetitive, low-level tasks, allowing them to focus on more complex threat hunting, strategic analysis, and improving security architecture. By codifying response procedures, organizations can [solve orchestration problems](https://kestra.io/resources/orchestration) and scale their security operations without a linear increase in headcount.
 
 ### Improving Incident Response and Threat Intelligence
 
@@ -77,11 +77,11 @@ When an alert is triggered, an orchestrated workflow can instantly:
 *   **Enrich Information:** Correlate the alert with threat intelligence feeds to determine its severity and context.
 *   **Take Action:** Execute containment measures, such as isolating a network segment or disabling a user account.
 
-This automated, multi-tool coordination provides a comprehensive view of the incident in seconds, not hours. As seen in a [real-world use case](https://kestra.io/customers/fortune-500-company), this capability can be transformative for securing complex environments.
+This automated, multi-tool coordination provides a comprehensive view of the incident in seconds, not hours. As seen in a [real-world use case](https://kestra.io/stories/fortune-500-company), this capability can be transformative for securing complex environments.
 
 ### Enhancing Compliance, Privacy, and Risk Management
 
-Meeting regulatory requirements like GDPR, HIPAA, or PCI DSS requires meticulous documentation and consistent application of security controls. Workflow orchestration provides a powerful mechanism for enforcing these policies automatically.
+Meeting regulatory requirements like GDPR, HIPAA, or [PCI DSS](/resources/infrastructure/pci-dss-compliance-automation) requires meticulous documentation and consistent application of security controls. Workflow orchestration provides a powerful mechanism for enforcing these policies automatically.
 
 Because every action taken by the orchestrator is logged, organizations gain a complete, immutable audit trail for compliance purposes. Workflows can be designed to enforce data privacy rules, manage access controls, and conduct regular compliance checks. In Kestra's [Enterprise Edition](https://kestra.io/enterprise), features like [audit logs](https://kestra.io/docs/enterprise/governance/audit-logs) provide the detailed evidence needed to satisfy auditors and demonstrate due diligence. This transforms compliance from a periodic, manual effort into a continuous, automated process embedded in daily operations.
 
@@ -185,7 +185,7 @@ Neither SIEM nor SOAR is inherently "better"; they are designed to solve differe
 *   **SIEM (Security Information and Event Management)** is focused on **detection and analysis**. It collects, aggregates, and correlates log data from across the organization to identify potential security threats and generate alerts. Its primary job is to find the needle in the haystack.
 *   **SOAR** is focused on **action and response**. It takes the alerts generated by the SIEM (and other tools) and automates the steps required to investigate, contain, and remediate the threat.
 
-A mature security organization uses both. The SIEM acts as the central detection hub, while the SOAR platform acts as the automated response engine, creating a powerful, integrated system. This synergy is crucial for [modernizing mission-critical workflows](https://kestra.io/customers/pharmacy-retailer) in regulated environments.
+A mature security organization uses both. The SIEM acts as the central detection hub, while the SOAR platform acts as the automated response engine, creating a powerful, integrated system. This synergy is crucial for [modernizing mission-critical workflows](https://kestra.io/stories/pharmacy-retailer) in regulated environments.
 
 ### What is SoC and SOAR?
 
@@ -207,7 +207,7 @@ Workflow orchestration has a broad impact across various security domains. While
 5.  **Identity and Access Management:** Automating user provisioning/de-provisioning and responding to suspicious login attempts.
 6.  **Data Security:** Orchestrating data loss prevention (DLP) responses and managing encryption key rotation.
 
-The choice between Kestra's [open-source and enterprise editions](https://kestra.io/docs/oss-vs-paid) often depends on the scale and number of these security domains an organization needs to orchestrate and govern.
+The choice between Kestra's [open-source and enterprise editions](https://kestra.io/pricing) often depends on the scale and number of these security domains an organization needs to orchestrate and govern.
 
 ### The Future of Security Workflow Automation
 

@@ -20,7 +20,7 @@ faq:
 author: "elliot"
 ---
 
-Make.com (formerly Integromat) has been a popular choice for visually automating workflows and integrating SaaS applications, helping countless teams to connect their tools without writing code. As automation needs evolve, though, many organizations find themselves seeking alternatives. Whether it's the need for more granular control over code, a desire for open-source flexibility, challenges with scaling complex scenarios, or the demand for broader orchestration capabilities spanning data, infrastructure, and AI, the search for a different approach is common.
+Make.com (formerly Integromat) has been a popular choice for visually automating workflows and integrating SaaS applications, helping countless teams to connect their tools without writing code. As automation needs evolve, though, many organizations find themselves seeking alternatives. Whether it's the need for more granular control over code, a desire for open-source flexibility, challenges with scaling complex scenarios, or the demand for broader orchestration capabilities spanning data, infrastructure, and AI, the search for a different approach is common. The same pressures push teams away from other visual iPaaS platforms; our guide to [Tray.ai alternatives](/resources/ai/tray-ai-alternatives) covers that segment.
 
 In 2026, the landscape of automation platforms offers a diverse array of options, each with unique strengths. The leading alternatives to Make.com include Kestra, Zapier, n8n, Lindy AI, Relay.app, Workato, Microsoft Power Automate, and Pipedream. This article will guide you through the reasons why teams are exploring these alternatives, the key criteria for evaluating them, and a detailed comparison of eight top contenders. By the end, you'll have a clear understanding of which platform best aligns with your specific technical requirements, team skillset, and long-term automation strategy, from simple integrations to complex, production-grade workflows.
 
@@ -30,7 +30,7 @@ While Make.com's visual interface is a significant strength for straightforward 
 
 ### Scaling beyond visual workflows for complex logic
 
-Visual, drag-and-drop interfaces are excellent for rapid prototyping and simple connections. They can become a bottleneck, though, when managing dozens or hundreds of complex, mission-critical workflows. Version control, collaborative development, and automated testing become difficult when the workflow logic is locked inside a GUI. A change made in the UI can be hard to review in a pull request, and rolling back to a previous version is not as straightforward as a `git revert`. This leads teams to look for platforms where workflows are defined as code or declarative configuration, which addresses the [complexities of modern orchestration](/resources/infrastructure/orchestration-problems-complexity).
+Visual, drag-and-drop interfaces are excellent for rapid prototyping and simple connections. They can become a bottleneck, though, when managing dozens or hundreds of complex, mission-critical workflows. Version control, collaborative development, and automated testing become difficult when the workflow logic is locked inside a GUI. A change made in the UI can be hard to review in a pull request, and rolling back to a previous version is not as straightforward as a `git revert`. This leads teams to look for platforms where workflows are defined as code or declarative configuration, which addresses the [complexities of modern orchestration](/resources/orchestration).
 
 ### The push for open-source and self-hosted flexibility
 
@@ -105,6 +105,8 @@ One of its key features is the inclusion of Robotic Process Automation (RPA) cap
 ### 6. Pipedream: Developer-centric API workflow automation
 
 Pipedream is built from the ground up for developers. It provides a serverless platform where you can connect APIs and build event-driven workflows using code (Node.js, Python, Go, and Bash). While it offers a visual representation of the workflow, the core logic is written in code, giving developers full control and flexibility.
+
+> **Pipedream Workflows is shutting down.** It stops on March 31, 2027 and is closed to new signups. If your workflows run on it today, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
 
 It features a massive library of pre-built triggers and actions for popular APIs, which can be easily customized. Pipedream's serverless architecture means you don't have to manage any infrastructure, and its generous free tier makes it accessible for individual developers and small projects.
 

@@ -85,6 +85,7 @@ When evaluating solutions, consider these core pillars:
 *   **Scalability:** Can the scheduler handle your current and future workload? Look for an architecture that supports horizontal scaling, high concurrency, and efficient resource management. Check the platform's [hardware and software requirements](/docs/administrator-guide/requirements) to ensure it can grow with you.
 *   **Reliability:** How does the platform ensure that jobs run successfully? Key features include high availability to prevent single points of failure, robust error handling, automatic retries, and disaster recovery options.
 *   **Security:** A scheduler often has access to sensitive systems and data. Strong security is non-negotiable. Look for features like [Role-Based Access Control (RBAC)](/resources/infrastructure/rbac), integration with SSO providers, and comprehensive audit logs to track all activities.
+*   **Enterprise Scope:** Scale changes the requirements rather than just the volume — cross-platform dependencies, SLA-driven batch windows, and audit trails spanning business units. See [enterprise job scheduler](/resources/infrastructure/enterprise-job-scheduler) for what that tier demands.
 
 ### Integration with your existing tech stack
 
@@ -94,7 +95,7 @@ A job scheduler must seamlessly connect with the tools and systems you already u
 
 The best tool is one that your team will actually use. A positive developer experience is crucial for adoption and productivity. This includes clear documentation, an intuitive authoring process (e.g., declarative YAML vs. complex code), and tools for local testing and debugging.
 
-Simultaneously, the platform must provide strong [workflow governance](/resources/infrastructure/workflow-governance) to ensure consistency and compliance. Features like version control integration (GitOps), reusable templates (subflows), and multi-tenancy for isolating teams or environments are essential for managing automation at scale. The ability to leverage [open-source cost savings](/resources/infrastructure/open-source-orchestration-cost-savings) while having a clear path to enterprise-grade governance is a significant advantage.
+Simultaneously, the platform must provide strong [workflow governance](/resources/ai/ai-governance-workflows) to ensure consistency and compliance. Features like version control integration (GitOps), reusable templates (subflows), and multi-tenancy for isolating teams or environments are essential for managing automation at scale. The ability to leverage [open-source cost savings](/resources/infrastructure/open-source-orchestration-cost-savings) while having a clear path to enterprise-grade governance is a significant advantage.
 
 ## Unifying job scheduling with declarative orchestration in Kestra
 

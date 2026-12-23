@@ -37,7 +37,7 @@ Several characteristics distinguish an agentic AI system. At its core, an agent 
 - **Autonomy:** the system operates independently, without constant human supervision, to reach its goals.
 - **Goal-orientation:** it is driven by a high-level objective and breaks it down into smaller, executable tasks.
 - **Memory:** it keeps internal state, remembering past actions and observations to inform future decisions. This covers both short-term context and long-term knowledge.
-- **Learning:** the agent improves its performance over time by learning from the outcomes of its actions.
+- **Learning:** the agent improves its performance over time by learning from the outcomes of its actions. Applied to end-to-end business processes, these properties define [agentic business process automation](/resources/business/agentic-business-process-automation).
 
 These traits let an agent act as a persistent, autonomous entity rather than a one-shot tool. For a deeper dive into the specifics, explore the definition of [AI agents](/resources/ai/ai-agent).
 
@@ -71,7 +71,7 @@ This approach needs a higher-level orchestration layer to manage communication, 
 
 An agent's ability to act comes from its tools. These are functions or APIs that let it interact with the outside world: searching the web, running code, querying a database, or sending an email. The agent's LLM brain decides which tool to use, and with what parameters, based on its plan.
 
-Memory matters just as much. Short-term memory is usually the context window of the LLM, holding the recent conversation and observations. Long-term memory, often backed by a vector database, lets the agent store and retrieve large amounts of information from past interactions, giving it a persistent knowledge base. [AI agents in Kestra](/docs/ai-tools/ai-agents) are designed around these principles, pairing a strong reasoning engine with a flexible toolset.
+Memory matters just as much. Short-term memory is usually the context window of the LLM, holding the recent conversation and observations. Long-term memory, often backed by a vector database, lets the agent store and retrieve large amounts of information from past interactions, giving it a persistent knowledge base. [AI agents in Kestra](/docs/ai-orchestration/ai-agents) are designed around these principles, pairing a strong reasoning engine with a flexible toolset.
 
 ## Agentic AI in Context: Comparing Paradigms
 

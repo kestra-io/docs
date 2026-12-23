@@ -13,6 +13,9 @@ const loadRules = (file: string): RedirectRule[] =>
 
 const docsRules = loadRules("docs")
 const blogsRules = loadRules("blogs")
+const indexRules = loadRules("index")
+const resourcesRules = loadRules("resources")
+const featuresRules = loadRules("features")
 
 describe("docs redirects", () => {
     // Every case below was a live 404 or a multi-hop chain ending in one.
@@ -45,6 +48,58 @@ describe("docs redirects", () => {
         [
             "/docs/enterprise/auditing/audit-logs",
             "/docs/enterprise/governance/audit-logs",
+        ],
+        [
+            "/docs/concepts/plugin-defaults",
+            "/docs/migration-guide/v2.0.0/plugin-defaults-removed",
+        ],
+        [
+            "/docs/concepts/plugin-defaults/foo",
+            "/docs/migration-guide/v2.0.0/plugin-defaults-removed",
+        ],
+        // Still linked from the dashboard editor in released Kestra versions
+        // (kestra-io/docs#6034).
+        ["/docs/ui/dashboards", "/docs/ui/dashboard"],
+        ["/docs/ui/dashboards/foo", "/docs/ui/dashboard"],
+        // Reported as broken in docs analytics: the .md variants of moved pages,
+        // and old routes still linked from outside the site (go.kestra.io).
+        [
+            "/docs/concepts/backfill.md",
+            "/docs/workflow-components/triggers/schedule-trigger.md",
+        ],
+        ["/docs/concepts/replay.md", "/docs/how-to-guides/replay.md"],
+        [
+            "/docs/enterprise/cloud-getting-started.md",
+            "/docs/enterprise/cloud/getting-started.md",
+        ],
+        ["/docs/enterprise/ee-faq.md", "/docs/enterprise/auth/authentication.md"],
+        ["/docs/quickstart/quickstart", "/docs/quickstart"],
+        ["/docs/quickstart/quickstart.md", "/docs/quickstart.md"],
+        [
+            "/docs/configuration-guide/setup",
+            "/docs/configuration/configuration-basics",
+        ],
+        ["/docs/expression", "/docs/expressions"],
+        ["/docs/expression.md", "/docs/expressions.md"],
+        ["/docs/configuration-guide", "/docs/configuration"],
+        ["/docs/api-guide", "/docs/api-reference"],
+        ["/docs/workflow-components/flows", "/docs/workflow-components/flow"],
+        [
+            "/docs/workflow-components/flowable-tasks",
+            "/docs/workflow-components/tasks/flowable-tasks",
+        ],
+        ["/docs/concepts/executions", "/docs/workflow-components/execution"],
+        ["/docs/tutorials/slack-webhook", "/docs/how-to-guides/slack-webhook"],
+        ["/docs/01.quickstart/index.md", "/docs/quickstart.md"],
+        ["/docs/plugins", "/plugins"],
+        [
+            "/docs/how-to-guides/minio.md",
+            "/docs/configuration/runtime-and-storage.md",
+        ],
+        ["/docs/changelog/v1.3.34.md", "/docs/changelog/v1.3.34"],
+        [
+            "/docs/changelog/v1.2.9",
+            "https://github.com/kestra-io/kestra/releases/tag/v1.2.9",
         ],
     ])("%s resolves to %s", (from, to) => {
         expect(resolveRedirect(from, docsRules)).toBe(to)
@@ -105,5 +160,66 @@ describe("blogs redirects", () => {
     it("leaves the clean category paths alone", () => {
         expect(resolveRedirect("/blogs/company-news", blogsRules)).toBeNull()
         expect(resolveRedirect("/blogs/solutions", blogsRules)).toBeNull()
+    })
+})
+
+describe("index redirects", () => {
+    it.each([
+        ["/blog", "/blogs"],
+        ["/write-for-us", "/community"],
+        ["/write-for-us/", "/community"],
+        ["/academy", "https://academy.kestra.io/"],
+        ["/trust", "https://trust.kestra.io"],
+        ["/trust/", "https://trust.kestra.io"],
+    ])("%s resolves to %s", (from, to) => {
+        expect(resolveRedirect(from, indexRules)).toBe(to)
+    })
+
+    it.each([
+        ["/blogs.md"],
+        ["/blogss.md"],
+        ["/write-for-usx"],
+        ["/academyx"],
+        ["/academy/courses"],
+        ["/trust.md"],
+        ["/trustcenter"],
+    ])("%s resolves to null", (from) => {
+        expect(resolveRedirect(from, indexRules)).toBeNull()
+    })
+})
+
+describe("resources redirects", () => {
+    it.each([
+        ["/resources/data/data-pipeline", "/resources/data/create-data-pipeline"],
+        ["/resources/data/automate-data-pipeline/", "/resources/data/create-data-pipeline"],
+        ["/resources/infrastructure/gitops-for-operations", "/resources/infrastructure/gitops"],
+        ["/resources/infrastructure/workflow-governance", "/resources/ai/ai-governance-workflows"],
+        ["/resources/infrastructure/orchestration-problems-complexity", "/resources/orchestration"],
+        ["/resources/infrastructure/orchestration-problems-complexity/", "/resources/orchestration"],
+    ])("%s resolves to %s", (from, to) => {
+        expect(resolveRedirect(from, resourcesRules)).toBe(to)
+    })
+
+    it("leaves the consolidation targets alone", () => {
+        expect(resolveRedirect("/resources/data/create-data-pipeline", resourcesRules)).toBeNull()
+        expect(resolveRedirect("/resources/infrastructure/gitops", resourcesRules)).toBeNull()
+        expect(resolveRedirect("/resources/data/data-pipeline-monitoring", resourcesRules)).toBeNull()
+        expect(resolveRedirect("/resources/orchestration", resourcesRules)).toBeNull()
+    })
+})
+
+describe("features redirects", () => {
+    it.each([
+        ["/features/declarative-data-orchestration", "/overview"],
+        ["/features/declarative-data-orchestration/", "/overview"],
+    ])("%s resolves to %s", (from, to) => {
+        expect(resolveRedirect(from, featuresRules)).toBe(to)
+    })
+
+    it.each([
+        ["/features/declarative-data-orchestrationx"],
+        ["/features/declarative-data-orchestration/foo"],
+    ])("%s resolves to null", (from) => {
+        expect(resolveRedirect(from, featuresRules)).toBeNull()
     })
 })

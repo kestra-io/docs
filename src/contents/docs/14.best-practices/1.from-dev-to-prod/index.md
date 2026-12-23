@@ -18,9 +18,7 @@ Common patterns for deploying flows from development to production environments.
 
 A best practice with Kestra is to maintain a dedicated **development instance** where users can create and test flows safely. This environment acts as a sandbox, allowing experimentation without impacting production or critical business operations.
 
-You can set up a development environment in one of the following ways:
-- Install Kestra locally using [Docker Compose](../../02.installation/03.docker-compose/index.md)
-- Deploy Kestra on a [Kubernetes cluster](../../02.installation/03.kubernetes/index.md) accessible to users and isolated from production workloads
+Deploy the development instance on infrastructure your team can reach, such as a [Kubernetes cluster](../../02.installation/03.kubernetes/index.md), and keep it isolated from production workloads. Developers work from their own machines and connect to this shared instance from the Kestra UI, an [IDE extension](../../ide-extensions/index.mdx), or [`kestractl`](../../kestra-cli/kestractl/index.md). The whole team then tests against one set of plugins and configuration instead of separate local installs.
 
 ## Production environment
 
@@ -42,6 +40,7 @@ For open-source users, it’s recommended to run a **restricted production insta
 
 Kestra supports several deployment strategies:
 - [Via the UI](../../09.ui/01.flows/index.md)
+- [Promote](../../07.enterprise/02.governance/promote/index.md) (Enterprise Edition) — move flows between environments directly from the UI with a diff review and confirmation gate, no Git or pipeline required
 - [Git synchronization](../../version-control-cicd/04.git/index.md)
 - [CI/CD pipelines](../../version-control-cicd/cicd/index.md)
 - [Terraform](../../13.terraform/index.mdx)
@@ -60,7 +59,7 @@ Flows can be committed to Git using:
 CI/CD deployment to production can be automated with:
 - GitHub Actions, GitLab CI/CD, Jenkins, or Azure DevOps
 - Terraform
-- The Kestra CLI
+- [`kestractl`](../../kestra-cli/kestractl/index.md)
 
 For more details on CI/CD automation, refer to the [CI/CD guide](../../version-control-cicd/cicd/index.md).
 
@@ -78,7 +77,7 @@ You can schedule synchronization using:
 - A [Schedule trigger](../../05.workflow-components/07.triggers/01.schedule-trigger/index.md) to pull flows at regular intervals (e.g., nightly)
 - A [Webhook trigger](../../05.workflow-components/07.triggers/03.webhook-trigger/index.md) to pull updates whenever new commits are pushed to `main`
 
-See the [dedicated SyncFlows guide](../../15.how-to-guides/syncflows/index.md) for details.
+See [Sync from Git](../../version-control-cicd/04.git/02.sync-from-git/index.md#sync-flows) for details.
 
 To push flows from development to Git, use the [`git.PushFlows` task](/plugins/plugin-git/io.kestra.plugin.git.pushflows).
 This ensures flows are validated before being saved — Kestra will reject invalid flows automatically.
@@ -97,7 +96,7 @@ While Kestra validates flow syntax, it does not detect logical or runtime errors
 
 CI/CD pipelines can automatically deploy flows from Git to your Kestra production instance when changes are merged into the `main` branch.
 
-For GitHub, Kestra provides an official [Deploy Action](../../version-control-cicd/cicd/01.github-action/index.md) that uses the Kestra Server CLI behind the scenes to perform deployments.
+For GitHub, Kestra provides an official [Deploy Action](../../version-control-cicd/cicd/01.github-action/index.md) that installs and runs [`kestractl`](../../kestra-cli/kestractl/index.md) to perform deployments.
 You can pair this with the [Validate Action](../../version-control-cicd/cicd/01.github-action/index.md), which checks that flows are valid before merging.
 
 By enforcing required status checks on pull requests, you can prevent invalid flows from being merged and deployed to production.

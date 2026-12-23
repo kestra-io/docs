@@ -9,7 +9,9 @@ const icon = (name: keyof typeof ICONS): string =>
 const COPY_BUTTON = `<button class="code-copy" type="button" title="Copy to clipboard" aria-label="Copy code to clipboard">${icon("copy")}${icon("check")}</button>`
 
 export function injectCopyButtons(html: string): string {
-    return html.replaceAll("<pre>", `<pre>${COPY_BUTTON}`)
+    // Matches attributes too: pre-Shiki fences carry `class="shiki-fallback"`,
+    // and a literal "<pre>" would leave those without a copy button.
+    return html.replace(/<pre\b[^>]*>/g, (tag) => `${tag}${COPY_BUTTON}`)
 }
 
 // How long the copied state stays visible. Matches Copy.vue and
@@ -49,17 +51,15 @@ function announce(message: string): void {
 
 const resetTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>()
 
-/**
- * Copy `text` and confirm it on `button`: a `copied` class for the icon swap,
- * plus a live-region announcement for screen readers. Shared by the injected
- * markdown copy buttons and the get-started hero so both stay in step.
- */
+/** Copy `text`, mark `button` `.copied` and announce it to screen readers.
+ *  Resolves to whether it copied, so callers can fall back when blocked. */
 export async function copyWithFeedback(
     button: HTMLElement,
     text: string,
-): Promise<void> {
+    message = "Copied to clipboard",
+): Promise<boolean> {
     if (!navigator.clipboard || !text) {
-        return
+        return false
     }
 
     try {
@@ -67,11 +67,11 @@ export async function copyWithFeedback(
     } catch (error) {
         // Nothing was copied, so don't claim otherwise.
         console.error("Failed to copy to clipboard: ", error)
-        return
+        return false
     }
 
     button.classList.add("copied")
-    announce("Copied to clipboard")
+    announce(message)
 
     clearTimeout(resetTimers.get(button))
     resetTimers.set(
@@ -81,6 +81,7 @@ export async function copyWithFeedback(
             resetTimers.delete(button)
         }, FEEDBACK_DURATION),
     )
+    return true
 }
 
 export function handleCopyClick({ target }: MouseEvent): void {

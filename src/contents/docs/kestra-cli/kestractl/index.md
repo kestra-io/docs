@@ -7,7 +7,7 @@ editions: ["OSS","EE"]
 description: Manage Kestra flows, executions, namespaces, plugins, and IAM resources from the command line without a UI.
 ---
 
-Use `kestractl` to manage flows, executions, triggers, namespaces, namespace files, key-value pairs, plugins, IAM resources, dashboards, apps, assets, blueprints, test suites, execution logs, secrets, and server administration. Most commands interact with the Kestra host API; `workers registration-tokens generate` runs entirely offline.
+Use `kestractl` to manage flows, executions, triggers, namespaces, namespace files, key-value pairs, plugins, IAM resources, dashboards, apps, assets, blueprints, test suites, reusable inputs blocks, tenants, execution logs, secrets, and server administration. Most commands interact with the Kestra host API; `workers registration-tokens generate` runs entirely offline.
 
 For server components and system maintenance commands (starting standalone servers, server-side plugin installation), see the [Kestra Server CLI](../kestra-server/index.md).
 
@@ -18,6 +18,22 @@ Source code and releases are available at [github.com/kestra-io/kestractl](https
 ```bash
 curl -fsSL https://raw.githubusercontent.com/kestra-io/kestractl/main/install-scripts/install.sh | bash
 ```
+
+The script installs to `/usr/local/bin` when that folder is writable, and to `~/.local/bin` otherwise. To choose the folder, set `INSTALL_DIR`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kestra-io/kestractl/main/install-scripts/install.sh | INSTALL_DIR=~/.local/bin bash
+```
+
+Binaries for every platform, including Windows, are on the [releases page](https://github.com/kestra-io/kestractl/releases).
+
+:::alert{type="info"}
+The install script installs the latest kestractl 3.x release, which works with Kestra 2.x and Kestra 1.3. For an earlier Kestra 1.x version, install the legacy kestractl 1.x line with `VERSION=1`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kestra-io/kestractl/main/install-scripts/install.sh | VERSION=1 bash
+```
+:::
 
 ## Quick Setup
 
@@ -52,14 +68,14 @@ For basic auth contexts, `auth_method` is `basicAuth` and the file stores `usern
 ### Examples
 
 ```bash
-# Deploy flows, then run one and wait for completion
+# Deploy flows, then run one and wait for completion; the run exits non-zero if the execution fails, so the CI job fails too
 kestractl flows deploy ./flows --namespace prod --override --fail-fast
 kestractl executions run prod nightly-refresh --wait --output json
 ```
 
 ```bash
 # Sync namespace files for a release
-kestractl nsfiles upload prod ./assets --path resources --override --fail-fast
+kestractl nsfiles upload prod ./assets resources --override --fail-fast
 ```
 
 ```bash
@@ -73,12 +89,13 @@ kestractl flows list my.namespace --output json
 - `flows`: list, get, deploy, validate, enable, disable, delete, export, import, and sync flows.
 - `executions`: run, inspect, control, and bulk-manage executions.
 - `triggers`: list, enable, disable, unlock, delete, manage backfills, and export triggers.
-- `namespaces`: list, get, create, update, delete namespaces and manage their plugin defaults.
-- `nsfiles`: list, get, upload, and delete namespace files.
+- `namespaces`: list, get, search, create, update, and delete namespaces, manage their variables, and list inherited secrets and variables.
+- `nsfiles`: list, get, upload, search, move, export, manage revisions, and delete namespace files.
 - `kv`: list, set (with optional TTL), update, get, and delete key-value pairs. Note: `kv list` requires token auth and returns 401 with basic auth.
 - `dashboards`: list, get, create, update, and delete dashboards. Requires Kestra EE.
 - `apps`: list, get, deploy, update, and delete apps. Requires Kestra EE.
 - `assets`: list, get, create, and delete assets. Requires Kestra EE.
+- `policies`: list, get, create, update, delete, validate, and export policies. Requires Kestra EE; tenant-scoped.
 - `blueprints`: search and retrieve community blueprints; manage internal flow blueprints (EE).
 - `test-suites`: create, run, validate, and manage test suites and their results. Requires Kestra EE.
 - `users`: list, get, create, update, delete, set group membership, set passwords, and manage API tokens for users. Requires Kestra EE; operates at the instance level (not tenant-scoped).
@@ -88,9 +105,12 @@ kestractl flows list my.namespace --output json
 - `bindings`: list, get, create (including bulk), and delete role bindings. Requires Kestra EE; tenant-scoped.
 - `invitations`: list, get, create, and delete user invitations. Requires Kestra EE; tenant-scoped.
 - `logs`: list, search, download, and delete execution logs.
+- `mcp-servers` (aliases: `mcp-server`, `mcp`): list, get, create, update, delete, enable, and disable MCP servers, and list the tools a server exposes.
 - `secrets`: list, set, patch, and delete secrets. Requires Kestra EE.
 - `server`: view license info, list server actions, and generate statistics reports. `server license` requires Kestra EE.
-- `plugins`: list compatible plugins for a Kestra version and download them to a local directory.
+- `plugins`: list compatible plugins for a Kestra version, download them to a local directory, and list plugins installed on a connected server.
+- `reusable-inputs` (alias: `ri`): list, get, manage revisions, create, update, and delete reusable inputs blocks. Requires Kestra EE 2.0.1 or later.
+- `tenants`: list, get, create, update, and delete tenants. Requires Kestra EE and instance-owner permissions.
 - `workers`: manage worker registration tokens.
 
 Use `kestractl --help` or `kestractl <command> --help` for the full command reference.
@@ -125,12 +145,25 @@ kestractl flows task my.namespace my-flow my-task-id
 kestractl flows deploy path/to/flow.yaml
 kestractl flows deploy ./flows/ --namespace prod --override --fail-fast
 
+# Deploy under a namespace prefix (prepends to each flow's own namespace; mutually exclusive with --namespace)
+# Only the flow's own namespace is prefixed — subflow targets, Flow trigger dependsOn, namespace files, and KV lookups are not.
+kestractl flows deploy ./flows/ --namespace-prefix staging.pr42 --override
+
+# Disable every trigger on deploy (sets disabled: true on all triggers; use for ephemeral preview environments)
+# Flows with no triggers are deployed unchanged; YAML-aliased or flow-style trigger mappings cause an error.
+kestractl flows deploy ./flows/ --namespace-prefix staging.pr42 --disable-triggers --override
+
 # Import flows from a ZIP archive
 kestractl flows import flows.zip
 
 # Validate a flow or directory
 kestractl flows validate path/to/flow.yaml
 kestractl flows validate ./flows/
+
+# Validate flows already stored on the instance (no local files needed)
+kestractl flows validate-by-query --namespace my.namespace        # scoped to a namespace
+kestractl flows validate-by-query --all                           # every flow on the instance
+kestractl flows validate-by-query --all --output json             # CI gate; exits non-zero on violations
 
 # Validate a task or trigger definition from a YAML file
 kestractl flows validate-task    --file task.yaml
@@ -149,16 +182,20 @@ kestractl flows delete-by-query  --namespace my.namespace --query old-
 # Search flows by source content
 kestractl flows search-by-source --query "http.request"
 
-# Bulk-update flows from a YAML file
+# Bulk-update flows from a YAML file (--delete defaults to false; pass it to remove unlisted flows)
 kestractl flows bulk-update --file flows.yaml
+kestractl flows bulk-update --file flows.yaml --delete
 
 # Export flows
 kestractl flows export            --namespace my.namespace --output-file flows.zip
 kestractl flows export-by-ids     my.namespace/flow-a my.namespace/flow-b --output-file export.zip
 kestractl flows export-by-query   --namespace my.namespace --output-file export.zip
 
-# Sync an entire namespace from a YAML file (deletes flows absent from the file)
-kestractl flows namespace-sync my.namespace flows.yaml --delete --override
+# Sync an entire namespace from a YAML file (flows missing from the file are deleted only with --delete)
+kestractl flows namespace-sync my.namespace flows.yaml
+
+# Sync an entire namespace from a directory (one flow per .yaml/.yml file) and delete missing flows
+kestractl flows namespace-sync my.namespace flows/ --delete
 
 # Manage flow revisions
 kestractl flows revisions        my.namespace my-flow
@@ -183,13 +220,21 @@ kestractl flows expressions --file my-flow.yaml --task-id my-task
 # Show namespace-level or flow-level dependency trees
 kestractl flows namespace-dependencies my.namespace
 kestractl flows dependencies           my.namespace my-flow
+
+# Build a migration usage report from all flow sources (1.x → 2.0 signal analysis)
+kestractl flows usage-report                                          # markdown report
+kestractl flows usage-report --output json                            # machine-readable
+kestractl flows usage-report --namespace my.namespace --anonymize=false
+kestractl flows usage-report --detailed                               # include per-namespace table
 ```
 
 ## Execution management
 
 ```bash
-# Run a flow and optionally wait for completion
+# Run a flow
 kestractl executions run my.namespace my-flow
+
+# Run a flow and wait for completion — exits non-zero on FAILED, KILLED, or CANCELLED
 kestractl executions run my.namespace my-flow --wait --output json
 
 # List executions
@@ -212,12 +257,12 @@ kestractl executions restart   2TLGqHrXC9k8BczKJe5djX
 kestractl executions force-run 2TLGqHrXC9k8BczKJe5djX
 kestractl executions unqueue   2TLGqHrXC9k8BczKJe5djX
 
-# Replay an execution
-kestractl executions replay             2TLGqHrXC9k8BczKJe5djX
+# Replay an execution with its original inputs
+kestractl executions replay 2TLGqHrXC9k8BczKJe5djX
 
-# Replay from a specific task run (optionally targeting a revision or setting breakpoints)
-kestractl executions replay-with-inputs 2TLGqHrXC9k8BczKJe5djX --task-run-id <taskRunId>
-kestractl executions replay-with-inputs 2TLGqHrXC9k8BczKJe5djX --revision 3
+# Replay from a specific task run, optionally on another flow revision
+kestractl executions replay 2TLGqHrXC9k8BczKJe5djX --task-run-id <taskRunId>
+kestractl executions replay 2TLGqHrXC9k8BczKJe5djX --task-run-id <taskRunId> --revision 3
 
 # Bulk operations by IDs (positional execution IDs)
 kestractl executions kill-bulk        id1 id2 id3
@@ -390,18 +435,42 @@ kestractl namespaces update my.namespace --variables-file vars.yaml --variable e
 # View inherited secrets and variables
 kestractl namespaces inherited-secrets   my.namespace
 kestractl namespaces inherited-variables my.namespace
-
-# View plugin defaults for a namespace (includes inherited configuration)
-kestractl namespaces plugin-defaults my.namespace
-
-# Export / import plugin defaults
-kestractl namespaces export-plugin-defaults my.namespace --output-file defaults.yaml
-kestractl namespaces import-plugin-defaults my.namespace --file defaults.yaml
 ```
 
 :::alert{type="warning"}
 `--variable` and `--variables-file` replace the namespace's full variable set on each `create` or `update` call. To preserve existing variables, include them in the file or repeat them as `--variable` flags.
 :::
+
+## Namespace files
+
+```bash
+# List files in a namespace
+kestractl nsfiles list my.namespace
+kestractl nsfiles list my.namespace --output json
+
+# Get the content of a specific file
+kestractl nsfiles get my.namespace workflows/my-flow.yml
+
+# Upload files or directories
+kestractl nsfiles upload my.namespace ./assets resources --override --fail-fast
+
+# Search files in a namespace
+kestractl nsfiles search my.namespace
+kestractl nsfiles search my.namespace --query flow --output json
+
+# List revisions of a specific file (--path is required)
+kestractl nsfiles revisions my.namespace --path workflows/my-flow.yml
+
+# Move or rename a file or directory
+kestractl nsfiles move my.namespace workflows/old-name.yml workflows/new-name.yml
+kestractl nsfiles move my.namespace old-dir/ new-dir/
+
+# Export all namespace files as a ZIP archive
+kestractl nsfiles export my.namespace --output-file my-namespace.zip
+
+# Delete a file
+kestractl nsfiles delete my.namespace workflows/my-flow.yml
+```
 
 ## Key-value pairs
 
@@ -467,6 +536,9 @@ kestractl dashboards update <id> --file my-dashboard.yaml
 
 # Delete a dashboard
 kestractl dashboards delete <id>
+
+# Show which dashboards are configured as defaults for the home, flow overview, and namespace overview views
+kestractl dashboards defaults
 
 # Validate a dashboard or chart definition
 kestractl dashboards validate       --file my-dashboard.yaml
@@ -557,21 +629,18 @@ kestractl assets delete <id>
 # Show an asset's dependency graph
 kestractl assets dependencies <id>
 kestractl assets dependencies <id> --expand-all --output json
-kestractl assets dependencies <id> --destination-only --output json
 
 # Bulk-delete assets by IDs or by query filters
 kestractl assets delete-by-ids id1 id2 id3
 kestractl assets delete-by-query --namespace my.namespace
 kestractl assets delete-by-query --filter NAMESPACE:EQUALS:my.namespace --purge
 
-# Inspect and manage lineage events
-kestractl assets lineage-events list --output json
-kestractl assets lineage-events delete-by-query --namespace my.namespace
-
 # Inspect and manage asset usages
 kestractl assets usages list --output json
 kestractl assets usages delete-by-query --namespace my.namespace
 ```
+
+Kestra 2.1 removed asset lineage events, so the `assets lineage-events` commands and the `--destination-only` flag of `assets dependencies` don't work against a 2.1 server. To manage asset relations, asset actions, or bulk imports, use the [Assets API](../../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#automate-with-the-api).
 
 ## Blueprints
 
@@ -641,6 +710,155 @@ kestractl test-suites last-result    --ids my.namespace/suite-a --ids my.namespa
 kestractl test-suites get-result     <result_id>
 ```
 
+`run`, `run-by-query`, and `validate` print their results, then exit with code `1` when the outcome is a failure, so a CI job that runs them fails with the tests:
+
+- `run` exits `1` when the suite or any of its test cases ends `FAILED` or `ERROR`.
+- `run-by-query` exits `1` when any suite it runs, or any test case in one, ends `FAILED` or `ERROR`.
+- `validate` exits `1` when the definition has violations. Warnings don't change the exit code.
+
+A test case that ends `SUCCESS` or `SKIPPED` doesn't fail the command. The exit code is the same with `--output json` and table output.
+
+## Reusable inputs (Enterprise Edition)
+
+A reusable inputs block is a named set of flow input definitions that flows reference through a `REUSABLE_INPUTS` input type. Requires Kestra Enterprise Edition 2.0.1 or later.
+
+`list` and `get` resolve namespace inheritance — a block defined in a parent namespace is visible from its children. `revisions`, `create`, `update`, and `delete` act on the exact namespace given and do not inherit.
+
+```bash
+# List reusable inputs blocks visible from a namespace (includes inherited blocks)
+kestractl reusable-inputs list my.namespace
+kestractl reusable-inputs list my.namespace --page 2 --size 20 --output json
+
+# Get a reusable inputs block
+kestractl reusable-inputs get my.namespace my-inputs-block
+
+# List revisions of a reusable inputs block
+kestractl reusable-inputs revisions my.namespace my-inputs-block
+
+# Create a reusable inputs block from a YAML file
+kestractl reusable-inputs create my.namespace my-inputs-block --file inputs.yaml
+
+# Update a reusable inputs block
+kestractl reusable-inputs update my.namespace my-inputs-block --file inputs.yaml
+
+# Delete a reusable inputs block
+kestractl reusable-inputs delete my.namespace my-inputs-block
+
+# List the namespaces that define at least one reusable inputs block
+kestractl reusable-inputs namespaces
+```
+
+## Policies (Enterprise Edition)
+
+[Policies](../../07.enterprise/02.governance/policies/index.md) are created from YAML files, like flows. The `policies` commands manage tenant-scoped policies in the active tenant.
+
+```bash
+# List policies (alias: ls)
+kestractl policies list
+kestractl policies list --output json
+
+# Get a policy and its YAML source (aliases: show, describe)
+kestractl policies get prod-cost-controls
+
+# Validate a policy file without saving it
+kestractl policies validate --file prod-cost-controls.yml
+
+# Create a policy, or update an existing one, from a YAML file
+kestractl policies create --file prod-cost-controls.yml
+kestractl policies update prod-cost-controls --file prod-cost-controls.yml
+
+# Delete a policy (alias: rm); prompts for confirmation unless --yes is set
+kestractl policies delete prod-cost-controls --yes
+
+# Export every policy in the tenant, or only the given IDs, to a YAML file
+kestractl policies export --output-file policies.yml
+kestractl policies export prod-cost-controls cost-alerts --output-file policies.yml
+```
+
+`validate` exits with code `1` when the policy is invalid, such as a rule with an unknown `type`, so a CI job that runs it fails. `create` accepts a file written by `export` that holds a single policy, so you can copy a policy to another tenant or instance.
+
+The `policies` commands only work with tenant-scoped policies. Manage namespace-scoped policies in the UI or through the API. `kestractl` has no command for importing several policies at once, evaluating a policy against saved flows, or previewing a flow's policies.
+
+## MCP servers
+
+An MCP server in [MCP Flows](../../ai-orchestration/03.mcp-server/index.md) exposes every flow with an MCP Tool trigger as a tool that AI agents can call. Every tenant has a `default` server, which you cannot delete. The `mcp-servers` commands act on the active tenant from your context.
+
+```bash
+# List MCP servers (alias: ls)
+kestractl mcp-servers list
+kestractl mcp-servers list --page 2 --size 20 --sort id:asc --output json
+
+# Get an MCP server (aliases: show, describe)
+kestractl mcp-servers get default
+
+# List the tools a server exposes, with the flow and trigger behind each tool
+kestractl mcp-servers tools default
+
+# Create an MCP server
+kestractl mcp-servers create ops --description "Operations flows" \
+  --instructions "Only call a tool when the request clearly maps to one of the flows."
+
+# Update an MCP server — only the flags you pass change
+kestractl mcp-servers update ops --description "Operations and on-call flows"
+
+# Enable or disable an MCP server
+kestractl mcp-servers disable ops
+kestractl mcp-servers enable ops
+
+# Delete an MCP server (alias: rm) — prompts for confirmation; skip with --yes
+kestractl mcp-servers delete ops
+kestractl mcp-servers delete ops --yes
+```
+
+`create` sets only the ID, description, and instructions. New servers are private with `BASIC` authentication. To use another server type or authentication type, configure the server in the UI or through the REST API.
+
+`update` fails with `nothing to update` if you pass neither `--description` nor `--instructions`. `enable` and `disable` set the state explicitly, so running `disable` on a disabled server leaves it disabled and reports `already disabled`.
+
+| Flag | Command | Default | Description |
+|---|---|---|---|
+| `--description` | `create`, `update` | none | Description of the server |
+| `--instructions` | `create`, `update` | none | Instructions the server sends to MCP clients when they connect |
+| `--page` | `list` | `1` | Page number |
+| `--size` | `list` | `100` | Page size |
+| `--sort` | `list` | none | Sort expression, for example `id:asc`. Repeatable |
+| `--yes`, `-y` | `delete` | `false` | Skip the confirmation prompt |
+
+## Tenant management (Enterprise Edition)
+
+Tenants are instance-level resources. Managing them requires Enterprise Edition and instance-owner permissions.
+
+```bash
+# List all tenants
+kestractl tenants list
+kestractl tenants list --output json
+
+# Get a tenant by ID
+kestractl tenants get <tenant_id>
+
+# Create a tenant
+kestractl tenants create <tenant_id> --name "My Tenant"
+
+# Create a tenant with a concurrency limit and an execution quota
+kestractl tenants create <tenant_id> --concurrency-limit 10 --concurrency-behavior CANCEL
+kestractl tenants create <tenant_id> --quota duration=PT1H,limit=100,behavior=FAIL
+
+# Update a tenant — only the flags you pass change
+kestractl tenants update <tenant_id> --name "Updated Name"
+kestractl tenants update <tenant_id> --concurrency-limit 20 --concurrency-behavior FAIL
+kestractl tenants update <tenant_id> --quota duration=PT1H,limit=100,behavior=FAIL --quota duration=P1D,limit=1000,behavior=CANCEL
+
+# Delete a tenant — prompts for confirmation; skip with --yes
+kestractl tenants delete <tenant_id>
+kestractl tenants delete <tenant_id> --yes
+```
+
+| Flag | Default | Description |
+|---|---|---|
+| `--name` | tenant ID | Tenant display name |
+| `--concurrency-limit` | none | Maximum number of concurrent executions in the tenant |
+| `--concurrency-behavior` | `QUEUE` | Behavior when the concurrency limit is reached: `QUEUE`, `CANCEL`, or `FAIL`. Requires `--concurrency-limit` |
+| `--quota` | none | Execution quota in the form `duration=<ISO 8601>,limit=<n>,behavior=<FAIL\|CANCEL>`. Repeatable. On `update`, the quotas you pass replace all existing quotas |
+
 ## IAM management (Enterprise Edition)
 
 The `users`, `groups`, `roles`, `service-accounts`, `bindings`, and `invitations` command groups require Kestra Enterprise Edition. `users` and `service-accounts` operate at the instance level while `groups`, `roles`, `bindings`, and `invitations` are tenant-scoped and use the active tenant from your context.
@@ -696,7 +914,8 @@ kestractl users delete-auth-method <user_id> BASIC_AUTH
 # Passing no --group clears all group memberships for that tenant
 kestractl users set-groups <user_id> --group <group_id>
 
-# Impersonate a user (returns an impersonation token)
+# Impersonate a user or service account (Instance Owner only)
+# Prints a JWT and its lifetime in seconds (expiresIn)
 kestractl users impersonate <user_id>
 
 # Revoke all refresh tokens for a user
@@ -936,7 +1155,7 @@ kestractl server generate --from 2024-01-01
 
 ## Plugin management
 
-The `plugins` command group manages the plugins a Kestra worker needs to start. Use it when deploying standalone or remote workers without Docker, where plugins must be pre-installed as JAR files.
+The `plugins` command group is the recommended way to download Kestra plugins. It writes plugin JARs to a local directory that you then copy into a custom Docker image, mount into a container, or point a standalone server or remote worker at. For an end-to-end walkthrough, see [Install Selected Plugins on a Slim Kestra Image](../../15.how-to-guides/slim-image-plugins/index.md).
 
 ### `kestractl plugins list <version>`
 
@@ -954,6 +1173,52 @@ Use `--output json` for full plugin metadata (groupId, artifactId, license, vers
 | `--from-config` | — | Derive required core plugins from one or more config files (see below) |
 | `--output` | `table` | Output format: `table` (space-separated coordinates) or `json` |
 
+### `kestractl plugins get <coordinates>`
+
+Download a single plugin JAR by its Maven coordinates (`groupId:artifactId:version`) into `--plugins-dir`, without pulling the full compatibility set for a version.
+
+```bash
+kestractl plugins get io.kestra.plugin:plugin-kafka:1.6.0
+```
+
+To let `kestractl` pick the plugin version that matches your Kestra release, omit the version and pass `--compatible-for`:
+
+```bash
+kestractl plugins get io.kestra.storage:storage-s3 --compatible-for 2.0.2
+```
+
+The version is resolved from the same compatibility catalog that `plugins list` prints. If the artifact isn't in that catalog, the command fails and names it.
+
+| Flag | Default | Description |
+|---|---|---|
+| `--plugins-dir` | `./plugins` | Directory to write the downloaded JAR into |
+| `--compatible-for` | — | Kestra version to resolve the plugin version against when the coordinates omit it (`groupId:artifactId`) |
+| `--force-redownload` | `false` | Re-download even if the JAR already exists |
+| `--global-timeout` | `5m` | Maximum time allowed for the download |
+| `--maven-repository` | Maven Central | Custom Maven repository base URL |
+| `--maven-username` | — | Username for Maven basic authentication |
+| `--maven-password` | — | Password for Maven basic authentication |
+
+If the JAR already exists on disk, the download is skipped unless `--force-redownload` is set. For new downloads, the JAR is verified against its published SHA-1 checksum when available. A version in the coordinates must be an exact version number. Symbolic aliases like `latest` and `develop` are not supported and produce an error; use `--compatible-for` instead.
+
+Use `--maven-repository`, `--maven-username`, and `--maven-password` to pull from a private registry, or the global `--header` flag for bearer token authentication. For example, to install an Enterprise Edition plugin from a private registry:
+
+```bash
+kestractl plugins get io.kestra.ee:ee-plugin:2.0.0 \
+  --maven-repository https://registry.kestra.io/maven \
+  --maven-username myuser \
+  --maven-password mypassword
+```
+
+### `kestractl plugins installed`
+
+List the plugins installed on the connected Kestra server. Unlike `plugins list`, which resolves the public compatibility catalog from `api.kestra.io` and ignores the configured host, this queries the running instance's own classpath.
+
+```bash
+kestractl plugins installed
+kestractl plugins installed --output json
+```
+
 ### `kestractl plugins download [version]`
 
 Download plugins to a local directory. By default, all compatible plugins for the given version are downloaded from Maven Central.
@@ -962,13 +1227,20 @@ Download plugins to a local directory. By default, all compatible plugins for th
 kestractl plugins download 2.0.0
 ```
 
-The version argument is required unless `--plugins` is set.
+The version argument is required unless `--plugins` is set. To download only selected plugins at the versions compatible with your Kestra release, pass unversioned coordinates with `--compatible-for`:
+
+```bash
+kestractl plugins download --compatible-for 2.0.2 \
+  --plugins io.kestra.storage:storage-s3 \
+  --plugins io.kestra.plugin:plugin-dbt
+```
 
 | Flag | Default | Description |
 |---|---|---|
 | `--plugins-dir` | `./plugins` | Directory to write downloaded JARs into |
 | `--edition` | `ALL` | Filter by edition: `ALL`, `OSS`, or `EE` |
-| `--plugins` | — | Explicit coordinates to download (`groupId:artifactId:version`, space-separated or repeated); bypasses API lookup and makes version optional |
+| `--plugins` | — | Explicit coordinates to download (`groupId:artifactId:version`, space-separated or repeated); bypasses API lookup and makes version optional. The coordinate version can be omitted when `--compatible-for` or a version argument is given |
+| `--compatible-for` | — | Kestra version to resolve unversioned `--plugins` coordinates against; requires `--plugins` and can't be combined with `--from-config` |
 | `--from-config` | — | Download only the core plugins required by one or more config files; requires a version argument (see below) |
 | `--concurrency` | `1` | Number of parallel downloads |
 | `--keep-only-last-version` | `true` | Remove older versions of each plugin from the plugins directory after downloading |
@@ -1017,7 +1289,7 @@ Bundled backends produce no output. Only backends that ship as a separate plugin
 
 ```bash
 kestractl plugins list 2.0.0 --from-config /etc/kestra/application.yaml
-# → io.kestra.storage:storage-s3:1.4.1
+# → io.kestra.storage:storage-s3:1.4.1 io.kestra.secret:secret-aws-secret-manager:1.4.1
 ```
 
 If all configured backends are bundled, the command exits cleanly with:
@@ -1079,12 +1351,27 @@ When deploying a standalone worker, you also need to download the core infrastru
 - `--username` - Basic auth username (Open Source)
 - `--password` - Basic auth password (Open Source)
 - `--output` / `-o` - Output format (`table` or `json`)
+- `--header` - Extra HTTP header to include in all requests, in `Key:Value` format (repeatable). Use for bearer token authentication against a private registry: `--header "Authorization:Bearer <token>"`
 - `--config` - Custom config file path (default: `~/.kestractl/config.yaml`)
-- `--verbose` / `-v` - Verbose output (warning: prints credentials in HTTP requests)
+- `--context` - Saved context to use for this command instead of the default context
+- `--verbose` / `-v` - Print HTTP requests and responses to stderr. Credential headers are masked, but request and response bodies are printed as-is
 
 ### Config file and contexts
 
 Manage contexts with `kestractl config add`, `kestractl config show`, `kestractl config use`, and `kestractl config remove`.
+
+`kestractl config use <name>` changes `default_context` in the config file, so it affects every terminal, script, and agent that uses that file. To pick a saved context for one command or one shell session without changing the default, use `--context` or `KESTRACTL_CONTEXT`:
+
+```bash
+# One command
+kestractl flows list --context prod
+
+# Every command in this shell
+export KESTRACTL_CONTEXT=prod
+kestractl flows list
+```
+
+`--context` takes precedence over `KESTRACTL_CONTEXT`, which takes precedence over `default_context`. Context names are case-insensitive. An unknown name fails and lists the saved contexts instead of falling back to the default. `kestractl config` commands ignore an unknown `KESTRACTL_CONTEXT`, so you can still add the missing context.
 
 ### Environment variables
 
@@ -1103,7 +1390,7 @@ export KESTRACTL_OUTPUT=json
 
 1. **Command-line flags** (`--host`, `--token`, etc.)
 2. **Environment variables** (`KESTRACTL_HOST`, `KESTRACTL_TOKEN`, etc.)
-3. **Config file** (`~/.kestractl/config.yaml` or custom via `--config`)
+3. **Config file** (`~/.kestractl/config.yaml` or custom via `--config`): the context selected by `--context`, `KESTRACTL_CONTEXT`, or `default_context`
 4. **Default values**
 
 ### Override per command

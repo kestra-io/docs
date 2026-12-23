@@ -119,7 +119,7 @@ Here's what's worth noticing in this workflow:
 
 *   **Declarative Pipeline:** The entire process is defined in a simple, version-controllable YAML file. There's no hidden "glue code."
 *   **Internal Storage:** Kestra seamlessly handles the intermediate storage. The Python script writes to an output file, and the MongoDB task reads from it using a simple expression `{{ outputs['generate-records'].outputFiles.users }}`.
-*   **Specialized Plugins:** Instead of writing custom loading logic, the workflow uses the `io.kestra.plugin.mongodb.bulk` task, which is optimized for high-performance bulk operations using NDJSON. A similar plugin exists for Elasticsearch bulk loading, `io.kestra.plugin.elasticsearch.bulk`, providing a consistent pattern for different destinations.
+*   **Specialized Plugins:** Instead of writing custom loading logic, the workflow uses the `io.kestra.plugin.mongodb.bulk` task, which is optimized for high-performance bulk operations using NDJSON. A similar plugin exists for [Elasticsearch](/resources/data/elastic-search) bulk loading, `io.kestra.plugin.elasticsearch.bulk`, providing a consistent pattern for different destinations.
 *   **Secrets Management:** Database credentials are not hardcoded. They are securely accessed via `{{ secret('MONGO_URI') }}`, ensuring proper security hygiene.
 
 ## Where NDJSON pays off: Practical use cases
@@ -129,7 +129,7 @@ The streamable nature of NDJSON makes it a valuable format in various data-drive
 *   **Real-Time Logging:** Aggregating logs from multiple services where each log event is a structured JSON object.
 *   **Large Data Ingestion:** Efficiently loading massive datasets from cloud storage (like S3 or GCS) into data warehouses or databases.
 *   **Big Data Processing:** Using tools like Spark or DuckDB to process terabytes of data, where NDJSON serves as a convenient and performant serialization format.
-*   **API Data Exchange:** Streaming large result sets from an API endpoint without having to buffer the entire response in memory. This is crucial for building a scalable [data pipeline](/resources/data/data-pipeline).
+*   **API Data Exchange:** Streaming large result sets from an API endpoint without having to buffer the entire response in memory. This is crucial for building a scalable [data pipeline](/resources/data/create-data-pipeline).
 
 ## Related concepts
 

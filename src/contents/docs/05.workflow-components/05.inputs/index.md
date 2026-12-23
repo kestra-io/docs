@@ -6,310 +6,207 @@ icon: /src/contents/docs/icons/flow.svg
 sidebarTitle: Inputs
 ---
 
-Inputs are dynamic values passed to the flow at runtime.
+Inputs are typed, validated parameters passed to a flow at execution time.
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/peQvnhaspyQ?si=gcZxTX5KF2dC7ZLO" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
-A flow can be parameterized with inputs, allowing multiple executions of the same flow with different values. Flow inputs are stored in the execution context and accessed with `{{ inputs.parameter_name }}`.
-
-You can use inputs to make your tasks more dynamic. For instance, you can use an input to dynamically define the path of a file that needs to be processed within a flow.
-
-You can inspect input values in the **Overview** tab of the **Execution** page and set a custom `displayName` for each input to make the interface more readable.
+Flow inputs are stored in the execution context and accessed with `{{ inputs.parameter_name }}`. All inputs are validated when the execution is created; invalid or missing required inputs prevent the execution from being created and it will not appear in the executions list.
 
 ## Declaring inputs
 
-You can declare as many inputs as necessary for any flow. Inputs can be **required** or **optional**. Each input is treated as **required** by default - set `required: false` to make an input optional.
-
-If an input is required, you must provide a value at runtime or set a `defaults` value; otherwise, the execution will not be created.
-
-All inputs are validated when the execution is created; invalid inputs prevent the execution from being created.
-
-:::alert{type="warning"}
-If an execution is **not created** due to invalid or missing inputs, it will not appear in the executions list.
-:::
-
-Below is an example flow using several inputs:
+Inputs are declared under the `inputs` key. Each input requires an `id` and a `type`. Inputs are required by default; `required: false` makes an input optional.
 
 ```yaml
-id: inputs
+id: inputs_demo
 namespace: company.team
 
 inputs:
-  - id: string
+  - id: username
     type: STRING
-    defaults: "Hello World!"
-    displayName: "A string input"
+    defaults: "alice"
+    description: The user to greet.
 
-  - id: optional
+  - id: threshold
+    type: INT
+    min: 1
+    max: 100
+
+  - id: environment
+    type: SELECT
+    values:
+      - dev
+      - staging
+      - prod
+    defaults: dev
+
+  - id: config_file
+    type: FILE
+    allowedFileExtensions: [".json", ".yaml"]
+
+  - id: optional_note
     type: STRING
     required: false
-    displayName: "An optional string"
 
-  - id: int
-    type: INT
-    defaults: 100
-    displayName: "An integer input"
-
-
-  - id: list_of_int
-    type: ARRAY
-    itemType: INT
-    defaults: [1, 2, 3]
-    displayName: "A list of integers"
-
-  - id: bool
-    type: BOOL
-    defaults: true
-    displayName: "A boolean input displayed as a toggle."
-
-  - id: float
-    type: FLOAT
-    defaults: 100.12
-    displayName: "A float input"
-
-  - id: dropdown
-    type: SELECT
-    displayName: "A dropdown input"
-    defaults: VALUE_1
-    values:
-      - VALUE_1
-      - VALUE_2
-      - VALUE_3
-
-  - id: dropdown_multi
-    type: MULTISELECT
-    values:
-      - VALUE_1
-      - VALUE_2
-      - VALUE_3
-    required: true
-
-  - id: instant
-    type: DATETIME
-    defaults: "2013-08-09T14:19:00Z"
-    displayName: "A datetime input"
-
-  - id: date
-    type: DATE
-    defaults: "2013-10-25"
-    displayName: "A date input"
-
-  - id: time
-    type: TIME
-    displayName: "A time input"
-    defaults: "14:19:00"
-
-  - id: duration
-    type: DURATION
-    defaults: "PT5M6S"
-    displayName: "A duration input"
-
-  - id: file
-    type: FILE
-    displayName: "Upload a file"
-    defaults: nsfile:///hello.txt
-    allowedFileExtensions: [".md", ".txt"]
-
-  - id: json
-    type: JSON
-    displayName: "A JSON input"
-    defaults: |
-      [{"name": "kestra", "rating": "best in class"}]
-
-  - id: uri
-    type: URI
-    defaults: "https://huggingface.co/datasets/kestra/datasets/raw/main/csv/orders.csv"
-    displayName: "A URI input"
-
-  - id: secret
-    type: SECRET
-    displayName: "A secret input"
-
-  - id: yaml
-    type: YAML
-    defaults:
-      - user: john
-        email: john@example.com
-      - user: will
-        email: will@example.com
-    displayName: YAML
-
-  - id: nested.string
-    type: STRING
-    defaults: "Hello World!"
-    displayName: "A nested string input"
+tasks:
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "Hello {{ inputs.username }} — deploying to {{ inputs.environment }}"
 ```
-
-:::alert{type="info"}
-The `FILE` type supports defaults via the universal file protocol. Use `nsfile:///` for namespace files or `file:///` for local files.
-
-Note: `file:///` works only for explicitly allowed paths. Bind‑mount the host directory into the Kestra container and include that path under `kestra.local-files.allowed-paths` in your configuration (e.g., `/scripts`). Otherwise, access to the path will be denied for security reasons.
-:::
 
 ## Input types
 
-Inputs in Kestra are strongly typed and validated before starting the flow execution.
+Inputs are strongly typed and validated before execution starts.
 
-Here is the list of supported data types:
-
-- `STRING`: Any string. Values are passed without parsing; for additional validation, use a regex `validator`.
-- `INT`: Must be a valid integer value (i.e., without any decimals).
-- `FLOAT`: Must be a valid float value (i.e., with decimals).
-- `SELECT`: Must be a valid string value from a predefined list of values. You can either pass those values directly using the `values` property or use the `expression` property to fetch the values dynamically from a KV store. Additionally, if `allowCustomValue` is set to true, the user can provide a custom value that is not in the predefined list.
+| Type | Accepts | Constraints & extra properties |
+|---|---|---|
+| `STRING` | Any string | `validator` (regex) |
+| `EMAIL` | Valid email address | `validator` (regex) |
+| `INT` | Integer | `min`, `max` |
+| `FLOAT` | Float | `min`, `max` |
+| `BOOL` | `true` or `false` | — |
+| `DATETIME` | [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) datetime in UTC, e.g. `2042-04-02T04:20:42.000Z` | `after`, `before` |
+| `DATE` | ISO 8601 date without timezone, e.g. `2042-12-03` | `after`, `before` |
+| `TIME` | ISO 8601 time without timezone, e.g. `10:15:30` | `after`, `before` |
+| `DURATION` | ISO 8601 duration, e.g. `PT5M6S` | `min`, `max` |
+| `SELECT` | One value from a predefined list | `values`, `expression`, `allowCustomValue`, `autoSelectFirst` |
+| `MULTISELECT` | One or more values from a predefined list | Same as `SELECT` |
+| `FILE` | Uploaded file, `nsfile:///` (namespace file), or `file:///` (local allowed path) | `allowedFileExtensions`; stored in [internal storage](../../08.architecture/data-components/index.md#internal-storage); the only type that accepts a multipart file upload via the API; all other types require a plain string value |
+| `JSON` | Valid JSON string | `jsonSchema` (JSON Schema Draft 2020-12) |
+| `ION` | Ion-formatted text, parsed into a structured object (Map or List) accessible with dot notation, e.g. `{{ inputs.record.name }}`; use Ion syntax for `defaults`: `'{name:"Ada",score:21}'` | — |
+| `YAML` | Valid YAML string | — |
+| `URI` | Valid URI, kept as a string | — |
+| `SECRET` | Encrypted string, decrypted at runtime and masked in UI and logs | `validator` (regex); requires [encryption key](../../configuration/05.security-and-secrets/index.md) |
+| `ARRAY` | JSON array or YAML list | `itemType` (required) |
+| `FORM` | Groups child inputs as a multi-step wizard in the Execute modal | Cannot nest; no `defaults`/`prefill` on the FORM itself |
+| `TABLE` | Ordered list of typed records, entered as rows in a grid (Enterprise Edition) | `columns` (required), `minRows`, `maxRows`, `filters`, `allowRowDuplication`; see [TABLE inputs](#table-inputs) |
+| `REUSABLE_INPUTS` | References a namespace-level named input group (Enterprise Edition) | See [Reusable Inputs](../22.reusable-inputs/index.md) |
+| `ASSET` | One asset ID, or a list of IDs, picked from the assets the user can view (Enterprise Edition) | `assetType`, `assetId`, `namespace`, `status`, `metadata`, `multiple`; see [ASSET inputs](#asset-inputs) |
 
 :::alert{type="info"}
-**Note:** Due to [YAML allowing Scalar content](https://yaml.org/spec/1.1/current.html#id864510) to be presented in several formats, the boolean “true” might also be written as “yes” and “false” as “no”. To avoid errors using Yes/No in the `SELECT` input type, wrap them in quotation marks to preserve string format: "Yes", "No".
+Due to [YAML's scalar formats](https://yaml.org/spec/1.1/current.html#id864510), `yes`/`no` may be parsed as booleans. Wrap them in quotes when using them as `SELECT` values: `"Yes"`, `"No"`.
 :::
 
-- `MULTISELECT`: Must be one or more valid string values from a predefined list of values. You can either pass those values directly using the `values` property or use the `expression` property to fetch the values dynamically from a KV store. Additionally, if `allowCustomValue` is set to true, the user can provide a custom value that is not in the predefined list.
-- `BOOL`: Must be `true` or `false` passed as strings.
-- `DATETIME`: Must be a valid full [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date and time with the timezone expressed in UTC format; pass input of type DATETIME in a string format following the pattern `2042-04-02T04:20:42.000Z`.
-- `DATE`: Must be a valid full [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) date without the timezone from a text string such as `2042-12-03`.
-- `TIME`: Must be a valid full [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) time without the timezone from a text string such as `10:15:30`.
-- `DURATION`: Must be a valid full [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) duration from a text string such as `PT5M6S`.
-- `FILE`: Either a file uploaded at execution time as `Content-Type: multipart/form-data` with `Content-Disposition: form-data; name="<input-id>"; filename="<file-name>"` (where `<input-id>` is the input name and `<file-name>` is the original filename of the file being uploaded), or a default file referenced via the universal file protocol using `nsfile:///path/to/file` (namespace file) or `file:///path/to/file` (local file from an allowed path). `FILE` type inputs also have the `allowedFileExtensions` property to control which types of files can be uploaded.
-- `JSON`: Must be a valid JSON string and will be converted to a typed form.
-- `YAML`: Must be a valid YAML string.
-- `URI`: Must be a valid URI and will be kept as a string.
-- `SECRET`: Encrypted string stored in the database. It is decrypted at runtime and can be used in all tasks. The value of a `SECRET` input is masked in the UI and in the execution context. Note that you need to set the [encryption key](../../configuration/05.security-and-secrets/index.md) in your [Kestra configuration](../../configuration/index.mdx) before using it.
-- `ARRAY`: Must be a valid JSON array or a YAML list. The `itemType` property is required to ensure validation of the type of the array items.
-- `FORM`: Groups related inputs under a shared `displayName` and `description`. When a flow contains at least one FORM input, the Execute modal renders a multi-step wizard — one step per FORM group plus any ungrouped inputs, then a recap. Children are referenced as `{{ inputs.<form_id>.<child_id> }}`. FORM inputs cannot be nested and do not support `defaults` or `prefill`.
-
-All `FILE` inputs are automatically uploaded to Kestra's [internal storage](../../08.architecture/data-components/index.md#internal-storage) and accessible to all tasks. After the upload, the input variable will contain a fully qualified URL of the form `kestra:///.../.../` that will be automatically managed by Kestra and can be used as-is within any task.
+:::alert{type="info"}
+`FILE` defaults use the universal file protocol: `nsfile:///` for namespace files, `file:///` for local files from an explicitly allowed path. Configure allowed paths under `kestra.local-files.allowed-paths` in your Kestra configuration.
+:::
 
 ## Input properties
 
-Below is the list of available properties for all inputs regardless of their types:
+| Property | Description |
+|---|---|
+| `id` | Identifier used to reference the input, e.g. `{{ inputs.user }}`. |
+| `type` | Data type, as listed above. |
+| `required` | Whether the input is required. Defaults to `true`. |
+| `defaults` | Default value applied when no value is provided at runtime. |
+| `prefill` | Initial value shown in the UI that can be cleared to `null`. Unlike `defaults`, a cleared prefill resolves to `null`. |
+| `displayName` | Label shown in the UI instead of the `id`. |
+| `description` | Markdown description displayed in the UI. |
+| `descriptionDisplayMode` | How the `description` is displayed: `TEXT` (default) renders it between the label and the field, `TOOLTIP` renders it as a hoverable help icon next to the label. |
+| `validator` | Regex pattern for `STRING` and `SECRET` types. |
+| `expression` | Pebble expression used to populate `SELECT` and `MULTISELECT` values dynamically, e.g. `{{ kv('MY_LIST') }}`. |
+| `dependsOn` | Makes this input conditional on other inputs being provided or matching a `condition`. |
+| `autoSelectFirst` | Auto-selects the first value in `SELECT`/`MULTISELECT` lists as the default. |
+| `searchable` | Stores the input value so you can find executions by it. Defaults to `false`. See [Searchable inputs](#searchable-inputs). |
 
-- `id`: The input parameter identifier — this property is important as it's used to reference the input variables in your flow, e.g., `{{ inputs.user }}` references the input parameter named `user`.
-- `type`: The data type of the input parameter, as described in the previous section.
-- `required`: Whether the input is required. Defaults to `true` - set `required: false` to make an input optional. An input with `defaults` must stay required, since the default is always applied.
-- `defaults`: The default value that is used if no custom input value is provided at runtime; this value must be provided as a string and will be set to the desired data type specified using the `type` property.
-- `prefill`: Starts with an initial value that can be cleared or set to `null` when the input is not required. Like an editable default, it allows workflows to support optional inputs that start with a suggestion but can still be reset to `null` at runtime.
-- `dependsOn`: Makes the input dependent on other inputs that must be provided first.
-- `displayName`: Label shown in the UI instead of the `id`.
-- `description`: Markdown description for the input.
-- `expression`: Use a pebble expression as a value -- e.g., `expression: "{{ kv('SELECT_VALUES') }}"`.
-- `autoSelectFirst`: A boolean property to auto-select the first list value in the dropdown as a default value (only usable for `SELECT` and `MULTISELECT` input types). This way, you don't need to explicitly set any `defaults` for that property.
+### Description display mode
+
+:::badge{version=">=2.1" editions="OSS,EE,Cloud"}
+:::
+
+Long descriptions make forms unwieldy. Set `descriptionDisplayMode: TOOLTIP` to keep the form compact and show the description only when the user hovers the help icon next to the label. This applies to the Execute modal and to [Apps](../../07.enterprise/04.scalability/apps/index.md) forms.
+
+```yaml
+inputs:
+  - id: environment
+    type: SELECT
+    displayName: Environment
+    description: The target environment for deploying VMs. Pick `prod` only after the change was approved.
+    descriptionDisplayMode: TOOLTIP
+    values:
+      - dev
+      - prod
+```
 
 ## Input validation
 
-Kestra validates the `type` of each input. In addition to the type validation, some input types can be configured with validation rules that are enforced at execution time.
+### Type constraints
 
-- `STRING`: A `validator` property allows the addition of a validation [regex](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/regex/Pattern.html).
-- `INT`: `min` and `max` define the allowed range.
-- `FLOAT`: `min` and `max` define the allowed range.
-- `DURATION`: `min` and `max` define the allowed range.
-- `DATE`: `after` and `before` properties help you ensure that the input value is within the allowed date range.
-- `TIME`: `after` and `before` properties help you ensure that the input value is within the allowed time range.
-- `DATETIME`: `after` and `before` properties help you ensure that the input value is within the allowed date and time range.
-
-### Example: use input validators in your flows
-
-To ensure that your input value is within a certain `integer` value range, you can use the `min` and `max` properties. Similarly, to ensure that your string input matches a regex pattern, you can provide a custom regex `validator`. The following flow demonstrates how this can be accomplished:
+`INT`, `FLOAT`, and `DURATION` accept `min` and `max`. `DATE`, `TIME`, and `DATETIME` accept `after` and `before`. `STRING` and `SECRET` accept a `validator` regex.
 
 ```yaml
-id: regex_input
-namespace: company.team
-
 inputs:
   - id: age
     type: INT
-    prefill: 42
-    required: false
     min: 18
     max: 64
 
-  - id: user
+  - id: username
     type: STRING
-    prefill: student
-    required: false
-    validator: ^student(\d+)?$
+    validator: ^[a-z0-9_]{3,20}$
 
-  - id: float
-    type: FLOAT
-    defaults: 3.2
-    min: 0.2
-    max: 5.3
-
-  - id: duration
-    type: DURATION
-    min: "PT5M6S"
-    max: "PT12H58M46S"
-
-  - id: date
+  - id: start_date
     type: DATE
-    defaults: "2024-04-12"
-    after: "2024-04-10"
-    before: "2024-04-15"
-
-  - id: time
-    type: TIME
-    after: "11:01:01"
-    before: "11:04:01"
-
-  - id: datetime
-    type: DATETIME
-    defaults: "2024-04-13T14:17:00Z"
-    after: "2024-04-10T14:19:00Z"
-    before: "2024-04-15T14:19:00Z"
-
-tasks:
-  - id: validator
-    type: io.kestra.plugin.core.log.Log
-    message: User {{ inputs.user }}, age {{ inputs.age }}
+    after: "2024-01-01"
+    before: "2025-01-01"
 ```
 
-The `age`, `float`, and `duration` input must be within a valid range between `min` and `max` values. Specifically for the `age` input, we specify that this input is by default set to 42, but it can be overwritten at runtime to a value between 18 and 64. If you attempt to execute the flow with the `age` input set to 17 or 65, the validation will fail and the execution won't start.
+### JSON Schema validation
 
-Similarly, the Regex expression `^student(\d+)?$` is used to validate that the input argument `user` of type STRING follows the following pattern:
-- `^student`: This part of the regex asserts that the string must begin with the lowercase string value `student`.
-- `\d`: This part of the regex matches any digit (0-9).
-- `+`: This part of the regex asserts that there is one or more of the preceding token (i.e., one or more digits are allowed after the value `student`).
-- `()?`: The parentheses group the digits together, and the question mark makes the entire group optional — this means that the digits after the word `student` are optional.
-- `$`: This part of the regex asserts the end of the string. This ensures that the string doesn't contain any additional characters after the optional digits.
-
-With this pattern:
-- "student" is a match.
-- "student123" is a match.
-- "studentabc" is not a match because "abc" isn't a sequence of digits.
-- "student123abc" is not a match because no characters are allowed after `student` and the optional digits.
-
-Lastly, the `date`, `time`, and `datetime` inputs must be within a valid range between `after` and `before`. In the `date` example, the date provided must be between 10th April 2024 and 15th April 2024. Anything outside of this range will fail and the execution won't start.
-
-Try running this flow with various inputs or adjust the regex pattern to see how the input validation works.
-
-## Nested inputs
-
-Using a `.` in an input `id` creates a nested input.
-
-Here's an example that includes 2 nested inputs:
+The `jsonSchema` property validates a `JSON` input against a JSON Schema at execution time. An invalid payload rejects the execution before any task runs:
 
 ```yaml
-id: nested_inputs
+id: json_schema_validation
 namespace: company.team
 
 inputs:
-  - id: nested.string
-    type: STRING
-    required: false
-
-  - id: nested.int
-    type: INT
+  - id: payload
+    type: JSON
+    jsonSchema: |
+      {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
 
 tasks:
-  - id: log_inputs
+  - id: log
     type: io.kestra.plugin.core.log.Log
-    message: "{{ inputs.nested.string }} and {{ inputs.nested.int }}"
+    message: "Hello, {{ inputs.payload.name }}!"
 ```
 
-You can access the first input value using `{{ inputs.nested.string }}`. This provides type validation for nested inputs without resorting to raw JSON (JSON inputs are passed as strings).
+Kestra reports each schema error as a separate message, so a payload with several problems shows all of them at once. An error on a nested value, such as a property of the wrong type, also names its location, for example `payload.name`.
+
+To validate JSON at any point in a flow — not just at execution start — use the [ValidateJsonSchema](../../15.how-to-guides/validate-json-schema/index.md) task from plugin-serdes.
+
+## Nested inputs
+
+A `.` in an input `id` creates a nested structure, accessible with the same dot notation in expressions:
+
+```yaml
+inputs:
+  - id: db.host
+    type: STRING
+    defaults: localhost
+
+  - id: db.port
+    type: INT
+    defaults: 5432
+
+tasks:
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "Connecting to {{ inputs.db.host }}:{{ inputs.db.port }}"
+```
 
 ## FORM inputs
 
-Use a `FORM` input to group related inputs under a shared label and description. When a flow has at least one FORM input, the Execute modal renders a multi-step wizard: one step per FORM group, a step for any ungrouped inputs, then a recap. Apps using `CreateExecutionForm` render the same wizard automatically.
+`FORM` groups related inputs under a shared label and renders a multi-step wizard in the Execute modal:
 
 ```yaml
 id: provision_environment
@@ -319,7 +216,6 @@ inputs:
   - id: requester
     type: STRING
     required: true
-    description: Name or team submitting this request.
 
   - id: environment
     type: FORM
@@ -328,7 +224,6 @@ inputs:
     inputs:
       - id: region
         type: SELECT
-        required: true
         defaults: eu-central-1
         values:
           - eu-central-1
@@ -337,560 +232,510 @@ inputs:
 
       - id: instance_type
         type: SELECT
-        required: true
         defaults: t3.medium
         values:
           - t3.medium
           - t3.large
           - t3.xlarge
 
-  - id: notifications
-    type: FORM
-    displayName: Notifications
-    description: Where to send status updates.
-    inputs:
-      - id: slack_channel
-        type: STRING
-        defaults: "#platform-ops"
-
-      - id: notify_on_failure
-        type: BOOL
-        defaults: true
-
 tasks:
-  - id: log_request
+  - id: log
     type: io.kestra.plugin.core.log.Log
     message: |
-      Requested by: {{ inputs.requester }}
+      Requester: {{ inputs.requester }}
       Region: {{ inputs.environment.region }}
       Instance: {{ inputs.environment.instance_type }}
-      Slack: {{ inputs.notifications.slack_channel }}
 ```
-
-Children are accessed via `{{ inputs.<form_id>.<child_id> }}`. In the example above, `region` inside the `environment` FORM is `{{ inputs.environment.region }}`.
-
-### dependsOn across FORM children
-
-To make one FORM child depend on another, use the full dotted path in `dependsOn`:
-
-```yaml
-inputs:
-  - id: cloud
-    type: FORM
-    displayName: Cloud configuration
-    inputs:
-      - id: provider
-        type: SELECT
-        values: [AWS, GCP, Azure]
-
-      - id: region
-        type: SELECT
-        dependsOn:
-          inputs:
-            - cloud.provider
-          condition: "{{ inputs.cloud.provider == 'AWS' }}"
-        values:
-          - us-east-1
-          - eu-west-1
-```
-
-### Constraints
 
 :::alert{type="warning"}
-- A FORM cannot contain another FORM — grouping is limited to one level.
-- A FORM cannot have `defaults` or `prefill` — those properties belong on the individual child inputs.
+A FORM cannot contain another FORM. `defaults` and `prefill` belong on individual child inputs, not on the FORM itself.
 :::
 
-### API submission
+A `FORM` also accepts [`descriptionDisplayMode: TOOLTIP`](#description-display-mode), which shows its description as a help icon next to the group title in the wizard instead of a text block, in the Execute modal and in Apps.
 
-When triggering a flow with FORM inputs via the API, use flat dotted field names in the multipart form data. Kestra maps them to the nested execution context automatically.
+When triggering a flow with FORM inputs via the API, use flat dotted field names:
 
 ```bash
 curl -X POST "http://localhost:8080/api/v1/main/executions/company.team/provision_environment" \
   -H "Content-Type: multipart/form-data" \
   -F "requester=platform-team" \
   -F "environment.region=eu-central-1" \
-  -F "environment.instance_type=t3.large" \
-  -F "notifications.slack_channel=#ops" \
-  -F "notifications.notify_on_failure=true"
+  -F "environment.instance_type=t3.large"
 ```
 
-## Array inputs
+## TABLE inputs
 
-Array inputs are used to pass a list of values to a flow. The `itemType` property is required to ensure validation of the type of the array items.
-
-This is useful when you want the user triggering the workflow to provide multiple values of a specific type, for example, a list of integers, strings, booleans, datetimes, etc. You can provide the default values as a JSON array or as a YAML list — both are supported.
-
-```yaml
-id: array_demo
-namespace: company.team
-
-inputs:
-  - id: my_numbers_json_list
-    type: ARRAY
-    itemType: INT
-    defaults: [1, 2, 3]
-
-  - id: my_numbers_yaml_list
-    type: ARRAY
-    itemType: INT
-    defaults:
-      - 1
-      - 2
-      - 3
-
-tasks:
-  - id: print_status
-    type: io.kestra.plugin.core.log.Log
-    message: received inputs {{ inputs }}
-```
-
-Below is how the array inputs are rendered in the UI when you create an execution:
-
-![array_inputs](./array-inputs.png)
-
-## Use an input value in a flow
-
-Inputs are available via `{{ inputs.name }}` or `{{ inputs['name'] }}`. If an input `id` contains characters like `-`, use the bracket form: `{{ inputs['name-example'] }}`.
-
-For example, if you declare the following inputs:
-
-```yaml
-inputs:
-  - id: mystring
-    type: STRING
-    required: true
-
-  - id: my-file
-    type: FILE
-```
-
-You can use the value of the input `mystring` inside dynamic task properties with `{{ inputs.mystring }}` but `my-file` would have to use `{{ inputs['my-file'] }}` because of the hyphen (`-`).
-
-We can see a full example below where `inputFiles` property is set to `{{ inputs['my-file'] }}`:
-
-```yaml
-id: input_files
-namespace: company.team
-
-description: This flow shows how to pass files between inputs and tasks in Shell scripts.
-
-inputs:
-  - id: my-file
-    type: FILE
-
-tasks:
-  - id: rename
-    type: io.kestra.plugin.scripts.shell.Commands
-    commands:
-      - mv file.tmp output.tmp
-    inputFiles:
-      file.tmp: "{{ inputs['my-file'] }}"
-    outputFiles:
-      - "*.tmp"
-```
-
-## Set input values at flow execution
-
-When executing a flow with inputs, you must provide all required inputs (unless a default is defined) for the execution to be created.
-
-Let's consider the following example that defines multiple inputs:
-
-```yaml
-id: kestra_inputs
-namespace: company.team
-
-inputs:
-  - id: string
-    type: STRING
-    defaults: hello
-
-  - id: optional
-    type: STRING
-    required: false
-
-  - id: int
-    type: INT
-
-  - id: float
-    type: FLOAT
-
-  - id: instant
-    type: DATETIME
-
-  - id: file
-    type: FILE
-```
-
-Here, `string` and `optional` can be omitted because `string` has a default and `optional` is not required. All other inputs must be specified at runtime.
-
-### Set inputs from the web UI
-
-When creating an execution from the web UI, you must set the inputs in the UI form. Kestra's UI generates a dedicated form based on your `inputs` definition. For example, datetime input properties have a date picker.
-
-The input form for the inputs above looks as follows:
-
-![Flow inputs](./inputs.png)
-
-Once the inputs are set, you can trigger an execution of the flow.
-
-### Set inputs when executing the flow using the API
-
-To create an execution with these inputs using the API, we can use the `curl` command to make an API request:
-
-```bash
-curl -v "http://localhost:8080/api/v1/main/executions/example/kestra-inputs" \
-    -H "Transfer-Encoding:chunked" \
-    -H "Content-Type:multipart/form-data" \
-    -F string="a string"  \
-    -F optional="an optional string"  \
-    -F int=1  \
-    -F float=1.255  \
-    -F instant="2023-12-24T23:00:00.000Z" \
-    -F "files=@/tmp/128M.txt;filename=file"
-```
-
-Send files as `multipart/form-data` under the `files` field with `filename="<input-id>"`, where `<input-id>` is the input name.
-
-### Set inputs when executing the flow in Python
-
-To create an execution with these inputs in Python, you can use the following script:
-
-```python
-import io
-import requests
-from kestra import Flow
-
-flow = Flow()
-
-with open('/tmp/example.txt', 'rb') as fh:
-  flow.execute('example',
-               'kestra-inputs',
-               {'string': 'a string',
-                'optional': 'an optional string',
-                'int': 1,
-                'float': str(1.255),
-                'instant': '2020-01-14T23:00:00.000Z',
-                'files': ('file', fh, 'text/plain')})
-```
-
-:::alert{type="info"}
-Wrap floats with `str()`; otherwise, a bytes-like object error may occur when sending a file input.
+:::badge{version=">=2.1" editions="EE,Cloud"}
 :::
 
-You can also use the `requests` library in Python to make requests to the Kestra API. Here's an example to execute a flow with multiple inputs:
+`TABLE` collects a list of records with the same typed fields, such as the disks to attach to a VM or a set of firewall rules. The Execute modal and [Apps](../../07.enterprise/04.scalability/apps/index.md) forms render it as a grid with one column per field, each header showing the column's type. Users add rows with **Click to add a row** and manage them from the row menu, as described in [Edit rows in the grid](#edit-rows-in-the-grid).
 
-```python
-import io
-import requests
-from requests_toolbelt.multipart.encoder import MultipartEncoder
-
-with open("/tmp/128M.txt", 'rb') as fh:
-  url = f"http://kestra:8080/api/v1/main/executions/io.kestra.docs/my-flow"
-  mp_encoder = MultipartEncoder(fields={
-    "string": "a string",
-    "optional": "an optional string",
-    "int": 1,
-    "float": 1.255,
-    "instant": "2020-01-14T23:00:00.000Z",
-    "files": ("file", fh, "text/plain")
-  })
-  result = requests.post(
-      url,
-      data=mp_encoder,
-      headers={"Content-Type": mp_encoder.content_type},
-  )
-```
-
-### Set inputs when executing the flow in Java
-
-To create an execution with these inputs in Java (with [Apache Http Client 5](https://hc.apache.org/index.html)), you can use the following script:
-
-```java
-import org.apache.hc.client5.http.classic.methods.HttpPost;
-import org.apache.hc.client5.http.entity.mime.FileBody;
-import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
-import org.apache.hc.client5.http.entity.mime.StringBody;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
-import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
-import org.apache.hc.core5.http.ContentType;
-import org.apache.hc.core5.http.HttpEntity;
-
-import java.io.File;
-
-class Application {
-  public static void main(String[] args) {
-    HttpEntity multipartEntity = MultipartEntityBuilder.create()
-        .addPart("string", new StringBody("test", ContentType.DEFAULT_TEXT))
-        .addPart("int", new StringBody("1", ContentType.DEFAULT_TEXT))
-        .addPart("files", new FileBody(new File("/tmp/test.csv"), ContentType.DEFAULT_TEXT, "file"))
-        .build();
-
-    try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
-      HttpPost request = new HttpPost("http://kestra:8080/api/v1/main/executions/com.kestra.lde/inputs");
-      request.setEntity(multipartEntity);
-
-      CloseableHttpResponse response = httpclient.execute(request);
-
-      System.out.println("Response " + response);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
-    }
-  }
-}
-```
-
-## Difference between inputs and variables
-
-[Variables] are similar to constants. They behave like inputs during execution but cannot be overridden once the execution starts. Variables must be defined before execution, whereas inputs can be set at execution time.
-
-Variables are best suited for values that you don't want to change and are used in multiple places within the flow. For example, a URL you use for an API request that won't change is best as a variable whereas an email address that changes every time you execute your flow is best as an input.
-
-## Dynamic inputs
-
-<div class="video-container">
-  <iframe src="https://www.youtube.com/embed/IOoND_WDzkY?si=CPAX9sPHlndM2FbI" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
-
-Inputs in Kestra are strongly typed. Currently, you cannot enforce strong types and simultaneously use dynamically rendered Pebble expressions.
-
-The example below demonstrates using an expression inside of an input. When you select execute, the expression is rendered.
+Declare each column under `columns` as a regular input. Its rules, such as `min`, `max`, or `validator`, apply to that column in every row. `minRows` and `maxRows` limit the number of rows:
 
 ```yaml
-id: test
+id: provision_vm
 namespace: company.team
 
 inputs:
-  - id: date
-    type: DATETIME
-    defaults: "{{ now() }}"
+  - id: disks
+    type: TABLE
+    displayName: Additional disks
+    minRows: 1
+    maxRows: 8
+    columns:
+      - id: size_gb
+        type: INT
+        min: 10
+        max: 2048
+      - id: mountpoint
+        type: STRING
+        validator: "^/[a-zA-Z0-9/_-]*$"
+      - id: label
+        type: STRING
+        required: false
 
 tasks:
-  - id: print_date
+  - id: first_disk
     type: io.kestra.plugin.core.log.Log
-    message: "hello on {{ inputs.date }}"
+    message: "First disk: {{ inputs.disks[0].size_gb }} GB at {{ inputs.disks[0].mountpoint }}"
+
+  - id: attach
+    type: io.kestra.plugin.core.flow.Loop
+    values: "{{ inputs.disks }}"
+    parseValues: true
+    tasks:
+      - id: log
+        type: io.kestra.plugin.core.log.Log
+        message: "Attaching {{ item.value.size_gb }} GB at {{ item.value.mountpoint }}"
 ```
 
-### Dynamic Inputs with HTTP function
+![The Execute modal showing the Additional disks TABLE input as a grid with size_gb INT, mountpoint STRING, and label STRING columns, two filled rows, a third empty row with missing required value errors below its required cells, and a Click to add a row control](./table-input-execute-modal.png)
 
-With the `http()` function, you can make `SELECT` and `MULTISELECT` inputs dynamic by fetching options from an external API. This proves valuable when your data used in dropdowns changes frequently or when you already have an API serving that data for existing applications.
+The value is a list of objects, one per row, keyed by column `id`. Reference a cell with `{{ inputs.disks[0].size_gb }}`, where the index starts at 0. To loop over the rows, pass the input to a [Loop](../01.tasks/00.flowable-tasks/index.md#loop) task with `parseValues: true` so `item.value` is the row object.
 
-The example below demonstrates how to create a flow with two dynamic dropdowns: one for selecting a product category and another for selecting a product from that category. The first dropdown fetches the product categories from an external HTTP API. The second dropdown makes another HTTP call to dynamically retrieve products matching the selected category.
+Columns are required by default, like any input. Set `required: false` on a column to let users leave its cells empty. An omitted cell resolves to `null`, and so does an empty value in a column of a non-text type such as `INT` or `DATE`.
 
-```yaml
-id: dynamic_dropdowns
-namespace: company.team
-inputs:
-  - id: category
-    type: SELECT
-    expression: "{{ http(uri = 'https://dummyjson.com/products/categories') | jq('.[].slug') }}"
-  - id: product
-    type: SELECT
-    dependsOn:
-      inputs:
-        - category
-    expression: "{{ http(uri = 'https://dummyjson.com/products/category/' + inputs.category) | jq('.products[].title') }}"
-tasks:
-  - id: display_selection
-    type: io.kestra.plugin.core.log.Log
-    message: |
-      You selected Category: {{ inputs.category }}
-      And Product: {{ inputs.product }}
-```
+A `TABLE` can sit inside a [FORM](#form-inputs). Reference it with the form's path, such as `{{ inputs.environment.disks }}`.
 
----
+### Edit rows in the grid
 
-Dynamic inputs are useful for flows using authenticated API requests like the following:
+Hover over a row number to show the row handle. Drag the handle to move the row, or click it to open the row menu with **Insert above**, **Insert below**, **Move up**, **Move down**, **Duplicate**, **Clear contents**, and **Delete**. **Delete** is disabled while the table has only `minRows` rows, and the insert and duplicate actions are disabled once it has `maxRows` rows. A new row starts with each column's `prefill` value.
 
-```yaml
-id: approversFlow
-namespace: company.team
+To move rows between Kestra and a spreadsheet:
 
-inputs:
-  - id: executionIdsToBeApproved
-    type: MULTISELECT
-    expression: >-
-      {{
-      http(
-        uri = 'http://localhost:8080/api/v1/internal/executions/search?state=PAUSED',
-        method = 'GET',
-        contentType = 'application/json',
-        headers={
-          'User-Agent': 'kestra',
-          'Connection': 'keep-alive',
-          'Authorization': 'Bearer ' ~ secret("bearerToken")
-        }
-      ) | jq('.results[] | "ExecutionId: \(.id), FlowId: \(.flowId), RequestedBy: \(.labels[] | select(.key == "system.username").value) InputParams: \( .inputs | to_entries | map("\(.key):\(.value)") | join(" ") )"')  }}
+- Click **Copy the table with its headers** in the top-left corner of the grid to copy the table as tab-separated text, ready to paste into Excel. Numbers use your browser language's decimal separator, so Excel in that language reads them as numbers.
+- Copy cells in Excel and paste them into a cell of the grid. If the first copied row holds column headers that match the table's column ids or display names, each value goes to its matching column, in any order. If only some of the headers match, Kestra refuses the paste and names the columns it doesn't know. Without headers, values fill the grid from the cell you paste into, to the right and down. Kestra adds rows as needed, up to `maxRows`, and warns you about any cells left out.
 
-tasks:
-  - id: hello
-    type: io.kestra.plugin.core.log.Log
-    message: Hello World! 🚀
-```
+Kestra reads each pasted value as its column's type, in the formats Excel copies in your browser's language:
 
-:::alert{type="info"}
-When using `http()` inside an `expression` with secrets in headers (e.g., an authenticated API request), use named arguments and string concatenation ([Pebble Literals](https://pebbletemplates.io/wiki/guide/basic-usage/#literals)). The key to the syntax is to use string interpolation with `~`.
-:::
+- Numbers with a decimal comma or point and grouped thousands, such as `0,75` or `1 234,5`.
+- Dates such as `09/11/2026` or `9.11.26`, with day and month in your browser's order unless one of them is above 12. `DATETIME` values are read in your browser's time zone.
+- Times such as `14:30` or `2:30 PM`.
+- Booleans in several languages, such as `VRAI`/`FAUX`, `oui`/`non`, or `1`/`0`.
+- Durations such as `2h30`, `1d 4h`, `90min`, or `2:30:00`.
+- `SELECT` and `MULTISELECT` values that match an option's value or label in any case.
 
-### Dynamic inputs from a subflow
+A date, time, duration, or select value that Kestra can't read without guessing, such as a date with a month name, stays in the cell as text and shows as an error.
 
-For cases that require complex logic — running a script, calling a CLI command, or executing multi-step tasks — use the `subflow()` Pebble function in the `expression:` property. `subflow()` runs a flow synchronously at form render time and populates the dropdown from its outputs:
+### Column rules
+
+Kestra checks the columns when you save the flow:
+
+- **Types:** `STRING`, `INT`, `FLOAT`, `BOOL`, `DATE`, `DATETIME`, `TIME`, `DURATION`, `EMAIL`, `URI`, `SELECT`, and `MULTISELECT`.
+- **IDs:** each column `id` must be unique within the table and cannot contain a `.`.
+- **Properties:** a column cannot declare `defaults` or `dependsOn`. A column's `prefill` fills new rows. A `SELECT` or `MULTISELECT` column takes static `values` or an `expression`, which can use the inputs listed in the table's `dependsOn`.
+- **Row limits:** `minRows` cannot be greater than `maxRows`.
+
+For example, the `zone` column below offers different values depending on the `region` input, and Kestra rejects a cell that isn't one of the rendered values:
 
 ```yaml
 inputs:
   - id: region
     type: SELECT
-    expression: "{{ subflow(namespace='company.ops', id='fetch_regions').outputs.region_list }}"
+    values: [eu, us]
+    defaults: eu
+
+  - id: servers
+    type: TABLE
+    dependsOn:
+      inputs:
+        - region
+    columns:
+      - id: name
+        type: STRING
+      - id: zone
+        type: SELECT
+        expression: "{{ inputs.region == 'eu' ? ['eu-west-1', 'eu-central-1'] : ['us-east-1'] }}"
+      - id: cpus
+        type: INT
+        min: 1
+        prefill: 2
 ```
 
-See [Populate a dropdown from a subflow](../../15.how-to-guides/dynamic-inputs/index.md#populate-a-dropdown-from-a-subflow) for a full example and constraints.
+### Filter rows by other inputs
 
-## Conditional inputs for interactive workflows
-
-You can set up inputs that depend on other inputs, letting further inputs be conditionally displayed based on user choices. This is useful for use cases such as approval workflows or dynamic resource provisioning.
-
-### How it works
-
-Create inputs that change based on other inputs using the `dependsOn` and `condition` properties. The example below shows different inputs appearing based on the selected resource type:
+Set `filters` on a `TABLE` to show only some of the rows from its `defaults`, based on the values of other inputs. For example, a bill of materials lists every component of an application, while one execution needs only the component types picked in a `MULTISELECT`:
 
 ```yaml
-id: request_resources
-namespace: company.team
-
 inputs:
-  - id: resource_type
-    displayName: Resource type
-    type: SELECT
-    values:
-      - Access permissions
-      - SaaS application
-      - Development tool
-      - Cloud VM
-
-  - id: access_permissions
-    displayName: Access permissions
-    type: SELECT
-    expression: "{{ kv('access_permissions') }}"
-    dependsOn:
-      inputs:
-        - resource_type
-      condition: "{{ inputs.resource_type == 'Access permissions' }}"
-
-  - id: saas_applications
-    displayName: SaaS spplication
+  - id: component_types
     type: MULTISELECT
-    expression: "{{ kv('saas_applications') }}"
-    dependsOn:
-      inputs:
-        - resource_type
-      condition: "{{ inputs.resource_type == 'SaaS application' }}"
+    values: [linux, windows, database]
+    defaults: [linux]
 
-  - id: cloud_provider
-    displayName: Cloud provider
-    type: SELECT
-    values:
-      - AWS
-      - GCP
-      - Azure
+  - id: components
+    type: TABLE
     dependsOn:
       inputs:
-        - resource_type
-      condition: "{{ inputs.resource_type == 'Cloud VM' }}"
-
-  - id: cloud_vms
-    displayName: Cloud VM
-    type: SELECT
-    expression: "{{ kv('cloud_vms')[inputs.cloud_provider] }}"
-    dependsOn:
-      inputs:
-        - resource_type
-        - cloud_provider
-      condition: "{{ inputs.resource_type == 'Cloud VM' }}"
+        - component_types
+    filters:
+      - column: type
+        operation: IN
+        value: "{{ inputs.component_types }}"
+    allowRowDuplication: true
+    columns:
+      - id: name
+        type: STRING
+      - id: type
+        type: SELECT
+        values: [linux, windows, database]
+      - id: cpus
+        type: INT
+        min: 1
+    defaults:
+      - {name: web-01, type: linux, cpus: 2}
+      - {name: app-01, type: windows, cpus: 4}
+      - {name: db-01, type: database, cpus: 8}
+      - {name: web-02, type: linux, cpus: 2}
 ```
 
+With the default `linux` selection, the execution receives the `web-01` and `web-02` rows. Selecting `linux` and `database` adds `db-01`.
 
-In this example:
-- The `resource_type` input controls which additional inputs (such as `access_permissions`, `saas_applications`, and `cloud_vms`) appear.
-- `dependsOn` links inputs; `condition` defines when to display the related input.
+Each filter has three properties:
 
-Before running the flow, set up the key-value pairs for each input. Expand the example below to add all key-value pairs with a helper flow.
+| Property | Description |
+| --- | --- |
+| `column` | The `id` of a declared column. |
+| `operation` | `EQUALS`, `NOT_EQUALS`, `IN`, `NOT_IN`, or `CONTAINS`. `IN` and `NOT_IN` take a list. `CONTAINS` matches a substring in a text cell, or any shared value in a `MULTISELECT` cell. |
+| `value` | The value to compare each cell to. Use an expression such as `{{ inputs.component_types }}` to compare against another input listed in the table's `dependsOn`. |
 
-:::collapse{title="Flow adding key-value pairs"}
-```yaml
-id: add_kv_pairs
-namespace: company.team
+A row must match every filter to be kept. Kestra renders the filters again whenever an input in `dependsOn` changes, and the grid updates as soon as another value is picked.
 
-tasks:
-  - id: access_permissions
-    type: io.kestra.plugin.core.kv.Set
-    key: "{{ task.id }}"
-    kvType: JSON
-    value: |
-      ["Admin", "Developer", "Editor", "Launcher", "Viewer"]
+When filters are set:
 
-  - id: saas_applications
-    type: io.kestra.plugin.core.kv.Set
-    key: "{{ task.id }}"
-    kvType: JSON
-    value: |
-      ["Slack", "Notion", "HubSpot", "GitHub", "Jira"]
+- The grid shows only the matching rows, with a footer such as `2 of 4 rows`. Only those rows are validated, listed on the review step, included in the cURL command, and passed to the execution.
+- Users can edit cells within each column's rules, but they can't add, insert, move, or delete rows. Edits made to a row are kept while another selection hides it, and appear again when the row matches again.
+- Pasting from Excel fills only the shown rows, never adds rows, and leaves the columns used in `filters` unchanged.
+- With `allowRowDuplication: true`, users can duplicate a visible row from its row menu, for example to add a second Linux VM. A duplicated row can be deleted again, while a row from `defaults` can't. `allowRowDuplication` defaults to `false` and has no effect without filters.
 
-  - id: development_tools
-    type: io.kestra.plugin.core.kv.Set
-    key: "{{ task.id }}"
-    kvType: JSON
-    value: |
-      ["Cursor", "IntelliJ IDEA", "PyCharm Professional", "DataGrip"]
+![The Execute modal for provision_components with linux selected in component_types, the components grid showing the web-01 and web-02 rows, and the row menu of row 1 open with Duplicate, Clear contents, and a disabled Delete](./table-input-filters.png)
 
-  - id: cloud_vms
-    type: io.kestra.plugin.core.kv.Set
-    key: "{{ task.id }}"
-    kvType: JSON
-    value: |
-      {
-        "AWS": ["t2.micro", "t2.small", "t2.medium", "t2.large"],
-        "GCP": ["f1-micro", "g1-small", "n1-standard-1", "n1-standard-2"],
-        "Azure": ["Standard_B1s", "Standard_B1ms", "Standard_B2s", "Standard_B2ms"]
-      }
+Kestra also checks a submitted value against the filters, so the same rules apply when you start an execution through the API. A row that doesn't match is rejected, and so are more rows than the matching `defaults` unless `allowRowDuplication` is set:
 
-  - id: cloud_regions
-    type: io.kestra.plugin.core.kv.Set
-    key: "{{ task.id }}"
-    kvType: JSON
-    value: |
-      {
-        "AWS": ["us-east-1", "us-west-1", "us-west-2", "eu-west-1"],
-        "GCP": ["us-central1", "us-east1", "us-west1", "europe-west1"],
-        "Azure": ["eastus", "westus", "centralus", "northcentralus"]
-      }
+```text
+Invalid value for input `components`. Cause: row 1, column `type`: it doesn't match the filter `IN [linux]`
+Invalid value for input `components`. Cause: it must have at most `2` rows, the rows of `defaults` matching the filters, unless `allowRowDuplication` is set
 ```
+
+When you save the flow, Kestra rejects a filter on a column the table doesn't declare, and a filter whose `value` is an empty list.
+
+`TABLE` cannot be used as the `itemType` of an `ARRAY` or `MULTISELECT` input. In the open-source edition, saving a flow with a `TABLE` input fails with an error that names the input.
+
+### Validation errors
+
+Kestra validates every cell of every row and reports all errors at once, so the user can fix them in one pass. Each message names the row, counted from 1, and the column:
+
+```text
+Invalid value for input `disks`. Cause: row 3, column `size_gb`: it must be less than `2048`
+Invalid value for input `disks`. Cause: row 4, column `mountpoint`: missing required value
+```
+
+A row with a key that isn't a declared column, or a row that isn't an object, is also rejected. Kestra checks `minRows` and `maxRows` once every cell is valid. In the Execute modal, each error appears below its cell.
+
+To check values without creating an execution, send them to `POST /api/v1/{tenant}/executions/{namespace}/{id}/validate`. The response returns each cell error with a `path` field that locates the cell, such as `disks[2].size_gb`, where the row index starts at 0. An error about the input as a whole, such as the row count, has no `path`.
+
+### Pass a TABLE input via the API
+
+Send the rows as one JSON-encoded field, the same way as an `ARRAY` or `JSON` input:
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/main/executions/company.team/provision_vm" \
+  -H "Content-Type: multipart/form-data" \
+  -F 'disks=[{"size_gb": 100, "mountpoint": "/data"}, {"size_gb": 50, "mountpoint": "/logs", "label": "logs"}]'
+```
+
+Invalid rows return a `422` response whose `detail` lists every error.
+
+<!-- TODO(2.1 RC): confirm availability on Cloud. -->
+
+## ASSET inputs
+
+:::badge{version=">=2.1" editions="EE,Cloud"}
 :::
 
-You can also [add these key-value pairs](../../06.concepts/05.kv-store/index.md) via the API or the UI.
+<!-- TODO(runtime test): kestra-ee#11295 live-verified 2026-11-19 on EE develop 3d69e8a: filters, dependsOn, multiple with Loop, defaults warning, rejection error text, API call, ASSET output (subflow and Flow trigger), asset() and assets(id=[...]) errors, assets() child-namespace match, and the SELECT output save error. Still from source only: the executions-list inputs tooltip, the webhook skip of the user check, the public app warning, and an existing flow with a SELECT output still running. -->
 
-## Custom values in SELECT and MULTISELECT inputs
-
-If the predefined dropdown values do not fit a user’s needs, set `allowCustomValue` to `true` to allow custom entries. This lets you offer defaults while still accepting user-provided values.
-
-In the example below, `cloud_provider` lets users select a common provider (AWS, GCP, Azure) or enter a custom value (e.g., Oracle Cloud).
+`ASSET` lets the user pick one or more [assets](../../07.enterprise/02.governance/01.assets/index.md) when running the flow, such as the virtual machine to restart or the tables to refresh. The Execute modal and [Apps](../../07.enterprise/04.scalability/apps/index.md) forms show a searchable list of the assets the user can view. The search matches the asset ID, display name, and metadata values, and shows 20 results at a time.
 
 ```yaml
-id: custom_values
-namespace: company.team
+id: restart_vm
+namespace: infra.compute
 
 inputs:
+  - id: vm
+    type: ASSET
+    displayName: Virtual machine
+    assetType: io.kestra.plugin.ee.assets.VM
+    namespace: infra.compute
+    status: active
+
+tasks:
+  - id: restart
+    type: io.kestra.plugin.core.log.Log
+    message: "Restarting {{ asset(inputs.vm).displayName }} in {{ asset(inputs.vm).metadata.region }}"
+```
+
+The Execute modal lists each matching asset with its display name, ID, type, namespace, and status:
+
+![Execute modal with the Virtual machine asset picker open, listing Web server 01 in infra.compute and Web server 02 in infra.compute.eu](./asset-input-picker.png)
+
+These properties narrow the assets the list offers. All of them are optional:
+
+| Property | Offers only assets that |
+|---|---|
+| `assetType` | Have this type, such as `io.kestra.plugin.ee.assets.VM` or a custom type name |
+| `assetId` | Have an ID matching this regular expression anywhere, such as `^web-` for `web-01` and `web-02` |
+| `namespace` | Are in this namespace or one of its child namespaces |
+| `status` | Have this status, such as `active`. An asset with no status counts as `active`. |
+| `metadata` | Have each key-value pair of this map in their metadata |
+
+Properties can be expressions. This flow first asks for a deployment, then only offers the VMs whose `deployment` metadata matches it. The `vm` input lists `deployment` in [`dependsOn`](#conditional-inputs), so its list refreshes when the user picks a deployment:
+
+```yaml
+inputs:
+  - id: deployment
+    type: ASSET
+    displayName: Deployment
+    assetType: io.kestra.plugin.ee.assets.Deployment
+    status: active
+
+  - id: vm
+    type: ASSET
+    displayName: Virtual machine
+    assetType: io.kestra.plugin.ee.assets.VM
+    metadata:
+      deployment: "{{ inputs.deployment }}"
+    dependsOn:
+      inputs:
+        - deployment
+```
+
+Set `multiple: true` to let the user pick several assets. This flow stops each picked VM in a [Loop](../01.tasks/00.flowable-tasks/index.md#loop):
+
+```yaml
+id: stop_vms
+namespace: infra.compute
+
+inputs:
+  - id: vms
+    type: ASSET
+    displayName: Machines to stop
+    multiple: true
+    assetType: io.kestra.plugin.ee.assets.VM
+    status: active
+
+tasks:
+  - id: stop
+    type: io.kestra.plugin.core.flow.Loop
+    values: "{{ inputs.vms }}"
+    tasks:
+      - id: log
+        type: io.kestra.plugin.core.log.Log
+        message: "Stopping {{ item.value }} in {{ asset(item.value).metadata.region }}"
+```
+
+### Read the picked asset
+
+The input's value is the asset ID, or a list of IDs with `multiple: true`. Tasks, subflows, and the API receive only the IDs. Read an asset, with its current metadata, using the [`asset()` function](../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#asset-pebble-function), such as `{{ asset(inputs.vm).metadata.region }}`. For a list, use `{{ assets(id=inputs.vms) }}`, which returns the assets in the order picked.
+
+On the execution's **Input/Output** tab, select the input to see each asset's status, name, type, and namespace, with a link to the asset. The inputs tooltip of the executions list shows the same details. If the viewer can't view assets, or the asset was deleted, the ID shows instead.
+
+![Input/Output tab with the vm input selected, showing the active asset Web server 01 of type VM in the infra.compute namespace](./asset-input-output-tab.png)
+
+### Validation and defaults
+
+Kestra checks each submitted ID against the input's properties, and against the [allowed namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) of the asset's namespace. A mismatch rejects the execution:
+
+```text
+Asset 'web-07' does not exist, does not match the filters of input 'vm', or is not allowed from the namespace 'infra.compute'.
+```
+
+An execution created without a logged-in user, such as from a webhook, skips the user permission check. The namespace check still applies.
+
+Set `defaults` to an asset ID, or a list of IDs with `multiple: true`. When you save the flow, the editor warns if a default doesn't exist, doesn't match the input's properties, or can't be reached from the flow's namespace. The save still succeeds, because the asset may be created later. The editor also completes `status` values and the IDs of matching assets for `defaults`.
+
+To pass the input through the API, send the ID, or a JSON list of IDs:
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/main/executions/infra.compute/restart_vm" \
+  -H "Content-Type: multipart/form-data" \
+  -F 'vm=web-01'
+```
+
+An app with public access can't use an `ASSET` input: its visitors can't view any asset, so the list stays empty and Kestra refuses the execution. The App builder shows a warning. In the open-source edition, an `ASSET` input fails with `The ASSET type requires Kestra Enterprise Edition.`
+
+## Array inputs
+
+`ARRAY` accepts a JSON array or YAML list. The `itemType` property is required:
+
+```yaml
+inputs:
+  - id: ids
+    type: ARRAY
+    itemType: INT
+    defaults: [1, 2, 3]
+```
+
+## Searchable inputs
+
+:::badge{version=">=2.1" editions="OSS,EE,Cloud"}
+:::
+
+Set `searchable: true` on an input to find executions by its value, such as an order ID or a customer code. Kestra stores the value when the execution is created, so you can find executions that are still running.
+
+```yaml
+id: process_orders
+namespace: company.sales
+
+inputs:
+  - id: customerId
+    type: STRING
+    searchable: true
+
+  - id: orderIds
+    type: ARRAY
+    itemType: STRING
+    searchable: true
+
+tasks:
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "Processing {{ inputs.orderIds | length }} orders for {{ inputs.customerId }}"
+```
+
+Kestra stores each item of an `ARRAY` input separately, so a search for one order ID finds this execution. Use an `ARRAY` input rather than `MULTISELECT` to search on several values.
+
+Searchable inputs follow these rules:
+
+- **Types:** `STRING`, `EMAIL`, `SELECT`, `INT`, `FLOAT`, `BOOL`, `URI`, `DATE`, `DATETIME`, `TIME`, `DURATION`, and `ARRAY` of those scalar values. Saving a flow that marks an input of any other type as searchable, such as `SECRET`, `FILE`, or `MULTISELECT`, fails with an error that names the input.
+- **When values are stored:** after all inputs pass validation. An execution rejected for invalid inputs stores no searchable values. An input left empty has no searchable value.
+- **IDs:** an ID can be searchable on an input or on an output of the same flow, not both.
+- **Size limits, errors, replays, and cleanup:** the same as for [searchable outputs](../06.outputs/index.md#searchable-outputs). A value that can't be stored is logged as an error, and the execution still runs.
+- **Inputs inside a `FORM`:** use the dotted ID as the filter key, such as `environment.region` for a `region` input inside an `environment` form.
+- **Flow triggers:** a [Flow trigger](../07.triggers/02.flow-trigger/index.md) stores the searchable inputs it sets in its `inputs` property. A Flow trigger without `inputs` starts executions that use the input defaults but store no searchable values.
+
+<!-- Live-verified on OSS develop fec96bba (2026-11-18): Flow trigger inputs, the no-`inputs` case, replay-with-inputs, and the stored forms in the outputs page table. -->
+
+To find executions by a searchable input, use the **Inputs & Outputs** filter on the **Executions** page or the `searchableData` API filter. See [Find executions by searchable value](../06.outputs/index.md#find-executions-by-searchable-value).
+
+## Using inputs in a flow
+
+Inputs are referenced with `{{ inputs.name }}` in any dynamic property. Bracket notation is required for IDs containing hyphens or other special characters:
+
+```yaml
+inputs:
+  - id: message
+    type: STRING
+
+  - id: my-file
+    type: FILE
+
+tasks:
+  - id: use_inputs
+    type: io.kestra.plugin.scripts.shell.Commands
+    commands:
+      - echo "{{ inputs.message }}"
+    inputFiles:
+      upload.tmp: "{{ inputs['my-file'] }}"
+```
+
+## Setting inputs at execution time
+
+Input values are provided at execution time via the UI Execute modal, the API, the CLI ([`kestractl`](../../kestra-cli/kestractl/index.md#installation)), or the Python SDK (`kestra` pip package). See [Execute a flow](../03.execution/index.md#execute-via-api) for full examples with `curl`, Python, and kestractl.
+
+## Inputs vs. variables
+
+[Variables](../04.variables/index.md) are defined before execution and cannot be changed once it starts. Inputs are provided at execution time and can differ between runs.
+
+## Dynamic inputs
+
+`SELECT` and `MULTISELECT` inputs support an `expression` property that populates the dropdown from a Pebble expression: a KV store lookup, an HTTP API call, or a subflow result:
+
+```yaml
+inputs:
+  - id: environment
+    type: SELECT
+    expression: "{{ kv('ENVIRONMENTS') }}"
+```
+
+See the [Dynamic inputs how-to guide](../../15.how-to-guides/dynamic-inputs/index.md) for HTTP function examples, subflow-populated dropdowns, and chaining dependent dropdowns.
+
+## Conditional inputs
+
+`dependsOn` makes an input conditional on one or more other inputs. When `condition` evaluates falsy, the input is hidden in the Execute modal:
+
+```yaml
+inputs:
+  - id: notify
+    type: BOOL
+    defaults: false
+
+  - id: slack_channel
+    type: STRING
+    dependsOn:
+      inputs:
+        - notify
+      condition: "{{ inputs.notify == true }}"
+```
+
+`slack_channel` only appears in the Execute modal when `notify` is `true`. See the [Dynamic inputs how-to guide](../../15.how-to-guides/dynamic-inputs/index.md) for full conditional provisioning examples.
+
+## Label/value pairs in SELECT and MULTISELECT
+
+Each entry in `values` can be a plain string or a `{label, value}` object. The UI shows `label`; `{{ inputs.x }}` resolves to `value`:
+
+```yaml
+inputs:
+  - id: aws_account
+    type: SELECT
+    displayName: AWS Account
+    values:
+      - label: "Production"
+        value: "123456789012"
+      - label: "Staging"
+        value: "987654321098"
+
+tasks:
+  - id: log
+    type: io.kestra.plugin.core.log.Log
+    message: "Account ID: {{ inputs.aws_account }}"
+```
+
+`defaults`, `autoSelectFirst`, and validation all operate on the `value` field, not the `label`.
+
+## Custom values in SELECT and MULTISELECT
+
+`allowCustomValue: true` allows users to enter a value outside the predefined list:
+
+```yaml
+inputs:
   - id: cloud_provider
-    displayName: Cloud provider
     type: SELECT
     allowCustomValue: true
     values:
       - AWS
       - GCP
       - Azure
-
-tasks:
-  - id: print_status
-    type: io.kestra.plugin.core.log.Log
-    message: Selected cloud provider {{ inputs.cloud_provider }}
 ```
+
+When an execution is created with a value for an input that sets `allowCustomValue: true`, Kestra doesn't render the input's `expression`. This lets a `Subflow` task or a trigger start a flow whose dropdown uses `subflow()`. See [Start the flow from a Subflow task or a trigger](../../15.how-to-guides/dynamic-inputs/index.md#start-the-flow-from-a-subflow-task-or-a-trigger).

@@ -9,7 +9,7 @@ author:
   image: bpimpaud
 ---
 
-Airflow 2 recently reached end of life. For most teams, the easiest path is to upgrade to [Airflow 3](../airflow-3-vs-airflow-2/index.md) and move on. I think that's a mistake worth pausing on. The Airflow 3 [open issue tracker](https://github.com/apache/airflow/issues?q=is%3Aissue+is%3Aopen+airflow+3+upgrade) hints at a non-trivial migration even within the ecosystem, and the end of a major version is one of the few moments where the switching cost is low enough to seriously evaluate alternatives.
+Airflow 2 recently reached end of life. For most teams, the easiest path is to upgrade to [Airflow 3](../airflow-3-vs-airflow-2/index.md) and move on. I think that's a mistake worth pausing on. The Airflow 3 [open issue tracker](https://github.com/apache/airflow/issues?q=is%3Aissue+is%3Aopen+airflow+3+upgrade) hints at a non-trivial migration even within the ecosystem, and the end of a major version is one of the few moments where the switching cost is low enough to seriously evaluate alternatives. If you're still weighing that decision, the [Airflow 2 end-of-life guide](/resources/airflow-2-eol-whitepaper) covers the upgrade-or-rethink question in depth.
 
 The reason most teams won't evaluate is the same reason I [failed to migrate a data team to dbt](https://medium.pimpaudben.fr/how-i-failed-to-implement-dbt-in-my-previous-job-0b168f59e150) a few years ago. I had a working prototype, benchmarks, and a migration plan. What I didn't have was a working example in front of the people who needed to say yes, before they'd already mentally committed to the status quo. Airflow migrations replay this pattern: the translation work kills most evaluations before they start. Most teams look at years of accumulated DAGs and decide the upgrade is easier. They never get to the working demo stage.
 
@@ -46,7 +46,7 @@ The migration uses three tools working together:
 2. **`kestra-flow` agent skill**, which gives Claude Code live knowledge of Kestra's flow schema so it never generates invalid YAML
 3. **`kestra-ops` agent skill**, which gives Claude Code the ability to operate `kestractl` for deployment, validation, and namespace file management
 
-Install both skills by following the instructions at [kestra.io/docs/ai-tools/agent-skills](../../docs/ai-tools/agent-skills/index.md). Once installed, Claude Code automatically invokes the right skill based on what you ask.
+Install both skills by following the instructions at [kestra.io/docs/develop-with-ai/agent-skills](../../docs/develop-with-ai/03.agent-skills/index.md). Once installed, Claude Code automatically invokes the right skill based on what you ask.
 
 You also need `kestractl` installed and pointed at a running Kestra instance:
 
@@ -527,7 +527,7 @@ default_args = {"retries": 2, "retry_delay": timedelta(seconds=30)}
   type: io.kestra.plugin.scripts.python.Commands
   retry:
     type: constant
-    maxAttempts: 2
+    maxAttempts: 3   # retries: 2 means three attempts in total
     interval: PT30S
 ```
 
@@ -592,9 +592,10 @@ docker run --pull=always --rm -it -p 8080:8080 --user=root \
 
 Then:
 
-1. Install Kestra agent skills: [kestra.io/docs/ai-tools/agent-skills](../../docs/ai-tools/agent-skills/index.md)
+1. Install Kestra agent skills: [kestra.io/docs/develop-with-ai/agent-skills](../../docs/develop-with-ai/03.agent-skills/index.md)
 2. Install `kestractl`: [kestra.io/docs/kestra-cli/kestractl](../../docs/kestra-cli/kestractl/index.md)
 3. Pick a simple DAG to start (a 3-5 task sequential pipeline works well) and run it through the migration workflow described above
+4. For the full concept mapping, the patterns the skill does not cover (sensors, branching, pools, dynamic task mapping) and the side-by-side cut-over playbook, see the [Airflow to Kestra migration guide](/resources/migration/airflow)
 
 If you prefer a standalone migration tool, the [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills/blob/main/skills/migrate-airflow-kestra/SKILL.md) repository on GitHub provides a dedicated `/migrate-airflow-kestra` skill you can install directly into Claude Code. It handles the full migration workflow (DAG parsing, namespace file extraction, flow validation, and deployment) as a single command.
 

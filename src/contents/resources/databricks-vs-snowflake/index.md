@@ -35,7 +35,7 @@ Understanding the architectural foundations of Databricks and Snowflake is the f
 
 ### Databricks: The Unified Lakehouse for Data, Analytics, and AI
 
-Databricks champions the "lakehouse" architecture, a hybrid model that combines the flexibility and low cost of a data lake with the performance and reliability of a data warehouse. At its core is Delta Lake, an open-source storage layer that brings ACID transactions, schema enforcement, and time travel capabilities to data stored in cloud object storage (like S3, GCS, or Azure Blob Storage).
+Databricks champions the "lakehouse" architecture, a hybrid model that combines the flexibility and low cost of a data lake with the performance and reliability of a data warehouse. At its core is [Delta Lake](/resources/data/delta-lake), an open-source storage layer that brings ACID transactions, schema enforcement, and time travel capabilities to data stored in cloud object storage (like S3, GCS, or Azure Blob Storage).
 
 This architecture allows Databricks to handle structured, semi-structured, and unstructured data in a single system. It's built around Apache Spark, providing a powerful, distributed engine for large-scale data processing and machine learning. This makes Databricks a strong choice for data engineering and data science teams who need granular control over their environment and want to work with open data formats like Parquet.
 
@@ -61,7 +61,7 @@ Without a dedicated orchestration layer, teams are left managing a brittle colle
 
 Many organizations find that the best approach is not to choose one platform over the other, but to use both for what they do best. A common pattern is to use Databricks for heavy data engineering and ML model preparation, then load the curated, high-value data into Snowflake for enterprise-wide BI and analytics.
 
-Kestra's declarative nature makes it ideal for managing these hybrid workflows. A single YAML file can define a pipeline that coordinates tasks across both platforms, complete with scheduling, error handling, and data passing.
+Kestra's declarative nature makes it ideal for managing these hybrid workflows. A single YAML file can define a pipeline that coordinates tasks across both platforms, complete with scheduling, error handling, and data passing. For each platform on its own, see [Databricks orchestration](/orchestration/databricks) and [Snowflake orchestration](/orchestration/snowflake) with Kestra.
 
 Here is a runnable example of a daily ETL process that extracts user activity data with a Databricks query, runs dbt transformations, and then loads the aggregated results into Snowflake.
 
@@ -172,7 +172,7 @@ The most sophisticated data teams often don't see this as an either/or decision.
 
 ## Related concepts
 - [ETL vs. ELT: Key Differences](/resources/data/etl-vs-elt)
-- [What is a Data Pipeline?](/resources/data/data-pipeline)
+- [What is a Data Pipeline?](/resources/data/create-data-pipeline)
 - [Data Quality: A Practical Guide](/resources/data/data-quality)
 - [Understanding Data Observability](/resources/data/data-observability)
 - [dbt Integrations for Orchestration](/resources/data/dbt-integrations)

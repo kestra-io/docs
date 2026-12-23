@@ -16,6 +16,47 @@ faq:
     answer: "Yes. Salt (SaltStack) is licensed under Apache 2.0 and its source code remains publicly available on GitHub. SaltStack was acquired by VMware in 2020 and VMware was subsequently acquired by Broadcom in 2023, which now sponsors and manages the open-source Salt Project. Enterprise support and commercial add-ons are available through Broadcom."
   - question: "What is the difference between Chef, Ansible, and Puppet?"
     answer: "Chef uses a Ruby-based recipe DSL for agent-based configuration management, requiring a Chef Server and agents on each node. Ansible is agentless, communicating over SSH with YAML playbooks — the simplest to get started with. Puppet uses its own declarative Puppet language (manifests in .pp files) with an agent-based, model-driven approach that excels at enforcing desired state at scale. All three focus on configuration management, whereas a tool like Kestra adds higher-level, event-driven orchestration across infrastructure, data, and AI workflows."
+schema:
+  "@context": "https://schema.org"
+  "@type": "ItemList"
+  name: "Top Chef Alternatives for IT Automation"
+  description: "A list of the best alternatives to Chef for infrastructure automation and configuration management."
+  itemListElement:
+    - "@type": "ListItem"
+      position: 1
+      item:
+        "@type": "SoftwareApplication"
+        name: "Kestra"
+        url: "https://kestra.io/vs/chef"
+        description: "A universal orchestration control plane that unifies data, AI, and infrastructure workflows with declarative YAML."
+    - "@type": "ListItem"
+      position: 2
+      item:
+        "@type": "SoftwareApplication"
+        name: "Ansible"
+        url: "https://www.ansible.com/"
+        description: "An agentless IT automation tool that uses YAML playbooks for configuration management and application deployment."
+    - "@type": "ListItem"
+      position: 3
+      item:
+        "@type": "SoftwareApplication"
+        name: "Puppet"
+        url: "https://www.puppet.com/"
+        description: "An agent-based, declarative configuration management platform for large-scale enterprise environments."
+    - "@type": "ListItem"
+      position: 4
+      item:
+        "@type": "SoftwareApplication"
+        name: "SaltStack"
+        url: "https://saltproject.io/"
+        description: "A high-speed, event-driven infrastructure automation tool using a master-minion architecture."
+    - "@type": "ListItem"
+      position: 5
+      item:
+        "@type": "SoftwareApplication"
+        name: "GitLab CI/CD"
+        url: "https://about.gitlab.com/stages-devops-lifecycle/continuous-integration/"
+        description: "An integrated DevOps platform with built-in CI/CD for building, testing, and deploying applications and infrastructure."
 ---
 Chef has long been a cornerstone of IT automation, empowering DevOps teams with its powerful agent-based configuration management and Ruby DSL. For over a decade, it has helped organizations define infrastructure as code, ensuring consistency and repeatability across complex environments. However, as infrastructure ecosystems evolve, many platform engineers and DevOps professionals are re-evaluating their orchestration stack. The shift towards agentless architectures, simpler declarative languages, and unified control planes for diverse workloads is driving a search for more agile and operationally lightweight alternatives.
 
@@ -28,11 +69,11 @@ While Chef is a powerful and mature tool, several factors contribute to the sear
 - **Complexity of Ruby DSL:** Chef uses a Ruby-based Domain-Specific Language (DSL) for its "cookbooks." While powerful, this presents a steep learning curve for teams not already proficient in Ruby. This can slow down onboarding and make collaboration more difficult in polyglot engineering organizations.
 - **Agent-based Model Overhead:** Chef requires a client agent to be installed and running on every managed node. This agent periodically checks in with the Chef server to pull the latest configurations. Managing, updating, and securing this agent fleet across hundreds or thousands of servers adds a layer of operational complexity.
 - **Operational Burden:** Running a full Chef deployment involves managing Chef servers, workstations, cookbooks, and environments. This infrastructure requires maintenance, backups, and expertise to operate at scale, contributing to the total cost of ownership.
-- **Shift Towards Modern Automation Patterns:** The industry is increasingly adopting agentless, declarative, and event-driven automation. Tools that align with [GitOps principles](https://kestra.io/resources/infrastructure/gitops) and use simple, human-readable formats like YAML are gaining traction. This shift favors tools that are easier to integrate into CI/CD pipelines and that treat [infrastructure as code](https://kestra.io/resources/infrastructure/what-is-infrastructure-as-code) as a first-class citizen.
+- **Shift Towards Modern Automation Patterns:** The industry is increasingly adopting agentless, declarative, and event-driven automation. Tools that align with [GitOps principles](https://kestra.io/resources/infrastructure/gitops) and use simple, human-readable formats like YAML are gaining traction. This shift favors tools that are easier to integrate into CI/CD pipelines and that treat [infrastructure as code](https://kestra.io/resources/infrastructure/everything-as-code) as a first-class citizen.
 
 ## How we evaluated these alternatives
 
-To provide a clear comparison, we evaluated each Chef alternative based on a core set of criteria relevant to modern DevOps and platform engineering teams. Understanding these criteria is key to solving common [orchestration problems and reducing complexity](https://kestra.io/resources/infrastructure/orchestration-problems-complexity).
+To provide a clear comparison, we evaluated each Chef alternative based on a core set of criteria relevant to modern DevOps and platform engineering teams. Understanding these criteria is key to solving common [orchestration problems and reducing complexity](https://kestra.io/resources/orchestration).
 
 - **Deployment Model:** We examined whether the tool is agentless or requires an agent on each managed node, as this significantly impacts operational overhead.
 - **Configuration Language:** We assessed the language used for defining automation (e.g., YAML, Ruby DSL, Python), considering its learning curve and readability.
@@ -48,7 +89,7 @@ Kestra is an open-source, declarative orchestration platform that unifies data, 
 
 Workflows in Kestra are defined in simple YAML, making them easy to write, review, and version control. Its language-agnostic architecture allows you to run tasks in Python, Bash, Go, SQL, or any other language, all within the same workflow. This makes it a powerful control plane that can sit *above* tools like Ansible or Terraform, coordinating their execution alongside other tasks like database queries, API calls, and notifications. For example, financial institutions like Crédit Agricole have used Kestra to replace fragmented infrastructure scripts and cron jobs with a single, auditable orchestration layer.
 
-**Best for:** Platform engineering teams seeking a unified, event-driven control plane to orchestrate workflows across their entire stack, from data pipelines to infrastructure automation, using a declarative, GitOps-friendly approach. Explore how Kestra can manage your [infrastructure automation](https://kestra.io/docs/use-cases/infrastructure) and enable [version control for all your workflows](https://kestra.io/docs/version-control-cicd/git).
+**Best for:** Platform engineering teams seeking a unified, event-driven control plane to orchestrate workflows across their entire stack, from data pipelines to infrastructure automation, using a declarative, GitOps-friendly approach. Explore how Kestra can manage your [infrastructure automation](https://kestra.io/infra-automation) and enable [version control for all your workflows](https://kestra.io/docs/version-control-cicd/git).
 
 ### 2. Ansible: Agentless Simplicity and Playbooks
 
@@ -111,98 +152,3 @@ Moving away from Chef is not just about replacing one tool with another; it's an
 For teams looking beyond traditional configuration management, a universal orchestration platform like Kestra provides a powerful control plane to unify all your workflows. By embracing a declarative, event-driven, and language-agnostic approach, you can build resilient, scalable, and auditable automation for your entire technology stack.
 
 Ready to modernize your IT automation and unify your workflows? Explore Kestra's [infrastructure automation capabilities](https://kestra.io/infra-automation) and see how declarative orchestration can streamline your operations.
-
-## Structured data
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "https://kestra.io"
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "Resources",
-      "item": "https://kestra.io/resources"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "name": "Infrastructure Automation Resources",
-      "item": "https://kestra.io/resources/infrastructure"
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "name": "Chef Alternatives: Automate Your Workflow",
-      "item": "https://kestra.io/resources/infrastructure/chef-alternatives"
-    }
-  ]
-}
-```
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "name": "Top Chef Alternatives for IT Automation",
-  "description": "A list of the best alternatives to Chef for infrastructure automation and configuration management.",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Kestra",
-        "url": "https://kestra.io/vs/chef",
-        "description": "A universal orchestration control plane that unifies data, AI, and infrastructure workflows with declarative YAML."
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Ansible",
-        "url": "https://www.ansible.com/",
-        "description": "An agentless IT automation tool that uses YAML playbooks for configuration management and application deployment."
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "Puppet",
-        "url": "https://www.puppet.com/",
-        "description": "An agent-based, declarative configuration management platform for large-scale enterprise environments."
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 4,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "SaltStack",
-        "url": "https://saltproject.io/",
-        "description": "A high-speed, event-driven infrastructure automation tool using a master-minion architecture."
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 5,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": "GitLab CI/CD",
-        "url": "https://about.gitlab.com/stages-devops-lifecycle/continuous-integration/",
-        "description": "An integrated DevOps platform with built-in CI/CD for building, testing, and deploying applications and infrastructure."
-      }
-    }
-  ]
-}
-```

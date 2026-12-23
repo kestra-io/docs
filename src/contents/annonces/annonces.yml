@@ -1,4 +1,15 @@
+- id: 5
+  tag: "🎙️ New video"
+  linkText: "Beyond glue scripts: orchestrating Terraform, Ansible and Kubernetes."
+  tail: "Watch on YouTube"
+  href: "https://www.youtube.com/watch?v=BkYUukq725A"
+- id: 4
+  tag: "🎉 Kestra 2.1"
+  linkText: "Kestra 2.1 is out: Kestra itself is now an MCP server."
+  tail: "Read the release post"
+  href: "/blogs/release-2-1"
 - id: 1
-  text: "Webinar Sept 1, 12pm ET / 4pm GMT: the new Kestra 2.0 engine — pluggable and secure."
-  href: "https://luma.com/a6rp8q3f"
-  linkText: "Register now"
+  tag: "Kestra Academy"
+  linkText: "Become Kestra Certified:"
+  tail: "Infrastructure Automation, AI Workflows and Data Pipelines courses"
+  href: "https://academy.kestra.io/"

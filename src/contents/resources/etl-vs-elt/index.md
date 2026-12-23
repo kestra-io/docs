@@ -44,7 +44,7 @@ Everything else — pros, cons, tools, decision criteria — flows from these di
 
 ETL is the older of the two patterns, originating in the 1970s and dominant until the mid-2010s. Raw data gets pulled from source systems, transformed on a dedicated processing server (often running Python, Spark, or Pandas), and then loaded into the destination warehouse in its final, analytics-ready form.
 
-**Typical tools:** Informatica, Talend, IBM DataStage, SSIS, and custom Python or Spark pipelines.
+**Typical tools:** Informatica, Talend, IBM [DataStage](/resources/data/migrate-datastage), SSIS, and custom Python or Spark pipelines.
 
 **Pros:**
 
@@ -190,4 +190,4 @@ For teams currently evaluating orchestrators specifically, see the [Prefect alte
 
 The ETL vs ELT choice is less binary than vendor marketing suggests. For most modern organizations with cloud warehouses and SQL-first teams, ELT is the default. But compliance-heavy domains and legacy infrastructure still make ETL the right answer in specific cases. And the real decision — what orchestrator sits underneath and runs whichever pattern you pick — is bigger than either.
 
-For teams evaluating orchestration, Kestra is open-source, self-hostable, and runs ETL and ELT patterns from the same YAML-based engine. Browse the [blueprints library](/blueprints), read the [data pipeline guide](/resources/data/data-pipeline) for the broader context, or explore [ETL pipeline tools](/resources/data/etl-pipeline-tools) for a side-by-side comparison of the leading options. Teams moving data out of the warehouse should also review [reverse ETL](/resources/data/reverse-etl), and those concerned about pipeline health should see [data observability](/resources/data/data-observability).
+For teams evaluating orchestration, Kestra is open-source, self-hostable, and runs ETL and ELT patterns from the same YAML-based engine. Browse the [blueprints library](/blueprints), read the [data pipeline guide](/resources/data/create-data-pipeline) for the broader context, or explore [ETL pipeline tools](/resources/data/etl-pipeline-tools) for a side-by-side comparison of the leading options. Teams moving data out of the warehouse should also review [reverse ETL](/resources/data/reverse-etl), and those concerned about pipeline health should see [data observability](/resources/data/data-observability).

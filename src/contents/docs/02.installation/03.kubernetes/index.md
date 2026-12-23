@@ -12,6 +12,8 @@ Install Kestra in a Kubernetes cluster using a Helm chart.
   <iframe src="https://www.youtube.com/embed/SV7C2eHiuV0?si=jq8sgQgilYspGosx" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
+Kubernetes is the recommended method for production deployments that need to scale. You can scale each Kestra component independently and configure [high availability](../../10.administrator-guide/high-availability/index.md). For evaluation or local development, use [Docker](../02.docker/index.md) or [Docker Compose](../03.docker-compose/index.md).
+
 ## Prerequisites
 
 - **[kubectl](https://kubernetes.io/docs/tasks/tools/)** — to interact with your cluster
@@ -80,7 +82,7 @@ kestra:
 ```
 
 Review [Enterprise requirements](../../07.enterprise/05.instance/index.mdx) before deploying.
-Compare editions in [Open Source vs Enterprise](../../oss-vs-paid/index.md) if you are deciding between versions.
+Compare editions on the [pricing page](/pricing) if you are deciding between versions.
 
 :::alert{type="info"}
 If you use ArgoCD, see [Deploy Kestra with ArgoCD using a Wrapper Chart](../../15.how-to-guides/argocd/index.md) for the recommended GitOps deployment pattern.
@@ -117,7 +119,7 @@ The `kestra` chart does not include PostgreSQL or object storage. Configure thes
 
 ## Access the Kestra UI
 
-To list all pods run:
+To list all pods, run:
 
 ```bash
 kubectl get pods -n default -l app.kubernetes.io/name=kestra
@@ -214,14 +216,17 @@ Omit the `tls` block if TLS is terminated upstream (e.g., at a load balancer). T
 
 ## Scaling Kestra on Kubernetes
 
-For production deployments, run each Kestra component in its own pod.
-
-Example `values.yaml`:
+For production deployments, run each Kestra component in its own pod with a dedicated controller. Workers connect to the controller over gRPC on port 50051, so ensure any cluster network policies allow that traffic between pods before applying this configuration.
 
 ```yaml
 deployments:
+  standalone:
+    enabled: false
   webserver:
     enabled: true
+    extraArgs:
+      - --no-controller  # optional; see note below
+      - --no-indexer     # disable embedded indexer when running a dedicated indexer pod
   executor:
     enabled: true
   indexer:
@@ -230,9 +235,29 @@ deployments:
     enabled: true
   worker:
     enabled: true
-  standalone:
-    enabled: false
+  controller:
+    enabled: true
+
+configurations:
+  application:
+    kestra:
+      worker:
+        controllers:
+          type: STATIC
+          static:
+            endpoints:
+              - host: my-kestra-controller  # <release-name>-controller Service; replace my-kestra with your Helm release name
+                port: 50051
 ```
+
+`--no-controller` disables the embedded controller that the webserver starts by default. It is optional — Kestra supports multiple simultaneous controllers, so the embedded one is harmless if left running. Disable it to recover resources when the dedicated `controller` deployment handles all controller duties.
+
+`--no-indexer` disables the indexer embedded in the webserver. Without it, enabling a dedicated `indexer` pod results in two indexers running simultaneously. The example above uses the dedicated pattern. The embedded pattern skips the `--no-indexer` flag and disables the separate pod instead:
+
+| Pattern | Webserver `extraArgs` | `indexer.enabled` |
+|---|---|---|
+| Dedicated indexer pod | `--no-indexer` | `true` |
+| Embedded indexer | — | `false` |
 
 Apply changes:
 
@@ -440,6 +465,7 @@ dind:
             - SETGID
       args:
         - '--log-level=fatal'
+        - '--group=1000'
 ```
 
 ### Troubleshooting DinD
@@ -470,14 +496,23 @@ dind:
   enabled: false
 ```
 
-Use the Kubernetes task runner as the default method for running [script tasks](../../16.scripts/index.mdx):
+Use the Kubernetes task runner as the default method for running [script tasks](../../16.scripts/index.mdx). In Enterprise Edition, apply it across a namespace with a [Policy](../../07.enterprise/02.governance/policies/index.md):
 
 ```yaml
-pluginDefaults:
-  - type: io.kestra.plugin.scripts
-    forced: true
-    values:
-      taskRunner:
-        type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
-        # ... your Kubernetes runner configuration
+kestra:
+  policies:
+    - id: k8s-task-runner
+      description: "Use Kubernetes runner for all script tasks."
+      rules:
+        - type: io.kestra.plugin.ee.rules.Add
+          on: PLUGIN
+          override: true
+          where:
+            - field: type
+              operator: STARTS_WITH
+              value: io.kestra.plugin.scripts
+          values:
+            taskRunner:
+              type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+              # ... your Kubernetes runner configuration
 ```

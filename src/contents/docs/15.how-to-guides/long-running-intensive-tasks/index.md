@@ -16,7 +16,7 @@ They can range from data processing, machine learning, and data analytics to bat
 
 While these tasks are essential for business operations, they can be resource-intensive and time-consuming while requiring specific hardware. To execute these tasks efficiently, you need a robust and scalable infrastructure that can handle the workload effectively.
 
-Kestra offers various task execution solutions such as Docker, local processes, and Kubernetes. See [Task Runners](../../07.enterprise/04.scalability/task-runners/index.md) for more details.
+Kestra offers various task execution solutions such as Docker, local processes, and Kubernetes. See [Task Runners](../../task-runners/index.mdx) for more details.
 
 This guide focuses on executing long-running tasks on **Kubernetes** using Kestra.
 
@@ -98,7 +98,7 @@ At the end of the execution, the pod is deleted, and the logs remain available i
 
 ![dbt-pod-deleted-after-success](./pod_create_delete.png)
 
-## Embrace Kestra versality with Kubernetes Task Runners
+## Embrace Kestra versatility with Kubernetes Task Runners
 
 While podCreate provides deep control, it takes aways all the benefits of Kestra's rich plugins ecosystem, [dbt plugin](/plugins/plugin-dbt/dbt-cli/io.kestra.plugin.dbt.cli.dbtcli) in this case. Also it can be cumbersome to manage complex Kubernetes pod YAML specification for each task, especially when you have multiple commands to run.
 

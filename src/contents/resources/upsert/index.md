@@ -31,10 +31,10 @@ This is the problem the "upsert" operation solves. By intelligently combining th
 
 Upsert, a blend of "update" and "insert," is a database operation that modifies a row if it already exists or creates a new one if it doesn't. This conditional logic is handled directly by the database engine based on a unique key or constraint. Instead of first querying the database to check for a record's existence and then deciding whether to run an `INSERT` or `UPDATE` statement, an upsert performs this in a single, atomic step.
 
-This atomicity is critical for building reliable [data pipelines](/resources/data/data-pipeline). It prevents race conditions where two processes might check for the same record simultaneously, leading to duplicate entries or failed updates. The primary benefits of using upsert include:
+This atomicity is critical for building reliable [data pipelines](/resources/data/create-data-pipeline). It prevents race conditions where two processes might check for the same record simultaneously, leading to duplicate entries or failed updates. The primary benefits of using upsert include:
 
 -   **Data Synchronization:** Keeps data consistent between different systems by ensuring records are always current.
--   **Idempotency:** Allows an operation to be repeated multiple times without changing the result beyond the initial application. This is essential for fault-tolerant data ingestion.
+-   **[Idempotency](/resources/infrastructure/idempotency):** Allows an operation to be repeated multiple times without changing the result beyond the initial application. This is essential for fault-tolerant data ingestion.
 -   **Conflict Resolution:** Simplifies handling scenarios where incoming data might already exist, preventing duplicate key errors.
 -   **Performance:** Reduces network latency by combining two potential database calls into one.
 
@@ -172,7 +172,7 @@ Upsert operations are a cornerstone of many data-intensive applications and work
 
 -   **Change Data Capture (CDC):** As changes are captured from a source database, an upsert operation is the most efficient way to apply those inserts, updates, and deletes to a target warehouse. Learn more about [Change Data Capture](/resources/data/change-data-capture).
 -   **Search Index Synchronization:** Keeping search indexes like Algolia, Typesense, or Pinecone up-to-date requires constant upserts to reflect changes in the source data. Kestra offers plugins for [Pinecone](/plugins/plugin-pinecone/io.kestra.plugin.pinecone.upsert), [Typesense](/plugins/plugin-typesense), and a blueprint for [syncing with Algolia](/blueprints/algolia-index-sync).
--   **CRM/ERP Data Integration:** When syncing customer or order data between systems, upserts ensure that records are not duplicated and that the latest information is always available.
+-   **CRM/[ERP Data Integration](/resources/data/erp-data-integration):** When syncing customer or order data between systems, upserts ensure that records are not duplicated and that the latest information is always available.
 -   **Real-time Analytics:** Ingesting streaming data into analytical databases often relies on high-frequency upserts to maintain an accurate, real-time view of business metrics.
 
 ## Related concepts

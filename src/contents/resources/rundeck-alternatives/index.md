@@ -13,7 +13,7 @@ faq:
   - question: "Is Rundeck free to use?"
     answer: "Rundeck has an open-source version that is free to use and self-host. PagerDuty also offers commercial editions, PagerDuty Process Automation, which include enterprise-grade features such as enhanced security, scalability, and support, along with tighter integration into the PagerDuty platform."
   - question: "What is the difference between Ansible Tower and Rundeck?"
-    answer: "Rundeck focuses on self-service automation, allowing ops teams to run specific commands across nodes with granular access control. Ansible Tower (now Red Hat Ansible Automation Platform) is designed for broader IT automation, including configuration management, orchestration, and centralized management of Ansible Playbooks, often with predefined workflows."
+    answer: "Rundeck focuses on self-service automation, allowing ops teams to run specific commands across nodes with granular access control. Ansible Tower (now Red Hat Ansible Automation Platform) is designed for broader IT automation, including configuration management, orchestration, and centralized management of Ansible Playbooks, often with predefined workflows. Teams moving off Tower or AWX can follow our <a href='/resources/migration/awx'>AWX and AAP migration guide</a>."
   - question: "Who competes with PagerDuty?"
     answer: "PagerDuty competes with incident management platforms like Opsgenie (Atlassian), Splunk On-Call (VictorOps), and xMatters. In the broader workflow and runbook automation space (where Rundeck/PagerDuty Process Automation sits), competitors include Kestra, StackStorm, Jenkins, and other IT automation platforms."
   - question: "What language does Rundeck use?"
@@ -27,7 +27,7 @@ This article will guide you through the leading alternatives to Rundeck in 2026,
 ## Understanding the need for Rundeck alternatives
 
 ### What is Rundeck and its primary use cases?
-Rundeck, now part of PagerDuty Process Automation, is an open-source tool designed for runbook automation. Its primary strength lies in providing a secure, web-based interface for operations teams and service desk agents to execute predefined jobs (scripts, commands, workflows) on remote nodes. This enables self-service operations, reduces the need for direct server access, and provides an audit trail for actions taken. Common use cases include incident response, routine maintenance, software deployments, and diagnostic checks.
+Rundeck, now part of [PagerDuty](/resources/infrastructure/pagerduty-alternatives) Process Automation, is an open-source tool designed for runbook automation. Its primary strength lies in providing a secure, web-based interface for operations teams and service desk agents to execute predefined jobs (scripts, commands, workflows) on remote nodes. This enables self-service operations, reduces the need for direct server access, and provides an audit trail for actions taken. Common use cases include incident response, routine maintenance, software deployments, and diagnostic checks.
 
 ### Common reasons to seek alternatives to Rundeck
 While effective for its core purpose, teams often look for alternatives when they hit certain limitations:
@@ -69,7 +69,7 @@ Jenkins is one of the most established open-source automation servers in the Dev
 Ansible is a powerful open-source tool for configuration management, application deployment, and task automation. Its agentless architecture and simple YAML-based playbooks make it easy to get started. While Rundeck can be used to provide a UI for Ansible playbooks, Ansible itself (especially when paired with Red Hat Ansible Automation Platform) can be a comprehensive alternative. SaltStack offers similar capabilities but uses an agent-based model, which can provide faster execution for large-scale environments.
 
 *   **Best for:** IT operations and infrastructure teams prioritizing configuration management, desired state enforcement, and agentless automation.
-*   **Learn more:** [What is Infrastructure as Code (IaC)?](/resources/infrastructure/what-is-infrastructure-as-code)
+*   **Learn more:** [What is Infrastructure as Code (IaC)?](/resources/infrastructure/everything-as-code)
 
 ## 5. Argo Workflows
 Argo Workflows is a Kubernetes-native workflow engine. If your infrastructure and applications are built on Kubernetes, Argo provides a powerful way to orchestrate parallel jobs and complex workflows directly within your cluster. Workflows are defined as Kubernetes Custom Resource Definitions (CRDs) in YAML, aligning perfectly with cloud-native and GitOps practices. It is particularly strong for CI/CD, batch processing, and machine learning pipelines that are container-based.
@@ -110,7 +110,7 @@ Puppet is a long-standing leader in the configuration management space. It uses 
 ### Assessing your specific automation requirements
 The best choice depends entirely on your primary goal. Are you looking to replace simple runbooks, manage server configurations, or build a universal orchestration layer?
 *   **For IT operations teams** needing a modern runbook and incident response platform, tools like Kestra and StackStorm are strong contenders.
-*   **For infrastructure teams** focused on [Infrastructure as Code](/resources/infrastructure/what-is-infrastructure-as-code), Ansible, Puppet, and Terraform (orchestrated by Kestra) are the standard.
+*   **For infrastructure teams** focused on [Infrastructure as Code](/resources/infrastructure/everything-as-code), Ansible, Puppet, and Terraform (orchestrated by Kestra) are the standard.
 *   **For platform teams** that need to orchestrate across multiple domains—from [data pipelines](/resources/data) to [AI workflows](/resources/ai)—a universal platform like Kestra provides the most flexibility.
 
 ### Considering community support and ecosystem
@@ -123,5 +123,3 @@ Avoid choosing a tool that solves today's problem but creates tomorrow's silo. A
 Choosing a Rundeck alternative in 2026 means looking beyond simple runbook automation. While Rundeck excels at providing self-service access to scripts, modern platforms offer more extensive capabilities, from event-driven automation to declarative, cross-domain orchestration.
 
 For teams seeking a versatile, developer-friendly platform that unifies workflows across their entire tech stack, [Kestra offers a compelling solution](/vs/rundeck). Its declarative YAML interface, language-agnostic design, and low operational overhead make it an ideal control plane for modern infrastructure and data ecosystems.
-
-Ready to see how a universal orchestration platform can transform your automation strategy? [Get started with the open-source version](/get-started) or [book a demo](/demo) to see Kestra Enterprise in action.

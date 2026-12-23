@@ -20,8 +20,6 @@ faq:
     answer: "Kestra is not a standalone ETL tool but an orchestration platform that enables you to build, manage, and monitor robust ETL pipelines. It integrates seamlessly with various ETL tools, data sources, and transformation engines, providing a declarative control plane to unify your entire data stack."
   - question: "How do open-source ETL tools compare to commercial options?"
     answer: "Open-source ETL tools often offer greater flexibility, customization, and community support at no licensing cost, making them attractive for technical teams. Commercial tools typically provide more extensive features, enterprise-grade support, and visual interfaces, often at a higher total cost of ownership. The best choice depends on team expertise, budget, and specific integration needs."
-  - question: "What is the difference between ETL and ELT?"
-    answer: "ETL (Extract, Transform, Load) transforms data before loading it into the target warehouse, while ELT (Extract, Load, Transform) loads raw data into the warehouse first and transforms it there using the warehouse's own compute. ELT has become the dominant pattern with modern cloud data warehouses like Snowflake, BigQuery, and Redshift, which offer powerful built-in processing. Tools like dbt are purpose-built for the transformation step in an ELT workflow."
 ---
 
 In today's data-driven landscape, moving data efficiently from diverse sources, transforming it for analysis, and loading it into target systems is a foundational challenge. The Extract, Transform, Load (ETL) pipeline is the workhorse behind this process, powering everything from business intelligence dashboards to advanced machine learning models. But with an ever-growing array of tools and methodologies, selecting the right ETL solution can feel overwhelming.
@@ -44,7 +42,7 @@ The sequential nature of these steps ensures that only clean, conformed data rea
 
 ### Understanding ETL Pipelines and their Importance
 
-An ETL pipeline is the automated implementation of the ETL process. It's the set of rules, tools, and workflows that move data from source to destination. A well-designed [data pipeline](https://kestra.io/docs/use-cases/data-pipelines) is critical for several reasons:
+An ETL pipeline is the automated implementation of the ETL process. It's the set of rules, tools, and workflows that move data from source to destination. A well-designed [data pipeline](https://kestra.io/data) is critical for several reasons:
 
 *   **Single Source of Truth:** ETL pipelines consolidate data from disparate systems into a central repository, creating a single, authoritative source for business reporting and analysis.
 *   **Data Quality and Consistency:** The transformation step is crucial for enforcing data quality standards, ensuring that all data conforms to a predefined schema and business rules.
@@ -71,7 +69,7 @@ The ETL tool market is diverse, with solutions tailored to different needs, envi
 The primary distinction between ETL tools often comes down to data processing latency:
 
 *   **Batch ETL Tools:** These are the traditional workhorses of data warehousing. They process data in large, scheduled batches (e.g., hourly, daily). This approach is highly efficient for large volumes of data and is well-suited for standard business intelligence reporting, where near-instantaneous data is not a requirement.
-*   **Real-time ETL Tools (or Streaming ETL):** These tools process data continuously as it is generated. They are essential for use cases that require immediate insights, such as fraud detection, real-time analytics dashboards, and operational monitoring. These systems often leverage technologies like Apache Kafka or AWS Kinesis to handle continuous data streams.
+*   **Real-time ETL Tools (or Streaming ETL):** These tools process data continuously as it is generated. They are essential for use cases that require immediate insights, such as fraud detection, real-time analytics dashboards, and operational monitoring. These systems often leverage technologies like Apache Kafka or AWS [Kinesis](/resources/data/kinesis-vs-kafka) to handle continuous data streams.
 
 ### On-premise vs. Cloud ETL Solutions
 
@@ -103,10 +101,11 @@ The market for ETL tools is vast, with platforms catering to different scales, i
 ### A Comprehensive List of Leading ETL Platforms
 
 *   **Informatica PowerCenter:** A long-standing leader in the enterprise data integration space, known for its robustness, comprehensive feature set, and strong governance capabilities. It's a powerful choice for large, complex organizations.
-*   **Talend (now Qlik Talend Cloud):** Acquired by Qlik in May 2023, Talend is now offered as Qlik Talend Cloud, a commercial data integration platform. The former open-source edition, Talend Open Studio, was discontinued in January 2024. The platform remains popular for its visual, drag-and-drop interface, which can accelerate development for teams of varying skill levels.
+*   **Talend (now Qlik Talend Cloud):** Acquired by [Qlik](/resources/data/qlik-alternatives) in May 2023, Talend is now offered as Qlik Talend Cloud, a commercial data integration platform. The former open-source edition, Talend Open Studio, was discontinued in January 2024. The platform remains popular for its visual, drag-and-drop interface, which can accelerate development for teams of varying skill levels.
 *   **AWS Glue:** A fully managed, serverless ETL service on Amazon Web Services. It automatically discovers and catalogs data, generates ETL scripts, and runs them on a serverless Apache Spark environment, making it a go-to for teams invested in the AWS ecosystem.
 *   **Azure Data Factory (ADF):** Microsoft's cloud-based ETL service. Like AWS Glue, it offers a serverless, scalable platform for building and managing data pipelines, with deep integration into the Azure ecosystem. For a comparison, see our analysis of [Kestra vs. Azure Data Factory](https://kestra.io/vs/azure-data-factory).
-*   **Fivetran:** Specializes in the "Extract" and "Load" parts of the process, following an ELT (Extract, Load, Transform) pattern. It offers a large library of pre-built connectors that automate data ingestion from SaaS applications and databases with minimal setup. In June 2026, Fivetran completed a merger with dbt Labs to create a unified open data infrastructure platform.
+*   **[Fivetran](/resources/data/fivetran-dbt-merger-fusion-engine):** Specializes in the "Extract" and "Load" parts of the process, following an ELT (Extract, Load, Transform) pattern. It offers a large library of pre-built connectors that automate data ingestion from SaaS applications and databases with minimal setup. In June 2026, Fivetran completed a merger with dbt Labs to create a unified open data infrastructure platform.
+*   **[Skyvia](https://skyvia.com/):** A no-code data integration platform that moves SaaS and database data into a data warehouse with ETL, ELT, and reverse ETL, offering 200+ connectors and a free plan. Pipelines run on a schedule with incremental updates, so teams can keep warehouse data current without writing code.
 *   **dbt (Data Build Tool):** While not a full ETL tool, dbt has become the industry standard for the "Transform" stage within the data warehouse. It allows analytics engineers to transform data using simple SQL `SELECT` statements, bringing software engineering best practices like version control and testing to data transformation. As of June 2026, dbt Labs merged with Fivetran in an all-stock deal to build a combined data infrastructure platform for AI workloads.
 
 ### Examining Specialized Tools like Talend and Airflow
@@ -124,7 +123,7 @@ A great example is **AWS Glue**. A data engineer can use it to create a "crawler
 
 ### Tools for Fast and Reliable Data Management
 
-For fast and reliable data management, the focus shifts to tools with robust error handling, monitoring, and scalability features. Cloud-native services excel here due to their elasticity. However, the reliability of a [data pipeline](https://kestra.io/docs/use-cases/data-pipelines) often depends more on the orchestration layer than the individual tools. A powerful orchestrator can manage dependencies, handle retries, and provide deep visibility into every step of the process, regardless of the underlying extraction or transformation engine.
+For fast and reliable data management, the focus shifts to tools with robust error handling, monitoring, and scalability features. Cloud-native services excel here due to their elasticity. However, the reliability of a [data pipeline](https://kestra.io/data) often depends more on the orchestration layer than the individual tools. A powerful orchestrator can manage dependencies, handle retries, and provide deep visibility into every step of the process, regardless of the underlying extraction or transformation engine.
 
 ## Open-Source ETL Tools for Data Engineers
 
@@ -193,31 +192,9 @@ When evaluating cost, look beyond the sticker price. An open-source tool may hav
 
 Platforms with transparent [pricing](https://kestra.io/pricing) and efficient resource utilization often provide the best long-term value.
 
-## Understanding ETL vs. ELT in Data Pipelines
+## ETL or ELT: Which Pattern Your Tools Need to Support
 
-The rise of powerful, scalable cloud data warehouses has led to a shift in data integration patterns, popularizing an alternative to traditional ETL: ELT.
-
-### Distinguishing Between ETL and ELT Methodologies
-
-*   **ETL (Extract, Transform, Load):** Transformations happen in a separate processing engine *before* the data is loaded into the data warehouse. This was the standard when warehouse compute was expensive and couldn't handle complex transformations efficiently.
-*   **ELT (Extract, Load, Transform):** Raw data is loaded directly into the data warehouse, and transformations are performed *afterward* using the warehouse's own powerful compute engine. This approach leverages the scalability of modern warehouses like Snowflake, BigQuery, and Redshift.
-
-For a detailed breakdown of the trade-offs, check out our guide on [ETL vs. ELT](/resources/data/etl-vs-elt).
-
-### When to Use ETL vs. ELT
-
-*   **Use ETL when:**
-    *   You need to perform heavy data cleansing or apply complex business rules before loading.
-    *   Data privacy and compliance are critical, and you need to mask or remove sensitive data before it ever reaches the warehouse.
-    *   Your target system is a traditional database with limited processing power.
-*   **Use ELT when:**
-    *   You are using a modern, scalable cloud data warehouse.
-    *   You want to store the raw, untransformed data in the warehouse for future, unforeseen analysis.
-    *   Your transformations are primarily SQL-based and can be efficiently run inside the warehouse (a perfect use case for dbt).
-
-### Tools that Support Both ETL and ELT
-
-Most modern data integration platforms are flexible and can support both patterns. For example, you can use a tool like Airbyte to perform the "EL" part and then use dbt for the "T". A powerful orchestration platform like [Kestra](https://kestra.io/) is agnostic to the pattern; it can seamlessly orchestrate a traditional ETL flow or a modern ELT workflow involving multiple specialized tools.
+Most modern stacks run both patterns: ETL where data must be cleaned or masked before it reaches the warehouse, ELT where raw data lands first and SQL transformations run inside Snowflake, BigQuery, or Redshift. When you shortlist tools, check which side of that split each one covers. Airbyte or Fivetran handle the "EL", dbt handles the "T", and an orchestrator like [Kestra](https://kestra.io/) is agnostic to the pattern and can chain them in one workflow. For the trade-offs between the two approaches and how to choose, see our guide to [ETL vs ELT](/resources/data/etl-vs-elt).
 
 ## The Future of ETL: AI and Automation
 
@@ -227,12 +204,12 @@ The field of data integration is constantly evolving, with AI and automation poi
 
 Automation is moving beyond simple scheduling. Modern tools aim to automate the entire pipeline lifecycle:
 *   **Automated Schema Detection:** Tools can automatically infer the structure of source data, reducing manual setup.
-*   **Code Generation:** Platforms can generate boilerplate code for extraction and loading, freeing up engineers to focus on custom logic. Kestra's [AI Copilot](https://kestra.io/docs/ai-tools/ai-copilot) allows you to generate entire workflow definitions from a natural language prompt.
+*   **Code Generation:** Platforms can generate boilerplate code for extraction and loading, freeing up engineers to focus on custom logic. Kestra's [AI Copilot](https://kestra.io/docs/develop-with-ai/ai-copilot) allows you to generate entire workflow definitions from a natural language prompt.
 *   **Self-healing Pipelines:** Advanced orchestrators can automatically retry failed tasks, route around issues, and even scale resources up or down based on workload.
 
 ### Will ETL be Replaced by AI?
 
-AI will not replace ETL, but it will augment it significantly. Instead of replacing the core process, AI will make it smarter, faster, and more reliable. Key applications of [AI in ETL](https://kestra.io/docs/ai-tools) include:
+AI will not replace ETL, but it will augment it significantly. Instead of replacing the core process, AI will make it smarter, faster, and more reliable. Key applications of [AI in ETL](https://kestra.io/docs/ai-orchestration) include:
 *   **Intelligent Data Quality:** AI models can learn to identify and flag anomalies in data that traditional validation rules might miss.
 *   **Automated Data Mapping:** AI can suggest mappings between source and target schemas, accelerating pipeline development.
 *   **Predictive Monitoring:** Machine learning can be used to predict potential pipeline failures before they happen based on historical performance data.
@@ -250,9 +227,9 @@ While many tools specialize in one part of the ETL process, the real challenge l
 
 ### Why Kestra for ETL Orchestration?
 
-Kestra is not just another ETL tool; it's a universal orchestration [platform](https://kestra.io/) that acts as the control plane for your entire data stack. Here’s [why Kestra](https://kestra.io/docs/why-kestra) is different:
+Kestra is not just another ETL tool; it's a universal orchestration [platform](https://kestra.io/) that acts as the control plane for your entire data stack. Here’s [why Kestra](https://kestra.io/overview) is different:
 
-*   **Declarative YAML Interface:** Define your entire ETL [flow](https://kestra.io/docs/concepts/flow) as a simple, human-readable YAML file. This makes workflows easy to version, review, and manage with GitOps principles.
+*   **Declarative YAML Interface:** Define your entire ETL [flow](https://kestra.io/docs/workflow-components/flow) as a simple, human-readable YAML file. This makes workflows easy to version, review, and manage with GitOps principles.
 *   **Language-Agnostic:** Kestra can run tasks in any language—Python, SQL, R, shell, Node.js—in isolated environments. You are not locked into a single language ecosystem.
 *   **Event-Driven Architecture:** Build reactive pipelines that trigger on file arrivals, API calls, database changes, or messages from a queue, enabling both real-time and batch processing.
 *   **Extensive Plugin Library:** With over 1,400 [plugins](https://kestra.io/plugins), Kestra integrates natively with the tools you already use, from Airbyte and dbt to Snowflake and Databricks.
@@ -311,7 +288,7 @@ Kestra is designed to be a central orchestrator that connects your existing tool
 *   If the dbt job succeeds, run a **Python** script for data quality checks.
 *   Send a **Slack** notification with the results.
 
-By acting as a neutral control plane, Kestra helps you avoid the limitations of tool-specific schedulers and build truly end-to-end, observable [data pipelines](https://kestra.io/docs/use-cases/data-pipelines). This makes it a strong alternative to platforms like [Dagster](https://kestra.io/vs/dagster) or [Airflow](https://kestra.io/vs/airflow) for teams that need to orchestrate more than just Python-based data assets. You can also explore [Airflow alternatives](/resources/data/airflow-alternatives) and [data orchestration](/resources/data/data-orchestration) patterns to understand where Kestra fits in the broader landscape.
+By acting as a neutral control plane, Kestra helps you avoid the limitations of tool-specific schedulers and build truly end-to-end, observable [data pipelines](https://kestra.io/data). This makes it a strong alternative to platforms like [Dagster](https://kestra.io/vs/dagster) or [Airflow](https://kestra.io/vs/airflow) for teams that need to orchestrate more than just Python-based data assets. You can also explore [Airflow alternatives](/resources/data/airflow-alternatives) and [data orchestration](/resources/data/data-orchestration) patterns to understand where Kestra fits in the broader landscape.
 
 ### Best Practices for ETL Development and Maintenance with Kestra
 

@@ -37,7 +37,7 @@ Effective orchestration for dbt is not just about scheduling `dbt run`. It invol
 *   **Environment Management:** Isolating development, staging, and production runs with the correct configurations and dependencies.
 *   **Observability:** Providing clear visibility into run history, logs, and performance for faster debugging.
 
-Without a dedicated orchestrator, teams often fall back on cron jobs and shell scripts, leading to a brittle, unmanageable system. For a more detailed look at dbt workflows, you can check out how to [orchestrate dbt workflows in Kestra](/docs/use-cases/dbt) or see an example of an [end-to-end data pipeline](/blogs/2023-06-26-end-to-end-data-orchestration).
+Without a dedicated orchestrator, teams often fall back on cron jobs and shell scripts, leading to a brittle, unmanageable system. For a more detailed look at dbt workflows, you can check out how to [orchestrate dbt workflows in Kestra](/docs/how-to-guides/dbt) or see an example of an [end-to-end data pipeline](/blogs/2023-06-26-end-to-end-data-orchestration).
 
 ## Airflow for dbt Orchestration: The Pythonic Path
 
@@ -65,7 +65,7 @@ Despite its popularity, orchestrating dbt with Airflow introduces significant op
 *   **Python Boilerplate:** Every dbt task must be wrapped in Python code, leading to verbose and often repetitive DAG files. This makes simple dbt runs more complex than they need to be.
 *   **Environment Isolation:** Managing Python virtual environments to avoid dependency conflicts between different DAGs and tasks is a persistent struggle.
 *   **Debugging:** When a dbt model fails, debugging requires tracing the error from dbt's logs back through the Airflow operator and the underlying Python environment, complicating root cause analysis.
-*   **Operational Overhead:** Running Airflow in production requires managing a complex architecture of schedulers, workers, and a metadata database, which can be a full-time job. Even with the updates in [Airflow 3 vs Airflow 2](/blogs/airflow-3-vs-airflow-2), this core complexity remains, leading many to seek [enterprise Airflow alternatives](/blogs/enterprise-airflow-alternatives).
+*   **Operational Overhead:** Running Airflow in production requires managing a complex architecture of schedulers, workers, and a metadata database, which can be a full-time job. Even with the updates in [Airflow 3 vs Airflow 2](/blogs/airflow-3-vs-airflow-2), this core complexity remains, leading many to seek [enterprise Airflow alternatives](/blogs/enterprise-airflow-alternatives). With [Airflow 2 now end-of-life](/resources/airflow-2-eol-whitepaper), that re-evaluation has a deadline attached.
 
 ## Kestra for dbt Orchestration: Declarative and Unified
 
@@ -160,7 +160,7 @@ For teams exploring transformation tools beyond dbt, Kestra's approach is equall
 | **Operational Complexity** | High (Scheduler, Worker, Metadata DB management)      | Lower (Single binary deployment option)                    |
 | **Scalability**         | Horizontal scaling with Celery/Kubernetes Executor    | Built-in horizontal scaling with Kafka/Pulsar              |
 | **Observability**       | UI for DAG runs, logs, task instances                 | UI with real-time graph, detailed logs, outputs, metrics   |
-| **Ecosystem & Plugins** | Vast ecosystem of Python-based operators              | 1,700+ plugins across data, infra, AI, and business tools  |
+| **Ecosystem & Plugins** | Vast ecosystem of Python-based operators              | {totalPlugins}+ plugins across data, infra, AI, and business tools  |
 | **Learning Curve**      | Steep, requires Python and Airflow-specific knowledge | Approachable for engineers familiar with YAML and CI/CD    |
 | **GitOps & Versioning** | Possible with external tooling and best practices     | Native, as YAML files are inherently version-controllable  |
 | **Event-Driven**        | Supported via Sensors and deferrable operators        | Native support for event-driven triggers (Webhook, Kafka)  |

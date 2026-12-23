@@ -67,7 +67,7 @@ The market for data platforms is diverse, with options ranging from direct compe
 
 ### 1. Kestra: The Declarative Orchestration Control Plane
 
-Kestra is not a direct, feature-for-feature replacement for Databricks' data processing capabilities. Instead, it offers a superior orchestration layer that sits *above* platforms like Databricks, providing a unified control plane for your entire data and AI stack. Workflows are defined in declarative YAML, making them easy to write, version, and manage.
+Kestra is not a direct, feature-for-feature replacement for Databricks' data processing capabilities. Instead, it offers a superior orchestration layer that sits *above* platforms like Databricks, providing a unified control plane for your entire data and AI stack. Workflows are defined in declarative YAML, making them easy to write, version, and manage. See [Databricks orchestration with Kestra](/orchestration/databricks) for the tasks and patterns.
 
 Kestra's language-agnostic architecture allows you to run Python, SQL, Shell, Docker containers, and more as first-class citizens within a single workflow. This is crucial for modern data teams that use a variety of tools. Instead of being locked into a single platform's orchestrator, Kestra lets you coordinate Databricks jobs, dbt transformations, cloud services, and infrastructure tasks from one place. Its event-driven capabilities enable complex, reactive workflows that can be triggered by file uploads, API calls, or messages.
 
@@ -77,7 +77,7 @@ For example, Apple's ML team uses Kestra to orchestrate large-scale ETL and data
 
 ### 2. Snowflake: Cloud Data Warehouse with a Lakehouse Vision
 
-Snowflake is one of Databricks' most prominent competitors, particularly in the cloud data warehousing space. Its architecture, which decouples storage and compute, allows for immense scalability and concurrency. While traditionally a data warehouse, Snowflake has expanded its capabilities to embrace the lakehouse paradigm with support for open formats like Apache Iceberg and external tables.
+Snowflake is one of Databricks' most prominent competitors, particularly in the cloud data warehousing space. Its architecture, which decouples storage and compute, allows for immense scalability and concurrency. While traditionally a data warehouse, Snowflake has expanded its capabilities to embrace the lakehouse paradigm with support for open formats like [Apache Iceberg](/resources/data/apache-iceberg) and external tables.
 
 Its strengths lie in its fully managed SaaS offering, robust security and governance features, and a thriving data marketplace. Snowflake's Snowpark allows developers to write data processing logic in Python, Java, and Scala, which runs directly within the platform. This makes it a strong contender for organizations that prioritize a managed, SQL-first experience but also need to support more complex data engineering and ML workloads. When comparing size, both Snowflake and Databricks are market leaders, with Snowflake historically dominant in the data warehousing market and Databricks leading the charge in the lakehouse and AI space.
 
@@ -125,7 +125,7 @@ With a focus on self-service analytics and BI, Dremio empowers analysts to explo
 
 ### 8. MotherDuck: Serverless Analytics with DuckDB
 
-MotherDuck is a serverless analytics platform built on top of the popular open-source in-process OLAP database, DuckDB. It targets a different scale than Databricks, focusing on providing a fast, simple, and cost-effective SQL analytics experience for datasets that don't necessarily require a massive distributed cluster.
+MotherDuck is a serverless analytics platform built on top of the popular open-source in-process OLAP database, [DuckDB](/resources/data/duckdb-alternatives). It targets a different scale than Databricks, focusing on providing a fast, simple, and cost-effective SQL analytics experience for datasets that don't necessarily require a massive distributed cluster.
 
 The unique value proposition of MotherDuck is its hybrid execution model, allowing users to run queries locally on their laptop using DuckDB and seamlessly scale out to the cloud for larger datasets or collaborative work. It's an excellent choice for developers and analysts who need fast, interactive SQL without the complexity of managing a large data platform.
 

@@ -83,7 +83,7 @@ For those looking to orchestrate these setup steps as part of a larger workflow,
 
 ### Managing and scaling EC2 fleets quickly
 
-Once your ASG is running, management is simple. You can manually adjust the desired capacity at any time, and the ASG will launch or terminate instances to match. Understanding cooldown periods is key to preventing unintended scaling activities while the fleet is stabilizing. This automated management is a core principle of modern [infrastructure automation use cases](https://kestra.io/docs/use-cases/infrastructure).
+Once your ASG is running, management is simple. You can manually adjust the desired capacity at any time, and the ASG will launch or terminate instances to match. Understanding cooldown periods is key to preventing unintended scaling activities while the fleet is stabilizing. This automated management is a core principle of modern [infrastructure automation use cases](https://kestra.io/infra-automation).
 
 ### Automating instance responses to demand fluctuations
 
@@ -99,7 +99,7 @@ While standard metrics like CPU and network I/O are useful, they don't always re
 
 ### Implementing rolling deployments of EC2 instances
 
-Auto Scaling groups are invaluable for achieving zero-downtime application updates. By integrating your ASG with a CI/CD pipeline, you can perform rolling deployments. This involves creating a new launch template with your updated application version and gradually replacing old instances with new ones, ensuring the application remains available throughout the update process. This is a key pattern in modern [CI/CD pipelines](https://kestra.io/docs/version-control-cicd/cicd) and can be orchestrated alongside other deployment tasks, like running a [Docker container](https://kestra.io/plugins/plugin-docker/io.kestra.plugin.docker.run).
+Auto Scaling groups are invaluable for achieving zero-downtime application updates. By integrating your ASG with a CI/CD pipeline, you can perform rolling deployments. This involves creating a new launch template with your updated application version and gradually replacing old instances with new ones, ensuring the application remains available throughout the update process. This is a key pattern in modern [CI/CD pipelines](https://kestra.io/docs/version-control-cicd/cicd) and can be orchestrated alongside other deployment tasks, like running a [Docker container](https://kestra.io/plugins/plugin-docker/docker-cli/io.kestra.plugin.docker.cli.run).
 
 ### Understanding scaling policies for robust automation
 
@@ -115,7 +115,7 @@ Kestra allows you to coordinate EC2 automation with the rest of your stack. For 
 
 ### Declarative infrastructure as code for EC2
 
-With Kestra, your entire automation logic is defined in simple, declarative YAML. This treats your workflows as code, enabling version control, peer reviews, and GitOps practices. Every change is auditable, providing a level of governance that is essential for managing [Infrastructure as Code (IaC)](https://kestra.io/resources/infrastructure/what-is-infrastructure-as-code) at scale and implementing [GitOps principles](https://kestra.io/resources/infrastructure/gitops).
+With Kestra, your entire automation logic is defined in simple, declarative YAML. This treats your workflows as code, enabling version control, peer reviews, and GitOps practices. Every change is auditable, providing a level of governance that is essential for managing [Infrastructure as Code (IaC)](https://kestra.io/resources/infrastructure/everything-as-code) at scale and implementing [GitOps principles](https://kestra.io/resources/infrastructure/gitops).
 
 ```yaml
 id: scale_ec2_on_data_load

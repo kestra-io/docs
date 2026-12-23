@@ -32,7 +32,7 @@ Active Directory (AD) automation is the practice of using software, scripts, and
 Automating Active Directory tasks provides several immediate and long-term advantages for IT departments:
 - **Reduced manual effort and human error**: Automation eliminates the repetitive, error-prone nature of manual data entry and configuration. This ensures that tasks like user provisioning are performed correctly every time.
 - **Improved consistency and compliance**: Automated workflows enforce standard configurations and policies consistently. This is critical for maintaining security posture and meeting regulatory compliance requirements.
-- **Faster response times for user provisioning/deprovisioning**: Onboarding new employees or offboarding departing ones can be executed in minutes instead of hours or days, granting or revoking access promptly to secure company resources.
+- **Faster response times for user provisioning/deprovisioning**: Onboarding new employees or offboarding departing ones can be executed in minutes instead of hours or days, granting or revoking access promptly to secure company resources. Active Directory is usually one system inside a wider chain of provisioning steps, described in [identity and access management workflow](/resources/infrastructure/identity-and-access-management-workflow).
 
 ### Why Active Directory automation is essential for IT
 In modern IT landscapes, automation is no longer a luxury but a necessity.
@@ -179,4 +179,4 @@ The true power of AD automation is realized when it's integrated into broader bu
 - **Cloud Resource Provisioning**: Ensure that as cloud resources are provisioned in AWS, Azure, or GCP, the corresponding access rights are granted or updated in Active Directory.
 - **Security Operations (SecOps)**: Trigger automated responses in AD based on security alerts, such as disabling a user account when a threat is detected.
 
-By using a central control plane like Kestra, you can orchestrate these cross-domain workflows seamlessly, making Active Directory automation a fully integrated component of your [infrastructure automation](https://kestra.io/infra-automation) strategy. To learn more about how orchestration can transform your operations, explore [why Kestra is a powerful choice](https://kestra.io/docs/why-kestra).
+By using a central control plane like Kestra, you can orchestrate these cross-domain workflows seamlessly, making Active Directory automation a fully integrated component of your [infrastructure automation](https://kestra.io/infra-automation) strategy. To learn more about how orchestration can transform your operations, explore [why Kestra is a powerful choice](https://kestra.io/overview).

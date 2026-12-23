@@ -1,13 +1,13 @@
 import { ALL_RESOURCES } from "./tags"
 
-type Section = {
+export type Section = {
     metaTitle: string
     metaDescription: string
     heading: string
     subtitle: string
 }
 
-const resourceSections: Record<string, Section> = {
+export const resourceSections: Record<string, Section> = {
     [ALL_RESOURCES]: {
         metaTitle:
             "Kestra Resources: Guides for Data, AI, Infrastructure & Business Workflows",
@@ -52,6 +52,22 @@ const resourceSections: Record<string, Section> = {
         heading: "Business Process Resources",
         subtitle:
             "Playbooks for automating the work that runs between teams — approvals, recurring reporting, onboarding and cross-system processes that connect your business apps without glue code.",
+    },
+    orchestration: {
+        metaTitle: "Orchestration Resources: Concepts, Types & Platforms",
+        metaDescription:
+            "What orchestration is across data, infrastructure, applications and business processes: concepts, orchestration types, and the case for a unified control plane.",
+        heading: "Orchestration Resources",
+        subtitle:
+            "Orchestration as a discipline, across every domain — definitions, orchestration types, orchestration vs automation, and why fragmented orchestrators are converging into one control plane.",
+    },
+    migration: {
+        metaTitle: "Migration Guides: Moving Your Orchestration to Kestra",
+        metaDescription:
+            "Step-by-step guides for migrating from legacy automation and orchestration platforms to Kestra: what stays, what moves, in what order, and when it pays back.",
+        heading: "Migration Guides",
+        subtitle:
+            "Step-by-step playbooks for moving to Kestra from a platform that is being sunset or repriced: what to keep as-is, what to rewrite, how to stage the cutover without breaking production, and how to build the business case from your own run counts and license costs.",
     },
     whitepapers: {
         metaTitle: "Kestra Whitepapers: Orchestration Guides for Engineering Leaders",

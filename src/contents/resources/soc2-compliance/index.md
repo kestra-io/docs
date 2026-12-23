@@ -47,6 +47,8 @@ The SOC 2 framework is built upon five TSCs. While Security is a mandatory crite
 4.  **Confidentiality:** This criterion ensures that data designated as confidential is protected as agreed upon. It applies to personally identifiable information (PII), protected health information (PHI), and other sensitive data. Controls include encryption, access controls, and network firewalls to prevent unauthorized disclosure.
 5.  **Privacy:** While similar to Confidentiality, the Privacy criterion focuses specifically on the collection, use, retention, disclosure, and disposal of personal information in conformity with an organization's privacy notice and with criteria set forth in the AICPA's Generally Accepted Privacy Principles (GAPP).
 
+These criteria overlap substantially with federal control baselines. Organizations selling into the public sector typically map their existing SOC 2 controls onto [FedRAMP compliance](/resources/infrastructure/fedramp-compliance) requirements rather than building a second programme from scratch.
+
 ### SOC 1 vs. SOC 2 vs. SOC 3: Key Differences for Service Organizations
 
 The AICPA offers three types of SOC reports, each serving a different purpose. Understanding the distinction is crucial for selecting the right audit.
@@ -146,7 +148,7 @@ This workflow automates several critical functions:
 *   **Automated Alerting:** If any check finds a non-compliant resource, an immediate alert is sent to the security team via Slack for swift remediation.
 *   **Structured Audit Trail:** Every finding is logged with a clear message, creating a searchable and filterable audit trail within Kestra's [Audit Logs](/docs/enterprise/governance/audit-logs).
 
-By using Kestra, organizations can implement a robust system for continuous compliance, similar to how [JPMorgan Chase orchestrates cybersecurity analytics](/customers/jpmorgan-chase) at scale. The platform's declarative nature and extensive plugin ecosystem, including tools like Open Policy Agent via the [OPA compliance audit blueprint](/blueprints/opa-compliance-audit), make it an ideal foundation for any organization's [Enterprise](/enterprise) compliance strategy.
+By using Kestra, organizations can implement a robust system for continuous compliance, similar to how [JPMorgan Chase orchestrates cybersecurity analytics](/stories/jpmorgan-chase) at scale. The platform's declarative nature and extensive plugin ecosystem, including tools like Open Policy Agent via the [OPA compliance audit blueprint](/blueprints/opa-compliance-audit), make it an ideal foundation for any organization's [Enterprise](/enterprise) compliance strategy.
 
 ## Beyond the Audit: Sustaining SOC 2 Compliance with Automation
 
@@ -165,7 +167,8 @@ By automating both detection and response, you create a closed-loop compliance s
 ## Related Concepts
 
 *   **[Governance in Kestra Enterprise](/docs/enterprise/governance):** Explore how features like RBAC, SSO, and Audit Logs provide the foundation for secure and compliant orchestration.
-*   **[Workflow Governance](/resources/infrastructure/workflow-governance):** Understand the principles of managing workflows at scale, ensuring consistency, security, and compliance.
+*   **[Policy as Code](/resources/infrastructure/policy-as-code):** Write security and compliance rules as versioned code that is evaluated automatically, so controls produce their own evidence.
+*   **[Workflow Governance](/resources/ai/ai-governance-workflows):** Understand the principles of managing workflows at scale, ensuring consistency, security, and compliance.
 *   **[Data Retention Automation](/resources/data/data-retention-automation):** Learn how to automate data lifecycle management to comply with privacy and retention policies.
 *   **[Provisioning and Deployment](/use-cases/provisioning-and-deployment):** See how automating infrastructure provisioning ensures that all environments are built to compliant standards from the start.
 

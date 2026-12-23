@@ -4,6 +4,7 @@ description: "Connect Slack to dbt, Terraform, Argo CD, AWS, Snowflake, and the 
 tool:
   name: "Slack"
   pluginClass: "io.kestra.plugin.slack.app.chats.Post"
+  category: "Business"
   color: "#E01E5A"
 
 hero:
@@ -16,7 +17,7 @@ hero:
     label: "Get Started"
     href: "/get-started"
 
-nutshell: "Make Slack the meeting point for your stack with a workflow engine that listens to slash commands, Block Kit clicks, or any upstream completion (<a href='/orchestration/dbt-core'>dbt</a>, <a href='/orchestration/terraform'>Terraform</a>, <a href='/orchestration/argocd'>Argo CD</a>, <a href='/orchestration/aws'>AWS</a>), handles notification routing, Canvas reports, and approval gates, and chains Slack with the rest of your tools. Cut per-tool integration code: the same chats.Post fires from any of 1400+ plugins."
+nutshell: "Make Slack the meeting point for your stack with a workflow engine that listens to slash commands, Block Kit clicks, or any upstream completion (<a href='/orchestration/dbt-core'>dbt</a>, <a href='/orchestration/terraform'>Terraform</a>, <a href='/orchestration/argocd'>Argo CD</a>, <a href='/orchestration/aws'>AWS</a>), handles notification routing, Canvas reports, and approval gates, and chains Slack with the rest of your tools. Cut per-tool integration code: the same chats.Post fires from any of {totalPlugins}+ plugins."
 
 pillars:
   title: "Around every workflow, every system, every channel."
@@ -177,23 +178,19 @@ quotes: []
 
 blueprints:
   title: "Blueprints for Slack-as-integration patterns."
-  lead: "One blueprint per use case above. Copy the YAML, install your Slack app with the right OAuth scopes, set the bot token in Kestra secrets, ship it."
   items:
     - name: "Reusable notify subflow called by any upstream"
       blueprintId: "slack-notify-subflow"
       title: "A single Subflow that takes channel + status + execution context, posts to Slack"
       description: "Two flows. The notify subflow takes channel, status, summary, and execution_url as inputs and posts a Block Kit message with reactions.Add for the status emoji. Any parent flow (dbt, Terraform, Argo CD, AWS Lambda) calls it on success or failure."
-      href: "/blueprints?tags=Business"
     - name: "Daily Snowflake digest as an editable Canvas"
       blueprintId: "slack-snowflake-canvas"
       title: "Query metrics at 8am, format markdown, post a Canvas to leadership"
       description: "Runs a Snowflake query against the daily metrics view, formats the rows into markdown sections via a Python script, posts the result as an editable Canvas to a leadership channel, and pings the team with a thread reply."
-      href: "/blueprints?tags=Business"
     - name: "Channel history export to BigQuery"
       blueprintId: "slack-history-to-bigquery"
       title: "Weekly pull #support history, transform, load to BigQuery, trigger dbt"
       description: "A weekly flow pulls the support channel's history, transforms it into a BigQuery-friendly schema in Python, loads it as a weekly partition, then triggers the support_metrics dbt models to refresh."
-      href: "/blueprints?tags=Business"
 comparison:
   title: "Kestra vs Slack-integration alternatives"
   subtitle: "Kestra wraps the Slack API with first-class tasks for chats, channels, canvases, files, reactions, users, history, plus the Events API trigger. The competitors below are how teams typically connect Slack to the rest of their stack today."
@@ -248,7 +245,7 @@ comparison:
         - "Vendor-managed"
         - "Roll your own"
     - feature: "Chain Slack notifications with the rest of the stack"
-      kestra: "✓ Outputs flow into any of 1300+ plugin tasks"
+      kestra: "✓ Outputs flow into any of {totalPlugins}+ plugin tasks"
       values:
         - "Slack-only"
         - "Limited per Zapier app catalog"
@@ -284,7 +281,7 @@ resources:
     - kind: "docs"
       title: "Slack as the integration point across your stack"
       description: "How to install a Kestra Slack app, configure scopes, notify from any upstream tool, schedule reports as Canvases, gate approvals, and export channel history."
-      href: "/docs/use-cases"
+      href: "/use-cases"
     - kind: "resource"
       title: "Chain Slack approvals with Terraform and Argo CD"
       description: "The common pattern: Block Kit buttons gate a Terraform apply or an Argo CD sync. The reviewer identity is recorded in the execution history."

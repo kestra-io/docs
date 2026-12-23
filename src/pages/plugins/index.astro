@@ -1,42 +1,24 @@
 ---
 export const prerender = false
-import { $fetchApiCached } from "~/utils/fetch"
-import type { Plugin } from "~/utils/plugins/plugin"
-import { filterPluginsWithoutDeprecated } from "~/utils/plugins/plugin"
-import { prunePluginsForCards, calculateTotalPluginCount } from "~/utils/plugins/pruneForClient"
-import { buildPluginUrlIndex } from "~/utils/plugins/canonicalUrl"
+import { calculateTotalPlugins, formatPluginCount } from "~/utils/plugins/pluginCount"
+import { fetchCardPlugins } from "~/utils/plugins/cardPlugins"
 
 import Layout from "~/components/layout.astro"
 import Faq from "~/components/common/Faq.vue"
 import PluginsLists from "~/components/plugins/PluginsLists.vue"
 
-const rawPlugins = await $fetchApiCached<Plugin[]>(`/plugins/subgroups`)
-const rawPluginsData = await $fetchApiCached(`/plugins/pluginsInformation`)
+const { rawPlugins, cardPlugins } = await fetchCardPlugins()
 
-const nonDeprecatedPlugins = filterPluginsWithoutDeprecated(rawPlugins)
-const pluginsByName = nonDeprecatedPlugins.reduce(
-    (acc, p) => ((acc[p.name] ??= []).push(p), acc),
-    {} as Record<string, Plugin[]>,
-)
-
-const filteredPlugins = Object.values(pluginsByName).flatMap((group) => {
-    const subgroups = group.filter((p) => p.subGroup)
-    const parent = group.find((p) => !p.subGroup)
-    return subgroups.length === 1 && parent ? subgroups : group
-})
-
-const totalPluginCount = calculateTotalPluginCount(rawPlugins)
-const cardPlugins = prunePluginsForCards(
-    filteredPlugins,
-    rawPluginsData.byPlugin,
-    buildPluginUrlIndex(rawPlugins),
-)
+// Rendered per request, so the count is derived from the groups fetched above
+// rather than the build-time memo in fetchTotalPluginsCount.
+const totalPluginCount = `${formatPluginCount(calculateTotalPlugins(rawPlugins))}+`
 const categories = [
     ...new Set(cardPlugins.flatMap((p) => p.categories ?? [])),
 ].sort()
 
-const title = "Hundreds of Plugins For All Your Orchestrations Needs"
-const description = "Connect Kestra with tools you already know and love"
+const title = "Thousands of Plugins For All Your Orchestration Needs"
+const description =
+    "Browse thousands of Kestra plugins and connect the tools you already know and love."
 
 const pluginsIndexSchema = {
     "@context": "https://schema.org",

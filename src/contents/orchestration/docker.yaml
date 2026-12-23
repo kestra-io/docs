@@ -4,7 +4,8 @@ description: "Build, scan with Trivy, sign with Cosign, and promote the same sha
 tool:
   name: "Docker"
   pluginClass: "io.kestra.plugin.docker.Build"
-  color: "#2496ED"
+  category: "Infrastructure"
+  color: "#6172FF"
 
 hero:
   title: "Sign Docker digests once. Promote them everywhere."
@@ -174,28 +175,24 @@ useCases:
 quotes:
   - quote: "Kestra's declarative model and Terraform integration gave us exactly what we needed to build customer-specific pipelines, automate deployment, and monitor everything reliably."
     author: "Lirav Duvshani, CEO @DataFlooder · Sopht"
-    storyLink: "/customers/sopht"
+    storyLink: "/stories/sopht"
     logoFile: "sopht"
 
 blueprints:
   title: "Blueprints for Docker orchestration."
-  lead: "One blueprint per use case above. Copy the YAML, point it at your registry, ship it."
   items:
     - name: "Build, scan, sign, push"
       blueprintId: "docker-build-scan-sign-push"
       title: "Supply-chain: Build, Trivy scan, Cosign sign, push the signed digest"
       description: "Builds the image, runs Trivy, signs the digest with Cosign keyless via Sigstore OIDC (or a stored key), then pushes the image and the <code>.sig</code> reference. The exact digest is logged for the downstream deploy step to verify."
-      href: "/blueprints?tags=Infrastructure"
     - name: "Digest-pinned promotion"
       blueprintId: "docker-digest-promotion"
       title: "Promote the same sha256 digest from staging to prod"
       description: "Builds once, pushes to staging, runs smoke tests against the staging digest, pauses for a named reviewer, then retags the exact same digest for prod and pushes. The artifact that was tested is the artifact that ships."
-      href: "/blueprints?tags=Infrastructure"
     - name: "Compose ephemeral test environment"
       blueprintId: "docker-compose-ephemeral-test"
       title: "Bring up a Compose stack for integration tests, tear down on every exit"
       description: "<code>docker.Compose</code> starts the app + Postgres + Redis stack from an inline Compose file. Tests run against the live stack. The <code>errors</code> branch always runs <code>compose down -v</code> so volumes and containers never leak, even on test failure or timeout."
-      href: "/blueprints?tags=Infrastructure"
 comparison:
   title: "Kestra vs Docker pipeline alternatives"
   subtitle: "Kestra wraps Docker CLI runs with native scheduling, supply-chain steps, digest pinning, and Compose stack lifecycle. The competitors below are the CI tools where teams orchestrate Docker today."
@@ -256,7 +253,7 @@ comparison:
         - "Run history in Actions UI"
         - "Pipeline history"
     - feature: "Orchestrate beyond CI (data, infra, business workflows)"
-      kestra: "✓ 1400+ plugins"
+      kestra: "✓ {totalPlugins}+ plugins"
       values:
         - "Build-focused"
         - "Build-focused"
@@ -298,7 +295,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates Docker, Terraform, OpenTofu, Ansible, and cloud CLIs in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "plugin"
       title: "Docker plugin reference"
       description: "Every Docker task (Build, Push, Pull, Run, Compose, Tag, Stop, Rm, Prune) with copy-ready YAML examples."

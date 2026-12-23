@@ -5,7 +5,7 @@ icon: /src/contents/docs/icons/splunk.svg
 stage: Intermediate
 topics:
   - Integrations
-editions: ["EE"]
+editions: ["EE", "Cloud"]
 description: Install the Kestra Add-on for Splunk and configure the Trigger Kestra Flow alert action to start Kestra flows from Splunk saved-search alerts using a Bearer API token.
 ---
 
@@ -176,3 +176,4 @@ The add-on makes up to three attempts on 5xx responses and transient network err
 - [Kestra API Tokens](../../07.enterprise/03.auth/api-tokens/index.md)
 - [Trigger flows via the Kestra API](../api/index.md)
 - [Log Shipper](../../07.enterprise/02.governance/logshipper/index.md) — the reverse direction: ship Kestra logs into Splunk
+- [Security Automation](../../security-automation/index.mdx): plugins and patterns for security flows, such as responding to an alert with an approval step

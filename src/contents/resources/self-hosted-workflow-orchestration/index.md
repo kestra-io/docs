@@ -18,7 +18,7 @@ faq:
   - question: "Can self-hosted orchestrators scale to enterprise needs?"
     answer: "Yes, modern self-hosted orchestrators like Kestra are built for enterprise scale, offering features like distributed execution, worker groups, and high availability. They can handle billions of executions, integrate with external databases and messaging queues, and support multi-tenancy for large organizations."
   - question: "What is the typical infrastructure for a self-hosted orchestrator?"
-    answer: "A typical self-hosted setup involves a containerization platform like Docker or Kubernetes, a persistent metadata database (e.g., PostgreSQL, MySQL), and an object storage solution (e.g., S3, MinIO) for task outputs. For enterprise scale, additional components like Kafka or Elasticsearch might be used for distributed queues and logging."
+    answer: "A typical self-hosted setup involves a containerization platform like Docker or Kubernetes, a persistent metadata database (e.g., PostgreSQL, MySQL), and an object storage solution (e.g., Amazon S3 or a self-hosted S3-compatible store) for task outputs. For enterprise scale, additional components like Kafka or Elasticsearch might be used for distributed queues and logging."
 ---
 
 In an era where data privacy and infrastructure control are paramount, many organizations are rethinking their approach to workflow orchestration. While managed services offer convenience, they often come at the cost of flexibility, vendor lock-in, and reduced visibility into critical operations. For engineering teams that demand full sovereignty over their automation, self-hosted workflow orchestration emerges as a powerful alternative.
@@ -36,7 +36,7 @@ The core benefits of self-hosting your orchestration solution are centered aroun
 *   **Customization and Flexibility:** A self-hosted environment allows for deep customization. You can modify configurations, extend functionality with custom plugins, and integrate seamlessly with proprietary internal systems that aren't exposed to the public internet.
 *   **Cost Efficiency at Scale:** While there's an initial setup and maintenance cost, self-hosting can be more cost-effective in the long run, especially for high-volume workloads. It avoids the usage-based pricing of many SaaS platforms and eliminates vendor lock-in.
 
-Effective [workflow management](https://kestra.io/resources/infrastructure/workflow-management) in a self-hosted model provides a centralized control plane for all automated processes, from data pipelines to infrastructure provisioning, giving you complete visibility and governance.
+Effective [workflow management](https://kestra.io/resources/infrastructure/workflow-orchestration-tools) in a self-hosted model provides a centralized control plane for all automated processes, from data pipelines to infrastructure provisioning, giving you complete visibility and governance.
 
 ## Top Open-Source Workflow Orchestration Tools
 
@@ -50,7 +50,7 @@ Airflow's strengths lie in its massive ecosystem of pre-built operators and prov
 
 ### Conductor: Microservices orchestration platform
 
-Originally developed by Netflix, Conductor is designed primarily for orchestrating workflows across distributed microservices. Unlike Airflow's Python-centric approach, Conductor workflows are defined using JSON-based blueprints. This language-agnostic definition allows it to coordinate services written in any language.
+Originally developed by Netflix, [Conductor](/resources/infrastructure/orkes-conductor-alternatives) is designed primarily for orchestrating workflows across distributed microservices. Unlike Airflow's Python-centric approach, Conductor workflows are defined using JSON-based blueprints. This language-agnostic definition allows it to coordinate services written in any language.
 
 Conductor excels at managing long-running, stateful application flows and is built for high throughput and scalability. Self-hosting Conductor involves deploying its server components and often integrating with external systems like Elasticsearch for indexing and a queueing service for distributed workers. It's an excellent choice for organizations with a strong microservices architecture, but it can be less intuitive for data-centric or infrastructure automation tasks.
 
@@ -58,7 +58,7 @@ Conductor excels at managing long-running, stateful application flows and is bui
 
 [Kestra](https://kestra.io/) is a modern, open-source orchestration platform that unifies data, AI, infrastructure, and business workflows under a single control plane. Its key differentiator is its declarative, YAML-based approach to workflow definition. This makes workflows easy to read, write, and version-control, enabling GitOps best practices for all automation.
 
-Kestra is language-agnostic, allowing you to run scripts in Python, R, Shell, Node.js, and more, or execute Docker containers as first-class citizens. It has a rich ecosystem of over [1,400 plugins](https://kestra.io/plugins) for seamless integration with hundreds of tools. Self-hosting Kestra is straightforward, with options for Docker, Kubernetes, and bare-metal [installations](https://kestra.io/docs/installation), making it highly adaptable to any environment.
+Kestra is language-agnostic, allowing you to run scripts in Python, R, Shell, Node.js, and more, or execute Docker containers as first-class citizens. It has a rich ecosystem of [{totalPlugins}+ plugins](https://kestra.io/plugins) for seamless integration with hundreds of tools. Self-hosting Kestra is straightforward, with options for Docker, Kubernetes, and bare-metal [installations](https://kestra.io/docs/installation), making it highly adaptable to any environment.
 
 ### Other notable self-hosted workflow engines
 
@@ -76,7 +76,7 @@ Your orchestrator must be able to grow with your needs. Look for features like [
 
 ### Declarative workflows and visual editors
 
-A [declarative approach](https://kestra.io/features/declarative-data-orchestration) using YAML or JSON is invaluable for self-hosted environments. It treats your workflows as code, enabling version control, automated testing, and GitOps-style deployments. This brings discipline and auditability to your automation. Complementing this, a powerful [user interface](https://kestra.io/docs/ui) with a visual workflow editor and real-time monitoring is essential for accessibility, debugging, and providing visibility to less technical stakeholders.
+A [declarative approach](/resources/infrastructure/everything-as-code) using YAML or JSON is invaluable for self-hosted environments. It treats your workflows as code, enabling version control, automated testing, and GitOps-style deployments. This brings discipline and auditability to your automation. Complementing this, a powerful [user interface](https://kestra.io/docs/ui) with a visual workflow editor and real-time monitoring is essential for accessibility, debugging, and providing visibility to less technical stakeholders.
 
 ### Integrations and extensibility with existing systems
 
@@ -121,11 +121,11 @@ Containerization is the modern standard for deploying applications. Using [Docke
 
 ### Securing your self-hosted orchestration environment
 
-Security is a primary responsibility in a self-hosted model. Implement strong [authentication and authorization (RBAC)](https://kestra.io/docs/enterprise/auth/rbac) to control access. Use a secure vault for managing secrets like passwords and API keys, rather than hardcoding them in workflows. Apply network policies to restrict access to the orchestrator and its components, and follow [security hardening](https://kestra.io/docs/administrator-guide/security-hardening) guidelines provided by the project.
+Security is a primary responsibility in a self-hosted model. Implement strong [authentication and authorization (RBAC)](https://kestra.io/docs/enterprise/auth/rbac) to control access. Use a secure vault for managing secrets like passwords and API keys, rather than hardcoding them in workflows. Apply network policies to restrict access to the orchestrator and its components, and follow [security hardening](https://kestra.io/docs/security-hardening) guidelines provided by the project.
 
 ### Troubleshooting common issues in self-hosted setups
 
-Effective [troubleshooting](https://kestra.io/docs/administrator-guide/troubleshooting) starts with good observability. Centralize your application [logs](https://kestra.io/docs/ui/logs) and set up dashboards to monitor key health metrics like task success rates, execution latency, and resource utilization. Most issues in self-hosted setups relate to infrastructure (disk space, memory, network connectivity) or misconfiguration. A systematic approach using the platform's built-in debugging tools is essential.
+Effective [troubleshooting](https://kestra.io/docs/administrator-guide/troubleshooting) starts with good observability. Centralize your application [logs](https://kestra.io/docs/ui/executions) and set up dashboards to monitor key health metrics like task success rates, execution latency, and resource utilization. Most issues in self-hosted setups relate to infrastructure (disk space, memory, network connectivity) or misconfiguration. A systematic approach using the platform's built-in debugging tools is essential.
 
 ## Future Trends in Self-Hosted Workflow Orchestration
 
@@ -133,7 +133,7 @@ The world of workflow orchestration is constantly evolving, with several key tre
 
 ### The role of AI in workflow automation
 
-AI is transforming how workflows are built and executed. Modern orchestrators are integrating [AI Copilots](https://kestra.io/docs/ai-tools/ai-copilot) that can generate entire workflows from a natural language prompt. Furthermore, the concept of [agentic orchestration](https://kestra.io/resources/ai/agentic-orchestration) is emerging, where autonomous AI agents can execute complex, multi-step tasks, with the orchestrator providing the necessary governance, tools, and human-in-the-loop oversight.
+AI is transforming how workflows are built and executed. Modern orchestrators are integrating [AI Copilots](https://kestra.io/docs/develop-with-ai/ai-copilot) that can generate entire workflows from a natural language prompt. Furthermore, the concept of [agentic orchestration](https://kestra.io/resources/ai/agentic-orchestration) is emerging, where autonomous AI agents can execute complex, multi-step tasks, with the orchestrator providing the necessary governance, tools, and human-in-the-loop oversight.
 
 ### Evolution of open-source projects and community-driven development
 

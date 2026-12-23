@@ -29,7 +29,7 @@ At its core, a business workflow is the operational blueprint for achieving a sp
 
 ### Defining a Business Workflow
 
-A business workflow is a defined sequence of tasks, activities, and decision points that move a piece of work from initiation to completion. It dictates the flow of data, documents, and resources between participants, whether they are human employees or automated systems. Think of it as the choreography of a business process, ensuring every step is executed precisely and consistently. Effective [workflow management](/resources/infrastructure/workflow-management) is the key to turning this choreography into a reliable operational reality.
+A business workflow is a defined sequence of tasks, activities, and decision points that move a piece of work from initiation to completion. It dictates the flow of data, documents, and resources between participants, whether they are human employees or automated systems. Think of it as the choreography of a business process, ensuring every step is executed precisely and consistently. Effective [workflow management](/resources/infrastructure/workflow-orchestration-tools) is the key to turning this choreography into a reliable operational reality.
 
 ### Key Characteristics of Effective Workflows
 
@@ -50,7 +50,7 @@ Orchestrated workflows eliminate the friction of manual handoffs and repetitive 
 
 ### Ensuring Consistency and Compliance
 
-Manual processes are prone to human error and variation. A well-defined, automated workflow ensures that every task is performed the same way, every time. This consistency is critical for quality control and customer satisfaction. Furthermore, in regulated industries, orchestrated workflows provide an auditable trail of every action and decision. This makes it easier to demonstrate compliance and enforce [workflow governance](/resources/infrastructure/workflow-governance) policies. Robust [workflow orchestration security](/resources/infrastructure/workflow-orchestration-security) also protects sensitive data as it moves through the process.
+Manual processes are prone to human error and variation. A well-defined, automated workflow ensures that every task is performed the same way, every time. This consistency is critical for quality control and customer satisfaction. Furthermore, in regulated industries, orchestrated workflows provide an auditable trail of every action and decision. This makes it easier to demonstrate compliance and enforce [workflow governance](/resources/ai/ai-governance-workflows) policies. Robust [workflow orchestration security](/resources/infrastructure/workflow-orchestration-security) also protects sensitive data as it moves through the process.
 
 ## Common Business Workflow Patterns
 
@@ -116,7 +116,7 @@ The terms "Workflow Management" (WfM) and "Business Process Management" (BPM) ar
 
 BPM is a holistic, strategic discipline focused on analyzing, redesigning, and continuously improving end-to-end business processes to align with organizational goals. It's about *what* the business does and *why*.
 
-Workflow Management is the operational implementation of a process. It focuses on the *how*: coordinating and automating the sequence of tasks within a defined process. A workflow is a practical application of a BPM strategy. For teams looking for powerful automation without the overhead of traditional BPMN tools, exploring [Camunda alternatives](/resources/infrastructure/camunda-alternatives) can be a valuable step.
+Workflow Management is the operational implementation of a process. It focuses on the *how*: coordinating and automating the sequence of tasks within a defined process. A workflow is a practical application of a BPM strategy. For teams looking for powerful automation without the overhead of traditional [BPMN](/resources/business/bpmn) tools, exploring [Camunda alternatives](/resources/infrastructure/camunda-alternatives) can be a valuable step.
 
 ### Overlaps and Synergies
 
@@ -161,7 +161,7 @@ tasks:
 
 ### Unifying Diverse Systems with a Rich Plugin Ecosystem
 
-A key challenge in business automation is connecting different tools. Kestra provides over 1,700 plugins to integrate with databases, cloud services, messaging systems, and business applications like [Microsoft Dynamics 365](/plugins/plugin-microsoft365/microsoft-dynamics-365-business-central) or even other automation tools like [n8n](/plugins/plugin-n8n/io.kestra.plugin.n8n.triggerworkflow). This rich ecosystem allows you to build end-to-end workflows that orchestrate your entire tech stack from a single control plane.
+A key challenge in business automation is connecting different tools. Kestra provides {totalPlugins}+ plugins to integrate with databases, cloud services, messaging systems, and business applications like [Microsoft Dynamics 365](/plugins/plugin-microsoft365/microsoft-dynamics-365-business-central) or even other automation tools like [n8n](/plugins/plugin-n8n/io.kestra.plugin.n8n.triggerworkflow). This rich ecosystem allows you to build end-to-end workflows that orchestrate your entire tech stack from a single control plane.
 
 ### Building Resilient and Scalable Workflows
 

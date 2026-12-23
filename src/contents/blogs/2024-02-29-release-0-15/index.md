@@ -63,7 +63,7 @@ The scheduling system in Kestra has received a major upgrade, improving performa
 ### Backfills from the UI
 You can now trigger backfills directly **from the UI**, specifying the **start and end dates** for the period you want to cover. This **API-first** feature eliminates the need to edit source code to execute backfills, significantly simplifying the process without disrupting your deployment patterns. No more Terraform state conflicts due to backfill changes in the source code!
 
-Moreover, backfills are now more flexible — they can be paused or cancelled at any time. You can also add custom execution labels to your backfills, making it easier to track why a backfill process was started. For more details on this feature, check out the new [Backfill documentation](../../docs/06.concepts/08.backfill/index.md).
+Moreover, backfills are now more flexible — they can be paused or cancelled at any time. You can also add custom execution labels to your backfills, making it easier to track why a backfill process was started. For more details on this feature, check out the new [Backfill documentation](../../docs/05.workflow-components/07.triggers/01.schedule-trigger/index.md#using-backfill).
 
 <div class="video-container">
 <iframe src="https://www.youtube.com/embed/iVTrBdYGbew?si=3GFA0TOZPhOIKc-Q" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
@@ -296,8 +296,6 @@ We've also revamped the RBAC system, with improved handling of Superadmin access
 ![access_page](./access_page.png)
 
 The new **Service Accounts UI page** allows you to create and manage [service accounts](../../docs/07.enterprise/03.auth/service-accounts/index.md), and we've introduced API tokens valid for a specific period of time, allowing you to grant programmatic access to Kestra for Users and Service Accounts. This feature is particularly useful for CI/CD with GitHub Actions and Terraform, as well as for using the API token in API calls.
-
-![service_account_create](../../docs/07.enterprise/03.auth/service-accounts/service_account_create.png)
 
 ---
 

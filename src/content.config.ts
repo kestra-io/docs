@@ -44,6 +44,9 @@ export const collections = {
         schema: ({ image }) =>
             z.object({
                 title: z.string(),
+                // Override the <title>/og:title when the SEO title should differ
+                // from the on-page H1. Falls back to `title` when unset.
+                metaTitle: z.string().optional(),
                 description: z.string().optional(),
                 date: z.date(),
                 category: z.string(),
@@ -77,6 +80,16 @@ export const collections = {
                 // Override the canonical URL, e.g. for content syndicated from
                 // another site. Rendered in <head> by the layout.
                 canonical: z.string().optional(),
+                lang: z.string().optional(),
+                languages: z
+                    .array(
+                        z.object({
+                            code: z.string(),
+                            label: z.string(),
+                            href: z.string(),
+                        }),
+                    )
+                    .optional(),
             }),
     }),
     legal: defineCollection({
@@ -184,9 +197,11 @@ export const collections = {
         loader: file("src/contents/annonces/annonces.yml"),
         schema: z.object({
             id: z.number(),
-            text: z.string(),
+            tag: z.string().optional(),
+            linkText: z.string().optional(),
+            text: z.string().optional(),
+            tail: z.string().optional(),
             href: z.string(),
-            linkText: z.string(),
         }),
     }),
     redirects: defineCollection({
@@ -218,6 +233,8 @@ export const collections = {
                     "data",
                     "ai",
                     "business",
+                    "orchestration",
+                    "migration",
                     "whitepapers",
                 ]),
                 date: z.coerce.date().optional(),
@@ -225,6 +242,26 @@ export const collections = {
                 author: z.string().optional(),
                 image: image().optional(),
                 href: z.string().optional(),
+                sectionIds: z.boolean().optional(),
+                resourceCta: z.boolean().optional(),
+                // Emits `noindex, follow` and keeps the page out of the
+                // sitemap; the page stays reachable for readers and links.
+                noindex: z.boolean().optional(),
+                // Resource ids (folder names) shown under "Related resources",
+                // in order, instead of the latest pages with the same tag.
+                related: z.array(z.string()).max(3).optional(),
+                // Replaces Get Started in the injected CTA pair (Book a Demo
+                // stays secondary). Taglines fall back to the tag defaults.
+                resourceCtaOverride: z
+                    .object({
+                        href: z.string(),
+                        label: z.string(),
+                        tagline: z.string().optional(),
+                        taglineEnd: z.string().optional(),
+                        // `resource_<placement>_cta_<action>_click`
+                        action: z.string().default("guide"),
+                    })
+                    .optional(),
                 faq: z
                     .array(
                         z.object({
@@ -268,4 +305,3 @@ export const collections = {
             }),
     }),
 }
-

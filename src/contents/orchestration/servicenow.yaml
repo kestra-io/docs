@@ -4,6 +4,7 @@ description: "Read ServiceNow change requests, run the matching runbook, update 
 tool:
   name: "ServiceNow"
   pluginClass: "io.kestra.plugin.servicenow.Post"
+  category: "Business"
   color: "#62D84E"
 
 hero:
@@ -94,7 +95,7 @@ useCases:
           pluginClass: "io.kestra.plugin.servicenow.Get"
         - node: "calculate severity"
           label: "from CI impact"
-          pluginClass: "io.kestra.plugin.core.debug.Return"
+          pluginClass: "io.kestra.plugin.core.output.OutputValues"
         - node: "open incident"
           label: "servicenow.Post"
           pluginClass: "io.kestra.plugin.servicenow.Post"
@@ -182,23 +183,19 @@ quotes: []
 
 blueprints:
   title: "Blueprints for ServiceNow orchestration."
-  lead: "One blueprint per use case above. Copy the YAML, set your ServiceNow instance URL and credentials, point at your tables, ship it."
   items:
     - name: "Standard change request fires a runbook"
       blueprintId: "servicenow-change-request-runbook"
       title: "Ticket approved, flow runs, ticket updated, ticket closed"
       description: "Listens for ServiceNow Business Rule webhooks on change_request approval. Dispatches the matching subflow based on the template field. Updates the ticket through the work via servicenow.Update calls and closes with the execution URL."
-      href: "/blueprints?tags=Business"
     - name: "Flow failure opens an incident with CMDB-driven severity"
       blueprintId: "servicenow-incident-on-failure"
       title: "Production flow errors branch creates a ServiceNow incident"
       description: "On a production flow failure, looks up the affected application's owner and tier from cmdb_ci_appl, calculates severity from the tier, and opens an incident with the full context routed to the right assignment group."
-      href: "/blueprints?tags=Business"
     - name: "CMDB-driven patch wave"
       blueprintId: "servicenow-cmdb-patch-wave"
       title: "Change request approved, CMDB lookup, per-CI patch, ticket closed"
       description: "Listens for patch-category change requests, pulls every CI related to the application from cmdb_ci_appl_relationship, runs the per-host patching subflow per CI, updates the ticket with per-CI status, closes with a summary."
-      href: "/blueprints?tags=Business"
 comparison:
   title: "Kestra vs ServiceNow automation alternatives"
   subtitle: "Kestra wraps the ServiceNow Table API with first-class tasks for record Get, Post, Update, Delete. The competitors below are how teams typically wire ServiceNow tickets to operational flows today."
@@ -217,7 +214,7 @@ comparison:
         - "In-platform with paid orchestration packs"
         - "Custom polling code"
     - feature: "Run an arbitrary runbook against any infrastructure"
-      kestra: "✓ 1300+ plugin tasks, dispatched from a Subflow"
+      kestra: "✓ {totalPlugins}+ plugin tasks, dispatched from a Subflow"
       values:
         - "SN-native steps; external action via MID server only"
         - "Predefined orchestration content packs"
@@ -267,7 +264,7 @@ comparison:
 
 faq:
   - question: "Does Kestra replace ServiceNow Flow Designer or Orchestration?"
-    answer: "No. Flow Designer is excellent for in-platform automations (form to record, approval to update, integration to MID server). ServiceNow Orchestration is a paid add-on for content packs. Kestra is a general-purpose orchestrator that uses ServiceNow tickets as triggers and uses the ServiceNow Table API to read CMDB context and write back results. Use Flow Designer for SN-native flows. Use Kestra when the work spans outside SN and needs to chain with Terraform, dbt, Argo CD, Kubernetes, or any of 1400+ plugins."
+    answer: "No. Flow Designer is excellent for in-platform automations (form to record, approval to update, integration to MID server). ServiceNow Orchestration is a paid add-on for content packs. Kestra is a general-purpose orchestrator that uses ServiceNow tickets as triggers and uses the ServiceNow Table API to read CMDB context and write back results. Use Flow Designer for SN-native flows. Use Kestra when the work spans outside SN and needs to chain with Terraform, dbt, Argo CD, Kubernetes, or any of {totalPlugins}+ plugins."
   - question: "How does Kestra authenticate to ServiceNow?"
     answer: "Two options. Basic Auth: username and password (or a dedicated integration user with role itil or admin), passed as Kestra secrets. OAuth password grant: client ID, client secret, plus a username and password. Tokens go through Kestra's secrets backend and are decrypted per task. For high-security deployments, use a dedicated integration user with the minimum table-level ACLs (e.g. read on cmdb_ci_appl, write on change_request, write on incident)."
   - question: "Should I use webhooks or polling for ticket triggers?"
@@ -289,7 +286,7 @@ resources:
     - kind: "docs"
       title: "Ticket-driven orchestration with ServiceNow"
       description: "How to configure Business Rules, wire webhooks to Kestra triggers, and write runbooks that update tickets through the work."
-      href: "/docs/use-cases"
+      href: "/use-cases"
     - kind: "resource"
       title: "Chain ServiceNow with Terraform"
       description: "The common pattern: a change request approval fires a Terraform apply, the ticket gets the plan output, the ticket closes with the apply result."

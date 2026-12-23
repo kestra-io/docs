@@ -43,11 +43,11 @@ Furthermore, BPM tools enhance visibility and control over business operations. 
 
 ### Process Modeling and Design for Clarity
 
-The foundation of any BPM tool is its ability to model and visualize business processes. This is typically done through a graphical interface where users can map out tasks, decision points, and the flow of information. Many traditional tools use Business Process Model and Notation (BPMN) as a standard. A clear visual model serves as a common language for both business and technical stakeholders, ensuring everyone understands how the process works.
+The foundation of any BPM tool is its ability to model and visualize business processes. This is typically done through a graphical interface where users can map out tasks, decision points, and the flow of information. Many traditional tools use Business Process Model and Notation ([BPMN](/resources/business/bpmn)) as a standard. A clear visual model serves as a common language for both business and technical stakeholders, ensuring everyone understands how the process works.
 
 ### Workflow Automation and Orchestration Capabilities
 
-Once a process is designed, the BPM tool automates its execution. This involves routing tasks to the right people or systems, enforcing business rules, and managing deadlines. Effective [workflow management](/resources/infrastructure/workflow-management) capabilities ensure that processes run smoothly without manual intervention. This includes features like task scheduling, parallel execution, and event-driven triggers that can initiate workflows based on real-world events, such as a new customer signing up or an inventory level dropping. An [open-source workflow engine](/resources/infrastructure/open-source-workflow-engine) often provides the flexibility needed to integrate with a wide array of systems.
+Once a process is designed, the BPM tool automates its execution. This involves routing tasks to the right people or systems, enforcing business rules, and managing deadlines. Effective [workflow management](/resources/infrastructure/workflow-orchestration-tools) capabilities ensure that processes run smoothly without manual intervention. This includes features like task scheduling, parallel execution, and event-driven triggers that can initiate workflows based on real-world events, such as a new customer signing up or an inventory level dropping. An [open-source workflow engine](/resources/infrastructure/open-source-workflow-engine) often provides the flexibility needed to integrate with a wide array of systems.
 
 ### Business Rules Management for Dynamic Decisions
 
@@ -73,7 +73,7 @@ While traditional BPM suites offer powerful capabilities, many organizations fin
 
 Kestra is an open-source, event-driven orchestration platform that unifies data, AI, infrastructure, and business workflows under a single control plane. Instead of relying on visual designers or complex code, Kestra uses declarative YAML files to define workflows. This engineering-first approach brings the benefits of GitOps—versioning, code reviews, and CI/CD—to business process automation.
 
-With a language-agnostic architecture and over 1,700 plugins, Kestra can connect to virtually any system or API. It's designed for scalability and can handle both simple business approvals and complex, high-volume data processing. For instance, Crédit Agricole's IT arm (CAGIP) uses Kestra to manage infrastructure operations across more than 100 clusters, while JPMorgan Chase orchestrates cybersecurity analytics workflows processing billions of rows. Kestra also supports [human-in-the-loop approvals](/docs/use-cases/approval-processes), blending automated tasks with necessary manual oversight.
+With a language-agnostic architecture and {totalPlugins}+ plugins, Kestra can connect to virtually any system or API. It's designed for scalability and can handle both simple business approvals and complex, high-volume data processing. For instance, Crédit Agricole's IT arm (CAGIP) uses Kestra to manage infrastructure operations across more than 100 clusters, while JPMorgan Chase orchestrates cybersecurity analytics workflows processing billions of rows. Kestra also supports [human-in-the-loop approvals](/docs/workflow-components/approvals), blending automated tasks with necessary manual oversight.
 
 *   **Best for:** Platform, data, and AI engineering teams seeking a unified, code-driven orchestration platform that spans technical and business processes with robust governance.
 
@@ -95,7 +95,7 @@ Power Automate includes Robotic Process Automation (RPA) capabilities for automa
 
 ### 4. UiPath: The RPA and Hyperautomation Leader
 
-UiPath is a market leader in Robotic Process Automation (RPA) and positions itself as a platform for "hyperautomation"—combining RPA, AI, process mining, and BPM to automate end-to-end business processes. Its strength lies in its powerful software robots that can mimic human actions to interact with legacy systems that lack APIs.
+UiPath is a market leader in Robotic Process Automation (RPA) and positions itself as a platform for "hyperautomation"—combining RPA, AI, [process mining](/resources/business/process-mining), and BPM to automate end-to-end business processes. Its strength lies in its powerful software robots that can mimic human actions to interact with legacy systems that lack APIs.
 
 UiPath is a comprehensive, enterprise-grade platform well-suited for large organizations looking to automate repetitive, manual tasks at scale. The main trade-off is its complexity and cost, as it's a heavy-duty solution primarily focused on UI automation rather than backend or [infrastructure orchestration](/infra-automation).
 

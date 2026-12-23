@@ -20,7 +20,7 @@ faq:
 
 Argo Workflows has established itself as a robust, Kubernetes-native engine for orchestrating containerized tasks, particularly popular for CI/CD and ML pipelines. Its YAML-defined Custom Resource Definitions (CRDs) offer a powerful way to manage workflows directly within the Kubernetes control plane. However, for organizations seeking broader polyglot support, simplified operational overhead across diverse environments, or more explicit support for data, AI, and business process workflows, exploring alternatives becomes essential.
 
-The leading alternatives to Argo Workflows in 2026 include Kestra, Flyte, Prefect, Dagster, and Temporal—each suited to different workloads such as general-purpose orchestration, ML pipelines, and application-level durability. This article will help you navigate these options, providing a clear decision framework to select the best orchestrator for your [Kubernetes](https://kestra.io/resources/infrastructure/kubernetes) environment and beyond.
+The leading alternatives to Argo Workflows in 2026 include Kestra, [Flyte](/resources/ai/flyte-alternatives), Prefect, Dagster, and Temporal—each suited to different workloads such as general-purpose orchestration, ML pipelines, and application-level durability. This article will help you navigate these options, providing a clear decision framework to select the best orchestrator for your [Kubernetes](https://kestra.io/resources/infrastructure/kubernetes) environment and beyond.
 
 ## Understanding Argo Workflows and its Core Purpose
 
@@ -33,7 +33,7 @@ While powerful within its niche, Argo Workflows presents certain trade-offs that
 *   **Kubernetes-centric limitations:** Its tight coupling to Kubernetes is a double-edged sword. While ideal for K8s-native teams, it limits flexibility for hybrid environments or scenarios requiring orchestration on non-Kubernetes infrastructure.
 *   **Plugin ecosystem and polyglot support:** While any container can run in an Argo workflow, its native plugin ecosystem is less extensive than more general-purpose orchestrators. This often means more manual effort in creating custom containers for tasks like SQL queries, API calls, or scripts in various languages.
 *   **Operational complexity:** Managing Argo Workflows requires deep Kubernetes expertise. The setup, maintenance, and debugging of the engine itself can introduce significant operational overhead.
-*   **Scope beyond container orchestration:** Argo Workflows is built to orchestrate containers. For complex, cross-system workflows involving data, AI agents, or business processes that span multiple external systems, its model can feel less intuitive and lead to [complex orchestration problems](https://kestra.io/resources/infrastructure/orchestration-problems-complexity).
+*   **Scope beyond container orchestration:** Argo Workflows is built to orchestrate containers. For complex, cross-system workflows involving data, AI agents, or business processes that span multiple external systems, its model can feel less intuitive and lead to [complex orchestration problems](https://kestra.io/resources/orchestration).
 
 ## How We Evaluated These Alternatives
 
@@ -89,6 +89,3 @@ Selecting the ideal Argo Workflows alternative depends on your team's specific n
 *   **For small teams getting started:** Kestra's open-source edition provides a powerful yet accessible entry point with its YAML-first approach and comprehensive UI. Prefect also offers a developer-friendly experience for Python users.
 
 The landscape of orchestration tools is diverse. While Argo Workflows is a powerful tool for its niche, alternatives like Kestra offer broader or more specialized capabilities that may better fit your organization's needs. By evaluating your primary use cases—whether data, AI, infrastructure, or application workflows—you can select a platform that not only meets your current requirements but also scales with your future ambitions.
-
-Ready to explore a universal orchestration platform? [Get started with Kestra](https://kestra.io/get-started) to see how its declarative, polyglot approach can simplify your data, AI, and infrastructure workflows.
-

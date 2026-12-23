@@ -92,7 +92,7 @@ With the release of Kestra 0.17.0, we are also [introducing](https://github.com/
 
 ### Push Flows to Git
 
-The `PushFlows` task allows you to easily commit and push your saved flows to a Git repository. Check the [following documentation](../../docs/15.how-to-guides/pushflows/index.md) and the video demonstration below to learn more about how you can use this task to automate your Git workflow.
+The `PushFlows` task allows you to easily commit and push your saved flows to a Git repository. Check the [following documentation](/docs/version-control-cicd/git/push-to-git#push-flows) and the video demonstration below to learn more about how you can use this task to automate your Git workflow.
 
 <div class="video-container">
   <iframe src="https://www.youtube.com/embed/OPlNKQZFeho?si=ZvRQfLjnhjDYk1qN" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -487,11 +487,7 @@ Here is how it looks like on the Cluster Dashboard page:
 
 We've added a new feature that allows you to explicitly declare which namespaces are allowed to trigger flows and other resources for any given namespace.
 
-When you navigate to any Namespace and go to the `Edit` tab, you can explicitly configure which namespaces are allowed to access it. By default, all namespaces are allowed.
-
-![allowed-namespaces](../../docs/07.enterprise/02.governance/07.namespace-management/allowed-namespaces.png)
-
-However, you can restrict that access if you want only specific namespaces (or no namespace at all) to trigger its corresponding resources.
+When you navigate to any Namespace and go to the `Edit` tab, you can explicitly configure which namespaces are allowed to access it. By default, all namespaces are allowed. However, you can restrict that access if you want only specific namespaces (or no namespace at all) to trigger its corresponding resources.
 
 :::alert{type="info"}
 Check the [Allowed Namespaces](../../docs/07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) documentation for more details.

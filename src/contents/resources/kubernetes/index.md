@@ -33,7 +33,7 @@ Kubernetes is an open-source platform designed to automate the deployment, scali
 
 At its core, Kubernetes is a container orchestrator. It takes a collection of physical or virtual machines and turns them into a unified, powerful computing resource. Developers can then deploy their applications without needing to worry about the underlying individual machines. Kubernetes handles critical tasks like resource allocation, load balancing, self-healing (restarting failed containers), and scaling applications up or down based on demand.
 
-The platform operates on a declarative model. You define the desired state of your application—for example, "I want three instances of my web server running with this container image"—and Kubernetes works continuously to maintain that state. This approach aligns perfectly with modern [Infrastructure as Code (IaC)](/resources/infrastructure/what-is-infrastructure-as-code) and broader [infrastructure automation](/resources/infrastructure/automation) practices.
+The platform operates on a declarative model. You define the desired state of your application—for example, "I want three instances of my web server running with this container image"—and Kubernetes works continuously to maintain that state. This approach aligns perfectly with modern [Infrastructure as Code (IaC)](/resources/infrastructure/everything-as-code) and broader [infrastructure automation](/resources/infrastructure/automation) practices.
 
 ### The history and evolution of Kubernetes
 
@@ -87,7 +87,7 @@ Managing applications in Kubernetes is done declaratively. You create manifest f
 
 *   **Deployments and ReplicaSets**: A Deployment ensures that a specified number of pod "replicas" are running at any given time. A ReplicaSet, managed by the Deployment, is responsible for maintaining this stable set of replica Pods.
 *   **Scaling**: The Horizontal Pod Autoscaler (HPA) automatically scales the number of pods in a replication controller, deployment, or replica set based on observed CPU utilization or other custom metrics.
-*   **Stateful Applications**: For applications that require stable network identifiers and persistent storage, Kubernetes provides **StatefulSets**.
+*   **Stateful Applications**: For applications that require stable network identifiers and [persistent storage](/resources/data/persistent-database), Kubernetes provides **StatefulSets**.
 *   **Node-level workloads**: For tasks that need to run on every node in the cluster, such as log collectors or monitoring agents, **DaemonSets** are used.
 
 ## Kubernetes vs. other container technologies
@@ -110,7 +110,7 @@ Kubernetes is powerful, but its complexity means it's not always the right tool 
 
 *   **Single Host / Local Development**: For running a few containers on a single machine, Docker Compose is often a simpler and more efficient choice.
 *   **Simple Multi-Host Orchestration**: Docker Swarm offers a less complex alternative to Kubernetes for basic container orchestration across multiple hosts.
-*   **Serverless Containers**: For workloads where you don't want to manage the underlying cluster infrastructure, services like AWS Fargate, Google Cloud Run, or Azure Container Instances are excellent options. They allow you to run containers without provisioning or managing servers.
+*   **Serverless Containers**: For workloads where you don't want to manage the underlying cluster infrastructure, services like AWS [Fargate](/resources/infrastructure/ecs-vs-fargate), Google Cloud Run, or Azure Container Instances are excellent options. They allow you to run containers without provisioning or managing servers.
 
 The decision often comes down to scale and complexity. If you are managing a microservices architecture with dozens or hundreds of services that need to scale independently and communicate reliably, Kubernetes is the industry standard. For simpler applications, the overhead of managing a Kubernetes cluster might not be justified. Kestra's architecture reflects this flexibility, offering various [task runner types](/docs/task-runners/types) that can execute tasks on Docker, in local processes, or as Kubernetes pods.
 
@@ -156,7 +156,7 @@ Kestra simplifies Kubernetes operations by allowing you to define and manage com
 
 A key feature is the **[Kubernetes Task Runner](/docs/task-runners/types/kubernetes-task-runner)**, which allows any Kestra task—be it Python, SQL, or a shell script—to be executed as a dedicated Kubernetes pod. This provides ultimate isolation, resource management, and scalability for your workflows.
 
-Furthermore, the **[Kestra Kubernetes Operator](/docs/version-control-cicd/cicd/kubernetes-operator)** brings GitOps to your workflows. You can manage your Kestra flows, templates, and namespace files as Kubernetes Custom Resources, allowing you to version-control your entire orchestration layer alongside your application and infrastructure code.
+Furthermore, the **[Kestra Kubernetes Operator](/docs/version-control-cicd/cicd/terraform)** brings GitOps to your workflows. You can manage your Kestra flows, templates, and namespace files as Kubernetes Custom Resources, allowing you to version-control your entire orchestration layer alongside your application and infrastructure code.
 
 Here is a simple example of a Kestra flow that uses the `PodCreate` task from the [Kubernetes plugin](/plugins/plugin-kubernetes) to launch an Nginx pod:
 

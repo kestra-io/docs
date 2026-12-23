@@ -11,7 +11,7 @@ Handle errors with automatic retries and notifications.
 Failure is inevitable. Kestra offers automatic retries and error handling to help you build resilient workflows.
 
 <div class="video-container">
-  <iframe src="https://www.youtube.com/embed/1XzHGwkSrsI?si=r9NWv4e6Dk-VMXZ0" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <iframe src="https://www.youtube.com/embed/zfGI5whJ1UQ?si=mFhXTWYSIT6avPNO" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 </div>
 
 ## Handle errors with retries and alerts
@@ -47,7 +47,7 @@ errors:
 ```
 
 :::alert{type="info"}
-Note that we hide the Slack Webhook URL with a secret expression to not expose private endpoints or credentials. Follow our [Open-source Secrets guide](../../15.how-to-guides/secrets/index.md) or check out the [Enterprise Edition](../../oss-vs-paid/index.md) to incorporate your own external [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
+Note that we hide the Slack Webhook URL with a secret expression to not expose private endpoints or credentials. Follow our [Open-source Secrets guide](../../06.concepts/04.secret/index.md#secrets-in-open-source) or check out the [Enterprise Edition](../../07.enterprise/index.mdx) to incorporate your own external [Secrets Manager](../../07.enterprise/02.governance/secrets-manager/index.md).
 :::
 
 Taking our flow from earlier stages, we can add a Slack alert on an execution error like the following:
@@ -55,11 +55,6 @@ Taking our flow from earlier stages, we can add a Slack alert on an execution er
 ```yaml
 id: getting_started_category_check
 namespace: company.team
-
-triggers:
-  - id: every_monday_at_10_am
-    type: io.kestra.plugin.core.trigger.Schedule
-    cron: 0 10 * * 1
 
 inputs:
   - id: category
@@ -76,12 +71,12 @@ tasks:
 
   - id: check_products
     type: io.kestra.plugin.core.flow.If
-    condition: "{{ json(outputs.api.body).products | length > 0 }}"
+    condition: "{{ fromJson(outputs.api.body).products | length > 0 }}"
     then:
       - id: log_status
         type: io.kestra.plugin.core.log.Log
-        message: "Found {{ json(outputs.api.body).products | length }} products for category {{ inputs.category }}"
-      - id: transform
+        message: "Found {{ fromJson(outputs.api.body).products | length }} products for category {{ inputs.category }}"
+      - id: python
         type: io.kestra.plugin.scripts.python.Script
         containerImage: python:slim
         dependencies:
@@ -94,10 +89,10 @@ tasks:
           df = pl.from_dicts(data)
           df.glimpse()
           df.select(["title", "brand", "price", "rating"]).write_csv("products.csv")
-      - id: sql_query
+      - id: sqlQuery
         type: io.kestra.plugin.jdbc.duckdb.Queries
         inputFiles:
-          in.csv: "{{ outputs.transform.outputFiles['products.csv'] }}"
+          in.csv: "{{ outputs.python.outputFiles['products.csv'] }}"
         sql: |
           SELECT brand, round(avg(price), 2) AS avg_price, count(*) AS cnt
           FROM read_csv_auto('{{ workingDir }}/in.csv', header=True)
@@ -114,6 +109,11 @@ errors:
     type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
     url: "{{ secret('SLACK_WEBHOOK') }}"
     messageText: "Failure alert for flow {{ flow.namespace }}.{{ flow.id }} with ID {{ execution.id }}"
+
+triggers:
+  - id: every_monday_at_10_am
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: 0 10 * * 1
 ```
 
 Now if there is an error, say our API endpoint is unreachable, we'll get a Slack alert notifying a team to investigate. For more, check the [error handling](../../05.workflow-components/11.errors/index.md) page.
@@ -141,14 +141,9 @@ tasks:
 triggers:
   - id: listen
     type: io.kestra.plugin.core.trigger.Flow
-    conditions:
-      - type: io.kestra.plugin.core.condition.ExecutionStatus
-        in:
-          - FAILED
-          - WARNING
-      - type: io.kestra.plugin.core.condition.ExecutionNamespace
-        namespace: company.team
-        prefix: true
+    dependsOn:
+      - states: [FAILED, WARNING]
+        when: "{{ flow.namespace | startsWith('company.team') }}"
 ```
 
 Adding this flow ensures you receive a Slack alert for any flow failure in the `company.team` namespace.
@@ -169,7 +164,7 @@ The following types of retries are currently supported:
 - **Exponential**: The task will also be retried every X seconds/minutes/hours/days but with an exponential backoff (i.e., an exponential time interval in between each retry attempt.)
 - **Random**: The task will be retried every X seconds/minutes/hours/days with a random delay (i.e., a random time interval in between each retry attempt.)
 
-In this example, the task is retried up to 5 times within a total duration of 1 minute, with a constant 2-second interval between attempts.
+In this example, the task runs up to 5 times total (1 initial attempt + up to 4 retries) within a total duration of 1 minute, with a constant 2-second interval between attempts. `maxAttempts` counts the initial run, so `maxAttempts: 1` means no retry and `maxAttempts: 2` means one retry.
 
 ```yaml
 id: retries
@@ -191,13 +186,13 @@ tasks:
 
 errors:
   - id: will_never_run
-    type: io.kestra.plugin.core.debug.Return
-    format: This will never be executed as retries will fix the issue
+    type: io.kestra.plugin.core.log.Log
+    message: "This will never be executed as retries will fix the issue."
 ```
 
 ### Adding a retry configuration to our tutorial workflow
 
-Returning to the first iteration of our flow from the [Fundamentals](../01.fundamentals/index.md) section. We can add a retry configuration to the `api` task. API calls are prone to transient errors, so we will retry that task up to 10 times, for at most 1 hour of total duration, every 10 seconds (i.e., with a constant interval of 10 seconds in between retry attempts).
+Returning to the first iteration of our flow from the [Fundamentals](../01.fundamentals/index.md) section. We can add a retry configuration to the `api` task. API calls are prone to transient errors, so we will run that task up to 10 times total (1 initial attempt + up to 9 retries), for at most 1 hour of total duration, with a constant 20-second interval between attempts.
 
 ```yaml
 id: retry_request
@@ -242,11 +237,11 @@ tasks:
 
   - id: check_products
     type: io.kestra.plugin.core.flow.If
-    condition: "{{ json(outputs.api.body).products | length > 0 }}"
+    condition: "{{ fromJson(outputs.api.body).products | length > 0 }}"
     then:
       - id: log_status
         type: io.kestra.plugin.core.log.Log
-        message: "Found {{ json(outputs.api.body).products | length }} products for category {{ inputs.category }}"
+        message: "Found {{ fromJson(outputs.api.body).products | length }} products for category {{ inputs.category }}"
       - id: python
         type: io.kestra.plugin.scripts.python.Script
         containerImage: python:slim
@@ -296,6 +291,7 @@ Next, you can dive into:
 - [Architecture](../../08.architecture/index.mdx)
 - [Workflow Components](../../05.workflow-components/index.mdx)
 - [Key concepts](../../06.concepts/index.mdx)
-- [Plugins](/plugins) to integrate with external systems
+- [Plugins](/plugins) to integrate with external systems.
 - [Deployments](../../10.administrator-guide/index.mdx) to deploy Kestra to production.
 - [Scripts](../../16.scripts/index.mdx)
+- [Kestra Academy](https://academy.kestra.io) for guided courses and certifications.

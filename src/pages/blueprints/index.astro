@@ -13,7 +13,11 @@ import TokenSearch from "~/components/blueprints/TokenSearch.vue"
 import { visibleTags } from "~/utils/blueprints/visibleTags"
 import { splitTagsByAxis, PATTERN_TAGS } from "~/utils/blueprints/useCaseTags"
 import { categoryTileMetaFor } from "~/utils/blueprints/categoryMeta"
-import { fetchTotalBlueprintsCount } from "~/utils/blueprints/blueprintCount"
+import {
+    loadTotalBlueprintsCount,
+    formatBlueprintCount,
+    BLUEPRINT_COUNT_FLOOR,
+} from "~/utils/blueprints/blueprintCount"
 import { fetchFullCatalog } from "~/utils/blueprints/catalog"
 import {
     blueprintHasSubtag,
@@ -74,6 +78,8 @@ const tags = await $fetchApiCached<BlueprintTag[]>(
 )
 const { categoryTags, patternTags } = splitTagsByAxis(visibleTags(tags))
 
+const formatNumber = new Intl.NumberFormat("en-US").format
+
 async function fetchTagCount(tagId?: string): Promise<number> {
     if (!tagId) return 0
     return $fetchApiCached<{ total: number }>(
@@ -96,7 +102,11 @@ const [
     fetchBlueprintsByIds(POPULAR_IDS),
     fetchBlueprintsByIds(FEATURED_IDS),
     fetchFullCatalog(),
-    fetchTotalBlueprintsCount(),
+    // Per-request page: fetched fresh, not through the build-time memo, and it
+    // degrades like the rest of the page instead of 500ing on an API failure.
+    loadTotalBlueprintsCount().catch(() =>
+        formatBlueprintCount(BLUEPRINT_COUNT_FLOOR),
+    ),
     Promise.all(categoryTags.map((tag) => fetchTagCount(tag.id))),
     Promise.all(patternTags.map((tag) => fetchTagCount(tag.id))),
 ])
@@ -258,12 +268,21 @@ const categoryList =
 
 const ITEMS = blueprintFaqItems(categoryList)
 
-const title = "Blueprints: Ready-to-Use Workflow Templates"
+const currentPage = /^\d+$/.test(String(page))
+    ? Math.max(1, Number(page))
+    : 1
+
+const baseTitle = "Blueprints: Ready-to-Use Workflow Templates"
+const title =
+    hasActiveFilters && currentPage > 1
+        ? `Blueprints - Page ${currentPage}`
+        : baseTitle
+
 const description =
     "Browse Kestra's library of ready-to-use workflow templates for data pipelines, AI, infrastructure, and business automation. Copy the YAML and run in minutes."
 ---
 
-<Layout {title} {description}>
+<Layout {title} {description} canonical="/blueprints">
     <section class="bp-hero">
         <div class="container-xxl">
             <div class="hero-card">
@@ -464,7 +483,7 @@ const description =
                                         <p class="tile-blurb">{meta.blurb}</p>
                                     )}
                                     <span class="tile-count">
-                                        {categoryCounts[i]}+ blueprints
+                                        {formatNumber(categoryCounts[i])}+ blueprints
                                     </span>
                                 </a>
                             )
@@ -505,7 +524,7 @@ const description =
                                             {pattern.description}
                                         </p>
                                         <span class="tile-count">
-                                            {patternCounts[i]}+ blueprints
+                                            {formatNumber(patternCounts[i])}+ blueprints
                                         </span>
                                     </a>
                                 )
@@ -588,7 +607,7 @@ const description =
                 {total}
                 {blueprints}
                 sortBy={sort}
-                currentPage={Number(page)}
+                currentPage={currentPage}
                 itemsPerPage={Number(size)}
                 currentUrl={Astro.request.url}
                 {tagsSelected}

@@ -65,6 +65,7 @@ A result of 50% means that for every dollar invested, you gained back your dolla
     *   **Direct Savings:** Calculate the hours of manual labor saved and multiply by the fully-loaded employee cost. Quantify the financial impact of reduced errors.
     *   **Indirect Gains:** Estimate the value of faster delivery, improved quality (e.g., fewer customer support tickets), and increased capacity. This may involve making reasonable assumptions based on business data.
 4.  **Calculate the ROI:** Plug your quantified costs and benefits into the formula to determine your ROI over a chosen timeframe, typically 12, 24, or 36 months.
+4.  **Present the Case:** Numbers alone rarely secure a budget; they have to be framed against strategic priorities and risk. See [building the business case for automation](/resources/business/business-case-for-automation) for that framing.
 
 ### Key Metrics for Measuring Success
 
@@ -148,7 +149,7 @@ Kestra workflows are defined in simple, declarative YAML. This "infrastructure a
 
 ### Boosting Efficiency Across Data, AI, and Infrastructure Workflows
 
-Kestra acts as a universal control plane, connecting disparate tools and teams. Instead of writing brittle glue code, you can use over 1,700 plugins to orchestrate everything from data pipelines to infrastructure provisioning and AI model deployments. This language-agnostic approach allows you to run [business logic in Python](/blogs/2024-03-27-python-business-logic) alongside shell scripts, SQL queries, and containerized applications, all within a single workflow.
+Kestra acts as a universal control plane, connecting disparate tools and teams. Instead of writing brittle glue code, you can use {totalPlugins}+ plugins to orchestrate everything from data pipelines to infrastructure provisioning and AI model deployments. This language-agnostic approach allows you to run [business logic in Python](/blogs/2024-03-27-python-business-logic) alongside shell scripts, SQL queries, and containerized applications, all within a single workflow.
 
 ```yaml
 id: monthly_finance_report

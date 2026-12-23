@@ -23,9 +23,13 @@ interface Blueprint {
 interface Window {
     dataLayer: Array<any>
     astroClientConfig: { slug: string }
-    $bootstrap: { Modal: any; Collapse: any; Tooltip: any }
     __hsUserToken: string
     _hsq: Array<any>
+}
+
+interface Navigator {
+    // Global Privacy Control (not in lib.dom.d.ts) — CPRA opt-out signal.
+    globalPrivacyControl?: boolean
 }
 
 interface Story {
@@ -81,10 +85,7 @@ interface PluginInformation {
     href?: string
 }
 
-type KVNamespace = import("@cloudflare/workers-types").KVNamespace
-type ENV = {
-    ICON_CACHE: KVNamespace
-}
+type ENV = Record<string, never>
 
 type Runtime = import("@astrojs/cloudflare").Runtime<ENV>
 
