@@ -7,7 +7,7 @@ description: Walk through a complete Kestra 1.3 to 2.0 migration using kestra-mi
 
 import CodeTabs from "~/components/common/CodeTabs.vue"
 
-This tutorial walks through a complete migration from Kestra 1.3 to 2.0. Every command and output shown here was captured from a real 1.3.5 → 2.0.0 run against a Kestra OSS instance backed by PostgreSQL.
+This tutorial walks through a complete migration from Kestra 1.3 to 2.0. The commands and outputs come from a 1.3.5 → 2.0.0 run against a Kestra OSS instance backed by PostgreSQL. Some log lines are shortened, and later 2.0.x patches add database migrations that are not shown.
 
 :::alert{type="info"}
 This tutorial covers **Kestra OSS running in standalone mode** (`server standalone`) on Docker Compose with a PostgreSQL backend. The flow migration steps apply equally to distributed and Helm deployments, but the server upgrade procedure differs. Enterprise Edition users must also run database migrations manually before starting the server; EE-specific steps are called out where they differ.
@@ -33,7 +33,7 @@ This tutorial follows seven steps: [export your flows](#step-1--export-your-flow
 
 - The latest `kestra-migrate` release on your `PATH`. New rules ship continuously, and an older binary skips them without an error. Each run prints a reminder on stderr when a newer release exists; set `KESTRA_MIGRATE_NO_UPDATE_CHECK=1` to turn the check off in CI.
 - A backup of your Kestra PostgreSQL or H2 database
-- `kestractl` v2 if you are on Enterprise Edition
+- The latest `kestractl` release
 
 ## Step 1 — Export your flows
 
@@ -41,7 +41,7 @@ Export your flows from the 1.3 instance before making any changes to it.
 
 <CodeTabs client:load storageKey="kestra-cli-preference" tabs={[
   { label: "kestractl", code: "kestractl flows export --namespace company.team --output-file company-team-flows.zip\nunzip company-team-flows.zip -d ./flows/" },
-  { label: "curl", code: 'curl -u "admin@kestra.io:yourpassword" \\\n  "http://localhost:8080/api/v1/flows/export/by-namespace?namespace=company.team" \\\n  -o company-team-flows.zip\n\nunzip company-team-flows.zip -d ./flows/' }
+  { label: "curl", code: 'curl -g -u "admin@kestra.io:yourpassword" \\\n  "http://localhost:8080/api/v1/flows/export/by-query?filters[namespace][EQUALS]=company.team" \\\n  -o company-team-flows.zip\n\nunzip company-team-flows.zip -d ./flows/' }
 ]} />
 
 Repeat for each namespace you want to migrate.
@@ -508,18 +508,7 @@ Expression changes:
 | `{{ taskrun.key }}` | `{{ item.key }}` |
 | `{{ outputs.loopTask \| length }}` | `{{ outputs.loopTask.iterationCount }}` |
 
-The last row requires two additional changes on the `Loop` task itself — without them `outputs.loopTask` is empty on 2.0:
-
-```yaml
-- id: deploy
-  type: io.kestra.plugin.core.flow.Loop
-  values: '["dev", "staging", "production"]'
-  fetchType: FETCH        # collect iteration outputs
-  outputs:
-    - iterationCount      # declare what you'll consume downstream
-  tasks:
-    - ...
-```
+`iterationCount` is always available on the `Loop` task's outputs, without declaring `outputs` or setting `fetchType`.
 
 **`ForEachItem` → `Split` + `Loop` + `Subflow`**
 
@@ -709,10 +698,9 @@ Update `docker-compose.yml`:
 # Image
 image: kestra/kestra:v2.0.0-slim
 
-# Auth config key changed from camelCase to kebab-case in 2.0
 kestra:
   server:
-    basic-auth:          # was: basicAuth
+    basic-auth:
       enabled: true
       username: admin@kestra.io
       password: "Kestra123!"
@@ -784,10 +772,8 @@ The plugin auto-install migration (`2.0.11`) is the slowest: it downloads plugin
 The plugin auto-install migration (`2.0.11`) detects `io.kestra.plugin.core.flow.ForEach` and `io.kestra.plugin.core.flow.ForEachItem` as "missing types" and attempts to install plugins for them. They are removed types, not missing plugins. The install attempt will fail silently for these, and the scheduler will emit WARN lines for any flow that references them:
 
 ```
-WARN  FlowListeners  Can't parse flow company.migration/deploy-environments with errors
-      'InvalidTypeConstraintViolationException: Invalid type: io.kestra.plugin.core.flow.ForEach'
-WARN  FlowListeners  Can't parse flow company.migration/process-report with errors
-      'InvalidTypeConstraintViolationException: Invalid type: io.kestra.plugin.core.flow.ForEachItem'
+WARN  TriggerFlowParser  Can't parse flow on tenant main, namespace 'company.migration', flow 'deploy-environments' with errors '...'
+WARN  TriggerFlowParser  Can't parse flow on tenant main, namespace 'company.migration', flow 'process-report' with errors '...'
 ```
 
 These flows need to be rewritten before they can run on 2.0.
@@ -810,7 +796,7 @@ In Docker Compose, run migrations as a one-time service before starting the main
 ```yaml
 services:
   kestra-migrate:
-    image: kestra/kestra-ee:v2.0.0
+    image: registry.kestra.io/docker/kestra-ee:v2.0.0
     command: migrate run
     environment:
       KESTRA_CONFIGURATION: |
@@ -820,7 +806,7 @@ services:
         condition: service_healthy
 
   kestra:
-    image: kestra/kestra-ee:v2.0.0
+    image: registry.kestra.io/docker/kestra-ee:v2.0.0
     depends_on:
       kestra-migrate:
         condition: service_completed_successfully
@@ -864,10 +850,7 @@ All eight flows are present. The next step is to verify which ones actually exec
 kestractl executions run company.migration deploy-environments
 ```
 
-```
-HTTP/1.1 500 Internal Server Error
-{"message":"Flow company.migration/deploy-environments failed to parse: Invalid type: io.kestra.plugin.core.flow.ForEach"}
-```
+The request fails with an HTTP 500 error whose message starts with `Requested Flow is not valid. Error:`, followed by the parse error for the removed `ForEach` type.
 
 The flow exists in the database, but the 2.0 scheduler cannot parse it. The API also returns an empty task list for these flows:
 
@@ -889,7 +872,7 @@ The `fetch-api-data` flow executes without error:
 
 <CodeTabs client:load storageKey="kestra-cli-preference" tabs={[
   { label: "kestractl", code: "kestractl executions run company.migration fetch-api-data" },
-  { label: "curl", code: 'curl -s -X POST \\\n  -u "admin@kestra.io:Kestra123!" \\\n  -H "Content-Type: application/json" \\\n  -d \'{}\' \\\n  "http://localhost:8080/api/v1/executions/company.migration/fetch-api-data" \\\n  | jq \'{id: .id, state: .state.current}\'' }
+  { label: "curl", code: 'curl -s -X POST \\\n  -u "admin@kestra.io:Kestra123!" \\\n  "http://localhost:8080/api/v1/executions/company.migration/fetch-api-data" \\\n  | jq \'{id: .id, state: .state.current}\'' }
 ]} />
 
 ```json
@@ -915,7 +898,7 @@ The `pluginDefaults` field is not present in the 2.0 server's representation of 
 For flows that exist only as local YAML files (not yet uploaded to the 2.0 instance), import them from the `v2-flows/` directory after completing all manual fixes:
 
 <CodeTabs client:load storageKey="kestra-cli-preference" tabs={[
-  { label: "kestractl", code: "kestractl flows deploy ./v2-flows/ --namespace company.team --override" },
+  { label: "kestractl", code: "kestractl flows deploy ./v2-flows/ --override" },
   { label: "curl", code: 'zip -r v2-flows.zip ./v2-flows/\ncurl -u "admin@kestra.io:yourpassword" \\\n  -X POST "http://localhost:8080/api/v1/flows/import" \\\n  -F "fileUpload=@v2-flows.zip"' }
 ]} />
 
@@ -926,9 +909,8 @@ Some 2.0 changes parse without error and only surface at runtime. Run through th
 - [ ] **`fs.local.Delete` directory deletions** — confirm subdirectories are still removed where expected (`recursive: true` required; the default flipped to `false`). `kestra-migrate` adds it to tasks that do not set `recursive`, but flows deployed without the tool keep the new default.
 - [ ] **ION output reads** — confirm expressions that read ION-producing task outputs produce correct values (`fromIon()` wrapping required)
 - [ ] **Flow triggers — deploy disabled first** — import any migrated Flow triggers with `disabled: true` set on the trigger before enabling them. A known issue in early 2.0 builds caused migrated Flow triggers to fire on every flow in the namespace rather than only the listed `dependsOn` flows. Enable each trigger only after the gating probe below passes.
-- [ ] **Flow triggers with `PAUSED` upstream states** — confirm any migrated Flow triggers that relied on `PAUSED` in the default states list now declare `states: [SUCCESS, WARNING, PAUSED]` explicitly (the default lost `PAUSED` in 2.0)
 - [ ] **`dependsOn` gating probe** — enable one trigger at a time and confirm: triggering one upstream flow does not fire it; triggering all upstreams inside the window fires exactly once; triggering an unrelated flow in the namespace does not fire it
-- [ ] **Multi-entry `dependsOn` output access** — confirm consumers read `trigger.outputs.<flowId>.<key>` (scoped shape) rather than the unscoped `trigger.outputs.<key>` shorthand, which applies only to single-entry `dependsOn`
+- [ ] **Multi-entry `dependsOn` output access** — the unscoped `trigger.outputs.<key>` holds only the last upstream execution's outputs; from 2.0.4, read each upstream flow's outputs with `trigger.outputs['<namespace>']['<flowId>'].<key>`
 - [ ] **EE: `IMPERSONATE` permission** — re-grant the `USER: IMPERSONATE` permission to any roles that previously held `IMPERSONATE`; it was dropped in 2.0 and must be granted manually under the new action model
 
 ## Step 7 — Verify and complete
@@ -971,7 +953,7 @@ No output means all flows loaded cleanly.
 
 **Review RBAC** if you use Enterprise Edition. The [RBAC action model](../rbac-action-model/index.md) changed from CRUD to resource+action in 2.0.
 
-**Create the Instance Owner account (EE):**
+**Instance Owners (EE):** existing Superadmins become Instance Owners during the database migration. To create another one:
 
 ```bash
 kestra auths users create \
@@ -1009,13 +991,10 @@ when: >
 See [Trigger conditions redesign](../trigger-conditions-redesign/index.md) for the complete `when` expression reference.
 
 **A Flow trigger used `windowAdvance`**
-`windowAdvance` is removed in 2.0 with no direct equivalent. If your trigger relied on it, discuss the intended behavior with your team and either remodel it using the available `window` options (`every`, `lookback`, `from`/`to`, `deadline`) or disable the trigger until a replacement strategy is confirmed.
-
-**Login fails after upgrading to 2.0**
-The `basicAuth:` config key changed to `basic-auth:` (kebab-case) in 2.0. Update your `KESTRA_CONFIGURATION` or `application.yaml` before starting the 2.0 server.
+`windowAdvance` becomes `window.offset`, next to `window.every`. See [Trigger conditions redesign](../trigger-conditions-redesign/index.md).
 
 **EE server refuses to start after upgrade**
-If you see `Pending migrations exist, server startup blocked`, run `kestra migrate run` before starting the server. See [Database migrations](../database-migrations/index.md).
+If you see `Kestra cannot start: one or more database schema migrations are needed first`, run `kestra migrate run` before starting the server. See [Database migrations](../database-migrations/index.md).
 
 **`pluginDefaults` flows execute but behavior changed**
 If a flow ran correctly on 1.3 but produces different results on 2.0, check whether it used `pluginDefaults`. The 2.0 server drops the block and the flow editor shows a `1 Error(s)` badge, but DB-migrated flows can still execute without the defaults applied. Verify with the API: `GET /api/v1/flows/{namespace}/{id}`. If `pluginDefaults` is absent from the response, inline the values on each task (OSS) or migrate to a namespace Policy (EE).
