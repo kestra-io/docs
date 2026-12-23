@@ -27,7 +27,9 @@ const { id, title, lead, stages, foot } = Astro.props
             {stages.map((stage, idx) => (
                 <li style={`--i: ${idx}`}>
                     <p class="label">
-                        <span class="step">{String(idx + 1).padStart(2, "0")}</span>
+                        <span class="step">
+                            {String(idx + 1).padStart(2, "0")}
+                        </span>
                         {stage.label}
                     </p>
                     <ul>
@@ -121,8 +123,8 @@ const { id, title, lead, stages, foot } = Astro.props
             }
 
             .arrow {
-                animation: stage-arrow var(--cycle)
-                    calc(var(--at) + 0.9s) infinite;
+                animation: stage-arrow var(--cycle) calc(var(--at) + 0.9s)
+                    infinite;
             }
         }
 
@@ -245,7 +247,11 @@ const { id, title, lead, stages, foot } = Astro.props
 
         5%,
         18% {
-            background: color-mix(in srgb, var(--ks-content-link) 4%, transparent);
+            background: color-mix(
+                in srgb,
+                var(--ks-content-link) 4%,
+                transparent
+            );
         }
     }
 
@@ -271,7 +277,11 @@ const { id, title, lead, stages, foot } = Astro.props
         0%,
         24%,
         100% {
-            background: color-mix(in srgb, var(--ks-content-link) 12%, transparent);
+            background: color-mix(
+                in srgb,
+                var(--ks-content-link) 12%,
+                transparent
+            );
             color: var(--ks-content-link);
         }
 
@@ -292,7 +302,11 @@ const { id, title, lead, stages, foot } = Astro.props
 
         6%,
         18% {
-            border-color: color-mix(in srgb, var(--ks-content-link) 45%, var(--ks-border-primary));
+            border-color: color-mix(
+                in srgb,
+                var(--ks-content-link) 45%,
+                var(--ks-border-primary)
+            );
             color: var(--ks-content-primary);
         }
     }
