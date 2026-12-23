@@ -117,7 +117,7 @@ The best tool depends on the specific need. PowerShell remains the top choice fo
 ### Automating user and group management in AD
 To maintain a clean and secure Active Directory, implement best practices such as:
 - **Role-Based Access Control (RBAC)**: Automate the assignment of users to groups based on their job title or department. This ensures the principle of least privilege is consistently applied.
-- **Regular Audits**: Schedule automated scripts to report on inactive accounts, empty groups, and overly permissive access, flagging them for review.
+- **Regular Audits**: [Schedule PowerShell scripts](/resources/infrastructure/powershell-task-scheduler) to report on inactive accounts, empty groups, and overly permissive access, flagging them for review.
 
 ### Connecting to an Active Directory server
 Automation tools and scripts typically connect to Active Directory using the Lightweight Directory Access Protocol (LDAP). Secure connections should be established using LDAPS (LDAP over SSL/TLS) to encrypt communication between the client and the domain controller. Authentication requires a service account with the appropriate permissions to perform the intended actions. Kestra's [LDAP plugin](https://kestra.io/plugins/plugin-ldap) allows you to query and modify directory entries as part of a workflow, and you can configure [LDAP authentication in Kestra Enterprise](https://kestra.io/docs/enterprise/auth/sso/ldap) for user access.
