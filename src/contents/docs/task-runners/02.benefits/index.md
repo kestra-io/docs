@@ -44,11 +44,11 @@ Set the `taskRunner` property directly on each task. Switching environments mean
     namespace: company.team
     pullPolicy: ALWAYS
     config:
-      username: "{{ secret(‘K8S_USERNAME’) }}"
-      masterUrl: "{{ secret(‘K8S_MASTER_URL’) }}"
-      caCert: "{{ secret(‘K8S_CA_CERT’) }}"
-      clientCert: "{{ secret(‘K8S_CLIENT_CERT’) }}"
-      clientKey: "{{ secret(‘K8S_CLIENT_KEY’) }}"
+      username: "{{ secret('K8S_USERNAME') }}"
+      masterUrl: "{{ secret('K8S_MASTER_URL') }}"
+      caCert: "{{ secret('K8S_CA_CERT') }}"
+      clientCert: "{{ secret('K8S_CLIENT_CERT') }}"
+      clientKey: "{{ secret('K8S_CLIENT_KEY') }}"
     resources:
       request:
         cpu: "500m"
