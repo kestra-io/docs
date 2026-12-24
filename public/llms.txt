@@ -73,6 +73,8 @@ Use this section to find the right `type` for a task, understand its properties,
 - [Plugin marketplace](https://kestra.io/plugins): Search all available task, trigger, condition, and storage plugins with full property documentation — the definitive reference for any plugin type
 - [Core plugins](https://kestra.io/plugins/core): Built-in tasks — `Log`, `Return`, `OutputValues`, `Loop`, `Http.Request`, `Http.Download`, `Subflow`, and more
 - [Script tasks](https://kestra.io/docs/scripts.md): Run Python, Shell, Node.js, R, Julia, Ruby, Perl, and PowerShell inline or from files inside a flow
+- [Incident Response](https://kestra.io/docs/incident-response.md): Monitoring triggers, paging, and ticketing plugins with Cases: respond to alerts, page on flow failures, contain the blast radius with Assets, and fail early
+- [Security Automation](https://kestra.io/docs/security-automation.md): Security plugins by job (detection and response, application security, network security, policy, SIEM), with alert-triggered flows, approval before containment, and scan gates
 - [Task runners](https://kestra.io/docs/task-runners.md): Execute script tasks on remote compute — Docker, Kubernetes, AWS Batch, AWS EC2, Azure Batch, Azure VM, Google Batch, or Google Cloud Run — instead of the local worker
 
 ## Integrations: orchestrate your tools
@@ -155,8 +157,10 @@ Use this section to find working code for a specific tool or integration, unders
 
 Use this section when interacting with Kestra programmatically — deploying flows, triggering executions, querying results, or managing resources as code.
 
-- [REST API reference — OSS](https://kestra.io/docs/api-reference/open-source.md): All endpoints for flows, executions, logs, triggers, namespaces, storage, and more
-- [REST API reference — Enterprise](https://kestra.io/docs/api-reference/enterprise.md): Additional endpoints for tenants, users, roles, audit logs, and worker groups
+- [REST API reference — OSS](https://kestra.io/docs/api-reference/open-source.md): Every endpoint for flows, executions, logs, triggers, namespaces, storage, and more, listed by method and path, with a one-line summary where the spec provides one
+- [REST API reference — Enterprise](https://kestra.io/docs/api-reference/enterprise.md): Every Enterprise and Cloud endpoint, including tenants, users, roles, audit logs, and worker groups, listed by method and path, with a one-line summary where the spec provides one
+- [OpenAPI specification — OSS](https://kestra.io/kestra.yml): Full request and response schemas for the Open Source API
+- [OpenAPI specification — Enterprise](https://kestra.io/kestra-ee.yml): Full request and response schemas for the Enterprise and Cloud API
 - [kestractl CLI](https://kestra.io/docs/kestra-cli/kestractl.md): CLI for flow deployment, execution management, and namespace operations
 - [Terraform provider](https://kestra.io/docs/terraform.md): Manage flows, namespaces, users, roles, and secrets as code using the official Kestra Terraform provider
 - [Kestra SDK](https://kestra.io/docs/api-reference/kestra-sdk.md): Java, Python, and Node.js API clients
@@ -288,13 +292,13 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Kestra Asset Best Practices: IDs, Metadata, and Namespaces](https://kestra.io/docs/best-practices/assets.md): How to choose stable asset IDs that match plugin-emitted IDs, a shared metadata vocabulary, namespaced vs Global assets, failure behavior, trigger design, and catalog cleanup
 - [Business Unit Separation in Kestra Enterprise](https://kestra.io/docs/best-practices/business-unit-separation.md)
 - [Choosing Where to Store Sensitive and Shared Values](https://kestra.io/docs/best-practices/credentials-vs-secrets-vs-kv-store.md)
+- [Develop with Kestra: Dev Instances, Tenants, and Tools](https://kestra.io/docs/best-practices/develop-with-kestra.md)
 - [Expressions with Namespace Files in Kestra](https://kestra.io/docs/best-practices/expressions-with-namespace-files.md)
 - [Choose the Right Fetch Pattern in Kestra](https://kestra.io/docs/best-practices/fetch-patterns.md)
 - [Flow Best Practices: Performance and Reliability](https://kestra.io/docs/best-practices/flows.md)
 - [Loop Task Best Practices in Kestra](https://kestra.io/docs/best-practices/loop.md)
 - [Dev to Production in Kestra: Promote Flows Safely](https://kestra.io/docs/best-practices/from-dev-to-prod.md)
 - [Version Control with Git in Kestra](https://kestra.io/docs/best-practices/git.md)
-- [Managing Environments in Kestra: Dev, Prod & Tenants](https://kestra.io/docs/best-practices/manage-environments.md)
 - [Naming Conventions in Kestra: Flows and Namespaces](https://kestra.io/docs/best-practices/naming-conventions.md)
 - [Managing and Purging Flow Outputs in Kestra](https://kestra.io/docs/best-practices/outputs.md)
 - [Data Retention and Purging in Kestra: Choose a Strategy](https://kestra.io/docs/best-practices/purging-data.md)
@@ -491,6 +495,11 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Kestra IDE Extensions: VS Code and JetBrains](https://kestra.io/docs/ide-extensions.md)
 - [Kestra VS Code Extension: Edit, Validate, and Run Flows](https://kestra.io/docs/ide-extensions/vscode.md)
 - [Kestra JetBrains Plugin: Edit, Validate, and Run Flows](https://kestra.io/docs/ide-extensions/jetbrains.md)
+- [Incident Response in Kestra: Alerts, Cases, Paging, and Blast Radius](https://kestra.io/docs/incident-response.md)
+- [Respond to a Prometheus Alert with a Kestra Case and Runbook](https://kestra.io/docs/incident-response/respond-to-prometheus-alerts.md)
+- [Open a Case and Page On-Call When a Kestra Flow Fails](https://kestra.io/docs/incident-response/page-on-flow-failures.md)
+- [Find and Contain an Incident's Blast Radius with Kestra Assets](https://kestra.io/docs/incident-response/blast-radius-with-assets.md)
+- [Fail Early in Kestra: Stop Bad Runs Before They Become Incidents](https://kestra.io/docs/incident-response/fail-early.md)
 - [Install Kestra: Docker, Kubernetes, VM, and JAR](https://kestra.io/docs/installation.md)
 - [Deploy Kestra on AWS EC2 – RDS and S3 Backend](https://kestra.io/docs/installation/aws-ec2.md)
 - [Deploy Kestra on Azure VM – Azure Database Backend](https://kestra.io/docs/installation/azure-vm.md)
@@ -681,6 +690,9 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Task Runners in Scripts: Control Execution Environment](https://kestra.io/docs/scripts/task-runners.md)
 - [Working Directory Task – Share Files Across Scripts](https://kestra.io/docs/scripts/working-directory.md)
 - [Read the Execution Context from Your Scripts](https://kestra.io/docs/scripts/execution-context.md)
+- [Security Automation in Kestra: SecOps, AppSec, and Network Security Plugins](https://kestra.io/docs/security-automation.md)
+- [Gate Deployments and Audit Clusters with Trivy in Kestra](https://kestra.io/docs/security-automation/trivy-scan-gate.md)
+- [Check Changes Against an OPA Policy in Kestra](https://kestra.io/docs/security-automation/opa-policy-check.md)
 - [Security Hardening for Kestra: Network and Process Isolation](https://kestra.io/docs/security-hardening.md)
 - [Task Runners in Kestra: Offload & Isolate Compute](https://kestra.io/docs/task-runners.md)
 - [Task Runner Benefits: Resource Control & Flexibility](https://kestra.io/docs/task-runners/benefits.md)

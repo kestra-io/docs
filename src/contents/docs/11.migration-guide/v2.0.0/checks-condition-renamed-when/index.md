@@ -5,10 +5,10 @@ sidebarTitle: condition → when (Checks)
 icon: /src/contents/docs/icons/migration-guide.svg
 release: 2.0.0
 editions: ["OSS", "EE"]
-description: The condition property on flow-level checks has been renamed to when in Kestra 2.0.0, aligning it with the when property used across tasks and triggers.
+description: The condition property on flow-level checks has been renamed to when in Kestra 2.0.0, aligning it with the when property on triggers.
 ---
 
-Kestra 2.0.0 unifies all Pebble conditional expressions under a single property name: `when`.
+Kestra 2.0.0 aligns the flow-level `checks` property with the `when` property on triggers.
 
 The `condition` property on flow-level `checks` is renamed to `when`. A deprecated alias keeps `condition` functional in 2.0.0 so existing flows continue to parse without changes. The alias is scheduled for removal in a future version — update your flows now to avoid a hard break later.
 

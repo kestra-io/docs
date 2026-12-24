@@ -8,7 +8,7 @@ editions: ["EE", "Cloud"]
 description: Breaking changes in the Kestra Terraform provider for 2.0 — role permissions renamed, plugin defaults removed, templates removed, and worker group changes.
 ---
 
-The Kestra 2.0 Terraform provider introduces several breaking changes. Terraform state is not affected — resources migrate automatically in the database — but `.tf` files must be updated by hand before you apply against a 2.0 server.
+The Kestra 2.0 Terraform provider introduces several breaking changes. The 2.0 provider upgrades existing Terraform state automatically, and the server migrates the resources in the database, but `.tf` files must be updated by hand before you apply against a 2.0 server.
 
 :::alert{type="warning"}
 **You cannot use the 1.3.x provider against a 2.0 server.** Pin to `~> 2.0` when upgrading:
@@ -56,7 +56,9 @@ resource "kestra_role" "operator" {
 
   resources {
     type    = "FLOW"
-    actions = ["VIEW", "LIST", "EXECUTE", "DISABLE", "ENABLE"]
+    # READ   → VIEW, LIST, EXPORT
+    # UPDATE → UPDATE, EXECUTE, DISABLE, ENABLE, VALIDATE
+    actions = ["VIEW", "LIST", "EXPORT", "UPDATE", "EXECUTE", "DISABLE", "ENABLE", "VALIDATE"]
   }
 
   resources {
@@ -86,6 +88,8 @@ resource "kestra_role" "operator" {
 | `AI_COPILOT` | `COPILOT` | Renamed |
 | `TEST` | `TESTSUITE` | Renamed |
 | `APPEXECUTION` | `APP` | Merged; app execution actions are now on `APP` |
+| `TENANT_ACCESS` | `USER` | Renamed |
+| `GROUP_MEMBERSHIP` | `GROUP` | Renamed |
 
 ### Blocks to remove
 
@@ -99,7 +103,7 @@ resource "kestra_role" "operator" {
 Use the [RBAC action model migration guide](../rbac-action-model) for the complete mapping of each CRUD verb to its new action names. The same mapping applies to Terraform `actions` values.
 
 :::alert{type="info"}
-Existing role permissions in the database are migrated automatically. You only need to update `.tf` files — `terraform apply` will show a plan that reflects the renamed attributes.
+The 2.0 database migration converts existing role permissions in the database. Update your `.tf` files to match, and add the `TRIGGER` actions, which the migration doesn't grant, and `NAMESPACE: MANAGE_FILES` for roles that had no `NAMESPACE: UPDATE`. See [Migration of existing roles](../rbac-action-model/index.md#migration-of-existing-roles).
 :::
 
 ## `kestra_namespace` — plugin_defaults and worker_group removed
@@ -126,28 +130,13 @@ resource "kestra_namespace" "company_team" {
 }
 ```
 
-Use a `kestra_policy` resource to apply plugin defaults as a namespace-scoped `Add` rule:
+The upgrade migrates each namespace's plugin defaults into a namespace Policy with the ID `plugin-defaults`. To manage it with Terraform, import it instead of creating a second Policy, which would apply alongside it:
 
-```hcl
-resource "kestra_policy" "log_defaults" {
-  scope     = "NAMESPACE"
-  policy_id = "log-defaults"
-  namespace = "company.team"
-
-  content = <<EOT
-id: log-defaults
-rules:
-  - type: io.kestra.plugin.ee.rules.Add
-    on: PLUGIN
-    where:
-      - field: type
-        operator: EQUAL_TO
-        value: io.kestra.plugin.core.log.Log
-    values:
-      level: INFO
-EOT
-}
+```bash
+terraform import kestra_policy.company_team_defaults NAMESPACE/<tenant_id>/company.team/plugin-defaults
 ```
+
+Then set the resource's `content` to match the imported Policy, and run `terraform plan` to confirm that there are no changes.
 
 See [Policies](../../../07.enterprise/02.governance/policies/index.md) for the full rule syntax and available rule types.
 
@@ -303,7 +292,7 @@ See [Policies](../../../07.enterprise/02.governance/policies/index.md) for avail
 
 1. **Pin the provider** to `~> 2.0` in `required_providers`.
 2. **Update `kestra_role` resources** — rename `permissions` blocks to `resources`, rename the inner `permissions` list to `actions`, replace CRUD verbs with new action names, and update any renamed or removed resource types.
-3. **Remove `plugin_defaults`** from `kestra_namespace` resources. Add `kestra_policy` resources with `Add` rules as the replacement (EE).
+3. **Remove `plugin_defaults`** from `kestra_namespace` resources, and import the migrated `plugin-defaults` Policy of each namespace as a `kestra_policy` resource (EE).
 4. **Replace `worker_group`** on `kestra_namespace` with `default_worker_selector` using tags. Set `fallback` explicitly if you relied on the old `WAIT` default (the new default is `FAIL`).
 5. **Add `kestra_worker_queue` and `kestra_worker_group` resources** for any worker routing topology you previously managed through the UI.
 6. **Remove `pluginDefaults`** from flow content strings in `kestra_flow` resources.
