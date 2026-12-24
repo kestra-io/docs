@@ -1,0 +1,376 @@
+---
+import { Image } from "astro:assets"
+import g2Logo from "./assets/g2.svg"
+import PixelEdges from "~/components/about/PixelEdges.astro"
+
+const G2_URL = "https://www.g2.com/products/kestra-technologies-kestra/reviews"
+
+const REVIEWS = [
+    {
+        name: "Rafael B.",
+        role: "Principal Software Engineer",
+        size: "Mid-Market",
+        date: "2026-06-02",
+        title: "Orchestration we can finally trust as critical infrastructure",
+    },
+    {
+        name: "Jack P.",
+        role: "Lead Engineer",
+        size: "Small-Business",
+        date: "2024-11-12",
+        title: "Kestra has been incredible at bringing together all teams, and has been easy to develop in",
+    },
+    {
+        name: "Shivam K.",
+        role: "Frontend Developer",
+        size: "Small-Business",
+        date: "2026-06-07",
+        title: "Kestra Handled the Plumbing So I Could Focus on the Actual Problem",
+    },
+    {
+        name: "Ayan G.",
+        role: "Open Source Developer",
+        size: "Small-Business",
+        date: "2026-06-08",
+        title: "Replaced my entire bug triage pipeline with Kestra",
+    },
+    {
+        name: "Bavya S.",
+        role: "Site Reliability Engineer (SRE)",
+        size: "Enterprise",
+        date: "2026-06-04",
+        title: "From Idea to Workflow in Minutes",
+    },
+    {
+        name: "Adinath R.",
+        role: "Founding Engineer",
+        size: "Small-Business",
+        date: "2026-06-02",
+        title: "YAML-First Workflows, Smooth Performance, and Impressive Kestra AI",
+    },
+    {
+        name: "Harsh Mer M.",
+        role: "Data Engineer Intern",
+        size: "Small-Business",
+        date: "2026-05-18",
+        title: "Modern, YAML-Driven Workflows with Great UI Visibility",
+    },
+    {
+        name: "Rahil A.",
+        role: "Student",
+        size: "Small-Business",
+        date: "2026-06-07",
+        title: "Reliable Workflow Orchestration for AI Projects",
+    },
+    {
+        name: "Shaik D.",
+        role: "Student",
+        size: "Small-Business",
+        date: "2026-06-06",
+        title: "Automation Made Scalable and Reliable",
+    },
+]
+
+const formatDate = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+    })
+
+const initials = (name: string) =>
+    name
+        .split(/\s+/)
+        .map((part) => part[0])
+        .slice(0, 2)
+        .join("")
+---
+
+<section class="story-reviews" aria-labelledby="story-reviews-title">
+    <PixelEdges left="tall" right="cluster" />
+    <div class="container-xl">
+        <div class="rails head">
+            <span class="eyebrow">Reviews on G2</span>
+            <h2 id="story-reviews-title">What engineers say about Kestra</h2>
+        </div>
+        <ul class="rails grid">
+            {REVIEWS.map((review) => (
+                <li class="review">
+                    <a
+                        class="review-link"
+                        href={G2_URL}
+                        target="_blank"
+                        rel="noopener"
+                        aria-label={`Read ${review.name}'s review on G2`}
+                    />
+                    <div class="rating">
+                        <Image
+                            class="g2"
+                            src={g2Logo}
+                            alt="G2"
+                            width={24}
+                            height={24}
+                        />
+                        <span class="stars" aria-hidden="true">
+                            ★★★★★
+                        </span>
+                        <span class="score">5/5</span>
+                    </div>
+                    <blockquote>
+                        <p>“{review.title}”</p>
+                    </blockquote>
+                    <div class="author">
+                        <span class="avatar" aria-hidden="true">
+                            {initials(review.name)}
+                        </span>
+                        <div>
+                            <p class="name">{review.name}</p>
+                            <p class="role">
+                                {review.role} · {review.size}
+                            </p>
+                        </div>
+                        <time datetime={review.date}>
+                            {formatDate(review.date)}
+                        </time>
+                    </div>
+                </li>
+            ))}
+        </ul>
+        <div class="rails foot">
+            <a href={G2_URL} target="_blank" rel="noopener">
+                Read all reviews on G2 <span class="arrow">→</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    @use "../about/style/section" as *;
+
+    .story-reviews {
+        position: relative;
+        isolation: isolate;
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .container-xl {
+        position: relative;
+
+        @include media-breakpoint-down(xl) {
+            padding-inline: 0;
+        }
+    }
+
+    .rails {
+        margin: 0;
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+    }
+
+    .head {
+        padding: 5rem clamp(1.5rem, 4vw, 3.5rem) 3rem;
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(md) {
+            padding-block: 3.5rem 2rem;
+        }
+
+        h2 {
+            @include title;
+            font-size: clamp(2rem, 3.4vw, 2.75rem);
+        }
+    }
+
+    .eyebrow {
+        @include eyebrow;
+        color: var(--ks-content-secondary);
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-bottom: -1px;
+        padding: 0;
+        list-style: none;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .review {
+        position: relative;
+        transition: background-color 0.2s;
+
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 2.25rem clamp(1.5rem, 3vw, 2.5rem);
+        border-right: 1px solid var(--ks-border-primary);
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        &:hover,
+        &:has(.review-link:focus-visible) {
+            background: var(--ks-background-secondary);
+        }
+
+        &:has(.review-link:focus-visible) {
+            outline: 2px solid var(--ks-border-active);
+            outline-offset: -2px;
+        }
+
+        &:nth-child(3n) {
+            border-right: 0;
+        }
+
+        @include media-breakpoint-down(lg) {
+            &:nth-child(3n) {
+                border-right: 1px solid var(--ks-border-primary);
+            }
+
+            &:nth-child(2n) {
+                border-right: 0;
+            }
+        }
+
+        @include media-breakpoint-down(md) {
+            border-right: 0;
+
+            &:nth-child(3n) {
+                border-right: 0;
+            }
+        }
+    }
+
+    .review-link {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+
+        &:focus-visible {
+            outline: none;
+        }
+    }
+
+    .rating {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .g2 {
+        display: block;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-right: 0.25rem;
+    }
+
+    .stars {
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+        color: #ff492c;
+    }
+
+    .score {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ks-content-secondary);
+    }
+
+    blockquote {
+        margin: 0;
+
+        p {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.35;
+            letter-spacing: -0.01em;
+            color: var(--ks-content-primary);
+            text-wrap: pretty;
+        }
+    }
+
+    .author {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: auto;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--ks-border-primary);
+
+        p {
+            margin: 0;
+        }
+
+        time {
+            margin-left: auto;
+            font-size: 0.8125rem;
+            white-space: nowrap;
+            color: var(--ks-content-tertiary);
+        }
+    }
+
+    .avatar {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--ks-content-primary);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ks-background-body);
+    }
+
+    .name {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+    }
+
+    .role {
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    .foot {
+        display: flex;
+        justify-content: flex-end;
+        padding: 1.75rem clamp(1.5rem, 4vw, 3.5rem);
+        border-top: 1px solid var(--ks-border-primary);
+
+        a {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+            text-decoration: underline;
+            text-decoration-color: transparent;
+            text-underline-offset: 0.25em;
+            transition: text-decoration-color 0.2s ease;
+
+            &:hover,
+            &:focus-visible {
+                text-decoration-color: var(--ks-content-link);
+
+                .arrow {
+                    transform: translateX(0.25em);
+                }
+            }
+        }
+
+        .arrow {
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+    }
+</style>

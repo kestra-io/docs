@@ -16,6 +16,7 @@ const FEATURED_ORDER = [
 // Editorial grid order. Ids missing here sort after the ordered ones by
 // `rank`, then id, so a new story lands at the end until it is added.
 const GRID_ORDER = [
+    "uscca-data-ml-and-ai-operations-with-kestra",
     "amdocs-delivers-integration-environments-as-a-service-with-kestra",
     "apple-ml-team-orchestrates-large-scale-data-pipelines-with-kestra",
     "boosted-productivity-slashed-costs-and-accelerated-delivery",
@@ -58,13 +59,17 @@ export function sortForGrid(entries: StoryEntry[]): StoryEntry[] {
     )
 }
 
-export const HIGHLIGHTED_IDS = [
-    "apple-ml-team-orchestrates-large-scale-data-pipelines-with-kestra",
-    "erp-transformation-smarter-faster-fully-automated",
-    "orchestrating-cybersecurity-for-100-users-and-billions-of-rows",
-    "scaling-secure-infrastructure-at-credit-agricole-with-kestra",
-    "riverside-orchestrates-dbt-cloud-analytics-stack-with-kestra",
-]
+export function parseKpi(raw: string | undefined): { value: string; label: string } | null {
+    if (!raw) return null
+    const lines = raw
+        .trim()
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean)
+    const value = lines[0]?.replace(/^#{1,6}\s*/, "") ?? ""
+    const label = lines.slice(1).join(" ")
+    return value ? { value, label } : null
+}
 
 export const toSlug = (entry: StoryEntry): string =>
     entry.data.companyName ? slugify(entry.data.companyName) : entry.id

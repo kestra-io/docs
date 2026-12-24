@@ -8,8 +8,8 @@ metaTitle: Displayce Optimized Workflow Orchestration and Enhanced Data Manageme
 metaDescription: Faced with the challenge of expanding their data operations and
   lacking a unified system for monitoring and orchestration, Displayce sought a
   robust solution to streamline their processes, leading them to Kestra.
-heroImage: ./hero.jpg
-featuredImage: ./hero.jpg
+heroImage: ./hero.webp
+featuredImage: ./hero.webp
 logo: ./logo.svg
 logoDark: ./logo-dark.webp
 logoIcon: ./icon.svg

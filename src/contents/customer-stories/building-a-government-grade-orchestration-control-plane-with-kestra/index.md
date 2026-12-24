@@ -39,6 +39,7 @@ companyName: Dataport
 useCase: Building a fully self-hosted, auditable private-cloud control plane for Germany's public-sector IT services provider Dataport
 useCaseShort: Infrastructure Orchestration
 cta: "What would change if your public-sector cloud automation ran through a self-hosted orchestration control plane, built for governance, visibility, and scale?"
+logoScale: 1.3
 ---
 
 ## The context

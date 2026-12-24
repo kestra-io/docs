@@ -10,8 +10,8 @@ metaTitle: "Copines De Voyage: Enhancing Travel Experiences Through Advanced
 metaDescription: This is the story of how Copines De Voyage, an exclusively
   female-focused travel agency, partnered with Data Hanalytics to transition
   from a legacy PHP and cron job infrastructure to Kestra
-heroImage: ./hero.jpg
-featuredImage: ./hero.jpg
+heroImage: ./hero.webp
+featuredImage: ./hero.webp
 logo: ./logo.svg
 logoIcon: ./icon.svg
 tasks:

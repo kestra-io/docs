@@ -42,6 +42,7 @@ companyName: JPMorgan Chase
 useCase: Processing billions of cybersecurity records and 4,000+ weekly API pulls for 100+ JPMorgan Chase analysts fighting fraud and threat intelligence
 useCaseShort: Security Automation
 cta: "What would change if your cybersecurity workflows orchestrated billions of rows automatically—protecting your organization at financial-industry scale?"
+logoScale: 1.3
 ---
 
 For **JPMorgan Chase**, protecting customers against fraud and malicious activity is not simply an IT challenge; **it is the backbone of trust**. As one of the world’s largest and most influential banks, the stakes could not be higher. Every day, billions of transactions pass through its systems, and behind each one is the constant threat of cyberattacks, fraud, and data breaches.
