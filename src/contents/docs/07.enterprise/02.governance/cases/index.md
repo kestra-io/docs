@@ -193,7 +193,9 @@ A case action is a flow attached to the case as a one-click button, intended for
 
 ## Case templates
 
-Templates standardize how cases are created. A template can define a default severity, default assignees and watchers, a title pattern (supporting the same expressions as the task title), a description, both SLA targets, custom field definitions, default case actions, allowed resolution reasons, and whether a resolution note is required. One template per tenant can be marked as the default; it is preselected in the Create Case modal.
+Templates standardize how cases are created. A template can define a default severity, default assignees and watchers, a title pattern, a description, both SLA targets, custom field definitions, default case actions, allowed resolution reasons, and whether a resolution note is required. One template per tenant can be marked as the default; it is preselected in the Create Case modal.
+
+When a case is created from executions, its title and description are rendered against the first selected execution with a restricted set of expressions. The `flow`, `vars`, `globals`, `inputs`, `outputs`, and `execution` variables resolve, and `secret()` shows as `[secret: KEY]`. A title or description that calls any other function, such as `now()`, `kv()`, `read()`, or `env()`, is stored as written.
 
 Templates are managed in **Cases → Settings** and require the `TEMPLATE` action on the `CASE` permission.
 
