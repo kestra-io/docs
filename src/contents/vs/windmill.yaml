@@ -21,7 +21,7 @@ choose:
   kestra:
     title: "Choose Kestra if"
     list:
-      - "You'd rather configure a plugin for dbt, Snowflake, Kafka or Terraform than write and maintain the client code."
+      - "You'd rather configure a typed plugin task for each tool and cloud service than import and maintain script code for it."
       - "You need an Apache 2.0 license for embedding or redistributing the orchestrator."
       - "Flows should start from Kafka, NATS or SQS messages, and you want those triggers in the open-source edition."
 
@@ -29,14 +29,14 @@ table:
   title: "How do Windmill and Kestra compare, feature by feature?"
   rows:
     - label: "Workflow definition"
-      competitor: "Scripts with a main function, chained into flows in the visual editor or as OpenFlow YAML"
+      competitor: "Scripts with a main function, chained into flows in the visual editor or as OpenFlow YAML, synced with Git"
       kestra: "YAML flows, written in the editor, the no-code view or Git"
     - label: "Languages"
       competitor: "20+, including TypeScript, Python, Go, Bash, SQL, PHP, Rust and C#"
       kestra: "Python, Node.js, Go, R, Shell, PowerShell, Ruby, PHP and more, plus SQL through database plugins"
     - label: "Integrations"
-      competitor: "200+ resource types and a community Hub of scripts"
-      kestra: "{totalPlugins}+ plugins, versioned apart from the core"
+      competitor: "300+ resource types and 15,000+ scripts in the Hub"
+      kestra: "{totalPlugins}+ plugins"
     - label: "Triggers"
       competitor: "HTTP, cron, email, WebSocket, MQTT and Postgres CDC; Kafka, NATS and SQS on self-hosted Enterprise"
       kestra: "Schedules, webhooks, flow triggers, polling and realtime triggers for Kafka, NATS, SQS, MQTT and Postgres CDC"
@@ -44,13 +44,13 @@ table:
       competitor: "Generated forms for every script, and full-code or low-code apps for internal tools"
       kestra: "Typed input forms for every flow, and Apps for forms and approvals in Kestra Enterprise"
     - label: "Free edition limits"
-      competitor: "3 workspaces, 50 users, SSO for 10 users, Git sync for 2 users"
+      competitor: "No caps on flows or executions; 3 workspaces, 50 users, SSO for 10 users, Git sync for 2 users"
       kestra: "No caps on flows, executions or namespaces; one shared login"
     - label: "License"
       competitor: "AGPLv3 core, proprietary Enterprise features"
-      kestra: "Apache 2.0"
+      kestra: "Apache 2.0 open-source edition, commercial Enterprise Edition"
     - label: "GitHub stars"
-      competitor: "18k+"
+      competitor: "19k+"
       kestra: "30k+"
 
 proof:
@@ -178,7 +178,7 @@ setup:
       docker compose up -d
   kestra:
     title: "Kestra"
-    tag: "Database included"
+    tag: "One Compose file"
     text: "One Compose file starts Kestra and its Postgres database. Open localhost:8080, pick a blueprint and run it. Production runs the same image on Kubernetes with the <a href='/docs/installation/kubernetes'>Kestra Helm chart</a>."
     code: |
       curl -o docker-compose.yml https://raw.githubusercontent.com/kestra-io/kestra/develop/docker-compose.yml
