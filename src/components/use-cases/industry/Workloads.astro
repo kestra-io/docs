@@ -1,0 +1,278 @@
+---
+import Rails from "~/components/platform/Rails.astro"
+import HairlineFigure from "~/components/partners/HairlineFigure.astro"
+import Head from "./Head.astro"
+
+type Figure = Parameters<typeof HairlineFigure>[0]["name"]
+
+interface Category {
+    name: string
+    figure: Figure
+    items: { title: string; description: string }[]
+}
+
+interface Props {
+    id: string
+    title: string
+    lead?: string
+    categories: Category[]
+}
+
+const { id, title, lead, categories } = Astro.props
+---
+
+<section class="workloads" aria-labelledby={id}>
+    <Rails>
+        <Head {id} {title} {lead} />
+        <div class="layout" data-uc-tabs>
+            <div class="intro">
+                <div class="visual" aria-hidden="true">
+                    {categories.map((category, idx) => (
+                        <div
+                            class="figure"
+                            data-figure-for={`${id}-tab-${idx}`}
+                        >
+                            <HairlineFigure name={category.figure} />
+                        </div>
+                    ))}
+                </div>
+                <ul
+                    class="tabs"
+                    role="tablist"
+                    aria-label="Use case categories"
+                    aria-orientation="vertical"
+                >
+                    {categories.map((category, idx) => (
+                        <li role="presentation">
+                            <button
+                                type="button"
+                                role="tab"
+                                id={`${id}-tab-${idx}`}
+                                aria-controls={`${id}-panel-${idx}`}
+                                aria-selected={idx === 0 ? "true" : "false"}
+                                tabindex={idx === 0 ? 0 : -1}
+                            >
+                                {category.name}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            <div class="panels">
+                {categories.map((category, idx) => (
+                    <ul
+                        class="items"
+                        role="tabpanel"
+                        id={`${id}-panel-${idx}`}
+                        aria-labelledby={`${id}-tab-${idx}`}
+                        hidden={idx !== 0}
+                    >
+                        {category.items.map((item) => (
+                            <li>
+                                <h3>{item.title}</h3>
+                                <p>{item.description}</p>
+                            </li>
+                        ))}
+                    </ul>
+                ))}
+            </div>
+        </div>
+    </Rails>
+</section>
+
+<script>
+    import { initTabs } from "../tabs"
+
+    function syncFigures() {
+        for (const root of document.querySelectorAll<HTMLElement>(
+            ".workloads [data-uc-tabs]:not([data-figures])",
+        )) {
+            root.dataset.figures = "true"
+            const show = () => {
+                const active = root.querySelector(
+                    '[role="tab"][aria-selected="true"]',
+                )
+                root.querySelectorAll<HTMLElement>("[data-figure-for]").forEach(
+                    (figure) => {
+                        figure.classList.toggle(
+                            "active",
+                            figure.dataset.figureFor === active?.id,
+                        )
+                    },
+                )
+            }
+            root.addEventListener("click", show)
+            root.addEventListener("keyup", show)
+            show()
+        }
+    }
+
+    function init() {
+        initTabs()
+        syncFigures()
+    }
+
+    document.addEventListener("astro:page-load", init)
+    init()
+</script>
+
+<style lang="scss">
+    .workloads {
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .layout {
+        --tint: var(--uc-tint, #8405ff);
+
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+        gap: 2.5rem 5rem;
+        align-items: center;
+
+        :global(.hairline-figure) {
+            --hairline-hi: var(--uc-tint, #8405ff);
+        }
+
+        :global(.hairline-figure .dot:not(.m):not(.off):has(+ .kpink)) {
+            fill: #8405ff;
+        }
+
+        :global(html.dark) & {
+            --tint: var(--uc-tint-dark, #9869f7);
+
+            :global(.hairline-figure) {
+                --hairline-hi: var(--uc-tint-dark, #a796ff);
+            }
+
+            :global(.hairline-figure .dot:not(.m):not(.off):has(+ .kpink)) {
+                fill: #a796ff;
+            }
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .intro {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .visual {
+        position: relative;
+        max-width: 22rem;
+        aspect-ratio: 400 / 320;
+        margin-left: -1.5rem;
+
+        @include media-breakpoint-down(lg) {
+            display: none;
+        }
+    }
+
+    .figure {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+
+        &.active {
+            opacity: 1;
+        }
+    }
+
+    .tabs {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-left: 1px solid var(--ks-border-primary);
+
+        button {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 0.75rem 0 0.75rem 1.5rem;
+            border: 0;
+            background: none;
+            font-size: 1.125rem;
+            font-weight: 600;
+            line-height: 1.35;
+            text-align: left;
+            color: var(--ks-content-tertiary);
+            cursor: pointer;
+            transition: color 0.25s ease;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: -1px;
+                width: 2px;
+                background: var(--tint);
+                transform: scaleY(0);
+                transform-origin: top;
+                transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            &:hover {
+                color: var(--ks-content-primary);
+            }
+
+            &[aria-selected="true"] {
+                color: var(--ks-content-primary);
+
+                &::before {
+                    transform: none;
+                }
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--ks-border-active);
+                outline-offset: 2px;
+            }
+        }
+    }
+
+    .items {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        &[hidden] {
+            display: none;
+        }
+
+        li {
+            padding: 2.25rem 0;
+
+            &:first-child {
+                padding-top: 0.5rem;
+            }
+
+            &:last-child {
+                padding-bottom: 0;
+            }
+
+            & + li {
+                border-top: 1px solid var(--ks-border-primary);
+            }
+        }
+    }
+
+    h3 {
+        margin: 0 0 0.75rem;
+        font-size: 1.375rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.25;
+        color: var(--ks-content-primary);
+    }
+
+    p {
+        margin: 0;
+        font-size: $font-size-md;
+        line-height: 1.7;
+        color: var(--ks-content-secondary);
+    }
+</style>

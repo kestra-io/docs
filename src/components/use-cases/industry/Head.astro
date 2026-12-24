@@ -1,0 +1,73 @@
+---
+interface Props {
+    id: string
+    title: string
+    lead?: string
+    align?: "center" | "start"
+    dark?: boolean
+}
+
+const { id, title, lead, align = "start", dark = false } = Astro.props
+const twoTone = title.includes("<em>")
+---
+
+<header class:list={["industry-head", align, { dark }]}>
+    <h2 {id} class:list={{ "two-tone": twoTone }} set:html={title} />
+    {lead && <p set:html={lead} />}
+</header>
+
+<style lang="scss">
+    .industry-head {
+        max-width: 50rem;
+        margin-bottom: 3.5rem;
+
+        &.center {
+            margin-inline: auto;
+            text-align: center;
+        }
+    }
+
+    h2 {
+        margin: 0;
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        text-wrap: balance;
+        color: var(--ks-content-primary);
+
+        &.two-tone {
+            color: var(--ks-content-tertiary);
+        }
+
+        :global(em) {
+            font-style: normal;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    p {
+        margin: 1.25rem 0 0;
+        font-size: $font-size-lg;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .dark {
+        h2 {
+            color: #ffffff;
+
+            &.two-tone {
+                color: #a9a9b8;
+            }
+
+            :global(em) {
+                color: #ffffff;
+            }
+        }
+
+        p {
+            color: rgba(255, 255, 255, 0.72);
+        }
+    }
+</style>

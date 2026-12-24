@@ -1,0 +1,504 @@
+---
+import { Icon } from "astro-icon/components"
+import { fetchPluginIcon } from "~/utils/pluginIcon"
+
+interface Row {
+    name: string
+    type: string
+    plugin: string
+    result: string
+    waiting?: string
+}
+
+interface Props {
+    flow: string
+    namespace: string
+    duration: string
+    rows: Row[]
+    footer?: string[]
+}
+
+const { flow, namespace, duration, rows, footer = [] } = Astro.props
+
+const icons = await Promise.all(
+    rows.map((row) =>
+        fetchPluginIcon(`io.kestra.plugin.${row.plugin}`)
+            .then(
+                (svg) =>
+                    `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+            )
+            .catch(() => null),
+    ),
+)
+---
+
+<figure
+    class="run-panel"
+    data-run-panel
+    data-exec="success"
+    aria-label={`Execution of ${flow}`}
+>
+    <figcaption>
+        <span class="tab">
+            <Icon name="mdi:play-outline" />
+            Execution
+        </span>
+        <span class="status">
+            <Icon name="mdi:loading" class="spin" />
+            <Icon name="mdi:pause" class="wait" />
+            <Icon name="mdi:check-circle-outline" class="done" />
+            <span class="running">Running</span>
+            <span class="paused">Paused</span>
+            <span class="success">Success</span>
+        </span>
+    </figcaption>
+    <div class="head">
+        <span class="flow">{flow}</span>
+        <span class="meta">namespace · {namespace}</span>
+        <span class="duration">{duration}</span>
+    </div>
+    <ul>
+        {rows.map((row, idx) => (
+            <li data-state="success" data-pause={row.waiting ? "" : undefined}>
+                <span class="state" aria-hidden="true">
+                    <span class="idle" />
+                    <Icon name="mdi:loading" class="spin" />
+                    <Icon name="mdi:pause" class="wait" />
+                    <Icon name="mdi:check-circle-outline" class="done" />
+                </span>
+                <span class="task">
+                    <span class="icon">
+                        {icons[idx] ? (
+                            <img src={icons[idx]} alt="" />
+                        ) : (
+                            <Icon name="mdi:puzzle-outline" />
+                        )}
+                    </span>
+                    <code>{row.name}</code>
+                </span>
+                <span class="type">{row.type}</span>
+                <span class="result">
+                    {row.waiting && <span class="waiting">{row.waiting}</span>}
+                    <span class="value">{row.result}</span>
+                </span>
+            </li>
+        ))}
+    </ul>
+    {footer.length > 0 && (
+        <p class="foot">
+            {footer.map((item) => (
+                <span>
+                    <Icon name="mdi:check" />
+                    {item}
+                </span>
+            ))}
+        </p>
+    )}
+</figure>
+
+<script>
+    const STEP = 550
+    const HOLD = 2600
+    const REST = 4500
+
+    function wireRuns() {
+        for (const panel of document.querySelectorAll<HTMLElement>(
+            "[data-run-panel]:not([data-wired])",
+        )) {
+            panel.dataset.wired = "true"
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue
+            const rows = [...panel.querySelectorAll<HTMLElement>("li")]
+            let timers: number[] = []
+            let inView = false
+            let due = false
+            const later = (ms: number, fn: () => void) =>
+                timers.push(window.setTimeout(fn, ms))
+
+            const play = () => {
+                timers.forEach(clearTimeout)
+                timers = []
+                due = false
+                rows.forEach((row) => (row.dataset.state = "created"))
+                panel.dataset.exec = "running"
+                let at = 300
+                rows.forEach((row) => {
+                    later(at, () => (row.dataset.state = "running"))
+                    at += STEP
+                    if (row.hasAttribute("data-pause")) {
+                        later(at, () => {
+                            row.dataset.state = "paused"
+                            panel.dataset.exec = "paused"
+                        })
+                        at += HOLD
+                        later(at, () => (panel.dataset.exec = "running"))
+                    }
+                    later(at, () => (row.dataset.state = "success"))
+                })
+                later(at, () => (panel.dataset.exec = "success"))
+                later(at + REST, () => {
+                    if (inView) play()
+                    else due = true
+                })
+            }
+
+            new IntersectionObserver(
+                ([entry]) => {
+                    inView = entry.isIntersecting
+                    if (inView && (due || !panel.dataset.played)) {
+                        panel.dataset.played = "true"
+                        play()
+                    }
+                },
+                { threshold: 0.4 },
+            ).observe(panel)
+
+            document.addEventListener(
+                "astro:before-swap",
+                () => timers.forEach(clearTimeout),
+                { once: true },
+            )
+        }
+    }
+
+    document.addEventListener("astro:page-load", wireRuns)
+    wireRuns()
+</script>
+
+<style lang="scss">
+    .run-panel {
+        --chrome: rgba(30, 30, 38, 0.32);
+        --panel: rgba(21, 21, 27, 0.38);
+        --line: rgba(255, 255, 255, 0.09);
+        --muted: #adadbf;
+        --faint: #7d7d8f;
+        --success: #06f0b1;
+        --success-bg: rgba(30, 135, 94, 0.18);
+        --running: #b9a6ff;
+        --running-bg: rgba(152, 105, 247, 0.18);
+        --paused: #ffb547;
+        --paused-bg: rgba(255, 181, 71, 0.14);
+
+        position: relative;
+        width: min(100%, 36rem);
+        margin: 0 auto;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        background: var(--panel);
+        box-shadow:
+            0 0 60px -10px
+                color-mix(in srgb, var(--uc-tint, #8405ff) 45%, transparent),
+            0 30px 80px -24px rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(12px) saturate(1.6);
+        color: #ffffff;
+        text-align: left;
+    }
+
+    figcaption {
+        display: flex;
+        align-items: flex-end;
+        height: 3rem;
+        padding: 0 0.75rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--chrome);
+    }
+
+    .tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        height: 2.375rem;
+        margin-bottom: -1px;
+        padding: 0 0.875rem;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: transparent;
+        font-size: 0.875rem;
+        font-weight: 500;
+
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        align-self: center;
+        gap: 0.375rem;
+        margin-left: auto;
+        padding: 0.1875rem 0.625rem;
+        border-radius: 6px;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        transition:
+            background-color 0.3s ease,
+            color 0.3s ease;
+
+        > *,
+        > :global(svg) {
+            display: none;
+        }
+
+        > :global(svg) {
+            width: 0.9375rem;
+            height: 0.9375rem;
+        }
+
+        [data-exec="running"] & {
+            background: var(--running-bg);
+            color: var(--running);
+
+            > .running,
+            > :global(.spin) {
+                display: inline;
+            }
+        }
+
+        [data-exec="paused"] & {
+            background: var(--paused-bg);
+            color: var(--paused);
+
+            > .paused,
+            > :global(.wait) {
+                display: inline;
+            }
+        }
+
+        [data-exec="success"] & {
+            background: var(--success-bg);
+            color: var(--success);
+
+            > .success,
+            > :global(.done) {
+                display: inline;
+            }
+        }
+    }
+
+    .head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 0.75rem;
+        padding: 1rem 1.25rem 0.75rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+    }
+
+    .flow {
+        font-family: var(--bs-font-monospace);
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    .meta {
+        @include media-breakpoint-down(sm) {
+            order: 1;
+            flex-basis: 100%;
+        }
+    }
+
+    .duration {
+        margin-left: auto;
+        font-family: var(--bs-font-monospace);
+        transition: opacity 0.3s ease;
+
+        [data-exec="running"] &,
+        [data-exec="paused"] & {
+            opacity: 0;
+        }
+    }
+
+    ul {
+        margin: 0;
+        padding: 0 0.5rem 0.5rem;
+        list-style: none;
+    }
+
+    li {
+        display: grid;
+        grid-template-columns: 1.25rem minmax(0, 1fr) minmax(0, 1fr) 8.5rem;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 0.75rem;
+        border-top: 1px solid var(--line);
+        font-size: 0.8125rem;
+        transition:
+            background-color 0.3s ease,
+            box-shadow 0.3s ease,
+            opacity 0.3s ease;
+
+        &:first-child {
+            border-top: 0;
+        }
+
+        &[data-state="created"] {
+            opacity: 0.45;
+        }
+
+        &[data-state="paused"] {
+            background: var(--paused-bg);
+            box-shadow: inset 2px 0 var(--paused);
+        }
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+            gap: 0.625rem;
+            padding-inline: 0.5rem;
+
+            .type {
+                display: none;
+            }
+        }
+    }
+
+    .state {
+        display: grid;
+        width: 1.125rem;
+        height: 1.125rem;
+
+        > * {
+            display: none;
+            grid-area: 1 / 1;
+        }
+
+        :global(svg) {
+            width: 100%;
+            height: 100%;
+        }
+
+        .idle {
+            box-sizing: border-box;
+            margin: 2px;
+            border: 1.5px solid var(--faint);
+            border-radius: 50%;
+        }
+
+        [data-state="created"] & .idle {
+            display: block;
+        }
+
+        [data-state="running"] & :global(.spin) {
+            display: block;
+            color: var(--running);
+            animation: spin 0.8s linear infinite;
+        }
+
+        [data-state="paused"] & :global(.wait) {
+            display: block;
+            color: var(--paused);
+        }
+
+        [data-state="success"] & :global(.done) {
+            display: block;
+            color: var(--success);
+        }
+    }
+
+    .task {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+
+        code {
+            overflow: hidden;
+            font-size: 0.8125rem;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: #ffffff;
+        }
+    }
+
+    .icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 6px;
+        background: #ffffff;
+
+        img,
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        :global(svg) {
+            color: #15151b;
+        }
+    }
+
+    .type {
+        overflow: hidden;
+        font-family: var(--bs-font-monospace);
+        font-size: 0.75rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--faint);
+    }
+
+    .result {
+        display: grid;
+        justify-items: end;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+        color: #d6d6e0;
+
+        > * {
+            grid-area: 1 / 1;
+            transition: opacity 0.25s ease;
+        }
+
+        .waiting {
+            color: var(--paused);
+            opacity: 0;
+        }
+
+        .value {
+            opacity: 0;
+        }
+
+        [data-state="paused"] & .waiting,
+        [data-state="success"] & .value {
+            opacity: 1;
+        }
+    }
+
+    .foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        margin: 0;
+        padding: 0.875rem 1.25rem;
+        border-top: 1px solid var(--line);
+        background: var(--chrome);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: #d6d6e0;
+
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        :global(svg) {
+            width: 0.875rem;
+            height: 0.875rem;
+            color: #b48cff;
+        }
+    }
+
+    @keyframes spin {
+        to {
+            rotate: 1turn;
+        }
+    }
+</style>

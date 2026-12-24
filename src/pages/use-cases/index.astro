@@ -2,14 +2,14 @@
 import { $fetchApiCachedOptional } from "~/utils/fetch"
 
 import Layout from "~/components/layout.astro"
-import Link from "~/components/common/Link.astro"
-import SeeHow from "~/components/common/SeeHow.astro"
-import TopHero from "~/components/layout/TopHero.astro"
-import Stacked from "~/components/common/Stacked.astro"
-import CardGrid from "~/components/card/CardGrid.astro"
-import Capabilities from "~/components/use-cases/Capabilities.astro"
-import BlueprintsGrid from "~/components/common/BlueprintsGrid.astro"
-import CustomerQuotes from "~/components/common/CustomerQuotes.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import Customers from "~/components/home/Customers.astro"
+import ClosingCta from "~/components/common/ClosingCta.astro"
+import HubHero from "~/components/use-cases/hub/HubHero.astro"
+import NumberedGrid from "~/components/use-cases/hub/NumberedGrid.astro"
+import Domains from "~/components/use-cases/hub/Domains.astro"
+import Blueprints from "~/components/use-cases/hub/Blueprints.astro"
+import LinkGrid from "~/components/use-cases/hub/LinkGrid.astro"
 
 import softwareEngineersImg from "~/assets/use-cases/capabilities/continuous-integration.svg"
 import platformEngineersImg from "~/assets/use-cases/capabilities/provisioning-deployment.svg"
@@ -19,9 +19,6 @@ const { results: blueprints = [] } =
     (await $fetchApiCachedOptional(
         `/blueprints/versions/latest?page=1&size=20`,
     )) ?? {}
-
-const tags =
-    (await $fetchApiCachedOptional(`/blueprints/versions/latest/tags`)) ?? []
 
 const title = "Workflow Automation Use Cases & Industry Solutions"
 const description =
@@ -90,63 +87,69 @@ const INDUSTRY_ITEMS = [
         title: "Financial Services & Insurance",
         description:
             "Workflow automation for banks, insurers, and fintechs. Orchestrate claims, onboarding, payments, regulatory reporting, and financial AI on one self-hosted engine.",
-        link: { href: "/use-cases/financial-services", text: "Explore financial services automation" },
+        href: "/use-cases/financial-services",
+        linkText: "Explore financial services automation",
     },
     {
         icon: "mdi:hospital-building",
         title: "Healthcare & Life Sciences",
         description:
             "HIPAA-compliant workflow automation for healthcare and life sciences. Orchestrate medical AI pipelines, genomics, and pharmacy supply chains with PHI inside your perimeter.",
-        link: { href: "/use-cases/healthcare", text: "Explore healthcare automation" },
+        href: "/use-cases/healthcare",
+        linkText: "Explore healthcare automation",
     },
     {
         icon: "mdi:store-outline",
         title: "Retail & E-Commerce",
         description:
             "Retail workflow automation and data orchestration. Automate supply chain, ERP integration, and DataMesh pipelines across SAP, Shopify, and Salesforce.",
-        link: { href: "/use-cases/retail", text: "Explore retail automation" },
+        href: "/use-cases/retail",
+        linkText: "Explore retail automation",
     },
     {
         icon: "mdi:car-outline",
         title: "Automotive & Manufacturing",
         description:
             "Workflow orchestration for automakers and suppliers. Connect shop floor, PLM, dealer network, and connected fleet. Automate quality, warranty, recall, and telemetry workflows.",
-        link: { href: "/use-cases/automotive", text: "Explore automotive automation" },
+        href: "/use-cases/automotive",
+        linkText: "Explore automotive automation",
     },
     {
         icon: "mdi:city-variant-outline",
         title: "Government & Public Sector",
         description:
             "Workflow automation for government agencies and public sector IT. Self-hosted, air-gapped, and sovereign-deployment ready for infrastructure, SOC, and citizen-services workflows.",
-        link: { href: "/use-cases/public-services", text: "Explore public sector automation" },
+        href: "/use-cases/public-services",
+        linkText: "Explore public sector automation",
     },
     {
         icon: "mdi:code-braces",
         title: "SaaS & Software Providers",
         description:
             "Orchestration infrastructure for software companies and consulting firms. Embed workflow automation in your product and run multi-tenant workloads on one open-source engine.",
-        link: { href: "/use-cases/software-providers", text: "Explore software provider solutions" },
+        href: "/use-cases/software-providers",
+        linkText: "Explore software provider solutions",
     },
 ]
 
 const CAPABILITIES = [
     {
         title: "For Software Engineers",
-        pageHref: "/use-cases/software-engineers",
+        href: "/use-cases/software-engineers",
         image: softwareEngineersImg,
         description:
             "Focus on core business logic while Kestra handles complex orchestration, retries, and error management.",
     },
     {
         title: "For Platform Engineers",
-        pageHref: "/use-cases/platform-engineers",
+        href: "/use-cases/platform-engineers",
         image: platformEngineersImg,
         description:
             "Standardize infrastructure and deployment workflows across the organization with a centralized platform.",
     },
     {
         title: "For Data Engineers",
-        pageHref: "/use-cases/data-engineers",
+        href: "/use-cases/data-engineers",
         image: dataEngineersImg,
         description:
             "Build flexible, event-driven data pipelines that scale from batch processing to real-time ingestion.",
@@ -154,104 +157,53 @@ const CAPABILITIES = [
 ]
 ---
 
-<Layout {title} {description} headerTheme="lightText">
-    <div class="hero-part">
-        <TopHero>
-            <Fragment slot="hero">
-                <div class="container">
-                    <div>
-                        <h1 data-usal="fade-r">
-                            Workflow Automation for Every Industry and Team
-                        </h1>
-                        <p data-usal="fade-l">
-                            From financial services and healthcare to retail,
-                            automotive, and government — one open-source
-                            orchestration platform for every workflow.
-                        </p>
-                    </div>
-                    <div
-                        class="d-flex gap-3 flex-column flex-sm-row"
-                        data-usal="zoomin"
-                    >
-                        <Link
-                            href="/docs/quickstart#start-kestra"
-                            class="btn btn-primary"
-                            data-usal="zoomin"
-                        >
-                            Try for Free
-                        </Link>
-                        <a
-                            href="/demo"
-                            class="btn btn-secondary"
-                            data-usal="zoomin"
-                        >
-                            Book a Demo
-                        </a>
-                    </div>
-                </div>
-            </Fragment>
-        </TopHero>
-    </div>
-    <CardGrid
-        title="Orchestration Across Your Stack"
-        subtitle="Harness the value of your data, unlock new insights, and drive informed decision-making using Kestra's automation platform"
-        items={MAIN_ITEMS}
-    />
-
-    <Stacked>
-        <h2 slot="title" data-usal="fade-r">
-            Adopt Once. <br />
-            <span class="highlight">Standardize Everywhere.</span>
-        </h2>
-        <Fragment slot="description"></Fragment>
-    </Stacked>
-    <BlueprintsGrid
-        title="Explore Blueprints"
-        {blueprints}
-        {tags}
-        link={{
-            href: "/blueprints",
-            text: "View all blueprints",
-        }}
-    />
-    <Capabilities title=" - Find Out More" capabilities={CAPABILITIES} />
-    <CardGrid
-        title="Workflow Automation by Industry"
-        subtitle="Kestra serves regulated and complex industries with self-hosted, open-source orchestration — purpose-built for your compliance, scale, and integration requirements."
-        items={INDUSTRY_ITEMS}
-        align="left"
-    />
-    <CustomerQuotes />
-    <SeeHow>
-        <Fragment slot="title">Scale With Kestra Enterprise Edition</Fragment>
-        Built for Enterprises and SMBs, with strong governance, enterprise-grade security,
-        seamless scalability, and dedicated enterprise support backed by SLAs.
-    </SeeHow>
+<Layout {title} {description}>
+    <PageShell>
+        <HubHero
+            title="Workflow Automation for Every Industry and Team"
+            lead="From financial services and healthcare to retail, automotive, and government — one open-source orchestration platform for every workflow."
+            primary={{ text: "Try for Free", href: "/docs/quickstart#start-kestra" }}
+            secondary={{ text: "Book a Demo", href: "/demo" }}
+        />
+        <NumberedGrid
+            id="use-cases-stack"
+            title="Orchestration Across Your Stack"
+            lead="Harness the value of your data, unlock new insights, and drive informed decision-making using Kestra's automation platform"
+            items={MAIN_ITEMS}
+        />
+        <Domains />
+        <Blueprints
+            id="use-cases-blueprints"
+            title="Explore Blueprints"
+            {blueprints}
+            link={{ href: "/blueprints", text: "View all blueprints" }}
+        />
+        <LinkGrid
+            id="use-cases-capabilities"
+            title="<em>Kestra's Capabilities</em> - Find Out More"
+            items={CAPABILITIES}
+        />
+        <LinkGrid
+            id="use-cases-industries"
+            title="Workflow Automation by Industry"
+            lead="Kestra serves regulated and complex industries with self-hosted, open-source orchestration — purpose-built for your compliance, scale, and integration requirements."
+            items={INDUSTRY_ITEMS}
+        />
+        <Customers />
+        <ClosingCta
+            title="Scale With Kestra Enterprise Edition"
+            primary={{ text: "Book a Demo", href: "/demo" }}
+        >
+            Built for Enterprises and SMBs, with strong governance,
+            enterprise-grade security, seamless scalability, and dedicated
+            enterprise support backed by SLAs.
+        </ClosingCta>
+    </PageShell>
 </Layout>
 
-<style lang="scss">
-    .hero-part {
-        .container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            gap: $rem-2;
-            padding: $rem-2 $rem-1;
+<script>
+    import { watchDarkSections } from "~/utils/headerDarkSections"
 
-            h1,
-            p {
-                color: $white;
-            }
-
-            @include media-breakpoint-up(lg) {
-                max-width: $container-max-width;
-
-                p {
-                    max-width: 590px;
-                    margin: 0 auto;
-                }
-            }
-        }
-    }
-</style>
+    document.addEventListener("astro:page-load", watchDarkSections)
+    watchDarkSections()
+</script>
