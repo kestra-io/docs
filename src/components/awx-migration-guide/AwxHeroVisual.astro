@@ -27,14 +27,38 @@ interface Tool {
     white?: boolean
 }
 
-const TOOLS: Tool[] = [
-    { id: "ansible", label: "Ansible", x: LEFT, y: ROWS[0], icon: "mdi:ansible" },
-    { id: "terraform", label: "Terraform", x: LEFT, y: ROWS[1], svg: terraform },
-    { id: "servicenow", label: "ServiceNow", x: LEFT, y: ROWS[2], svg: servicenow },
-    { id: "helm", label: "Helm", x: RIGHT, y: ROWS[0], svg: helm, white: true },
-    { id: "slack", label: "Slack", x: RIGHT, y: ROWS[1], svg: slack },
-    { id: "terminal", label: "Scripts", x: RIGHT, y: ROWS[2], svg: terminal, white: true },
+// A tile before it gets its place: the first one is the source, top left.
+export type HeroTool = Omit<Tool, "x" | "y">
+
+interface Props {
+    // The products struck through above Kestra.
+    legacy?: string[]
+    // The label over the first tile.
+    sourceLabel?: string
+    // Six tiles: three down the left, then three down the right.
+    tools?: HeroTool[]
+}
+
+const DEFAULT_TOOLS: HeroTool[] = [
+    { id: "ansible", label: "Ansible", icon: "mdi:ansible" },
+    { id: "terraform", label: "Terraform", svg: terraform },
+    { id: "servicenow", label: "ServiceNow", svg: servicenow },
+    { id: "helm", label: "Helm", svg: helm, white: true },
+    { id: "slack", label: "Slack", svg: slack },
+    { id: "terminal", label: "Scripts", svg: terminal, white: true },
 ]
+
+const {
+    legacy = ["AWX", "AAP"],
+    sourceLabel = "Your playbooks",
+    tools = DEFAULT_TOOLS,
+} = Astro.props
+
+const TOOLS: Tool[] = tools.map((tool, i) => ({
+    ...tool,
+    x: i < 3 ? LEFT : RIGHT,
+    y: ROWS[i % 3],
+}))
 
 const edge = (tool: Tool) => {
     const out = tool.x < CORE.x ? 1 : -1
@@ -82,15 +106,14 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`
     </svg>
 
     <div class="legacy" style={`top: ${pct(LEGACY_Y, H)}`}>
-        <span class="chip">AWX</span>
-        <span class="chip">AAP</span>
+        {legacy.map((name) => <span class="chip">{name}</span>)}
     </div>
 
     <span
         class="playbooks-label"
         style={`left: ${pct(LEFT, W)}; top: ${pct(ROWS[0] - TILE / 2 - 16, H)}`}
     >
-        Your playbooks
+        {sourceLabel}
     </span>
 
     {TOOLS.map((tool, i) => (
