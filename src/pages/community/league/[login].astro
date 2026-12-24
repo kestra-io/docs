@@ -20,6 +20,10 @@ if (!sameSearch(canonical, Astro.url))
 const [data, profile] = await Promise.all([fetchLeague(undefined, {}, 1), fetchProfile(login!)])
 if (!profile) return Astro.redirect("/404")
 
+const leaderXp = profile.next.name
+    ? undefined
+    : (await fetchLeague("12m", {}, 1)).standings.find((row) => row.rank === 1)?.xp
+
 // Cards are rendered at build time for the top of the current season only
 const hasCard = await hasShareCard(profile.login, profile.season?.rank, Astro.url.origin)
 ---
@@ -34,7 +38,7 @@ const hasCard = await hasShareCard(profile.login, profile.season?.rank, Astro.ur
     headerOverDark
 >
     <PageShell>
-        <ProfileHero data={data} profile={profile} />
+        <ProfileHero data={data} profile={profile} leaderXp={leaderXp} />
         <ProfileBody data={data} profile={profile} hasCard={hasCard} />
         <ClosingCta
             title="Start Contributing to Kestra"

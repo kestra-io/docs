@@ -209,7 +209,7 @@ deployments:
 
 This is optional. The embedded controller is harmless if left running.
 
-To run more than one controller, set `deployments.controller.replicas`. The `ClusterIP` `Service` resolves to a single virtual IP, so each worker stays on one controller pod until the controller recycles the connection (`kestra.controller.max-connection-age`, default `PT1H`). To spread workers evenly across controller pods, add a headless `Service` (`clusterIP: None`) with `extraManifests` and use [`type: DNS` discovery](../../../07.enterprise/04.scalability/worker-group/index.md#controller-discovery-strategies) against it.
+To run more than one controller, set `deployments.controller.replicas`. The `ClusterIP` `Service` resolves to a single virtual IP, so each worker stays on one controller pod until the controller recycles the connection (`kestra.controller.max-connection-age`, default `PT1H`). To spread workers across controller pods, add a headless `Service` (`clusterIP: None`) with `extraManifests` and use [`type: DNS` discovery](../../../07.enterprise/04.scalability/worker-group/index.md#controller-discovery-strategies) against it.
 
 ## Worker authentication (Enterprise Edition)
 

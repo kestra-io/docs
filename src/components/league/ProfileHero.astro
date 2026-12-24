@@ -16,13 +16,14 @@ import {
 interface Props {
     data: LeagueData
     profile: Profile
+    leaderXp?: number
 }
 
-const { data, profile } = Astro.props
+const { data, profile, leaderXp } = Astro.props
 const { season, league, leagueXp: xp, next } = profile
 const floor = data.leagues.find((tier) => tier.name === league)?.min ?? 0
 
-const leader = Math.max(xp, ...data.standings.map((standing) => standing.xp))
+const leader = Math.max(xp, leaderXp ?? 0)
 const ceiling = next.min ?? leader
 const progress = ceiling > floor ? ((xp - floor) / (ceiling - floor)) * 100 : 100
 const scale: [string, string, string] = next.name

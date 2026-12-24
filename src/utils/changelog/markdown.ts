@@ -1,4 +1,4 @@
-import { commitUrl, issueUrl, type ChangelogEntry } from "./parseRelease"
+import { commitUrl, issueUrl, type ChangelogEntry, type ReleaseInput } from "./parseRelease"
 
 /** Formats in UTC so the build and the viewer's browser agree on the day. */
 export function formatReleaseDate(publishedAt: string): string {
@@ -8,6 +8,18 @@ export function formatReleaseDate(publishedAt: string): string {
         day: "numeric",
         timeZone: "UTC",
     })
+}
+
+/** One release as served at `/docs/changelog/<tag>.md`, with the full GitHub notes. */
+export function buildReleaseMarkdown(release: ReleaseInput): string {
+    return [
+        `# ${release.name || release.tag_name}`,
+        "",
+        `Published on ${formatReleaseDate(release.published_at)}`,
+        "",
+        (release.body ?? "").trim(),
+        "",
+    ].join("\n")
 }
 
 export function buildChangelogMarkdown(entries: ChangelogEntry[]): string {

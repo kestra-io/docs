@@ -24,6 +24,8 @@ Log Shipper can distribute Kestra logs from across your instance to an external 
 
 Log Shipper is built on top of [Kestra plugins](/plugins), ensuring it can integrate with popular logging platforms and expand as more plugins are developed. Supported observability platforms include ElasticSearch, Datadog, New Relic, Azure Monitor, Google Operational Suite, AWS Cloudwatch, Splunk, OpenSearch, Huawei Cloud LTS, OpenTelemetry, Graylog, Dash0, and Syslog (CEF).
 
+To ship Kestra's logs to a SIEM, use the Splunk, Graylog, or Syslog (CEF) exporter below. For security work that flows do, such as triaging alerts, see [Security Automation](../../../security-automation/index.mdx).
+
 ## Log shipper properties
 
 The Log Shipper plugin has several key properties to define where the logs should be sent and how they are batched. Below is a list of the definable properties and their purpose:

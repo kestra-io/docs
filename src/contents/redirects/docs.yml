@@ -44,7 +44,7 @@
   to: "/docs/quickstart.md"
 - regexp: "^/docs/plugins/?$"
   to: "/plugins"
-# Release pages exist only for the releases the changelog fetches, and have no .md route.
+# Release pages and their .md twins exist only for the releases the changelog fetches. These rules catch the older ones.
 - regexp: "^/docs/changelog/(v[0-9]+\\.[0-9]+\\.[0-9]+)\\.md$"
   to: "/docs/changelog/$1"
 - regexp: "^/docs/changelog/(v[0-9]+\\.[0-9]+\\.[0-9]+)/?$"
@@ -89,6 +89,8 @@
   to: "/docs/administrator-guide/server-lifecycle"
 - regexp: "/docs/api-guide/.*"
   to: "/docs/api-reference"
+- regexp: "^/docs/best-practices/manage-environments/?$"
+  to: "/docs/best-practices/develop-with-kestra"
 - regexp: "/docs/best-practices/pebble-templating-with-namespace-files/?$"
   to: "/docs/best-practices/expressions-with-namespace-files"
 - regexp: "^/docs/best-practices/foreach-and-foreachitem(/.*)?$"

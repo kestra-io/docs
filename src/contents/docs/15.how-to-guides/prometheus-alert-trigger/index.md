@@ -10,6 +10,8 @@ description: Connect Prometheus alerts to Kestra to automatically trigger flows 
 
 Connect Prometheus alerts to Kestra to trigger flows.
 
+To poll Prometheus from Kestra without Alertmanager, and open one Case per outage, see [Respond to a Prometheus alert](../../incident-response/01.respond-to-prometheus-alerts/index.md).
+
 ## Monitoring with Prometheus and Triggering Flows in Kestra
 
 This guide explains how to connect Prometheus to Kestra and configure a workflow that is triggered by Prometheus alerts. This guide covers the basics and is intended as a starting off point for any production workflows. You will:

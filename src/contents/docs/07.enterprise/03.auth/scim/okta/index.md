@@ -91,10 +91,10 @@ Deleting a user through SCIM removes their access to the tenant. Kestra deletes 
           enabled: true
           clients:
             okta:
-              client-id: “CLIENT_ID”
-              client-secret: “CLIENT-SECRET”
+              client-id: "CLIENT_ID"
+              client-secret: "CLIENT-SECRET"
               openid:
-                issuer: “https://{okta-account}.okta.com/”
+                issuer: "https://{okta-account}.okta.com/"
     ```
 
 3. In Okta, navigate to **Applications → Applications → Browse App Catalog**, search for **SCIM 2.0**, and select **SCIM 2.0 Test App (OAuth Bearer Token)**. In Sign-in options, select **Secure Web Authentication**, then click **Done**. Select the new integration, open the **Provisioning** tab, and enter the Kestra SCIM endpoint URL in the Base URL field and the Secret Token in the **OAuth Bearer Token** field. Click **Test API Credentials** to verify.

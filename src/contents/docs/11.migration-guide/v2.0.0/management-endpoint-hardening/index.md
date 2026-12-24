@@ -8,11 +8,11 @@ editions: ["OSS", "EE"]
 description: Kestra 2.0 tightens the default management endpoint configuration. Several endpoints that were open or writable without authentication in 1.x now require explicit opt-in.
 ---
 
-Kestra 2.0 hardens the default configuration of the management port (`8081`). Several settings that were permissive in 1.x have been removed or reversed.
+Kestra 2.0 hardens the default configuration of the management port (`8081`). Several settings that were permissive in 1.x have been removed or reversed. Kestra 1.3.51 and later already use these defaults, except for the docker-compose port mapping.
 
 ## What changed
 
-| Setting | 1.x default | 2.0 default |
+| Setting | 1.3.50 and earlier | 2.0 default |
 |---|---|---|
 | `endpoints.all.sensitive` | `false` (all endpoints open) | Micronaut default (`true`) |
 | `endpoints.env.enabled` | `true` | `false` |
