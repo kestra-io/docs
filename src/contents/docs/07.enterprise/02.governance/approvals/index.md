@@ -103,7 +103,7 @@ Set `case.enabled: false` to skip the approval case. The request then doesn't ap
 
 Click a request's title to open its approval page, with its details and timeline. Once the request is decided, the page shows the decision, the reviewer, their comment, and the values they entered in the review inputs. The input values are shown only to users who can read the execution.
 
-Click **Review**, on a list row or a board card, to open the execution with the review dialog. After the decision, **Back to Approvals** returns to the list. On the execution page, the banner of a paused execution offers **Open approval** and **Review**.
+Click **Review**, on a list row or a board card, to open the execution with its **Review** panel. After the decision, **Back to Approvals** returns to the list. On the execution page, the panel offers **Open approval** and lists the request's assignees.
 
 To cancel pending requests in bulk, select them and click **Cancel request**. Each request ends without a decision: no decision branch runs, and its execution ends in `CANCELLED`. The cancellations run in the background and report their progress in the notifications bell. Requests that can't be cancelled, for example because they're already closed or you aren't allowed to cancel them, are left untouched and listed with the reason.
 
