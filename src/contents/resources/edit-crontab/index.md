@@ -51,6 +51,8 @@ Other essential `crontab` commands include:
 - `crontab -r`: Removes the current user's entire crontab file. **Use this with extreme caution**: by default there is no confirmation prompt (some implementations offer `-i` to ask first). Run `crontab -l > crontab.bak` before editing to keep a backup.
 - `sudo crontab -u <username> -e`: Edits the crontab for another user, assuming you have the necessary root permissions.
 
+To set the same jobs on many servers, manage them with the [Ansible cron module](/resources/infrastructure/ansible-cron) instead of editing each crontab by hand.
+
 
 
 ## Understanding Crontab Syntax and Common Schedules
