@@ -53,7 +53,7 @@ const cards = (blueprints ?? []).slice(0, 6).map((blueprint) => {
     <section class="gs-blueprints" aria-labelledby="gs-blueprints-h">
         <PixelEdges left="tall" right="cluster" />
         <Rails bottom="none">
-            <header>
+            <div class="head">
                 <div>
                     <h2 id="gs-blueprints-h">
                         Start From <span>{total}+ Blueprints</span>
@@ -67,7 +67,7 @@ const cards = (blueprints ?? []).slice(0, 6).map((blueprint) => {
                     Browse all blueprints
                     <Icon name="mdi:chevron-right" />
                 </a>
-            </header>
+            </div>
             <ul class="cards">
                 {cards.map((card) => (
                     <li>
@@ -105,7 +105,7 @@ const cards = (blueprints ?? []).slice(0, 6).map((blueprint) => {
         border-top: 1px solid var(--ks-border-primary);
     }
 
-    header {
+    .head {
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;

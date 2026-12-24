@@ -27,12 +27,12 @@ const FIGURES = [
 <section class="awx-diagrams" aria-labelledby={DIAGRAMS.headingId}>
     <div class="container-xl">
         <div class="rails">
-            <header class="head">
+            <div class="head">
                 <h2 id={DIAGRAMS.headingId}>
                     <AwxTitle text={DIAGRAMS.title} soft="When You Move to Kestra" />
                 </h2>
                 <p>{DIAGRAMS.lead}</p>
-            </header>
+            </div>
             <div class="stage">
                 {FIGURES.map((svg, i) => (
                     <figure class:list={["diagram", { glow: i === 1 }]}>

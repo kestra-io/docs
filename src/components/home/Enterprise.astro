@@ -283,7 +283,7 @@ const WORKERS = [
         ))}
     <div class="container-xl">
         <div class:list={["grid", { bare: FEATURES.length === 0 }]}>
-            <header class:list={["head", { solo: !layers && !hasVisual }]}>
+            <div class:list={["head", { solo: !layers && !hasVisual }]}>
                 <div>
                     <h2 id={headingId}>
                         <slot name="title">
@@ -322,7 +322,7 @@ const WORKERS = [
                 ) : (
                     layers && <EnterpriseLayers />
                 )}
-            </header>
+            </div>
 
             {FEATURES.length > 0 && (
                 <ul class="features">

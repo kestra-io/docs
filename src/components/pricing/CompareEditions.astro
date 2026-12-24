@@ -325,9 +325,9 @@ const GROUPS: { title: string; icon: string; rows: Row[] }[] = [
 <section class="pricing-compare" aria-labelledby="comparison-table">
     <div class="container-xl">
         <div class="rails">
-            <header>
+            <div class="head">
                 <h2 id="comparison-table">All features</h2>
-            </header>
+            </div>
             <div class="scroll">
                 <table>
                     <thead>
@@ -508,7 +508,7 @@ const GROUPS: { title: string; icon: string; rows: Row[] }[] = [
         }
     }
 
-    header {
+    .head {
         padding: 7.5rem var(--inset) 3.5rem;
 
         @include media-breakpoint-down(md) {

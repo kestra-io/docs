@@ -2,10 +2,10 @@
     <section class="feature-sections">
         <div class="container">
             <div v-for="section in sections" :key="section.id" class="section-block">
-                <header class="section-header" :data-usal="getAnimate('fade-up', 50)">
+                <div class="section-header" :data-usal="getAnimate('fade-up', 50)">
                     <h2>{{ section.title }}</h2>
                     <p class="fs-5">{{ section.description }}</p>
-                </header>
+                </div>
 
                 <div class="features">
                     <div class="feature-card main" :data-usal="getAnimate('fade-up', 70)">
