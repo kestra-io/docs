@@ -13,27 +13,38 @@ import {
 
 interface Props {
     data: LeagueData
+    season: LeagueData["season"]
+    view?: string
 }
 
-const { data } = Astro.props
-const { season, kpis } = data
+const WORDING: Record<string, { span: string; leader: string }> = {
+    "30d": { span: "in the last 30 days", leader: "30-day leader" },
+    "12m": { span: "in the last 12 months", leader: "12-month leader" },
+}
+
+const { data, season, view } = Astro.props
+const { kpis } = data
 const leader = data.standings.find((row) => row.rank === 1)
+const { span, leader: leaderLabel } = WORDING[view ?? ""] ?? {
+    span: "this season",
+    leader: "Season leader",
+}
 
 const stats = [
     {
         label: "Contributors",
         value: formatNumber(kpis.contributors),
-        note: "contributors with a merged PR this season",
+        note: `contributors with a merged PR ${span}`,
     },
     {
         label: "Merged PRs",
         value: formatNumber(kpis.merged),
-        note: "external PRs merged this season",
+        note: `external PRs merged ${span}`,
     },
     {
         label: "Bugs",
         value: formatNumber(kpis.bugsConfirmed),
-        note: "bug reports confirmed this season",
+        note: `bug reports confirmed ${span}`,
     },
 ]
 ---
@@ -65,7 +76,7 @@ const stats = [
     {
         leader ? (
             <a class="leader" slot="side" href={profileHref(leader.login)}>
-                <span class="label">Season leader</span>
+                <span class="label">{leaderLabel}</span>
                 <span class="who">
                     <img
                         src={`https://avatars.githubusercontent.com/${leader.login}?s=96`}

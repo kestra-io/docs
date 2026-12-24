@@ -33,12 +33,14 @@ const data = await fetchLeague(view, query)
 const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE))
 if ((query.page ?? 1) > lastPage) return Astro.redirect(boardHref(view, { ...query, page: lastPage }))
 
-// The hero shows the season and its leader, which a rolling or a filtered board does not
-const plain = !view && Object.keys(query).length === 0
-const [season, leagueCounts] = await Promise.all([
-    plain ? data : fetchLeague(undefined, {}, 1),
+// The hero shows the figures and the leader of the period, which a filtered board does not, and always the current season
+const unfiltered = Object.keys(query).length === 0
+const [overall, current, leagueCounts] = await Promise.all([
+    unfiltered ? data : fetchLeague(view, {}, 1),
+    view ? fetchLeague(undefined, {}, 1) : undefined,
     fetchLeagueCounts(data, view),
 ])
+const season = (current ?? overall).season
 const board = { ...data, leagueCounts }
 ---
 
@@ -51,8 +53,8 @@ const board = { ...data, leagueCounts }
     headerOverDark
 >
     <PageShell>
-        <LeagueHero data={season} />
-        <LeagueBoard data={board} seasonId={season.season.id} view={view ?? "season"} query={query} client:idle />
+        <LeagueHero data={overall} season={season} view={view} />
+        <LeagueBoard data={board} seasonId={season.id} view={view ?? "season"} query={query} client:idle />
         <HowXpPanel data={data} />
         <ClosingCta
             title="Start Contributing to Kestra"
