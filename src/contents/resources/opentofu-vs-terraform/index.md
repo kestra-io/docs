@@ -189,10 +189,9 @@ tasks:
       - tofu-plan.txt
 
   - id: approve_cutover
-    type: io.kestra.plugin.core.flow.Pause
-    description: Compare terraform-plan.txt and tofu-plan.txt, then resume to apply with OpenTofu
-    pauseDuration: PT8H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    description: Compare terraform-plan.txt and tofu-plan.txt, then approve to apply with OpenTofu
+    timeout: PT8H
 
   - id: opentofu_apply
     type: io.kestra.plugin.opentofu.cli.OpenTofuCLI
@@ -215,7 +214,7 @@ tasks:
 Worth noticing in this workflow:
 - The [Terraform plugin](/plugins/plugin-terraform) and the [OpenTofu plugin](/plugins/plugin-opentofu) run in their own pinned container images through the Docker task runner, so both engine versions coexist without touching the host.
 - The plan file leaves the plan task through `outputFiles` and comes back through `inputFiles`: OpenTofu applies exactly the plan the engineer approved, not a fresh one.
-- The `Pause` task is an auditable checkpoint between plan and apply: if nobody resumes it within eight hours, the execution is cancelled and nothing is applied. Credentials stay in `secret()` expressions, out of Git and execution logs.
+- The [`Approval` task](/docs/workflow-components/approvals) is an auditable checkpoint between plan and apply: if the engineer denies the cutover, or nobody answers within eight hours, the execution is cancelled and nothing is applied. Credentials stay in `secret()` expressions, out of Git and execution logs.
 
 Teams running migration validation can also use the [OpenTofu Terraform migration check blueprint](/blueprints/opentofu-terraform-migration-check) to test plan parity across environments automatically.
 

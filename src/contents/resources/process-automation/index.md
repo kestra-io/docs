@@ -65,50 +65,38 @@ triggers:
     key: "service-request-key"
 
 tasks:
-  - id: notify-approver
-    type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
-    url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-    payload: |
-      {
-        "text": "New software access request from `{{ trigger.body.requester }}` for `{{ trigger.body.software }}`.\nReason: `{{ trigger.body.reason }}`\nPlease approve or deny.",
-        "blocks": [
+  - id: access-decision
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT1H
+    onWait:
+      - id: notify-approver
+        type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+        url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+        payload: |
           {
-            "type": "section",
-            "text": {
-              "type": "mrkdwn",
-              "text": "New software access request from `{{ trigger.body.requester }}` for `{{ trigger.body.software }}`.\n*Reason:* `{{ trigger.body.reason }}`"
-            }
-          },
-          {
-            "type": "actions",
-            "elements": [
+            "text": "New software access request from `{{ trigger.body.requester }}` for `{{ trigger.body.software }}`.\nReason: `{{ trigger.body.reason }}`\nPlease approve or deny.",
+            "blocks": [
               {
-                "type": "button",
-                "text": { "type": "plain_text", "text": "Approve" },
-                "style": "primary",
-                "value": "APPROVED",
-                "action_id": "approve"
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "New software access request from `{{ trigger.body.requester }}` for `{{ trigger.body.software }}`.\n*Reason:* `{{ trigger.body.reason }}`"
+                }
               },
               {
-                "type": "button",
-                "text": { "type": "plain_text", "text": "Deny" },
-                "style": "danger",
-                "value": "DENIED",
-                "action_id": "deny"
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": { "type": "plain_text", "text": "Review the request" },
+                    "style": "primary",
+                    "url": "{{ outputs['access-decision'].url }}"
+                  }
+                ]
               }
             ]
           }
-        ]
-      }
-
-  - id: wait-for-approval
-    type: io.kestra.plugin.core.flow.Pause
-    timeout: PT1H
-
-  - id: check-decision
-    type: io.kestra.plugin.core.flow.If
-    condition: "{{ outputs['wait-for-approval'].value == 'APPROVED' }}"
-    then:
+    onApprove:
       - id: grant-access
         type: io.kestra.plugin.scripts.shell.Commands
         env:
@@ -117,7 +105,7 @@ tasks:
         commands:
           - echo "Granting access to $SOFTWARE for $REQUESTER"
           # In a real scenario, this would be an API call or script to the identity provider
-    else:
+    onDeny:
       - id: log-denial
         type: io.kestra.plugin.core.log.Log
         message: "Access request for {{ trigger.body.software }} denied for {{ trigger.body.requester }}."
@@ -125,7 +113,7 @@ tasks:
 
 This declarative workflow is powerful for several reasons:
 -   **Declarative and Version-Controlled:** The entire process is defined in a human-readable YAML file that can be stored in Git, reviewed, and audited.
--   **Human-in-the-Loop:** The `Pause` task creates an explicit checkpoint for human intervention, a core component of effective [approval processes](/docs/workflow-components/approvals).
+-   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) waits up to an hour for a decision and runs a different branch for each answer. If nobody answers, the execution is cancelled and no access is granted.
 -   **Polyglot Integration:** The workflow combines a webhook trigger, a Slack notification, and a shell script. It could just as easily include a database query, a Python script, or a call to a Terraform provider.
 -   **Centralized Observability:** The entire lifecycle of the request, from trigger to final action, is tracked in a single place, providing complete visibility for both IT and the requester.
 

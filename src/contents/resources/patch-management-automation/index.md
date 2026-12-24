@@ -105,45 +105,73 @@ This approach has clear advantages over siloed tools:
 *   **One view of activity:** Kestra shows all patching activity in one place, with detailed logs, execution history, and audit trails.
 *   **Asset integration:** workflows pull asset lists from a CMDB like ServiceNow or use Kestra's [assets for infra automation](/blogs/assets-for-infra-automation) to patch the correct inventory.
 
-Here is a declarative patching workflow that queries ServiceNow for servers, patches staging with Ansible, pauses for approval, then patches production. The [CMDB-driven patch wave blueprint](/blueprints/servicenow-cmdb-patch-wave) and the [rolling Ansible patch wave blueprint](/blueprints/ansible-rolling-patch-wave) build this out further:
+Here is a declarative patching workflow that queries ServiceNow for servers, patches staging with Ansible, waits on an [`Approval` task](/docs/workflow-components/approvals), then patches production with the same playbook. A denial cancels the run before production is touched. Adjust the `environment` filter to the field your CMDB uses. The [CMDB-driven patch wave blueprint](/blueprints/servicenow-cmdb-patch-wave) and the [rolling Ansible patch wave blueprint](/blueprints/ansible-rolling-patch-wave) build this out further:
 
 ```yaml
 id: rolling-patch-wave
 namespace: company.ops
 
 tasks:
-  - id: get-server-list
-    type: io.kestra.plugin.servicenow.QueryTable
-    table: "cmdb_ci_server"
-    query: "install_status=1^operational_status=1"
+  - id: list-staging-servers
+    type: io.kestra.plugin.servicenow.Get
+    domain: "{{ secret('SN_DOMAIN') }}"
+    username: "{{ secret('SN_USERNAME') }}"
+    password: "{{ secret('SN_PASSWORD') }}"
+    table: cmdb_ci_server
+    query: install_status=1^operational_status=1^environment=staging
+    fetchType: FETCH
 
   - id: patch-staging-servers
-    type: io.kestra.plugin.core.flow.ForEach
-    items: "{{ outputs.get-server-list.rows | filter(row => row.environment == 'staging') }}"
+    type: io.kestra.plugin.core.flow.Loop
+    values: "{{ outputs['list-staging-servers'].results }}"
+    concurrencyLimit: 2
     tasks:
-      - id: run-ansible-playbook
-        type: io.kestra.plugin.ansible.cli.Playbook
-        playbook: "/path/to/patch_playbook.yml"
-        inventory: "{{ item.ip_address }}"
+      - id: patch-staging-server
+        type: io.kestra.plugin.ansible.cli.AnsibleCLI
+        namespaceFiles:
+          enabled: true
+        inputFiles:
+          id_rsa: "{{ secret('SSH_PRIVATE_KEY') }}"
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "False"
+        commands:
+          - chmod 600 id_rsa
+          - ansible-playbook -i "{{ item.value.ip_address }}," --private-key id_rsa patch_playbook.yml
 
   - id: await-approval
-    type: io.kestra.plugin.core.flow.Pause
-    description: "Pause for manual verification of staging before patching production."
+    type: io.kestra.plugin.core.flow.Approval
+    description: "Verify the patched staging servers before patching production."
+
+  - id: list-production-servers
+    type: io.kestra.plugin.servicenow.Get
+    domain: "{{ secret('SN_DOMAIN') }}"
+    username: "{{ secret('SN_USERNAME') }}"
+    password: "{{ secret('SN_PASSWORD') }}"
+    table: cmdb_ci_server
+    query: install_status=1^operational_status=1^environment=production
+    fetchType: FETCH
 
   - id: patch-production-servers
-    type: io.kestra.plugin.core.flow.ForEach
-    items: "{{ outputs.get-server-list.rows | filter(row => row.environment == 'production') }}"
+    type: io.kestra.plugin.core.flow.Loop
+    values: "{{ outputs['list-production-servers'].results }}"
+    concurrencyLimit: 2
     tasks:
-      - id: run-powershell-patch
-        type: io.kestra.plugin.scripts.powershell.Commands
+      - id: patch-production-server
+        type: io.kestra.plugin.ansible.cli.AnsibleCLI
+        namespaceFiles:
+          enabled: true
+        inputFiles:
+          id_rsa: "{{ secret('SSH_PRIVATE_KEY') }}"
+        env:
+          ANSIBLE_HOST_KEY_CHECKING: "False"
         commands:
-          - "Install-Module PSWindowsUpdate -Force -AcceptLicense"
-          - "Get-WindowsUpdate -Install -AcceptAll"
+          - chmod 600 id_rsa
+          - ansible-playbook -i "{{ item.value.ip_address }}," --private-key id_rsa patch_playbook.yml
 
   - id: notify-completion
-    type: io.kestra.plugin.notifications.slack.SlackExecution
+    type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
     url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-    channel: "#it-operations"
+    messageText: "Patch wave complete, execution {{ execution.id }}."
 ```
 
 ## Overcoming Challenges in Patch Management Automation

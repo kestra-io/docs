@@ -40,7 +40,7 @@ pillars:
       description: "Wrap <code>StructuredOutputCompletion</code> or <code>TextCompletion</code> in a <code>ForEach</code> with <code>concurrencyLimit</code> set, and a queue of hundreds of items to classify becomes a bounded, resumable batch instead of an unthrottled loop that trips your rate limit halfway through."
     - icon: "mdi:movie-open-outline"
       title: "Veo video generation, gated the way marketing actually gates it"
-      description: "<code>io.kestra.plugin.gemini.VideoGeneration</code> creates a 1 to 60 second video with Google's Veo 3 model through the same API key. Pair it with a <code>Pause</code> task before anything publishes externally: unlike a routine classification call, a generated video going out under the brand is one of the few Gemini outputs teams genuinely want a person to look at first."
+      description: "<code>io.kestra.plugin.gemini.VideoGeneration</code> creates a 1 to 60 second video with Google's Veo 3 model through the same API key. Pair it with an <code>Approval</code> task before anything publishes externally: unlike a routine classification call, a generated video going out under the brand is one of the few Gemini outputs teams genuinely want a person to look at first."
 
 useCases:
   title: "How teams use Gemini and Kestra"
@@ -260,7 +260,7 @@ faq:
   - question: "How does the model fallback pattern actually work?"
     answer: "The primary <code>ChatCompletion</code> task carries a <code>retry</code> policy for transient noise. A second task with the same <code>type</code> but an older <code>model</code> is gated by <code>runIf: \"{{ outputs.primary.predictions is not defined }}\"</code>, so it only runs when the first produced nothing. Chain a third for a second fallback, and notify only when a fallback task actually fired."
   - question: "Can I process images and generate video with the same plugin?"
-    answer: "Yes. <code>io.kestra.plugin.gemini.MultimodalCompletion</code> takes mixed text and image parts in one call and returns text plus any generated images. <code>io.kestra.plugin.gemini.VideoGeneration</code> creates a short video with Google's Veo 3 model through the same API key. Put a <code>Pause</code> task in front of anything that publishes a generated video externally; that is the one place a human review genuinely belongs in this plugin's use cases."
+    answer: "Yes. <code>io.kestra.plugin.gemini.MultimodalCompletion</code> takes mixed text and image parts in one call and returns text plus any generated images. <code>io.kestra.plugin.gemini.VideoGeneration</code> creates a short video with Google's Veo 3 model through the same API key. Put an <a href='/docs/workflow-components/approvals'>Approval task</a> in front of anything that publishes a generated video externally; that is the one place a human review genuinely belongs in this plugin's use cases."
   - question: "Is Kestra self-hosted or managed?"
     answer: "Kestra offers multiple deployment options: fully self-hosted on Docker or Kubernetes, a managed cloud version, or air-gapped for regulated environments. The open-source edition includes unlimited workflows and event-driven triggers. Self-hosted gives complete control over where your pipeline execution and API keys live."
 

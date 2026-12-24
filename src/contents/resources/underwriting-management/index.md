@@ -87,7 +87,7 @@ Kestra provides a unified control plane to automate and orchestrate the end-to-e
 *   **Declarative YAML Workflows:** Underwriting processes are defined as simple, readable YAML files. This "workflow-as-code" approach allows for version control, peer review, and GitOps-style management, bringing engineering rigor to a business-critical function.
 *   **Polyglot Task Execution:** Kestra can run any type of code: Python for data analysis, SQL for database queries, shell scripts for legacy systems, alongside pre-built tasks for interacting with APIs, messaging queues, and cloud services.
 *   **Event-Driven Capabilities:** Workflows can be triggered automatically by events, such as the submission of a new application via an API, the arrival of a document in a storage bucket, or an update in a CRM.
-*   **Integrated Human-in-the-Loop:** Kestra's `Pause` task allows a workflow to halt and wait for manual approval. This matters for underwriting, where automated assessments can be escalated to a human expert for final review and sign-off. The entire interaction, including the decision and justification, is captured in the execution logs. This is part of a broader capability for [incident and case management](/docs/enterprise/governance/cases).
+*   **Integrated Human-in-the-Loop:** Kestra's [`Approval` task](/docs/workflow-components/approvals) halts a workflow until someone approves or denies it. This matters for underwriting, where automated assessments can be escalated to a human expert for final review and sign-off. The entire interaction, including the decision and justification, is captured in the execution logs. This is part of a broader capability for [incident and case management](/docs/enterprise/governance/cases).
 *   **System Integration:** Kestra connects to the entire data and IT stack, from data warehouses like Snowflake and BigQuery to CRMs like Salesforce and core banking systems. This enables true end-to-end automation, breaking down data silos.
 
 ### Example: An Automated Underwriting Workflow with Kestra
@@ -157,15 +157,15 @@ tasks:
     condition: "{{ fromJson(outputs.ai_risk_assessment.extractedJson).recommendedAction != 'Approve' or fromJson(outputs.ai_risk_assessment.extractedJson).riskClassification == 'High' }}"
     then:
       - id: underwriter_review
-        type: io.kestra.plugin.core.flow.Pause
-        onPause:
-          id: notify_underwriter
-          type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
-          url: "{{ secret('SLACK_UNDERWRITER_WEBHOOK') }}"
-          payload: |
-            {
-              "text": "Underwriting review required for applicant {{ inputs.applicantId }}: {{ fromJson(outputs.ai_risk_assessment.extractedJson).justification }}"
-            }
+        type: io.kestra.plugin.core.flow.Approval
+        onWait:
+          - id: notify_underwriter
+            type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
+            url: "{{ secret('SLACK_UNDERWRITER_WEBHOOK') }}"
+            payload: |
+              {
+                "text": "Underwriting review required for applicant {{ inputs.applicantId }}: {{ fromJson(outputs.ai_risk_assessment.extractedJson).justification }}"
+              }
     else:
       - id: log_auto_approval
         type: io.kestra.plugin.core.log.Log

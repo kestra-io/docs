@@ -109,26 +109,29 @@ namespace: com.insurance.claims
 triggers:
   - id: new-claim-file
     type: io.kestra.plugin.aws.s3.Trigger
+    region: eu-central-1
+    accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
+    secretKeyId: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
     bucket: "{{ secret('S3_BUCKET') }}"
     prefix: "incoming-claims/"
-    action: CREATE
+    maxFiles: 1
+    action: MOVE
+    moveTo:
+      bucket: "{{ secret('S3_BUCKET') }}"
+      key: processed-claims
 
 tasks:
-  - id: download-encrypted-file
-    type: io.kestra.plugin.aws.s3.Download
-    bucket: "{{ trigger.bucket }}"
-    key: "{{ trigger.key }}"
-
   - id: decrypt-claim-file
-    type: io.kestra.plugin.compress.FileDecrypt
-    from: "{{ outputs['download-encrypted-file'].uri }}"
-    algorithm: PGP
-    password: "{{ secret('PGP_PASSWORD') }}"
+    type: io.kestra.plugin.crypto.openpgp.Decrypt
+    from: "{{ trigger.objects[0].uri }}"
+    privateKey: "{{ secret('PGP_PRIVATE_KEY') }}"
+    privateKeyPassphrase: "{{ secret('PGP_PRIVATE_KEY_PASSPHRASE') }}"
 
   - id: create-claim-in-cms
     type: io.kestra.plugin.core.http.Request
-    uri: https://api.claimsystem.com/v1/claims
+    uri: https://cms.example.com/v1/claims
     method: POST
+    contentType: application/json
     headers:
       Authorization: "Bearer {{ secret('CMS_API_TOKEN') }}"
     body: "{{ read(outputs['decrypt-claim-file'].uri) }}"
@@ -136,11 +139,12 @@ tasks:
       type: exponential
       maxAttempts: 3
       interval: PT30S
+      maxInterval: PT5M
 
   - id: human-approval-gate
-    type: io.kestra.plugin.core.flow.Pause
+    type: io.kestra.plugin.core.flow.Approval
     timeout: P3D
-    description: "Please review claim {{ outputs['create-claim-in-cms'].body.claimId }}. Approve to proceed with data platform update."
+    description: "Please review claim {{ fromJson(outputs['create-claim-in-cms'].body).claimId }}. Approve to proceed with the data platform update."
 
   - id: update-data-platform
     type: io.kestra.plugin.jdbc.postgresql.Query
@@ -149,22 +153,22 @@ tasks:
     password: "{{ secret('DATAPLATFORM_PASSWORD') }}"
     sql: |
       INSERT INTO claims_log (claim_id, status, approved_by)
-      VALUES ('{{ outputs['create-claim-in-cms'].body.claimId }}', 'APPROVED', '{{ execution.variables.approver }}');
+      VALUES (:claim_id, 'APPROVED', :approved_by);
+    parameters:
+      claim_id: "{{ fromJson(outputs['create-claim-in-cms'].body).claimId }}"
+      approved_by: "{{ outputs['human-approval-gate'].by }}"
 
 errors:
   - id: notify-on-failure
-    type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
+    type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
     url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-    payload: |
-      {
-        "text": "Claim processing failed for file `{{ trigger.key }}`. Execution ID: {{ execution.id }}"
-      }
+    messageText: "Claim processing failed for file {{ trigger.objects[0].key }}. Execution ID: {{ execution.id }}"
 ```
 
 A few things are worth noticing in this flow:
 *   **Secure by Design:** All credentials, from S3 bucket names to API tokens and database passwords, are managed securely using Kestra's secrets management.
 *   **Event-Driven and Resilient:** The workflow starts automatically upon file arrival. The API call to the CMS includes an automatic retry policy to handle transient network issues.
-*   **Human-in-the-Loop:** The `Pause` task creates an explicit approval gate. The workflow will wait for up to three days for a human decision, which can be submitted directly through the Kestra UI.
+*   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) waits up to three days for a reviewer to approve or deny the claim in the Kestra UI. A denial or no answer cancels the execution, and the reviewer's name is written to the data platform with the claim.
 *   **Centralized Logging:** The entire process, including the API response and the final database update, is logged and auditable within a single execution context.
 
 ## Key Capabilities for Claims Orchestration

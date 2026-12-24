@@ -1,5 +1,5 @@
 title: "Orchestrate Jenkins with Kestra: trigger jobs from any event, chain with Terraform and Ansible, gate deploys behind approval"
-description: "Trigger Jenkins jobs from webhooks or schedules, chain them with Terraform, Ansible, and Argo CD in one flow, add Pause-with-notification gates between build and deploy, and trace every step from one execution view."
+description: "Trigger Jenkins jobs from webhooks or schedules, chain them with Terraform, Ansible, and Argo CD in one flow, add approval gates with notifications between build and deploy, and trace every step from one execution view."
 
 tool:
   name: "Jenkins"
@@ -17,7 +17,7 @@ hero:
     label: "Get Started"
     href: "/get-started"
 
-nutshell: "Jenkins is the CI workhorse most enterprises still run. Kestra sits above it instead of replacing it. It triggers Jenkins jobs from webhooks, schedules, or any HTTP signal; chains them with <a href='/orchestration/terraform'>Terraform</a>, <a href='/orchestration/ansible'>Ansible</a>, and <a href='/orchestration/argocd'>Argo CD</a> in one flow; adds Pause-with-notification gates between stages that Jenkins input{} cannot match; and gives you one execution view across every tool."
+nutshell: "Jenkins is the CI workhorse most enterprises still run. Kestra sits above it instead of replacing it. It triggers Jenkins jobs from webhooks, schedules, or any HTTP signal; chains them with <a href='/orchestration/terraform'>Terraform</a>, <a href='/orchestration/ansible'>Ansible</a>, and <a href='/orchestration/argocd'>Argo CD</a> in one flow; adds approval gates with notifications between stages that Jenkins input{} cannot match; and gives you one execution view across every tool."
 
 pillars:
   title: "Above the Jenkins build queue."
@@ -30,8 +30,8 @@ pillars:
       title: "Declarative YAML, not Groovy"
       description: "A Jenkinsfile is Groovy DSL plus shell. Every pipeline change needs someone fluent in both. Kestra flows are plain YAML with typed inputs, a documented schema, and the same syntax across every namespace. The contributor doesn't have to learn Groovy to add a stage, swap a runner, or wire a notification."
     - icon: "mdi:pause-circle-outline"
-      title: "Native pause and resume with notifications"
-      description: "Jenkins <code>input{}</code> stops the build mid-pipeline and waits for a click in the Jenkins UI. There's no first-class notification, no reviewer attribution, no timeout that doesn't fail the build. Kestra's <code>Pause</code> task suspends the flow, fires a notification (Slack, Teams, PagerDuty, Email) right before pausing, logs the reviewer's identity and timestamp on resume, and survives operator-set timeouts cleanly."
+      title: "Native approvals with notifications"
+      description: "Jenkins <code>input{}</code> stops the build mid-pipeline and waits for a click in the Jenkins UI. There's no first-class notification, no reviewer attribution, no timeout that doesn't fail the build. Kestra's <code>Approval</code> task suspends the flow, can notify reviewers (Slack, Teams, PagerDuty, Email) as the wait starts, and logs the reviewer's identity, decision, and timestamp. If nobody answers before the timeout, the execution is cancelled, fails, or continues, depending on what you set."
     - icon: "mdi:lightning-bolt-outline"
       title: "Event-driven triggers beyond GitHub"
       description: "Jenkins ships with a cron timer and a GitHub webhook plugin. Anything else (Kafka, S3, a Snowflake task, a ServiceNow change, a custom HTTP source) needs a hand-rolled connector. Kestra has 50+ native triggers: <a href='/orchestration/git'>Git</a>, <a href='/orchestration/aws'>S3</a>, Kafka, webhooks, schedules, file arrival, database changes. The Jenkins job fires on the event that actually matters to the business."
@@ -113,10 +113,10 @@ useCases:
         - node: "teams"
           label: "approval needed"
           pluginClass: "io.kestra.plugin.microsoft365.teams.TeamsIncomingWebhook"
-        - node: "pause / review"
+        - node: "approval"
           label: "human approves"
           gate: true
-          pluginClass: "io.kestra.plugin.core.flow.Pause"
+          pluginClass: "io.kestra.plugin.core.flow.Approval"
         - node: "deploy job"
           label: "JobBuild"
           pluginClass: "io.kestra.plugin.jenkins.JobBuild"
@@ -124,8 +124,8 @@ useCases:
           label: "audit log"
           pluginClass: "io.kestra.plugin.slack.notifications.SlackIncomingWebhook"
       items:
-        - title: "Notification before the Pause"
-          description: "Reviewers are paged the moment the build finishes; the <code>Pause</code> is not a silent wait."
+        - title: "Notification before the approval"
+          description: "Reviewers are paged the moment the build finishes. Nobody has to watch the Kestra UI."
         - title: "Reviewer + timestamp logged"
           description: "Identity and approval moment stored in execution history automatically."
         - title: "Two job names, one flow"
@@ -209,8 +209,8 @@ blueprints:
       description: "A Webhook trigger fires the flow with build parameters in the body. Kestra calls <code>JobBuild</code> with those parameters, polls <code>JobInfo</code> until the build reaches a terminal status, branches on the result, and posts to <a href='/orchestration/slack'>Slack</a> on outcome."
     - name: "Approval gate between build and deploy"
       blueprintId: "jenkins-approval-build-to-deploy"
-      title: "Pause between Jenkins build and deploy, with Teams approval"
-      description: "Kestra fires the build job, polls for success, posts the build number to Microsoft Teams, then pauses for human approval. On resume, the deploy job fires. Reviewer identity and timestamp are logged; <a href='/orchestration/slack'>Slack</a> confirms completion."
+      title: "Approval between Jenkins build and deploy, with a Teams notification"
+      description: "Kestra fires the build job, polls for success, posts the build number to Microsoft Teams, then waits for human approval. Once approved, the deploy job fires. Reviewer identity and timestamp are logged; <a href='/orchestration/slack'>Slack</a> confirms completion."
     - name: "Chain Terraform, Ansible, and Jenkins"
       blueprintId: "jenkins-terraform-ansible-chain"
       title: "Provision with Terraform, configure with Ansible, test with Jenkins"
@@ -238,7 +238,7 @@ comparison:
         - "HTTP requests in Python"
         - "Operator chain"
         - "HTTP request action"
-    - feature: "Pause + resume between stages"
+    - feature: "Approval gate between stages"
       kestra: "✓ Native, with reviewer logged"
       values:
         - "Available in Prefect 2.x+"
@@ -273,11 +273,11 @@ faq:
   - question: "Does Kestra replace Jenkins?"
     answer: "No. Kestra sits above Jenkins instead of replacing it. The <code>io.kestra.plugin.jenkins.JobBuild</code> task triggers a Jenkins job, and <code>io.kestra.plugin.jenkins.JobInfo</code> fetches its status. Your existing Jenkinsfiles, agents, and plugins keep running. Kestra runs the orchestration layer: when each Jenkins job triggers, what runs alongside it (<a href='/orchestration/terraform'>Terraform</a>, <a href='/orchestration/ansible'>Ansible</a>, <a href='/orchestration/argocd'>Argo CD</a>), where the approval gates live, and the unified run history across every tool."
   - question: "What does Kestra add to a Jenkins setup?"
-    answer: "Three things Jenkins's native scheduler does not solve well: event-driven triggers beyond cron and GitHub (webhooks, S3, Kafka, schedules, database changes); cross-tool chains where Jenkins is one step among several; and a Pause-with-notification gate between stages that logs the reviewer's identity and timestamp. Plus self-service via Kestra Apps, where a typed form fires a Jenkins job and the trigger user lands in execution history."
+    answer: "Three things Jenkins's native scheduler does not solve well: event-driven triggers beyond cron and GitHub (webhooks, S3, Kafka, schedules, database changes); cross-tool chains where Jenkins is one step among several; and an approval gate with notifications between stages that logs the reviewer's identity and timestamp. Plus self-service via Kestra Apps, where a typed form fires a Jenkins job and the trigger user lands in execution history."
   - question: "Can Kestra trigger a Jenkins job when a file lands in S3 or a Kafka message arrives?"
     answer: "Yes. Kestra has 50+ native triggers (<a href='/orchestration/aws'>S3 ObjectCreated</a>, Kafka consumer, webhook, schedule, file arrival, database change, more). The trigger fires the flow with the event payload in <code>trigger.body</code>. The <code>JobBuild</code> task reads parameters from the payload and enqueues the Jenkins job. No custom webhook receiver, no polling loop."
-  - question: "How does Kestra Pause differ from Jenkins input{}?"
-    answer: "Jenkins <code>input{}</code> blocks the build mid-pipeline until someone clicks in the Jenkins UI. There is no first-class notification, no reviewer attribution, and a timed-out input fails the build. Kestra's <code>Pause</code> task suspends the flow; a notification task fires right before (Slack, Teams Adaptive Card, PagerDuty, Email); the reviewer's identity and timestamp are stored in execution history on resume; and a timeout closes the Pause cleanly without failing the surrounding flow."
+  - question: "How does a Kestra approval differ from Jenkins input{}?"
+    answer: "Jenkins <code>input{}</code> blocks the build mid-pipeline until someone clicks in the Jenkins UI. There is no first-class notification, no reviewer attribution, and a timed-out input fails the build. Kestra's <a href='/docs/workflow-components/approvals'>Approval task</a> suspends the flow and can notify reviewers as the wait starts (Slack, Teams Adaptive Card, PagerDuty, Email). The reviewer's identity, decision, and timestamp are stored in execution history. When the request times out, you choose whether the execution is cancelled (the default), fails, or continues."
   - question: "Can Kestra and Jenkins run side-by-side during a migration?"
     answer: "Yes. The typical migration path is incremental: existing Jenkins jobs keep firing through <code>JobBuild</code> while new logic moves into Kestra-native tasks (Python, shell, Docker, Kubernetes runners). The flow becomes the orchestration layer that calls Jenkins for legacy jobs and runs new Kestra-native steps directly. Migrating one job at a time means no big-bang rewrite and no parallel-team coordination tax."
   - question: "Can one flow trigger many Jenkins jobs in parallel?"
@@ -287,7 +287,7 @@ faq:
 
 seeHow:
   title: "Ready to orchestrate Jenkins as part of a bigger flow?"
-  description: "Trigger Jenkins jobs from any event, chain them with Terraform, Ansible, and Argo CD, add Pause-with-notification gates between stages, and trace every step from one place. Open source, self-hosted, event-driven."
+  description: "Trigger Jenkins jobs from any event, chain them with Terraform, Ansible, and Argo CD, add approval gates with notifications between stages, and trace every step from one place. Open source, self-hosted, event-driven."
   cta:
     label: "Book a Demo"
     href: "/demo"

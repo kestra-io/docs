@@ -157,33 +157,44 @@ tasks:
 
   - id: run-diagnostics
     type: io.kestra.plugin.scripts.shell.Commands
-    runner: DOCKER
-    docker:
-      image: ubuntu:latest
+    containerImage: ubuntu:24.04
+    namespaceFiles:
+      enabled: true
     env:
       TARGET_HOST: "{{ trigger.body.hostname }}"
     commands:
       - echo "Running diagnostics on $TARGET_HOST..."
-      - ./check_server_status.sh "$TARGET_HOST"
-    
+      - bash check_server_status.sh "$TARGET_HOST"
+
   - id: check-severity
     type: io.kestra.plugin.core.flow.If
     condition: "{{ trigger.body.severity == 'high' }}"
     then:
       - id: request-approval
-        type: io.kestra.plugin.core.flow.Pause
+        type: io.kestra.plugin.core.flow.Approval
         timeout: PT1H
-        description: "High-severity incident requires manual approval to apply remediation. Please review diagnostics from previous task."
+        description: "High-severity incident on {{ trigger.body.hostname }}. Review the diagnostics logs before approving the remediation."
+
+  - id: apply-remediation
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ubuntu:24.04
+    namespaceFiles:
+      enabled: true
+    env:
+      TARGET_HOST: "{{ trigger.body.hostname }}"
+    commands:
+      - bash restart_service.sh "$TARGET_HOST"
 
   - id: update-ticket-with-status
     type: io.kestra.plugin.core.http.Request
-    uri: "https://api.servicedesk.com/v1/tickets/{{ trigger.body.ticket_id }}/comment"
+    uri: "https://servicedesk.example.com/v1/tickets/{{ trigger.body.ticket_id }}/comment"
     method: POST
+    contentType: application/json
     headers:
       Authorization: "Bearer {{ secret('SERVICEDESK_API_KEY') }}"
     body: |
       {
-        "comment": "Automated diagnostics complete. Status: {{ outputs['run-diagnostics'].stdout }}. Remediation approved and applied."
+        "comment": "Diagnostics complete and remediation applied. Details in Kestra execution {{ execution.id }}."
       }
 
 triggers:
@@ -194,8 +205,8 @@ triggers:
 
 A few things worth noticing in this workflow:
 *   **Event-Driven:** The `Webhook` trigger starts the entire process automatically when a ticket is created.
-*   **Language Agnostic:** The diagnostic step runs a shell script, but it could just as easily be a Python script, an Ansible playbook, or a PowerShell command.
-*   **Conditional Logic:** The `If` task checks the incident's severity and only pauses for human approval on high-severity issues, allowing low-risk remediations to run fully automatically.
+*   **Language Agnostic:** The diagnostic and remediation steps run shell scripts stored as namespace files, but they could just as easily be Python scripts, Ansible playbooks, or PowerShell commands.
+*   **Conditional Logic:** The `If` task checks the incident's severity, and the [`Approval` task](/docs/workflow-components/approvals) only waits for a person on high-severity issues. Low-risk remediations run automatically. If the request is denied, or nobody answers within an hour, the execution is cancelled and nothing is changed on the host.
 *   **Secure:** The API key for the service desk is securely fetched from Kestra's secret management, not exposed in the workflow definition.
 *   **Auditable:** Every execution, including the trigger data, task logs, and approval action, is logged and visible in the Kestra UI.
 

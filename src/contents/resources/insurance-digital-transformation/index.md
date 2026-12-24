@@ -53,21 +53,28 @@ tasks:
   - id: extract-legacy-claims
     type: io.kestra.plugin.scripts.shell.Commands
     description: "Simulates extracting new claims data from a legacy system via a secure file transfer or CLI."
-    commands:
-      - echo "Extracting claims data from mainframe..."
-      - cat claims_data.csv > {{ outputFiles.claims_data }}
     outputFiles:
-      - claims_data
+      - claims.csv
+    commands:
+      - echo "claim_id,claim_type,amount" > claims.csv
+      - echo "CLM-1001,auto,4200" >> claims.csv
+      - echo "CLM-1002,home,18500" >> claims.csv
 
   - id: prepare-data-for-ai
     type: io.kestra.plugin.scripts.python.Script
     description: "Parses and prepares the claims data for AI analysis."
+    dependencies:
+      - pandas
     inputFiles:
-      data.csv: "{{ outputs['extract-legacy-claims'].outputFiles.claims_data }}"
+      claims.csv: "{{ outputs['extract-legacy-claims'].outputFiles['claims.csv'] }}"
+    outputFiles:
+      - claims.json
     script: |
       import pandas as pd
-      df = pd.read_csv('data.csv')
+
+      df = pd.read_csv("claims.csv")
       # Transformation logic here
+      df.to_json("claims.json", orient="records")
       print(f"Prepared {len(df)} claims for AI enrichment.")
 
   - id: ai-fraud-detection
@@ -76,44 +83,42 @@ tasks:
     provider:
       type: io.kestra.plugin.ai.provider.OpenAI
       apiKey: "{{ secret('OPENAI_API_KEY') }}"
-      model: "gpt-4o"
+      modelName: gpt-5-mini
     messages:
-      - role: SYSTEM
-        content: "You are a fraud detection expert for an insurance company. Analyze the following claims data and flag any suspicious entries with a brief explanation. Respond in JSON format."
-      - role: USER
-        content: "Claims data: {{ inputs.claims_data }}"
+      - type: SYSTEM
+        content: "You are a fraud detection expert for an insurance company. Analyze the following claims data and flag any suspicious entries with a brief explanation."
+      - type: USER
+        content: "Claims data: {{ read(outputs['prepare-data-for-ai'].outputFiles['claims.json']) }}"
 
   - id: human-review-and-approval
-    type: io.kestra.plugin.core.flow.Pause
-    description: "Pauses the workflow for a human to review the AI's findings and approve or reject the claim batch."
+    type: io.kestra.plugin.core.flow.Approval
+    description: "{{ outputs['ai-fraud-detection'].textOutput }}"
     timeout: PT3H
-
-  - id: update-data-warehouse
-    type: io.kestra.plugin.jdbc.postgresql.Query
-    description: "Updates the cloud data warehouse with the processed and approved claims data."
-    if: "{{ outputs['human-review-and-approval'].resumed.status == 'SUCCESS' }}"
-    url: "{{ secret('POSTGRES_URL') }}"
-    username: "{{ secret('POSTGRES_USER') }}"
-    password: "{{ secret('POSTGRES_PASSWORD') }}"
-    sql: |
-      -- SQL statement to UPSERT claims data
-      INSERT INTO claims_processed (claim_id, status, fraud_score)
-      VALUES (..., 'approved', ...)
-      ON CONFLICT (claim_id) DO UPDATE SET status = 'approved';
+    onApprove:
+      - id: update-data-warehouse
+        type: io.kestra.plugin.jdbc.postgresql.Query
+        description: "Records the approved claim batch in the cloud data warehouse."
+        url: "{{ secret('POSTGRES_URL') }}"
+        username: "{{ secret('POSTGRES_USER') }}"
+        password: "{{ secret('POSTGRES_PASSWORD') }}"
+        sql: |
+          INSERT INTO claim_batches (batch_id, status, ai_findings, approved_by)
+          VALUES (:batch_id, 'approved', :ai_findings, :approved_by);
+        parameters:
+          batch_id: "{{ execution.id }}"
+          ai_findings: "{{ outputs['ai-fraud-detection'].textOutput }}"
+          approved_by: "{{ outputs['human-review-and-approval'].by }}"
 
 errors:
   - id: send-failure-alert
-    type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
+    type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
     url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-    payload: |
-      {
-        "text": "Insurance claims processing workflow failed at task `{{ task.id }}` with error: `{{ error.message }}`"
-      }
+    messageText: "Insurance claims processing workflow failed, execution {{ execution.id }}."
 ```
 
 A few things are worth noticing in this workflow:
 *   **Declarative & Auditable:** The entire process is defined in a single YAML file. This makes it easy to version in Git, review changes, and provide a clear audit trail for regulators.
-*   **Human-in-the-Loop:** The `Pause` task creates a mandatory review point. This ensures that while AI provides valuable analysis, a human expert makes the final decision, which is critical for compliance and accountability. You can find more patterns for [approval processes in the documentation](/docs/workflow-components/approvals).
+*   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) is a mandatory review point. The AI model provides the analysis, and a human expert approves or denies the batch. Only an approval writes to the data warehouse, with the name of the person who gave it.
 *   **Polyglot Execution:** The workflow combines a shell command (for legacy interaction), a Python script (for data manipulation), an AI service call, and a SQL query. Teams can use the best tool for each job without complex glue code.
 *   **Automated Error Handling:** The `errors` block automatically triggers an alert if any task fails, ensuring that operations teams are immediately notified of issues, improving reliability and response times.
 

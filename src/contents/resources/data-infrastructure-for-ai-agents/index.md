@@ -104,7 +104,7 @@ Kestra can also expose any flow as a tool for agents. The [MCP Tool trigger](/do
 Kestra provides the controls needed to scope what AI agents can do:
 *   **Secrets Management:** Kestra securely manages API keys and credentials, injecting them into tasks at runtime so they are never exposed in logs or workflow definitions.
 *   **Role-Based Access Control (RBAC):** In the Enterprise Edition, you can define precise permissions for each agent, specifying which workflows they can trigger and what data they can access.
-*   **Human Approval Tasks:** The `Pause` task allows you to build workflows that require manual sign-off before an agent can proceed with a sensitive action, creating a critical safety gate.
+*   **Human Approval Tasks:** The [`Approval` task](/docs/workflow-components/approvals) allows you to build workflows that require manual sign-off before an agent can proceed with a sensitive action, creating a critical safety gate.
 
 ### Guaranteeing Data Freshness for Agent Decisions
 

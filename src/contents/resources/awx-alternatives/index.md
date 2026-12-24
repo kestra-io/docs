@@ -96,7 +96,7 @@ Here's where each AWX concept goes:
 | **Credentials** | Secrets |
 | **Inventory** | A file in Git or Namespace Files, or built at run time from NetBox or a Terraform output. Hosts are tracked as assets (Enterprise). |
 | **Workflow template** | A flow, with subflows, If and Switch |
-| **Approval node** | Pause task |
+| **Approval node** | [Approval task](/docs/workflow-components/approvals) |
 | **Instance group** | Worker group (Enterprise) |
 
 The [AWX migration guide](/resources/migration/awx) takes each of these objects from an `awx export` to a running Kestra flow, with both controllers running side by side until cutover.
@@ -133,7 +133,7 @@ tasks:
     condition: "{{ inputs.require_approval }}"
     then:
       - id: approve
-        type: io.kestra.plugin.core.flow.Pause
+        type: io.kestra.plugin.core.flow.Approval
 
   - id: apply
     type: io.kestra.plugin.core.flow.WorkingDirectory

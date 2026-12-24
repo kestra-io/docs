@@ -117,7 +117,7 @@ useCases:
         - title: "Decision per event"
           description: "Each message is classified and routed in its own governed run."
         - title: "Automated guardrail"
-          description: "An <code>If</code> on the label routes, never a human <code>Pause</code>."
+          description: "An <code>If</code> on the label routes, never a human <code>Approval</code>."
         - title: "Deterministic labels"
           description: "A tight prompt forces a single-token label the branch can trust."
           wide: true

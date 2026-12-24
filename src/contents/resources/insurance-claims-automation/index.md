@@ -50,7 +50,7 @@ This ensures that AI-driven decisions are written back into core systems, RPA bo
 
 In a highly regulated industry like insurance, not all claims processes can be fully automated. Human approval steps are often legally required, particularly for complex or high-value claims. A capable orchestration platform must facilitate these human-in-the-loop processes while building an immutable audit trail for every decision and action.
 
-With proper [approval processes](/docs/workflow-components/approvals), the system can pause a workflow, notify the correct team for review, and only resume upon explicit approval. Every step, decision, and manual intervention is captured in [audit logs](/docs/enterprise/governance/audit-logs), ensuring transparency and simplifying annual compliance audits. This also enables reliable replay and recovery, allowing teams to restart a failed claim run from the exact point of failure rather than starting over from scratch.
+With proper [approval processes](/docs/workflow-components/approvals), the system can pause a workflow, notify the correct team for review, and only continue upon explicit approval. Every step, decision, and manual intervention is captured in [audit logs](/docs/enterprise/governance/audit-logs), ensuring transparency and simplifying annual compliance audits. This also enables reliable replay and recovery, allowing teams to restart a failed claim run from the exact point of failure rather than starting over from scratch.
 
 ## Orchestrate Insurance Claims with Kestra: A Declarative Approach
 
@@ -66,44 +66,47 @@ namespace: insurance.claims
 
 description: Automatically processes new insurance claim files, integrates with Guidewire, and includes human approval.
 
-inputs:
-  - id: claimId
-    type: STRING
-    description: "The unique identifier for the claim being processed."
-
-tasks:
-  - id: receive_claim_file
-    type: io.kestra.plugin.aws.s3.Download
-    description: "Downloads the new claim file from the S3 bucket."
+triggers:
+  - id: new_claim_file_trigger
+    type: io.kestra.plugin.aws.s3.Trigger
+    description: "Starts one execution per new claim file in the S3 claims-inbox."
     bucket: "claims-inbox"
-    key: "claims/{{ inputs.claimId }}.json"
+    prefix: "claims/"
+    interval: PT5M
+    maxFiles: 1
+    action: MOVE
+    moveTo:
+      bucket: "claims-inbox"
+      key: "processing"
     accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
     secretKeyId: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
     region: "eu-central-1"
 
+tasks:
   - id: parse_claim_data
     type: io.kestra.plugin.scripts.python.Script
-    description: "Parses the downloaded JSON claim file and extracts relevant data."
-    taskRunner:
-      type: io.kestra.plugin.scripts.runner.docker.Docker
-    containerImage: "python:3.10-slim"
+    description: "Parses the claim file and extracts the claim number."
+    dependencies:
+      - kestra
+    inputFiles:
+      claim.json: "{{ trigger.objects[0].uri }}"
     script: |
       import json
-      with open("{{ outputs.receive_claim_file.uri }}", "r") as f:
-          claim_data = json.load(f)
-      print(f"Claim data parsed: {claim_data['claimNumber']}")
-      with open("{{ outputDir }}/parsed_claim.json", "w") as f:
-          json.dump(claim_data, f)
+      from kestra import Kestra
+
+      with open("claim.json") as f:
+          claim = json.load(f)
+      Kestra.outputs({"claim_id": claim["claimNumber"]})
 
   - id: call_guidewire_api
     type: io.kestra.plugin.core.http.Request
-    description: "Submits the parsed claim data to the Guidewire policy administration system."
-    uri: "https://api.guidewire.com/claims/submit"
+    description: "Submits the claim to the Guidewire policy administration system."
+    uri: "https://guidewire.example.com/claims/submit"
     method: POST
+    contentType: application/json
     headers:
-      Content-Type: "application/json"
       Authorization: "Bearer {{ secret('GUIDEWIRE_API_TOKEN') }}"
-    body: "{{ outputs.parse_claim_data.value | json }}"
+    body: "{{ read(trigger.objects[0].uri) }}"
     retry:
       type: constant
       maxAttempts: 3
@@ -111,19 +114,16 @@ tasks:
 
   - id: human_approval_required
     type: io.kestra.plugin.core.flow.If
-    condition: "{{ outputs.call_guidewire_api.body.value.requiresManualReview == true }}"
+    condition: "{{ fromJson(outputs.call_guidewire_api.body).requiresManualReview }}"
     then:
       - id: request_approval
-        type: io.kestra.plugin.core.flow.Pause
-        description: "Pauses the workflow for human review and approval."
-        tasks:
+        type: io.kestra.plugin.core.flow.Approval
+        description: "Review of claim {{ outputs.parse_claim_data.vars.claim_id }}"
+        onWait:
           - id: send_approval_notification
-            type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
+            type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
             url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-            payload: |
-              {
-                "text": "Human approval needed for claim: {{ inputs.claimId }}. Review: {{ outputs.call_guidewire_api.body.value.reviewLink }}"
-              }
+            messageText: "Human approval needed for claim {{ outputs.parse_claim_data.vars.claim_id }}. Review: {{ fromJson(outputs.call_guidewire_api.body).reviewLink }}"
 
   - id: update_audit_log
     type: io.kestra.plugin.jdbc.postgresql.Query
@@ -133,31 +133,16 @@ tasks:
     password: "{{ secret('PG_PASSWORD') }}"
     sql: |
       INSERT INTO claims_audit_log (claim_id, status, processed_at)
-      VALUES (
-        '{{ inputs.claimId }}',
-        '{{ outputs.call_guidewire_api.body.value.status }}',
-        NOW()
-      );
-
-triggers:
-  - id: new_claim_file_trigger
-    type: io.kestra.plugin.aws.s3.Trigger
-    description: "Triggers when a new claim file is uploaded to the S3 claims-inbox."
-    bucket: "claims-inbox"
-    prefix: "claims/"
-    interval: PT5M
-    accessKeyId: "{{ secret('AWS_ACCESS_KEY_ID') }}"
-    secretKeyId: "{{ secret('AWS_SECRET_ACCESS_KEY') }}"
-    region: "eu-central-1"
-    inputs:
-      claimId: "{{ trigger.object.key | split('/') | last | replace('.json', '') }}"
-
+      VALUES (:claim_id, :status, NOW());
+    parameters:
+      claim_id: "{{ outputs.parse_claim_data.vars.claim_id }}"
+      status: "{{ fromJson(outputs.call_guidewire_api.body).status }}"
 ```
 
 **Worth noticing:**
 *   **Event-driven:** The workflow is triggered automatically by new files, eliminating manual polling and reducing latency.
 *   **Hybrid Integration:** It connects a cloud-based trigger (S3) with a core system API (Guidewire) and a traditional database (PostgreSQL).
-*   **Human-in-the-Loop:** The `Pause` task creates a mandatory gate for human review and approval, ensuring compliance without manual intervention to stop the process.
+*   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) notifies the team, then waits until a reviewer approves or denies the claim. A denial cancels the execution before the audit log records the claim as processed.
 *   **Auditability:** Every step, including the final status update in PostgreSQL, is automatically logged and auditable within Kestra, simplifying compliance reporting.
 
 ## Where Automated Claims Pay Off: Use Cases and Benefits

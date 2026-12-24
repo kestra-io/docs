@@ -130,33 +130,33 @@ Modern business workflows span a complex landscape of applications, databases, a
 
 Instead of complex code or rigid graphical modelers, Kestra workflows are defined in simple, human-readable YAML. This declarative approach separates the "what" from the "how," making workflows easy to understand, version control, and review. This is a core reason why many teams find [YAML better than Python for orchestration](/blogs/yaml-vs-python-workflow).
 
-Here is an example of a simple vacation request approval workflow:
+Here is an example of a simple vacation request workflow, where an [`Approval` task](/docs/workflow-components/approvals) runs different tasks depending on the manager's decision:
 
 ```yaml
 id: vacation-request-approval
 namespace: human-resources.approvals
 
-tasks:
+triggers:
   - id: new-request
-    type: io.kestra.plugin.core.http.Listen
-    description: "Listen for new vacation requests submitted via a form."
+    type: io.kestra.plugin.core.trigger.Webhook
+    description: "Starts the workflow when a vacation request form is submitted."
+    key: replace-with-a-long-random-key
 
+tasks:
   - id: manager-approval
-    type: io.kestra.plugin.core.flow.Pause
-    description: "Pause the workflow and wait for a manager to approve or reject."
+    type: io.kestra.plugin.core.flow.Approval
+    description: "Vacation request from {{ trigger.body.employee_name }}"
     timeout: P3D
-
-  - id: process-decision
-    type: io.kestra.plugin.core.flow.If
-    condition: "{{ outputs['manager-approval'].state.name == 'RESUMED' }}"
-    then:
+    onApprove:
       - id: notify-hr-approved
-        type: io.kestra.plugin.notifications.slack.SlackExecution
-        message: "Vacation request for {{ trigger.data.employee_name }} has been approved."
-    else:
+        type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+        url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+        messageText: "Vacation request for {{ trigger.body.employee_name }} has been approved."
+    onDeny:
       - id: notify-hr-rejected
-        type: io.kestra.plugin.notifications.slack.SlackExecution
-        message: "Vacation request for {{ trigger.data.employee_name }} has been rejected."
+        type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+        url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+        messageText: "Vacation request for {{ trigger.body.employee_name }} has been rejected."
 ```
 
 ### Unifying Diverse Systems with a Rich Plugin Ecosystem

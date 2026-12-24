@@ -214,10 +214,9 @@ tasks:
           - tfplan
 
   - id: approval_gate
-    type: io.kestra.plugin.core.flow.Pause
-    description: Review the Terraform plan in the logs, then resume to apply.
-    pauseDuration: PT8H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    description: Review the Terraform plan in the logs, then approve to apply.
+    timeout: PT8H
 
   - id: apply_workspace
     type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -249,7 +248,7 @@ errors:
       {"text": "Terraform workflow failed: {{ flow.namespace }}.{{ flow.id }} (execution {{ execution.id }})."}
 ```
 
-This workflow is triggered by a webhook from your Git repository. It clones the code, saves a `plan`, and pauses for a manual approval in the Kestra UI. If nobody approves within 8 hours, the execution is cancelled instead of applying. After approval, the saved plan is applied. If any step fails, a Slack notification is sent.
+This workflow is triggered by a webhook from your Git repository. It clones the code, saves a `plan`, and waits on an [`Approval` task](/docs/workflow-components/approvals) for a decision in the Kestra UI. If the plan is denied, or nobody approves it within 8 hours, the execution is cancelled instead of applying. After approval, the saved plan is applied. If any step fails, a Slack notification is sent.
 
 ## Conclusion
 
