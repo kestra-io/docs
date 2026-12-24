@@ -6,7 +6,7 @@ const {
   mk, pointer, put, register, disposer, solid,
 } = HL;
 
-const R = 40, DT = 3, PR = 2.8, PH = 3;
+const R = 40, DT = 3, PR = 3.4, PH = 5;
 const PEGS = [[14, 40], [27, 115], [33, 200], [20, 250], [34, 310], [24, 345]].map(([r, a]) => ({
   x: r * Math.cos((a * Math.PI) / 180),
   y: r * Math.sin((a * Math.PI) / 180),
@@ -69,8 +69,8 @@ function mount({ stage, svg, read }, value) {
   }
 
   function pick([sx, sy]) {
-    const [x, y] = unproj(C, sx, sy, DT + PH);
-    let best = -1, dist = 8;
+    const [x, y] = unproj(C, sx, sy, DT);
+    let best = -1, dist = Math.hypot(x, y) > R + 4 ? 0 : Infinity;
     byK.forEach((p, k) => {
       const d = Math.hypot(p.x - x, p.y - y);
       if (d < dist) { dist = d; best = k; }

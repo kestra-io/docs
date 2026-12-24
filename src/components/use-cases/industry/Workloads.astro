@@ -133,11 +133,19 @@ const { id, title, lead, categories } = Astro.props
             --hairline-hi: var(--uc-tint, #8405ff);
         }
 
+        :global(.hairline-figure .dot:not(.m):not(.off):has(+ .kpink)) {
+            fill: #8405ff;
+        }
+
         :global(html.dark) & {
             --tint: var(--uc-tint-dark, #9869f7);
 
             :global(.hairline-figure) {
                 --hairline-hi: var(--uc-tint-dark, #a796ff);
+            }
+
+            :global(.hairline-figure .dot:not(.m):not(.off):has(+ .kpink)) {
+                fill: #a796ff;
             }
         }
 
