@@ -1,0 +1,415 @@
+---
+import LeagueIcon from "./LeagueIcon.vue"
+import PixelText from "./PixelText.vue"
+import type { LeagueData } from "./types"
+
+interface Props {
+    data: LeagueData
+}
+
+const { data } = Astro.props
+const { xp, caps, quality } = data
+const floor = `${Math.round(quality.floor * 100)}%`
+const percent = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`
+
+const monthTotal = caps.perMonth + 4
+const repoTotal = caps.perRepoPerMonth + 2
+const rateDecided = Math.max(10, quality.minDecided)
+const rateMerged = Math.max(0, Math.round(quality.floor * rateDecided) - 2)
+const earlyDecided = Math.max(1, quality.minDecided - 1)
+
+type Row = { label: string; value: string; help?: string; example?: string }
+
+const groups: { title: string; rows: Row[] }[] = [
+    {
+        title: "Merged PRs",
+        rows: [
+            { label: "Kestra core", value: `${xp.prMerged.core} XP` },
+            { label: "A plugin", value: `${xp.prMerged.plugin} XP` },
+            { label: "A blueprint", value: `${xp.prMerged.blueprint} XP` },
+            { label: "Docs", value: `${xp.prMerged.docs} XP` },
+            {
+                label: "Other Kestra repos",
+                value: `${xp.prMerged.other} XP`,
+                help: "PRs merged into any other public kestra-io repository, such as ui-libs, terraform-provider-kestra, kestractl, client-sdk, deployment-templates or mcp-server-python.",
+                example: `Your fix to terraform-provider-kestra is merged: you earn ${xp.prMerged.other} XP.`,
+            },
+        ],
+    },
+    {
+        title: "Beyond code",
+        rows: [
+            {
+                label: "Security bug report confirmed",
+                value: `${xp.bugConfirmedCritical} XP`,
+            },
+            {
+                label: "Bug report confirmed by a maintainer",
+                value: `${xp.bugConfirmed} XP`,
+            },
+            {
+                label: "Kestra meetup attendance",
+                value: `${xp.credit.meetup} XP`,
+            },
+            { label: "Anything else", value: `${xp.credit.other} XP` },
+        ],
+    },
+    {
+        title: "Limitation rules",
+        rows: [
+            {
+                label: "Scored items per month",
+                value: String(caps.perMonth),
+                help: `Only your first ${caps.perMonth} contributions each calendar month (UTC) earn XP. Merged PRs and confirmed bug reports both count toward this limit.`,
+                example: `You get ${monthTotal} PRs merged in November. The first ${caps.perMonth} earn XP; the other ${monthTotal - caps.perMonth} still appear on your profile as merged, marked “capped”, with 0 XP.`,
+            },
+            {
+                label: "Scored items per repo per month",
+                value: String(caps.perRepoPerMonth),
+                help: `Inside a single repository, only ${caps.perRepoPerMonth} contributions per calendar month earn XP. Spreading your work across Kestra core, plugins, blueprints and docs scores more than piling it into one repo.`,
+                example: `In November you get ${repoTotal} PRs merged in plugin-aws and 3 in kestra. You score ${caps.perRepoPerMonth} in plugin-aws and 3 in kestra; the ${repoTotal - caps.perRepoPerMonth} extra plugin-aws PRs are capped.`,
+            },
+            {
+                label: "Merge rate under which XP scales down",
+                value: floor,
+                help: `Your merge rate is the share of your decided PRs (merged or closed) that were merged. Open PRs don’t count. If it drops below ${floor}, the XP you earn is reduced.`,
+                example: `You have ${rateMerged} PRs merged and ${rateDecided - rateMerged} closed without merging. Your merge rate is ${rateMerged} out of ${rateDecided}, or ${percent(rateMerged, rateDecided)}, so your XP is scaled down until you get more PRs merged.`,
+            },
+            {
+                label: "Decided PRs before the merge rate counts",
+                value: String(quality.minDecided),
+                help: `The merge-rate rule only applies once at least ${quality.minDecided} of your PRs have been merged or closed, so new contributors aren’t penalised for an early rejection.`,
+                example: `Only ${earlyDecided} of your PRs ${earlyDecided === 1 ? "is" : "are"} decided so far: 1 closed and ${earlyDecided - 1} merged. Your merge rate is ${percent(earlyDecided - 1, earlyDecided)}, but your XP is not reduced until ${quality.minDecided} PRs are decided.`,
+            },
+        ],
+    },
+]
+---
+
+<dialog
+    id="how-xp"
+    class="how-xp"
+    closedby="any"
+    aria-labelledby="how-xp-title"
+>
+    <div class="panel">
+        <header>
+            <div>
+                <h2 id="how-xp-title">How XP works</h2>
+                <p>
+                    Only merged or maintainer-confirmed work scores. Opening a
+                    PR earns nothing until it is merged, and Limitation rules
+                    ensure that quality is prioritized over volume. The
+                    leaderboard is updated twice a day.
+                </p>
+            </div>
+            <button
+                type="button"
+                class="close"
+                data-close-xp
+                aria-label="Close"
+            >
+                <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    aria-hidden="true"
+                >
+                    <path
+                        d="M6 6l12 12M18 6L6 18"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                    ></path>
+                </svg>
+            </button>
+        </header>
+        <div class="body">
+            {groups.map((group) => (
+                <section>
+                    <h3>{group.title}</h3>
+                    <ul class="xp-list">
+                        {group.rows.map((row) => (
+                            <li>
+                                {row.help ? (
+                                    <details>
+                                        <summary>
+                                            <span class="term">{row.label}</span>
+                                            <span class="value">
+                                                <PixelText text={row.value} />
+                                            </span>
+                                        </summary>
+                                        <div class="help">
+                                            <p>{row.help}</p>
+                                            <p>
+                                                <b>Example:</b> {row.example}
+                                            </p>
+                                        </div>
+                                    </details>
+                                ) : (
+                                    <div class="xp-row">
+                                        <span class="term">{row.label}</span>
+                                        <span class="value">
+                                            <PixelText text={row.value} />
+                                        </span>
+                                    </div>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+            <section>
+                <h3>Leagues</h3>
+                <dl>
+                    {data.leagues
+                        .slice()
+                        .reverse()
+                        .map((tier) => (
+                            <div class="xp-row">
+                                <dt class="tier">
+                                    <LeagueIcon league={tier.name} size={18} />
+                                    {tier.name}
+                                </dt>
+                                <dd>
+                                    <PixelText text={`${tier.min} XP`} />
+                                </dd>
+                            </div>
+                        ))}
+                </dl>
+            </section>
+        </div>
+    </div>
+</dialog>
+
+<script>
+    function wireHowXp() {
+        const dialog = document.getElementById(
+            "how-xp",
+        ) as HTMLDialogElement | null
+        if (!dialog || dialog.dataset.wired) return
+        dialog.dataset.wired = "true"
+
+        const open = () => {
+            if (!dialog.open) dialog.showModal()
+        }
+
+        document.addEventListener("click", (e) => {
+            const target = e.target as HTMLElement
+            if (target.closest("[data-open-xp]")) {
+                e.preventDefault()
+                open()
+            } else if (target.closest("[data-close-xp]") || target === dialog) {
+                dialog.close()
+            }
+        })
+
+        if (location.hash === "#how-xp" || location.hash === "#rules") open()
+    }
+
+    wireHowXp()
+    document.addEventListener("astro:page-load", wireHowXp)
+</script>
+
+<style lang="scss">
+    .how-xp {
+        --line: var(--ks-border-primary);
+
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(32rem, 100vw);
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-left: 1px solid var(--line);
+        background: var(--ks-background-body);
+        color: var(--ks-content-primary);
+        box-shadow: -24px 0 48px rgba(0, 0, 0, 0.12);
+
+        &::backdrop {
+            background: rgba(10, 10, 14, 0.45);
+        }
+
+        &[open] {
+            animation: slide-in 0.25s ease-out;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            &[open] {
+                animation: none;
+            }
+        }
+    }
+
+    @keyframes slide-in {
+        from {
+            transform: translateX(100%);
+        }
+    }
+
+    .panel {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 2rem 2rem 1.5rem;
+        border-bottom: 1px solid var(--line);
+
+        h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            margin: 0.75rem 0 0;
+            font-size: $font-size-sm;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .close {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        flex-shrink: 0;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+        background: transparent;
+        color: var(--ks-content-secondary);
+
+        &:hover {
+            color: var(--ks-content-primary);
+            border-color: var(--ks-border-secondary);
+        }
+    }
+
+    .body {
+        flex: 1;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+
+        section {
+            padding: 1.5rem 2rem;
+
+            & + section {
+                border-top: 1px solid var(--line);
+            }
+        }
+
+        h3 {
+            margin: 0 0 0.5rem;
+            font-size: $font-size-sm;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        dl,
+        .xp-list {
+            margin: 0;
+        }
+
+        .xp-list {
+            padding: 0;
+            list-style: none;
+        }
+    }
+
+    .xp-row,
+    summary {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 0.5rem;
+        font-size: 0.9375rem;
+    }
+
+    dt,
+    .term {
+        font-weight: 400;
+        color: var(--ks-content-secondary);
+    }
+
+    dd,
+    .value {
+        margin: 0;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--ks-content-link);
+    }
+
+    .tier {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--ks-content-primary);
+    }
+
+    summary {
+        cursor: pointer;
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        .term {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            text-decoration: underline dotted var(--ks-border-secondary);
+            text-underline-offset: 0.25em;
+
+            &::after {
+                content: "+";
+                font-size: 0.875rem;
+                color: var(--ks-content-tertiary);
+            }
+        }
+
+        &:hover .term {
+            color: var(--ks-content-primary);
+        }
+    }
+
+    details[open] summary .term::after {
+        content: "−";
+    }
+
+    .help {
+        margin: 0.25rem 0 0.75rem;
+        padding: 0.875rem 1rem;
+        border-radius: 0.5rem;
+        background: var(--ks-background-secondary);
+        font-size: 0.8125rem;
+        line-height: 1.55;
+        color: var(--ks-content-secondary);
+
+        p {
+            margin: 0;
+        }
+
+        p + p {
+            margin-top: 0.5rem;
+        }
+
+        b {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+</style>

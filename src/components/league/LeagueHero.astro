@@ -1,0 +1,181 @@
+---
+import ChevronRight from "vue-material-design-icons/ChevronRight.vue"
+import DarkHero from "./DarkHero.astro"
+import LeagueIcon from "./LeagueIcon.vue"
+import ProgressCard from "./ProgressCard.astro"
+import StatBand from "./StatBand.astro"
+import {
+    formatNumber,
+    profileHref,
+    shortDate,
+    type LeagueData,
+} from "./types"
+
+interface Props {
+    data: LeagueData
+    season: LeagueData["season"]
+    view?: string
+}
+
+const WORDING: Record<string, { span: string; leader: string }> = {
+    "30d": { span: "in the last 30 days", leader: "30-day leader" },
+    "12m": { span: "in the last 12 months", leader: "12-month leader" },
+}
+
+const { data, season, view } = Astro.props
+const { kpis } = data
+const leader = data.standings.find((row) => row.rank === 1)
+const { span, leader: leaderLabel } = WORDING[view ?? ""] ?? {
+    span: "this season",
+    leader: "Season leader",
+}
+
+const stats = [
+    {
+        label: "Contributors",
+        value: formatNumber(kpis.contributors),
+        note: `contributors with a merged PR ${span}`,
+    },
+    {
+        label: "Merged PRs",
+        value: formatNumber(kpis.merged),
+        note: `external PRs merged ${span}`,
+    },
+    {
+        label: "Bugs",
+        value: formatNumber(kpis.bugsConfirmed),
+        note: `bug reports confirmed ${span}`,
+    },
+]
+---
+
+<DarkHero>
+    <span class="eyebrow">
+        Season {season.id} · {shortDate(season.start)} – {shortDate(season.end)}
+    </span>
+    <h1>Contributor League</h1>
+    <p>
+        Merged work earns XP. You are ranked inside your league, and seasons
+        follow the calendar: one season per quarter, starting in January.
+    </p>
+    <ProgressCard
+        slot="aside"
+        progress={(season.day / season.length) * 100}
+        scale={[
+            shortDate(season.start),
+            `Day ${season.day} of ${season.length}`,
+            shortDate(season.end),
+        ]}
+    >
+        <Fragment slot="title">Season {season.id}</Fragment>
+        <span slot="aside">{season.length - season.day} days left</span>
+    </ProgressCard>
+</DarkHero>
+
+<StatBand stats={stats}>
+    {
+        leader ? (
+            <a class="leader" slot="side" href={profileHref(leader.login)}>
+                <span class="label">{leaderLabel}</span>
+                <span class="who">
+                    <img
+                        src={`https://avatars.githubusercontent.com/${leader.login}?s=96`}
+                        alt=""
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                    />
+                    <b>{leader.login}</b>
+                    <ChevronRight class="go" title="" />
+                </span>
+                <span class="note">
+                    <LeagueIcon league={leader.league} size={16} />
+                    {formatNumber(leader.xp)} XP · {leader.league} league
+                </span>
+            </a>
+        ) : (
+            <div class="leader" slot="side" />
+        )
+    }
+</StatBand>
+
+<style lang="scss">
+    .leader {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+        padding: 1.5rem var(--cell) 1.625rem;
+        border-left: 1px solid var(--ks-border-primary);
+        color: var(--ks-content-primary);
+        text-decoration: none;
+        transition: background-color 0.15s ease;
+
+        @include media-breakpoint-down(lg) {
+            grid-column: 1 / -1;
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding: 1.125rem var(--cell) 1.25rem;
+        }
+
+        &[href]:hover {
+            background: var(--ks-background-secondary);
+
+            :global(.go) {
+                transform: translateX(0.25rem);
+            }
+        }
+    }
+
+    .label {
+        font-family: $font-family-monospace;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ks-content-tertiary);
+    }
+
+    .who {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+
+        img:not(.league-icon) {
+            flex: none;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--ks-border-primary);
+        }
+
+        b {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: $font-size-xl;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        :global(.go) {
+            display: flex;
+            margin-left: auto;
+            color: var(--ks-content-tertiary);
+            transition: transform 0.15s ease;
+        }
+    }
+
+    .note {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.8125rem;
+        color: var(--ks-content-secondary);
+    }
+</style>

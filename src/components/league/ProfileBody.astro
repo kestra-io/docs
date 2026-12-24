@@ -1,0 +1,1568 @@
+---
+import ContentCopy from "vue-material-design-icons/ContentCopy.vue"
+import Download from "vue-material-design-icons/Download.vue"
+import kestraMark from "./assets/kestra-mark-on-dark.svg?raw"
+import PixelText from "./PixelText.vue"
+import Linkedin from "vue-material-design-icons/Linkedin.vue"
+import Reddit from "vue-material-design-icons/Reddit.vue"
+import TwitterXIcon from "~/components/icons/TwitterXIcon.vue"
+import {
+    formatNumber,
+    fullDate,
+    profileHref,
+    shortDate,
+    type Badge,
+    type FeedItem,
+    type LeagueData,
+    type Profile,
+} from "./types"
+
+interface Props {
+    data: LeagueData
+    profile: Profile
+    hasCard: boolean
+}
+
+const { data, profile, hasCard } = Astro.props
+const { caps } = data
+const BADGE_ART = import.meta.glob<string>("./assets/badges/*.svg", {
+    eager: true,
+    query: "?raw",
+    import: "default",
+})
+const ART_ID: Record<string, string> = {
+    core: "core-contributor",
+    "explorer-15": "cartographer",
+}
+const isEarned = (badge: Badge) => badge.earnedOn !== null
+const badgeArt = (badge: Badge) =>
+    BADGE_ART[
+        `./assets/badges/${ART_ID[badge.id] ?? badge.id}${isEarned(badge) ? "" : "-locked"}.svg`
+    ]
+
+const MERGED_TIERS = [250, 500]
+const merged = profile.badges.find((badge) => badge.id === "merged-100")
+const upcoming: Badge[] = merged
+    ? MERGED_TIERS.filter(
+          (min) => !profile.badges.some((badge) => badge.id === `merged-${min}`),
+      ).map((min) => ({
+          id: `merged-${min}`,
+          name: `${min} merged`,
+          min,
+          earnedOn: merged.value >= min ? "" : null,
+          earnedBy: null,
+          value: merged.value,
+      }))
+    : []
+const catalog = [...profile.badges]
+catalog.splice(
+    catalog.findIndex((badge) => badge.id === "merged-100") + 1,
+    0,
+    ...upcoming,
+)
+const badges = [
+    ...catalog.filter(isEarned),
+    ...catalog.filter((badge) => !isEarned(badge)),
+]
+const earnedCount = badges.filter(isEarned).length
+
+const monthLabel = (day: string) =>
+    new Date(`${day.slice(0, 7)}-01T12:00:00Z`).toLocaleDateString("en-GB", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+    })
+
+const FEED_SHOWN = 25
+const MERGED_ICON =
+    "M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z"
+const EXTERNAL_ICON =
+    "M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"
+const OPEN_ICON =
+    "M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"
+const ISSUE_ICON =
+    "M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z"
+
+const months = profile.feed.reduce<
+    { label: string; start: number; items: FeedItem[] }[]
+>(
+    (groups, item, index) => {
+        const label = monthLabel(item.day)
+        const last = groups.at(-1)
+        if (last?.label === label) last.items.push(item)
+        else groups.push({ label, start: index, items: [item] })
+        return groups
+    },
+    [],
+)
+
+const scored = (items: FeedItem[]) =>
+    items.reduce((sum, item) => sum + (item.status === "scored" ? item.xp : 0), 0)
+
+const whyNote = (item: FeedItem) => {
+    if (item.status === "capped")
+        return / in \S+ this month/.test(item.reason)
+            ? `Over the limit of ${caps.perRepoPerMonth} scored items in this repo that month`
+            : `Over the limit of ${caps.perMonth} scored items that month`
+    if (item.source === "bug" && /own PR/.test(item.reason))
+        return "You fixed this bug yourself; the XP goes to your fix PR instead"
+    return item.reason || "Did not earn XP"
+}
+
+const itemHref = (item: FeedItem) =>
+    `https://github.com/kestra-io/${item.repo}/${item.source === "pr" ? "pull" : "issues"}/${item.number}`
+
+const badgeHelp = (badge: Badge) => {
+    const m = badge.min
+    const help: Record<string, string> = {
+        "first-pr": "Get your first PR merged into any Kestra repo.",
+        core: "Get your first PR merged into the main kestra repo (Kestra core).",
+        explorer: `Get PRs merged into ${m} different plugin repos, e.g. plugin-aws, plugin-gcp and plugin-jdbc.`,
+        "explorer-15": `Get PRs merged into ${m} different plugin repos: you've mapped a big part of the plugin ecosystem.`,
+        "bug-hunter": `Report ${m} bugs that a maintainer confirms.`,
+        steady: `Earn XP ${m} months in a row: at least one scored contribution in each calendar month.`,
+    }
+    return help[badge.id] ?? `Get ${m} PRs merged across Kestra repos.`
+}
+
+const MIX_AXES = [
+    { label: "Core", count: (item: FeedItem) => item.source === "pr" && item.area === "core" },
+    {
+        label: "Plugins",
+        count: (item: FeedItem) => item.source === "pr" && item.area === "plugin",
+    },
+    {
+        label: "Blueprints",
+        count: (item: FeedItem) => item.source === "pr" && item.area === "blueprint",
+    },
+    { label: "Bug reports", count: (item: FeedItem) => item.source === "bug" },
+]
+const MIX = { cx: 150, cy: 105, r: 62 }
+const mixCounts = MIX_AXES.map((axis) => profile.feed.filter(axis.count).length)
+const mixTotal = mixCounts.reduce((sum, n) => sum + n, 0)
+const mixMax = Math.max(...mixCounts, 1)
+const mixDirs = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+]
+const mix = MIX_AXES.map((axis, i) => {
+    const [dx, dy] = mixDirs[i]
+    const r = (mixCounts[i] / mixMax) * MIX.r
+    return {
+        label: axis.label,
+        pct: mixTotal ? Math.round((mixCounts[i] / mixTotal) * 100) : 0,
+        x: MIX.cx + dx * r,
+        y: MIX.cy + dy * r,
+        lx: MIX.cx + dx * (MIX.r + (dx ? 16 : 22)),
+        ly: MIX.cy + dy * (MIX.r + 22),
+        anchor: dx > 0 ? "start" : dx < 0 ? "end" : "middle",
+    }
+})
+const mixPoints = mix.map(({ x, y }) => `${x},${y}`).join(" ")
+
+const pageUrl = `https://kestra.io${profileHref(profile.login)}`
+const cardSrc = `${profileHref(profile.login)}/card.png`
+const shareText = `I'm in the ${profile.league} league of the Kestra Contributor League with ${formatNumber(profile.leagueXp)} XP${profile.season?.rank ? `, ranked #${profile.season.rank} in Season ${data.season.id}` : ""}. Come contribute to Kestra, the open-source orchestration platform!`
+
+const SOCIALS = [
+    {
+        label: "X",
+        Icon: TwitterXIcon,
+        href: (text: string) =>
+            `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(pageUrl)}`,
+    },
+    {
+        label: "LinkedIn",
+        Icon: Linkedin,
+        href: (text: string) =>
+            `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(`${text} ${pageUrl}`)}`,
+    },
+    {
+        label: "Reddit",
+        Icon: Reddit,
+        href: (text: string) =>
+            `https://www.reddit.com/submit?url=${encodeURIComponent(pageUrl)}&title=${encodeURIComponent(text)}`,
+    },
+]
+
+const badgeShareText = (badge: Badge) =>
+    `I earned the ${badge.name} badge in the Kestra Contributor League. Come contribute to Kestra, the open-source orchestration platform!`
+
+const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_League-${encodeURIComponent(`${profile.league} · ${profile.leagueXp} XP`).replace(/-/g, "--")}-631bf3?style=for-the-badge&labelColor=000000&logo=${encodeURIComponent(`data:image/svg+xml;base64,${Buffer.from(kestraMark).toString("base64")}`)})](${pageUrl})`
+---
+
+<section class="profile-body">
+    <div class="container-xl">
+        <div class="rails">
+            <div class="feed-col">
+                <div class="col-head">
+                    <h2>Contributions</h2>
+                    <span>{data.season.id}, newest first</span>
+                </div>
+                {
+                    profile.pending.length > 0 && (
+                        <div class="month review">
+                            <div class="month-head">
+                                <span>In review</span>
+                                <span>
+                                    <PixelText
+                                        text={`+${profile.pending.reduce((sum, pr) => sum + pr.xp, 0)} XP`}
+                                    />
+                                </span>
+                            </div>
+                            <p class="review-note">
+                                XP lands when these are merged. Review times vary
+                                and are outside your control, so please don’t ping
+                                maintainers to speed things up.
+                            </p>
+                            <ul class="feed">
+                                {profile.pending.map((pr) => (
+                                    <li>
+                                        <svg
+                                            class="kind open"
+                                            viewBox="0 0 16 16"
+                                            width="16"
+                                            height="16"
+                                            aria-hidden="true"
+                                        >
+                                            <path d={OPEN_ICON} />
+                                        </svg>
+                                        <div class="what">
+                                            <div class="line">
+                                                <a
+                                                    class="title"
+                                                    href={`https://github.com/kestra-io/${pr.repo}/pull/${pr.number}`}
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                >
+                                                    {pr.title}
+                                                    <svg
+                                                        class="ext"
+                                                        viewBox="0 0 16 16"
+                                                        width="12"
+                                                        height="12"
+                                                        aria-hidden="true"
+                                                    >
+                                                        <path d={EXTERNAL_ICON} />
+                                                    </svg>
+                                                    <span class="visually-hidden">
+                                                        (opens on GitHub)
+                                                    </span>
+                                                </a>
+                                            </div>
+                                            <div class="meta">
+                                                <span>
+                                                    {pr.repo}#{pr.number}
+                                                </span>
+                                                <span>opened {fullDate(pr.created)}</span>
+                                            </div>
+                                        </div>
+                                        <span class="tags">
+                                            <span class="label review-label">
+                                                In review
+                                            </span>
+                                        </span>
+                                        <span class="gain pending">
+                                            <PixelText text={`+${pr.xp}`} />
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )
+                }
+                {
+                    months.length ? (
+                        months.map((month) => (
+                            <div
+                                class="month"
+                                data-extra={month.start >= FEED_SHOWN || undefined}
+                            >
+                                <div class="month-head">
+                                    <span>{month.label}</span>
+                                    <PixelText text={`+${scored(month.items)} XP`} />
+                                </div>
+                                <ul class="feed">
+                                    {month.items.map((item, i) => (
+                                        <li
+                                            data-extra={
+                                                month.start + i >= FEED_SHOWN ||
+                                                undefined
+                                            }
+                                        >
+                                            <svg
+                                                class:list={["kind", item.source]}
+                                                viewBox="0 0 16 16"
+                                                width="16"
+                                                height="16"
+                                                aria-hidden="true"
+                                            >
+                                                <path
+                                                    d={
+                                                        item.source === "pr"
+                                                            ? MERGED_ICON
+                                                            : ISSUE_ICON
+                                                    }
+                                                />
+                                            </svg>
+                                            <div class="what">
+                                                <div class="line">
+                                                    <a
+                                                        class="title"
+                                                        href={itemHref(item)}
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                    >
+                                                        {item.title || "(untitled)"}
+<svg class="ext" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d={EXTERNAL_ICON} /></svg>
+<span class="visually-hidden">(opens on GitHub)</span>
+                                                    </a>
+                                                </div>
+                                                <div class="meta">
+                                                    <span>
+                                                        {item.repo}#{item.number}
+                                                    </span>
+                                                    <span>{shortDate(item.day)}</span>
+                                                    <span class="chips">
+                                                        <span class="chip">
+                                                            {item.area}
+                                                        </span>
+                                                        {item.security && (
+                                                            <span class="chip security">
+                                                                security
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <span class="tags">
+                                                <span
+                                                    class:list={[
+                                                        "label",
+                                                        item.source === "pr"
+                                                            ? "merged-label"
+                                                            : "bug-label",
+                                                    ]}
+                                                >
+                                                    {item.source === "pr"
+                                                        ? "Merged"
+                                                        : "Bug report"}
+                                                </span>
+                                            </span>
+                                            <span
+                                                class:list={["gain", item.status]}
+                                                tabindex={
+                                                    item.status === "scored"
+                                                        ? undefined
+                                                        : 0
+                                                }
+                                            >
+                                                <PixelText text={`+${item.xp}`} />
+                                                {item.status !== "scored" && (
+                                                    <span class="tip" role="tooltip">
+                                                        <b>
+                                                            +{item.xp} XP not
+                                                            counted
+                                                        </b>
+                                                        {whyNote(item)}
+                                                    </span>
+                                                )}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))
+                    ) : (
+                        <p class="empty">No scored work in {data.season.id}.</p>
+                    )
+                }
+                {
+                    profile.feed.length > FEED_SHOWN && (
+                        <button type="button" class="show-all" data-show-feed>
+                            Show all {profile.feed.length} contributions
+                        </button>
+                    )
+                }
+                <p class="data-note">
+                    Data as of {shortDate(data.generatedFor)}, updated twice a day
+                </p>
+            </div>
+
+            <aside class="rail">
+                <div class="block">
+                    <h2>
+                        Badges
+                        <span>
+                            {earnedCount} of {badges.length} earned
+                        </span>
+                    </h2>
+                    <ul class="badges">
+                        {
+                            badges.map((badge) => (
+                                <li
+                                    class:list={["award", { off: !isEarned(badge) }]}
+                                    tabindex={isEarned(badge) ? undefined : "0"}
+                                >
+                                    <span class="tip" role="tooltip">
+                                        {badgeHelp(badge)}
+                                    </span>
+                                    {isEarned(badge) && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                class="award-hit"
+                                                aria-expanded="false"
+                                                aria-label={`Share the ${badge.name} badge`}
+                                                data-badge-share
+                                            />
+                                            <span class="badge-share">
+                                                <span class="badge-share-label">Share on</span>
+                                                {SOCIALS.map(({ label, Icon, href }) => (
+                                                    <a
+                                                        href={href(badgeShareText(badge))}
+                                                        target="_blank"
+                                                        rel="noopener"
+                                                        aria-label={`Share on ${label}`}
+                                                    >
+                                                        <Icon title="" />
+                                                    </a>
+                                                ))}
+                                            </span>
+                                        </>
+                                    )}
+                                    <span class="art" set:html={badgeArt(badge)} />
+                                    <b>{badge.name}</b>
+                                    {isEarned(badge) ? (
+                                        badge.earnedOn && (
+                                            <small>{fullDate(badge.earnedOn)}</small>
+                                        )
+                                    ) : (
+                                        <span
+                                            class="meter"
+                                            role="img"
+                                            aria-label={`${Math.min(badge.value, badge.min)} of ${badge.min}`}
+                                        >
+                                            <i
+                                                style={`width:${Math.round((Math.min(badge.value, badge.min) / badge.min) * 100)}%`}
+                                            />
+                                            <small>
+                                                {Math.min(badge.value, badge.min)}/{badge.min}
+                                            </small>
+                                        </span>
+                                    )}
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+
+                {
+                    mixTotal > 0 && (
+                        <div class="block">
+                            <h2>
+                                Contribution mix
+                                <span>{data.season.id}</span>
+                            </h2>
+                            <svg
+                                class="mix"
+                                viewBox="0 0 300 210"
+                                role="img"
+                                aria-label={mix
+                                    .map(({ label, pct }) => `${label} ${pct}%`)
+                                    .join(", ")}
+                            >
+                                <line
+                                    class="mix-axis"
+                                    x1={MIX.cx}
+                                    y1={MIX.cy - MIX.r}
+                                    x2={MIX.cx}
+                                    y2={MIX.cy + MIX.r}
+                                />
+                                <line
+                                    class="mix-axis"
+                                    x1={MIX.cx - MIX.r}
+                                    y1={MIX.cy}
+                                    x2={MIX.cx + MIX.r}
+                                    y2={MIX.cy}
+                                />
+                                <polygon class="mix-area" points={mixPoints} />
+                                {mix.map(({ x, y }) => (
+                                    <circle class="mix-dot" cx={x} cy={y} r="3.5" />
+                                ))}
+                                {mix.map(({ label, pct, lx, ly, anchor }) => (
+                                    <text x={lx} y={ly} text-anchor={anchor}>
+                                        <tspan class="mix-pct" x={lx} dy="-0.2em">
+                                            {pct}%
+                                        </tspan>
+                                        <tspan x={lx} dy="1.2em">
+                                            {label}
+                                        </tspan>
+                                    </text>
+                                ))}
+                            </svg>
+                        </div>
+                    )
+                }
+
+                <div class="block">
+                    <h2>Share</h2>
+                    {
+                        hasCard && (
+                        <div class="card-frame">
+                            <img
+                                class="share-card"
+                                src={cardSrc}
+                                alt={`${profile.login}'s Kestra Contributor League card`}
+                                width="1200"
+                                height="630"
+                                loading="lazy"
+                            />
+                            <a
+                                class="download"
+                                href={cardSrc}
+                                download={`kestra-league-${profile.login.toLowerCase()}.png`}
+                                title="Download image"
+                            >
+                                <span class="dl-icon"><Download title="" /></span>
+                                <span class="touch-label" aria-hidden="true">Download image</span>
+                                <span class="visually-hidden">Download image</span>
+                            </a>
+                        </div>
+                        )
+                    }
+                    <div class="share-field">
+                        <span class="field-label">Share on</span>
+                        <div class="social-links">
+                            {SOCIALS.map(({ label, Icon, href }) => (
+                                <a
+                                    href={href(shareText)}
+                                    target="_blank"
+                                    rel="noopener"
+                                    aria-label={`Share on ${label}`}
+                                >
+                                    <Icon title="" />
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                    <div class="share-field">
+                        <span class="field-label">Profile link</span>
+                        <div class="field">
+                            <span class="field-value">
+                                {pageUrl.replace("https://", "")}
+                            </span>
+                            <button
+                                type="button"
+                                class="copy-icon"
+                                data-copy={pageUrl}
+                                aria-label="Copy profile link"
+                                title="Copy profile link"
+                            >
+                                <ContentCopy title="" />
+                            </button>
+                        </div>
+                    </div>
+                    <div class="share-field">
+                        <span class="field-label">Badge for your GitHub README</span>
+                        <div class="field">
+                            <span class="readme-preview" aria-hidden="true">
+                                <span>
+                                    <span class="logo-mark" set:html={kestraMark} />
+                                    Kestra League
+                                </span>
+                                <span>
+                                    {profile.league} · {profile.leagueXp} XP
+                                </span>
+                            </span>
+                            <button
+                                type="button"
+                                class="copy-icon"
+                                data-copy={readmeBadge}
+                                aria-label="Copy badge Markdown"
+                                title="Copy badge Markdown"
+                            >
+                                <ContentCopy title="" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </div>
+</section>
+
+<script>
+    function wireCopy() {
+        document
+            .querySelectorAll<HTMLButtonElement>("[data-copy]:not([data-wired])")
+            .forEach((button) => {
+                button.dataset.wired = "true"
+                button.addEventListener("click", async () => {
+                    const label = button.querySelector("[data-copy-label]")
+                    const original = label?.textContent
+                    try {
+                        await navigator.clipboard.writeText(button.dataset.copy!)
+                        button.classList.add("done")
+                        if (label) label.textContent = "Copied"
+                        setTimeout(() => {
+                            button.classList.remove("done")
+                            if (label) label.textContent = original!
+                        }, 2000)
+                    } catch {
+                        if (label) label.textContent = "Copy failed"
+                    }
+                })
+            })
+    }
+
+    function wireFeed() {
+        const button = document.querySelector<HTMLButtonElement>(
+            "[data-show-feed]:not([data-wired])",
+        )
+        if (!button) return
+        button.dataset.wired = "true"
+        button.addEventListener("click", () => {
+            button.closest(".feed-col")?.classList.add("open")
+            button.remove()
+        })
+    }
+
+    function closeBadgeShares(except?: Element | null) {
+        document.querySelectorAll(".award.open").forEach((award) => {
+            if (award === except) return
+            award.classList.remove("open")
+            award
+                .querySelector("[data-badge-share]")
+                ?.setAttribute("aria-expanded", "false")
+        })
+    }
+
+    function wireBadgeShare() {
+        document
+            .querySelectorAll<HTMLButtonElement>(
+                "[data-badge-share]:not([data-wired])",
+            )
+            .forEach((button) => {
+                button.dataset.wired = "true"
+                button.addEventListener("click", () => {
+                    const award = button.closest(".award")!
+                    closeBadgeShares(award)
+                    const open = award.classList.toggle("open")
+                    button.setAttribute("aria-expanded", String(open))
+                })
+            })
+    }
+
+    document.addEventListener("click", (event) => {
+        if (!(event.target as Element).closest(".award")) closeBadgeShares()
+    })
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeBadgeShares()
+    })
+
+    function wireAll() {
+        wireBadgeShare()
+        wireCopy()
+        wireFeed()
+    }
+
+    wireAll()
+    document.addEventListener("astro:page-load", wireAll)
+</script>
+
+<style lang="scss">
+    .profile-body {
+        --cell: 2rem;
+
+        border-top: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(md) {
+            --cell: 1.25rem;
+        }
+
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        .container-xl {
+            @include media-breakpoint-down(xl) {
+                padding-inline: 0;
+            }
+        }
+    }
+
+    .rails {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 22rem;
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .feed-col {
+        min-width: 0;
+
+        &:not(.open) [data-extra] {
+            display: none;
+        }
+    }
+
+    .show-all {
+        display: block;
+        width: 100%;
+        padding: 1rem var(--cell);
+        border: 0;
+        background: none;
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-link);
+
+        &:hover {
+            background: var(--ks-background-secondary);
+        }
+    }
+
+    .data-note {
+        margin: 0;
+        padding: 1rem var(--cell);
+        border-top: 1px solid var(--ks-border-primary);
+        font-size: 0.75rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    h2,
+    .col-head h2 {
+        margin: 0;
+        font-family: $font-family-monospace;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--ks-content-tertiary);
+    }
+
+    .col-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.5rem var(--cell);
+        border-bottom: 1px solid var(--ks-border-primary);
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    .month-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem var(--cell);
+        border-bottom: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-secondary);
+        font-size: $font-size-sm;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+
+        :global(.pixel-text) {
+            color: var(--ks-content-link);
+        }
+    }
+
+    .feed {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            grid-template-columns: 1rem minmax(0, 1fr) 8rem 2.5rem;
+            align-items: start;
+            gap: 0.75rem;
+            position: relative;
+            padding: 0.875rem var(--cell);
+            border-bottom: 1px solid var(--ks-border-primary);
+            transition: background-color 0.2s ease;
+
+            &:hover {
+                background: var(--ks-background-secondary);
+            }
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: 1rem minmax(0, 1fr) auto;
+                row-gap: 0.5rem;
+
+                .kind {
+                    grid-row: span 2;
+                }
+
+                .tags {
+                    grid-column: 2;
+                    grid-row: 2;
+                    justify-content: flex-start;
+                }
+
+                .gain {
+                    grid-column: 3;
+                    grid-row: 1;
+                }
+
+                .ext {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    .kind {
+        margin-top: 0.2rem;
+
+        &.pr {
+            fill: #8250df;
+        }
+
+        &.bug,
+        &.open {
+            fill: #1a7f37;
+        }
+
+        :global(html.dark) &.pr {
+            fill: #ab7df8;
+        }
+
+        :global(html.dark) &.bug,
+        :global(html.dark) &.open {
+            fill: #3fb950;
+        }
+    }
+
+    .what {
+        display: grid;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    .line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.5rem;
+        min-width: 0;
+    }
+
+    .title {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--ks-content-primary);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+
+            .ext {
+                opacity: 1;
+            }
+        }
+    }
+
+    .ext {
+        margin-left: 0.375rem;
+        vertical-align: -0.05em;
+        opacity: 0;
+        fill: var(--ks-content-secondary);
+        transition: opacity 0.2s ease;
+    }
+
+    .review-note {
+        margin: 0;
+        padding: 0.75rem var(--cell);
+        border-bottom: 1px solid var(--ks-border-primary);
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: var(--ks-content-tertiary);
+    }
+
+    .gain.pending,
+    .review .month-head :global(.pixel-text) {
+        color: var(--ks-content-tertiary);
+    }
+
+    .tags .label {
+        width: 6.5rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .merged-label.merged-label {
+        border-color: rgba(130, 80, 223, 0.4);
+        color: #8250df;
+
+        :global(html.dark) & {
+            border-color: rgba(171, 125, 248, 0.45);
+            color: #ab7df8;
+        }
+    }
+
+    .bug-label.bug-label {
+        border-color: rgba(26, 127, 55, 0.4);
+        color: #1a7f37;
+
+        :global(html.dark) & {
+            border-color: rgba(63, 185, 80, 0.45);
+            color: #3fb950;
+        }
+    }
+
+    .review-label.review-label {
+        border-color: rgba(154, 103, 0, 0.4);
+        color: #9a6700;
+
+        :global(html.dark) & {
+            border-color: rgba(210, 153, 34, 0.45);
+            color: #d29922;
+        }
+    }
+
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.25rem;
+        margin-top: 0.1rem;
+    }
+
+    .label {
+        padding: 0 0.5rem;
+        border: 1px solid var(--ks-border-secondary);
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.375rem;
+        color: var(--ks-content-secondary);
+    }
+
+    .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0;
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+
+        > span + span::before {
+            content: "·";
+            margin: 0 0.4rem;
+        }
+    }
+
+    .chips {
+        display: inline-flex;
+        gap: 0.25rem;
+    }
+
+    .chip {
+        padding: 0 0.4rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.25rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.125rem;
+        color: var(--ks-content-secondary);
+
+        &.security {
+            border-color: rgba(207, 34, 46, 0.4);
+            color: #cf222e;
+
+            :global(html.dark) & {
+                border-color: rgba(248, 81, 73, 0.4);
+                color: #f85149;
+            }
+        }
+    }
+
+    .gain {
+        justify-self: end;
+        margin-top: 0.2rem;
+        color: var(--ks-content-link);
+
+        &.capped,
+        &.no_score {
+            position: relative;
+            color: var(--ks-content-tertiary);
+            cursor: help;
+            outline: none;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 50% -2px auto;
+                height: 2px;
+                background: currentColor;
+            }
+
+            &:hover,
+            &:focus-visible {
+                color: var(--ks-content-primary);
+
+                .tip {
+                    opacity: 1;
+                    transform: translateY(0);
+                    visibility: visible;
+                }
+            }
+        }
+    }
+
+    .tip {
+        position: absolute;
+        right: -0.5rem;
+        bottom: calc(100% + 0.625rem);
+        z-index: 2;
+        display: grid;
+        gap: 0.125rem;
+        width: max-content;
+        max-width: 16rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        background: #111114;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        font-size: 0.8125rem;
+        line-height: 1.4;
+        text-align: left;
+        white-space: normal;
+        color: rgba(255, 255, 255, 0.75);
+        opacity: 0;
+        transform: translateY(4px);
+        visibility: hidden;
+        transition:
+            opacity 0.15s ease,
+            transform 0.15s ease,
+            visibility 0.15s;
+        pointer-events: none;
+
+        b {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            right: 1rem;
+            top: 100%;
+            border: 6px solid transparent;
+            border-top-color: #111114;
+        }
+
+        :global(html.dark) & {
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #26262b;
+
+            &::after {
+                border-top-color: #26262b;
+            }
+        }
+    }
+
+    .empty {
+        margin: 0;
+        padding: 4rem var(--cell);
+        text-align: center;
+        font-size: $font-size-sm;
+        color: var(--ks-content-secondary);
+    }
+
+    .rail {
+        border-left: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    .block {
+        padding: 1.5rem var(--cell);
+
+        & + & {
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        h2 {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+
+            span {
+                text-transform: none;
+                letter-spacing: 0;
+            }
+        }
+    }
+
+    .badges:has(.open) .tip {
+        display: none;
+    }
+
+    .badges {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .award {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        align-content: start;
+        gap: 0.375rem;
+        min-width: 0;
+        padding: 0.875rem 0.5rem 0.75rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--ks-background-body);
+        white-space: normal;
+        text-align: center;
+        position: relative;
+
+        .tip {
+            right: auto;
+            left: 50%;
+            max-width: 13rem;
+            transform: translate(-50%, 4px);
+
+            &::after {
+                right: auto;
+                left: calc(50% - 6px);
+            }
+        }
+
+        &:nth-child(3n + 1) .tip {
+            left: -0.25rem;
+            transform: translateY(4px);
+
+            &::after {
+                left: 2.5rem;
+            }
+        }
+
+        &:nth-child(3n) .tip {
+            left: auto;
+            right: -0.25rem;
+            transform: translateY(4px);
+
+            &::after {
+                left: auto;
+                right: 2.5rem;
+            }
+        }
+
+        &:hover,
+        &:focus-visible {
+            z-index: 3;
+
+            .tip {
+                opacity: 1;
+                visibility: visible;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        &:nth-child(3n + 1):hover .tip,
+        &:nth-child(3n + 1):focus-visible .tip,
+        &:nth-child(3n):hover .tip,
+        &:nth-child(3n):focus-visible .tip {
+            transform: translateY(0);
+        }
+
+        b {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            line-height: 1.25;
+            color: var(--ks-content-primary);
+        }
+
+        small {
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+            color: var(--ks-content-tertiary);
+        }
+
+        &:not(.off) {
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+
+            &:hover {
+                border-color: var(--ks-border-secondary);
+            }
+        }
+
+        &:nth-child(3n + 1) .badge-share {
+            left: 0;
+            transform: none;
+        }
+
+        &:nth-child(3n) .badge-share {
+            left: auto;
+            right: 0;
+            transform: none;
+        }
+
+        &.open {
+            z-index: 4;
+            border-color: var(--ks-content-link);
+
+            .badge-share {
+                display: flex;
+            }
+        }
+
+        &.off {
+            border-style: dashed;
+            background: none;
+
+            b {
+                color: var(--ks-content-secondary);
+            }
+        }
+    }
+
+    .award-hit {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding: 0;
+        border: 0;
+        border-radius: inherit;
+        background: none;
+        cursor: pointer;
+    }
+
+    .badge-share {
+        position: absolute;
+        top: calc(100% + 0.375rem);
+        left: 50%;
+        z-index: 3;
+        display: none;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.5rem;
+        background: #111114;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        transform: translateX(-50%);
+        white-space: nowrap;
+
+        a {
+            display: flex;
+            color: #ffffff;
+
+            &:hover {
+                color: #b48cff;
+            }
+        }
+
+        :global(.material-design-icon),
+        :global(svg) {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+    }
+
+    .badge-share-label {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .art {
+        display: block;
+        width: 3rem;
+        height: 3rem;
+
+        :global(svg) {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .meter {
+        display: grid;
+        gap: 0.25rem;
+        width: 100%;
+        padding: 0 0.25rem;
+
+        &::before {
+            content: "";
+            grid-area: 1 / 1;
+            height: 0.25rem;
+            border-radius: 99px;
+            background: var(--ks-border-primary);
+        }
+
+        i {
+            grid-area: 1 / 1;
+            height: 0.25rem;
+            border-radius: 99px;
+            background: var(--ks-content-tertiary);
+        }
+    }
+
+    .mix {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+
+        text {
+            font-size: 12px;
+            fill: var(--ks-content-tertiary);
+        }
+
+        .mix-pct {
+            font-family: $font-family-monospace;
+            fill: var(--ks-content-secondary);
+        }
+    }
+
+    .mix-axis {
+        stroke: var(--ks-border-primary);
+        stroke-width: 1.5;
+    }
+
+    .mix-area {
+        fill: rgba(132, 64, 255, 0.3);
+        stroke: #8440ff;
+        stroke-width: 2;
+        stroke-linejoin: round;
+    }
+
+    .mix-dot {
+        fill: var(--ks-background-body);
+        stroke: #8440ff;
+        stroke-width: 2;
+    }
+
+    .card-frame {
+        position: relative;
+        border-radius: 0.75rem;
+        overflow: hidden;
+
+        &:hover .download,
+        &:focus-within .download {
+            opacity: 1;
+
+            .dl-icon {
+                transform: none;
+            }
+        }
+    }
+
+    .share-card {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1200 / 630;
+        background: #0b0b0f;
+    }
+
+    .download {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        border: 0;
+        background: rgba(12, 0, 32, 0.55);
+        color: #fff;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+
+        .dl-icon {
+            display: grid;
+            place-items: center;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            background: #fff;
+            color: #8440ff;
+            transform: scale(0.9);
+            transition:
+                transform 0.15s ease,
+                background-color 0.15s ease,
+                color 0.15s ease;
+        }
+
+        &:hover .dl-icon {
+            background: #8440ff;
+            color: #fff;
+        }
+
+        .touch-label {
+            display: none;
+        }
+
+        :global(.material-design-icon) {
+            display: flex;
+        }
+
+        :global(svg) {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        @media (hover: none) {
+            position: static;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            height: 2.5rem;
+            background: #8440ff;
+            font-size: $font-size-sm;
+            font-weight: 600;
+            opacity: 1;
+
+            .dl-icon {
+                width: auto;
+                height: auto;
+                background: none;
+                color: inherit;
+                transform: none;
+            }
+
+            .touch-label {
+                display: inline;
+            }
+        }
+    }
+
+    .share-field {
+        display: grid;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+
+    .social-links {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+
+        a {
+            display: flex;
+            color: var(--ks-content-primary);
+            transition: color 0.2s ease;
+
+            &:hover {
+                color: var(--ks-content-link);
+            }
+        }
+
+        :global(.material-design-icon),
+        :global(svg) {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    }
+
+    .field-label {
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    .field {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        height: 2.5rem;
+        padding-left: 0.75rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.5rem;
+        background: var(--ks-background-secondary);
+    }
+
+    .field-value {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.8125rem;
+        color: var(--ks-content-secondary);
+    }
+
+    .copy-icon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 2.5rem;
+        height: 100%;
+        border: 0;
+        border-left: 1px solid var(--ks-border-primary);
+        background: none;
+        color: var(--ks-content-secondary);
+
+        &:hover {
+            color: var(--ks-content-primary);
+        }
+
+        &.done {
+            color: var(--ks-content-alert-success);
+        }
+
+        :global(.material-design-icon) {
+            display: flex;
+        }
+
+        :global(svg) {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    .readme-preview {
+        display: flex;
+        margin-right: auto;
+        border-radius: 0.25rem;
+        overflow: hidden;
+        flex-shrink: 0;
+        font-size: 0.625rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1.5rem;
+        white-space: nowrap;
+        text-transform: uppercase;
+        color: #fff;
+
+        > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3125rem;
+            padding: 0 0.4375rem;
+            background: #000;
+        }
+
+        > span + span {
+            background: #631bf3;
+        }
+
+        .logo-mark :global(svg) {
+            display: block;
+            width: 0.875rem;
+            height: 0.875rem;
+        }
+    }
+</style>
