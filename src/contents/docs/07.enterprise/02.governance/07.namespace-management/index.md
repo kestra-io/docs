@@ -108,9 +108,11 @@ A namespace can use its own internal storage and secrets manager instead of its 
 
 Namespaces can now provide **default authentication credentials** that [SDK-based plugins](/plugins/plugin-kestra) use to run tasks such as [List all Namespaces](/plugins/plugin-kestra/kestra-namespaces/io.kestra.plugin.kestra.namespaces.list). This allows tasks relying on the [Kestra SDK](../../../api-reference/kestra-sdk/index.mdx) to call the API without hard-coding credentials inside the flow.
 
-On the Namespace **Edit** page, open the **Default authentication** section and choose either:
-- **API token** (recommended), or
-- **Basic auth** (username/password)
+On the Namespace **Edit** page, open the **Default authentication credentials** section and enter either:
+- an **API Token** (recommended), or
+- a **Username** and a **Password**
+
+To let Kestra create these credentials for you, or to fix a task that finds none, see [Default SDK credentials](../../../configuration/07.sdk-credentials/index.md).
 
 ### Variables
 
