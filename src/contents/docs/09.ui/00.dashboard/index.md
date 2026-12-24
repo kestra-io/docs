@@ -474,7 +474,14 @@ More dashboard examples are available in the [Enterprise Edition Examples](https
 
 ## Exporting data
 
-Table data can be exported as CSV via the download icon in the top-right corner of a table chart — no pagination required.
+Table data can be exported as CSV via the download icon in the top-right corner of a table chart.
+
+When the table has pagination enabled (`pagination.enabled: true`), the icon opens a menu with two options:
+
+- **Current page** exports only the rows of the page currently shown.
+- **All rows** exports every row matching the current filters, whatever page is shown.
+
+Tables without pagination are exported in full with a single click.
 
 ![Dashboard Table Export](./dashboard-table-export-2-0.png)
 
