@@ -22,6 +22,9 @@ interface Props {
         | "helix"
         | "gears"
         | "ecu"
+        | "mesh"
+        | "pallet"
+        | "bag"
     // Draws the figure in its dark palette on this ground colour, whatever
     // the page's theme: for figures that sit on a dark tile.
     dark?: string
@@ -60,6 +63,9 @@ const { name, dark } = Astro.props
     import helix from "./illustrations/helix.js"
     import gears from "./illustrations/gears.js"
     import ecu from "./illustrations/ecu.js"
+    import mesh from "./illustrations/mesh.js"
+    import pallet from "./illustrations/pallet.js"
+    import bag from "./illustrations/bag.js"
 
     const FIGURES = {
         deploy,
@@ -83,6 +89,9 @@ const { name, dark } = Astro.props
         helix,
         gears,
         ecu,
+        mesh,
+        pallet,
+        bag,
     }
 
     function mountAll() {
