@@ -1,7 +1,7 @@
 ---
-title: "Kestra as an OIDC Issuer: Keyless AWS, GCP, and JFrog Access"
-h1: Access AWS, Google Cloud, and JFrog Without Static Credentials
-description: Configure Kestra Enterprise as an OIDC issuer so flows exchange short-lived tokens for AWS, Google Cloud, or JFrog credentials instead of stored keys.
+title: "Kestra as an OIDC Issuer: Keyless AWS, GCP, Azure, and JFrog Access"
+h1: Access AWS, Google Cloud, Azure, and JFrog Without Static Credentials
+description: Configure Kestra Enterprise as an OIDC issuer so flows trade short-lived tokens for AWS, Google Cloud, Azure, or JFrog credentials instead of stored keys.
 sidebarTitle: OIDC Issuer
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE", "Cloud"]
@@ -9,9 +9,9 @@ version: ">= 2.1.0"
 docId: oidc-issuer
 ---
 
-Kestra Enterprise can act as an OpenID Connect (OIDC) identity provider, so your flows get temporary AWS, Google Cloud, and JFrog credentials without any access key or service account key stored in Kestra.
+Kestra Enterprise can act as an OpenID Connect (OIDC) identity provider, so your flows get temporary AWS, Google Cloud, Azure, and JFrog credentials without any access key or service account key stored in Kestra.
 
-This matters most when Kestra runs outside the cloud it needs to reach, for example on-premises or on another cloud provider. There is no instance role or workload identity to fall back on, so the usual alternative is a long-lived access key stored as a secret. When Kestra already runs on AWS or Google Cloud, the worker's own identity gives keyless access too, and the issuer adds a separate identity per tenant, namespace, or flow.
+This matters most when Kestra runs outside the cloud it needs to reach, for example on-premises or on another cloud provider. There is no instance role or workload identity to fall back on, so the usual alternative is a long-lived access key stored as a secret. When Kestra already runs on AWS, Google Cloud, or Azure, the worker's own identity gives keyless access too, and the issuer adds a separate identity per tenant, namespace, or flow.
 
 The issuer identifies tenants, namespaces, and flows to other services. It doesn't sign users in to Kestra: for that, see [Single Sign-On](../sso/index.md).
 
@@ -92,7 +92,7 @@ The `oidcToken()` function returns a token for the running execution. Its requir
 {{ oidcToken(audience='//iam.googleapis.com/projects/123456789/locations/global/workloadIdentityPools/kestra/providers/kestra') }}
 ```
 
-Kestra masks the token in execution logs, the same way it masks [secrets](../../../06.concepts/04.secret/index.md). Pass it to the task's identity property rather than storing it: the AWS and Google Cloud plugins render the expression again each time they refresh their credentials, so a task that runs longer than the token's lifetime keeps working.
+Kestra masks the token in execution logs, the same way it masks [secrets](../../../06.concepts/04.secret/index.md). Pass it to the task's identity property rather than storing it: the AWS, Google Cloud, and Azure plugins render the expression again each time they refresh their credentials, so a task that runs longer than the token's lifetime keeps working.
 
 Each token carries these claims:
 
@@ -197,7 +197,7 @@ tasks:
       - aws-team-data
 ```
 
-Kestra renders the injected `oidcToken()` expression at runtime, the same way as one written in the flow. The same approach works for the Google Cloud properties below.
+Kestra renders the injected `oidcToken()` expression at runtime, the same way as one written in the flow. The same approach works for the Google Cloud and Azure properties below.
 
 ## Connect Google Cloud
 
@@ -241,6 +241,49 @@ Google Cloud exchanges the token through Workload Identity Federation. A flow th
     ```
 
 Set `projectId` explicitly: without a service account key, the task has nothing to read the project from. `workloadIdentityToken` requires `workloadIdentityAudience` and can't be combined with `serviceAccount`. If you set `allowed-audiences` on the issuer, add the provider's resource name to it.
+
+## Connect Azure
+
+Microsoft Entra ID exchanges the token for an access token through workload identity federation. A flow then acts as an app registration or a user-assigned managed identity.
+
+1. Add a federated credential that trusts Kestra to the app registration. Set the audience to `api://AzureADTokenExchange` and the subject to the flow's `sub` claim:
+
+    ```bash
+    az ad app federated-credential create \
+      --id <application-client-id> \
+      --parameters '{
+        "name": "kestra-team-data-create-run",
+        "issuer": "https://kestra.acme.com",
+        "subject": "tenant:prod:namespace:team.data:flow:create_run",
+        "audiences": ["api://AzureADTokenExchange"]
+      }'
+    ```
+
+    Entra matches the subject exactly, so add one federated credential per flow.
+
+2. Grant the app registration the Azure roles the flow needs, for example Data Factory Contributor on the factory.
+
+3. In the flow, set `tenantId` and `clientId` to the app registration's values, and `federatedToken` to a token from `oidcToken()`:
+
+    ```yaml
+    id: create_run
+    namespace: team.data
+
+    tasks:
+      - id: create_run
+        type: io.kestra.plugin.azure.datafactory.CreateRun
+        factoryName: my-factory
+        pipelineName: my-pipeline
+        resourceGroupName: my-resource-group
+        subscriptionId: 00000000-0000-0000-0000-000000000000
+        tenantId: 11111111-1111-1111-1111-111111111111
+        clientId: 22222222-2222-2222-2222-222222222222
+        federatedToken: "{{ oidcToken(audience='api://AzureADTokenExchange') }}"
+    ```
+
+The task needs no `clientSecret` or `pemCertificate`. If either is set, it takes precedence, and the task logs a warning that `federatedToken` is ignored. `federatedToken` requires `tenantId` and `clientId`. If the token renders empty, the task fails instead of falling back to the worker's default Azure credentials. If you set `allowed-audiences` on the issuer, add `api://AzureADTokenExchange` to it.
+
+`federatedToken` is available on most Azure plugin tasks from plugin-azure 3.10.0. Blob Storage, Data Lake Storage, Table Storage, and Event Hubs tasks don't support it yet. `oidcToken()` doesn't work in triggers.
 
 ## Connect JFrog
 
@@ -407,6 +450,8 @@ AWS rejects tokens from other tenants before it evaluates any condition, because
 
 On Google Cloud, pass the dedicated issuer's URL to `--issuer-uri` when you create the pool's provider. If the issuer sets `allowed-audiences`, add the provider's resource name to it.
 
+On Azure, set the federated credential's `issuer` to the dedicated issuer's URL.
+
 ## Rotate signing keys
 
 Kestra publishes every configured key, active or not, and signs only with the active one. Each issuer rotates its keys separately, and only the services registered on that issuer are affected. To rotate a key without breaking token verification:
@@ -425,6 +470,8 @@ Kestra publishes every configured key, active or not, and signs only with the ac
 | `No OIDC issuer covers tenant '<tenant>' namespace '<namespace>' ...` | There are no instance keys and no dedicated issuer for this tenant or namespace. |
 | `OIDC tokens are only minted for authenticated workers ...` | A remote worker requested a token without [worker authentication](../../04.scalability/worker-group/index.md#worker-authentication). Enable it on the controller and its workers. |
 | `webIdentityToken is set but stsRoleArn is empty ...` | Set `stsRoleArn` to the role to assume with the token. |
+| `federatedToken requires both tenantId and clientId to be set.` | Set `tenantId` and `clientId` to the app registration's values. |
+| `federatedToken is not set or rendered to an empty value ...` | The `federatedToken` expression returned nothing. Check that the issuer is enabled and that the expression calls `oidcToken()`. |
 | AWS returns `InvalidIdentityToken` | The token's `iss` differs from the registered provider URL. Check which issuer covers the execution: a namespace issuer takes precedence over the tenant issuer. |
 | 404 on a dedicated issuer's discovery document | No issuer is configured for exactly that scope, for example because you requested a child namespace's URL. Register the parent namespace's issuer URL, or add an issuer for that scope. |
 | 404 on `/.well-known/openid-configuration` | There are no instance keys. This is expected when you only declare dedicated issuers: register a dedicated issuer's URL instead. |
