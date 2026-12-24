@@ -1,17 +1,21 @@
 ---
 import Layout from "~/components/layout.astro"
+import PageShell from "~/components/home/PageShell.astro"
 import Hero from "~/components/community/Hero.astro"
 import AmbassadorPerks from "~/components/community/AmbassadorPerks.astro"
 import Contributors from "~/components/community/Contributors.vue"
-import CommunityGrid from "~/components/community/CommunityGrid.vue"
+import CommunityGrid from "~/components/community/CommunityGrid.astro"
 import Guidelines from "~/components/community/Guidelines.vue"
+import LeagueTeaser from "~/components/community/LeagueTeaser.astro"
 import type { Contributor, GitHubMetrics } from "~/components/community/types"
+import type { LeagueData } from "~/components/league/types"
 import {
     hourlySeed,
     orderContributors,
 } from "~/components/community/contributors"
 import { $fetchApiCachedOptional } from "~/utils/fetch"
 import { loadGithubRepoStats } from "~/utils/githubRepoStats"
+import { leaguePath } from "~/utils/league/api"
 import { NO_RANDOM_ORDER } from "astro:env/client"
 
 export const prerender = false
@@ -22,25 +26,37 @@ const description =
 
 const AMBASSADOR_PROGRAM_URL = "https://forms.gle/1vdgjHLFWbfQADxG6"
 const CONTRIBUTORS_SHOWN = 27
+const LEAGUE_SHOWN = 8
 
-// The HTML waits on both calls, so a slow API must not stall the page.
+// The HTML waits on every call, so a slow API must not stall the page.
 const apiTimeout = { signal: AbortSignal.timeout(3000) }
-const [metrics, contributors, repoStats] = await Promise.all([
-    $fetchApiCachedOptional<GitHubMetrics>(
-        "/communities/github/metrics",
-        apiTimeout,
-    ),
-    $fetchApiCachedOptional<Contributor[]>(
-        "/communities/github/contributors",
-        apiTimeout,
-    ),
-    loadGithubRepoStats(Astro.locals),
-])
+const [metrics, contributors, repoStats, recentLeague, seasonLeague] =
+    await Promise.all([
+        $fetchApiCachedOptional<GitHubMetrics>(
+            "/communities/github/metrics",
+            apiTimeout,
+        ),
+        $fetchApiCachedOptional<Contributor[]>(
+            "/communities/github/contributors",
+            apiTimeout,
+        ),
+        loadGithubRepoStats(Astro.locals),
+        $fetchApiCachedOptional<LeagueData>(
+            leaguePath("30d", {}, LEAGUE_SHOWN),
+            apiTimeout,
+        ),
+        $fetchApiCachedOptional<LeagueData>(
+            leaguePath(undefined, {}, 1),
+            apiTimeout,
+        ),
+    ])
 
 const seed = NO_RANDOM_ORDER ? undefined : hourlySeed()
 const rankedContributors = orderContributors(contributors ?? [], seed)
 const topContributors = rankedContributors.slice(0, CONTRIBUTORS_SHOWN)
 const totalContributors = rankedContributors.length
+
+const leaders = recentLeague?.standings ?? []
 
 const stats = metrics && {
     ...metrics,
@@ -56,10 +72,17 @@ const stats = metrics && {
     headerClear
     headerOverDark
 >
-    <div>
-        <Hero ambassadorHref={AMBASSADOR_PROGRAM_URL} />
+    <PageShell>
+        <Hero ambassadorHref={AMBASSADOR_PROGRAM_URL} leaders={leaders} />
         <AmbassadorPerks href={AMBASSADOR_PROGRAM_URL} />
-        {stats && <CommunityGrid metrics={stats} />}
+        {
+            leaders.length > 0 && (
+                <LeagueTeaser
+                    standings={leaders.slice(0, 5)}
+                    season={seasonLeague?.season}
+                />
+            )
+        }
         {
             topContributors.length > 0 && (
                 <Contributors
@@ -70,6 +93,7 @@ const stats = metrics && {
                 />
             )
         }
+        {stats && <CommunityGrid metrics={stats} />}
         <Guidelines client:load />
-    </div>
+    </PageShell>
 </Layout>

@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components"
+import PixelEdges from "~/components/about/PixelEdges.astro"
 
 interface Props {
     href: string
@@ -33,81 +34,102 @@ const PERKS = [
 ---
 
 <section class="perks">
-    <div class="container">
-        <div class="intro">
-            <h2>
-                Perks of being in the <span>Ambassador Program</span>
-            </h2>
-            <p>
-                Share what you build with Kestra, help others get started, and
-                grow with the team behind the product.
-            </p>
-            <a {href} class="btn btn-primary" target="_blank" rel="noopener">
-                Join the Ambassadors Program
-                <Icon name="mdi:arrow-right" />
-            </a>
-        </div>
+    <PixelEdges left="wide" right="cluster" />
+    <div class="container-xl">
+        <div class="grid">
+            <header class="head">
+                <div>
+                    <h2>
+                        Perks of being in the <span>Ambassador Program</span>
+                    </h2>
+                    <p>
+                        Share what you build with Kestra, help others get
+                        started, and grow with the team behind the product.
+                    </p>
+                </div>
+                <a {href} class="btn-ghost" target="_blank" rel="noopener">
+                    Join the Ambassadors Program
+                    <Icon name="mdi:arrow-right" />
+                </a>
+            </header>
 
-        <ul>
-            {
-                PERKS.map((perk) => (
-                    <li>
-                        <Icon name={perk.icon} />
-                        {perk.text}
-                    </li>
-                ))
-            }
-        </ul>
+            <ul>
+                {
+                    PERKS.map((perk) => (
+                        <li>
+                            <Icon name={perk.icon} />
+                            <span>{perk.text}</span>
+                        </li>
+                    ))
+                }
+            </ul>
+        </div>
     </div>
 </section>
 
 <style lang="scss">
     .perks {
-        padding: 7.5rem 0;
-        border-bottom: 1px solid var(--ks-border-primary);
-        background: var(--ks-background-secondary);
+        position: relative;
+        border-top: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-body);
+    }
 
-        @include media-breakpoint-down(md) {
-            padding: 4.5rem 0;
+    .grid {
+        --rule: 1px solid var(--ks-border-primary);
+        --inset: clamp(1.5rem, 4vw, 3.5rem);
+
+        position: relative;
+        border-inline: var(--rule);
+        background: var(--ks-background-body);
+        padding-bottom: clamp(3rem, 6vw, 5rem);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+    }
+
+    .head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem 4rem;
+        padding: 8.5rem var(--inset) 4rem;
+
+        @include media-breakpoint-down(lg) {
+            flex-direction: column;
+            align-items: flex-start;
         }
 
-        .container {
-            display: grid;
-            grid-template-columns: minmax(0, 388px) minmax(0, 1fr);
-            gap: 4rem;
-            align-items: start;
-
-            @include media-breakpoint-down(lg) {
-                grid-template-columns: 1fr;
-                gap: 2.5rem;
-            }
+        @include media-breakpoint-down(md) {
+            padding-block: 4.5rem 3rem;
         }
     }
 
     h2 {
-        margin: 0 0 0.5rem;
-        font-size: clamp(2.25rem, 4vw, 3rem);
+        max-width: 16em;
+        margin: 0 0 1.5rem;
+        font-size: clamp(2rem, 3.6vw, 3rem);
         font-weight: 600;
-        letter-spacing: -0.015em;
-        line-height: 1.04;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
         color: var(--ks-content-primary);
+        text-wrap: balance;
 
         span {
-            color: var(--ks-content-link);
+            color: var(--ks-content-tertiary);
         }
     }
 
     p {
-        margin: 0 0 2.25rem;
-        font-size: $font-size-lg;
+        max-width: 38rem;
+        margin: 0;
+        font-size: 1.125rem;
         line-height: 1.55;
-        color: var(--ks-content-primary);
+        color: var(--ks-content-tertiary);
     }
 
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.625rem;
+    .btn-ghost {
+        flex: none;
 
         :global(svg) {
             width: 1rem;
@@ -116,39 +138,127 @@ const PERKS = [
     }
 
     ul {
+        position: relative;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         margin: 0;
         padding: 0;
+        border-block: var(--rule);
         list-style: none;
-        overflow: hidden;
-        border: 1px solid var(--ks-border-primary);
-        border-radius: $border-radius-lg;
-        background: var(--ks-background-body);
-        box-shadow: 0 8px 24px rgba(58, 29, 109, 0.08);
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            top: -1px;
+        }
+
+        &::after {
+            bottom: -1px;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
 
         @include media-breakpoint-down(sm) {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 
     li {
+        position: relative;
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
-        padding: 2rem;
-        margin: 0 -1px -1px 0;
-        border-right: 1px solid var(--ks-border-primary);
-        border-bottom: 1px solid var(--ks-border-primary);
-        font-size: $font-size-lg;
-        font-weight: 600;
-        line-height: 1.55;
-        color: var(--ks-content-primary);
+        gap: 2.5rem;
+        padding: clamp(3rem, 5vw, 4.5rem) var(--inset);
+        transition: background-color 0.3s ease;
+
+        &:not(:nth-child(3n + 1)) {
+            border-left: var(--rule);
+        }
+
+        &:nth-child(n + 4) {
+            border-top: var(--rule);
+        }
+
+        @include media-breakpoint-down(lg) {
+            &:nth-child(n) {
+                border-left: 0;
+                border-top: 0;
+            }
+
+            &:nth-child(even) {
+                border-left: var(--rule);
+            }
+
+            &:nth-child(n + 3) {
+                border-top: var(--rule);
+            }
+        }
+
+        @include media-breakpoint-down(sm) {
+            flex-direction: row;
+            align-items: center;
+            gap: 1rem;
+            padding-block: 1.5rem;
+
+            &:nth-child(n) {
+                border-left: 0;
+            }
+
+            &:nth-child(n + 2) {
+                border-top: var(--rule);
+            }
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--ks-content-primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        &:hover {
+            background: var(--ks-background-secondary);
+
+            &::before {
+                transform: none;
+            }
+        }
 
         :global(svg) {
-            width: 2rem;
-            height: 2rem;
-            color: var(--ks-content-link);
+            flex: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            color: var(--ks-content-primary);
+        }
+
+        span {
+            max-width: 22rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.35;
+            color: var(--ks-content-primary);
+
+            @include media-breakpoint-down(sm) {
+                font-size: $font-size-md;
+            }
         }
     }
 </style>

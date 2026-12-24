@@ -11,18 +11,19 @@ import {
 } from "~/components/league/types"
 
 // `view` is a rolling period, 30d or 12m, or nothing for the current season
+export const leaguePath = (view?: string, query: BoardQuery = {}, limit = PAGE_SIZE) =>
+    `/communities/league?${new URLSearchParams({
+        ...boardParams(view),
+        ...(query.league ? { league: query.league } : {}),
+        ...(query.q ? { q: query.q } : {}),
+        ...(query.sort ? { sort: query.sort } : {}),
+        ...(query.dir ? { dir: query.dir } : {}),
+        limit: String(limit),
+        offset: String(((query.page ?? 1) - 1) * limit),
+    })}`
+
 export const fetchLeague = (view?: string, query: BoardQuery = {}, limit = PAGE_SIZE) =>
-    $fetchApiCached<LeagueData>(
-        `/communities/league?${new URLSearchParams({
-            ...boardParams(view),
-            ...(query.league ? { league: query.league } : {}),
-            ...(query.q ? { q: query.q } : {}),
-            ...(query.sort ? { sort: query.sort } : {}),
-            ...(query.dir ? { dir: query.dir } : {}),
-            limit: String(limit),
-            offset: String(((query.page ?? 1) - 1) * limit),
-        })}`,
-    )
+    $fetchApiCached<LeagueData>(leaguePath(view, query, limit))
 
 export const fetchLeagueCounts = async (data: LeagueData, view?: string) => {
     if (view === "12m") return data.leagueCounts
