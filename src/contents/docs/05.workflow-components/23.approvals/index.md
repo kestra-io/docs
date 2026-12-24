@@ -85,10 +85,12 @@ When the flow runs:
 
 ## Review a request
 
-Open the execution and click **Review**, in the banner of the paused execution or in the top bar. The review dialog shows the task's review inputs, a comment field, and one button for each decision. The **Resume** action isn't available for an execution that waits on an `Approval` task, because resuming would end the request without a decision.
+Open the execution. While it waits on an `Approval` task, the **Review** panel opens next to the page, on every tab, so you can read the inputs, logs, and outputs while you decide. The panel shows the task's title, its deadline, the review inputs, a comment field, and one button for each decision. If you close the panel, **Review** takes the place of **Execute** in the top bar. What you typed is kept when you switch tabs or close the panel. On a narrow screen, the panel opens over the page and starts closed.
+
+After you decide, the panel shows the decision, who made it, and the values entered in the review inputs. Users who can't review the request see a message instead of the form. The **Resume** action isn't available for an execution that waits on an `Approval` task, because resuming would end the request without a decision.
 
 :::alert{type="info"}
-In Kestra Enterprise, the banner also links to the request's approval page, and the **Approvals** page lists every request. See [Approvals in Kestra Enterprise](../../07.enterprise/02.governance/approvals/index.md#the-approvals-page).
+In Kestra Enterprise, the panel also links to the request's approval page and shows its assignees, and the **Approvals** page lists every request. See [Approvals in Kestra Enterprise](../../07.enterprise/02.governance/approvals/index.md#the-approvals-page).
 :::
 
 To review from a script, call the review endpoint with the decision and the ID of the paused task run. Send the comment as the `kestra_review_comment` multipart part and each review input as its own part:
