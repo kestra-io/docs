@@ -27,6 +27,7 @@ interface Props {
         | "bag"
         | "radar"
         | "perimeter"
+        | "neural"
     // Draws the figure in its dark palette on this ground colour, whatever
     // the page's theme: for figures that sit on a dark tile.
     dark?: string
@@ -70,6 +71,7 @@ const { name, dark } = Astro.props
     import bag from "./illustrations/bag.js"
     import radar from "./illustrations/radar.js"
     import perimeter from "./illustrations/perimeter.js"
+    import neural from "./illustrations/neural.js"
 
     const FIGURES = {
         deploy,
@@ -98,6 +100,7 @@ const { name, dark } = Astro.props
         bag,
         radar,
         perimeter,
+        neural,
     }
 
     function mountAll() {
