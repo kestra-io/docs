@@ -27,7 +27,7 @@ This article explores the top alternatives to Semaphore UI, designed for teams s
 
 ## Why Teams Seek Alternatives to Semaphore UI
 
-While Semaphore UI provides a valuable service by offering a clean interface for Ansible, teams often encounter specific challenges as their automation practices mature. Understanding these limitations is the first step toward finding a more suitable alternative.
+While Semaphore UI provides a valuable service by offering a clean interface for Ansible, teams often encounter specific challenges as their automation practices mature. Understanding these limitations is the first step toward finding a more suitable alternative. If you are choosing your first interface instead, our [Ansible web UI comparison](/resources/infrastructure/ansible-gui) covers Semaphore UI next to seven others.
 
 The primary drivers for seeking alternatives include:
 

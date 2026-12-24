@@ -37,7 +37,7 @@ resourceCtaOverride:
 
 Engineers and platform administrators managing Ansible environments frequently ask whether AWX is still viable for production operations. While commits continue to land in source control, the absence of packaged builds for over two years has forced infrastructure teams to evaluate their ongoing operational posture.
 
-This guide summarizes the current project status, documents the refactoring timeline since mid-2024, explains the operational implications of remaining on legacy builds, and outlines the primary migration options.
+This guide summarizes the current project status, documents the refactoring timeline since mid-2024, explains the operational implications of remaining on legacy builds, and outlines the primary migration options. If you have never run AWX and only want a web interface for your playbooks, compare the [Ansible GUI options](/resources/infrastructure/ansible-gui) instead.
 
 ---
 
