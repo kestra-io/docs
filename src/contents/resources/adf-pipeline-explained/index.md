@@ -25,7 +25,7 @@ faq:
 
 > **TL;DR** — An Azure Data Factory (ADF) pipeline is a logical grouping of activities that automates data movement and transformation processes within the Azure cloud. It acts as the core component for building ETL/ELT workflows, connecting various data sources to destinations.
 
-Azure Data Factory (ADF) pipelines are the backbone of many cloud-native data strategies, enabling organizations to move and transform data within the Azure ecosystem. While powerful for Azure-centric workloads, managing complex dependencies, diverse technologies, and hybrid cloud scenarios with a single cloud provider's tool can introduce operational overhead.
+[Azure Data Factory](/resources/data/azure-data-factory-alternatives) (ADF) pipelines are the backbone of many cloud-native data strategies, enabling organizations to move and transform data within the Azure ecosystem. While powerful for Azure-centric workloads, managing complex dependencies, diverse technologies, and hybrid cloud scenarios with a single cloud provider's tool can introduce operational overhead.
 
 This article demystifies ADF pipelines, explaining their core components and how they facilitate ETL. We'll explore their capabilities and limitations, and then demonstrate how Kestra can provide a unified, declarative orchestration layer to coordinate ADF pipelines alongside your entire data, AI, and infrastructure stack, even across hybrid and multi-cloud environments.
 
