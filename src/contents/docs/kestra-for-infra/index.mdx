@@ -40,18 +40,23 @@ A request runs a flow, so everything a flow can do applies, such as an [approval
 
 ## Navigation
 
-When a tenant's type is `INFRASTRUCTURE`, platform engineers and approvers land on **Home**, and requesters land on the **Catalog**. See [Where each person lands](./02.home/index.md#where-each-person-lands). The sidebar has these entries:
+When a tenant's type is `INFRASTRUCTURE`, platform engineers and approvers land on **Home**, and requesters land on the **Catalog**. See [Where each person lands](./02.home/index.md#where-each-person-lands). The sidebar groups its entries by who uses them:
 
 | Group | Entries |
 |---|---|
-| **Self-Service** | Home, Catalog, Requests, Deployments, Inventory, Approvals, Cases, Dashboards |
-| **Automation** | Apps, Templates, AI Copilot, Flows, Promote, Executions, System Flows, Logs, Tests, Triggers, MCP Servers, Plugins, Blueprints |
-| **Infrastructure** | Namespaces |
-| **Tenant** | System Overview, Policies, KV Store, Secrets, Credentials, Audit Logs, IAM |
+| **Self-service** | Home, Catalog, Requests, Deployments, Inventory, Approvals, Cases |
+| **Build** | Catalog items, Templates, Blueprints |
+| **Orchestration** | Dashboards, AI Copilot, Flows, Executions, Triggers, Logs, System Flows, Namespaces, Plugins, Test suites |
+| **Resources** | KV store, Secrets, Credentials, MCP servers |
+| **Administration** | Tenant settings |
 
-Entries appear only when your license and permissions allow them, as in any tenant. **Templates** appears only in Infrastructure tenants.
+Entries appear only when your license and permissions allow them, as in any tenant. **Cases**, **Blueprints**, and the whole **Orchestration** group need a `FLOW` permission, so requesters and approvers see only self-service entries. When your permissions leave a single group, the sidebar lists its entries without a group title. **Templates** appears only in Infrastructure tenants.
 
-**Assets** and **Concurrency Limits** aren't in this sidebar. Reach them by their URL.
+**Tenant settings** replaces the sidebar with the tenant's administration pages: System overview, Policies, Audit logs, Concurrency limits, Promote, and IAM. Click **Back** to return. A platform engineer sees System overview and Concurrency limits there, and an admin sees all six.
+
+**Assets** isn't in the sidebar. Reach it by its URL.
+
+<!-- Navigation groups, the FLOW-only entries, the flat list for a single group, and Tenant settings (admin: six pages; platform engineer: System overview and Concurrency limits) verified 2026-12-24 on EE develop 11002478b5 (:8092, tenant docs-infra) against nav.ts (kestra-ee#12810, PR #13241). -->
 
 The Home, Catalog, Deployments, Inventory, and Templates pages exist only in Infrastructure tenants. Opening one of them in a tenant of another type redirects to that tenant's home page.
 

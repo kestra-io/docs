@@ -16,10 +16,10 @@ Each catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md)
 
 1. Open **Catalog**.
 2. Find the entry. Filter by tag, search by name, or turn on **Group by namespace**.
-3. Click **Request** on its card. The request form opens in a new tab.
-4. Fill in the form and submit it.
+3. Click **Request** on its card. The form opens in a dialog over the Catalog. Expand the dialog to fill the window if the form is long. If you close it by mistake, it keeps what you typed.
+4. Fill in the form and send it.
 
-The form shows the app's progress while the flow runs. When the flow finishes, the form shows the result, for example the resources that were provisioned. To follow the request later, open **Requests**, right below the Catalog in the sidebar.
+The dialog closes onto the request's panel, which follows the request until it ends. See [Follow requests](#follow-requests). If the catalog item has no screen after its form, such as a `RUNNING` or `PAUSE` layout, Kestra opens **Requests** instead.
 
 <div style="position: relative; padding-bottom: calc(56.4617% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/3DXLsMaDFuodZH72jPAC?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="Provision a Virtual Machine Using the Self-Service Catalog" frameborder="0" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write; autoplay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
 
@@ -68,7 +68,7 @@ Other ways to create an entry:
 - **From a flow:** open the flow's ⋮ menu and select **Create a catalog item**.
 - **Without a flow yet:** in the app wizard, select **Create a new flow**. The flow editor opens in a new tab, and the wizard picks the flow you save there when you come back.
 
-To manage published entries, click **Manage apps** on the Catalog. It opens **Apps**, the first entry of the **Automation** group.
+To manage published entries, click **Manage catalog items** on the Catalog. It opens **Catalog items**, the first entry of the **Build** group.
 
 ## Limit how many resources a namespace can have
 
@@ -106,7 +106,7 @@ The count has these limits:
 
 ## Catalog page
 
-![The Catalog of an Infrastructure tenant for a platform engineer, with Manage apps in the header, the examples banner, the tag filters, Hide examples, Group by namespace, and example entries with tags and Request buttons](./infra-catalog.png)
+![The Catalog of an Infrastructure tenant for a platform engineer, with Manage catalog items in the header, the examples banner, the tag filters, Hide examples, Group by namespace, and example entries with tags and Request buttons](./infra-catalog.png)
 
 | Control | What it does |
 |---|---|
@@ -115,7 +115,7 @@ The count has these limits:
 | **Hide examples** | Hide the [example environment](../01.setup/index.md#example-environment). Your browser remembers the setting. |
 | **Group by namespace** | Group the entries under their namespace. |
 | **Gallery** / **List** | Switch between cards and a table. |
-| **Manage apps** | Open **Apps**, the list of apps in the tenant. Shown only to people who can create, update, or delete apps. |
+| **Manage catalog items** | Open **Catalog items**, the list of apps in the tenant. Shown only to people who can create, update, or delete apps. |
 
 A card shortens a long description. Hover over it to read all of it.
 
@@ -135,27 +135,30 @@ The branding applies only to the standalone page. The Catalog inside the tenant 
 
 | Column | Shows |
 |---|---|
-| **Id** | The execution ID |
-| **State** | The execution state |
-| **Flow** | The flow the app ran |
-| **Start date** | When the request was submitted |
-| **Item** | The catalog entry that was requested |
-| **Inputs** | The values entered in the form |
-| **Asset** | The resources the request created or updated |
-| **By** | Who submitted the request |
+| **Request** | The catalog item, with the values entered in the form |
+| **State** | Where the request is, such as **Waiting for approval**, **Ready**, or **Denied** |
+| **Start date** | When the request was sent |
+| **Result** | The resources the request created or updated, the deployment first |
 
-Filter the list by state and start date. Click a request to open its details:
+Filter the list by state and start date. **Mine** shows your own requests and **Everyone** shows all the requests you can see. The list opens on **Everyone** for people with the `EXECUTION` `REVIEW` and `CASE` `LIST` permissions, such as approvers, and on **Mine** for everyone else.
 
-- Its status, requester, start date, duration, and the flow it ran.
+Click a request to open its panel. The panel follows the request while it runs, so it moves to the next step without a reload. It shows:
+
+- The steps of the request: **Sent**, **Waiting for approval**, **Being provisioned**, and **Ready**. A flow without an [`Approval`](../../05.workflow-components/23.approvals/index.md) task skips the approval step.
+- While the request waits for approval, who decides it and the approval's title. Someone who can review it gets **Approve** and **Deny** in the panel, with a comment.
+- Once decided, the outcome, the comment, and who decided and when. A denied or expired request shows **Denied** or **Expired**, with **Change and send again** for people who can send it. That button reopens the catalog item with the values the request was sent with. Inputs whose value the form computes, such as an estimate, are computed again.
+- **Open deployment**, once the request has created a deployment.
 - The error, if the request failed.
-- A **Resume** button, if the request is paused, for example waiting for approval.
+- A **Resume** button, if the request is paused by a task other than `Approval`, such as `Pause`.
 - The form values, as a form or as a tree. Secret values are masked.
 - The resources it provisioned.
-- **Open execution**, to see its logs, outputs, and Gantt chart.
+- The execution ID, flow, duration, and **Open execution**, only for people who can see **Executions**.
 
-![The Request detail drawer for a successful VM request, showing the requester, duration, form inputs grouped by section, the provisioned deployment and VM, and Open execution](./request-detail-drawer.png)
+The open request is in the URL, so you can reload the page or share the link.
 
-You need the `EXECUTION` `LIST` permission to open Requests, and you see only the requests in namespaces where you hold it. The **Asset** column needs the `ASSET` `LIST` permission.
+![The Request detail panel for a request that is Ready: the approval decision, the four steps completed, Open deployment, the form inputs, and the provisioned deployment](./request-detail-drawer.png)
+
+You need the `EXECUTION` `LIST` permission to open Requests, and you see only the requests in namespaces where you hold it. The **Result** column needs the `ASSET` `LIST` permission.
 
 ### Find requests through the API
 
@@ -169,5 +172,7 @@ curl -g "https://kestra.example.com/api/v1/<tenant>/executions/search?filters[la
 Each request also carries `system.app`, the ID of the app, and `system.username`, the requester. See [System labels](../../06.concepts/system-labels/index.md).
 
 <!-- Verified 2026-12-14 for kestra-ee#12842 (PR #13066) on EE develop (:8092, tenant docs-infra), as an Instance Owner and as a user with the managed Requester role: no Request history in the tenant Catalog, kept on /apps/catalog; Manage apps for the platform engineer only; Requests has Browse the catalog; Deployments shows Import and New from catalog to the admin and only New from catalog to the requester; Inventory shows Import and Add a resource to the admin and nothing to the requester; a flow ⋮ menu offers Create a catalog item. Create a new flow in the app wizard and the empty states are verified in source (AppSetupWizard.createFlow.spec.ts, ee_translations/en.json, infrastructure en.json). -->
+
+<!-- Request dialog, panel, list columns, Mine/Everyone, approve and deny in the panel, live follow to Ready, Change and send again, Manage catalog items: verified 2026-12-24 on EE develop 11002478b5 (:8092, tenant docs-infra) with a managed Requester and Approver and a test catalog item with an Approval task (kestra-ee#12783, PRs #13365, #13797). An item without a RUNNING or PAUSE layout fell back to Requests. Expired and the recomputed values on Change and send again are verified in source only (useRequestStatus.ts, AppRequestDetail.vue, commit 667515ff2c). -->
 
 <!-- Requests empty states (kestra-ee#13289, PR #13305) verified in source: AppRequests.vue, AppRequests.browseCatalog.spec.ts, ee_translations/en.json (emptyCatalogTitle, createCatalogItem, noMatch). Not checked live: the test tenant's Catalog isn't empty. -->
