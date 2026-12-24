@@ -1,108 +1,87 @@
 ---
-title: Sopht Scales Its Green ITOps Platform with Kestra
+title: Sopht Onboards Each Customer With a Few Lines of Terraform, With Kestra Running Every Tenant in Its Own Namespace
 rank: 2
-description: This is the story of Sopht’s partnership with DataFlooder to
-  redesign and scale their data architecture with Kestra, enabling reliable
-  orchestration and customer-level automation for their Green ITOps platform.
-metaTitle: Sopht Scales Its Green ITOps Platform with Kestra
-metaDescription: This is the story of Sopht’s partnership with DataFlooder to
-  redesign and scale their data architecture with Kestra, enabling reliable
-  orchestration and customer-level automation for their Green ITOps platform.
+description: Sopht measures the carbon footprint of its customers' IT. With DataFlooder, it built a platform where Terraform deploys each customer's pipelines into its own Kestra namespace, for more than 300 tenants.
+metaTitle: "Sopht & Kestra: Customer Pipelines Deployed With Terraform"
+metaDescription: Sopht measures the carbon footprint of its customers' IT. Terraform deploys each customer's pipelines into its own Kestra namespace, for more than 300 tenants.
 heroImage: ./hero.png
 featuredImage: ./hero.png
 logo: ./logo.webp
 logoIcon: ./icon.webp
-tasks:
-  - io.kestra.plugin.terraform.cli.TerraformCLI
-  - io.kestra.plugin.docker.Build
+tasks: 
   - io.kestra.plugin.kubernetes.PodCreate
-  - io.kestra.plugin.jdbc.duckdb.Query
+  - io.kestra.plugin.core.trigger.Flow
+  - io.kestra.plugin.core.trigger.Schedule
   - io.kestra.plugin.scripts.python.Script
-kpi1: |-
-  ##### Plug & Play Terraform
-  managed flow activation
-kpi2: |-
-  ##### 99.5%
+kpi1: |
+  A few lines of Terraform
+  to onboard a customer
+  flows deployed into the customer's own namespace
+kpi2: |
+  300+ tenants
+  each in its own namespace
+  with only the flows its data sources need
+kpi3: |
+  99.5%
   job success rate
-kpi3: |-
-  ##### Multi-Tenant
-  customer isolated orchestration
-quote: Kestra’s declarative model and Terraform integration gave us exactly what
-  we needed to build customer-specific pipelines, automate deployment, and
-  monitor everything reliably.
+  up from 98.12% as daily jobs grew five times
+quote: Kestra's declarative model and Terraform integration gave us exactly what we needed to build customer-specific pipelines, automate deployment, and monitor everything reliably.
 quotePerson: Lirav Duvshani
-quotePersonTitle: CEO/Data Architect @DataFlooder
+quotePersonTitle: CEO and Data Architect, DataFlooder
 industry: Green IT
 headquarter: Lyon, France
 region: Europe
 companySize: "1–50"
-solution: Sopht is a French startup focused on Green ITOps. Their platform helps organizations automate decarbonization strategies and track their environmental and financial performance.
+solution: A Green ITOps platform where Terraform deploys each customer's pipelines into its own Kestra namespace
 tagline: French startup automating Green ITOps and decarbonization tracking
 companyName: Sopht
-useCase: Scaling from 1,240 to 6,200 daily jobs with 99.5% reliability in tenant-isolated pipelines for a Green ITOps decarbonization platform
+useCase: Customer pipelines deployed with Terraform, one Kestra namespace for each tenant
 useCaseShort: Business Automation
-cta: "What would change if your green IT platform scaled from 1,200 to 6,200 daily jobs—with 99.5% reliability built in?"
+cta: "What would onboarding a customer take if their pipelines were a few lines of Terraform?"
+intro: Sopht measures the carbon footprint of its customers' IT and helps them reduce it. With its partner DataFlooder, it built a platform where a few lines of Terraform deploy each customer's pipelines into its own Kestra namespace.
+deployment: Self-hosted · Kestra Open Source
 ---
 
-This is the story of how **[Sopht](https://sopht.com/)**, a fast-growing Green ITOps startup, partnered with **[DataFlooder](https://www.dataflooder.com/)** to build a scalable, customer-isolated data platform — powered by Kestra.
+## Carbon accounting for every machine and device
 
-They needed orchestration that wasn’t just reliable, but flexible, event-driven, and ready to scale with their customers. Within six months, their production workflows grew from **1,240 to over 6,200 daily jobs**, while maintaining a **99.5% success rate**. All automated. All observable.
+[Sopht](https://sopht.com/) is a French Green ITOps startup. Its platform measures the carbon footprint of a customer's IT, from each cloud machine to each employee device, and shows where the customer can cut both carbon and cost.
 
-> “We needed orchestration built for scale and flexibility — and we found it in Kestra. It fits naturally into Sopht stack, and lets them go fast without breaking things.”
-> 
-> — Lirav Duvshani, CEO @DataFlooder
+That takes a lot of data. For every customer, Sopht collects usage from cloud providers, device fleets and IT inventories, converts it to a common format, applies its carbon methodology and aggregates the result. Each customer has a different set of sources.
 
-## From cron to control
+The first version ran on cron jobs. As Sopht signed more customers, it needed to keep each customer's runs apart, know that every run had finished, and deploy all of it through Terraform.
 
-Sopht’s initial architecture used cron jobs — simple to set up, but unfit for scale. As they onboarded more customers, they needed to guarantee execution reliability, isolate workflows per tenant, and automate deployment through Terraform.
+## A catalog of flows, switched on for each customer
 
-That meant replacing cron with something far more powerful. They needed infrastructure-aware orchestration. That’s where Kestra came in.
+Sopht designed and built the platform with [DataFlooder](https://www.dataflooder.com/), a specialist in data platforms. Kestra runs self-hosted on Kubernetes.
 
-Kestra offered a declarative, event-based engine that could:
+![How Sopht uses Kestra: Terraform deploys each customer's flows into its own namespace, where scheduled collection, flow triggers and Kubernetes pods compute the customer's carbon footprint](./architecture.webp)
 
-- Run containerized jobs in Kubernetes
-- Dynamically enable or disable tasks per customer
-- Trigger flows on events instead of static schedules
-- Provide real-time execution observability
-- Fit into a Terraform-driven infrastructure
+**Two layers of flows.** A global layer holds every available source and transformation. A customer layer activates only the ones that match that customer's environment.
 
-> “Kestra was the only tool that combined event-based orchestration, multi-tenant isolation, and Terraform-native flow deployment. It gave us the foundation to build a platform, not just pipelines.”
+**One namespace for each tenant.** Each tenant's flows live in their own Kestra namespace, so one customer's executions never mix with another's. Sopht runs more than 300 tenants this way, and a single customer contract can cover hundreds of them.
 
+**Terraform deploys everything.** A custom `kestra_flow` module creates a customer's namespace and flows from a few lines of configuration. Every deployment is reproducible.
 
-## Built and Delivered with DataFlooder
+**One container image, many parameters.** Each step starts a Kubernetes pod from the same image, which holds all of Sopht's scripts, and passes it different parameters.
 
-Sopht partnered with **DataFlooder**, a specialist in modern data platforms, to design and implement the full Kestra integration. The orchestration was split into two layers:
+**Flows wait for each other.** A computation starts once every source it depends on has finished, or was skipped because the tenant doesn't have that source.
 
-- A **global DAG** with all available sources and transformations
-- **Customer-specific DAGs**, activated on-demand based on their data environment
+> "Terraform + Kestra is our golden combo. We onboard a new customer with a few lines of config, and their entire orchestration stack is up, isolated, traceable, and observable."
 
-Everything is managed through Terraform using a custom `kestra_flow` module. Each tenant has its own namespace, and only the relevant data sources are activated. The result: true multi-tenancy, with isolated executions and reproducible deployments.
+## Five times the jobs, with a higher success rate
 
-> “Terraform + Kestra is our golden combo. We onboard a new customer with a few lines of config, and their entire orchestration stack is up — isolated, traceable, and observable.”
+- **Daily jobs grew from 1,240 to more than 6,200** in the six months after the October 2024 launch.
+- **The success rate rose from 98.12% to 99.54%** over the same period.
+- **More than 300 tenants** now run in their own namespace, and Kestra runs about 21,000 executions a day.
+- **A new customer is onboarded with a few lines of Terraform.**
+- **The team reviews every customer's executions in one interface**, where it used to read logs and start jobs by hand.
 
-## Operational Impact
+## Kestra in the Sopht stack
 
-Kestra changed how the Sopht team worked. What used to take manual triggers, log parsing, and duplicated YAML was now streamlined, observable, and automated.
-
-Every morning, the team could review the full state of customer executions in a single UI. Failures were automatically handled, and performance issues became easier to spot and fix.
-
-New pipelines were added declaratively. Customers onboarded faster. And engineering time was focused where it mattered.
-
-## Scaling with confidence
-
-Since the go-live in October 2024, Sopht’s orchestration layer has grown with the platform:
-
-- From **1,240** to **6,200**+ jobs per day
-- Execution success rate improved from **98.12%** to **99.54%**
-- All powered by Kestra, and deployed through Terraform
-
-> “We don’t spend time managing workflows anymore. We just write them, deploy them, and trust that Kestra will do the rest.”
-
-## What’s Next
-
-With Kestra at the core of their orchestration layer, Sopht is now focused on optimizing performance, extending automation coverage, and refining its observability stack. Future plans include more granular monitoring, cross-service correlation with OpenTelemetry, and dynamic DAG updates based on real-time customer configurations.
-
-With Kestra as the orchestration backbone and DataFlooder as the implementation partner, they’ve built a system that is fast, resilient, and ready for whatever comes next.
-
-Thanks to **[DataFlooder](https://www.dataflooder.com/)** for their technical guidance in this integration and to  **[Sopht](https://sopht.com/)** for their trust in Kestra.
-
+<div class="stack-row">
+<span class="stack-pill">Kestra Open Source</span>
+<span class="stack-pill">Kubernetes</span>
+<span class="stack-pill">Terraform</span>
+<span class="stack-pill">Python</span>
+<span class="stack-pill">AWS</span>
+</div>

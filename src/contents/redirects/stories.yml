@@ -1,0 +1,4 @@
+- regexp: "^/stories/pharmacy-retailer/?$"
+  to: "/stories/apotek-hjartat"
+- regexp: "^/stories/government-it-provider/?$"
+  to: "/stories/dataport"

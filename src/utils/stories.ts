@@ -23,7 +23,6 @@ const GRID_ORDER = [
     "datamesh-at-scale-increased-its-data-production-by-900percent",
     "erp-transformation-smarter-faster-fully-automated",
     "orchestrating-cybersecurity-for-100-users-and-billions-of-rows",
-    "government-soc-team",
     "modernizing-mission-critical-e-commerce-integrations-with-kestra",
     "modernizing-mission-critical-workflows-in-a-highly-regulated-environment",
     "scaling-secure-infrastructure-at-credit-agricole-with-kestra",

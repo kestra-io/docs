@@ -1,32 +1,33 @@
 ---
-title: "Gorgias, Using Declarative Data Engineering Orchestration With Kestra"
+title: "Gorgias Declares Its Whole Data Stack as Code, With Kestra Running Ingestion, dbt, Reverse ETL and CI/CD"
 rank: 2
-description: "This is the story of how Gorgias, a leading company in enhancing
-  user experiences for online merchants and shoppers, integrated Kestra into
-  their data infrastructure "
-metaTitle: Gorgias, Using Declarative Data Engineering Orchestration With Kestra
-metaDescription: "This is the story of how Gorgias, a leading company in
-  enhancing user experiences for online merchants and shoppers, integrated
-  Kestra into their data infrastructure "
+description: "The Gorgias data team declares its flows in Terraform and runs Airbyte, dbt and Hightouch from one Kestra instance. Kestra also applies the team's own infrastructure changes."
+metaTitle: "Gorgias & Kestra: A Data Stack Declared as Code"
+metaDescription: "The Gorgias data team declares its flows in Terraform and runs Airbyte, dbt and Hightouch from one Kestra instance. Kestra also applies the team's own infrastructure changes."
 heroImage: ./hero.png
 featured: true
 featuredImage: ./hero.png
 logo: ./logo.svg
 logoDark: ./logo-dark.svg
 logoIcon: ./icon.svg
-tasks:
+tasks: 
   - io.kestra.plugin.airbyte.connections.Sync
   - io.kestra.plugin.dbt.cloud.TriggerRun
   - io.kestra.plugin.hightouch.Sync
-kpi1: |-
-  ##### Centralized
-  control plane
-kpi2: |-
-  ##### 20 000+
-  executions per month
-kpi3: |-
-  ##### 70+
-  workflows in production
+  - io.kestra.plugin.kubernetes.PodCreate
+  - io.kestra.plugin.core.flow.Subflow
+kpi1: |
+  Terraform modules
+  for writing a flow
+  no Kestra syntax or credentials to learn
+kpi2: |
+  20,000+
+  executions a month
+  across more than 70 workflows
+kpi3: |
+  Kestra as CI/CD
+  for its own infrastructure
+  a GitHub change starts a Terraform apply
 quote: Declarative Data Engineering is rising as Data teams embrace software
   practices and Kestra got this point right allowing data practitioners to
   collaborate around a common tool.
@@ -36,48 +37,55 @@ industry: SaaS
 headquarter: Paris, France
 region: Europe
 companySize: "51–500"
-solution: Gorgias is the leading AI customer experience platform for ecommerce stores. Trusted by over 15000 merchants worldwide.
+solution: A data stack declared as code, with ingestion, transformation, reverse ETL and CI/CD run from one orchestrator
 tagline: Leading AI customer experience platform for ecommerce brands
 companyName: Gorgias
-useCase: Unifying data ingestion, dbt transformations, and reverse-ETL in a declarative IaC stack
+useCase: Airbyte ingestion, dbt transformations and Hightouch reverse ETL declared in Terraform and run from one orchestrator
 useCaseShort: Data Orchestration
-cta: "What would change if your CI/CD pipelines and data workflows were unified in a single orchestration platform—shipping faster with full visibility?"
+cta: "What would your data team stop maintaining if one orchestrator ran the pipelines and the deployments?"
+intro: Gorgias builds an AI customer experience platform used by more than 15,000 ecommerce merchants. Its data team declares every flow in Terraform and runs ingestion, transformation, reverse ETL and its own deployments from Kestra.
+deployment: Self-hosted · Kestra Open Source
 ---
 
-## About Gorgias
+## A data stack managed as infrastructure as code
 
-Gorgias is dedicated to enhancing the user experiences of online merchants and shoppers by leveraging technology. As a company committed to delivering seamless service, Gorgias has built a reputation for innovation and customer satisfaction. To manage and scale its complex data operations, Gorgias turned to Infrastructure as Code (IaC), utilizing modern tools such as Kestra, Airbyte, dbt, and Hightouch.
+Gorgias builds an AI customer experience platform used by more than 15,000 ecommerce merchants. Its data team manages its stack as infrastructure as code: Airbyte for ingestion, dbt on BigQuery for transformation, and Hightouch for reverse ETL.
 
-## Addressing Orchestrations Needs
+The tools it used before had basic scheduling and thin logs. Retries, event triggers and dependencies between jobs needed manual work.
 
-Before integrating Kestra, Gorgias faced significant challenges due to complex orchestration needs, insufficient logging, and rudimentary scheduling capabilities. The limitations of their existing tools, particularly in handling retries, event triggering, and managing dependencies, led to inefficient workflows and required time-consuming manual interventions.
+## Flows that data practitioners write without learning the orchestrator
 
-## The Rationale Behind Choosing Kestra
+Gorgias runs open-source Kestra, self-hosted on Kubernetes.
 
-Kestra was identified as the optimal solution for several reasons. Its extensive integrations with critical tools in Gorgias’ technology stack made managing data workflows easy. The platform's user-friendly interface facilitated the management of tasks and flows, while its YAML-based configuration aligned perfectly with Gorgias' IaC approach, enhancing deployment speed and reliability. Kestra's scalability was also crucial, as it could handle the company's growing number of data workflows.
+![How Gorgias uses Kestra: flows declared in Terraform run Airbyte, dbt and Hightouch, and a GitHub change starts a Kestra flow that applies Terraform](./architecture.webp)
 
->"Kestra has been a keystone to design complex execution flows while enhancing our Infrastructure as Code best practices. It now empowers our ingestion with Airbyte, transformation with dbt, and our HighTouch reverse-ETL jobs seamlessly!"
+**Terraform modules in front of Kestra.** The team wraps flows in Terraform modules. A regular user writes a flow through a module and never touches Kestra syntax, authentication or connection details.
 
-## Benefits of Kestra
+**Subflows for the generic tasks.** Each generic task is a subflow in plain YAML with declared inputs and outputs, and other flows call it.
 
-Integrating Kestra enabled Gorgias to efficiently orchestrate data syncs and transformations, automate retries, and smooth out the scheduling of tasks. This automation and enhanced control led to a significant reduction in manual workload and a substantial increase in automation for their data processes.
+**One pipeline from ingestion to reverse ETL.** A flow starts an Airbyte sync, runs the dbt transformations, then schedules the Hightouch sync so business tools get current data. Retry policies on the dbt jobs became important when the team moved to BigQuery capacity pricing. Python extraction scripts run in the same flows.
 
+**Kestra as the CI/CD engine.** A change in GitHub starts a Kestra flow, and the flow runs Terraform on the team's Kubernetes cluster. The Kestra Terraform provider applies the change to the local Kestra service, so the instance deploys its own configuration.
 
-## Declarative Data Orchestration with Kestra
+> "Kestra has been a keystone to design complex execution flows while enhancing our Infrastructure as Code best practices. It now empowers our ingestion with Airbyte, transformation with dbt, and our HighTouch reverse-ETL jobs seamlessly!"
 
-Kestra transformed data pipeline management by using a declarative approach, making it easier to apply Infrastructure as Code best practices to data engineering workflows. This interface fit seamlessly into Gorgias' existing toolkit, which includes Airbyte, BigQuery, PostgreSQL, dbt, GitHub, Slack, Hightouch, and others. Creating and overseeing tasks became more intuitive thanks to Kestra’s comprehensive UI.
+## One control plane for the data team
 
-For Gorgias, streamlining processes like initiating Airbyte synchronization followed by dbt transformations and setting up efficient retry policies for dbt jobs was particularly valuable, as they shifted to BigQuery's capacity-based pricing. Kestra also enabled the Gorgias team to schedule Hightouch synchronization after dbt jobs to ensure data remained current, trigger ETL Python scripts with easy monitoring, centralize their log management, and use an integrated UI. This UI allows for the quick creation of flows with a user-friendly workflow editor and offers a wide range of blueprints for various needs.
+- **More than 70 workflows run in production.**
+- **More than 20,000 executions run each month.**
+- **Ingestion, transformation and reverse ETL run from one place**, with their logs.
+- **Retries and scheduling are automatic**, where they took manual work.
+- **Infrastructure changes deploy through Kestra**, so the team maintains no separate CI/CD system for them.
 
-## Modularity with Kestra and Terraform
+## Kestra in the Gorgias stack
 
-To provide a modular development experience, the Gorgias team leverages Terraform modules and the subflow pattern in Kestra. Modules are used as an abstraction layer for regular users to write flows without worrying about Kestra syntax, authentication, or connection details. Subflows are used for generic tasks, containing direct YAML and clearly defining Inputs and Outputs.
-
-## Applying Configuration Using Kestra as a CI/CD Tool
-
-Gorgias also uses Kestra as a CI/CD engine. Applying configuration changes on a self-hosted instance is easier by running Terraform directly on their Kubernetes cluster. With the dedicated Kestra Terraform plugin, they can apply changes to a local Kubernetes service endpoint using kube-DNS resolution, managing their entire data infrastructure using Kestra.
-
-## Conclusion
-By integrating Kestra into its IaC framework, Gorgias has streamlined its data management practice. Declarative interfaces are gaining popularity as data teams embrace Infrastructure as Code best practices.
-
-> "Declarative Data Engineering is rising as Data teams embrace software practices and Kestra got this point right allowing data practitioners to collaborate around a common tool."
+<div class="stack-row">
+<span class="stack-pill">Kestra Open Source</span>
+<span class="stack-pill">Kubernetes</span>
+<span class="stack-pill">Terraform</span>
+<span class="stack-pill">Airbyte</span>
+<span class="stack-pill">dbt</span>
+<span class="stack-pill">BigQuery</span>
+<span class="stack-pill">Hightouch</span>
+<span class="stack-pill">GitHub</span>
+</div>

@@ -1,9 +1,9 @@
 ---
-title: Apple ML Team Orchestrates Large-Scale Data Pipelines with Kestra
+title: Apple's ML Team Chose Kestra Over Airflow to Keep 200 Engineers Coding on ML
 rank: 1
-description: Apple's 200-engineer ML team replaced Airflow with Kestra to orchestrate large-scale ETL workloads with declarative syntax and robust fault tolerance.
-metaTitle: Apple's ML team orchestrates large-scale data pipelines with Kestra
-metaDescription: Apple's 200-engineer ML team replaced Airflow with Kestra to orchestrate large-scale ETL workloads with declarative syntax and fault tolerance.
+description: Apple's 200-engineer ML team ran Airflow for years, then chose Kestra for the pipelines that feed its ML platform.
+metaTitle: "Apple & Kestra: Why a 200-Engineer ML Team Replaced Airflow"
+metaDescription: Apple's 200-engineer ML team ran Airflow for years, then chose Kestra for the pipelines that feed its ML platform.
 heroImage: ./hero.jpeg
 featuredImage: ./hero.jpeg
 logo: ./logo.svg
@@ -14,81 +14,67 @@ tasks:
   - io.kestra.plugin.aws.s3.Upload
   - io.kestra.plugin.jdbc.postgresql.Query
   - io.kestra.plugin.core.flow.Parallel
-kpi1: |-
-  ##### 200
-  ML engineers on Kestra
-kpi2: |-
-  ##### Language-Agnostic
-  declarative YAML pipelines
-kpi3: |-
-  ##### Massive Scale
-  ETL across App Store, Apple Music & more
-quote: I want to highlight their robustness, which is crucial at our scale. Few
-  companies operate at this level, especially in AI/ML.
+kpi1: |
+  Airflow replaced
+  for 200 ML engineers
+  after years of running it
+kpi2: |
+  One ML platform
+  fed by Kestra
+  from the App Store, Apple Music and devices
+kpi3: |
+  No Python
+  to define a pipeline
+  flows are declarative YAML
+quote: I want to highlight their robustness, which is crucial at our scale. Few companies operate at this level, especially in AI/ML.
 quotePerson: Senior Engineering Manager
 quotePersonTitle: Apple ML Team
 industry: Technology Services
 headquarter: Cupertino, USA
 region: Americas
 companySize: "5,000+"
-solution: Apple is a global technology leader whose services, including the App Store, Apple Music, and device ecosystems, generate some of the world's largest data volumes, processed daily by a 200-engineer ML team.
+solution: Airflow replaced by declarative YAML pipelines between the data warehouse and the ML platform, for a 200-engineer ML team
 tagline: Global technology company behind iPhone, Mac, and the world's largest app marketplace
 companyName: Apple
-useCase: Replacing Airflow for 200 ML engineers running massive ETL workloads across the App Store, Apple Music, and device data
+useCase: Replacing Airflow for the ETL pipelines that feed the ML platform
 useCaseShort: Data Orchestration
-cta: "What would change if your ML data pipelines processed at massive scale, orchestrating complex ETL workloads between your data warehouse and ML platform with declarative simplicity?"
+cta: "What would your engineers build if defining a pipeline took no orchestration code?"
+intro: Apple's ML team has 200 engineers and some of the largest data volumes in the world. After years on Airflow it chose Kestra, so its engineers write code for ML and none for pipelines.
 ---
 
-## The context
+## Data from the App Store, Apple Music and devices
 
-Apple's ML team runs at a scale that few organizations will ever face. Massive volumes of data flow in continuously from the App Store, Apple Music, device debugging logs, and user interactions, all needing to be ingested, cleaned, and delivered to a centralized ML platform for modeling and analysis.
+Apple's ML team has 200 engineers. Data reaches them from the App Store, Apple Music, device debugging logs and user interactions. All of it has to be ingested, cleaned and delivered to a central ML platform, where the team builds and analyzes its models.
 
-For years, Apache Airflow handled orchestration. Eventually, the operational cost of keeping it running outgrew the value it delivered.
+## Years on Airflow
 
-## The pain: Airflow's operational overhead
-
-Apache Airflow carries real operational weight. Python DAG definitions, a complex scheduler, dependency management, and the need for specialized knowledge to tune, debug, and scale it. For a team of 200 engineers focused on solving ML problems rather than infrastructure problems, that overhead became a drag.
+Apache Airflow ran these pipelines for years. It came with Python DAG definitions, a complex scheduler, dependency management, and specialist knowledge to tune, debug and scale it. For 200 engineers whose job is ML, that was time spent on the orchestrator.
 
 > "Apache Airflow is complex and has been challenging to manage, with significant operational overhead."
+>
+> **Apple ML Team**
 
-The team began evaluating alternatives: Prefect, Dagster, and Kestra. The question was not just "can it handle our workloads?" but "can our engineers define pipelines without context-switching into infrastructure mode?"
+## Code for ML, none for pipelines
 
-## Why Kestra won
+The team looked at the alternatives and chose Kestra on four factors: scalability, YAML-based configuration, pricing and error handling.
 
-Four factors drove the decision: scalability, YAML-based configuration, pricing, and error handling.
-
-Apple's engineers write code all day. The YAML angle was not about avoiding code. It was about where engineering effort should go.
+Apple's engineers write code all day, so YAML was never about avoiding code. They wanted their code to go into ML work, and a pipeline definition to take none.
 
 > "Coding is not a problem for us, but the problem here is that we want to be coding for solving our problems."
+>
+> **Apple ML Team**
 
-Defining a pipeline should not require Python expertise. Kestra's declarative, language-agnostic syntax lets engineers express *what* a workflow does without dictating *how* the orchestrator runs it. That clean separation aligned with how Apple's team wanted to work.
+| | With Airflow | With Kestra |
+|---|---|---|
+| Defining a pipeline | Python DAGs | Declarative YAML, in any language |
+| Fault tolerance | Hard to configure | Retries and error handling in each flow |
+| Running the orchestrator | Ongoing work to tune, debug and scale | Runs at Apple's scale without constant attention |
+| Who can write a pipeline | Engineers with Airflow expertise | Any engineer on the team |
 
-> "We really like the end-to-end automation capabilities of the tool and the fact that it's language-agnostic and has declarative syntax."
+## The pipelines that feed the ML platform
 
-Error handling was the second major factor. At Apple's data volumes, failures are not edge cases. They're expected. An orchestrator that surfaces errors clearly and recovers predictably is not a nice-to-have; it's a prerequisite.
+![How Apple's ML team uses Kestra: data from the App Store, Apple Music, device logs and user interactions is ingested, transformed and delivered to the ML platform](./architecture.webp)
 
-> "Kestra excels at managing complex ETL workloads. Data engineering pipelines require robust fault tolerance, but configuring them is challenging. We needed a simpler solution."
+Kestra runs the pipelines that move data between Apple's data warehouse and its ML platform. They are multi-step ETL workflows over sources with different schemas, latencies and failure modes. Kestra orchestrates ingestion, transformation and delivery into the platform where models are trained and served.
 
-## What they run on Kestra
-
-Apple's ML team uses Kestra to manage the pipelines that move data between their data warehouse and ML platform. These are not simple scheduled jobs. They're multi-step ETL workflows integrating diverse upstream data sources, each with different schemas, latencies, and failure modes.
-
-Data originates from services like the App Store, Apple Music, device-level debugging logs, and aggregated user interactions. Kestra orchestrates ingestion, transformation, and delivery into the ML platform where models are trained and served.
-
-The team's 200 engineers operate in this environment daily: defining flows, monitoring runs, responding to exceptions, and iterating on pipeline logic, all through a workflow layer that stays out of the way.
-
-## Robustness at AI/ML scale
-
-Apple operates at a tier where few peers exist. A pipeline failure does not just delay a report. It can disrupt model training, downstream decisions, and product signals that feed millions of users.
-
-> "I want to highlight their robustness, which is crucial at our scale. Few companies operate at this level, especially in AI/ML."
-
-This is where Kestra's fault tolerance architecture proved its value: retry logic, error handling, and execution observability. The team is not just using Kestra to schedule jobs. They're relying on it to keep a mission-critical ML data layer running reliably in one of the most demanding production environments in the industry.
-
-## Before and after Kestra
-
-**Before:** Airflow managed the pipelines, but at the cost of sustained operational overhead. Defining and maintaining DAGs required Python expertise, debugging failures was slow, and scaling the infrastructure demanded ongoing platform work that pulled engineers away from ML problems.
-
-**After:** Kestra handles orchestration across the full data pipeline, from multi-source ingestion to ML platform delivery, with declarative YAML flows that any engineer on the team can read, write, and reason about. Error handling is built in. Fault tolerance is configurable. The infrastructure operates at scale without demanding constant attention.
-
-The engineering team writes code for ML. Kestra handles the orchestration.
+The 200 engineers define flows, monitor runs, handle exceptions and change pipeline logic in Kestra every day.

@@ -1,109 +1,106 @@
 ---
-title: ERP Transformation Smarter, Faster, Fully Automated
+title: Fila Generates Its ERP Integrations From the Database Schema, With Kestra Running Them
 rank: 1
-description: This is the story of how FILA, a global leader in sportswear,
-  orchestrates complex ERP and supply chain workflows across continents using
-  Kestra.
-metaTitle: "Fila & Kestra: ERP Transformation Smarter, Faster, Fully Automated"
-metaDescription: This is the story of how FILA, a global leader in sportswear,
-  orchestrates complex ERP and supply chain workflows across continents using
-  Kestra.
+description: Fila runs the integrations between its product lifecycle system, its online shops and its ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 7 million executions a month.
+metaTitle: "Fila & Kestra: Online Shops and ERP in Sync, With Flows Built From the Schema"
+metaDescription: Fila runs the integrations between its product lifecycle system, online shops and ERP on self-hosted Kestra Enterprise, with flows generated from the database schema and more than 7 million executions a month.
 heroImage: ./hero.jpeg
 featured: true
 featuredImage: ./hero.jpeg
 logo: ./logo.svg
 logoDark: ./logo-dark.svg
 tasks:
-  - io.kestra.plugin.docker.Build
-  - io.kestra.plugin.jdbc.mariadb.Query
-  - io.kestra.plugin.notifications.teams.TeamsIncomingWebhook
-  - io.kestra.plugin.scripts.node.Script
-  - io.kestra.plugin.scripts.powershell.Script
-  - io.kestra.plugin.jdbc.mysql.Query
-kpi1: |-
-  ##### 2.5 Million
-  monthly executions
-kpi2: |-
-  ##### 2000+
-  workflows
-kpi3: |-
-  ##### 25+
-  engineers working with Kestra
-quote: Kestra has changed how we handle data orchestration. Instead of spending
-  days fixing issues, we now have full visibility and control. As we scale,
-  having a system that grows with us is invaluable
+  - io.kestra.plugin.jdbc.sqlserver.Query
+  - io.kestra.plugin.core.flow.ForEachItem
+  - io.kestra.plugin.aws.sqs.Trigger
+  - io.kestra.plugin.fs.sftp.Upload
+  - io.kestra.plugin.fs.ssh.Command
+  - io.kestra.plugin.scripts.python.Script
+kpi1: |
+  Auto-generated
+  integration flows
+  built from the database schema
+kpi2: |
+  A flag on each row
+  works as the queue
+  a row is never marked done before it is written
+kpi3: |
+  4 environments
+  on one platform
+  each ERP environment has its own tenant
+quote: If we don't have Kestra running properly, our online shops aren't integrating with our ERP system at all.
 quotePerson: John Kim
-quotePersonTitle: IT Lead
+quotePersonTitle: IT Lead, Fila
 industry: Retail
 industry2: Manufacturing
 headquarter: Seoul, South Korea
 region: Asia Pacific
 companySize: "5,000+"
-solution: Fila has evolved into a global sportswear brand, known for its high-quality and stylish clothing and accessories.
+solution: Event-driven integration between product lifecycle management, online shops and the ERP, with flows generated from the database schema
 tagline: Global sportswear brand with a century-long legacy
 companyName: Fila
-useCase: Orchestrating ERP and supply chain workflows across 70+ countries during a global IT transformation
+intro: Fila is replacing its ERP region by region. Kestra carries the data between its product lifecycle system, its online shops and the ERP, and most of those integration flows are generated from the database schema.
+deployment: Self-hosted · Kestra Enterprise
+useCase: Event-driven integration between product lifecycle management, online shops and the ERP
 useCaseShort: Business Automation
-cta: "What would change if your ERP processes were fully automated—transforming months of manual work into streamlined, end-to-end flows?"
+cta: What would your ERP rollout look like if every integration flow was generated for you and every execution could be replayed?
 ---
 
-FILA is a world-renowned sportswear brand with a legacy spanning over a century. Founded in Italy in 1911 and now headquartered in South Korea, FILA has become a global leader in athletic and lifestyle apparel, footwear, and accessories. With a presence in over 70 countries, the brand is known for blending performance and style, serving professional athletes, casual wearers, and fashion-forward consumers.
+## A sportswear brand replacing its ERP region by region
 
-Behind its expansive product catalog and vast distribution network lies a complex supply chain that must integrate its Product Lifecycle Management (PLM) and Enterprise Resource Planning (ERP) systems. To support its continuous growth and innovation, FILA relies on a robust, scalable, and highly automated IT infrastructure that ensures operational efficiency across its global operations.
+Fila was founded in Italy in 1911 and is now headquartered in Seoul. It sells apparel, footwear and accessories in more than 70 countries, with about 300 stores in Korea alone.
 
-At the heart of this transformation, Kestra serves as a core orchestration layer, enabling FILA to automate and manage mission-critical workflows. With 25+ engineers managing Kestra workflows, executing over 3 million workflows per month, and maintaining 2000+ active workflows, FILA has streamlined its supply chain processes and improved system resilience.
+The company is moving its product lifecycle management and ERP systems onto a new platform, starting in Korea and continuing through Asia and North America. None of that data can be lost on the way to the ERP.
 
-## FILA’s Challenge: Managing Complex ERP and Supply Chain Integrations
+## Integrations that outgrew batch scripts
 
-FILA is undergoing a major digital transformation of its Product Lifecycle Management (PLM) and Enterprise Resource Planning (ERP) systems. As part of this multi-year initiative, beginning at their South Korean headquarters, they required an orchestration solution capable of synchronizing data between their PLM and downstream SQL Server databases while ensuring data consistency, scalability, and error recovery.
+Batch scripts and point-to-point integrations could not keep up with frequent schema changes, and each new region meant building the same integrations again. In an ERP, one bad row causes failures further down the chain, so the team needed to see every run and replay it after a fix.
 
-Manual batch scripts and traditional integrations were insufficient due to frequent schema changes, slow deployment cycles, and increasing operational complexity. They needed a resilient solution that could efficiently orchestrate workflows, handle errors, and scale as the company expanded into new markets like North America and other Asian regions.
+Fila compared Airflow and NiFi, and chose Kestra for how it scales and for the plugins that connect to its systems.
 
-## Why FILA Chose Kestra
+## Flows built from the schema, started by events
 
-After evaluating multiple orchestration tools, including Apache Airflow and Apache NiFi, FILA selected Kestra for its scalability, extensive plugin ecosystem, and API-first architecture. Kestra provided the flexibility and control required to build an efficient data pipeline orchestration layer without adding unnecessary operational overhead.
+Fila runs Kestra Enterprise, self-hosted.
 
-"_We looked at Airflow and NiFi, but Kestra’s architecture made the most sense for us in terms of scalability. The wide range of plugins and the ability to integrate with our systems was a key factor in our decision._"
-— **John Kim, IT Lead, FILA**
+![How Fila uses Kestra: product data and online shop data reach the ERP through self-hosted Kestra Enterprise, with flows generated from the database schema and one tenant per ERP environment](./architecture.webp)
 
-### Building Reliable Data Orchestration with Kestra
+**Flows generated from the database schema.** Most integrations follow one shape: read rows flagged for transfer, write them to the ERP, mark them done. Fila generates those flows from the database schema, so a new table or a new region doesn't mean writing a new flow by hand.
 
-FILA’s ERP migration requires **data synchronization across multiple systems** while ensuring stability. Kestra’s **event-driven architecture** plays a key role in maintaining the correct execution order for tasks. This ensures that data flows row-by-row in a transactional manner, preventing inconsistencies. Each execution is stored, allowing FILA to **replay failed** **executions and recover from errors** when needed easily.
+**A queue inside the table.** Each row carries a flag that says whether it has been transferred. A trigger picks up the rows still to transfer, and the flow writes them to the ERP and then sets the flag, so a row is never marked done before it is written.
 
-"_One of our workflows isn’t just about moving data from one database to another. It involves reading from a source database, downloading and uploading files across servers, calling multiple APIs, and inserting data into the final destination. Kestra's event-driven model ensures each step happens correctly and automatically retries when issues occur. This is critical for us because so many external systems are involved._"
-— **John Kim, IT Lead, FILA**
+**Online shops into the ERP.** Data from Fila's Shopify stores lands on an AWS SQS queue. Kestra consumes it and writes it to the ERP. This runs for Korea and Hong Kong today.
 
-### Leveraging Kestra’s API-First Approach for Automation
+**ERP batch jobs.** Fila moved its batch scheduling to Kestra, which starts the jobs on the batch servers over SSH and checks whether they succeed.
 
-Kestra’s **API-first design** allows FILA to integrate workflow automation into its broader ecosystem. Rather than manually building workflows, John Kim and his team developed a **middleware service** that connects to their database, reads schemas, and automatically generates queries. This service then constructs JSON-based workflow definitions, which are pushed to Kestra for execution.
+**One tenant per ERP environment.** Development, QA, staging and production each have their own Kestra tenant, matching the ERP's four environments.
 
-"_Kestra doesn’t generate workflows automatically, but its API-first approach allowed me to build automation on top of it. We now have a system that dynamically creates workflows for standard database integrations, making deployment across different regions much faster._"
-— **John Kim**
+**Every run can be replayed.** Logs for every integration sit in one place, and a failed execution is replayed after the data is fixed.
 
-### Enhancing Monitoring and Error Handling
+## Seven million executions a month
 
-With **Kestra’s execution context**, FILA ensures that every step of their workflows is fully traceable. If an issue arises, engineers can track the execution ID, inspect logs, and pinpoint where the error occurred. This visibility allows them to modify logic and **replay executions seamlessly**, preventing data loss and minimizing operational disruptions.
+- **More than 7 million executions run each month**, up from 2.5 million.
+- **Integration flows are generated from the schema.**
+- **Online shops in Korea and Hong Kong feed the ERP through Kestra.**
+- **Four ERP environments run on one platform**, each in its own tenant.
+- **A failed execution is replayed once the data is fixed.**
 
-"_In our ERP, even a single corrupted row can trigger a chain of failures down the line. With Kestra, I can trace every execution, see exactly where things went wrong, and rerun the workflow after fixing the issue. This level of control is something I didn’t have before._"
- — **John Kim**
+## Kubernetes, the United States and AI
 
-To improve incident response, FILA has also set up **automated monitoring**. If a task fails, Kestra triggers an alert on Microsoft Teams, providing a direct link to the failed execution. Additionally, workflows that run longer than expected due to database locks or other issues are automatically terminated and restarted.
+Fila is moving its infrastructure to Kubernetes, and Kestra is one of the first services to go.
 
-"_If a workflow gets stuck, I don’t have to manually intervene. Our system detects long-running jobs, kills them, and retries. This kind of automation significantly reduces downtime and improves operational efficiency._"
-— **John Kim**
+The Shopify integration for the United States comes next, along with a move to Kestra 2. Fila also wants more people on the platform, and plans to use Kestra's AI Copilot so that people without a development background can build flows.
 
-### **Scaling Operations with Kestra**
+## Kestra in the Fila stack
 
-As FILA expands into **North America and Asia**, they need a workflow orchestration platform that supports global scaling. Kestra’s **flexibility and reliability** enable FILA to deploy workflows across multiple locations while adapting to regional compliance requirements. By leveraging Kestra’s capabilities, FILA maintains a **consistent and efficient ERP data flow** across different business units.
+Fila runs Kestra Enterprise on its own infrastructure. SQL Server and MariaDB triggers pick up rows to transfer, AWS SQS carries data from the online shops, and SFTP and SSH tasks move files and run jobs on other servers.
 
-"_Scaling our operations used to be a challenge. With Kestra, we now have a reliable orchestration layer that adapts to different environments, ensuring smooth integration as we expand internationally._"
-— **John Kim**
-
-### Conclusion
-
-FILA continues to deepen its automation strategy with Kestra, exploring **new use cases beyond ERP**, such as inventory management and supply chain optimization. The ability to **track, monitor, and replay executions** ensures that critical business processes remain stable and resilient, even as operational complexity grows.
-
-"_Kestra has changed how we handle data orchestration. Instead of spending days fixing issues, we now have full visibility and control. As we scale, having a system that grows with us is invaluable._"
-— **John Kim**
-
-Kestra remains a **key pillar** in FILA’s digital transformation, helping them **orchestrate complex workflows with confidence and efficiency.**
+<div class="stack-row">
+<span class="stack-pill">Kestra Enterprise</span>
+<span class="stack-pill">SQL Server</span>
+<span class="stack-pill">MariaDB</span>
+<span class="stack-pill">AWS SQS</span>
+<span class="stack-pill">Shopify</span>
+<span class="stack-pill">SFTP</span>
+<span class="stack-pill">Python</span>
+<span class="stack-pill">Docker</span>
+</div>

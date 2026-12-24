@@ -1,12 +1,9 @@
 ---
-title: Governed Self‑Service Cloud Automation in Regulated Environments with Kestra
+title: A Software Provider Lets Product Teams Upgrade Their Own Databases, With Kestra Apps Scoped to Each Customer Namespace
 rank: 2
-description: How an European software provider standardized cloud automation
-  with Kestra, enabling self-service, auditability, and strict access control.
-metaTitle: Governed Self‑Service Cloud Automation in Regulated Environments with Kestra
-metaDescription: >
-  How a European software provider built auditable, least‑privilege automation
-  across regulated zones—without slowing delivery.
+description: A software provider for banks and insurers turned cloud patching, database upgrades and cluster migrations into audited self-service. Its platform team deploys one Kestra App per customer namespace from a single Terraform file.
+metaTitle: "Self-Service Cloud Operations in Regulated Zones With Kestra Apps"
+metaDescription: A software provider for banks and insurers turned cloud patching, database upgrades and cluster migrations into audited self-service with Kestra Apps.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
 logo: ./logo.webp
@@ -15,122 +12,84 @@ tasks:
   - io.kestra.plugin.terraform.cli.TerraformCLI
   - io.kestra.plugin.scripts.shell.Script
   - io.kestra.plugin.scripts.python.Script
-kpi1: |-
-  ##### 100%
-  automation runs auditable and traceable
-kpi2: |-
-  ##### 0
-  uncontrolled access
-kpi3: |-
-  ##### 3 Environments
-  regulated, standardized & isolated
-quote: Kestra turned automation into a governed platform instead of a collection
-  of scripts.
-quotePerson: Platform Engineering Lead
-quotePersonTitle: ""
+kpi1: |
+  One app per namespace
+  deployed from one Terraform file
+  inputs pre-filled from namespace metadata
+kpi2: |
+  Database upgrades
+  run by the product teams
+  the platform team no longer does them
+kpi3: |
+  3 access zones
+  test, production, regulated production
+  each one isolated
+quote: We do our entire cloud patching now with Kestra, and it has been a real joy because the error rate went down a lot.
+quotePerson: Platform Engineer
+quotePersonTitle: Cloud platform team
 industry: Cloud Provider
 headquarter: Switzerland
 region: Europe
 companySize: "501–5,000"
-solution: Regulated Cloud Platform for Banking and Insurance Customers
+solution: Self-service cloud operations for product teams, with access scoped by namespace and every run audited
 tagline: Cloud platform provider for regulated banking and insurance industries
 companyName: Software Provider
-useCase: Turning ad-hoc Terraform scripts into auditable, least-privilege self-service automation across three isolated environments for banking and insurance customers
+useCase: Cloud patching, database upgrades and cluster migrations as audited self-service across three isolated access zones
 useCaseShort: Infrastructure Orchestration
-cta: "What would change if your regulated-industry clients could self-serve cloud automation—with full governance and compliance built into every flow?"
+cta: "What would your product teams run themselves if every operation was an app scoped to their own namespace?"
+intro: This company builds and operates software for banks and insurers. Its cloud platform team turned operations it used to run by hand into Kestra Apps that product teams start themselves, each one scoped to a single customer namespace.
+deployment: Self-hosted · Kestra Enterprise
 ---
 
 _Customer requested anonymity. Details have been generalized to protect confidentiality._
 
-## The context
+## Cloud systems that ordinary pipeline tools cannot reach
 
-This company builds and operates software for customers in highly regulated industries, including banking and insurance. Internally, that means their cloud platform must behave like a regulated product itself: clear controls, strict separation, and defensible evidence for every change.
+This company builds and operates software for banks and insurers. Its cloud platform team runs the customer environments, and those sit in zones the company's CI pipelines cannot access. Operations there were run by hand with scripts, Terraform and tools the team had written itself, some of them every week.
 
-Automation was already everywhere—Terraform modules, CI pipelines, scripts, and operational runbooks. Delivery wasn’t the problem.
+Two requirements came before anything else. Every run had to be audited, and access had to be separated by role, so that staff in one country cannot run a task that touches banking customers in another. The team also wanted one tool to maintain in place of several.
 
-Risk was.
+## Every operation is an app in the namespace it belongs to
 
-As the platform grew, audits became more demanding, and the gap between “automation that works” and “automation we can defend” started to widen.
+The company runs Kestra Enterprise, self-hosted on Kubernetes, in three access zones: test, production, and production for regulated customers.
 
-## The pain: automation at scale, but fragmented control
+![How the software provider uses Kestra: product teams start Kestra Apps scoped to their namespace, deployed by Terraform, for database upgrades, cloud patching and cluster splits across three access zones](./architecture.webp)
 
-As adoption grew, execution paths multiplied. Some changes ran through CI, some through ad‑hoc scripts, some through “tribal knowledge.” It worked, until governance requirements caught up.
+**One Terraform file, one app in each namespace.** The platform team keeps each flow in a single file. Terraform deploys it into exactly the namespaces whose users should have it and links it to a Kestra App. Access follows the namespace, on platforms that hold from a couple of hundred to nearly a thousand namespaces.
 
-When security and compliance asked the same questions they always ask in regulated environments, who ran this, with what inputs, what changed, and what evidence do we have, answers were slower than they needed to be.
+**Inputs filled in from namespace metadata.** Each customer namespace carries metadata, and the app uses it to pre-fill about 80% of its inputs. The person running a database upgrade never picks a customer from a list, so they cannot start it for the wrong one.
 
-> “We weren’t worried about whether we could automate. We were worried about whether we could prove what happened—every time.”
-> 
-> 
-> **Security & Compliance Stakeholder**
-> 
+**Database upgrades by the product teams.** PostgreSQL upgrades run as an app. Product teams start them for their own environments, and the platform team no longer runs them. Platform admins see who started each app and which execution is running.
 
-They needed a single control plane for operational workflows that could make automation **safe to consume** (self‑service) and **safe to defend** (auditability), while keeping regulated and non‑regulated environments properly separated.
+**Cloud patching in flows.** The operations the team used to do by hand during patching now run as Kestra flows.
 
+**Cluster splits.** To keep its Kubernetes clusters maintainable, the team extracts a whole customer setup from one cluster and migrates it to another, with the tooling driven by Kestra.
 
-## The solution: a governed automation plane built for enterprise controls
+**Identity synced in the background.** Kestra authenticates natively against the company's cloud providers, and scheduled flows sync access packages from the identity service.
 
-The platform team adopted **Kestra Enterprise** as the orchestration layer where approved operations could run in a consistent, controlled way, without giving every team broad permissions in cloud consoles.
+> "It's always for the complicated stuff we're using it for."
+>
+> **Platform Engineer**, Cloud platform team
 
-The goal wasn’t to replace Terraform or rewrite everything. It was to take the work they already trusted and wrap it in a model that’s easier to govern: versioned workflows, role‑based execution, and run history that’s inspectable by design.
+## Fewer errors in patching, and upgrades the platform team no longer runs
 
-> “We wanted teams to move faster, but inside guardrails we could actually enforce, especially in regulated zones.”
-> 
-> 
-> **Head of Cloud Platform**
-> 
+- **All cloud patching runs on Kestra**, and the error rate during patching went down a lot.
+- **Product teams upgrade their own databases** without a platform engineer.
+- **A couple of thousand executions run each day**, and the number is still growing as more apps go live.
+- **Every run is tied to the person who started it.**
 
-## Why Kestra
+## Terraform drift detection and one-button patching
 
-The team evaluated solutions through the reality of how their platform already operates: Kubernetes-first, self-hosted, integrated with enterprise identity, and built for repeatable operations.
+The team is moving its Terraform automation onto Kestra, starting with drift detection, so that people who share infrastructure code stop blocking each other. For patching, the goal is one app that patches a whole platform and reports only when something goes wrong. The company is also looking at Kestra for DevOps and internal IT.
 
-Scripts and CI pipelines could execute tasks—but they couldn’t reliably enforce **who is allowed to run what, where, and why**, across regulated boundaries.
+## Kestra in the platform team's stack
 
-Kestra was chosen because it acts as a **control plane**, not just an execution engine. Separation, least privilege, and auditability are defaults—not conventions teams have to remember during incidents.
-
-> “The deciding factor was being able to enforce separation and least privilege without making delivery feel like red tape.”
-> 
-> 
-> **Platform Engineering Lead**
-> 
-
-Just as importantly, the operational experience improved. Execution became centralized and visible. Workflows were easier to reason about, troubleshoot, and review—because automation stopped being scattered across scripts and pipelines.
-
-## What changed in practice
-
-Before, work got done—but approvals, execution, and evidence lived in too many places. Understanding *what actually happened* often required piecing together CI logs, scripts, and human context.
-
-After, Kestra became the **single interface for approved operations**. Teams gained self-service access to common platform actions, while sensitive execution stayed controlled through SSO-backed, role-based permissions.
-
-> “We stopped debating whether someone should have production access. Now they run the approved workflow, and we can see exactly what ran and why.”
-> 
-> 
-> **Platform Operations Manager**
-> 
-
-Automation shifted from a toolbox to a **platform capability**—with a consistent audit trail and predictable blast radius.
-
-## What they run on the platform
-
-A typical workflow provisions or updates infrastructure with Terraform, then performs the operational steps that make the change production-ready: validations, configuration steps, notifications, and updates to internal systems.
-
-Over time, they expanded beyond provisioning into the work that tends to cause friction in regulated environments: controlled maintenance operations, standardized remediation actions, scheduled hygiene tasks, and repeatable changes that used to require elevated access or specialist intervention.
-
-> “The workflow became the contract. Teams get the outcome, and we keep the blast radius and the evidence under control.”
-> 
-> 
-> **Platform Engineering Lead**
-> 
-
-## The outcome: security and delivery stop competing
-
-With Kestra, self‑service became compatible with compliance instead of conflicting with it. Separation is reinforced by architecture. Least privilege is practical instead of theoretical. And the organization can answer audit and incident questions with evidence rather than memory.
-
-## What’s next
-
-They’re rolling the pattern out steadily: onboarding more teams, expanding the internal library of approved workflows, and continuing to standardize high‑risk operational actions into governed automation.
-
-The direction is clear: **Kestra is becoming the control plane for cloud automation where auditability, separation, and least privilege are non‑negotiable.**
-
-**What would change if your automation had a real control plane, one that teams can use safely and auditors can trust by default?**
-→ [Talk with the team to enables governed automation at scale.](https://kestra.io/demo)
-
+<div class="stack-row">
+<span class="stack-pill">Kestra Enterprise</span>
+<span class="stack-pill">Kestra Apps</span>
+<span class="stack-pill">Kubernetes</span>
+<span class="stack-pill">Terraform</span>
+<span class="stack-pill">PostgreSQL</span>
+<span class="stack-pill">Python</span>
+<span class="stack-pill">Go</span>
+</div>
