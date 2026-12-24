@@ -1,0 +1,642 @@
+---
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
+import pixelCluster from "~/components/about/assets/patterns/cluster.svg?url"
+
+const STEPS = [
+    {
+        icon: "mdi:file-code-outline",
+        title: "Declare",
+        text: "Write each flow in YAML and keep it in Git.",
+    },
+    {
+        icon: "mdi:lightning-bolt-outline",
+        title: "Trigger",
+        text: "Start on a schedule, an event, an API call or an agent request.",
+    },
+    {
+        icon: "mdi:server-outline",
+        title: "Run",
+        text: "Execute any language on workers in your data center, your cloud or an air-gapped site.",
+    },
+    {
+        icon: "mdi:shield-check-outline",
+        title: "Govern",
+        text: "Apply permissions, approvals and retries to people and agents alike.",
+    },
+    {
+        icon: "mdi:eye-outline",
+        title: "Observe",
+        text: "Follow one execution from start to finish and see where it failed.",
+    },
+]
+
+const FLOW = [
+    {
+        icon: "mdi:bell-alert-outline",
+        domain: "IT operations",
+        text: "An alert reports a machine fault",
+    },
+    {
+        icon: "mdi:database-outline",
+        domain: "Data",
+        text: "Pull 24 hours of telemetry",
+    },
+    {
+        icon: "mdi:robot-outline",
+        domain: "AI agent",
+        text: "Diagnose the cause and propose a fix",
+        kind: "agent",
+    },
+    {
+        icon: "mdi:account-check-outline",
+        domain: "Approval",
+        text: "A supervisor approves the fix",
+        kind: "approval",
+    },
+    {
+        icon: "mdi:server-outline",
+        domain: "Infrastructure",
+        text: "Roll back the firmware",
+    },
+    {
+        icon: "mdi:ticket-confirmation-outline",
+        domain: "Business processes",
+        text: "Close the ticket and notify the team",
+    },
+]
+
+const RULES = [
+    "permissions",
+    "retries and timeouts",
+    "state",
+    "approvals",
+    "one audit trail",
+]
+---
+
+<section class="how" aria-labelledby="why-how">
+    <Rails lines={false}>
+        <span
+            class="pixels right"
+            aria-hidden="true"
+            style={`--pixels: url("${pixelCluster}")`}
+        ></span>
+        <span
+            class="pixels left"
+            aria-hidden="true"
+            style={`--pixels: url("${pixelCluster}")`}
+        ></span>
+        <div class="head">
+            <div>
+                <h2 id="why-how">
+                    How the Kestra <span>platform works</span>
+                </h2>
+                <p class="lead">
+                    The control plane decides what runs, and workers execute
+                    inside your network.
+                </p>
+            </div>
+        </div>
+        <ol class="steps">
+            {STEPS.map((step, i) => (
+                <li>
+                    <span class="dot">{String(i + 1).padStart(2, "0")}</span>
+                    <h3>
+                        <Icon name={step.icon} class="step-icon" />
+                        {step.title}
+                    </h3>
+                    <p>{step.text}</p>
+                </li>
+            ))}
+        </ol>
+        <figure class="flow">
+            <div class="zone">
+                <div class="zone-head">
+                    <span class="label">
+                        One flow, four domains, one execution
+                    </span>
+                    <span class="kestra">
+                        <img
+                            src={kestraMark.src}
+                            alt=""
+                            width="20"
+                            height="20"
+                        />
+                        Kestra
+                    </span>
+                </div>
+                <ol class="nodes">
+                    {FLOW.map((step, index) => (
+                        <li
+                            class:list={["node", step.kind]}
+                            style={`--i: ${index}`}
+                        >
+                            <span class="icon">
+                                <Icon name={step.icon} />
+                            </span>
+                            <span class="body">
+                                <span class="domain">{step.domain}</span>
+                                <strong>{step.text}</strong>
+                            </span>
+                        </li>
+                    ))}
+                </ol>
+                <div class="rules">
+                    <p>
+                        Kestra applies the same rules to every step, including
+                        the agent's
+                    </p>
+                    <ul>
+                        {RULES.map((rule) => (
+                            <li>{rule}</li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+            <figcaption>
+                The agent is one step in the flow. If it fails or gets the call
+                wrong, the flow decides what happens next.
+            </figcaption>
+        </figure>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "./style/why" as *;
+
+    .how {
+        @include band;
+
+        --tint: #8405ff;
+
+        background:
+            radial-gradient(
+                80% 90% at 100% 0%,
+                color-mix(in srgb, var(--tint) 11%, transparent),
+                transparent 70%
+            ),
+            radial-gradient(
+                60% 70% at 0% 100%,
+                color-mix(in srgb, var(--tint) 5%, transparent),
+                transparent 70%
+            ),
+            color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
+
+        :global(html.dark) & {
+            --tint: #9869f7;
+
+            background:
+                radial-gradient(
+                    80% 90% at 100% 0%,
+                    color-mix(in srgb, var(--tint) 8%, transparent),
+                    transparent 70%
+                ),
+                radial-gradient(
+                    60% 70% at 0% 100%,
+                    color-mix(in srgb, var(--tint) 4%, transparent),
+                    transparent 70%
+                ),
+                color-mix(in srgb, var(--tint) 3%, var(--ks-background-body));
+        }
+
+        :global(.rails) {
+            padding-bottom: 6.5rem;
+        }
+    }
+
+    .pixels {
+        position: absolute;
+        top: 2rem;
+        width: 96px;
+        aspect-ratio: 194 / 168;
+        background: var(--tint);
+        mask: var(--pixels) no-repeat center / contain;
+        opacity: 0.35;
+        pointer-events: none;
+
+        &.left {
+            top: auto;
+            bottom: 1rem;
+            left: calc(50% - 50vw + 2rem);
+            transform: rotate(180deg);
+        }
+
+        &.right {
+            right: calc(50% - 50vw + 2rem);
+        }
+
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem 3rem;
+        margin-bottom: 3.5rem;
+
+        @include media-breakpoint-down(lg) {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .btn-ghost {
+            flex-shrink: 0;
+        }
+    }
+
+    h2 {
+        @include heading;
+
+        max-width: none;
+
+        span {
+            display: inline;
+            background: linear-gradient(90deg, #6c6c7a 0%, #8405ff 100%);
+            background-clip: text;
+            color: transparent;
+
+            :global(html.dark) & {
+                background-image: linear-gradient(
+                    90deg,
+                    #adadbf 0%,
+                    #b9a6ff 100%
+                );
+            }
+        }
+    }
+
+    .lead {
+        @include intro;
+
+        margin-bottom: 0;
+    }
+
+    .steps {
+        --dot: 2.25rem;
+        --gap: 2rem;
+
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        column-gap: var(--gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 1.75rem;
+        }
+
+        li {
+            position: relative;
+
+            &:not(:last-child)::before {
+                content: "";
+                position: absolute;
+                top: calc(var(--dot) / 2);
+                left: calc(var(--dot) + 0.75rem);
+                right: calc(0.75rem - var(--gap));
+                height: 1px;
+                background: var(--ks-border-primary);
+
+                @include media-breakpoint-down(lg) {
+                    top: calc(var(--dot) + 0.5rem);
+                    bottom: -1.25rem;
+                    left: calc(var(--dot) / 2);
+                    right: auto;
+                    width: 1px;
+                    height: auto;
+                }
+            }
+
+            @include media-breakpoint-down(lg) {
+                padding-left: calc(var(--dot) + 1.25rem);
+            }
+
+            &:hover {
+                .dot {
+                    border-color: var(--ks-content-link);
+                    background: var(--ks-content-link);
+                    color: #ffffff;
+                }
+
+                :global(.step-icon) {
+                    color: var(--ks-content-link);
+                }
+            }
+        }
+
+        .dot {
+            display: grid;
+            place-items: center;
+            width: var(--dot);
+            height: var(--dot);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 50%;
+            background: var(--ks-background-body);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+            transition:
+                background-color 0.3s ease,
+                border-color 0.3s ease,
+                color 0.3s ease;
+
+            @include media-breakpoint-down(lg) {
+                position: absolute;
+                top: 0;
+                left: 0;
+                margin: 0;
+            }
+        }
+
+        :global(.step-icon) {
+            flex: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            color: var(--ks-content-tertiary);
+            transition: color 0.3s ease;
+        }
+
+        h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0 0 0.5rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+
+            @include media-breakpoint-down(lg) {
+                min-height: var(--dot);
+                margin-bottom: 0.25rem;
+            }
+        }
+
+        p {
+            margin: 0;
+            font-size: $font-size-md;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .flow {
+        --node-bg: #ffffff;
+        --node-border: #ebebf0;
+        --node-text: #2b2b33;
+        --node-muted: #6c6c7a;
+        --edge: #c4c4d0;
+        --shadow: 0 1px 2px rgba(43, 43, 51, 0.04);
+        --zone-shadow: 0 12px 32px -20px rgba(43, 43, 51, 0.1);
+        --k: #8405ff;
+        --k-on: #ffffff;
+        --k-tint: #f1e9ff;
+        --k-zone: rgba(255, 255, 255, 0.72);
+        --zone-border: #e4e4ec;
+        --k-border: rgba(132, 5, 255, 0.28);
+        --q-zone: #f7f7fa;
+
+        margin: 4rem 0 0;
+        color: var(--node-text);
+
+        @include media-breakpoint-down(md) {
+            margin-top: 3rem;
+        }
+
+        :global(html.dark) & {
+            --node-bg: #1a1c22;
+            --node-border: #2e2e3c;
+            --node-text: #ffffff;
+            --node-muted: #adadbf;
+            --edge: #4a4a5a;
+            --shadow:
+                0 1px 2px rgba(0, 0, 0, 0.3),
+                0 6px 16px -6px rgba(0, 0, 0, 0.55);
+            --zone-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+            --k: #9869f7;
+            --k-on: #0f1020;
+            --k-tint: rgba(152, 105, 247, 0.16);
+            --k-zone: rgba(24, 24, 30, 0.72);
+            --zone-border: #2e2e3c;
+            --k-border: rgba(152, 105, 247, 0.35);
+            --q-zone: rgba(255, 255, 255, 0.03);
+        }
+
+        ul,
+        ol {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .zone {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 0.75rem 0.75rem 1rem;
+        border: 1px solid var(--zone-border);
+        border-radius: 10px;
+        background: var(--k-zone);
+        box-shadow: var(--zone-shadow);
+    }
+
+    .zone-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        min-height: 1.5rem;
+    }
+
+    .label {
+        padding-left: 0.25rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--node-muted);
+    }
+
+    .kestra {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+
+        img {
+            width: 1.25rem;
+            height: 1.25rem;
+            padding: 0.125rem;
+            border-radius: 5px;
+            background: #17161d;
+        }
+    }
+
+    .nodes {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 1.75rem;
+
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            row-gap: 1.25rem;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .node {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.625rem 0.75rem 0.875rem 0.625rem;
+        border: 1px solid var(--node-border);
+        border-radius: 8px;
+        background: var(--node-bg);
+        box-shadow: var(--shadow);
+
+        & + .node::before {
+            content: "";
+            position: absolute;
+            top: 1.75rem;
+            right: calc(100% + 1px);
+            width: calc(1.75rem - 2px);
+            height: 1.5px;
+            background: repeating-linear-gradient(
+                90deg,
+                var(--edge) 0 4px,
+                transparent 4px 8px
+            );
+            background-size: 16px 100%;
+            animation: flow-run 0.9s linear infinite;
+
+            @include media-breakpoint-down(xl) {
+                display: none;
+            }
+        }
+
+        @include media-breakpoint-down(md) {
+            flex-direction: row;
+            align-items: center;
+        }
+
+        &.agent {
+            border-color: var(--k);
+            box-shadow:
+                0 0 0 3px var(--k-tint),
+                var(--shadow);
+
+            .icon {
+                background: var(--k);
+                color: var(--k-on);
+            }
+
+            .domain {
+                color: var(--k);
+            }
+        }
+
+        &.approval {
+            border-style: dashed;
+            border-color: var(--k-border);
+        }
+    }
+
+    @keyframes flow-run {
+        to {
+            background-position: 16px 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .node + .node::before {
+            animation: none;
+        }
+    }
+
+    .icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 8px;
+        background: var(--ks-background-secondary);
+        color: var(--node-muted);
+        font-size: 1.25rem;
+    }
+
+    .body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .domain {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--node-muted);
+    }
+
+    .node strong {
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--node-text);
+    }
+
+    .rules {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--node-border);
+        border-radius: 8px;
+        background: var(--node-bg);
+        box-shadow: var(--shadow);
+
+        p {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--node-text);
+        }
+
+        ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.375rem;
+        }
+
+        li {
+            padding: 0.25rem 0.625rem;
+            border: 1px solid var(--node-border);
+            border-radius: 6px;
+            background: var(--ks-background-secondary);
+            font-size: 0.8125rem;
+            color: var(--node-muted);
+        }
+    }
+
+    figcaption {
+        margin-top: 1.25rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-tertiary);
+    }
+</style>
