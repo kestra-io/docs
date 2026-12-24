@@ -1,0 +1,68 @@
+---
+title: "Kestra Infra: Self-Service Infrastructure in Kestra Enterprise"
+h1: Self-Service Infrastructure with an Infrastructure Tenant
+description: Give teams a catalog to request infrastructure, track what they own in deployments and an inventory, and run day-2 operations, all in an Enterprise Infrastructure tenant.
+sidebarTitle: Infrastructure Tenant
+icon: /src/contents/docs/icons/admin.svg
+editions: ["EE"]
+version: ">= 2.1.0"
+hideSubMenus: true
+---
+
+import ChildCard from "~/components/docs/ChildCard.astro"
+
+An Infrastructure tenant turns a Kestra tenant into a self-service portal for infrastructure. Kestra Infra is available in Kestra Enterprise Edition only.
+
+Platform teams publish request forms to a **Catalog**. Other teams request a VM, a database, or a full environment from a form, follow their request, and manage what they received: extend a lease, resize a machine, or decommission it. Platform teams keep every request, resource, and lease in one place.
+
+An Infrastructure tenant runs on the same engine as any other tenant. It doesn't add a separate product: it puts self-service screens first and builds them from Kestra features you already know.
+
+| Screen | What it shows | Built on |
+|---|---|---|
+| **Home** | What needs attention for your role: failed requests, approvals waiting, open Cases, and leases that end soon | [Executions](../05.workflow-components/03.execution/index.md), [approvals](../07.enterprise/02.governance/approvals/index.md), [Cases](../07.enterprise/02.governance/cases/index.md), and deployments. See [Home](./02.home/index.md). |
+| **Catalog** | The forms teams can request resources from | [Apps](../07.enterprise/04.scalability/apps/index.md) published to the catalog |
+| **Requests** | Every request made from the Catalog, and its state | The [executions](../05.workflow-components/03.execution/index.md) those apps started |
+| **Deployments** | The environments teams received, with a lease on each | [Assets](../07.enterprise/02.governance/01.assets/index.md) of type `io.kestra.plugin.ee.assets.Deployment` |
+| **Inventory** | The individual resources inside those deployments | Every other asset in the tenant |
+| **Templates** | Reusable definitions that publish new catalog entries | [App templates](./05.app-templates/index.md) |
+
+To build the flows behind the Catalog with OpenTofu, Terraform, or Ansible, see [Build your catalog](./06.build-your-catalog/index.mdx).
+
+A request runs a flow, so everything a flow can do applies, such as an [approval](../07.enterprise/02.governance/approvals/index.md) before provisioning. [Policies](../07.enterprise/02.governance/policies/index.md) apply to the flows behind the Catalog, and [audit logs](../07.enterprise/02.governance/06.audit-logs/index.md) record who requested what.
+
+## How a request flows through the tenant
+
+1. A platform team writes a flow that provisions a resource and declares the result as assets: a deployment, and the resources that are `partOf` it.
+2. They publish an app that runs the flow to the Catalog, either by writing it or by using an [app template](./05.app-templates/index.md).
+3. A user opens the Catalog, clicks **Request**, and fills in the form. Kestra starts an execution of the flow.
+4. The request appears in **Requests**. When the flow finishes, the deployment appears in **Deployments** with its lease, and its resources appear in **Inventory**.
+5. Later, the user or the platform team extends the lease or runs a day-2 action, such as a resize, from the deployment's page.
+
+## Navigation
+
+When a tenant's type is `INFRASTRUCTURE`, platform engineers and approvers land on **Home**, and requesters land on the **Catalog**. See [Where each person lands](./02.home/index.md#where-each-person-lands). The sidebar groups its entries by who uses them:
+
+| Group | Entries |
+|---|---|
+| **Self-service** | Home, Catalog, Requests, Deployments, Inventory, Approvals, Cases |
+| **Build** | Catalog items, Templates, Blueprints |
+| **Orchestration** | Dashboards, AI Copilot, Flows, Executions, Triggers, Logs, System Flows, Namespaces, Plugins, Test suites |
+| **Resources** | KV store, Secrets, Credentials, MCP servers |
+| **Administration** | Tenant settings |
+
+Entries appear only when your license and permissions allow them, as in any tenant. **Cases**, **Blueprints**, and the whole **Orchestration** group need a `FLOW` permission, so requesters and approvers see only self-service entries. When your permissions leave a single group, the sidebar lists its entries without a group title. **Templates** appears only in Infrastructure tenants.
+
+**Tenant settings** replaces the sidebar with the tenant's administration pages: System overview, Policies, Audit logs, Concurrency limits, Promote, and IAM. Click **Back** to return. A platform engineer sees System overview and Concurrency limits there, and an admin sees all six.
+
+**Assets** isn't in the sidebar. Reach it by its URL.
+
+{/* Navigation groups, the FLOW-only entries, the flat list for a single group, and Tenant settings (admin: six pages; platform engineer: System overview and Concurrency limits) verified 2026-12-24 on EE develop 11002478b5 (:8092, tenant docs-infra) against nav.ts (kestra-ee#12810, PR #13241). */}
+
+The Home, Catalog, Deployments, Inventory, and Templates pages exist only in Infrastructure tenants. Opening one of them in a tenant of another type redirects to that tenant's home page.
+
+## Requirements
+
+- Kestra Enterprise Edition, with a license that includes Infrastructure tenants. To get the example environment, the license must also include Apps and Assets.
+- An Instance Owner to create the tenant or change its type. See [Set up an Infrastructure tenant](./01.setup/index.md).
+
+<ChildCard />

@@ -842,8 +842,12 @@ kestractl tenants create <tenant_id> --name "My Tenant"
 kestractl tenants create <tenant_id> --concurrency-limit 10 --concurrency-behavior CANCEL
 kestractl tenants create <tenant_id> --quota duration=PT1H,limit=100,behavior=FAIL
 
+# Create an Infrastructure tenant
+kestractl tenants create <tenant_id> --type INFRASTRUCTURE
+
 # Update a tenant — only the flags you pass change
 kestractl tenants update <tenant_id> --name "Updated Name"
+kestractl tenants update <tenant_id> --type INFRASTRUCTURE
 kestractl tenants update <tenant_id> --concurrency-limit 20 --concurrency-behavior FAIL
 kestractl tenants update <tenant_id> --quota duration=PT1H,limit=100,behavior=FAIL --quota duration=P1D,limit=1000,behavior=CANCEL
 
@@ -855,6 +859,7 @@ kestractl tenants delete <tenant_id> --yes
 | Flag | Default | Description |
 |---|---|---|
 | `--name` | tenant ID | Tenant display name |
+| `--type` | `DEFAULT` on `create`; unchanged on `update` | [Tenant type](../../07.enterprise/02.governance/tenants/index.md#tenant-types): `DEFAULT` or `INFRASTRUCTURE`. Case-insensitive. Requires Kestra 2.1 or later. `INFRASTRUCTURE` requires a license that includes Infrastructure tenants |
 | `--concurrency-limit` | none | Maximum number of concurrent executions in the tenant |
 | `--concurrency-behavior` | `QUEUE` | Behavior when the concurrency limit is reached: `QUEUE`, `CANCEL`, or `FAIL`. Requires `--concurrency-limit` |
 | `--quota` | none | Execution quota in the form `duration=<ISO 8601>,limit=<n>,behavior=<FAIL\|CANCEL>`. Repeatable. On `update`, the quotas you pass replace all existing quotas |
