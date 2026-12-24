@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { resourceTabs, ALL_RESOURCES } from "~/components/resources/tags"
+import { rewriteEmbeds } from "~/utils/docMarkdown"
 import { entryCacheKey } from "~/utils/incrementalCacheKey"
 import {
     fetchTotalPluginsCount,
@@ -23,7 +24,7 @@ export async function getStaticPaths() {
                 params: { tag },
                 props: {
                     title: hub.data.title,
-                    source: replaceTotalPluginsPlaceholder(hub.body, totalPlugins),
+                    source: rewriteEmbeds(replaceTotalPluginsPlaceholder(hub.body ?? "", totalPlugins)),
                 },
                 cacheKey: entryCacheKey(hub, ...pluginCountScope(totalPlugins, hub.body)),
             }]
