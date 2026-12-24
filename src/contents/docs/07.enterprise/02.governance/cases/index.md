@@ -120,7 +120,7 @@ tasks:
 | `sla` | `acknowledgement` and `resolution` durations (ISO-8601, e.g. `PT1H`). |
 | `linkMatchingExecutions` | When `true`, the execution is attached to an already-open case with the same origin instead of creating a new one; defaults to `false`. |
 | `caseId` | Attach the execution to this exact case instead of creating one (used by generated auto-attach flows). |
-| `executionId` | Execution to link; defaults to the current execution. |
+| `executionId` | Execution to link; defaults to the current execution. An execution of another flow, such as `{{ trigger.executionId }}` in a flow that watches it, is linked only if the user running the task has `EXECUTION` `VIEW` on that execution's namespace, or the target case auto-attaches that flow; otherwise the case is still created or joined and the execution is not linked. |
 | `assignees` / `watchers` | User emails and group names, resolved to stable IDs on the server. |
 | `labels` | Key/value pairs, stored as Text custom fields on the case. |
 | `assetIds` | Assets to link to the case. |
