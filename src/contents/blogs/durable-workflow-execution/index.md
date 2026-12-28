@@ -109,3 +109,12 @@ Kestra replays nothing. The Executor loads the persisted state of the execution 
 Kestra also has a UI and an API to restart an execution, or replay it from any task with the persisted state of the steps before it. Code-first tools usually don't offer this.
 
 Kestra is a **durable workflow execution engine**: it persists the state of an execution between each step, and it resumes the execution by itself after an internal failure.
+
+## Go further
+
+- The [Executor](/docs/architecture/server-components/executor) and [Worker](/docs/architecture/server-components/worker) pages describe each component in detail.
+- [Server lifecycle](/docs/administrator-guide/server-lifecycle) covers heartbeats, server states, and the restart strategies for the tasks of a lost Worker.
+- [High availability](/docs/administrator-guide/high-availability) explains how many instances of each component to run.
+- [Script checkpoints](/docs/scripts/checkpoints) make a long script durable inside a single task.
+
+Questions about the engine are welcome on [GitHub](https://github.com/kestra-io/kestra) or in the [Kestra community on Slack](/slack).
