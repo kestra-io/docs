@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from "astro:content"
+import { getImage } from "astro:assets"
 import Layout from "~/components/layout.astro"
 import SeeHow from "~/components/common/SeeHow.astro"
 import Faq from "~/components/common/Faq.vue"
@@ -27,6 +28,10 @@ const post = await getEntry("resources", "vra-migration-guide")
 if (!post) throw new Error("resources/vra-migration-guide entry missing")
 const { Content, headings } = await render(post)
 const page = post.data
+const shareImage = page.image
+    ? await getImage({ src: page.image, format: "jpg", width: 1200 })
+    : null
+const shareImageUrl = `${Astro.url.origin}${shareImage?.src ?? "/og-image.png"}`
 const totalPlugins = await fetchTotalPluginsCount()
 
 const description = page.metaDescription ?? page.description
@@ -75,7 +80,7 @@ const jsonLinkedData = {
         "@id": Astro.url.href,
     },
     headline: page.title,
-    image: [`${Astro.url.origin}/og-image.png`],
+    image: [shareImageUrl],
     author: { "@id": "https://kestra.io/#organization" },
     ...(page.date ? { datePublished: page.date } : {}),
     ...(page.lastUpdated ? { dateModified: page.lastUpdated } : {}),
@@ -92,6 +97,7 @@ const jsonLinkedData = {
 <Layout
     title={page.metaTitle ?? page.title}
     {description}
+    image={shareImage?.src}
     breadcrumbTitle={page.title}
     headerTheme="lightText"
 >
