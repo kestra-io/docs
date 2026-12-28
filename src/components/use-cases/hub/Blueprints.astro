@@ -2,6 +2,7 @@
 import Rails from "~/components/platform/Rails.astro"
 import TaskIcon from "~/components/common/TaskIcon.astro"
 import { capitalize } from "~/utils/plugins/pluginUtils"
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import Head from "../industry/Head.astro"
 
 interface Blueprint {
@@ -37,9 +38,7 @@ const items = blueprints.slice(0, 6).map((blueprint) => ({
         <Rails>
             <div class="top">
                 <Head {id} {title} />
-                <a href={link.href} class="all">
-                    {link.text} <span class="arrow">→</span>
-                </a>
+                <ArrowLink href={link.href}>{link.text}</ArrowLink>
             </div>
             <ul class="cards">
                 {items.map((item) => (
@@ -62,7 +61,6 @@ const items = blueprints.slice(0, 6).map((blueprint) => ({
 )}
 
 <style lang="scss">
-    @use "/src/components/about/style/section" as *;
     @use "../style/cells" as *;
 
     .hub-blueprints {
@@ -80,11 +78,6 @@ const items = blueprints.slice(0, 6).map((blueprint) => ({
         :global(.industry-head) {
             margin-bottom: 0;
         }
-    }
-
-    .all {
-        @include text-link;
-        font-size: 1rem;
     }
 
     .cards {
