@@ -64,7 +64,7 @@ USCCA chose Kestra and runs it on Kestra Cloud.
 
 ![How USCCA builds with AI and releases through Kestra: Claude and Cortex Code deploy flows with kestractl, Kestra Cloud runs the data pipelines and gated machine learning releases, and results reach Snowflake, executive reports and models in production](./architecture.webp)
 
-**Building through AI.** The team works in Claude and Snowflake Cortex Code, with kestractl, Kestra's command-line tool, connected to Snowflake, Kestra and its Git repositories. Most of the typing and scripting is gone. When a run fails, data scientists pass Kestra's logs to an AI assistant to find the cause, where it used to take days or weeks.
+**Building through AI.** The team works in Claude and Snowflake Cortex Code, with [kestractl](/docs/kestra-cli/kestractl), Kestra's command-line tool, connected to Snowflake, Kestra and its Git repositories. Most of the typing and scripting is gone. When a run fails, data scientists pass Kestra's logs to an AI assistant to find the cause, where it used to take days or weeks.
 
 **A gate for AI agents.** The next step is a proof of concept that uses Kestra as a service for AI. Agents act through Kestra flows, and Kestra decides what runs.
 
