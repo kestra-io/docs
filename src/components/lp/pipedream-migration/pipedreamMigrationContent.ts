@@ -11,7 +11,7 @@ const trialCta = {
 const faq = [
     {
         question: "Is Pipedream shutting down?",
-        answer: "Pipedream Workflows and String are. Both stop on March 31, 2027. Workflows is in maintenance mode with no new signups, and all Workflows data, credentials and OAuth tokens included, is deleted by April 30, 2027. Pipedream Connect continues.",
+        answer: "Pipedream Workflows and String have shut down. Workflows went offline on December 4, 2026 after a security incident, and Pipedream deprecated both on December 17, ahead of the March 31, 2027 date it had announced. You can export your workflows until April 30, 2027, when all Workflows data, credentials and OAuth tokens included, is deleted. Pipedream Connect continues.",
     },
     {
         question: "Can I import the Pipedream JSON export directly into Kestra?",
@@ -39,14 +39,14 @@ const faq = [
     },
     {
         question: "Is Pipedream Connect affected?",
-        answer: "No. Only Workflows and String shut down. If you only use Pipedream Connect, its API, MCP servers or API proxy, nothing changes.",
+        answer: "No. The Connect API, MCP servers and API proxy keep running. If your API client uses a client secret, rotate it: Pipedream revoked all client secrets after the December 4 incident.",
     },
 ]
 
 export const pipedreamMigrationContent = {
     title: "Migrate off Pipedream Workflows",
     description:
-        "Pipedream Workflows shuts down on March 31, 2027. Convert your export to Kestra flows with your coding agent, keep your code steps, and own your credentials.",
+        "Pipedream Workflows has shut down. Export your workflows by April 30, 2027, convert them to Kestra flows with your coding agent, and own your credentials.",
     trialCta,
     hero: {
         formTitle: "Start your Kestra Cloud trial",
