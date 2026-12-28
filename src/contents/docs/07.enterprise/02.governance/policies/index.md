@@ -236,7 +236,7 @@ Validation runs after all `Add` and `Delete` rules have been applied. An `Add` r
   property: taskRunner.type
   enum:
     - io.kestra.plugin.scripts.runner.docker.Docker
-    - io.kestra.plugin.scripts.runner.kubernetes.Kubernetes
+    - io.kestra.plugin.ee.kubernetes.runner.Kubernetes
   errorMessage: "Only Docker and Kubernetes task runners are allowed in prod."
 
 # Enforce a naming convention — warn only

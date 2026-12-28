@@ -263,6 +263,22 @@ volumes:
   - /home/kestra:/home/kestra
 ```
 
+### Maximum log line length
+
+Task runners limit the length of a log line when a script writes too much without ending it, so that a script can't fill the memory of the worker. Set the limit with `kestra.tasks.logs.max-line-length`, on the worker or on the standalone server:
+
+```yaml
+kestra:
+  tasks:
+    logs:
+      max-line-length: 10485760
+```
+
+- The value is a number of characters, `10485760` by default and at least `1048576` (1 MiB). The Kubernetes task runner, and the Azure and Google Cloud task runners when they read log files, count bytes.
+- The Process and Docker task runners log the rest of the line as a new line. The other runners listed above drop it.
+- An output or metric line (`::{...}::`) longer than the limit is ignored, and the task logs an error. Write large outputs to a file and declare it in `outputFiles`.
+- To send larger output lines from a separate worker, also increase `kestra.grpc.max-inbound-message-size` on the worker controller.
+
 ### HTTP task URL filtering
 
 Use `kestra.tasks.http` to restrict which URLs HTTP plugin tasks can call. Configure an allow-list, a deny-list, or both:
