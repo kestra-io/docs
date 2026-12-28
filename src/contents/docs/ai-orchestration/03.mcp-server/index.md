@@ -65,6 +65,8 @@ Each server has the following fields:
 
 Keep servers private unless you have a specific reason to expose them publicly. A public server allows any MCP client to call any flow registered on it without authentication.
 
+In the Enterprise Edition, when a private server refuses a call from an identified caller, for example because the server doesn't accept that authentication method, Kestra records an `ACCESS_DENIED` entry in the [audit logs](../../07.enterprise/02.governance/06.audit-logs/index.md) of the MCP server. Calls without credentials aren't recorded, because an OAuth client starts every connection with one to receive the authentication challenge.
+
 ### Configuring OAuth authentication
 
 `OAUTH` auth requires an OIDC provider configured in your Kestra instance (the same configuration used for SSO). See [SSO configuration](../../07.enterprise/03.auth/sso/index.md) for how to set up an OIDC provider under `micronaut.security.oauth2.clients`.
@@ -107,6 +109,8 @@ For Basic Auth, the snippets contain a `${KESTRA_BASIC_AUTH}` placeholder. MCP c
 claude mcp add <server-id> <server-url> \
   --transport http \
   --header "Authorization: Basic $(echo -n 'username:password' | base64)"
+  # For an API_TOKEN server, use your API token instead:
+  # --header "Authorization: Bearer <your-api-token>"
 ```
 
 ## Viewing registered tools

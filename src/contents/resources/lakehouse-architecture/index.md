@@ -100,7 +100,7 @@ Lakehouse architecture is ideally suited for the ELT (Extract, Load, Transform) 
 
 ### Orchestrating Lakehouse Pipelines with Kestra
 
-Managing the flow of data into and within a lakehouse requires a powerful orchestration tool. Kestra provides a declarative, language-agnostic platform to manage complex [data pipelines](/docs/use-cases/data-pipelines) across the entire lakehouse ecosystem.
+Managing the flow of data into and within a lakehouse requires a powerful orchestration tool. Kestra provides a declarative, language-agnostic platform to manage complex [data pipelines](/data) across the entire lakehouse ecosystem.
 
 With Kestra, you can:
 - **Define Pipelines as Code:** Use simple YAML to define multi-step workflows that are easy to version, review, and deploy.

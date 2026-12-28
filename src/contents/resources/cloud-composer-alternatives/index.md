@@ -53,7 +53,7 @@ Kestra is a modern, declarative orchestration platform that unifies data, AI, an
 
 Unlike Python-centric tools, Kestra is language-agnostic, natively running Python, R, Go, SQL, Docker containers, and more. Its event-driven architecture excels at real-time use cases, and its low operational overhead makes it a cost-effective choice for teams of all sizes. You can explore a wide range of pre-built workflows in our [Blueprints library](https://kestra.io/blueprints).
 
-**Best for:** Teams seeking a flexible, polyglot, multi-domain orchestrator with strong GitOps principles and event-driven capabilities, deployable anywhere from a single laptop to a multi-cloud Kubernetes cluster. [Kestra's design philosophy](https://kestra.io/docs/why-kestra) centers on separating orchestration logic from business logic. See [Airflow alternatives](/resources/data/airflow-alternatives) for a broader comparison of the Python-DAG ecosystem.
+**Best for:** Teams seeking a flexible, polyglot, multi-domain orchestrator with strong GitOps principles and event-driven capabilities, deployable anywhere from a single laptop to a multi-cloud Kubernetes cluster. [Kestra's design philosophy](https://kestra.io/overview) centers on separating orchestration logic from business logic. See [Airflow alternatives](/resources/data/airflow-alternatives) for a broader comparison of the Python-DAG ecosystem.
 
 ### 2. Google Cloud Workflows: Serverless API Orchestration
 

@@ -141,6 +141,27 @@ taskRunner:
 
 The roles each account needs are listed in [Required IAM roles](#required-iam-roles).
 
+## Behind a proxy
+
+<!-- TODO(runtime test): verified from plugin-ee-gcp source (kestra-io/plugin-ee-gcp#293, merge 755b78e36) and plugin-gcp-lib v1.3.0 GcpProxy; not released yet. Test behind an authenticated proxy on the first plugin-ee-gcp release after v1.21.3, then remove this marker. -->
+If the Kestra Worker reaches Google Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes the calls the worker makes to Google through the proxy: the Batch API, Cloud Logging, the staging bucket, and the token calls. Without `proxy`, the runner keeps its default network settings, including any JVM proxy settings.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+- `type` defaults to `HTTP`. The runner calls Google over gRPC, so a `SOCKS` proxy fails the task before it creates anything. A proxy that rejects the credentials returns HTTP 407, which shows up as an `UNAVAILABLE` error.
+- `address` takes a bare host name or IP address, without a scheme, credentials, or path. `port` is required.
+- `username` and `password` authenticate to an `HTTP` proxy with Basic authentication. Store them as secrets.
+- The metadata server, link-local addresses, and loopback addresses are always reached directly, never through the proxy.
+
+The proxy applies only to calls from the Kestra Worker. The Batch VMs, including [kotlp](#monitoring) and the bucket mount, use their own network.
+
 ---
 
 ## Full setup guide: running Google Batch from scratch
@@ -300,7 +321,7 @@ You can also confirm job creation directly in the Google Cloud Console:
 
 ![batch-jobs](./batch-jobs.png)
 
-After the task completes, the runner automatically shuts down. You can review output artifacts in Kestra's **Outputs** tab:
+After the task completes, the runner automatically shuts down. You can review output artifacts in the execution's **Input/Output** tab:
 
 ![outputs](./outputs.png)
 

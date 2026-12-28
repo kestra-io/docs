@@ -121,6 +121,19 @@ A checkpoint belongs to one task run in one execution. Kestra restores it whenev
 
 A [replay](../../15.how-to-guides/replay/index.md) creates a new execution, so the replayed task starts with no checkpoints. Checkpoints are also not shared between tasks or between executions of the same flow. To keep state across executions, use the [KV Store](../../06.concepts/05.kv-store/index.md).
 
+## Tasks that resume remote jobs
+
+Some plugin tasks start a long-running job in another system and wait for it to finish. They save the job's ID as a checkpoint on their own, without `durable`. When the same task run runs again, the task waits for that job instead of starting a second one, which would run, or bill, twice.
+
+| Task | On a retry, restart, or resubmission | When you kill the task |
+|---|---|---|
+| [Airbyte](/plugins/plugin-airbyte) `connections.Sync` (1.9.0 and later) | Resumes the job it triggered, unless that job failed or was cancelled | Cancels the job it triggered. A sync that was already running when the task started is left running. |
+| [Airbyte](/plugins/plugin-airbyte) Cloud `jobs.Sync` and `jobs.Reset` (1.9.0 and later) | Resumes the job it created, unless that job failed or was cancelled | Cancels the job |
+| [dbt](/plugins/plugin-dbt) Cloud `TriggerRun` (2.6.0 and later) | Resumes the run it triggered, unless that run failed or was cancelled | Cancels the run |
+| [Fivetran](/plugins/plugin-fivetran) `connectors.Sync` (3.0.0 and later) | Resumes waiting for the sync it triggered, when `wait` is `true` | Doesn't cancel the sync |
+
+With Airbyte and dbt Cloud, if the saved job no longer exists in the remote system, the task logs a warning and starts a new one.
+
 ## Checkpoint lifecycle
 
 Checkpoints stay in the Kestra database after the task finishes. Kestra deletes them when the [`PurgeExecutions`](/plugins/core/execution/io.kestra.plugin.core.execution.purgeexecutions) task purges the execution they belong to. The task reports how many it deleted in its `checkpointsCount` output.

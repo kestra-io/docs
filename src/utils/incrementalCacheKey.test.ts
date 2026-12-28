@@ -100,7 +100,7 @@ describe("layoutDigest", () => {
     it("combines the docs version with a digest of the shared stylesheets", async () => {
         const { layoutDigest } = await import("./incrementalCacheKey")
         const [prefix, hex] = (await layoutDigest()).split("|")
-        expect(prefix).toBe(`l${DOCS_LATEST_OVERRIDE}`)
+        expect(prefix).toBe(`l${DOCS_LATEST_OVERRIDE ?? "2.9"}`)
         expect(hex).toMatch(/^[0-9a-f]{16}$/)
     })
 

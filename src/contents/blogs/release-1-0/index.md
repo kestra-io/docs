@@ -102,6 +102,10 @@ With Kestra 1.0, we've also added AI-powered search on the Kestra website, bring
 
 ## Official Kestra MCP Server
 
+:::alert{type="info"}
+Since Kestra 2.1, the MCP server is built into Kestra and the Python server described below is archived. See the [Kestra MCP Server](/docs/develop-with-ai/kestra-mcp-server) documentation.
+:::
+
 As part of the same release, we're excited to introduce the [Kestra MCP Server](https://github.com/kestra-io/mcp-server-python), making it possible to connect Kestra directly to AI-powered IDEs and agent frameworks that support the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/). This allows various AI agents to interact with your Kestra environment through a rich set of tools, such as listing flows, running executions, or managing namespace files.
 
 The MCP Server can be run locally or in Docker, and works with both OSS and Enterprise editions. This integration opens the door for tighter collaboration between AI assistants and Kestra, enabling natural language control of your workflows and orchestration platform.

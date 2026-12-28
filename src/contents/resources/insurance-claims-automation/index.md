@@ -50,7 +50,7 @@ This ensures that AI-driven decisions are written back into core systems, RPA bo
 
 In a highly regulated industry like insurance, not all claims processes can be fully automated. Human approval steps are often legally required, particularly for complex or high-value claims. A capable orchestration platform must facilitate these human-in-the-loop processes while building an immutable audit trail for every decision and action.
 
-With proper [approval processes](/docs/use-cases/approval-processes), the system can pause a workflow, notify the correct team for review, and only resume upon explicit approval. Every step, decision, and manual intervention is captured in [audit logs](/docs/enterprise/governance/audit-logs), ensuring transparency and simplifying annual compliance audits. This also enables reliable replay and recovery, allowing teams to restart a failed claim run from the exact point of failure rather than starting over from scratch.
+With proper [approval processes](/docs/workflow-components/approvals), the system can pause a workflow, notify the correct team for review, and only resume upon explicit approval. Every step, decision, and manual intervention is captured in [audit logs](/docs/enterprise/governance/audit-logs), ensuring transparency and simplifying annual compliance audits. This also enables reliable replay and recovery, allowing teams to restart a failed claim run from the exact point of failure rather than starting over from scratch.
 
 ## Orchestrate Insurance Claims with Kestra: A Declarative Approach
 

@@ -1,0 +1,113 @@
+---
+import ArrowLink from "./ArrowLink.astro"
+
+const CONTRIBUTORS = [
+    "yuri1969",
+    "hemantmm",
+    "mohitjeswani01",
+    "Ankith-m1006",
+    "zkasuran",
+    "diyaavirmani",
+    "nancysangani",
+    "bishalbera",
+    "MTarek165",
+    "Amansingh0807",
+    "sundeep8967",
+    "kruxarth",
+]
+---
+
+<div class="band">
+    <ul class="faces" aria-label="Community contributors">
+        {CONTRIBUTORS.map((login) => (
+            <li>
+                <a
+                    href={`https://github.com/${login}`}
+                    target="_blank"
+                    rel="noopener"
+                    title={login}
+                >
+                    <img
+                        src={`https://avatars.githubusercontent.com/${login}?s=80`}
+                        alt={login}
+                        width="40"
+                        height="40"
+                        loading="lazy"
+                        decoding="async"
+                    />
+                </a>
+            </li>
+        ))}
+    </ul>
+    <p>Kestra is shaped by the people who use it.</p>
+    <nav aria-label="Contribute to Kestra">
+        <a href="/docs/contribute-to-kestra">Contribute</a>
+        <a href="/docs/plugin-developer-guide">Write a plugin</a>
+        <ArrowLink href="/community">Community hub</ArrowLink>
+    </nav>
+</div>
+
+<style lang="scss">
+    @use "../about/style/section" as *;
+
+    .band {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem 1.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--ks-border-primary);
+    }
+
+    .faces {
+        display: flex;
+        margin: 0;
+        padding: 0 0 0 0.5rem;
+        list-style: none;
+
+        li {
+            margin-left: -0.5rem;
+        }
+
+        img {
+            display: block;
+            width: 2.5rem;
+            height: 2.5rem;
+            border: 2px solid var(--ks-background-body);
+            border-radius: 50%;
+            background: var(--ks-background-secondary);
+
+            @include media-breakpoint-down(sm) {
+                width: 2rem;
+                height: 2rem;
+            }
+        }
+    }
+
+    p {
+        margin: 0;
+        font-size: $font-size-md;
+        color: var(--ks-content-secondary);
+
+        strong {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin-left: auto;
+
+        a {
+            font-size: $font-size-md;
+            @include text-link;
+        }
+
+        :global(.arrow-link) {
+            font-size: $font-size-md;
+        }
+    }
+</style>

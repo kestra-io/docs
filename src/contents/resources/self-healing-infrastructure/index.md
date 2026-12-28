@@ -62,7 +62,7 @@ The two terms are often used interchangeably, but they describe different layers
 
 ### What to auto-remediate, and what to leave to humans
 Good candidates share three traits: the failure is well understood, the fix is idempotent, and the fix is reversible. Typical examples:
--   Rolling restart of a stateless deployment that stopped serving traffic.
+-   [Rolling restart](/resources/infrastructure/kubectl-rollout-restart) of a stateless deployment that stopped serving traffic.
 -   Clearing temporary files or rotating logs when a disk crosses a threshold.
 -   Scaling out a worker pool when a queue backlog grows.
 -   Re-running a failed job after a transient dependency outage.

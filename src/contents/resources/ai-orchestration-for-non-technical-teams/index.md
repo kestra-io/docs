@@ -61,7 +61,7 @@ AI tools for non-technical people are designed with simplicity and usability in 
 *   **Prompt-Based Interfaces:** Tools where users interact with AI by writing instructions in plain English. This includes everything from chatbots to AI copilots that can generate workflows from a simple description.
 *   **Specialized AI Applications:** Software designed for specific business functions (e.g., AI-powered CRM, marketing automation, or financial analysis) that embed AI capabilities into a user-friendly package.
 
-The key characteristic is a focus on user experience, enabling anyone to leverage sophisticated [agentic AI](/resources/ai/agentic-ai) without needing to understand the algorithms behind it. This is [why Kestra](/docs/why-kestra) was built to be declarative, empowering both technical and non-technical teams.
+The key characteristic is a focus on user experience, enabling anyone to leverage sophisticated [agentic AI](/resources/ai/agentic-ai) without needing to understand the algorithms behind it. This is [why Kestra](/overview) was built to be declarative, empowering both technical and non-technical teams.
 
 ## Key features of user-friendly AI orchestration platforms
 

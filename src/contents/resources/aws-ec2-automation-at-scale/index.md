@@ -83,7 +83,7 @@ For those looking to orchestrate these setup steps as part of a larger workflow,
 
 ### Managing and scaling EC2 fleets quickly
 
-Once your ASG is running, management is simple. You can manually adjust the desired capacity at any time, and the ASG will launch or terminate instances to match. Understanding cooldown periods is key to preventing unintended scaling activities while the fleet is stabilizing. This automated management is a core principle of modern [infrastructure automation use cases](https://kestra.io/docs/use-cases/infrastructure).
+Once your ASG is running, management is simple. You can manually adjust the desired capacity at any time, and the ASG will launch or terminate instances to match. Understanding cooldown periods is key to preventing unintended scaling activities while the fleet is stabilizing. This automated management is a core principle of modern [infrastructure automation use cases](https://kestra.io/infra-automation).
 
 ### Automating instance responses to demand fluctuations
 

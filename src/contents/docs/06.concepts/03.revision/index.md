@@ -17,15 +17,27 @@ Every time you save a flow, Kestra creates a new revision. The **Revisions** tab
 
 ## Draft revisions
 
-When you click **Save as draft** in the flow editor, Kestra saves your changes as a draft revision rather than publishing them immediately.
+A draft revision saves your changes without making them live. Triggers, other flows, and the **Execute** button only run published revisions, so you can iterate on a flow that is already in production.
+
+In the flow editor:
+
+- **Save draft** (`Ctrl`+`S` or `Cmd`+`S`) saves the changes as a draft revision.
+- **Publish** (`Ctrl`+`Alt`+`S` or `Cmd`+`Alt`+`S`) saves them as a published revision, which triggers start, other flows can call, and whose failures reach alert flows.
+
+With unsaved changes, **Save draft** is the main button and **Publish** is in its dropdown. On a saved draft, **Publish** is the main button. A Playground run on a changed flow and **Apply** in the [AI Copilot](../../develop-with-ai/01.ai-copilot/index.md) also save a draft.
+
+While the latest revision is a draft, the flow's name in the top bar shows a **Draft** badge. Hover over the badge to see what the draft means for the flow:
+
+- **This flow is a draft**: the flow has no published revision. Triggers and other flows don't start it, and the **Execute** button is hidden. Run it from the Playground, or publish it.
+- **The latest revision is a draft**: schedules, webhooks, other flows, and **Execute** still run the published revision.
+
+When you publish, Kestra confirms which revision is now live.
 
 :::alert{type="warning"}
-Executions do not run against a draft revision. If the latest revision of a flow is a draft, any execution — whether triggered manually, by a schedule, or by an event — will run against the last published revision instead. A warning banner in the run panel makes this explicit.
+Flow triggers don't fall back to the published revision. While the latest revision of a flow is a draft, its [Flow triggers](../../05.workflow-components/07.triggers/02.flow-trigger/index.md) don't start it. Publish the draft to start them again.
 :::
 
-The run panel displays a draft warning banner with a **Publish** button that promotes the draft to a published revision.
-
-**Save as draft** stages changes without affecting running executions — for example, while iterating on a flow that is already in production.
+In a Playground run, a `Subflow` task without a `revision` runs the latest revision of the child flow, draft included, so you can test a set of draft flows together. Other executions only call published revisions.
 
 :::alert{type="info"}
 On Kestra Enterprise, you can promote a published revision to another environment (staging, production) directly from the flow's **Deploy** tab, without copy-pasting YAML or setting up a CI/CD pipeline. See [Promote flows across environments](../../07.enterprise/02.governance/promote/index.md).

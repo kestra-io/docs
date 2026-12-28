@@ -288,7 +288,7 @@ resources:
     - kind: "docs"
       title: "Policy-as-code with OPA in Kestra flows"
       description: "How to wire OPA into Kestra flows: connection setup, evaluate before destructive steps, policy lifecycle from Git, audit decisions in execution history."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Policy as code: tools and examples"
       description: "What policy as code is, where to enforce it, Rego examples, and how OPA compares with Sentinel, Kyverno, and Checkov."

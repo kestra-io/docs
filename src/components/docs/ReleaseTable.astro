@@ -9,14 +9,13 @@
  * - Feature: supported until the next release ships.
  * A row can set `supportEnds` (YYYY-MM-DD) to override the computed date.
  */
-export interface Release {
-    version: string
-    type: "LTS" | "Feature"
-    /** YYYY-MM-DD */
-    released: string
-    /** YYYY-MM-DD, overrides the computed end of support */
-    supportEnds?: string
-}
+import {
+    releaseNotesUrl,
+    releaseRows,
+    releaseStatus,
+    releaseSupportMonth,
+    type Release,
+} from "~/utils/docMarkdownComponents"
 
 interface Props {
     releases: Release[]
@@ -25,29 +24,7 @@ interface Props {
 
 const { releases, show } = Astro.props
 
-const byNewest = [...releases].sort((a, b) => b.released.localeCompare(a.released))
-const today = new Date().toISOString().slice(0, 10)
-
-function supportEnds(release: Release, index: number): string | undefined {
-    if (release.supportEnds) return release.supportEnds
-    if (release.type === "LTS") {
-        const [y, m, d] = release.released.split("-")
-        return `${Number(y) + 1}-${m}-${d}`
-    }
-    // Feature release: ends when the next (newer) release ships.
-    return byNewest[index - 1]?.released
-}
-
-const rows = byNewest.map((release, index) => {
-    const ends = supportEnds(release, index)
-    return { ...release, ends, supported: !ends || ends > today }
-})
-const latestSupported = rows.find((row) => row.supported)?.version
-const visible = rows.filter((row) => (show === "supported" ? row.supported : !row.supported))
-
-const month = (date?: string) => (date ? date.slice(0, 7) : "Until the next release")
-const notesUrl = (version: string) =>
-    `https://github.com/kestra-io/kestra/releases/tag/v${version}.0`
+const visible = releaseRows(releases, show, new Date().toISOString().slice(0, 10))
 ---
 
 {
@@ -72,15 +49,11 @@ const notesUrl = (version: string) =>
                             <strong>{row.version}</strong>
                         </td>
                         <td>{row.type}</td>
-                        <td>
-                            {row.supported
-                                ? `✅ Supported${row.version === latestSupported ? " (latest)" : ""}`
-                                : "⛔ End of life"}
-                        </td>
+                        <td>{releaseStatus(row)}</td>
                         <td>{row.released}</td>
-                        <td>{month(row.ends)}</td>
+                        <td>{releaseSupportMonth(row)}</td>
                         <td>
-                            <a href={notesUrl(row.version)}>GitHub release</a>
+                            <a href={releaseNotesUrl(row.version)}>GitHub release</a>
                         </td>
                     </tr>
                 ))}

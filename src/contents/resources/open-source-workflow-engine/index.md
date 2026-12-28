@@ -91,7 +91,7 @@ Its primary strength—being Kubernetes-native—is also its main limitation. It
 
 Windmill is an open-source platform designed for developers to build internal tools, scripts, and workflows. It combines a visual builder with the ability to write scripts in Python, TypeScript, Go, and Bash. It's particularly strong for creating internal UIs and automating developer-centric tasks.
 
-While it's a powerful tool for its niche, Windmill is not primarily an enterprise-scale orchestration platform for production data and infrastructure pipelines. Its focus is more on internal automation and developer productivity rather than governing mission-critical, cross-domain workflows. It can be seen as a self-hosted, developer-friendly alternative to tools like Zapier or Retool.
+While it's a powerful tool for its niche, Windmill is not primarily an enterprise-scale orchestration platform for production data and infrastructure pipelines. Its focus is more on internal automation and developer productivity rather than governing mission-critical, cross-domain workflows. It can be seen as a self-hosted, developer-friendly alternative to tools like Zapier or [Retool](/resources/infrastructure/retool-alternatives).
 
 **Best for:** Windmill is best for developer teams looking to quickly build internal UIs, scripts, and automations in a self-hosted, open-source environment. See how it compares to other [Windmill alternatives](/resources/infrastructure/windmill-alternatives).
 

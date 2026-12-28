@@ -57,4 +57,4 @@ Benchmarks showed this could consume up to 15% of the Worker’s CPU cycles. By 
 
 ## Conclusion
 
-These highlights represent some of the most significant recent performance enhancements in Kestra. Ongoing updates continue to prioritize performance at every opportunity, keeping Kestra among the most scalable and high-performing orchestration platforms [on the market](../../docs/why-kestra/index.md).
+These highlights represent some of the most significant recent performance enhancements in Kestra. Ongoing updates continue to prioritize performance at every opportunity, keeping Kestra among the most scalable and high-performing orchestration platforms [on the market](/overview).

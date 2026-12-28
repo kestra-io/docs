@@ -155,7 +155,7 @@ The script writes its files before checking for HTTP status codes of 400 or high
 
 1. Open the completed execution.
 2. Check the task status and the **Logs** tab.
-3. Open the **Outputs** tab and select `browser_check`.
+3. Open the **Input/Output** tab and select `browser_check`.
 4. Preview or download `screenshot.png` and `result.json` under `outputFiles`.
 
 The script writes both files to `WORKING_DIR`, and the task's `outputFiles` property tells Kestra which files to capture in Internal Storage. The JSON printed with `console.log()` is a log entry; it doesn't create a separate structured variable output.

@@ -48,7 +48,7 @@ jobs:
     env:
       CF_PAGES_BRANCH: ${{ github.ref_name }}
       CF_PAGES_COMMIT_SHA: ${{ github.sha }}
-      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      SLACK_ENGINEERING_WEBHOOK_URL: ${{ secrets.SLACK_ENGINEERING_WEBHOOK_URL }}
       # Preview and production render different image URLs and gated content,
       # and Astro's own config hash does not cover either, so they cache apart.
       BUILD_VARIANT: ${{ startsWith(github.repository, 'kestra-io/') && github.ref != 'refs/heads/main' && 'preview' || 'production' }}
@@ -121,9 +121,9 @@ jobs:
             exit 1
           fi
           echo "::warning title=Restored cache discarded::The build failed on the cache restored from $CACHE_MATCHED_KEY. Rebuilt from scratch."
-          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ -n "$SLACK_WEBHOOK_URL" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ -n "$SLACK_ENGINEERING_WEBHOOK_URL" ]; then
             jq -cn --arg text ":warning: docs deploy <$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID|#$GITHUB_RUN_NUMBER> failed to build on the restored Astro cache and is rebuilding from scratch. See the step \"Build\"." '{text: $text}' \
-              | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL" \
+              | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_ENGINEERING_WEBHOOK_URL" \
               || echo "::warning::Slack notification failed; continuing"
           fi
           rm -rf dist node_modules/.astro
@@ -138,10 +138,10 @@ jobs:
 
       # A silent fallback on main would hide a recurring double build; say so in Slack.
       - name: Slack - incremental cache discarded
-        if: steps.asset-links.outcome == 'failure' && github.ref == 'refs/heads/main' && env.SLACK_WEBHOOK_URL != ''
+        if: steps.asset-links.outcome == 'failure' && github.ref == 'refs/heads/main' && env.SLACK_ENGINEERING_WEBHOOK_URL != ''
         run: |
           jq -cn --arg text ":warning: docs deploy <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|#${{ github.run_number }}> restored stale pages from the incremental build cache and is rebuilding from scratch (withastro/astro#17974, #17993). See the step \"Check for dangling /_astro/ links\"." '{text: $text}' \
-            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL" \
+            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$SLACK_ENGINEERING_WEBHOOK_URL" \
             || echo "::warning::Slack notification failed; continuing"
 
       # Known upstream gaps (withastro/astro#17974, #17993) can restore a page whose
@@ -161,7 +161,7 @@ jobs:
         if: ${{ startsWith(github.repository, 'kestra-io/') && github.ref == 'refs/heads/main' }}
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3 trufflehog:ignore (commit SHA, not a Cloudflare token)
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_ACCOUNT_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_WORKER_ACCOUNT_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
 
@@ -170,7 +170,7 @@ jobs:
         if: ${{ startsWith(github.repository, 'kestra-io/') && github.ref != 'refs/heads/main' }}
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3 trufflehog:ignore (commit SHA, not a Cloudflare token)
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_ACCOUNT_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_WORKER_ACCOUNT_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: versions upload --preview-alias="${{ needs.truncate-url-slug.outputs.slug }}"
 

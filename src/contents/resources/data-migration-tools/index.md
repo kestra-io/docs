@@ -111,22 +111,20 @@ Google Cloud's Database Migration Service (DMS) simplifies migrations to Cloud S
 
 ### Fivetran: Fully Managed Connectors for Diverse Sources
 
-Fivetran is a fully managed ELT platform that specializes in providing reliable, pre-built connectors. While not a classic migration tool, it's frequently used for moving data from SaaS applications, databases, and files into a cloud data warehouse, effectively performing a continuous migration.
+Fivetran is a fully managed ELT platform that specializes in providing reliable, pre-built connectors. While not a classic migration tool, it's frequently used for moving data from SaaS applications, databases, and files into a cloud data warehouse, effectively performing a continuous migration. The [Fivetran plugin for Kestra](/plugins/plugin-fivetran) starts a connector sync from a workflow and waits for it to finish.
 
 - **Best For:** Teams that want to avoid managing data pipelines and connectors.
 - **Key Features:** Hundreds of pre-built, vendor-maintained [connectors](https://www.fivetran.com/connectors). Automated schema drift handling.
 - **Limitations:** Can be expensive for high-volume data. It focuses on extract and load; transformations run downstream, typically with dbt.
-- **Internal Link:** Explore the [Fivetran plugin for Kestra](/plugins/plugin-fivetran).
 - **Pricing:** Consumption-based, tied to Monthly Active Rows (MAR).
 
 ### Airbyte: The Open-Source Connector Catalog
 
-Airbyte is an open-source data integration platform with a vast and rapidly growing catalog of connectors. It allows you to move data from almost any source to any destination. It can be self-hosted or used via Airbyte Cloud.
+Airbyte is an open-source data integration platform with a vast and rapidly growing catalog of connectors. It allows you to move data from almost any source to any destination. It can be self-hosted or used via Airbyte Cloud, and the [Airbyte plugin for Kestra](/plugins/plugin-airbyte) runs syncs on either one.
 
 - **Best For:** Teams that need flexibility, a wide range of connectors, and the option to self-host and customize.
 - **Key Features:** Hundreds of [source and destination connectors](https://docs.airbyte.com/integrations/). A Connector Development Kit (CDK) for building custom connectors. Both ELT and light transformation capabilities.
 - **Limitations:** Self-hosting requires operational overhead. The quality of community-built connectors can vary.
-- **Internal Link:** See how to orchestrate Airbyte with the [Airbyte plugin for Kestra](/plugins/plugin-airbyte).
 - **Pricing:** Free and open-source for the self-hosted version. Airbyte Cloud is priced based on credits, which are consumed based on volume.
 
 ### Qlik Replicate: Enterprise-Grade CDC Replication
@@ -158,22 +156,20 @@ Informatica is a long-standing leader in the enterprise data integration space. 
 
 ### Debezium: Open-Source Change Data Capture
 
-[Debezium](https://debezium.io/documentation/reference/stable/index.html) is an open-source distributed platform for Change Data Capture. It taps into the transaction logs of databases and produces a stream of change events, which can be consumed by other applications or written to a destination.
+[Debezium](https://debezium.io/documentation/reference/stable/index.html) is an open-source distributed platform for Change Data Capture. It taps into the transaction logs of databases and produces a stream of change events, which can be consumed by other applications or written to a destination. In Kestra, the [Debezium MySQL plugin](/plugins/plugin-debezium-mysql) can start a workflow when a row changes, and our [Debezium guide](/docs/how-to-guides/debezium) covers the database setup.
 
 - **Best For:** Teams wanting to build a flexible, event-driven architecture based on database changes.
 - **Key Features:** Log-based CDC for databases like PostgreSQL, MySQL, SQL Server, and Oracle. Integrates with Apache Kafka.
 - **Limitations:** Requires setting up and managing a distributed platform (Kafka, Kafka Connect). It's a component, not a full-fledged migration tool.
-- **Internal Link:** Learn how to use the [Debezium MySQL plugin](/plugins/plugin-debezium-mysql) or [read our guide on Debezium](/docs/how-to-guides/debezium).
 - **Pricing:** Free (Apache 2.0).
 
 ### dlt: Python-Native Data Loading
 
-`dlt` (data load tool) is an open-source Python library that simplifies writing data loading pipelines. It's not a standalone tool but a library that developers can use to build maintainable data ingestion scripts.
+`dlt` (data load tool) is an open-source Python library that simplifies writing data loading pipelines. It's not a standalone tool but a library that developers can use to build maintainable data ingestion scripts. Kestra's [dlt plugin](/plugins/plugin-dlt) runs these pipelines as workflow tasks.
 
 - **Best For:** Python developers who want to build custom, maintainable data pipelines as code.
 - **Key Features:** Automatic schema inference and evolution. Declarative resources and pipelines defined in plain Python.
 - **Limitations:** Requires Python coding skills. It's a library, not a UI-driven tool.
-- **Internal Link:** Kestra provides a dedicated [dlt plugin](/plugins/plugin-dlt) to run your `dlt` pipelines.
 - **Pricing:** Free (MIT).
 
 ### Apache NiFi: Flow-Based Data Movement

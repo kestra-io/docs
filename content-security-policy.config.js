@@ -69,6 +69,10 @@ export default {
         // /ccm/conversion endpoint on googleadservices is one of them.
         "https://*.g.doubleclick.net",
         "https://www.googleadservices.com",
+        // gtag's /ccm/collect page_view beacon (pagead2.googlesyndication.com).
+        "https://*.googlesyndication.com",
+        // Vector tracking pixel, already trusted in script-src/frame-src.
+        "https://*.vector.co",
     ],
     // audio/video
     "media-src": [

@@ -14,8 +14,12 @@ interface Domain {
     tint: string
     title: string
     description: string
+    // Paragraphs with inline HTML, shown in place of `description`.
+    descriptionHtml?: string
     solutionHref?: string
-    cta?: { label: string; href: string; external?: boolean }
+    // null leaves the button out.
+    cta?: { label: string; href: string; external?: boolean; rel?: string } | null
+    moreCtas?: { label: string; href: string; external?: boolean; rel?: string }[]
     topology?: TopologyProps
     terminal?: TerminalProps
 }
@@ -337,7 +341,7 @@ const VISUALS = Object.fromEntries(
     <div class="container-xl">
         <div class="grid">
             <header class="head">
-                <h2 id={headingId}>{title}</h2>
+                <h2 id={headingId}><slot name="title">{title}</slot></h2>
                 {lead && <p>{lead}</p>}
             </header>
             <div class="body">
@@ -380,22 +384,38 @@ const VISUALS = Object.fromEntries(
                                 <span class="pixels" aria-hidden="true" />
                                 <div class="panel-copy">
                                     <h3>{domain.title}</h3>
-                                    <p>{domain.description}</p>
-                                    <a
-                                        href={
-                                            domain.cta?.href ??
-                                            domain.solutionHref ??
-                                            "/blueprints"
-                                        }
-                                        class="btn-ghost compact solution"
-                                        target={domain.cta?.external ? "_blank" : undefined}
-                                        rel={domain.cta?.external ? "noopener" : undefined}
-                                    >
-                                        {domain.cta?.label ??
-                                            (domain.solutionHref
-                                                ? "Explore the solution"
-                                                : "Browse blueprints")}
-                                    </a>
+                                    {domain.descriptionHtml ? (
+                                        <div class="rich" set:html={domain.descriptionHtml} />
+                                    ) : (
+                                        <p>{domain.description}</p>
+                                    )}
+                                    {domain.cta !== null && (
+                                        <a
+                                            href={
+                                                domain.cta?.href ??
+                                                domain.solutionHref ??
+                                                "/blueprints"
+                                            }
+                                            class="btn-ghost compact solution"
+                                            target={domain.cta?.external ? "_blank" : undefined}
+                                            rel={domain.cta?.rel ?? (domain.cta?.external ? "noopener" : undefined)}
+                                        >
+                                            {domain.cta?.label ??
+                                                (domain.solutionHref
+                                                    ? "Explore the solution"
+                                                    : "Browse blueprints")}
+                                        </a>
+                                    )}
+                                    {domain.moreCtas?.map((more) => (
+                                        <a
+                                            href={more.href}
+                                            class="btn-ghost compact solution"
+                                            target={more.external ? "_blank" : undefined}
+                                            rel={more.rel ?? (more.external ? "noopener" : undefined)}
+                                        >
+                                            {more.label}
+                                        </a>
+                                    ))}
                                 </div>
                                 <div class="panel-topology">
                                     {VISUALS[domain.id] ? (
@@ -537,14 +557,14 @@ const VISUALS = Object.fromEntries(
                 transparent 70%
             ),
             color-mix(in srgb, var(--blue) 3%, var(--ks-background-body));
+        border-bottom: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-bottom: 0;
+        }
 
         :global(html.dark) & {
             background: var(--ks-background-body);
-            border-bottom: 1px solid var(--ks-border-primary);
-
-            @include media-breakpoint-down(xl) {
-                border-bottom: 0;
-            }
         }
     }
 
@@ -889,8 +909,38 @@ const VISUALS = Object.fromEntries(
         }
     }
 
+    .rich {
+        display: grid;
+        gap: 1rem;
+
+        :global(p) {
+            margin: 0;
+            font-size: 1.0625rem;
+            line-height: 1.65;
+            color: var(--ks-content-secondary);
+        }
+
+        :global(a) {
+            color: var(--ks-content-link);
+        }
+
+        :global(code) {
+            padding: 0.0625rem 0.3125rem;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 4px;
+            background: var(--ks-background-secondary);
+            font-family: $font-family-monospace;
+            font-size: 0.875em;
+            color: var(--ks-content-primary);
+        }
+    }
+
     .solution {
         margin-top: 1.75rem;
+    }
+
+    .solution + .solution {
+        margin-top: 0.75rem;
     }
 
     .panel-topology {
@@ -988,7 +1038,8 @@ const VISUALS = Object.fromEntries(
                 margin: 0;
             }
 
-            p {
+            p,
+            .rich {
                 order: 3;
             }
         }

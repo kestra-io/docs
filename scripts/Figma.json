@@ -998,9 +998,9 @@
           },
           {
             "name": "ks/background-body",
-            "value": "#1c1c20",
-            "var": "grey/700",
-            "rootAlias": "grey/700"
+            "value": "#18181c",
+            "var": "",
+            "rootAlias": ""
           },
           {
             "name": "ks/background-button-primary",
@@ -1016,9 +1016,9 @@
           },
           {
             "name": "ks/background-button-secondary",
-            "value": "#1c1c20",
-            "var": "grey/700",
-            "rootAlias": "grey/700"
+            "value": "#18181c",
+            "var": "",
+            "rootAlias": ""
           },
           {
             "name": "ks/background-button-secondary-active",
@@ -1040,7 +1040,7 @@
           },
           {
             "name": "ks/background-header",
-            "value": "#1c1c20cc",
+            "value": "#18181ccc",
             "var": "",
             "rootAlias": ""
           },
@@ -1058,9 +1058,9 @@
           },
           {
             "name": "ks/background-primary",
-            "value": "#1c1c20",
-            "var": "grey/700",
-            "rootAlias": "grey/700"
+            "value": "#18181c",
+            "var": "",
+            "rootAlias": ""
           },
           {
             "name": "ks/background-primary-inverse",
@@ -1166,9 +1166,9 @@
           },
           {
             "name": "ks/border-primary",
-            "value": "#3b3a41",
-            "var": "grey/600",
-            "rootAlias": "grey/600"
+            "value": "#2b2b31",
+            "var": "",
+            "rootAlias": ""
           },
           {
             "name": "ks/border-primary-inverse",
@@ -1178,9 +1178,9 @@
           },
           {
             "name": "ks/border-secondary",
-            "value": "#3b3a41",
-            "var": "grey/600",
-            "rootAlias": "grey/600"
+            "value": "#2b2b31",
+            "var": "",
+            "rootAlias": ""
           },
           {
             "name": "ks/border-secondary-inverse",

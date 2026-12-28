@@ -63,7 +63,7 @@ tasks:
 | `case.id` | ID of an existing approval case of the same execution to add this request to. See [Chain several sign-offs](#chain-several-sign-offs). |
 | `inAppNotification` | Whether to send in-app notifications when the request has no approval case. Defaults to `true`. |
 
-If `assignment` names a user that doesn't exist, the task fails with a `User not found` error instead of waiting for a review nobody can give.
+If `assignment` names a user or a group that doesn't exist, the task fails instead of waiting for a review nobody can give, for example with `The assignment of approval 'approve_deploy' names the user 'release-manager@company.com', which does not exist.` Replace the users and groups in these examples with ones that exist on your instance.
 
 To review a request, a user needs the `REVIEW` action on the `EXECUTION` permission in the flow's namespace. When the task sets `assignment`, the user must also be one of the assigned users, or a member of an assigned group. Everyone else gets an access-denied error, from the UI, the API, and Apps alike. See the [permissions reference](../../03.auth/rbac/permissions-reference/index.md) for the endpoints that check `REVIEW`.
 
@@ -189,16 +189,38 @@ The requester is the user who started the execution from the UI, the API, an App
 - The `CancelApprovalRequestButton` block cancels the request without a decision.
 - The `APPROVED`, `DENIED`, and `EXPIRED` stages show what happened after the decision. `APPROVED` applies until the execution ends, then `SUCCESS` or `FAILURE` takes over.
 
-Set `task` on a layout to bind it to one `Approval` task when the flow has several:
+The following App lets users request a deployment with the `deploy_to_production` flow above, review it, and see the result:
 
 ```yaml
+id: deploy_review
+type: io.kestra.plugin.ee.apps.Execution
+displayName: Production deployment
+namespace: company.team
+flowId: deploy_to_production
+access:
+  type: PRIVATE
+
 layout:
+  - on: OPEN
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
+        content: "## Request a production deployment"
+      - type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionForm
+      - type: io.kestra.plugin.ee.apps.execution.blocks.CreateExecutionButton
+        text: Request deployment
+
+  - on: CREATED
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Loading
+      - type: io.kestra.plugin.ee.apps.core.blocks.AutoRefresh
+
   - on: PAUSE
     task: approve_deploy
     blocks:
       - type: io.kestra.plugin.ee.apps.execution.blocks.Inputs
       - type: io.kestra.plugin.ee.apps.execution.blocks.ApprovalReview
       - type: io.kestra.plugin.ee.apps.execution.blocks.CancelApprovalRequestButton
+      - type: io.kestra.plugin.ee.apps.core.blocks.AutoRefresh
 
   - on: APPROVED
     task: approve_deploy
@@ -206,6 +228,7 @@ layout:
       - type: io.kestra.plugin.ee.apps.core.blocks.Markdown
         content: "## Deployment approved, deploying {{ inputs.version }} now"
       - type: io.kestra.plugin.ee.apps.execution.blocks.Logs
+      - type: io.kestra.plugin.ee.apps.core.blocks.AutoRefresh
 
   - on: DENIED
     task: approve_deploy
@@ -213,6 +236,34 @@ layout:
       - type: io.kestra.plugin.ee.apps.core.blocks.Alert
         style: ERROR
         content: The deployment was denied.
+
+  - on: EXPIRED
+    task: approve_deploy
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Alert
+        style: WARNING
+        content: The request expired before anyone reviewed it.
+
+  - on: SUCCESS
+    blocks:
+      - type: io.kestra.plugin.ee.apps.core.blocks.Alert
+        style: SUCCESS
+        content: "Version {{ inputs.version }} is deployed."
+      - type: io.kestra.plugin.ee.apps.execution.blocks.Logs
 ```
+
+The App needs a layout for each stage the execution goes through:
+
+- `OPEN` shows the flow's inputs and starts the execution.
+- `CREATED` shows while the execution starts. The `Approval` task pauses the execution right away, and the App only switches layout when the page refreshes, so add an `AutoRefresh` block. Without it, the App stays on `CREATED`.
+- `PAUSE` shows the request to the reviewer. Its `AutoRefresh` block switches the App to the outcome when someone decides from the **Approvals** page or the Kestra UI instead of the App.
+- `APPROVED` shows after an approval while the `onApprove` tasks run. Its `AutoRefresh` block switches the App to `SUCCESS` when the execution ends.
+- `SUCCESS` shows once the execution ends. Without it, the App shows an empty page after **Approve**.
+- `DENIED` shows after a denial and stays after the execution ends in `CANCELLED`.
+- `EXPIRED` shows when the request reaches its `timeout` without a decision. Without it, the App shows an empty page.
+
+![The App's PAUSE layout, with the version input, a comment field, and the Approve, Deny, and Cancel request buttons](./approvals-app-review.png)
+
+`task` binds a layout to one `Approval` task when the flow has several. To review from the App, open it as one of the users in the flow's `assignment`.
 
 `ApprovalReview` checks `REVIEW` and the `assignment` the same way as the Kestra UI.

@@ -18,6 +18,8 @@ export const navigationTree = {
         "Concepts",
         "Multi-Language Script Tasks",
         "AI Orchestration",
+        "Incident Response",
+        "Security Automation",
         "Version Control & CI/CD",
         "IDE Extensions",
         "Develop with AI",
@@ -25,6 +27,8 @@ export const navigationTree = {
         // versioned docs, which fall back to this map, still group their page.
         "AI Tools",
         "Plugin Developer Guide",
+        // Removed from the latest docs (use cases live on the website); kept so older
+        // versioned docs, which fall back to this map, still group their pages.
         "Use Cases",
         "How-to Guides",
     ],

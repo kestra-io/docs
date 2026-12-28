@@ -1,0 +1,52 @@
+---
+import { Icon } from "astro-icon/components"
+
+interface Props {
+    href: string
+}
+
+const { href } = Astro.props
+---
+
+<a class="arrow-link" {href}>
+    <span>
+        <slot />
+    </span>
+    <Icon name="mdi:arrow-right" aria-hidden="true" />
+</a>
+
+<style lang="scss">
+    .arrow-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+        text-decoration: none;
+
+        span {
+            text-decoration: underline;
+            text-decoration-color: var(--ks-border-secondary);
+            text-underline-offset: 0.25em;
+            transition: text-decoration-color 0.2s ease;
+        }
+
+        :global(svg) {
+            flex: none;
+            width: 1.125em;
+            height: 1.125em;
+            transition: translate 0.2s ease;
+        }
+
+        &:hover,
+        &:focus-visible {
+            span {
+                text-decoration-color: var(--ks-content-link);
+            }
+
+            :global(svg) {
+                translate: 0.25em 0;
+            }
+        }
+    }
+</style>

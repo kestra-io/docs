@@ -189,4 +189,4 @@ Kestra's [AI Copilot](/docs/develop-with-ai/ai-copilot) extends this further: de
 - **Browse more workflows.** Kestra's [260+ Blueprints](/blueprints) are production-ready YAML workflow templates covering data pipelines, infrastructure automation, and business processes.
 - **Try Python orchestration.** The Python orchestration docs show how Python scripts run as Kestra tasks, with full access to libraries and dependencies.
 - **Try it live.** [Install Kestra](/docs/quickstart) (one Docker command), open the editor, and paste any example from this post. The visual editor shows the DAG topology updating as you type.
-- **Why Kestra.** For a broader look at the design decisions behind YAML-first orchestration, [Why Kestra](/docs/why-kestra) covers the architectural reasoning.
+- **Why Kestra.** For a broader look at the design decisions behind YAML-first orchestration, [Why Kestra](/overview) covers the architectural reasoning.

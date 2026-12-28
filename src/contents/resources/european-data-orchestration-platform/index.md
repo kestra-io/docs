@@ -51,7 +51,7 @@ The European tech ecosystem is producing a new generation of infrastructure tool
 ## Kestra: An Open-Source European Orchestration Solution
 
 ### Declarative workflows for transparency and control
-Kestra uses a [declarative YAML interface](https://kestra.io/features/declarative-data-orchestration) to define all workflows. This "orchestration-as-code" approach means every data pipeline, infrastructure process, or AI workflow is a version-controllable, auditable text file. This model fits perfectly with [GitOps principles](https://kestra.io/resources/infrastructure/gitops), allowing engineering teams to review, approve, and roll back changes with the same rigor they apply to application code.
+Kestra uses a [declarative YAML interface](/resources/infrastructure/everything-as-code) to define all workflows. This "orchestration-as-code" approach means every data pipeline, infrastructure process, or AI workflow is a version-controllable, auditable text file. This model fits perfectly with [GitOps principles](https://kestra.io/resources/infrastructure/gitops), allowing engineering teams to review, approve, and roll back changes with the same rigor they apply to application code.
 
 ### Language-agnostic execution for diverse European tech stacks
 European enterprises often have heterogeneous technology stacks, combining legacy systems with modern cloud services. Kestra's [language-agnostic design](https://kestra.io/features/code-in-any-language) allows it to orchestrate any tool or script, whether it's Python, Go, Java, R, or a simple shell command running in a Docker container. This flexibility is crucial for unifying fragmented processes without forcing teams to rewrite their existing logic. Kestra's ability to be [installed anywhere](https://kestra.io/docs/installation), from a local machine to a Kubernetes cluster in an air-gapped environment, provides the deployment freedom that European companies require.
@@ -102,4 +102,4 @@ When selecting a data orchestration platform, especially in a European context, 
 *   **Scalability & Reliability:** Can it handle your current and future workload without becoming an operational burden?
 *   **Community & Support:** Is there an active community and available enterprise support?
 
-Platforms like Kestra are built to address these questions directly, offering a modern, flexible, and compliant solution. To learn more about [why Kestra](https://kestra.io/docs/why-kestra) might be the right fit, explore our [community](https://kestra.io/community) or check our [pricing](https://kestra.io/pricing) for enterprise offerings.
+Platforms like Kestra are built to address these questions directly, offering a modern, flexible, and compliant solution. To learn more about [why Kestra](https://kestra.io/overview) might be the right fit, explore our [community](https://kestra.io/community) or check our [pricing](https://kestra.io/pricing) for enterprise offerings.

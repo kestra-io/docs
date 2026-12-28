@@ -1,0 +1,22 @@
+{
+  "serverInfo": {
+    "name": "kestra-docs",
+    "title": "Kestra Docs MCP Server",
+    "version": "1.0.0"
+  },
+  "description": "Public Kestra MCP server: search plugin documentation, blueprints, and product docs, and validate flows.",
+  "protocolVersion": "2025-03-26",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://api.kestra.io/v1/mcp"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "authentication": {
+    "required": false
+  },
+  "documentation": "https://kestra.io/docs/ai-orchestration/mcp-server"
+}

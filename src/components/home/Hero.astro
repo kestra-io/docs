@@ -934,7 +934,7 @@ const companyLogos = import.meta.glob<{ default: ImageMetadata }>(
 
     .customers {
         display: grid;
-        grid-template-columns: repeat(10, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: center;
         gap: 1.75rem clamp(0.75rem, 3vw, 2.5rem);
         max-width: 92rem;
@@ -945,12 +945,7 @@ const companyLogos = import.meta.glob<{ default: ImageMetadata }>(
         > li {
             display: flex;
             justify-content: center;
-            grid-column: span 2;
             min-width: 0;
-        }
-
-        > li:nth-child(6) {
-            grid-column: 3 / span 2;
         }
 
         :global(.brand-logo) {

@@ -9,6 +9,8 @@ version: ">= 1.2.0"
 
 Checks are flow-level assertions evaluated against inputs before an execution is created. Each check defines a boolean `when` expression and a `message` to display when the expression evaluates to false.
 
+For checks combined with assertions and asset failure behavior to stop bad runs, see [Fail early to prevent incidents](../../incident-response/04.fail-early/index.md).
+
 ## Properties
 
 | Property | Required | Default | Description |
@@ -32,6 +34,28 @@ The following rules govern `when` expression evaluation:
 
 - **The condition must evaluate to a boolean `true`.** Only a real boolean passes; not the string `"true"`, `"yes"`, a number, or any other truthy value. Use comparisons and boolean operators (e.g. `{{ inputs.age >= 18 }}`) rather than returning a string.
 - **An unevaluatable condition always blocks.** If the condition cannot be evaluated (for example, an undefined variable or a syntax error), the check fails safe: the execution is hard-blocked with `BLOCK_EXECUTION` and an `ERROR` style, regardless of the `behavior` and `style` you declared. Fix the expression and reference only variables that exist at validation time to restore your declared behavior.
+
+## Where checks apply
+
+<!-- TODO(runtime test): Apps that create executions are verified against kestra-ee releases/v2.1.x source only (CreateExecution calls FlowService.getFailedChecks). Webhook, MCP tool, restart, and replay behavior was live-verified on the 2.1.x QA image kestra-ee-pr:13318 on 2026-12-15. -->
+
+Kestra evaluates checks each time it creates an execution from inputs it receives, and when it runs an execution again:
+
+- **Execute** in the UI, and the API endpoint that creates executions.
+- [Webhook triggers](../07.triggers/03.webhook-trigger/index.md). A blocking check rejects the call with a `422` and creates no execution, not even a failed one. With `FAIL_EXECUTION`, the execution is created in the `FAILED` state.
+- [MCP tool triggers](../07.triggers/06.mcp-tool-trigger/index.md). A blocking check returns its error to the calling agent as the tool result.
+- Apps that create executions (Enterprise).
+- Restart and replay, against the inputs of the execution.
+
+Schedule, Flow, and polling triggers don't evaluate checks.
+
+A blocked execution fails with an error that lists the messages of the failed checks:
+
+```
+Flow execution blocked: one or more condition checks evaluated to false. Failed checks: Sorry, this flow can only be executed with 'Kestra'.
+```
+
+For webhook and MCP tool calls, a condition that can't be evaluated reports `Failed to evaluate check condition.` without the cause, so the response doesn't reveal what the expression read.
 
 ## Examples
 

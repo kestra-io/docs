@@ -349,7 +349,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates Terraform, OpenTofu, Ansible, Docker and cloud CLIs in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "docs"
       title: "Manage Kestra itself with Terraform"
       description: "Looking for the Kestra Terraform provider instead? It manages flows, namespaces and access in Kestra as code."

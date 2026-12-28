@@ -1,0 +1,182 @@
+---
+import { rich } from "./guide"
+
+interface Props {
+    title: string
+    request: string
+    call: string
+    result: string
+    // Inline markdown.
+    reply: string
+    table: { head: string[]; rows: string[][] }
+}
+
+const { title, request, call, result, reply, table } = Astro.props
+---
+
+<div class="awx-transcript">
+    <p class="bar">
+        <span class="dots" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+        </span>
+        {title}
+    </p>
+    <div class="body">
+        <p class="turn request">
+            <span class="glyph" aria-hidden="true">❯</span>
+            <span>{request}</span>
+        </p>
+        <div class="turn">
+            <span class="glyph tool" aria-hidden="true">●</span>
+            <div>
+                <p class="call">{call}</p>
+                <pre tabindex="0">{result}</pre>
+            </div>
+        </div>
+        <div class="turn">
+            <span class="glyph" aria-hidden="true">●</span>
+            <div>
+                <p set:html={rich(reply)} />
+                <table>
+                    <thead>
+                        <tr>
+                            {table.head.map((cell) => <th scope="col">{cell}</th>)}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {table.rows.map((row) => (
+                            <tr>
+                                {row.map((cell) => <td>{cell}</td>)}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style lang="scss">
+    /* Same look as the terminal variant of AwxCode */
+    .awx-transcript {
+        --panel: #121216;
+        --border: #2e2e3c;
+        --text: #d6d6e0;
+        --muted: #adadbf;
+
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--panel);
+        font-family: var(--font-family-jetbrains-mono);
+        color: var(--text);
+        text-align: left;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.875rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.75rem;
+        color: var(--muted);
+    }
+
+    .dots {
+        display: inline-flex;
+        flex: none;
+        gap: 0.375rem;
+
+        i {
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: #3a3a48;
+        }
+    }
+
+    .body {
+        display: grid;
+        gap: 0.875rem;
+        padding: 0.875rem 1rem 1rem;
+        font-size: 0.6875rem;
+        line-height: 1.5;
+    }
+
+    .turn {
+        display: grid;
+        grid-template-columns: 0.75rem minmax(0, 1fr);
+        gap: 0.5rem;
+
+        > div {
+            display: grid;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+    }
+
+    .request {
+        color: #ffffff;
+    }
+
+    .glyph {
+        color: var(--muted);
+        user-select: none;
+
+        &.tool {
+            color: #06f0b1;
+        }
+    }
+
+    .call {
+        color: #ffffff;
+        overflow-wrap: anywhere;
+    }
+
+    pre {
+        margin: 0;
+        padding: 0;
+        overflow-x: auto;
+        border: 0;
+        background: transparent;
+        font: inherit;
+        color: var(--muted);
+        white-space: pre;
+    }
+
+    :global(.awx-transcript code) {
+        padding: 0;
+        background: transparent;
+        font: inherit;
+        color: #b9a6ff;
+    }
+
+    table {
+        justify-self: start;
+        border-collapse: collapse;
+        font: inherit;
+    }
+
+    th,
+    td {
+        padding: 0.3125rem 0.75rem;
+        border: 1px solid #3a3a48;
+        background: transparent;
+        font-weight: 400;
+        color: var(--text);
+        text-align: left;
+    }
+
+    th {
+        color: #ffffff;
+        text-align: center;
+    }
+</style>

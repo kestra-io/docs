@@ -10,9 +10,9 @@ Install Kestra on a standalone server with a simple executable file.
 
 ## Run Kestra from the Standalone JAR
 
-To deploy Kestra without Docker, there's a standalone JAR available that allows deployment in any environment that has JVM version 21+.
+To deploy Kestra without Docker, there's a standalone JAR available that allows deployment in any environment that has Java 25 or later.
 
-Make sure that you have [Java](https://adoptium.net/en-GB/temurin/releases) installed on your machine.
+Make sure that you have [Java 25](https://adoptium.net/temurin/releases/?version=25) or later installed on your machine.
 
 Download the OSS executable from [Kestra's GitHub releases](https://github.com/kestra-io/kestra/releases/latest). Each release includes a `kestra-VERSION` file, such as `kestra-2.0.11`, and a `checksums_sha256.txt` file. To download a release and check the file's integrity:
 

@@ -175,7 +175,7 @@ triggers:
     properties:
       bootstrap.servers: "kafka:9092"
 ```
-This example showcases how Kestra can act as a universal control plane, simplifying complex integrations and allowing you to focus on your business logic. You can easily orchestrate [Kafka workflows](/orchestration/kafka) or automate your [Python scripts](/docs/use-cases/python-workflows) across your entire infrastructure.
+This example showcases how Kestra can act as a universal control plane, simplifying complex integrations and allowing you to focus on your business logic. You can easily orchestrate [Kafka workflows](/orchestration/kafka) or automate your [Python scripts](/docs/how-to-guides/python) across your entire infrastructure.
 
 ## Advanced Considerations and Industry Adoption
 

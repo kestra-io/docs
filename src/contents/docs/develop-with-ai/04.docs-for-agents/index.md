@@ -60,6 +60,20 @@ Every Kestra documentation page is available as plain Markdown. Three ways to re
 
 This works for all docs pages, including versioned docs such as `kestra.io/docs/1.3/quickstart.md`.
 
+## Site search endpoint
+
+Agents can search the whole site (docs, blog posts, blueprints, and plugins) with a single request instead of crawling pages:
+
+```bash
+curl "https://kestra.io/.well-known/search?q=namespace+files"
+```
+
+The response is Markdown that starts with a `# Search results for: "<query>"` heading and lists the matching pages with a short excerpt. The endpoint is advertised in the `<head>` of every page as `agent:endpoint` meta tags.
+
+## API catalog
+
+The [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727) API catalog at `https://kestra.io/.well-known/api-catalog` lists the Kestra REST API for each edition, with links to its OpenAPI specification and documentation.
+
 ## llms.txt endpoints
 
 | Endpoint | Description |

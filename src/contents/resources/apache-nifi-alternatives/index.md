@@ -129,7 +129,7 @@ Choosing the right tool requires a clear understanding of their fundamental diff
 | **Fivetran** | Commercial | Cloud | Automated data movement (ELT) | Very High | High | Data Analyst |
 | **SnapLogic** | Commercial | Cloud, Hybrid | Enterprise iPaaS | High | High | Integration Specialist |
 
-While NiFi's visual approach is powerful, alternatives like Kestra offer a declarative, YAML-based experience that aligns better with modern GitOps and CI/CD practices. Code-first tools like Airflow provide unparalleled flexibility for Python developers, whereas fully managed services like Fivetran and Integrate.io prioritize ease of use and low operational overhead. The choice often comes down to balancing control, flexibility, and the total cost of ownership, which includes both licensing fees and the operational burden of self-hosting. For more on this, see our breakdown of [Open-Source vs. Enterprise editions](https://kestra.io/docs/oss-vs-paid).
+While NiFi's visual approach is powerful, alternatives like Kestra offer a declarative, YAML-based experience that aligns better with modern GitOps and CI/CD practices. Code-first tools like Airflow provide unparalleled flexibility for Python developers, whereas fully managed services like Fivetran and Integrate.io prioritize ease of use and low operational overhead. The choice often comes down to balancing control, flexibility, and the total cost of ownership, which includes both licensing fees and the operational burden of self-hosting. For more on this, see our breakdown of [Open-Source vs. Enterprise editions](https://kestra.io/pricing).
 
 ## Choosing the Best Apache NiFi Alternative for Your Needs
 

@@ -9,7 +9,7 @@
                     novalidate
                 >
                     <input name="email" type="email" placeholder="Enter your email" required />
-                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                    <button type="submit" class="btn btn-sm btn-secondary">Subscribe</button>
                 </form>
                 <div v-if="message" class="alert mb-0 padding-0" :class="valid ? 'text-success' : 'text-danger'">
                     <p class="mb-0" v-html="message"></p>

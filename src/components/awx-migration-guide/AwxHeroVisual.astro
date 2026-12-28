@@ -1,0 +1,456 @@
+---
+import { Icon } from "astro-icon/components"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
+import terraform from "./assets/hero/terraform.svg?raw"
+import servicenow from "./assets/hero/servicenow.svg?raw"
+import helm from "./assets/hero/helm.svg?raw"
+import slack from "./assets/hero/slack.svg?raw"
+import terminal from "./assets/hero/terminal.svg?raw"
+
+const W = 600
+const H = 480
+const CORE = { x: 300, y: 270, size: 100 }
+const TILE = 58
+const LEGACY_Y = 112
+const DROP_TOP = 146
+const LEFT = 92
+const RIGHT = 508
+const ROWS = [170, 270, 370]
+
+interface Tool {
+    id: string
+    label: string
+    x: number
+    y: number
+    svg?: string
+    icon?: string
+    white?: boolean
+}
+
+const TOOLS: Tool[] = [
+    { id: "ansible", label: "Ansible", x: LEFT, y: ROWS[0], icon: "mdi:ansible" },
+    { id: "terraform", label: "Terraform", x: LEFT, y: ROWS[1], svg: terraform },
+    { id: "servicenow", label: "ServiceNow", x: LEFT, y: ROWS[2], svg: servicenow },
+    { id: "helm", label: "Helm", x: RIGHT, y: ROWS[0], svg: helm, white: true },
+    { id: "slack", label: "Slack", x: RIGHT, y: ROWS[1], svg: slack },
+    { id: "terminal", label: "Scripts", x: RIGHT, y: ROWS[2], svg: terminal, white: true },
+]
+
+const edge = (tool: Tool) => {
+    const out = tool.x < CORE.x ? 1 : -1
+    return {
+        from: [tool.x + (out * TILE) / 2, tool.y],
+        to: [CORE.x - (out * CORE.size) / 2, CORE.y],
+    }
+}
+const WIRES = TOOLS.map((tool, i) => {
+    const { from, to } = edge(tool)
+    const playbooks = i === 0
+    const path = playbooks
+        ? `M${from[0]} ${from[1]}L${to[0]} ${to[1]}`
+        : `M${to[0]} ${to[1]}L${from[0]} ${from[1]}`
+    return { id: tool.id, from, to, path, playbooks, order: i - 1 }
+})
+
+const pct = (value: number, total: number) => `${(value / total) * 100}%`
+---
+
+<div class="awx-hero-visual" aria-hidden="true">
+    <svg class="wires" viewBox={`0 0 ${W} ${H}`}>
+        <defs>
+            <linearGradient id="awx-hero-drop" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={DROP_TOP} y2={CORE.y - CORE.size / 2 - 18}>
+                <stop offset="0" stop-color="#ffffff" stop-opacity="0.12" />
+                <stop offset="1" stop-color="#b794f6" stop-opacity="0.9" />
+            </linearGradient>
+        </defs>
+        <path class="drop" d={`M${CORE.x} ${DROP_TOP}V${CORE.y - CORE.size / 2 - 18}`} />
+        <path
+            class="drop-head"
+            d={`M${CORE.x - 6} ${CORE.y - CORE.size / 2 - 24}l6 6 6-6`}
+        />
+        <circle class="pulse drop-pulse" r="3" style={`offset-path: path('M${CORE.x} ${DROP_TOP}V${CORE.y - CORE.size / 2 - 18}')`} />
+        {WIRES.map((wire) => (
+            <>
+                <path class:list={["wire", { playbooks: wire.playbooks }]} d={wire.path} />
+                <circle
+                    class:list={["pulse", wire.playbooks ? "in" : "out"]}
+                    r="3.5"
+                    style={`offset-path: path('${wire.path}')`}
+                />
+            </>
+        ))}
+    </svg>
+
+    <div class="legacy" style={`top: ${pct(LEGACY_Y, H)}`}>
+        <span class="chip">AWX</span>
+        <span class="chip">AAP</span>
+    </div>
+
+    <span
+        class="playbooks-label"
+        style={`left: ${pct(LEFT, W)}; top: ${pct(ROWS[0] - TILE / 2 - 16, H)}`}
+    >
+        Your playbooks
+    </span>
+
+    {TOOLS.map((tool, i) => (
+        <span
+            class:list={["tool", { source: i === 0, white: tool.white }]}
+            style={`left: ${pct(tool.x, W)}; top: ${pct(tool.y, H)}; --order: ${i - 1}`}
+            title={tool.label}
+        >
+            {tool.icon ? <Icon name={tool.icon} /> : <Fragment set:html={tool.svg} />}
+        </span>
+    ))}
+
+    <span class="core" style={`left: ${pct(CORE.x, W)}; top: ${pct(CORE.y, H)}`}>
+        <img src={kestraMark.src} alt="" />
+    </span>
+</div>
+
+<style lang="scss">
+    .awx-hero-visual {
+        --cycle: 6s;
+        --tile: calc(58 / 600 * 100cqw);
+        --core: calc(100 / 600 * 100cqw);
+
+        position: relative;
+        width: 100%;
+        max-width: 36rem;
+        margin-inline: auto;
+        aspect-ratio: 600 / 480;
+        container-type: inline-size;
+
+        @include media-breakpoint-up(lg) {
+            width: 120%;
+            max-width: 43.2rem;
+            margin-inline: -10%;
+        }
+    }
+
+    .wires {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        fill: none;
+    }
+
+    .drop {
+        stroke: url(#awx-hero-drop);
+        stroke-width: 1.5;
+    }
+
+    .drop-head {
+        stroke: #b794f6;
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .wire {
+        stroke: rgba(255, 255, 255, 0.16);
+        stroke-width: 1;
+        stroke-dasharray: 3 5;
+        animation: wire-flow 1.6s linear infinite;
+
+        &.playbooks {
+            stroke: #b794f6;
+            stroke-width: 1.5;
+            stroke-dasharray: 4 5;
+            animation-duration: 1s;
+        }
+    }
+
+    .pulse {
+        fill: #e9dcff;
+        offset-rotate: 0deg;
+        opacity: 0;
+        filter: drop-shadow(0 0 4px #b48cff);
+
+        &.drop-pulse {
+            animation: drop var(--cycle) ease-in infinite;
+        }
+
+        &.in {
+            animation: pulse-in var(--cycle) ease-in-out infinite;
+        }
+
+        &.out {
+            animation: pulse-out var(--cycle) ease-in-out infinite;
+        }
+    }
+
+    .legacy {
+        position: absolute;
+        left: 50%;
+        display: flex;
+        gap: clamp(0.375rem, 1.8cqw, 0.625rem);
+        translate: -50% -50%;
+
+        .chip {
+            position: relative;
+            padding: clamp(0.3125rem, 1.4cqw, 0.5rem) clamp(0.5rem, 2.8cqw, 1rem);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.04);
+            font-size: clamp(0.8125rem, 3.1cqw, 1.125rem);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #c9c9d4;
+
+            &::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 0.625rem;
+                right: 0.625rem;
+                height: 1px;
+                background: rgba(255, 255, 255, 0.7);
+                transform: scaleX(0);
+                transform-origin: left;
+                animation: strike 0.5s ease 0.4s forwards;
+            }
+
+            & + .chip::after {
+                animation-delay: 0.6s;
+            }
+        }
+    }
+
+    .playbooks-label {
+        position: absolute;
+        translate: -50% -100%;
+        font-size: clamp(0.6875rem, 2.3cqw, 0.8125rem);
+        font-weight: 500;
+        color: #c9c9d4;
+        white-space: nowrap;
+    }
+
+    .tool {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: var(--tile);
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 0.625rem;
+        background: linear-gradient(180deg, #26262c, #18181c);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.12),
+            0 10px 30px rgba(0, 0, 0, 0.5);
+        animation: tool-lit var(--cycle) ease infinite;
+
+        > :global(svg) {
+            width: 52%;
+            height: 52%;
+        }
+
+        &.white > :global(svg) {
+            filter: brightness(0) invert(1);
+            color: #ffffff;
+        }
+
+        &.source {
+            border-color: rgba(183, 148, 246, 0.6);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 0 22px rgba(169, 80, 255, 0.28),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+            color: #ffffff;
+            animation: none;
+        }
+    }
+
+    @property --awx-edge-turn {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    .core {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: var(--core);
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        border: 1.5px solid transparent;
+        border-radius: 1rem;
+        background:
+            radial-gradient(120% 90% at 30% 0%, rgba(120, 110, 255, 0.22), transparent 60%) padding-box,
+            linear-gradient(160deg, #15153a, #0b0b16) padding-box,
+            conic-gradient(
+                    from var(--awx-edge-turn),
+                    #6d8bff,
+                    #a950ff 20%,
+                    #ffffff 30%,
+                    #f62e76 40%,
+                    #a950ff 60%,
+                    #2a2a5a 75%,
+                    #6d8bff
+                )
+                border-box;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.2),
+            0 0 18px rgba(200, 190, 255, 0.3),
+            0 0 48px rgba(150, 125, 255, 0.4),
+            0 0 110px rgba(95, 77, 255, 0.35),
+            0 22px 50px rgba(0, 0, 0, 0.6);
+        animation:
+            edge-turn 5s linear infinite,
+            core-beat var(--cycle) ease-in-out infinite;
+
+        img {
+            width: 62%;
+            height: auto;
+        }
+    }
+
+    @keyframes edge-turn {
+        to {
+            --awx-edge-turn: 360deg;
+        }
+    }
+
+    @keyframes wire-flow {
+        to {
+            stroke-dashoffset: -8;
+        }
+    }
+
+    .wire.playbooks {
+        animation-name: wire-flow-playbooks;
+    }
+
+    @keyframes wire-flow-playbooks {
+        to {
+            stroke-dashoffset: -9;
+        }
+    }
+
+    @keyframes strike {
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    @keyframes drop {
+        0% {
+            offset-distance: 0%;
+            opacity: 0;
+        }
+
+        4% {
+            opacity: 1;
+        }
+
+        14% {
+            offset-distance: 100%;
+            opacity: 1;
+        }
+
+        16%,
+        100% {
+            offset-distance: 100%;
+            opacity: 0;
+        }
+    }
+
+    @keyframes pulse-in {
+        0%,
+        4% {
+            offset-distance: 0%;
+            opacity: 0;
+        }
+
+        7% {
+            opacity: 1;
+        }
+
+        20% {
+            offset-distance: 100%;
+            opacity: 1;
+        }
+
+        22%,
+        100% {
+            offset-distance: 100%;
+            opacity: 0;
+        }
+    }
+
+    @keyframes core-beat {
+        0%,
+        18%,
+        40%,
+        100% {
+            scale: 1;
+        }
+
+        24% {
+            scale: 1.05;
+        }
+    }
+
+    @keyframes pulse-out {
+        0%,
+        28% {
+            offset-distance: 0%;
+            opacity: 0;
+        }
+
+        31% {
+            opacity: 1;
+        }
+
+        46% {
+            offset-distance: 100%;
+            opacity: 1;
+        }
+
+        48%,
+        100% {
+            offset-distance: 100%;
+            opacity: 0;
+        }
+    }
+
+    @keyframes tool-lit {
+        0%,
+        45% {
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        50%,
+        70% {
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                0 0 22px rgba(255, 255, 255, 0.14),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        85%,
+        100% {
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .awx-hero-visual :global(*),
+        .awx-hero-visual * {
+            animation: none !important;
+        }
+
+        .pulse {
+            display: none;
+        }
+
+        .legacy .chip::after {
+            transform: none;
+        }
+    }
+</style>

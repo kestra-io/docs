@@ -27,7 +27,7 @@ This article explores the top alternatives to Semaphore UI, designed for teams s
 
 ## Why Teams Seek Alternatives to Semaphore UI
 
-While Semaphore UI provides a valuable service by offering a clean interface for Ansible, teams often encounter specific challenges as their automation practices mature. Understanding these limitations is the first step toward finding a more suitable alternative.
+While Semaphore UI provides a valuable service by offering a clean interface for Ansible, teams often encounter specific challenges as their automation practices mature. Understanding these limitations is the first step toward finding a more suitable alternative. If you are choosing your first interface instead, our [Ansible web UI comparison](/resources/infrastructure/ansible-gui) covers Semaphore UI next to seven others.
 
 The primary drivers for seeking alternatives include:
 
@@ -71,7 +71,7 @@ AWX provides a robust web UI and REST API for managing inventories, credentials,
 
 However, while powerful, AWX introduces its own operational complexity. Self-hosting and maintaining an AWX instance, especially in a high-availability configuration, requires significant expertise in Kubernetes and its underlying components.
 
-**Best for:** Ansible-centric teams that need enterprise-grade features for managing playbooks and require a dedicated, open-source platform for Ansible-only automation. For a deeper dive, explore other [AWX alternatives](/resources/infrastructure/awx-alternatives).
+**Best for:** Ansible-centric teams that need enterprise-grade features for managing playbooks and require a dedicated, open-source platform for Ansible-only automation. For a deeper dive, explore other [AWX alternatives](/resources/infrastructure/awx-alternatives), or the [guide to moving off AWX](/resources/migration/awx).
 
 ### 3. Woodpecker CI: A Lightweight, Container-Native CI/CD Alternative
 

@@ -8,7 +8,7 @@
                 <ChevronRight />
             </div>
             <div v-if="title">
-                <slot name="markdown" :content="title.replace(/ *:(?![ /])/g, ': ')" />
+                <slot name="markdown" :content="title" />
             </div>
             <div class="plugin-info">
                 <code class="plugin-class">{{ pluginClass }}</code>

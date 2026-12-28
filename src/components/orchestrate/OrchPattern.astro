@@ -43,6 +43,7 @@ const sectionStyle = toolColor ? `--tool-color: ${toolColor};` : undefined
 const tabs = blueprints
 const hasTabs = tabs.length > 0
 const hasMore = toolName && allBlueprintsCount > tabs.length
+const formatNumber = new Intl.NumberFormat("en-US").format
 ---
 
 <section class="orch-pattern" style={sectionStyle}>
@@ -192,7 +193,7 @@ const hasMore = toolName && allBlueprintsCount > tabs.length
                     class="browse-all"
                     href={`/blueprints?q=${encodeURIComponent(toolName)}`}
                 >
-                    Browse all {allBlueprintsCount} {toolName} blueprints
+                    Browse all {formatNumber(allBlueprintsCount)} {toolName} blueprints
                     <Icon name="mdi:chevron-right" width={16} height={16} />
                 </a>
             )

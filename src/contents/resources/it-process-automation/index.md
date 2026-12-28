@@ -159,7 +159,7 @@ Automation often crosses traditional team boundaries. A workflow might be trigge
 
 ### Prioritize Observability and Governance
 
-As you automate more processes, it's crucial to maintain visibility and control. Ensure your automation platform provides detailed logs, metrics, and alerts. Implement strong [workflow governance](/resources/ai/ai-governance-workflows) practices, including version control for workflows and clear ownership. For critical processes, build in [manual approval processes](/docs/use-cases/approval-processes) to ensure human oversight where needed.
+As you automate more processes, it's crucial to maintain visibility and control. Ensure your automation platform provides detailed logs, metrics, and alerts. Implement strong [workflow governance](/resources/ai/ai-governance-workflows) practices, including version control for workflows and clear ownership. For critical processes, build in [manual approval processes](/docs/workflow-components/approvals) to ensure human oversight where needed.
 
 ## The Future of IT Process Automation: AI and the Control Plane
 

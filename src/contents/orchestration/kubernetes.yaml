@@ -284,7 +284,7 @@ resources:
     - kind: "docs"
       title: "Automate infrastructure workflows in Kestra"
       description: "How Kestra orchestrates Kubernetes, Argo CD, Terraform, Cloudflare, and the rest of the stack in one declarative flow."
-      href: "/docs/use-cases/infrastructure"
+      href: "/infra-automation"
     - kind: "resource"
       title: "Pair Kubernetes with Argo CD"
       description: "How direct API operations complement Git-driven reconciliation. Two patterns, two sources of truth, both first-class in Kestra."

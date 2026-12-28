@@ -164,6 +164,7 @@
         meetingUrl.value = withContactParams(
             getMeetingUrl(routing?.tier ?? tierFromEmployees(emp), {
                 territory: routing?.territory,
+                away: routing?.away,
             }),
             {
                 firstname: fn,

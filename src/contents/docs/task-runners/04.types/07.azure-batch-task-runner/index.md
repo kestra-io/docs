@@ -67,6 +67,21 @@ blobStorage:
   sharedKeyAccountAccessKey: "{{ secret('AZURE_STORAGE_ACCOUNT_KEY') }}"
 ```
 
+#### Behind a proxy
+
+If the Kestra Worker reaches Azure through a forward proxy, set the optional `proxy` property on the task runner. It routes the Batch client calls (job and task calls, log streaming) and the Blob staging through the proxy. Without `proxy`, the runner connects directly.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+Set `type` to `HTTP` or `SOCKS`. `username` and `password` are optional; store them as secrets. The managed-identity endpoints (`169.254.169.254` and `localhost`) are always reached directly, never through the proxy.
+
 :::alert{type="info"}
 If the Kestra Worker running this task is terminated, the Azure Batch job will continue running until completion. Upon restart, the Worker will resume processing on the existing job unless `resume` is set to `false`.
 :::
@@ -83,6 +98,7 @@ If the Kestra Worker running this task is terminated, the Azure Batch job will c
 | `streamLogs` | `false` | Enable log streaming during task execution. Useful with `timeout` — ensures logs up to the termination point are captured. |
 | `registry` | — | Private container registry configuration for pulling images that require authentication. |
 | `blobStorage` | — | Blob storage configuration for staging input/output files. Required when using `inputFiles`, `outputFiles`, or `namespaceFiles`. |
+| `proxy` | — | Proxy configuration (`type`, `address`, `port`, `username`, `password`) for the runner's Azure calls. See [Behind a proxy](#behind-a-proxy). |
 
 ## A full flow example
 
@@ -321,7 +337,7 @@ You can also view the created task runner in the Azure Portal:
 
 Once the task is complete, Azure automatically shuts down the runner.
 
-You can view the generated outputs in the **Outputs** tab in Kestra, which includes the information produced by the Azure Batch task runner from the Python script:
+You can view the generated outputs in the execution's **Input/Output** tab in Kestra, which includes the information produced by the Azure Batch task runner from the Python script:
 
 ![outputs](./outputs.png)
 

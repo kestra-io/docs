@@ -1,13 +1,13 @@
 import { ALL_RESOURCES } from "./tags"
 
-type Section = {
+export type Section = {
     metaTitle: string
     metaDescription: string
     heading: string
     subtitle: string
 }
 
-const resourceSections: Record<string, Section> = {
+export const resourceSections: Record<string, Section> = {
     [ALL_RESOURCES]: {
         metaTitle:
             "Kestra Resources: Guides for Data, AI, Infrastructure & Business Workflows",

@@ -1,0 +1,599 @@
+---
+const LAYERS = ["Flows", "Plugins", "Engine", "Backend", "Runtime"]
+---
+
+<div class="hero-engine" data-hero-engine>
+    <svg
+        class="stack"
+        viewBox="0 0 400 320"
+        role="img"
+        aria-label="Kestra engine in five layers: flows, plugins, engine, backend and runtime"
+    >
+        <g class="labels">
+            {LAYERS.map((name) => (
+                <g data-label>
+                    <path class="leader" />
+                    <text x="396" text-anchor="end">
+                        {name}
+                    </text>
+                </g>
+            ))}
+        </g>
+    </svg>
+</div>
+
+<script>
+    type Sample = { u: number; v: number; nu: number; nv: number }
+    type Point = [number, number]
+    type Part = { ring: Sample[]; inner: Sample[]; h: number; bands?: number[] }
+
+    const AZ = (58 * Math.PI) / 180
+    const COS = Math.cos(AZ)
+    const SIN = Math.sin(AZ)
+    const TILT = 0.5
+    const ZF = Math.sqrt(1 - TILT * TILT)
+    const T = 3
+    const WEIGHT = [0.8, 1, 1.1, 1.25]
+    const BASE = 15
+    const FLOAT = 2.6
+    const X1 = 130
+    const Y1 = 84
+
+    const rrect = (
+        x0: number,
+        y0: number,
+        x1: number,
+        y1: number,
+        r: number,
+    ) => {
+        const out: Sample[] = []
+        const rad = Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2)
+        const corners: Point[] = [
+            [x1 - rad, y1 - rad],
+            [x0 + rad, y1 - rad],
+            [x0 + rad, y0 + rad],
+            [x1 - rad, y0 + rad],
+        ]
+        corners.forEach(([cx, cy], k) => {
+            for (let s = 0; s <= 6; s++) {
+                const a = ((k + s / 6) * Math.PI) / 2
+                const nu = Math.cos(a)
+                const nv = Math.sin(a)
+                out.push({ u: cx + rad * nu, v: cy + rad * nv, nu, nv })
+            }
+        })
+        return out
+    }
+
+    const circle = (cx: number, cy: number, r: number) =>
+        Array.from({ length: 40 }, (_, k) => {
+            const a = (k / 40) * Math.PI * 2
+            const nu = Math.cos(a)
+            const nv = Math.sin(a)
+            return { u: cx + r * nu, v: cy + r * nv, nu, nv }
+        })
+
+    const box = (
+        x0: number,
+        y0: number,
+        x1: number,
+        y1: number,
+        h: number,
+        r = 2.4,
+        b = 1.1,
+    ): Part => ({
+        ring: rrect(x0, y0, x1, y1, r),
+        inner: rrect(x0 + b, y0 + b, x1 - b, y1 - b, Math.max(0.4, r - b)),
+        h,
+    })
+
+    const drum = (
+        cx: number,
+        cy: number,
+        r: number,
+        h: number,
+        bands?: number[],
+    ): Part => ({
+        ring: circle(cx, cy, r),
+        inner: circle(cx, cy, r - 1.3),
+        h,
+        bands,
+    })
+
+    const LAYERS: {
+        foot: number[]
+        h: number
+        parts: Part[]
+        code?: Point[][]
+    }[] = [
+        {
+            foot: [4, 4, X1 - 4, Y1 - 4],
+            h: 0,
+            parts: [],
+            code: (
+                [
+                    [
+                        [16, 22],
+                        [25, 46],
+                    ],
+                    [
+                        [16, 36],
+                        [39, 66],
+                    ],
+                    [[16, 27]],
+                    [
+                        [22, 30],
+                        [33, 50],
+                    ],
+                    [
+                        [28, 37],
+                        [40, 84],
+                    ],
+                    [
+                        [22, 30],
+                        [33, 44],
+                    ],
+                    [
+                        [28, 37],
+                        [40, 76],
+                    ],
+                    [[16, 31]],
+                ] as Point[][]
+            ).map((line) =>
+                line.map(([a, b]): Point => [(a * X1) / 110, (b * X1) / 110]),
+            ),
+        },
+        {
+            foot: [0, 0, X1, Y1],
+            h: 11,
+            parts: Array.from({ length: 28 }, (_, i) => [
+                i % 7,
+                Math.floor(i / 7),
+            ])
+                .sort((a, b) => a[0] + a[1] - b[0] - b[1])
+                .map(([col, row]) =>
+                    box(
+                        8 + col * 17,
+                        8 + row * 18,
+                        19 + col * 17,
+                        19 + row * 18,
+                        3 + ((col * 3 + row * 5) % 4) * 2,
+                        1.6,
+                        0.7,
+                    ),
+                ),
+        },
+        {
+            foot: [0, 0, X1, Y1],
+            h: 5,
+            parts: [
+                box(8, 8, 54, 38, 5),
+                box(66, 8, 122, 32, 4),
+                box(8, 50, 48, 76, 4),
+                box(60, 44, 122, 76, 5),
+            ],
+        },
+        {
+            foot: [0, 0, X1, Y1],
+            h: 14,
+            parts: [
+                drum(26, 42, 15, 14, [4.6, 9.3]),
+                drum(61, 42, 15, 14, [4.6, 9.3]),
+                ...[0, 1, 2].map((i) =>
+                    box(86, 20 + i * 15, 121, 31 + i * 15, 4 + i * 2, 2, 0.9),
+                ),
+            ],
+        },
+        {
+            foot: [-8, -8, X1 + 8, Y1 + 8],
+            h: 7,
+            parts: [
+                ...[-2, X1 + 2].flatMap((x) =>
+                    [-2, Y1 + 2].map((y) => drum(x, y, 2.4, 7)),
+                ),
+                ...[12, 42, 72, 102].map((x) =>
+                    box(x, 12, x + 14, 26, 5, 1.6, 0.8),
+                ),
+                box(10, 64, X1 - 10, 74, 4, 2, 0.9),
+            ],
+        },
+    ]
+
+    const hull = (points: Point[]) => {
+        const p = points.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])
+        const cross = (o: Point, a: Point, b: Point) =>
+            (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+        const half = (list: Point[]) => {
+            const out: Point[] = []
+            for (const q of list) {
+                while (
+                    out.length > 1 &&
+                    cross(out[out.length - 2], out[out.length - 1], q) <= 0
+                )
+                    out.pop()
+                out.push(q)
+            }
+            out.pop()
+            return out
+        }
+        return half(p).concat(half(p.reverse()))
+    }
+
+    const fmt = (p: Point) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`
+    const poly = (points: Point[]) => `M${points.map(fmt).join("L")}Z`
+    const open = (points: Point[]) =>
+        points.length < 2 ? "" : `M${points.map(fmt).join("L")}`
+
+    const front = (q: Sample) => q.nu * SIN + q.nv * COS > 0
+    const frontRun = (ring: Sample[]) => {
+        const start = ring.findIndex(
+            (q, i) =>
+                front(q) && !front(ring[(i - 1 + ring.length) % ring.length]),
+        )
+        if (start < 0) return ring
+        const out: Sample[] = []
+        for (let i = 0; i < ring.length; i++) {
+            const q = ring[(start + i) % ring.length]
+            if (!front(q)) break
+            out.push(q)
+        }
+        return out
+    }
+
+    function mount(root: HTMLElement) {
+        const svg = root.querySelector<SVGSVGElement>(".stack")
+        if (!svg) return
+        const labels = [...root.querySelectorAll<SVGGElement>("[data-label]")]
+        const ns = "http://www.w3.org/2000/svg"
+        const make = (cls: string, parent: Element) => {
+            const el = document.createElementNS(ns, "path")
+            el.setAttribute("class", cls)
+            parent.appendChild(el)
+            return el
+        }
+
+        const S = 1.85
+        const raw = (x: number, y: number, z: number): Point => [
+            (x * COS - y * SIN) * S,
+            ((x * SIN + y * COS) * TILT - z * ZF) * S,
+        ]
+        const stepsAt = (gap: number) => {
+            const out: number[] = []
+            let z = 0
+            for (let i = LAYERS.length - 1; i >= 0; i--) {
+                out[i] = z
+                const below = LAYERS.length - 1 - i
+                z += T + LAYERS[i].h + (i > 0 ? gap * WEIGHT[below] : 0)
+            }
+            return out
+        }
+        const tallest = stepsAt(BASE)[0] + T + FLOAT
+        const box3 = [
+            raw(-10, -10, 0),
+            raw(X1 + 10, Y1 + 10, 0),
+            raw(X1 + 10, -10, 0),
+            raw(-10, Y1 + 10, 0),
+            raw(0, 0, tallest),
+        ]
+        const xs = box3.map((p) => p[0])
+        const ys = box3.map((p) => p[1])
+        const ox = 160 - (Math.min(...xs) + Math.max(...xs)) / 2
+        const oy = 160 - (Math.min(...ys) + Math.max(...ys)) / 2
+        const P = (x: number, y: number, z: number): Point => {
+            const [sx, sy] = raw(x, y, z)
+            return [sx + ox, sy + oy]
+        }
+        const ringAt = (ring: Sample[], z: number) =>
+            ring.map((q) => P(q.u, q.v, z))
+        const prism = (
+            ring: Sample[],
+            inner: Sample[],
+            z0: number,
+            z1: number,
+        ) => ({
+            sil: poly(hull(ringAt(ring, z1).concat(ringAt(ring, z0)))),
+            crease: open(ringAt(frontRun(inner), z1)),
+        })
+
+        const layers = LAYERS.map((layer) => {
+            const g = document.createElementNS(ns, "g")
+            const [x0, y0, x1, y1] = layer.foot
+            const plate = {
+                ring: rrect(x0, y0, x1, y1, 5),
+                inner: rrect(x0 + 1.6, y0 + 1.6, x1 - 1.6, y1 - 1.6, 3.4),
+            }
+            const solid = (kind: string) => ({
+                sil: make(`sil ${kind}`, g),
+                crease: make("crease", g),
+            })
+            const view = {
+                g,
+                plate: { ...plate, el: solid("plate") },
+                gutter: layer.code ? make("crease", g) : null,
+                keys: layer.code ? make("key", g) : null,
+                values: layer.code ? make("value", g) : null,
+                parts: layer.parts.map((part) => ({
+                    ...part,
+                    el: solid("part"),
+                    band: part.bands ? make("crease", g) : null,
+                })),
+            }
+            return { ...layer, ...view }
+        })
+        const frosts = layers.map(() => document.createElement("div"))
+        layers
+            .map((layer, i) => ({ g: layer.g, frost: frosts[i] }))
+            .reverse()
+            .forEach(({ g, frost }) => {
+                const sheet = document.createElementNS(ns, "svg")
+                sheet.setAttribute("viewBox", "0 0 400 320")
+                sheet.setAttribute("aria-hidden", "true")
+                sheet.classList.add("sheet")
+                sheet.appendChild(g)
+                frost.classList.add("frost")
+                root.insertBefore(frost, svg)
+                root.insertBefore(sheet, svg)
+            })
+
+        const rest = stepsAt(BASE)
+
+        function draw(now: number) {
+            const k = root.clientWidth / 400
+            layers.forEach((layer, i) => {
+                const z0 = rest[i] + FLOAT * Math.sin(now / 1500 + i * 0.9)
+                const zt = z0 + T
+                const plate = prism(layer.plate.ring, layer.plate.inner, z0, zt)
+                const outline = hull(
+                    ringAt(layer.plate.ring, zt).concat(
+                        ringAt(layer.plate.ring, z0),
+                    ),
+                ).map(([x, y]): Point => [x * k, y * k])
+                frosts[i].style.clipPath = `path("${poly(outline)}")`
+                layer.plate.el.sil.setAttribute("d", plate.sil)
+                layer.plate.el.crease.setAttribute("d", plate.crease)
+                if (layer.code && layer.keys && layer.values && layer.gutter) {
+                    const [x0, y0, , y1] = layer.foot
+                    const step = (y1 - y0 - 18) / (layer.code.length - 1)
+                    const row = (k: number) => y0 + 9 + k * step
+                    const line = (a: number, b: number, y: number) =>
+                        `M${fmt(P(a, y, zt))}L${fmt(P(b, y, zt))}`
+                    layer.gutter.setAttribute(
+                        "d",
+                        line(x0 + 9, x0 + 9, y0 + 4) +
+                            `L${fmt(P(x0 + 9, y1 - 4, zt))}` +
+                            layer.code
+                                .map((_, k) => line(x0 + 4, x0 + 6, row(k)))
+                                .join(""),
+                    )
+                    layer.keys.setAttribute(
+                        "d",
+                        layer.code
+                            .map(([[a, b]], k) => line(a, b, row(k)))
+                            .join(""),
+                    )
+                    layer.values.setAttribute(
+                        "d",
+                        layer.code
+                            .flatMap((segments, k) =>
+                                segments
+                                    .slice(1)
+                                    .map(([a, b]) => line(a, b, row(k))),
+                            )
+                            .join(""),
+                    )
+                }
+                layer.parts.forEach((part) => {
+                    const shape = prism(part.ring, part.inner, zt, zt + part.h)
+                    part.el.sil.setAttribute("d", shape.sil)
+                    part.el.crease.setAttribute("d", shape.crease)
+                    part.band?.setAttribute(
+                        "d",
+                        part
+                            .bands!.map((h) =>
+                                open(ringAt(frontRun(part.ring), zt + h)),
+                            )
+                            .join(""),
+                    )
+                })
+                const corner = P(layer.foot[2], layer.foot[1], zt - T / 2)
+                const label = labels[i]
+                label
+                    .querySelector("path")
+                    ?.setAttribute(
+                        "d",
+                        `M${fmt([corner[0] + 8, corner[1]])}H326`,
+                    )
+                label
+                    .querySelector("text")
+                    ?.setAttribute("y", (corner[1] + 4).toFixed(1))
+            })
+        }
+
+        let active = -1
+        function choose(i: number) {
+            if (i === active) return
+            active = i
+            layers.forEach((layer, k) =>
+                layer.g.classList.toggle("on", k === i),
+            )
+            labels.forEach((label, k) => label.classList.toggle("on", k === i))
+        }
+
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+        let frame = 0
+        let visible = false
+        let hovering = false
+
+        let idleStep = 0
+        let idleAt = 0
+
+        function tick(now: number) {
+            frame = 0
+            if (!hovering && now - idleAt > 2600) {
+                idleAt = now
+                choose(idleStep % LAYERS.length)
+                idleStep++
+            }
+            draw(now)
+            if (visible) frame = requestAnimationFrame(tick)
+        }
+
+        function start() {
+            if (frame || reduced.matches) return
+            frame = requestAnimationFrame(tick)
+        }
+
+        root.addEventListener("pointermove", (event) => {
+            if (event.pointerType !== "mouse") return
+            const target = event.target as Node
+            const index = layers.findIndex((layer) => layer.g.contains(target))
+            if (index < 0) return
+            hovering = true
+            root.classList.add("hovering")
+            choose(index)
+            start()
+        })
+        root.addEventListener("pointerleave", () => {
+            hovering = false
+            root.classList.remove("hovering")
+            idleAt = performance.now()
+        })
+
+        new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting
+            if (visible) start()
+        }).observe(root)
+
+        choose(0)
+        draw(0)
+    }
+
+    function wireHeroEngine() {
+        for (const root of document.querySelectorAll<HTMLElement>(
+            "[data-hero-engine]:not([data-wired])",
+        )) {
+            root.dataset.wired = ""
+            mount(root)
+        }
+    }
+
+    document.addEventListener("astro:page-load", wireHeroEngine)
+    wireHeroEngine()
+</script>
+
+<style lang="scss">
+    .hero-engine {
+        position: relative;
+        width: min(100%, 44rem);
+        margin-inline: auto;
+        aspect-ratio: 400 / 320;
+
+        @include media-breakpoint-down(lg) {
+            margin-bottom: 1.5rem;
+        }
+    }
+
+    svg,
+    .hero-engine :global(.sheet),
+    .hero-engine :global(.frost) {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .hero-engine :global(.frost) {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hero-engine {
+        :global(path) {
+            fill: none;
+            stroke-linejoin: round;
+            stroke-linecap: round;
+            vector-effect: non-scaling-stroke;
+            transition:
+                stroke 0.4s ease,
+                fill 0.4s ease;
+        }
+
+        :global(g) {
+            transition: filter 0.4s ease;
+        }
+
+        :global(.on) {
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.18));
+        }
+
+        :global(.sil) {
+            pointer-events: visiblePainted;
+        }
+
+        :global(.plate) {
+            fill: rgba(24, 22, 34, 0.4);
+            stroke: rgba(255, 255, 255, 0.35);
+            stroke-width: 1.1;
+        }
+
+        :global(.part) {
+            fill: rgba(90, 88, 104, 0.45);
+            stroke: rgba(255, 255, 255, 0.55);
+            stroke-width: 1;
+        }
+
+        :global(.crease) {
+            stroke: rgba(255, 255, 255, 0.2);
+            stroke-width: 0.9;
+        }
+
+        :global(.key) {
+            stroke: #ffffff;
+            stroke-width: 1.3;
+        }
+
+        :global(.value) {
+            stroke: #8e8e98;
+            stroke-width: 1.3;
+        }
+
+        :global(.on .plate) {
+            fill: rgba(56, 54, 70, 0.6);
+            stroke: #ffffff;
+            stroke-width: 1.4;
+        }
+
+        :global(.on .crease) {
+            stroke: rgba(255, 255, 255, 0.5);
+        }
+
+        :global(.on .part) {
+            fill: rgba(170, 168, 186, 0.55);
+            stroke: #ffffff;
+        }
+    }
+
+    .labels > g {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .hovering .labels > :global(.on) {
+        opacity: 1;
+    }
+
+    .leader {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.45);
+        stroke-dasharray: 2 3;
+    }
+
+    text {
+        fill: #ffffff;
+        font-size: 14px;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+    }
+</style>

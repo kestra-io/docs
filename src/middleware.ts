@@ -6,12 +6,14 @@ import { $fetchApiRawCached } from "~/utils/fetch"
 import { API_URL } from "astro:env/client"
 import {
     apiDocPath,
+    currentDocKey,
     decideVersionedRoute,
     docLinkBaseDir,
     isAssetShapedDocPath,
     missingDocFallbackHref,
     stripFrontmatter,
     VERSIONED_DOCS_PATH,
+    versionedDocComponents,
     versionedDocLinkResolver,
     versionHomeHref,
 } from "~/utils/versionedDocs"
@@ -290,6 +292,12 @@ const versionedDocs = defineMiddleware(async (context, next) => {
             },
             stripFrontmatter(markdown),
             versionedDocLinkResolver(version, docLinkBaseDir(path, children), API_URL),
+            versionedDocComponents(
+                version,
+                children,
+                currentDocKey(path),
+                new Date().toISOString().slice(0, 10),
+            ),
         )
         return new Response(body, {
             headers: {

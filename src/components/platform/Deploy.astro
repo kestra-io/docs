@@ -4,28 +4,42 @@ import PixelEdges from "~/components/about/PixelEdges.astro"
 import HairlineFigure from "~/components/partners/HairlineFigure.astro"
 import Rails from "./Rails.astro"
 
-const OPTIONS = [
+type Figure = "servers" | "padlock" | "deploy" | "vm" | "cluster" | "cloud"
+
+interface Option {
+    figure: Figure
+    title: string
+    text: string
+}
+
+interface Props {
+    options?: Option[]
+}
+
+const DEFAULT_OPTIONS: Option[] = [
     {
-        figure: "vm" as const,
+        figure: "vm",
         title: "Bare metal or VM",
         text: "Any Linux or Windows server",
     },
     {
-        figure: "cluster" as const,
+        figure: "cluster",
         title: "Kubernetes cluster",
         text: "Helm chart, scale workers out",
     },
     {
-        figure: "padlock" as const,
+        figure: "padlock",
         title: "Air-gapped data center",
         text: "No outbound connections",
     },
     {
-        figure: "cloud" as const,
+        figure: "cloud",
         title: "Kestra Cloud",
         text: "Fully managed by Kestra",
     },
 ]
+
+const { options = DEFAULT_OPTIONS } = Astro.props
 ---
 
 <section
@@ -36,16 +50,24 @@ const OPTIONS = [
 >
     <PixelEdges left="cluster" right="tall" />
     <Rails dark bottom="none">
-        <SectionHead id="deploy-h" align="start">
-            Deploy and govern <span>anywhere.</span>
-            <Fragment slot="lead">
-                Kestra has flexible deployment options, supporting everything
-                from a single VM to an air-gapped environment.
-            </Fragment>
-        </SectionHead>
+        <div class="top">
+            <SectionHead id="deploy-h" align="start">
+                <slot name="title">
+                    Deploy and govern <span>anywhere.</span>
+                </slot>
+                <Fragment slot="lead">
+                    <slot name="lead">
+                        Kestra has flexible deployment options, supporting
+                        everything from a single VM to an air-gapped
+                        environment.
+                    </slot>
+                </Fragment>
+            </SectionHead>
+            <slot name="action" />
+        </div>
 
         <ul class="options">
-            {OPTIONS.map((option) => (
+            {options.map((option) => (
                 <li>
                     <HairlineFigure name={option.figure} dark="var(--card)" />
                     <h3>{option.title}</h3>
@@ -53,6 +75,7 @@ const OPTIONS = [
                 </li>
             ))}
         </ul>
+        <slot />
     </Rails>
 </section>
 
@@ -85,6 +108,19 @@ const OPTIONS = [
             color: var(--muted);
         }
 
+        .top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1.5rem 3rem;
+            margin-bottom: 3rem;
+
+            :global(.section-head) {
+                margin-bottom: 0;
+            }
+        }
+
         :global(.rails) {
             padding-bottom: clamp(3rem, 6vw, 5rem);
         }
@@ -98,6 +134,10 @@ const OPTIONS = [
         padding: 0;
         border-block: var(--rule);
         list-style: none;
+
+        @include media-breakpoint-up(xl) {
+            border-block-color: transparent;
+        }
 
         @include media-breakpoint-down(lg) {
             grid-template-columns: repeat(2, minmax(0, 1fr));

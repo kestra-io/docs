@@ -259,7 +259,7 @@
         display: none;
     }
 
-    // The homepage's quieter menu (body[data-header-clean]) pairs with a
+    // The clean menu (body[data-header-clean]) pairs with a
     // plain black bar: one white sentence and an arrow, and a close button.
     // Written as whole global selectors: Vue drops nested :global() blocks.
     :global(body[data-header-clean] .announce .alert) {

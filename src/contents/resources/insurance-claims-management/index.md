@@ -92,7 +92,7 @@ Kestra provides a declarative control plane to automate, monitor, and govern the
 
 ### Event-Driven Claims Processing with Human-in-the-Loop Approvals
 
-Instead of relying on rigid, time-based schedules, Kestra can trigger workflows based on real-time business events—a new claim filed via a web portal, a document uploaded to S3, or an update from a third-party API. For claims that require expert judgment, such as potential fraud cases or high-value settlements, workflows can be designed with [human-in-the-loop approval steps](/docs/use-cases/approval-processes). The workflow automatically pauses, notifies the appropriate team member, and waits for a decision before proceeding, ensuring that automation augments rather than replaces human expertise.
+Instead of relying on rigid, time-based schedules, Kestra can trigger workflows based on real-time business events—a new claim filed via a web portal, a document uploaded to S3, or an update from a third-party API. For claims that require expert judgment, such as potential fraud cases or high-value settlements, workflows can be designed with [human-in-the-loop approval steps](/docs/workflow-components/approvals). The workflow automatically pauses, notifies the appropriate team member, and waits for a decision before proceeding, ensuring that automation augments rather than replaces human expertise.
 
 ### Ensuring Resilient Workflows: Retries, Replay, and Restarting from Failure
 

@@ -5,7 +5,7 @@ sidebarTitle: RBAC Action Model
 icon: /src/contents/docs/icons/migration-guide.svg
 release: 2.0.0
 editions: ["EE", "Cloud"]
-description: Kestra 2.0 replaces the CRUD-based permission model with a resource and action model. Existing roles are migrated automatically; this guide covers what changed, how migration maps old values, and how to update CLI role definitions.
+description: Kestra 2.0 replaces CRUD permissions with per-resource actions. See how existing roles are migrated and how to update CLI role definitions.
 ---
 
 Kestra 2.0 replaces the CRUD-based permission model (`READ`, `CREATE`, `UPDATE`, `DELETE`) with a resource and action model where each resource has its own set of specific actions.
@@ -16,8 +16,8 @@ Previously, every resource shared the same four CRUD actions. Kestra 2.0 removes
 
 - `EXECUTION: READ` no longer exists. Instead, `EXECUTION` now has `VIEW`, `LIST`, `ACCESS_LOGS`, `ACCESS_OUTPUTS`, `ACCESS_FILES`, and `FOLLOW` as separate actions.
 - `FLOW: UPDATE` no longer covers enabling, disabling, or executing flows. Those are now `FLOW: ENABLE`, `FLOW: DISABLE`, and `FLOW: EXECUTE`.
-- Namespace files moved from `FLOW: READ/UPDATE` to `NAMESPACE: MANAGE_FILES`.
-- Triggers moved from `FLOW: READ` to their own `TRIGGER` resource.
+- Namespace files required `FLOW: READ` to read and `NAMESPACE: CREATE`, `UPDATE`, or `DELETE` to write in 1.x. Every namespace file operation now requires `NAMESPACE: MANAGE_FILES`.
+- Triggers, guarded by `FLOW` and `EXECUTION` permissions in 1.x, now have their own `TRIGGER` resource.
 
 ### Resources that were renamed or consolidated
 
@@ -28,6 +28,7 @@ Previously, every resource shared the same four CRUD actions. Kestra 2.0 removes
 | `APPEXECUTION` | `APP` | Merged; app execution actions moved onto `APP` |
 | `TENANT_ACCESS` | `USER` | Merged; tenant access actions moved onto `USER` |
 | `GROUP_MEMBERSHIP` | `GROUP` | Merged; membership actions (`MANAGE_MEMBERS`) moved onto `GROUP` |
+| `TEST` | `TESTSUITE` | Renamed |
 | `IMPERSONATE` | `USER: IMPERSONATE` | Converted from a standalone resource to an action on `USER` |
 
 ### Resources that were removed
@@ -36,14 +37,18 @@ Previously, every resource shared the same four CRUD actions. Kestra 2.0 removes
 |---|---|
 | `TEMPLATE` | Templates were deprecated in an earlier release and are no longer permission-controlled |
 
-## Automatic migration
+## Migration of existing roles
 
-Existing role permissions in the database are migrated automatically when you upgrade. You do not need to manually recreate roles. The database migration (`V2_1RolePermissionMigration`) runs on startup and expands each old `(resource, CRUD action)` pair into the equivalent new actions.
+Existing role permissions in the database are migrated when you upgrade. You do not need to manually recreate roles. The `2.0.03-role-permissions-ee` [database migration](../database-migrations/index.md) runs when you apply pending migrations with `kestra migrate run`, and expands each old `(resource, CRUD action)` pair into the equivalent new actions.
 
 :::alert{type="warning"}
 `TEMPLATE` permissions are silently dropped during migration; there is no equivalent resource in 2.0. If any of your roles had `TEMPLATE` permissions, review those roles after upgrading.
 
 `IMPERSONATE` permissions are also dropped; there is no direct migration path. Grant `USER: IMPERSONATE` explicitly on affected roles after upgrading.
+:::
+
+:::alert{type="warning"}
+The migration grants `NAMESPACE: MANAGE_FILES` only to roles that had `NAMESPACE: UPDATE`, and it grants no `TRIGGER` actions, because 1.x had no `TRIGGER` resource. A role that read namespace files with `FLOW: READ`, or reached triggers through its `FLOW` or `EXECUTION` permissions, loses that access. After upgrading, add `NAMESPACE: MANAGE_FILES` and the `TRIGGER` actions to the roles that need them.
 :::
 
 ## CRUD → action migration mapping
@@ -59,11 +64,8 @@ The table below shows exactly how the migration expands each old CRUD action. Ac
 | `EXECUTION` | `READ` | `EXECUTION` | `VIEW`, `LIST`, `ACCESS_LOGS`, `ACCESS_OUTPUTS`, `ACCESS_FILES`, `EXPORT`, `FOLLOW` |
 | `EXECUTION` | `UPDATE` | `EXECUTION` | `UPDATE`, `RESTART`, `KILL`, `REPLAY`, `PAUSE`, `RESUME`, `CHANGE_LABELS`, `UNQUEUE`, `FORCE_RUN` |
 | `EXECUTION` | `DELETE` | `EXECUTION` | `DELETE` |
-| `TRIGGER` | `READ` | `TRIGGER` | `VIEW`, `LIST`, `EXPORT` |
-| `TRIGGER` | `UPDATE` | `TRIGGER` | `UNLOCK`, `RESTART`, `DISABLE`, `ENABLE`, `BACKFILL` |
-| `TRIGGER` | `DELETE` | `TRIGGER` | `DELETE` |
-| `NAMESPACE` | `READ` | `NAMESPACE` | `VIEW`, `LIST`, `EXPORT_PLUGIN_DEFAULTS` |
-| `NAMESPACE` | `UPDATE` | `NAMESPACE` | `UPDATE`, `MANAGE_FILES`, `IMPORT_PLUGIN_DEFAULTS` |
+| `NAMESPACE` | `READ` | `NAMESPACE` | `VIEW`, `LIST` |
+| `NAMESPACE` | `UPDATE` | `NAMESPACE` | `UPDATE`, `MANAGE_FILES` |
 | `NAMESPACE` | `CREATE` | `NAMESPACE` | `CREATE` |
 | `NAMESPACE` | `DELETE` | `NAMESPACE` | `DELETE` |
 | `APP` | `UPDATE` | `APP` | `UPDATE`, `EXECUTE`, `ACCESS_FILES`, `ACCESS_LOGS` |
@@ -84,6 +86,7 @@ The table below shows exactly how the migration expands each old CRUD action. Ac
 | `SETTING` | `CREATE` / `DELETE` | — | Not migrated |
 | `AI_COPILOT` | `READ` | `COPILOT` | `USE` |
 | `AI_COPILOT` | `CREATE` / `UPDATE` / `DELETE` | — | Not migrated |
+| `BINDING` | `UPDATE` | — | Not migrated |
 | All other resources | `READ` | Same resource | `VIEW`, `LIST` |
 | All other resources | `CREATE` | Same resource | `CREATE` |
 | All other resources | `UPDATE` | Same resource | `UPDATE` |
@@ -105,10 +108,10 @@ kestractl roles create --name operator \
   --permission FLOW:READ,UPDATE \
   --permission EXECUTION:READ,UPDATE
 
-# After
+# After: the same access as the migrated role
 kestractl roles create --name operator \
-  --permission FLOW:VIEW,LIST,EXECUTE,DISABLE,ENABLE \
-  --permission EXECUTION:VIEW,LIST,RESTART,KILL,ACCESS_LOGS,ACCESS_FILES,FOLLOW
+  --permission FLOW:VIEW,LIST,EXPORT,UPDATE,EXECUTE,DISABLE,ENABLE,VALIDATE \
+  --permission EXECUTION:VIEW,LIST,ACCESS_LOGS,ACCESS_OUTPUTS,ACCESS_FILES,EXPORT,FOLLOW,UPDATE,RESTART,KILL,REPLAY,PAUSE,RESUME,CHANGE_LABELS,UNQUEUE,FORCE_RUN
 ```
 
 If you use `--permissions-file`, update your YAML files in the same way:
@@ -126,25 +129,38 @@ EXECUTION:
 FLOW:
   - VIEW
   - LIST
+  - EXPORT
+  - UPDATE
   - EXECUTE
   - DISABLE
   - ENABLE
+  - VALIDATE
 EXECUTION:
   - VIEW
   - LIST
+  - ACCESS_LOGS
+  - ACCESS_OUTPUTS
+  - ACCESS_FILES
+  - EXPORT
+  - FOLLOW
+  - UPDATE
   - RESTART
   - KILL
-  - ACCESS_LOGS
-  - ACCESS_FILES
-  - FOLLOW
+  - REPLAY
+  - PAUSE
+  - RESUME
+  - CHANGE_LABELS
+  - UNQUEUE
+  - FORCE_RUN
 ```
 
 ## Migration steps
 
-1. **Upgrade to Kestra 2.0** — the database migration runs automatically on startup and expands all existing role permissions.
-2. **Review roles that had `TEMPLATE` or `IMPERSONATE` permissions** — these are dropped and must be reconfigured manually.
-3. **Update `kestractl` scripts and permissions files** — replace old CRUD values with the new action names to ensure roles are created with the correct scope.
-4. **Verify access with impersonation** — use the impersonate feature in the Kestra UI to confirm each role behaves as expected after the upgrade.
+1. **Upgrade to Kestra 2.0**: run `kestra migrate run` to apply the [database migrations](../database-migrations/index.md), which expand all existing role permissions.
+2. **Review roles that had `TEMPLATE` or `IMPERSONATE` permissions**: these are dropped and must be reconfigured manually.
+3. **Add trigger and namespace file access**: grant `TRIGGER` actions and `NAMESPACE: MANAGE_FILES` to roles that need them.
+4. **Update `kestractl` scripts and permissions files**: replace old CRUD values with the new action names to ensure roles are created with the correct scope.
+5. **Verify access with impersonation**: use the impersonate feature in the Kestra UI to confirm each role behaves as expected after the upgrade.
 
 ## Related
 

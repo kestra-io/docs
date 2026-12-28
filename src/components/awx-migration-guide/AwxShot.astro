@@ -1,0 +1,32 @@
+---
+import { Image, getImage } from "astro:assets"
+
+interface Props {
+    src: ImageMetadata
+    alt: string
+    // Widest the image is laid out, in CSS pixels.
+    display: number
+    sizes: string
+    [attr: string]: unknown
+}
+
+const { src, alt, display, sizes, ...attrs } = Astro.props
+
+// One file for standard screens and one for retina, never wider than the
+// source. Click-to-zoom loads the source size.
+const widths = [...new Set([display, display * 2].map((width) => Math.min(width, src.width)))]
+const full = await getImage({ src, format: "webp" })
+---
+
+<Image
+    {src}
+    {alt}
+    width={src.width}
+    height={src.height}
+    {widths}
+    {sizes}
+    loading="lazy"
+    data-awx-zoom
+    data-zoom-src={full.src}
+    {...attrs}
+/>

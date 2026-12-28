@@ -24,7 +24,7 @@ faq:
 author: "elliot"
 ---
 
-The speed of software delivery is a constant challenge, but the rise of AI-powered code generation promises to fundamentally change how development teams operate. Beyond simple code completion, the real revolution lies in orchestrating entire AI code generation pipelines that can autonomously produce, test, and integrate code into your existing systems. This shift moves developers from writing every line to governing intelligent agents.
+The speed of software delivery is a constant challenge, but the rise of AI-powered code generation promises to fundamentally change how development teams operate. Beyond simple code completion, the real revolution lies in orchestrating entire AI code generation pipelines that can autonomously produce, test, and integrate code into your existing systems. This shift moves developers from writing every line to [governing intelligent agents](/resources/ai/enterprise-vibe-coding).
 
 This article explores the architecture and benefits of AI code generation pipelines, detailing how they accelerate delivery, improve code quality, and manage the increased velocity of development. We will dive into the essential components, practical implementation strategies, and how a declarative orchestration platform like Kestra can serve as the control plane for these advanced, AI-driven workflows.
 
@@ -136,7 +136,7 @@ Kestra is uniquely positioned to serve as the backbone for AI code generation pi
 
 Code generation is one AI workload among many, which is [why teams end up putting every AI workload on the same scheduler](/resources/ai/ai-orchestration) instead of running a separate tool per use case.
 
-With native [AI tools](https://kestra.io/docs/develop-with-ai) like the AI Copilot and autonomous agents, Kestra is not just an orchestrator but an active participant in the AI-driven development lifecycle. It provides the unified control plane needed to manage these complex workflows, from data ingestion for RAG systems to the final deployment of AI-generated code. This is [why Kestra](https://kestra.io/docs/why-kestra) is a powerful choice for teams looking to build the next generation of software delivery pipelines.
+With native [AI tools](https://kestra.io/docs/develop-with-ai) like the AI Copilot and autonomous agents, Kestra is not just an orchestrator but an active participant in the AI-driven development lifecycle. It provides the unified control plane needed to manage these complex workflows, from data ingestion for RAG systems to the final deployment of AI-generated code. This is [why Kestra](https://kestra.io/overview) is a powerful choice for teams looking to build the next generation of software delivery pipelines.
 
 ## Conclusion
 

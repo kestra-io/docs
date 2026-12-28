@@ -10,7 +10,7 @@
             </div>
 
             <div v-if="schema.properties?.description" class="markdown">
-                <slot name="markdown" :content="schema.properties.description.replace(/ *:(?![ /])/g, ': ')" />
+                <slot name="markdown" :content="schema.properties.description" />
             </div>
 
             <SchemaToCode :highlighter="highlighter" language="yaml" :theme="codeTheme" :code="`type: ${pluginType}`" :key="pluginType" />
@@ -23,7 +23,7 @@
                         <template v-for="(example, index) in examples" :key="pluginType + '-' + index">
                             <div class="d-flex flex-column">
                                 <div class="markdown">
-                                    <slot v-if="example.title" :content="example.title.replace(/ *:(?![ /])/g, ': ')" name="markdown" />
+                                    <slot v-if="example.title" :content="example.title" name="markdown" />
                                 </div>
                                 <SchemaToCode
                                     v-if="example.code"

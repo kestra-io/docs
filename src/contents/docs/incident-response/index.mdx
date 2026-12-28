@@ -1,0 +1,85 @@
+---
+title: "Incident Response in Kestra: Alerts, Cases, Paging, and Blast Radius"
+h1: Detect, Contain, and Resolve Incidents with Kestra
+sidebarTitle: Incident Response
+icon: /src/contents/docs/icons/admin.svg
+description: "Start flows from monitoring alerts, open and deduplicate Cases, page on-call, find what an incident affects with Assets, and stop bad runs before they become incidents."
+---
+
+import ChildCard from "~/components/docs/ChildCard.astro"
+
+Run incident response as Kestra flows: start a flow from a monitoring alert, open a Case, page on-call, contain the damage, and record every step.
+
+Incident response in Kestra goes in two directions:
+
+- **Incidents in your systems.** A monitoring tool reports a problem, such as a service that's down or an error rate above its threshold. A plugin trigger starts a flow that opens a ticket, pages on-call, and runs the runbook.
+- **Incidents in your flows.** A flow fails or misses its SLA. Kestra opens a Case for it and pages the team that owns it.
+
+Both use the same building blocks: [Cases](../07.enterprise/02.governance/cases/index.md) (EE) to track the incident, plugins to reach your paging and ticketing tools, and [Assets](../07.enterprise/02.governance/01.assets/index.md) (EE) to see what else the incident touches.
+
+## Choose a plugin by job
+
+Plugins marked EE require the [Enterprise Edition](../07.enterprise/index.mdx).
+
+### Detect: start a flow from monitoring
+
+| Plugin | What a flow can do | Starts a flow on |
+| --- | --- | --- |
+| [Prometheus](/plugins/plugin-prometheus) | Run PromQL queries and push metrics to a Pushgateway | A PromQL query that returns data, checked on an interval |
+| [Datadog](/plugins/plugin-datadog) | Create, update, and search monitors, schedule downtimes, post events, search and send logs, and query and submit metrics | Monitors that change to an alerting state |
+| [Grafana Loki](/plugins/plugin-grafana) | Query logs | New log lines that match a query |
+| [Zabbix](/plugins/plugin-ee-zabbix) (EE) | Acknowledge, close, or comment problems, manage maintenance windows, list hosts, and push history | New problems |
+| [Splunk](/plugins/plugin-ee-splunk) (EE) | Search and send events | A saved-search alert, through the [Kestra Add-on for Splunk](../15.how-to-guides/splunk-alert-trigger/index.md) |
+
+For a tool without a trigger, have it send its alerts to a [Webhook trigger](../05.workflow-components/07.triggers/03.webhook-trigger/index.md). [Trigger a flow on a Prometheus alert](../15.how-to-guides/prometheus-alert-trigger/index.md) shows this with Alertmanager.
+
+### Notify: page on-call
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [PagerDuty](/plugins/plugin-pagerduty) | Send any Events API v2 event, such as a trigger, acknowledge, or resolve, or a summary of an execution |
+| [Opsgenie](/plugins/plugin-opsgenie) | Create an alert, or send a summary of an execution |
+| [Squadcast](/plugins/plugin-squadcast) | Send an alert to an incoming webhook, or send a summary of an execution |
+| [Zenduty](/plugins/plugin-zenduty) | Send an alert, or send a summary of an execution |
+| [Twilio](/plugins/plugin-twilio) | Send an SMS or MMS, or send a summary of an execution |
+
+For chat notifications, see [Configure alerts](../15.how-to-guides/alerting/index.md), which uses Slack.
+
+### Track: open and update tickets
+
+| Plugin | What a flow can do |
+| --- | --- |
+| [ServiceNow](/plugins/plugin-servicenow) | Create incidents and changes, move a change through its states, wait for a change approval, create or update configuration items, and read or write any table |
+| [Jira](/plugins/plugin-jira) | Create issues, update their fields, and add comments |
+| [Zendesk](/plugins/plugin-zendesk) | Create tickets |
+| [Linear](/plugins/plugin-linear) | Create issues |
+
+In the Enterprise Edition, a [Case](../07.enterprise/02.governance/cases/index.md) can link to the ticket, so the incident in Kestra and the ticket in your ticketing system point to each other. To start a flow from ServiceNow instead, see [Trigger Kestra flows from ServiceNow](../15.how-to-guides/servicenow-trigger/index.md).
+
+### Kestra features for incidents
+
+| Feature | Use it to |
+| --- | --- |
+| [Cases](../07.enterprise/02.governance/cases/index.md) (EE) | Track an incident, with its executions, assets, SLA timers, assignees, and an external ticket. `CreateCase` attaches repeated alerts to the open Case instead of opening new ones. |
+| [SLA](../05.workflow-components/18.sla/index.md) | Fail or label an execution that runs too long. |
+| [Flow trigger](../05.workflow-components/07.triggers/02.flow-trigger/index.md) | Start a responder flow when another flow fails. |
+| [Approvals](../05.workflow-components/23.approvals/index.md) | Wait for a person before a disruptive remediation step. |
+| [Asset locks](../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#lock-an-asset) (EE) | Stop the tasks that write affected tables or resources while an incident is open. Tasks stop only when they set `assetFailureBehavior: FAIL`. |
+| [Checks](../05.workflow-components/07.checks/index.md) | Block an execution before it starts when its inputs are wrong. |
+| [Apps](../07.enterprise/04.scalability/apps/index.md) (EE) | Give responders who don't use Kestra a form to start a containment flow. See [Start containment from an App](./03.blast-radius-with-assets/index.md#start-containment-from-an-app). |
+| [Log shipper](../07.enterprise/02.governance/logshipper/index.md) (EE) | Send Kestra's own logs to your observability platform. |
+
+## How the guides fit together
+
+The guides below follow an incident from detection to prevention:
+
+1. **Detect and respond.** A Prometheus alert starts a flow that opens one Case for the outage and runs the runbook once. See [Respond to a Prometheus alert](./01.respond-to-prometheus-alerts/index.md).
+2. **Page on failures.** When a flow fails or misses its SLA, a responder flow opens a Case and pages on-call once. See [Open a Case and page on-call when a flow fails](./02.page-on-flow-failures/index.md).
+3. **Measure the blast radius.** From the asset at the center of the incident, a flow finds every downstream asset, locks them, and lists their owners and the flows that read them. See [Find and contain the blast radius with Assets](./03.blast-radius-with-assets/index.md).
+4. **Fail early.** Checks, assertions, and asset failure behavior stop a bad run before it writes anything. See [Fail early to prevent incidents](./04.fail-early/index.md).
+
+To watch Kestra itself, see [Configure monitoring with Grafana and Prometheus](../15.how-to-guides/monitoring/index.md) and [Monitoring](../10.administrator-guide/03.monitoring/index.md) in the administrator guide.
+
+## Guides
+
+<ChildCard />

@@ -96,7 +96,7 @@ We assessed each Amazon MWAA alternative based on a set of criteria critical for
 
 Kestra is an open-source orchestration platform that uses a declarative YAML interface to define and manage workflows. This approach separates the orchestration logic from the business logic, making workflows easier to version, audit, and manage through GitOps practices.
 
-Unlike Airflow's Python-centric model, Kestra is language-agnostic by design, with native support for Python, Bash, SQL, R, and containerized tasks via Docker. It functions as a universal control plane, capable of unifying [data pipelines](https://kestra.io/data), [infrastructure automation](https://kestra.io/infra-automation), and [AI workflows](https://kestra.io/ai-automation) on a single platform. Its event-driven architecture and real-time capabilities make it a strong fit for modern, responsive data systems. For a deeper look into its philosophy, see [Why Kestra](https://kestra.io/docs/why-kestra).
+Unlike Airflow's Python-centric model, Kestra is language-agnostic by design, with native support for Python, Bash, SQL, R, and containerized tasks via Docker. It functions as a universal control plane, capable of unifying [data pipelines](https://kestra.io/data), [infrastructure automation](https://kestra.io/infra-automation), and [AI workflows](https://kestra.io/ai-automation) on a single platform. Its event-driven architecture and real-time capabilities make it a strong fit for modern, responsive data systems. For a deeper look into its philosophy, see [Why Kestra](https://kestra.io/overview).
 
 **Best for:** Teams seeking a universal, auditable, and scalable orchestration platform that unifies workflows across domains and tech stacks.
 

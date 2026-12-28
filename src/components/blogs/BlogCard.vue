@@ -7,13 +7,13 @@
                     :alt="blog.title"
                     width="1600"
                     height="900"
-                    :loading="eager ? 'eager' : 'lazy'"
+                    loading="lazy"
                     decoding="async"
                 />
             </div>
             <div class="content">
                 <small class="meta">
-                    {{ blog.category }} • {{ formatDate(blog.date) }} • {{ authorName }}
+                    {{ meta }}
                 </small>
                 <h6 class="title">{{ blog.title }}</h6>
             </div>
@@ -24,12 +24,9 @@
 <script setup lang="ts">
     import { computed } from 'vue'
 
-    // `eager` opts the card out of lazy loading: set it on the first card of a
-    // grid so the one image that is always above the fold is not deferred.
     const props = defineProps<{
         blog: any
         target?: string
-        eager?: boolean
     }>()
 
     const authorName = computed(() => {
@@ -44,6 +41,12 @@
             year: "numeric",
         }).format(new Date(date)).replace(",", "")
     }
+
+    const meta = computed(() =>
+        [props.blog.category, formatDate(props.blog.date), authorName.value]
+            .filter(Boolean)
+            .join(" • "),
+    )
 </script>
 
 <style lang="scss" scoped>

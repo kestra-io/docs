@@ -85,7 +85,7 @@ tasks:
 
 ### 2. Apache Airflow: The mature data orchestrator
 
-Apache Airflow is the most established open-source data orchestrator, known for its vast ecosystem of community-contributed operators and its "workflows-as-code" paradigm using Python. For years, it has been the default choice for scheduling and running complex batch [data pipelines](/docs/use-cases/data-pipelines).
+Apache Airflow is the most established open-source data orchestrator, known for its vast ecosystem of community-contributed operators and its "workflows-as-code" paradigm using Python. For years, it has been the default choice for scheduling and running complex batch [data pipelines](/data).
 
 Airflow's strength lies in its maturity and the deep familiarity many data engineers have with its concepts, such as DAGs (Directed Acyclic Graphs). However, its Python-centric nature can be a limitation for polyglot teams, as even simple shell or SQL tasks must be wrapped in Python operators. Furthermore, managing an Airflow deployment at scale can be operationally complex, requiring careful configuration of schedulers, workers, and a metadata database. Is Airflow a good alternative? Yes, for teams deeply invested in the Python data ecosystem who are prepared for the operational responsibilities.
 
