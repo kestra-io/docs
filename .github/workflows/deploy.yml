@@ -156,6 +156,11 @@ jobs:
           npm run build
           node scripts/check-dist-asset-links.mjs dist
 
+      # Cloudflare converts these pages to Markdown for AI agents after the deploy, so
+      # content lost in that conversion is invisible in a browser.
+      - name: Check built pages as Markdown
+        run: node scripts/check-dist-markdown.mjs dist
+
       - name: Deploy Worker
         id: prod-deploy
         if: ${{ startsWith(github.repository, 'kestra-io/') && github.ref == 'refs/heads/main' }}
