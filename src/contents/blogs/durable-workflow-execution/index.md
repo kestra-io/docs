@@ -93,7 +93,7 @@ Tools like Temporal or Restate resume a workflow by replaying it: they run the w
 
 Kestra replays nothing. The Executor loads the persisted state of the execution and decides the next task. The flow is declarative YAML, so the engine guarantees the deterministic execution of the workflow, and nobody can break it with their code.
 
-| | Replay (Temporal, Restate) | Kestra |
+| | Replay (Temporal, Restate) | Persisted state (Kestra) |
 |---|---|---|
 | What is stored | Event history or journal: one entry per completed step | The execution, with the state and outputs of each task run |
 | Resume | Re-run the workflow code from the start, return recorded results for completed steps | Load the execution, compute the next task from the flow |
