@@ -16,10 +16,10 @@ Kestra 2.0 rejects queue messages larger than 1 MiB by default, so a task that r
 
 | | 1.3 | 2.0 |
 |---|---|---|
-| Configuration key | `kestra.jdbc.queues.message-protection` | `kestra.queue.message-protection` |
+| Configuration key | `kestra.jdbc.queues.message-protection` (EE Kafka: `kestra.kafka.message-protection`) | `kestra.queue.message-protection` |
 | Enabled by default | No | Yes |
 | Limit | 10 MiB, applied only when enabled | 1 MiB (`1048576` bytes) |
-| Queue backends | JDBC | All |
+| Queue backends | JDBC, and Kafka in EE | All |
 
 A task's outputs travel in its result message. When that message exceeds the limit, the task fails with:
 
@@ -37,7 +37,7 @@ You are affected if a task returns more than about 1 MiB in its outputs, for exa
 
 Flows that ran on 1.3 with the default configuration can fail on 2.0 without any change to the flow.
 
-If you set `kestra.jdbc.queues.message-protection` on 1.3, Kestra 2.0 ignores it. Move the values to `kestra.queue.message-protection`.
+If you set `kestra.jdbc.queues.message-protection` or `kestra.kafka.message-protection` on 1.3, Kestra 2.0 ignores it. Move the values to `kestra.queue.message-protection`.
 
 ## How to migrate
 

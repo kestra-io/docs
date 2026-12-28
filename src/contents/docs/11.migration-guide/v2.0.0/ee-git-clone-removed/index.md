@@ -10,14 +10,14 @@ description: io.kestra.plugin.ee.git.Clone is removed in Kestra EE 2.0. Flows th
 
 `io.kestra.plugin.ee.git.Clone` is removed in Kestra EE 2.0. Any flow that references it returns `422 Invalid type: io.kestra.plugin.ee.git.Clone` on save and cannot be deployed.
 
-The replacement is the OSS `io.kestra.plugin.git.Clone`. Every property (`url`, `branch`, `depth`, `directory`, `cloneSubmodules`, `auth`, `username`, `password`, `privateKey`, `gitConfig`, `knownHosts`, `strictHostKeyChecking`) maps directly — no renaming needed.
+The replacement is the OSS `io.kestra.plugin.git.Clone`. Every property (`url`, `branch`, `depth`, `directory`, `cloneSubmodules`, `username`, `password`, `privateKey`, `passphrase`, `gitConfig`, `knownHosts`, `strictHostKeyChecking`) maps directly — no renaming needed.
 
 ## What changed
 
 | | Before (EE 1.3) | After (EE 2.0) |
 |---|---|---|
 | Task type | `io.kestra.plugin.ee.git.Clone` | `io.kestra.plugin.git.Clone` |
-| `strictHostKeyChecking` default | `true` | `false` |
+| `strictHostKeyChecking` default | `true` (plugin-ee-git 1.7.0 and later) | `false` (property available from plugin-git 4.0.1) |
 | SSH host-key check behavior | Host keys verified by default | Host keys **not** verified by default |
 
 ## HTTPS and token-based flows
@@ -79,7 +79,7 @@ Omitting `strictHostKeyChecking: true` on an SSH clone that used `ee.git.Clone` 
 
 ## `pluginDefaults` entries
 
-A flow-level `pluginDefaults` entry for `io.kestra.plugin.ee.git.Clone` needs its type renamed to `io.kestra.plugin.git.Clone`. Do not add `strictHostKeyChecking` directly under the `pluginDefaults` entry — it is not valid there. Set it on individual tasks that use `privateKey`.
+Flow-level `pluginDefaults` is removed in 2.0, so a `pluginDefaults` entry for `io.kestra.plugin.ee.git.Clone` must be migrated like any other `pluginDefaults` block: to a Policy, or by inlining the values on each task. See [pluginDefaults removed](../plugin-defaults-removed/index.md). Use `io.kestra.plugin.git.Clone` as the target type. Renaming the type alone leaves a block that still fails to parse.
 
 **Before:**
 
@@ -105,11 +105,11 @@ pluginDefaults:
 
 - Renames `io.kestra.plugin.ee.git.Clone` to `io.kestra.plugin.git.Clone`.
 - Pins `strictHostKeyChecking: true` on tasks that set `privateKey`, when the property is not already set explicitly.
-- Renames `pluginDefaults` entries for the type without adding `strictHostKeyChecking`.
+- Renames the type in `pluginDefaults` entries, so the Policy you write for the block targets the right type. It does not convert the block.
 - Leaves the value unchanged if `strictHostKeyChecking` is already set on a task.
 
 This migration is skipped under `--stay-v1-compatible` because `io.kestra.plugin.ee.git.Clone` still exists on EE 1.3 and the OSS `git.Clone` on that version does not have the `strictHostKeyChecking` property.
 
 ## Background
 
-The EE Clone was an internal duplicate of the OSS `git.Clone`, marked `@Plugin(internal = true)`. It was deleted in plugin-ee-git 2.2.1 (shipped with EE 2.0.4 as plugin-ee-git 2.3.1) when the EE plugin moved to the shared `plugin-git-lib`. Because it was internal, it was never listed in the plugin reference — but EE 1.3 accepted it, so flows that used it deployed without issue on 1.3 and fail immediately on 2.0.
+The EE Clone was an internal duplicate of the OSS `git.Clone`, marked `@Plugin(internal = true)`. It was deleted in plugin-ee-git 2.2.1, so 2.0 instances running plugin-ee-git 2.2.1 or later reject it. It was deleted when the EE plugin moved to the shared `plugin-git-lib`. Because it was internal, it was never listed in the plugin reference — but EE 1.3 accepted it, so flows that used it deployed without issue on 1.3 and fail immediately on 2.0.
