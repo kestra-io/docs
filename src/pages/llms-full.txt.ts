@@ -5,6 +5,8 @@ import { loadLatestDocComponents } from "~/utils/latestDocComponents"
 import { docSourceFile, latestDocLinkResolver } from "~/utils/latestDocLinks"
 import { resolveDocsPagePath, resolvePageUrl } from "~/utils/markdown-actions"
 
+export const prerender = true
+
 export const GET: APIRoute = async () => {
     const docs = await getCollection("docs")
 

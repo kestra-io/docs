@@ -65,7 +65,7 @@ Ask these questions about the units you want to separate:
 2. **Must they never touch each other, even by mistake, and will an auditor ask for proof?** Use a tenant. Its isolation is on by default, with no setting to forget.
 3. **Does each unit need its own administrators and audit log, or is it an end customer?** Use a tenant. Administration can't be delegated per namespace. Give each end customer its own tenant.
 
-To separate development from production, a separate instance is safer than a tenant, because an outage of the instance stops every tenant on it. See [Manage environments](../3.manage-environments/index.md).
+To separate development from production, a separate instance is safer than a tenant, because an outage of the instance stops every tenant on it. See [Choose a development environment](../3.develop-with-kestra/index.md#choose-a-development-environment).
 
 ## Summary of when to use tenants vs. namespaces
 

@@ -34,6 +34,16 @@ Start the Webserver or standalone server with `--no-controller` when you run the
 
 The Worker Controller listens on gRPC port `50051` by default, set with `kestra.controller.port`. Workers must be able to reach this port, so open it to wherever your Workers run, even when the Worker Controller is embedded in the Webserver. The [Helm migration guide](../../../11.migration-guide/v2.0.0/helm-grpc-worker-controller/index.md#port-50051-exposed-by-default) covers this for Kubernetes.
 
+The Worker Controller of a standalone server (`kestra server standalone` or `kestra server local`) listens only on the loopback address, because the server's embedded Worker connects through `localhost`. The Worker Controller of the Webserver and of `kestra server controller` listens on all network interfaces. To change the address, set `kestra.controller.bind-address`. For example, set it to `0.0.0.0` on a standalone server that Workers on other hosts connect to, or whose embedded Worker uses `DNS` or `STORAGE` discovery:
+
+```yaml
+kestra:
+  controller:
+    bind-address: 0.0.0.0
+```
+
+When the Worker Controller listens on an address other than loopback without client authentication, it logs a warning at startup. To require authentication, see [Securing the connection](#securing-the-connection).
+
 The Worker Controller exposes the standard gRPC health service under the name `kestra.controller`. When it shuts down, it reports `NOT_SERVING` first, so load balancers stop sending it new connections.
 
 ## How Workers connect
@@ -135,7 +145,7 @@ Enterprise Edition replaces shared Basic credentials with [worker authentication
 
 ### Scaling and availability
 
-You can run several Worker Controllers for availability. Each Worker's job stream is held by one Worker Controller, and stream recycling rebalances Workers across them over time. Use `DNS` or `STORAGE` discovery so Workers find new Worker Controllers without a configuration change.
+You can run several Worker Controllers for availability. Each Worker's job stream is held by one Worker Controller, and stream recycling moves streams between Worker Controllers over time. Streams aren't spread evenly: at any moment, one Worker Controller can hold more streams than another. Use `DNS` or `STORAGE` discovery so Workers find new Worker Controllers without a configuration change.
 
 See [high availability](../../../10.administrator-guide/high-availability/index.md#scaling-components) for deployment patterns.
 
@@ -144,9 +154,12 @@ See [high availability](../../../10.administrator-guide/high-availability/index.
 | Property | Default | Purpose |
 |---|---|---|
 | `kestra.controller.port` | `50051` | gRPC port that Workers connect to. |
+| `kestra.controller.bind-address` | Loopback on a standalone server, all interfaces otherwise | Address the gRPC server listens on. |
 | `kestra.controller.max-connection-age` | `PT1H` | How long a Worker's stream stays open before the Worker reconnects. `PT0S` disables recycling. |
 | `kestra.controller.max-connection-age-grace` | `PT30S` | Time given to calls in progress when a stream is recycled or the Worker Controller shuts down. |
 | `kestra.controller.advertise.enabled` | `false` | Register this Worker Controller in internal storage for `STORAGE` discovery. |
+| `kestra.controller.advertise.host` | Local host name | Address registered for `STORAGE` discovery. Set it to an address Workers can reach. |
+| `kestra.controller.advertise.heartbeat-interval` | `5m` | How often the Worker Controller renews its registration. A registration expires after three intervals without renewal. |
 | `kestra.grpc.max-inbound-message-size` | `10485760` | Largest message, in bytes, a Worker or Worker Controller accepts. Set the same value on both. |
 | `kestra.grpc.basic-auth.enabled` | `false` | Require shared Basic credentials on every gRPC call (open-source edition). |
 
@@ -164,5 +177,7 @@ See the [Worker Controller metrics](../../../10.administrator-guide/prometheus-m
 A steadily growing count of re-queued jobs, with paused subscriptions, means the Workers serving that queue are at capacity. Add Workers, or raise their thread count.
 
 A rising `controller.job.resubmitted.total` means jobs were sent on Worker streams that stopped delivering. Check the load balancers and proxies between your Workers and Worker Controllers. See [Jobs that never reach a Worker](#jobs-that-never-reach-a-worker).
+
+If Workers on other hosts fail with `Connection refused` on port `50051` while the server logs `Controller binding the gRPC server to localhost:50051`, the Worker Controller of a standalone server listens only on loopback. Set `kestra.controller.bind-address` on the server, as described in [Where it runs](#where-it-runs). In Docker, connections to `localhost:50051` from the host can still succeed through the published port, which hides the problem.
 
 If a queue record blocks the Worker Controller, start it with `--ignore-queue-records` to skip that record while you investigate. See the [kill switch CLI flags](../../../07.enterprise/05.instance/kill-switch/index.md#cli-compatibility).
