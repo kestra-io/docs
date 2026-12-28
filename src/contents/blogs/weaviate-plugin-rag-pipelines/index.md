@@ -10,7 +10,9 @@ author:
 image: ./main.webp
 ---
 
-The Weaviate team rewrote the [Weaviate plugin](/plugins/plugin-weaviate) for Kestra on their Java client v6. [Plugin 2.1.0](https://github.com/kestra-io/plugin-weaviate/releases/tag/v2.1.0) replaces raw GraphQL queries with typed searches, moves queries and batch inserts to gRPC, and adds server-side batching, vector quantization, and multi-tenancy.
+The Weaviate team rewrote the [Weaviate plugin](/plugins/plugin-weaviate) for Kestra on their Java client v6. [Plugin 2.1.0](https://github.com/kestra-io/plugin-weaviate/releases/tag/v2.1.0) replaces raw GraphQL queries with typed searches, moves queries and batch inserts to gRPC, and adds server-side batching, vector quantization, and multi-tenancy. Weaviate deprecated GraphQL in favor of its native client libraries and APIs, which perform better, so the plugin dropped it too.
+
+[Plugin 2.3.0](https://github.com/kestra-io/plugin-weaviate/releases/tag/v2.3.0) adds nine search options to `Query` and two tasks, `Update` and `ReferenceCreate`.
 
 ## What the Weaviate team changed
 
@@ -19,6 +21,8 @@ The rewrite landed in two pull requests, [#144](https://github.com/kestra-io/plu
 - `Query` takes a `searchType` (`FETCH_OBJECTS`, `BM25`, `HYBRID`, `NEAR_TEXT`, or `NEAR_VECTOR`) with `query`, `vector`, `filters`, and `returnProperties`, instead of a GraphQL string. Queries and batch inserts go over gRPC.
 - `BatchCreate` has five batching modes, including server-side batching, and returns `insertedCount`, `failedCount`, and the `errors` for rejected objects.
 - `SchemaCreate` adds vector quantization, multi-tenancy, per-property index options, and collections defined in Weaviate's own JSON.
+
+A third pull request, [#154](https://github.com/kestra-io/plugin-weaviate/pull/154), shipped in 2.3.0. See [Search options added in 2.3.0](#search-options-added-in-230).
 
 The [plugin docs](/plugins/plugin-weaviate) include a full example flow that uses every task and option.
 
@@ -329,6 +333,53 @@ Two limits to know about:
 - Quantization is set when the collection is created. To change it, create a new collection and reload, which the flow above makes a matter of changing one input.
 - The plugin doesn't expose `rescoreLimit` or PQ's encoder settings, because the v6 Java client sends them in a form the server ignores. To set them, define the collection in JSON with `definition`, as `docs_ingest` does with `"rq": { "rescoreLimit": 200 }`.
 
+## Search options added in 2.3.0
+
+The `docs_ask` flow above ranks chunks by relevance alone. Plugin 2.3.0 gives `Query` nine more ways to decide what comes back:
+
+| Option | What it does |
+|---|---|
+| `boost` | Favors results by date, number, property value, or filter |
+| `diversity` | Leaves out near-duplicates |
+| `searchType: NEAR_OBJECT` | Finds objects similar to an existing one |
+| `rerank` | Reorders vector search results with the collection's reranker |
+| `fusionType` | Chooses how `HYBRID` combines its scores |
+| `autolimit` | Leaves out weak matches |
+| `sort` | Orders `FETCH_OBJECTS` results |
+| `fetchAll` | Returns the whole collection, past the server's result limit |
+| `returnReferences` | Returns linked objects with each result |
+
+This query returns the articles closest to a given one and ranks those published near January 2024 higher:
+
+```yaml
+- id: similar_and_recent
+  type: io.kestra.plugin.weaviate.Query
+  url: "{{ vars.weaviate_url }}"
+  className: Articles
+  searchType: NEAR_OBJECT
+  objectId: "{{ inputs.article_id }}"
+  boost:
+    weight: 1
+    conditions:
+      - type: TIME_DECAY
+        property: publishedAt
+        origin: "2024-01-01T00:00:00Z"
+        scale: 30d
+  fetchType: FETCH
+```
+
+In the pull request's test, a 2020 article ranked first without `boost`, and a 2024 article ranked first with it.
+
+`Update` changes some properties of an object and keeps the others. `ReferenceCreate` links an object to others, and `returnReferences` returns those links in a query.
+
+Limits:
+
+- `boost` needs Weaviate 1.38. `diversity` needs 1.37, or 1.38 with `HYBRID`. Older servers ignore both instead of failing.
+- `fetchAll` can't be combined with filters.
+- `rerank` only works with the `NEAR_*` searches for now.
+- `NEAR_OBJECT` doesn't work on collections with several named vectors.
+- `ReferenceCreate` adds references one at a time. If it fails partway, a retry can duplicate the links already added.
+
 ## Upgrading from the GraphQL plugin
 
 If your flows use an earlier version of the plugin:
@@ -346,4 +397,8 @@ The [plugin docs](/plugins/plugin-weaviate) list every change.
 
 You need a Weaviate server, 1.32 or later. [Weaviate Cloud](https://weaviate.io/deployment/serverless) has a free sandbox: set `url` to your cluster URL and `apiKey` to a secret, and the plugin finds the gRPC endpoint by itself. To run Weaviate locally instead, use its Docker image or a release binary, and add Ollama for embeddings.
 
-Then start with the Weaviate [blueprints](/blueprints?q=weaviate), or with the example flow in the [plugin docs](/plugins/plugin-weaviate), which uses every task and option. Thanks to Duda Nogueira and the Weaviate team, who wrote this release.
+Then start with the Weaviate [blueprints](/blueprints?q=weaviate), or with the example flow in the [plugin docs](/plugins/plugin-weaviate), which uses every task and option.
+
+To start from flows that already run, use the [Kestra recipe](https://github.com/weaviate/recipes/tree/main/integrations/data-platforms/kestra) in Weaviate's recipes repository. `docker compose up` starts Weaviate, an embedding model, and Kestra, with no API keys. Its catalog sync follows the same pattern as `docs_ingest`: each product's ID comes from its URL, so a rerun updates the product instead of duplicating it, and products that left the catalog are deleted. Other flows compare keyword, vector, and hybrid search on one query, and build a video recommender.
+
+Thanks to Duda Nogueira, who wrote these releases and the recipe, and to the Weaviate team.
