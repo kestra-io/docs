@@ -19,14 +19,25 @@ export const componentMap = {
 
 export default function () {
     return function (tree, file) {
-        visit(tree, function (node) {
+        visit(tree, function (node, index, parent) {
             if (
                 node.type == "containerDirective" ||
                 node.type == "leafDirective" ||
                 node.type === "textDirective"
             ) {
                 const name = node.name.toLowerCase()
-                if (!(name in componentMap)) return
+                if (!(name in componentMap)) {
+                    // Prose such as `09:00` or `localhost:8080` parses as an
+                    // inline directive and renders as an empty div.
+                    if (node.type === "textDirective") {
+                        const { start, end } = node.position
+                        parent.children[index] = {
+                            type: "text",
+                            value: String(file).slice(start.offset, end.offset),
+                        }
+                    }
+                    return
+                }
                 const data = node.data || (node.data = {})
                 const attributes = node.attributes || {}
 

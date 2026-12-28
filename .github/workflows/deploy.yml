@@ -96,10 +96,12 @@ jobs:
           # A matched directory is archived whole, so the passthrough image cache is
           # removed by the last step below rather than excluded by pattern.
           path: node_modules/.astro
-          key: astro-build-${{ env.BUILD_VARIANT }}-${{ github.ref_name }}-${{ github.sha }}
+          # Astro keys rendered Markdown on its source alone, so a change to our
+          # plugins would never reach a page whose text has not changed.
+          key: astro-build-${{ env.BUILD_VARIANT }}-${{ github.ref_name }}-${{ hashFiles('src/markdown/**') }}-${{ github.sha }}
           # Only the same ref and variant: main builds production, PR builds
           # preview, so a cross-ref fallback would never match anything.
-          restore-keys: astro-build-${{ env.BUILD_VARIANT }}-${{ github.ref_name }}-
+          restore-keys: astro-build-${{ env.BUILD_VARIANT }}-${{ github.ref_name }}-${{ hashFiles('src/markdown/**') }}-
 
       # A restored content store can reference files that a merge to main since
       # renamed or renumbered (e.g. ImageNotFound for a moved image), failing the
@@ -206,8 +208,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           KEY_PREFIX: astro-build-${{ env.BUILD_VARIANT }}-${{ github.ref_name }}-
+          SAVED_KEY: ${{ steps.astro-cache.outputs.cache-primary-key }}
         run: |
           ids=$(gh cache list --repo "$GITHUB_REPOSITORY" --key "$KEY_PREFIX" --limit 100 --json id,key \
-            --jq ".[] | select(.key != \"$KEY_PREFIX$GITHUB_SHA\") | .id")
+            --jq ".[] | select(.key != \"$SAVED_KEY\") | .id")
           printf '%s\n' $ids | xargs -r -n1 gh cache delete --repo "$GITHUB_REPOSITORY"
           echo "deleted $(printf '%s\n' $ids | grep -c .) superseded entries under $KEY_PREFIX"
