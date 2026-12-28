@@ -68,6 +68,10 @@ tasks:
     directory: opentofu/web-pool
     namespaceFiles:
       enabled: true
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
     variables:
       name: "{{ render(vars.pool) }}"
       ssh_public_key: "{{ secret('WEB_POOL_SSH_PUBLIC_KEY') }}"
@@ -86,14 +90,15 @@ triggers:
     namespace: platform.catalog
 ```
 
-<!-- TODO(runtime test): the whole flow; `???` falling through from trigger.asset.id to the system.assetId label on an action run; destroy with the default `servers` variable; whether the destroy run keeps or overwrites displayName, owner, and ttl when deployment sets only id. -->
+<!-- TODO(runtime test): the Deploy task (the deployment lookup, `{{ trigger.asset.id ??? labels.system.assetId }}`, is live-verified 2026-12-28 for both an action run and a TtlTrigger run); destroy with the default `servers` variable; whether the destroy run keeps or overwrites displayName, owner, and ttl when deployment sets only id. -->
 
 How it works:
 
 - **`variables.pool`** reads the deployment from the trigger when the lease expired, and from the execution's `system.assetId` label when someone runs the **Destroy** action from the deployment's page.
 - **`destroy: true`** plans the removal of every resource that the deployment manages, whatever the code describes. OpenTofu still needs a value for each variable without a default, so the flow sets `name` and `ssh_public_key`. A destroy doesn't reuse the variables of the last apply.
+- **`taskRunner`** mounts the Docker socket, as in the provisioning flow.
 - **`title`**, **`assignment`**, and **`timeout`** describe the review. By default, the destroy waits for a review like any other plan.
-- **The `TtlTrigger`** with `on: EXPIRED` starts the flow once for each deployment of `platform.catalog` whose lease has passed. `TtlTrigger` targets deployments unless you set `assetType`.
+- **The `TtlTrigger`** with `on: EXPIRED` starts the flow once for each deployment of `platform.catalog` whose lease has passed, including deployments that other catalog entries created. To limit it, set `assetId` for one deployment, or `metadataQuery` to match the metadata of the deployments to destroy. `TtlTrigger` targets deployments unless you set `assetType`.
 
 You can also attach the flow from the deployment's page: in the **TTL & Lease** card, the **On expired** flow runs when the lease ends. See [Deployments, leases, and day-2 actions](../../03.deployments/index.md).
 

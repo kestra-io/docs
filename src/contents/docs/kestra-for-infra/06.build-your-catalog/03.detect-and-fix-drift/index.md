@@ -49,6 +49,10 @@ tasks:
     directory: opentofu/web-pool
     namespaceFiles:
       enabled: true
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
     variables:
       ssh_public_key: "{{ secret('WEB_POOL_SSH_PUBLIC_KEY') }}"
     title: "Drift found on {{ render(vars.pool) }}"
@@ -74,6 +78,7 @@ How it works:
 
 - **`mode: DRIFT_CHECK`** plans against what the last apply recorded, instead of applying a change of the code. A drift check of a deployment that was never applied fails.
 - **`variables`** sets only `ssh_public_key`. `Deploy` reuses the `name` and `servers` that the last apply recorded. It doesn't reuse a variable recorded from a secret, since the deployment stores it masked, so set those on the task again.
+- **`taskRunner`** mounts the Docker socket, as in the provisioning flow.
 - **`deployment.id`** names the deployment to check. Run from the deployment's page, the execution carries the deployment in its `system.assetId` label. Run by the schedule, it takes the `pool` input.
 - **`title`**, **`assignment`**, and **`timeout`** describe the review, as in the provisioning flow.
 - **The `Schedule` trigger** checks `orders-web` every morning at 6:00, Paris time.

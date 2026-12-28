@@ -313,4 +313,4 @@ The App needs a layout for each stage the execution goes through:
 
 <!-- Approvals list sort and disabled Review (kestra-ee#12786, PR #13123) live-verified 2026-12-14 on EE develop (:8092, image 2026-12-08), tenant docs-infra: Deadline header sorted by default; an approval assigned to another user showed Review disabled with "Only <user> can review this approval."; reviewable/by-ids returned the refusal as shown (assignee masked). Reasons NO_REVIEW_PERMISSION and UNAVAILABLE from CasesController and en.json. -->
 
-<!-- case.deduplicationKey drafted 2026-12-14 from kestra#23625 3f25d3b (Approval.CaseConfig) and kestra-ee#13383 35b2c74 (ApprovalCaseDeduplication, EEApprovalRequestHandler: case.id wins, reassign on takeover); scope rechecked 2026-12-28 on kestra-ee develop ApprovalCaseDeduplication (same tenant/namespace/flow/key, correlation id excludes own execution tree). TODO(runtime test). -->
+<!-- TODO(runtime test): case.deduplicationKey takeover replacing the title, description, and assignees (same-flow scope, kill, and EXECUTION_UNLINKED live-verified 2026-12-28). -->

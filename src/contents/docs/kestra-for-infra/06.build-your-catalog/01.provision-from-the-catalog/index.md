@@ -36,7 +36,7 @@ The later guides in [Build your catalog](../index.mdx) configure the servers wit
 - An [Infrastructure tenant](../../index.mdx), with the `platform.catalog` namespace. The `Deploy` task loads only with a license that includes Infrastructure tenants.
 - An [encryption key](../../../configuration/05.security-and-secrets/index.md#encryption) (`kestra.encryption.secret-key`). Kestra keeps the OpenTofu state and the saved plan encrypted with it.
 - Workers that can run Docker containers. `Deploy` runs the `ghcr.io/opentofu/opentofu` image with the [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md) by default.
-- For the local example only: a Docker host that the OpenTofu container can reach through the Docker socket, so the [Docker provider](https://search.opentofu.org/provider/kreuzwerker/docker/latest) can create containers that stand in for servers. Mounting the socket requires `volumeEnabled: true` on the Docker task runner. See [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md).
+- For the local example only: Docker task runner volumes enabled, so the flows in these guides can mount the Docker socket into the OpenTofu container and the [Docker provider](https://search.opentofu.org/provider/kreuzwerker/docker/latest) can create containers that stand in for servers. Set `volume-enabled: true` in the plugin configuration of `io.kestra.plugin.scripts.runner.docker.Docker`. See [Bind mount](../../../16.scripts/bind-mount/index.md).
 - A [secret](../../../06.concepts/04.secret/index.md) `WEB_POOL_SSH_PUBLIC_KEY` in `platform.catalog`, with the public key that Ansible uses in the next guide.
 
 ## Store the OpenTofu configuration as a namespace file
@@ -136,6 +136,10 @@ tasks:
     directory: opentofu/web-pool
     namespaceFiles:
       enabled: true
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
     variables:
       name: "{{ inputs.name }}"
       servers: "{{ inputs.servers | number }}"
@@ -171,7 +175,7 @@ tasks:
 How it works:
 
 - **The inputs** become the request form. The `validator` keeps the name to characters that Docker and Kestra asset IDs accept.
-- **`directory`** and **`namespaceFiles`** point `Deploy` at the configuration. **`variables`** sets its variables, written to a variables file instead of the command line.
+- **`directory`** and **`namespaceFiles`** point `Deploy` at the configuration. **`taskRunner`** keeps the default Docker task runner and mounts the Docker socket, for the local example only. **`variables`** sets its variables, written to a variables file instead of the command line.
 - **`title`**, **`assignment`**, **`case`**, and **`timeout`** describe the review. `Deploy` is an [`Approval`](../../../05.workflow-components/23.approvals/index.md) task with a plan built in, so it takes the same properties: only members of the `platform` group can approve, and the request expires after two days.
 - **`deployment`** names the deployment and sets its owner and its lease. Its `actions` list the flows that the deployment's page offers: **Update configuration**, **Check for drift**, and **Destroy**. `deployment` also takes a `description`, and `emitResources: false` records only the deployment, without an asset for each resource.
 - **`resourceMappings`** gives each container a `host`, its address on the Docker network, so an Ansible `Configure` task can reach it. For the virtual machines of most clouds and hypervisors, `Deploy` records the `host` without a mapping.

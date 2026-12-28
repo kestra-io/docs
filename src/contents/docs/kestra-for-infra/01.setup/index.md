@@ -131,4 +131,3 @@ To hide the examples without deleting them, turn on **Hide examples** on the Cat
 
 <!-- Infrastructure-only licenses (kestra-ee#12855, PR #13216, develop b78f8de396) verified in source only: RBACService newTenantType/updatedTenantType, TenantController, TenantIdSelectorEEService, IamStartupService, TenantCreate.vue and their tests (TenantInfrastructureOnlyControllerTest and others). TODO(runtime test): needs a license with defaultTenants: false, which the Console doesn't issue yet. The prerequisite (type hidden without the license, 403) is kestra-ee#13303, backported to releases/v2.1.x. -->
 
-<!-- Governed tasks licence gate: @RequiresLicenseFeature("infrastructureTenants") on the deploy-lib bases (plugin-ee-deploy-lib#3 1ad5edd) and EEPluginRegistry handling plus startup warning (kestra-ee#13383 35b2c74). TODO(runtime test): the warning text on a license without the feature. -->

@@ -92,7 +92,7 @@ The details list the deployment's **Tools**, such as **OpenTofu**. A `Deploy` ta
 
 <!-- Tools (kestra-ee#13264, PRs #13583 + kestra#23625): read-only AssetTools in AssetInfoCards and AssetsTable on develop; system.tools written by plugin-ee-deploy-lib (Tool.name on the deployment at apply, [platform, tool] on resources) and only grows on the server (docs/adding-a-deploy-tool.md, assetTools.ts). The issue's + and x controls were dropped (issue comments). TODO(runtime test): not checked on a live deployment. -->
 
-<!-- TODO(screenshot): replace deployment-page-cards.png with a deployment recorded by Deploy, showing the Drift and Outputs cards. TODO(runtime test): card names and order (DeploymentOverview.vue on kestra-ee develop). -->
+<!-- TODO(screenshot): replace deployment-page-cards.png with a deployment recorded by Deploy, showing the Drift and Outputs cards. TODO(runtime test): the Outputs card (other cards and the Drift empty state live-verified 2026-12-28). -->
 
 ![A deployment's page showing its custom metadata, the TTL & Lease card with the expiry date and the On expiring and On expired buttons, the Actions card, and the Inventory card listing a table and a VM](./deployment-page-cards.png)
 
