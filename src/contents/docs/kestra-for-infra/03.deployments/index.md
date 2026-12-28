@@ -91,6 +91,10 @@ A deployment's page shows its details and metadata, and these cards:
 
 **Last operation**, **Drift**, **Destroy**, and **Outputs** appear only for a deployment that a `Deploy` task recorded with these operations.
 
+The details list the deployment's **Tools**, such as **OpenTofu**. A `Deploy` task adds its tool when it applies a change, not when it only plans one, so a denied plan leaves no tool behind. Each resource of the deployment lists its platform and the tool, for example **AWS** and **OpenTofu**. The list is read-only, and a tool stays listed once added: a deployment moved from Terraform to OpenTofu lists both.
+
+<!-- Tools (kestra-ee#13264, PRs #13583 + kestra#23625): read-only AssetTools in AssetInfoCards and AssetsTable on develop; system.tools written by plugin-ee-deploy-lib (Tool.name on the deployment at apply, [platform, tool] on resources) and only grows on the server (docs/adding-a-deploy-tool.md, assetTools.ts). The issue's + and x controls were dropped (issue comments). TODO(runtime test): not checked on a live deployment. -->
+
 <!-- TODO(screenshot): replace deployment-page-cards.png with a deployment recorded by Deploy, showing the Drift and Outputs cards. TODO(runtime test): card names and order (DeploymentOverview.vue on kestra-ee#13383 35b2c74). -->
 
 ![A deployment's page showing its custom metadata, the TTL & Lease card with the expiry date and the On expiring and On expired buttons, the Actions card, and the Inventory card listing a table and a VM](./deployment-page-cards.png)
