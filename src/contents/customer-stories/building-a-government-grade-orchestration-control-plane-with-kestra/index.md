@@ -40,7 +40,7 @@ companyName: Dataport
 intro: "Dataport runs IT for public administration in northern Germany, and its security data has to stay in its own data centers. Its security operations center replaced Palo Alto XSOAR with a platform it built itself: its own analyst tool on top of Kestra flows, on its own Kestra. The cloud platform team builds its infrastructure provisioning on the same orchestrator."
 deployment: Self-hosted · Kestra Enterprise
 useCase: Replacing Palo Alto XSOAR in the security operations center, and private-cloud provisioning, on self-hosted Kestra
-useCaseShort: Infrastructure & Security Operations
+useCaseShort: Infrastructure Orchestration
 cta: What could your teams automate if the orchestrator ran entirely inside your own data center?
 logoScale: 1.3
 ---

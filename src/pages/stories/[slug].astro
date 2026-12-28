@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro"
 import { getCollection, render, type CollectionEntry } from "astro:content"
-import { Image } from "astro:assets"
+import { getImage, Image } from "astro:assets"
 import Layout from "~/components/layout.astro"
 import PageShell from "~/components/home/PageShell.astro"
 import ClosingCta from "~/components/common/ClosingCta.astro"
@@ -79,6 +79,14 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
     })
     .filter((kpi) => kpi !== null)
 
+const socialImage = await getImage({
+    src: data.heroImage,
+    width: 1200,
+    height: 630,
+    fit: "cover",
+    format: "jpeg",
+})
+
 const jsonLinkedData = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -102,7 +110,7 @@ const jsonLinkedData = {
 <Layout
     title={story.metaTitle}
     description={story.metaDescription}
-    image={data.heroImage.src}
+    image={socialImage.src}
     breadcrumbTitle={data.companyName}
     headerClear
     headerOverDark

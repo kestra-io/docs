@@ -40,7 +40,7 @@ companyName: USCCA
 intro: USCCA's data team builds its own AI agents and ships pipelines and models to production through Claude and Snowflake Cortex Code. Kestra gates every release and is becoming the layer the team's AI agents work through.
 deployment: Cloud · Kestra Cloud
 useCase: AI-assisted engineering, gated machine learning releases and event-driven data pipelines
-useCaseShort: Data & AI Operations
+useCaseShort: Data Orchestration
 cta: What could your team ship if AI did the building and every release still passed its checks?
 ---
 
