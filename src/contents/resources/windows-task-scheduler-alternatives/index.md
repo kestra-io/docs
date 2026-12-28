@@ -33,7 +33,7 @@ While functional for basic tasks, the built-in scheduler presents several challe
 
 ### The hidden costs of unreliability and missed tasks
 
-One of the most common complaints about Windows Task Scheduler is its unreliability. Tasks can fail silently or not run at all, especially after a system reboot or if a user is not logged in. This unpredictability is unacceptable for business-critical processes. The lack of real logging and alerting means failures can go unnoticed for hours or days, leading to data inconsistencies, incomplete reports, and business disruptions. Troubleshooting these "ghost" failures consumes valuable engineering time that could be spent on higher-value work.
+One of the most common complaints about Windows Task Scheduler is its unreliability. Tasks can fail silently or not run at all, especially after a system reboot or if a user is not logged in. This unpredictability is unacceptable for business-critical processes. The lack of real logging and alerting means failures can go unnoticed for hours or days, leading to data inconsistencies, incomplete reports, and business disruptions. Troubleshooting these "ghost" failures consumes valuable engineering time that could be spent on higher-value work. Some of them come from the setup rather than the tool: the account, the exit code, or a mapped drive, as covered in [how to run a PowerShell script from Task Scheduler](/resources/infrastructure/powershell-task-scheduler).
 
 ### When built-in tools become a bottleneck for advanced automation
 

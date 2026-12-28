@@ -1,5 +1,6 @@
 ---
 import { getEntry } from "astro:content"
+import { getImage } from "astro:assets"
 import Layout from "~/components/layout.astro"
 import SchemaFAQ from "~/components/common/SchemaFAQ.astro"
 import PageShell from "~/components/home/PageShell.astro"
@@ -36,6 +37,10 @@ import {
 const post = await getEntry("resources", "awx-migration-guide")
 if (!post) throw new Error("resources/awx-migration-guide entry missing")
 const page = post.data
+const shareImage = page.image
+    ? await getImage({ src: page.image, format: "jpg", width: 1200 })
+    : null
+const shareImageUrl = `${Astro.url.origin}${shareImage?.src ?? "/og-image.png"}`
 
 const description = page.metaDescription ?? page.description
 const faqItems = page.faq ?? []
@@ -56,7 +61,7 @@ const jsonLinkedData = {
     "@type": "TechArticle",
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
     headline: page.title,
-    image: [`${Astro.url.origin}/og-image.png`],
+    image: [shareImageUrl],
     author: { "@id": "https://kestra.io/#organization" },
     ...(page.date ? { datePublished: page.date } : {}),
     ...(page.lastUpdated ? { dateModified: page.lastUpdated } : {}),
@@ -98,6 +103,7 @@ const howToData = {
 <Layout
     title={page.metaTitle ?? page.title}
     {description}
+    image={shareImage?.src}
     breadcrumbTitle={page.title}
     headerClear
     headerOverDark
