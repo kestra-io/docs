@@ -164,7 +164,9 @@ const jsonLinkedData = {
                                 alt={data.companyName}
                                 width={1200}
                                 height={675}
+                                sizes="(min-width: 992px) 50vw, 100vw"
                                 loading="eager"
+                                fetchpriority="high"
                             />
                         </div>
                         {kpis.length > 0 && (
