@@ -91,9 +91,7 @@ Then assign your user(s) to an existing group.
 
 ![scim-for-authentik-10](./authentik10.png)
 
-You can set a password for each authentik user to allow them to log in directly to Kestra with their username/email and password.
-
-![scim-for-authentik-11](./authentik11.png)
+Kestra ignores passwords sent through SCIM, so a password set in authentik doesn't let a user sign in to Kestra with a username and password. Provisioned users sign in through SSO.
 
 Once groups and users are created, they are visible in the Kestra UI under **IAM → Users** and **Groups**. Log in as the default admin user and attach the desired role to each group to set the necessary permissions.
 

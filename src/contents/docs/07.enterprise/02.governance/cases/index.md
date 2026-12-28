@@ -148,7 +148,9 @@ The task returns three outputs:
 
 ### Case templates in the task
 
-The task applies a case template the same way the Create Case modal does: the one referenced by `templateId`, or the tenant's default template when `templateId` is not set. Every property set on the task takes precedence over the template. The template's title pattern and description are rendered against the triggering execution, so the built-in default template gives a case titled `<execution id> failed for <flow id>` without any `title` on the task. Rendering requires the task's credentials to have the `VIEW` action on the `EXECUTION` permission for that execution's namespace; otherwise the pattern is stored as is. A template's ID is shown in the templates table under **Cases → Settings**. The case keeps a link to the template, so the template's resolution rules apply when the case is resolved.
+The task applies a case template the same way the Create Case modal does: the one referenced by `templateId`, or the tenant's default template when `templateId` is not set. Every property set on the task takes precedence over the template. The template's title pattern and description are rendered against the triggering execution, so the built-in default template gives a case titled `<execution id> failed for <flow id>` without any `title` on the task. A template's ID is shown in the templates table under **Cases → Settings**. The case keeps a link to the template, so the template's resolution rules apply when the case is resolved.
+
+Template patterns support a restricted set of expressions. The `flow`, `vars`, `globals`, `inputs`, `outputs`, and `execution` variables resolve, and `secret()` shows as `[secret: KEY]`. A pattern that calls any other function, such as `now()`, `kv()`, `read()`, or `env()`, is stored as written. Rendering also requires the task's credentials to have the `VIEW` action on the `EXECUTION` permission for that execution's namespace; otherwise the pattern is stored as written. A `title` or `caseDescription` set on the task is rendered by the flow and supports every expression.
 
 ```yaml
 errors:
@@ -395,7 +397,7 @@ The cursor is kept without expiration by default. Setting `stateTtl` expires it,
 
 ## Case templates
 
-Templates standardize how cases are created. A template can define a default severity, default assignees and watchers, a title pattern (supporting the same expressions as the task title), a description, both SLA targets, custom field definitions, default case actions, allowed resolution reasons, and whether a resolution note is required. One template per tenant can be marked as the default; it is preselected in the Create Case modal.
+Templates standardize how cases are created. A template can define a default severity, default assignees and watchers, a title pattern (see [Case templates in the task](#case-templates-in-the-task) for the expressions it supports), a description, both SLA targets, custom field definitions, default case actions, allowed resolution reasons, and whether a resolution note is required. One template per tenant can be marked as the default; it is preselected in the Create Case modal.
 
 Templates are managed in **Cases → Settings** and require the `TEMPLATE` action on the `CASE` permission.
 

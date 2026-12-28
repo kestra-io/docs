@@ -64,4 +64,4 @@ To keep long scripts or SQL out of the flow YAML, store them as [namespace files
 - Read a file into a property with the [`read()`](../../../expressions/04.functions/02.data-access/index.mdx#read) function, for example `sql: "{{ read('queries/report.sql') }}"`.
 - For script tasks, enable `namespaceFiles` and run the file directly, for example `python scripts/etl.py`.
 
-Upload the files from CI with `kestractl nsfiles upload`. The namespace must already exist; create it first with `kestractl namespaces create` if needed.
+Upload the files from CI with `kestractl nsfiles upload`. The namespace must already exist unless you pass `--allow-missing-namespace`; create it first with `kestractl namespaces create` if needed.

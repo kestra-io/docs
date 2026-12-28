@@ -50,9 +50,9 @@ Example output:
 
 ```
 14 pending migration(s):
-  2.0.01-upgrade — Schema upgrade from 1.x: drops deprecated tables, creates locks/task_outputs, adds VNode columns
-  2.0.07-triggers — Convert V1 trigger rows to TriggerState format
-  2.0.10-basic-auth-password — Rehash BasicAuth passwords from SHA-512 to bcrypt (CWE-916)
+  2.0.01-schema — Kestra 2.0 schema upgrade
+  2.0.03-triggers — Migrate V1 trigger rows to TriggerState
+  2.0.04-basic-auth-password — Migrate BasicAuth password hash from SHA-512 to bcrypt(SHA-512) (CWE-916 fix)
   ...
 ```
 
@@ -137,14 +137,16 @@ Kestra 2.0 applies multiple migration scripts depending on your backend and edit
 
 | scriptId | Scope | Description |
 |---|---|---|
-| `2.0.01-upgrade` | OSS, JDBC | Drops deprecated `templates` and `executorstate` tables; creates `locks` and `task_outputs`; adds VNode columns and `trigger_id` to executions |
-| `2.0.07-triggers` | OSS | Converts all V1 trigger rows to the TriggerState format used in 2.0 |
+| `2.0.01-schema` | OSS, JDBC | Drops deprecated `templates` and `executorstate` tables; creates `locks` and `task_outputs`; adds VNode columns and `trigger_id` to executions |
+| `2.0.03-role-permissions-ee` | EE | Migrates RBAC permissions from the CRUD model to the Resource and Action model |
+| `2.0.03-triggers` | OSS | Converts all V1 trigger rows to the TriggerState format used in 2.0 |
+| `2.0.04-basic-auth-password` | OSS | Rehashes BasicAuth passwords from SHA-512 to bcrypt (security fix, CWE-916) |
+| `2.0.04-plugin-defaults-to-policies-ee` | EE | Moves the plugin defaults of each namespace to a namespace-level Policy |
+| `2.0.05-basic-auth-user-password-ee` | EE | Rehashes the BasicAuth passwords of Enterprise Edition users from SHA-512 to bcrypt (security fix, CWE-916) |
 | `2.0.08-ee-worker-groups` | EE | Migrates the Worker Group schema to the 2.0 model |
-| `2.0.10-basic-auth-password` | OSS | Rehashes BasicAuth passwords from SHA-512 to bcrypt (security fix, CWE-916) |
-| `2.0.11-role-permissions-ee` | EE | Migrates RBAC permissions from the CRUD model to the Resource and Action model |
 
 :::alert{type="warning"}
-The `2.0.10-basic-auth-password` migration is irreversible. Once it runs, rolling back to Kestra 1.x will break BasicAuth login for all users.
+The `2.0.04-basic-auth-password` and `2.0.05-basic-auth-user-password-ee` migrations are irreversible. Once they run, rolling back to Kestra 1.x will break BasicAuth login for all users.
 :::
 
 Use `kestra migrate plan --sql` before starting Kestra 2.0 to see the full list of pending scripts and their SQL.

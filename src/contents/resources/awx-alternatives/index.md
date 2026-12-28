@@ -63,11 +63,7 @@ The ideal solution isn't just a better UI for Ansible; it's a true orchestration
 
 ### Need a UI for Ansible?
 
-Ansible itself runs from the command line. A web UI adds what the command line lacks: a form to launch a playbook, schedules, stored credentials, access control and a history of every run. AWX was the free default for that, and the options now depend on how much you need around the UI:
-
-*   **Semaphore UI** or **Ascender**, if you mainly want a web UI to run playbooks.
-*   **Ansible Automation Platform**, if you want Red Hat's supported controller.
-*   **Kestra**, if the same UI also needs to run Terraform and scripts, react to events and hold approvals around your playbooks.
+If you run Ansible from the command line today and are looking for your first web UI, start with our comparison of [Ansible GUIs](/resources/infrastructure/ansible-gui). The rest of this page is for teams that already run AWX.
 
 ## Evaluating Automation Platforms: Key Criteria for AWX Replacements
 
