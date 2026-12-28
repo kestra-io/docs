@@ -78,14 +78,43 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
             : null
     })
     .filter((kpi) => kpi !== null)
+
+const jsonLinkedData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": Astro.url.href,
+    },
+    headline: data.title,
+    description: data.metaDescription,
+    image: [`${Astro.url.origin}${data.heroImage.src}`],
+    author: { "@id": "https://kestra.io/#organization" },
+    publisher: {
+        "@type": "Organization",
+        "@id": "https://kestra.io/#organization",
+        name: "Kestra",
+        logo: { "@type": "ImageObject", url: "https://kestra.io/logo.svg" },
+    },
+}
 ---
 
 <Layout
     title={story.metaTitle}
     description={story.metaDescription}
+    image={data.heroImage.src}
+    breadcrumbTitle={data.companyName}
     headerClear
     headerOverDark
 >
+    <Fragment slot="head">
+        <meta property="og:type" content="article" />
+        <script
+            is:inline
+            type="application/ld+json"
+            set:html={JSON.stringify(jsonLinkedData)}
+        />
+    </Fragment>
     <PageShell>
         <section class="story">
             <div class="hero-band" data-header-dark>
