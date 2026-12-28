@@ -8,6 +8,7 @@ author:
   linkedin: https://www.linkedin.com/in/lo%C3%AFc-mathieu-475b144/
   role: Lead Software Engineer
   image: lmathieu
+image: ./main.webp
 ---
 
 There is a lot of hype around durable execution lately, so let's look at what it is and how it applies to a workflow engine.
