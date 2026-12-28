@@ -33,6 +33,7 @@ industry: Insurance
 industry2: Membership organization
 headquarter: West Bend, Wisconsin, United States
 region: Americas
+companySize: "501–5,000"
 solution: AI-assisted engineering, gated machine learning releases and event-driven data pipelines, with Kestra as the layer AI agents work through
 tagline: Self-defense education, training and liability insurance in the United States
 companyName: USCCA

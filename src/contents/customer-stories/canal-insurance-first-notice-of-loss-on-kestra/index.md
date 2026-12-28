@@ -30,6 +30,7 @@ quotePersonTitle: Head of Information Technology, Canal Insurance
 industry: Insurance
 headquarter: Greenville, South Carolina, United States
 region: Americas
+companySize: "51–500"
 solution: A first notice of loss system that goes looking for accidents in any data source, on a self-hosted orchestrator with workers inside Canal's own network
 tagline: Commercial trucking and specialty transportation insurance since 1939
 companyName: Canal Insurance
