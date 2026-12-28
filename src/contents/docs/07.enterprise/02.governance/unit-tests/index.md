@@ -355,8 +355,9 @@ namespace: company.team
 
 tasks:
   - id: team
-    type: io.kestra.plugin.core.debug.Return
-    format: "{{ labels.team ?? 'unassigned' }}"
+    type: io.kestra.plugin.core.output.OutputValues
+    values:
+      result: "{{ labels.team ?? 'unassigned' }}"
 ```
 
 Example unit test:
@@ -372,7 +373,7 @@ testCases:
       labels:
         team: data
     assertions:
-      - value: "{{ outputs.team.value }}"
+      - value: "{{ outputs.team.values.result }}"
         equalTo: data
 ```
 

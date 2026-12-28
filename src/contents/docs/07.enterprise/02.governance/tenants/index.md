@@ -39,6 +39,8 @@ For example, the URL of the API operation to list flows of the `products` namesp
 
 Tenants must be created upfront, and a user needs to be granted access to use a specific tenant.
 
+To choose between a tenant and a namespace for separating teams, business units, or customers, see [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
+
 ## Key benefits of multi-tenancy
 
 1. **Data Isolation**: each tenant's data, configuration, and code is isolated and inaccessible to other tenants.

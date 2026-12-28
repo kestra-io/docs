@@ -116,21 +116,18 @@ may still rely on it.
 
 ### TRIGGER (new standalone resource)
 
-| Old | New |
-|-----|-----|
-| `READ` | `VIEW`, `LIST`, `EXPORT` |
-| `CREATE` | `CREATE` |
-| `UPDATE` | `UNLOCK`, `RESTART`, `DISABLE`, `ENABLE`, `BACKFILL` |
-| `DELETE` | `DELETE` |
+Kestra 1.x had no `TRIGGER` type: trigger access came from `FLOW` and `EXECUTION` permissions. Add a `TRIGGER` block to the roles that manage triggers, with actions such as `VIEW`, `LIST`, `UNLOCK`, `DISABLE`, `ENABLE`, and `BACKFILL`.
 
 ### NAMESPACE
 
 | Old | New |
 |-----|-----|
-| `READ` | `VIEW`, `LIST`, `EXPORT_PLUGIN_DEFAULTS` |
+| `READ` | `VIEW`, `LIST` |
 | `CREATE` | `CREATE` |
-| `UPDATE` | `UPDATE`, `MANAGE_FILES`, `IMPORT_PLUGIN_DEFAULTS` |
+| `UPDATE` | `UPDATE`, `MANAGE_FILES` |
 | `DELETE` | `DELETE` |
+
+In 1.x, reading namespace files required `FLOW: READ`. Every namespace file operation now requires `NAMESPACE: MANAGE_FILES`, so add it to the `NAMESPACE` block of roles that read namespace files.
 
 ### APP (includes merged APPEXECUTION)
 
@@ -177,7 +174,16 @@ may still rely on it.
 | `UPDATE` | `UPDATE`, `MANAGE_MEMBERS` |
 | `DELETE` | `DELETE` |
 
-### Default (KVSTORE, DASHBOARD, SECRET, CREDENTIAL, BLUEPRINT, TESTSUITE, ASSET, ROLE, BINDING, SERVICE_ACCOUNT, INVITATION)
+### BINDING
+
+| Old | New |
+|-----|-----|
+| `READ` | `VIEW`, `LIST` |
+| `CREATE` | `CREATE` |
+| `UPDATE` | _(dropped)_ |
+| `DELETE` | `DELETE` |
+
+### Default (KVSTORE, DASHBOARD, SECRET, CREDENTIAL, BLUEPRINT, TESTSUITE, ASSET, ROLE, SERVICE_ACCOUNT, INVITATION)
 
 | Old | New |
 |-----|-----|

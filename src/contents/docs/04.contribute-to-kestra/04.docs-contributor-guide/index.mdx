@@ -515,6 +515,7 @@ extend:
     - Python
     - SQL
   ee: false
+  verified: true
   demo: true
   metaTitle: Getting Started - Data Engineering Pipeline
   metaDescription: This flow represents a data engineering use case. It downloads
@@ -523,6 +524,8 @@ extend:
 ```
 
 Check out the [full file](https://github.com/kestra-io/blueprints/blob/main/flows/data-engineering-pipeline.yaml) to see the Flow's YAML.
+
+Set `verified: false` on a blueprint you contribute. Only blueprints with `verified: true` appear on the **Blueprints** page in Kestra, and only the Kestra team sets that value, after running the blueprint. A community pull request that sets `verified: true` fails validation.
 
 For the Blueprint to be easily searchable, it is essential to include the appropriate `tags`. A complete list of tags is available on the [Blueprints homepage](/blueprints).
 

@@ -184,6 +184,27 @@ taskRunner:
           - https://www.googleapis.com/auth/devstorage.read_write
 ```
 
+## Behind a proxy
+
+<!-- TODO(runtime test): verified from plugin-ee-gcp source (kestra-io/plugin-ee-gcp#293, merge 755b78e36) and plugin-gcp-lib v1.3.0 GcpProxy; not released yet. Test behind an authenticated proxy on the first plugin-ee-gcp release after v1.21.3, then remove this marker. -->
+If the Kestra Worker reaches Google Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes the calls the worker makes to Google through the proxy: the Compute Engine API, the staging bucket, and the token calls. Without `proxy`, the runner keeps its default network settings, including any JVM proxy settings.
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+- `type` defaults to `HTTP`. `SOCKS` also works, without `username` and `password`.
+- `address` takes a bare host name or IP address, without a scheme, credentials, or path. `port` is required.
+- `username` and `password` authenticate to an `HTTP` proxy with Basic authentication. Store them as secrets.
+- The metadata server, link-local addresses, and loopback addresses are always reached directly, never through the proxy.
+
+The proxy applies only to calls from the Kestra Worker, not to the instance. The instance still needs its own access to Cloud Storage and the metadata server, as described in [File handling](#file-handling).
+
 ## IAM permissions
 
 Grant the following IAM roles to the service account Kestra uses (`serviceAccount`):

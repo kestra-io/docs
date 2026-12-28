@@ -173,8 +173,11 @@ const quotes = [
 </Layout>
 
 <style lang="scss">
+    @use "/src/assets/styles/buttons" as *;
+
     .whitepaper-content {
         padding: 3rem 0;
+        @include cta-buttons;
     }
 
     .whitepaper-sidebar {

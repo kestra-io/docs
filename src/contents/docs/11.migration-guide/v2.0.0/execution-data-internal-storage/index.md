@@ -8,7 +8,7 @@ editions: ["EE"]
 description: The EE configuration option that stored task run outputs in Kestra internal storage has been removed in 2.0.0. Remove these keys from your configuration.
 ---
 
-The EE configuration option `kestra.ee.execution-data.internal-storage` has been removed in 2.0.0. Task run outputs are now always held in memory. Remove these keys from your configuration file.
+The EE configuration option `kestra.ee.execution-data.internal-storage` has been removed in 2.0.0. Task run outputs are stored in the task outputs table. To move large outputs to internal storage, set `kestra.task.outputs.limit` to a size in bytes; the default `-1` turns this off. Remove these keys from your configuration file.
 
 ## What to remove
 
@@ -23,7 +23,7 @@ kestra:
         force-globally: true  # remove
 ```
 
-Kestra 2.0.0 ignores these keys if present, but removing them keeps your configuration clean and avoids confusion during future upgrades.
+Kestra 2.0 ignores these keys. From 2.1.0, the server refuses to start while `kestra.ee.execution-data.internal-storage` is set.
 
 ## Alternative for large outputs
 
