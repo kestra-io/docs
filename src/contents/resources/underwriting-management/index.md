@@ -160,7 +160,7 @@ tasks:
         type: io.kestra.plugin.core.flow.Approval
         onWait:
           - id: notify_underwriter
-            type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
+            type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
             url: "{{ secret('SLACK_UNDERWRITER_WEBHOOK') }}"
             payload: |
               {

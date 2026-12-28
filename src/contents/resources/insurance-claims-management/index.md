@@ -144,7 +144,7 @@ tasks:
   - id: human-approval-gate
     type: io.kestra.plugin.core.flow.Approval
     timeout: P3D
-    description: "Please review claim {{ fromJson(outputs['create-claim-in-cms'].body).claimId }}. Approve to proceed with the data platform update."
+    description: "Review the claim in the CMS. Approve to proceed with the data platform update."
 
   - id: update-data-platform
     type: io.kestra.plugin.jdbc.postgresql.Query
@@ -168,7 +168,7 @@ errors:
 A few things are worth noticing in this flow:
 *   **Secure by Design:** All credentials, from S3 bucket names to API tokens and database passwords, are managed securely using Kestra's secrets management.
 *   **Event-Driven and Resilient:** The workflow starts automatically upon file arrival. The API call to the CMS includes an automatic retry policy to handle transient network issues.
-*   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) waits up to three days for a reviewer to approve or deny the claim in the Kestra UI. A denial or no answer cancels the execution, and the reviewer's name is written to the data platform with the claim.
+*   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) waits up to three days for a reviewer to approve or deny the claim in the Kestra UI. A denial or no answer cancels the execution. In the Enterprise Edition, the reviewer's username is written to the data platform with the claim.
 *   **Centralized Logging:** The entire process, including the API response and the final database update, is logged and auditable within a single execution context.
 
 ## Key Capabilities for Claims Orchestration

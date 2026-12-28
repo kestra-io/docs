@@ -179,7 +179,7 @@ blueprints:
     - name: "Continuous export with dryRun review"
       blueprintId: "git-push-flows-dryrun-review"
       title: "Export Kestra to Git every hour, dryRun first, apply after review"
-      description: "Hourly PushFlows in dryRun mode computes the diff. The diff goes to Slack for review. An Approval task waits for a reviewer. Once approved, the same task re-runs with dryRun: false and commits. Every Kestra change ends up in Git with attributable authorship."
+      description: "Hourly PushFlows in dryRun mode computes the diff. The diff goes to Slack for review. A Pause task waits for human approval. On resume, the same task re-runs with dryRun: false and commits. Every Kestra change ends up in Git with attributable authorship."
     - name: "Clone external repo at runtime, run dbt against it"
       blueprintId: "dbt-git-docker-duckdb"
       title: "Pin a dbt project ref per execution, no container rebuild"

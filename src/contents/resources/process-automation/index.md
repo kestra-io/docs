@@ -113,7 +113,7 @@ tasks:
 
 This declarative workflow is powerful for several reasons:
 -   **Declarative and Version-Controlled:** The entire process is defined in a human-readable YAML file that can be stored in Git, reviewed, and audited.
--   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) waits up to an hour for a decision and runs a different branch for each answer. If nobody answers, the execution is cancelled and no access is granted.
+-   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) waits up to an hour for a decision and runs a different branch for each answer. If nobody answers, the execution is cancelled and no access is granted. The link in the Slack message needs the instance's [`kestra.url`](/docs/configuration/runtime-and-storage) to be configured.
 -   **Polyglot Integration:** The workflow combines a webhook trigger, a Slack notification, and a shell script. It could just as easily include a database query, a Python script, or a call to a Terraform provider.
 -   **Centralized Observability:** The entire lifecycle of the request, from trigger to final action, is tracked in a single place, providing complete visibility for both IT and the requester.
 

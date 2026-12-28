@@ -118,7 +118,7 @@ tasks:
     then:
       - id: request_approval
         type: io.kestra.plugin.core.flow.Approval
-        description: "Review of claim {{ outputs.parse_claim_data.vars.claim_id }}"
+        description: "Review of a claim that Guidewire flagged for manual review."
         onWait:
           - id: send_approval_notification
             type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook

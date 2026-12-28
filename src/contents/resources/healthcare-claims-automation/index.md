@@ -178,7 +178,7 @@ tasks:
     else:
       - id: reviewer-decision
         type: io.kestra.plugin.core.flow.Approval
-        description: "Claim {{ trigger.body.claimId }} classified as {{ outputs.triage.classification }}"
+        description: "Review of a claim that was not classified as routine."
         commentRequired: ON_DENY
         onApprove:
           - id: send-reviewed-to-payment

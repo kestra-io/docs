@@ -206,7 +206,7 @@ blueprints:
     - name: "Terraform, Ansible, Argo CD chain"
       blueprintId: "terraform-ansible-argocd-chain"
       title: "Provision the cluster, configure the nodes, deploy the app"
-      description: "terraform apply provisions an EKS cluster. An Approval task gates before configuration. ansible-playbook configures the nodes. argocd app sync deploys the app. apps.Status waits for Healthy. Slack confirms or alerts. Per-step retries keep the chain moving on transient errors."
+      description: "terraform apply provisions an EKS cluster. A Pause task gates before configuration. ansible-playbook configures the nodes. argocd app sync deploys the app. apps.Status waits for Healthy. Slack confirms or alerts. Per-step retries keep the chain moving on transient errors."
     - name: "Staged promotion with approval gate"
       blueprintId: "argocd-single-tenant-wave-rollout"
       title: "Sync staging, smoke test, gate, then sync prod with the same revision"

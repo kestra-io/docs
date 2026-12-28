@@ -173,7 +173,7 @@ tasks:
       - id: request-approval
         type: io.kestra.plugin.core.flow.Approval
         timeout: PT1H
-        description: "High-severity incident on {{ trigger.body.hostname }}. Review the diagnostics logs before approving the remediation."
+        description: "High-severity incident. Review the diagnostics logs before approving the remediation."
 
   - id: apply-remediation
     type: io.kestra.plugin.scripts.shell.Commands

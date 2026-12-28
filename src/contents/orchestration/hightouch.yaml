@@ -130,7 +130,7 @@ useCases:
     - badge: "Governance"
       badgeIcon: "mdi:shield-check-outline"
       title: "Staging-to-prod with row counts at the gate"
-      description: "Kestra runs the staging Hightouch sync, posts row counts to Microsoft Teams as an Adaptive Card, then pauses. The reviewer reads the added, removed, and changed counts in the <code>Approval</code> description and approves or denies in the Kestra UI. The production sync fires only after an approval. Identity and timestamp logged automatically."
+      description: "Kestra runs the staging Hightouch sync, posts row counts to Microsoft Teams as an Adaptive Card, then pauses. The reviewer reads the added, removed, and changed counts in the Teams message, then approves or denies in the Kestra UI. The production sync fires only after an approval. Identity and timestamp logged automatically."
       flow:
         - node: "staging sync"
           label: "test destination"
@@ -151,7 +151,7 @@ useCases:
       items:
         - title: "Notification before the approval"
           description: "Reviewers are paged the moment staging finishes. Nobody has to watch the Kestra UI."
-        - title: "Row counts in the Approval description"
+        - title: "Row counts in the notification"
           description: "Templated from <code>outputs.run_staging.runId</code> and the Hightouch run metrics."
         - title: "Reviewer + timestamp logged"
           description: "Identity and approval moment stored in execution history automatically."
@@ -274,7 +274,7 @@ faq:
   - question: "How do I stop Hightouch from syncing when dbt tests fail?"
     answer: "Run <code>dbt test</code> as a separate task between <code>dbt run</code> and the Hightouch sync. If any test fails, Kestra halts the flow before the Hightouch task starts, and the errors handler fires (the dbt-test-gate blueprint uses PagerDuty). Hightouch never runs against failing data."
   - question: "How does the approval gate work before a production Hightouch sync?"
-    answer: "Kestra runs the staging Hightouch sync first, posts the staging run ID and row counts to a notification channel (the blueprint uses Microsoft Teams Adaptive Cards), and pauses. A named reviewer reads the row counts in the description of the <a href='/docs/workflow-components/approvals'>Approval task</a>, then approves or denies it in the Kestra UI. The production sync fires only after an approval. The reviewer identity and timestamp are stored in execution history automatically."
+    answer: "Kestra runs the staging Hightouch sync first, posts the staging run ID and row counts to a notification channel (the blueprint uses Microsoft Teams Adaptive Cards), and pauses. A named reviewer reads the row counts in that message, then approves or denies the <a href='/docs/workflow-components/approvals'>Approval task</a> in the Kestra UI. The production sync fires only after an approval. The reviewer identity and timestamp are stored in execution history automatically."
   - question: "Can one flow fan out to Salesforce, HubSpot, and Iterable in parallel?"
     answer: "Each Hightouch sync ID runs as a separate <code>Sync</code> task. They can run in parallel for speed or sequentially for dependency control. <code>allowFailure</code> on each task isolates failures, so a Salesforce auth issue does not block the HubSpot sync. Per-destination metrics surface in the execution view, and a targeted <a href='/orchestration/slack'>Slack</a> alert routes to the right owner."
   - question: "Does the Hightouch Sync task support fullResynchronization?"

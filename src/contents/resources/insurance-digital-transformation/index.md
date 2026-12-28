@@ -92,8 +92,12 @@ tasks:
 
   - id: human-review-and-approval
     type: io.kestra.plugin.core.flow.Approval
-    description: "{{ outputs['ai-fraud-detection'].textOutput }}"
     timeout: PT3H
+    onWait:
+      - id: send-findings-to-reviewer
+        type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+        url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+        messageText: "Claim batch {{ execution.id }} is waiting for a review. AI findings: {{ outputs['ai-fraud-detection'].textOutput }}"
     onApprove:
       - id: update-data-warehouse
         type: io.kestra.plugin.jdbc.postgresql.Query
@@ -118,7 +122,7 @@ errors:
 
 A few things are worth noticing in this workflow:
 *   **Declarative & Auditable:** The entire process is defined in a single YAML file. This makes it easy to version in Git, review changes, and provide a clear audit trail for regulators.
-*   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) is a mandatory review point. The AI model provides the analysis, and a human expert approves or denies the batch. Only an approval writes to the data warehouse, with the name of the person who gave it.
+*   **Human-in-the-Loop:** The [`Approval` task](/docs/workflow-components/approvals) is a mandatory review point. The AI model provides the analysis, `onWait` posts it to Slack, and a human expert approves or denies the batch. Only an approval writes to the data warehouse. In the Enterprise Edition, the record includes the reviewer's username.
 *   **Polyglot Execution:** The workflow combines a shell command (for legacy interaction), a Python script (for data manipulation), an AI service call, and a SQL query. Teams can use the best tool for each job without complex glue code.
 *   **Automated Error Handling:** The `errors` block automatically triggers an alert if any task fails, ensuring that operations teams are immediately notified of issues, improving reliability and response times.
 

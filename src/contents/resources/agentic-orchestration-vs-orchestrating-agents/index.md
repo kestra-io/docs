@@ -152,7 +152,10 @@ tasks:
 
   - id: await-human-approval
     type: io.kestra.plugin.core.flow.Approval
-    description: "Block {{ outputs['analyze-alert'].jsonOutput.sourceIp }}? Rationale: {{ outputs['analyze-alert'].jsonOutput.rationale }}"
+    onWait:
+      - id: log-proposal
+        type: io.kestra.plugin.core.log.Log
+        message: "Block {{ outputs['analyze-alert'].jsonOutput.sourceIp }}? Rationale: {{ outputs['analyze-alert'].jsonOutput.rationale }}"
 
   - id: execute-remediation
     type: io.kestra.plugin.scripts.shell.Commands
@@ -164,7 +167,7 @@ tasks:
       - ./block-ip.sh "$SOURCE_IP"
 ```
 
-The [`Approval` task](/docs/workflow-components/approvals) waits until a human approves or denies the request. A denial cancels the execution, so the remediation step never runs. Set a `timeout` if the request should expire: by default, an expired request cancels the execution too.
+The [`Approval` task](/docs/workflow-components/approvals) writes the agent's proposal to the execution logs, then waits until a human approves or denies it. A denial cancels the execution, so the remediation step never runs. Set a `timeout` if the request should expire: by default, an expired request cancels the execution too.
 
 This example shows the clear separation of concerns:
 

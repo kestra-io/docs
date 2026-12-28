@@ -138,7 +138,7 @@ inputs:
 tasks:
   - id: human-approval
     type: io.kestra.plugin.core.flow.Approval
-    description: "Vacation request from {{ inputs.employee_id }}: {{ inputs.reason }}"
+    description: "The manager approves or denies the vacation request."
     onApprove:
       - id: submit-to-hr-system
         type: io.kestra.plugin.core.http.Request

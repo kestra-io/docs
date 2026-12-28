@@ -183,7 +183,7 @@ blueprints:
     - name: "Approval gate before production"
       blueprintId: "dbt-cloud-approval-gate"
       title: "Approval gate before production job"
-      description: "Triggers the staging dbt Cloud job and pauses the flow on the result. A named reviewer reads the output in the Kestra UI and approves or denies it. The production job runs only after an approval. The reviewer's identity and timestamp are stored automatically in the execution history."
+      description: "Triggers the staging dbt Cloud job and pauses the flow on the result. A named reviewer reads the output in the Kestra UI and resumes the flow. Only then does the production job run. The reviewer's identity and timestamp are stored automatically in the execution history."
     - name: "Chained dbt Cloud jobs"
       blueprintId: "dbt-cloud-chained-jobs"
       title: "Chained dbt Cloud jobs with dependency ordering"

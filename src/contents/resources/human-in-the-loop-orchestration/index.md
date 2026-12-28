@@ -132,7 +132,7 @@ tasks:
 ```
 
 What's worth noticing in this flow:
-*   **Declarative Approval:** The `human_review` task notifies the reviewer through `onWait`, then pauses the execution. By default, it has no timeout and waits until someone approves or denies it.
+*   **Declarative Approval:** The `human_review` task notifies the reviewer through `onWait`, then pauses the execution. By default, it has no timeout and waits until someone approves or denies it. The link in the Slack message needs the instance's [`kestra.url`](/docs/configuration/runtime-and-storage) to be configured.
 *   **Structured Decision Capture:** The review dialog in the Kestra UI has one button per decision and a comment field, which `commentRequired: ALWAYS` makes mandatory. The decision, the reviewer, the time, and the comment become auditable outputs.
 *   **Conditional Branching:** Kestra runs `onApprove` or `onDeny` depending on the decision, with no separate condition to write. After a denial, the execution is cancelled by default.
 *   **Unified View:** An analyst can see all workflows pending their approval directly in the Kestra UI, alongside all other running and completed data pipelines.

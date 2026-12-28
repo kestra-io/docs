@@ -151,7 +151,11 @@ tasks:
     then:
       - id: investigator-review
         type: io.kestra.plugin.core.flow.Approval
-        description: "{{ outputs['score-claims'].vars.high_risk }} claims scored as high risk. Review high_risk.csv before they are sent to the special investigations queue."
+        onWait:
+          - id: notify-investigator
+            type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+            url: "{{ secret('SLACK_CLAIMS_WEBHOOK') }}"
+            messageText: "{{ outputs['score-claims'].vars.high_risk }} claims scored as high risk. Review high_risk.csv in execution {{ execution.id }} before they are sent to the special investigations queue."
 
   - id: notify-team
     type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook

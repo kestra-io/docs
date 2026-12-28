@@ -145,7 +145,7 @@ triggers:
 tasks:
   - id: manager-approval
     type: io.kestra.plugin.core.flow.Approval
-    description: "Vacation request from {{ trigger.body.employee_name }}"
+    description: "The manager approves or denies the vacation request."
     timeout: P3D
     onApprove:
       - id: notify-hr-approved
