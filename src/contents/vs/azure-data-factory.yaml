@@ -67,7 +67,7 @@ proof:
     - story: modernizing-mission-critical-workflows-in-a-highly-regulated-environment
       industry: "Healthcare"
       stat: "400+"
-      label: "pharmacies rely on Kestra workflows that replaced an integration platform more than 30 years old."
+      label: "pharmacies rely on Kestra workflows that are replacing an integration platform more than 30 years old."
     - story: erp-transformation-smarter-faster-fully-automated
       industry: "Retail"
       stat: "2.5 million"
