@@ -5,7 +5,7 @@
 // Deliberately an allowlist: a generic "ends with .something" test also
 // matches pages. Plugin element pages end with a fully qualified class name
 // (`/plugins/core/flow/io.kestra.plugin.core.flow.subflow`) and release pages
-// with a version (`/docs/changelog/v1.3.39`), so that test sent ~2 000 SSR
+// with a version (`/docs/changelog/v1.3.39`), so that test sent ~3 000 SSR
 // pages around the CSP/security headers and the edge cache, with a full render
 // on every hit.
 const STATIC_ASSET_EXTENSIONS = new Set([
