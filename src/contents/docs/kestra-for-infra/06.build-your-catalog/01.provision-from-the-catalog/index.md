@@ -12,7 +12,7 @@ topics:
   - DevOps
 ---
 
-<!-- DRAFT for Governed Provisioning (kestra-ee#13383, plugin-ee-opentofu#3). The page now provisions a web server pool, not a database. Every YAML block is written from the PR source and needs a runtime test (TODO(runtime test)) on a 2.1.x image with the plugins. -->
+<!-- DRAFT for Governed Provisioning (plugin-ee-opentofu, plugin-ee-deploy-lib, kestra-ee#13521 and #13582-#13587, all merged on develop). Every YAML block is written from source and needs a runtime test (TODO(runtime test)) on a develop image with the plugins. -->
 
 Publish a catalog entry that provisions a pool of web servers with OpenTofu, has the platform team review the plan, and records the result as a deployment with a lease.
 
@@ -58,7 +58,8 @@ variable "name" {
 }
 
 variable "servers" {
-  type = number
+  type    = number
+  default = 2
 }
 
 variable "ssh_public_key" {
@@ -87,6 +88,8 @@ output "servers" {
 ```
 
 The configuration has no `backend` block. Without one, Kestra keeps the state itself, encrypted in the namespace's internal storage, one state per deployment.
+
+`servers` has a default, so the destroy flow of the last guide doesn't need to set it.
 
 Each container runs an SSH server and stands in for a virtual machine. In production, replace the Docker provider with your cloud or hypervisor provider. See [At production scale](#at-production-scale).
 
@@ -153,9 +156,12 @@ tasks:
         - namespace: platform.catalog
           flowId: configure_web_pool
           label: Update configuration
-    operations:
-      - DESTROY
-      - DRIFT_CHECK
+        - namespace: platform.catalog
+          flowId: check_web_pool_drift
+          label: Check for drift
+        - namespace: platform.catalog
+          flowId: destroy_web_pool
+          label: Destroy
     resourceMappings:
       docker_container:
         metadata:
@@ -167,8 +173,7 @@ How it works:
 - **The inputs** become the request form. The `validator` keeps the name to characters that Docker and Kestra asset IDs accept.
 - **`directory`** and **`namespaceFiles`** point `Deploy` at the configuration. **`variables`** sets its variables, written to a variables file instead of the command line.
 - **`title`**, **`assignment`**, **`case`**, and **`timeout`** describe the review. `Deploy` is an [`Approval`](../../../05.workflow-components/23.approvals/index.md) task with a plan built in, so it takes the same properties: only members of the `platform` group can approve, and the request expires after two days.
-- **`deployment`** names the deployment and sets its owner, its lease, and an **Update configuration** action that the next guide adds.
-- **`operations`** adds **Destroy** and **Check now** to the deployment's page. Without it, the page offers neither.
+- **`deployment`** names the deployment and sets its owner and its lease. Its `actions` list the flows that the deployment's page offers: **Update configuration**, **Check for drift**, and **Destroy**. `deployment` also takes a `description`, and `emitResources: false` records only the deployment, without an asset for each resource.
 - **`resourceMappings`** gives each container a `host`, its address on the Docker network, so an Ansible `Configure` task can reach it. For the virtual machines of most clouds and hypervisors, `Deploy` records the `host` without a mapping.
 
 ## Publish it to the Catalog
@@ -232,9 +237,9 @@ As a member of the `platform` group, open the request from **Approvals** or from
 
 Click **Review**, then **Apply**.
 
-`Deploy` applies the reviewed plan and records the result. If the state changed since the plan, the apply refuses the stale plan instead of applying something else.
+`Deploy` applies the reviewed plan and records the result. The apply runs only the plan that was reviewed: if the state changed since the plan, the apply refuses the stale plan instead of applying something else.
 
-A denied or expired request applies nothing. The assets the plan announced go back to their previous status: a new deployment is marked `not_created`, and its lease is cleared.
+A denied or expired request applies nothing. The assets the plan announced go back to their previous status: a new deployment is marked `not_created`, and its lease is cleared. The same happens if the execution is killed while it waits for the review.
 
 <!-- TODO(screenshot): the approval Case with the plan view. -->
 
@@ -243,7 +248,8 @@ A denied or expired request applies nothing. The assets the plan announced go ba
 `orders-web` appears in **Deployments**, owned by `payments`, with its lease. On its page:
 
 - The **Outputs** card shows `servers`, the names of the containers.
-- The **Actions** card has **Destroy**, and the **Drift** card has **Check now**.
+- The **Actions** card offers **Update configuration**, **Check for drift**, and **Destroy**. The later guides create their flows.
+- The **Drift** card says that no drift check has run yet.
 - The inventory lists one `docker_container` asset per server, `partOf` the deployment, each with its `host`.
 
 <!-- TODO(screenshot): the orders-web deployment page. -->
@@ -273,6 +279,7 @@ The flow doesn't change at scale. What changes is the configuration and how much
 - **Credentials.** Pass provider credentials in `env`, from secrets.
 - **Terraform instead of OpenTofu.** Use `io.kestra.plugin.ee.terraform.Deploy`. It takes the same properties.
 - **Several environments.** Add an environment input, use it in the deployment `id` and in `case.severity`, and require a review only for production with `autoApprove`.
+- **Large deployments.** Set `emitResources: false` when a deployment has too many resources to list one by one. Kestra then records only the deployment.
 
 ## Next steps
 
@@ -280,4 +287,4 @@ The flow doesn't change at scale. What changes is the configuration and how much
 - [Limit how many resources a namespace can have](../../02.catalog-and-requests/index.md#limit-how-many-resources-a-namespace-can-have): cap the requests with a check.
 - [App templates](../../05.app-templates/index.md): publish more entries like this one from a template.
 
-<!-- Drafted 2026-12-14 from PR heads: plugin-ee-opentofu#3 ee63fb1 (Deploy, examples), plugin-ee-deploy-lib#3 1ad5edd (DeploymentSpec, StateSettings, ResourceMapping, AbstractDeployment, deploy.md), kestra#23625 3f25d3b (Approval properties), kestra-ee#13383 35b2c74 (deployment page labels). TODO(runtime test): every YAML block; the docker_container network_data host mapping and reachability from the Ansible container; ttl as an ISO duration string from a SELECT input; the stale-plan refusal; the Case plan view contents. -->
+<!-- Drafted 2026-12-14, rewritten 2026-12-28 against merged source: plugin-ee-opentofu main (Deploy examples: deployment.actions with a Destroy flow), plugin-ee-deploy-lib main (DeploymentSpec: id, displayName, description, ttl, owner, actions, emitResources; no operations property; AbstractChangeSetApply stale-plan refusal), kestra-ee develop (#13585 apply fenced to its plan; 238cc6f8a4 status restored for a plan killed during review; en.json deployment.drift.empty), kestra core FlowAction (namespace, flowId, label, when). kestra-ee#13383 (operations) was closed unmerged. TODO(runtime test): every YAML block; an action whose flow doesn't exist yet (shown or hidden?); the docker_container network_data host mapping; ttl as an ISO duration string from a SELECT input; the stale-plan refusal; the killed-plan status restore; the Case plan view contents. -->

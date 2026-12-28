@@ -12,7 +12,7 @@ import ChildCard from "~/components/docs/ChildCard.astro"
 
 Build the flows behind your catalog entries with the infrastructure tools you already use, and give teams a deployment they can manage on their own.
 
-A catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. The flow provisions with a governed task, such as the OpenTofu or Terraform `Deploy` task, and configures with the Ansible `Configure` task. Each one plans the change, has it reviewed on an approval Case, applies exactly what was reviewed, and records the result as a [deployment](../03.deployments/index.md) and its resources. From then on, its owners run day-2 actions, drift checks, and **Destroy** from the deployment's page.
+A catalog entry is an [app](../../07.enterprise/04.scalability/apps/index.md) that runs a flow. The flow provisions with a governed task, such as the OpenTofu or Terraform `Deploy` task, and configures with the Ansible `Configure` task. Each one plans the change, has it reviewed on an approval Case, applies exactly what was reviewed, and records the result as a [deployment](../03.deployments/index.md) and its resources. From then on, its owners run day-2 actions, such as a configuration change or a destroy, from the deployment's page, and scheduled flows check it for drift.
 
 ## How the guides fit together
 
@@ -20,8 +20,8 @@ The guides follow one pool of web servers through its life. Each guide builds on
 
 1. **Provision from the Catalog.** A team requests a server pool from the Catalog. `Deploy` plans it, the platform team reviews the plan on its Case, and `Deploy` applies it and records a deployment with a lease. See [Provision a server pool from the Catalog](./01.provision-from-the-catalog/index.md).
 2. **Configure the servers.** The owners change the pool's configuration from the deployment's page. `Configure` checks the change on every server, has it reviewed, and rolls it out one batch at a time. See [Configure the servers with Ansible](./02.day-2-actions-with-ansible/index.md).
-3. **Detect and fix drift.** A drift check, on a schedule or with **Check now**, compares the pool with its code. The reviewer reverts the drift or keeps it. See [Detect and fix drift](./03.detect-and-fix-drift/index.md).
-4. **Decommission on lease expiry.** Kestra reminds the owners before the lease ends, then starts the deployment's **Destroy** operation. See [Decommission a deployment when its lease expires](./04.decommission-on-lease-expiry/index.md).
+3. **Detect and fix drift.** A flow runs `Deploy` in drift check mode on a schedule, or as an action from the deployment's page, and compares the pool with its code. The reviewer reverts the drift or keeps it. See [Detect and fix drift](./03.detect-and-fix-drift/index.md).
+4. **Decommission on lease expiry.** Kestra reminds the owners before the lease ends, then runs a flow that destroys the pool with `Deploy`. The same flow is the deployment's **Destroy** action. See [Decommission a deployment when its lease expires](./04.decommission-on-lease-expiry/index.md).
 
 The examples create Docker containers that stand in for servers, so they run on one Docker host. Each guide ends with **At production scale**, which shows what changes for cloud or on-premises VMs and large fleets.
 
@@ -31,9 +31,10 @@ The examples create Docker containers that stand in for servers, so they run on 
 - **Locks.** One run at a time changes a deployment. Another run waits, and logs who holds the lock.
 - **State.** Without a backend in the code, Kestra keeps the OpenTofu or Terraform state encrypted in the namespace's storage.
 - **Records.** The deployment, its resources, its outputs, who requested and who approved each change, and the tools that wrote it.
-- **Operations.** **Check now**, scheduled drift checks, and **Destroy** on the deployment's page, which run the flow of the last apply again with its inputs.
+- **Drift.** A run in drift check mode records on the deployment and its resources what changed outside the code, and the reviewer reverts or keeps it.
+- **Destroy.** A run with `destroy: true` plans the removal of every resource of the deployment, and the reviewed plan marks them `destroyed`.
 
-The `Deploy` task is in beta. The governed tasks load only with a license that includes Infrastructure tenants.
+The `Deploy` and `Configure` tasks are in beta. The governed tasks load only with a license that includes Infrastructure tenants.
 
 ## Choose a plugin by job
 
@@ -45,7 +46,7 @@ Plugins marked EE require the [Enterprise Edition](../../07.enterprise/index.mdx
 | --- | --- |
 | [OpenTofu Deploy](/plugins/plugin-ee-opentofu) (EE, beta) | Plan, review, and apply an OpenTofu project, record the deployment and its resources, check it for drift, and destroy it |
 | [Terraform Deploy](/plugins/plugin-ee-terraform) (EE, beta) | The same with Terraform |
-| [Ansible Configure](/plugins/plugin-ee-ansible) (EE) | Check a playbook on every host, have the change reviewed, and roll it out in batches with a smoke test |
+| [Ansible Configure](/plugins/plugin-ee-ansible) (EE, beta) | Check a playbook on every host, have the change reviewed, and roll it out in batches with a smoke test |
 
 ### Other provisioning and configuration tools
 
@@ -99,4 +100,4 @@ To bring existing infrastructure into the tenant instead of provisioning it, see
 
 <ChildCard />
 
-{/* DRAFT for Governed Provisioning. TODO(runtime test): plugin page slugs plugin-ee-opentofu, plugin-ee-terraform, plugin-ee-ansible once published. */}
+{/* DRAFT for Governed Provisioning, rewritten 2026-12-28 against what is merged on develop: kestra-ee#13521 and #13582-#13587, plugin-ee-deploy-lib main (DeploymentSpec, AbstractDeployment, AbstractChangeSetPlan), plugin-ee-opentofu main (Deploy examples), plugin-ee-ansible main (Configure, beta = true). kestra-ee#13383 (deployment operations) and plugin-kestra#248 (RunAssetOperation) were closed unmerged, so no Check now, Destroy operation, or drift schedule. TODO(runtime test): plugin page slugs plugin-ee-opentofu, plugin-ee-terraform, plugin-ee-ansible once published. */}

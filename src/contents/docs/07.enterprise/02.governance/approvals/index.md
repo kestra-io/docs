@@ -61,7 +61,7 @@ tasks:
 | `case.description` | Markdown description of the approval case. |
 | `case.sla` | Deadline of the approval case. Defaults to the task's `timeout`. |
 | `case.id` | ID of an existing approval case of the same execution to add this request to. See [Chain several sign-offs](#chain-several-sign-offs). |
-| `case.deduplicationKey` | Key that lets a later request, from any execution, take over the open approval case created with the same key. Ignored when `case.id` is set. See [Keep one open case per key](#keep-one-open-case-per-key). |
+| `case.deduplicationKey` | Key that lets a later request of the same flow take over the open approval case created with the same key. Ignored when `case.id` is set. See [Keep one open case per key](#keep-one-open-case-per-key). |
 | `inAppNotification` | Whether to send in-app notifications when the request has no approval case. Defaults to `true`. |
 
 If `assignment` names a user or a group that doesn't exist, the task fails instead of waiting for a review nobody can give, for example with `The assignment of approval 'approve_deploy' names the user 'release-manager@company.com', which does not exist.` Replace the users and groups in these examples with ones that exist on your instance.
@@ -110,6 +110,8 @@ When a request opens and an approval case created with the same key is still ope
 - The case gets the new request's title and description, and its assignees.
 - The case is linked to the new execution only. Its timeline records an `EXECUTION_UNLINKED` event for each execution it leaves.
 - Kestra kills the executions that were waiting on the case, so only the latest request can be decided.
+
+Only requests of the same flow share a case: another flow with the same key gets its own. A request never takes over a case from its own execution, from that execution's subflows and Loop iterations, or from the execution that launched it.
 
 Without an open case for the key, the request opens a new case with it. The OpenTofu and Terraform `Deploy` tasks use this to keep one open drift review per deployment.
 
@@ -311,4 +313,4 @@ The App needs a layout for each stage the execution goes through:
 
 <!-- Approvals list sort and disabled Review (kestra-ee#12786, PR #13123) live-verified 2026-12-14 on EE develop (:8092, image 2026-12-08), tenant docs-infra: Deadline header sorted by default; an approval assigned to another user showed Review disabled with "Only <user> can review this approval."; reviewable/by-ids returned the refusal as shown (assignee masked). Reasons NO_REVIEW_PERMISSION and UNAVAILABLE from CasesController and en.json. -->
 
-<!-- case.deduplicationKey drafted 2026-12-14 from kestra#23625 3f25d3b (Approval.CaseConfig) and kestra-ee#13383 35b2c74 (ApprovalCaseDeduplication, EEApprovalRequestHandler: case.id wins, reassign on takeover). TODO(runtime test) on a 2.1.x image. -->
+<!-- case.deduplicationKey drafted 2026-12-14 from kestra#23625 3f25d3b (Approval.CaseConfig) and kestra-ee#13383 35b2c74 (ApprovalCaseDeduplication, EEApprovalRequestHandler: case.id wins, reassign on takeover); scope rechecked 2026-12-28 on kestra-ee develop ApprovalCaseDeduplication (same tenant/namespace/flow/key, correlation id excludes own execution tree). TODO(runtime test). -->

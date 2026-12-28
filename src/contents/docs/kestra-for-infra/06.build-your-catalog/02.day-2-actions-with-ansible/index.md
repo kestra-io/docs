@@ -12,7 +12,7 @@ topics:
   - DevOps
 ---
 
-<!-- DRAFT for Governed Provisioning (plugin-ee-ansible#3). The guide now configures the web server pool with the Configure task. TODO(runtime test) on a 2.1.x image with the plugins. -->
+<!-- DRAFT for Governed Provisioning (plugin-ee-ansible, merged). TODO(runtime test) on a develop image with the plugins. -->
 
 Let the owners of a server pool change its configuration from the deployment's page, with a check of every change before it runs and a rollout one batch at a time.
 
@@ -22,11 +22,15 @@ The **Update configuration** action from [Provision a server pool from the Catal
 2. Opens an approval Case that shows, for each host, what the playbook would change.
 3. Once approved, runs the playbook on one server first, then on the rest, and runs a smoke test after each batch.
 
+:::alert{type="info"}
+The `Configure` task is in beta.
+:::
+
 ## Prerequisites
 
 - The `orders-web` deployment and the setup from [Provision a server pool from the Catalog](../01.provision-from-the-catalog/index.md).
 - A [secret](../../../06.concepts/04.secret/index.md) `WEB_POOL_SSH_KEY` in `platform.catalog`, with the private key that matches `WEB_POOL_SSH_PUBLIC_KEY`.
-- Workers that can run Docker containers. `Configure` runs the `cytopia/ansible:latest-tools` image with the [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md) by default.
+- Workers that can run Docker containers. `Configure` runs the `cytopia/ansible:2.20-tools-0.59` image with the [Docker task runner](../../../task-runners/04.types/02.docker-task-runner/index.md) by default. With the Docker task runner, the check pins the image to its digest, and the run uses the same digest.
 
 ## Store the playbooks as namespace files
 
@@ -141,11 +145,11 @@ The execution appears on the deployment's **Executions** tab. To run the same ac
 - **Real servers.** With servers from your cloud or hypervisor, `hosts.deployment` reaches them through the `host` that `Deploy` recorded. Drop the `ansible_port` override.
 - **Hosts that Kestra didn't provision.** Use `hosts.inventory` with an inventory file instead of `hosts.deployment`. `Configure` links each host to a recorded server with the same address, or records it as a new `VM` asset.
 - **Roles and collections.** List them in `galaxyDependencies`, or in a `requirements.yml` next to the playbook. `Configure` caches them between runs.
-- **Provision and configure in one request.** Add the `Configure` task after `Deploy` in the provisioning flow, so a drift check and **Destroy** cover both.
+- **Provision and configure in one request.** Add the `Configure` task after `Deploy` in the provisioning flow, so one request creates and configures the pool. A drift check flow can then run both tasks with `mode: DRIFT_CHECK`.
 
 ## Next steps
 
 - [Detect and fix drift](../03.detect-and-fix-drift/index.md): check the pool for changes made outside the code.
 - [Deployments, leases, and day-2 actions](../../03.deployments/index.md): actions, their `when` conditions, and permissions.
 
-<!-- Drafted 2026-12-14 from PR heads: plugin-ee-ansible#3 7151139 (Configure, Targets, rollout, examples, doc/io.kestra.plugin.ee.ansible.md), plugin-ee-deploy-lib#3 1ad5edd. TODO(runtime test): every YAML block; linuxserver/openssh-server listens on 2222 and may lack Python for Ansible modules (pick another image if so); apk and nginx paths on that image; the check view; whether an asset action passes labels.system.assetId to hosts.deployment as expected. -->
+<!-- Drafted 2026-12-14, rewritten 2026-12-28 against merged source: plugin-ee-ansible main (Ansible.DEFAULT_IMAGE cytopia/ansible:2.20-tools-0.59, Configure beta = true and digest pinning, Targets, rollout), plugin-ee-deploy-lib main (AbstractConfigure mode). Open question: Configure's description says to put it in the same flow as the deployment's Deploy task, after it; this guide runs it from a separate action flow. Confirm that a separate flow is supported. TODO(runtime test): every YAML block; linuxserver/openssh-server listens on 2222 and may lack Python for Ansible modules (pick another image if so); apk and nginx paths on that image; the check view; whether an asset action passes labels.system.assetId to hosts.deployment as expected. -->

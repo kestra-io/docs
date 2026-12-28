@@ -209,7 +209,7 @@ Lineage edges come from what tasks read and write. To record other connections, 
 | Field | Description |
 | --- | --- |
 | `partOf` | One parent asset, such as the deployment a VM belongs to. Creates a **Part of** relation. |
-| `dependsOn` | Up to 50 assets this one depends on without being part of them, such as a database a team creates in its own deployment, on a server another team owns. Use it when the asset already has a parent in `partOf`. Creates **Depends on** relations. |
+| `dependsOn` | Up to 50 assets this one depends on without being part of them, such as a database a team creates in its own deployment, on a server another team owns. Use it when the asset already has a parent in `partOf`. The assets it names list this one on their **Used by** card. |
 | `related` | Up to 50 assets connected without a direction, such as a VM and its load balancer. Creates **Related** relations. |
 
 Each entry takes an `id`, an optional `namespace`, and an optional `role` of up to 100 characters that describes the connection:
