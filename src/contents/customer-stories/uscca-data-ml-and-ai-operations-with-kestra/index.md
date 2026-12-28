@@ -60,7 +60,7 @@ Data used to move on fixed schedules, through scripts on a single EC2 server, Fi
 
 ## AI builds it, Kestra checks it
 
-USCCA chose Kestra and runs it on Kestra Cloud.
+USCCA chose Kestra and runs it on [Kestra Cloud](/cloud).
 
 ![How USCCA builds with AI and releases through Kestra: Claude and Cortex Code deploy flows with kestractl, Kestra Cloud runs the data pipelines and gated machine learning releases, and results reach Snowflake, executive reports and models in production](./architecture.webp)
 
