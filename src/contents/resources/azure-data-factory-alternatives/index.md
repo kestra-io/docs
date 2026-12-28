@@ -8,7 +8,7 @@ date: 2026-11-27
 slug: "azure-data-factory-alternatives"
 faq:
   - question: "What is replacing Azure Data Factory?"
-    answer: "Within Microsoft's own stack, Data Factory in Microsoft Fabric is the newer offering, combining pipelines with Power Query dataflows. Azure Data Factory is still available as a standalone Azure service. Outside Microsoft's stack, teams replace ADF with open-source orchestrators such as Kestra or Apache Airflow."
+    answer: "Within Microsoft's own stack, Data Factory in Microsoft Fabric is the newer offering, combining pipelines with Dataflow Gen2. Azure Data Factory is still available as a standalone Azure service. Outside Microsoft's stack, teams replace ADF with open-source orchestrators such as Kestra or Apache Airflow."
   - question: "Why do teams look for alternatives to Azure Data Factory?"
     answer: "The common reasons are a GUI-first authoring model, JSON pipeline definitions that are hard to review in Git, no local test loop, billing spread across activity runs and Data Integration Units that is hard to forecast, and self-hosted integration runtimes to maintain for anything outside Azure."
   - question: "Can Kestra replace Azure Data Factory?"
@@ -152,12 +152,12 @@ Data Factory in Microsoft Fabric is Microsoft's SaaS data integration experience
 ### Strengths compared with ADF
 
 - **No Azure resources to wire up**: Fabric is a SaaS workspace, so there are no resource groups, storage accounts, or diagnostic settings to configure for the integration layer.
-- **Dataflow Gen2**: Power Query lets analysts prepare data visually, next to pipeline activities familiar to ADF users.
+- **Dataflow Gen2**: Power Query lets analysts prepare data visually, next to pipeline activities familiar to ADF users. Mapping Data Flow transforms, generally available since November 2026, add the Spark-based visual designer known from ADF.
 - **OneLake**: data lands in OneLake in Delta format, where Power BI, Fabric lakehouses, and warehouses can read it without another copy.
 
 ### Limitations
 
-It keeps ADF's GUI-first model and stays inside Microsoft's platform. Adopting it also means buying Fabric capacity, which is a different budgeting model from per-activity Azure billing. For other options in this space, see [Microsoft Fabric alternatives](/resources/data/microsoft-fabric-alternatives).
+It keeps ADF's GUI-first model and stays inside Microsoft's platform. Eligible ADF pipelines can be upgraded from the ADF portal, but Mapping Data Flow transforms have [documented limitations](https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-mapping-data-flows-transforms-upgrade): flowlets, user-defined functions, and on-premises or VNet data gateways are not supported. Adopting it also means buying Fabric capacity, which is a different budgeting model from per-activity Azure billing. For other options in this space, see [Microsoft Fabric alternatives](/resources/data/microsoft-fabric-alternatives).
 
 ### Pricing model
 
@@ -195,7 +195,7 @@ Self-managed deployments are free under ELv2. Airbyte Cloud uses credit-based pr
 | **Apache Airflow** | Apache 2.0 | Self-hosted, managed (MWAA, Astronomer) | Python DAGs | High | Large provider catalog and community | Free OSS; managed services by environment |
 | **Databricks Workflows** | Proprietary | Managed on AWS, Azure, GCP | Notebooks, SQL, declarative pipelines, UI | Medium (Databricks-bound) | Spark compute and lakehouse governance | Usage (DBUs) |
 | **AWS Glue** | Proprietary | AWS managed | Visual editor, PySpark, Python | Low (AWS-centric) | Serverless Spark on AWS | Usage (DPU-hours) |
-| **Fabric Data Factory** | Proprietary | Microsoft SaaS | Visual UI and Power Query | Low (Microsoft-bound) | OneLake and Power BI integration | Capacity (F SKUs) |
+| **Fabric Data Factory** | Proprietary | Microsoft SaaS | Visual UI, Power Query, Mapping Data Flow transforms | Low (Microsoft-bound) | OneLake and Power BI integration | Capacity (F SKUs) |
 | **Airbyte** | ELv2 (source-available) | Self-managed, managed cloud | UI, API, low-code builder | High | Connector-based ingestion | Free self-managed; credits (Cloud) |
 
 ## Choosing the right alternative for your team

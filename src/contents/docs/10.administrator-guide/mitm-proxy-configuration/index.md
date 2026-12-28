@@ -83,6 +83,8 @@ Before Kestra 1.3.47 on the 1.3 line and 2.0.10 on the 2.0 line, the Micronaut H
 
 By default, HTTP tasks (and plugins built on Kestra's HTTP client) ignore the proxy settings above and connect directly, unless the task sets `options.proxy`. The MITM proxy doesn't see their traffic. Starting with Kestra 2.0.12, set `kestra.tasks.http.use-system-proxy: true` to send them through the proxy; they then use the JVM proxy settings, including `http.nonProxyHosts`. See [HTTP tasks behind a forward proxy](../../configuration/04.plugins-and-execution/index.md#http-tasks-behind-a-forward-proxy).
 
+Many plugins, such as AWS, Azure, and Google Cloud, use their own client instead of Kestra's HTTP client, so the setting above doesn't apply to them. Set their `proxy` property to send their calls through the MITM proxy: see [Plugins behind a forward proxy](../plugins-behind-a-proxy/index.md).
+
 ### 2. Mount the truststore inside the container
 
 **Kubernetes (Helm `values.yaml`)**

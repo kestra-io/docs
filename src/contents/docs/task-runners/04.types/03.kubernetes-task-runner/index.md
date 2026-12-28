@@ -394,6 +394,30 @@ taskRunner:
     watchReconnectInterval: PT5S
 ```
 
+### Behind a proxy
+
+If the Kestra Worker reaches the Kubernetes API server through a proxy, set `proxy` in the `config:` block. Every API call from the worker goes through it: pod creation, the pod watch, log streaming, and the file transfer. The proxy applies only to the worker's API calls. It isn't passed on to the task pod, which needs its own proxy settings, such as `HTTPS_PROXY` in `env`, to reach the internet.
+
+```yaml
+taskRunner:
+  type: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+  config:
+    masterUrl: https://kubernetes.example.com:6443
+    caCertData: "{{ secret('K8S_CA_CERT_DATA') }}"
+    oauthToken: "{{ secret('K8S_TOKEN') }}"
+    proxy:
+      type: HTTP
+      address: proxy.example.com
+      port: 3128
+      username: "{{ secret('PROXY_USERNAME') }}"
+      password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+- `type` is `HTTP` or `SOCKS`, and `address` and `port` are required with either. `address` takes a bare host name or IP address, without a scheme, credentials, port, or path.
+- `type` defaults to `DIRECT`, which means no proxy: an `address` set with `DIRECT` is ignored, with a warning in the task logs.
+- `username` and `password` use Basic authentication. With a `SOCKS` proxy, credentials work only on the default client: they are ignored when `enableHttp2` or `websocketPingInterval` is set.
+- `proxy` replaces any proxy the worker would otherwise pick up: the `HTTPS_PROXY` and `NO_PROXY` environment variables, the matching JVM system properties, and the kubeconfig `proxy-url`. To force a direct connection despite those settings, set `proxy` with `type: DIRECT` and no `address`.
+
 ## Job mode
 
 By default, the runner submits a raw pod. When a pod is evicted (for example, because of node pressure on a spot or preemptible instance), the task fails immediately, even though the task itself did nothing wrong.

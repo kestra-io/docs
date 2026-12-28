@@ -8,6 +8,7 @@ import { territoryFromHq, type Territory } from "~/utils/territory"
 export interface Routing {
     tier?: Tier
     territory?: Territory
+    away?: string[]
 }
 
 export interface HqRoutingInput {
@@ -70,6 +71,32 @@ function hubspotClient(token: string, fetchFn: typeof fetch) {
     }
 
     return {
+        async awayUserIds() {
+            const result = await request<{
+                results?: Array<{ properties?: Properties }>
+            }>(`${HUBSPOT_API}/users/search`, {
+                method: "POST",
+                body: JSON.stringify({
+                    filterGroups: [
+                        {
+                            filters: [
+                                {
+                                    propertyName: "hs_is_out_of_office",
+                                    operator: "EQ",
+                                    value: "true",
+                                },
+                            ],
+                        },
+                    ],
+                    properties: ["hs_internal_user_id"],
+                    limit: 100,
+                }),
+            })
+            return (result?.results ?? [])
+                .map((user) => user.properties?.hs_internal_user_id)
+                .filter((id): id is string => Boolean(id))
+        },
+
         async companyByDomain(domain: string) {
             const result = await request<{
                 results?: Array<{ properties?: Properties }>
@@ -160,4 +187,12 @@ export async function resolveHqRouting(
             properties
     }
     return properties ? toRouting(properties, input.employees) : undefined
+}
+
+export async function resolveAwayOwners(
+    token?: string,
+    deps: Deps = {},
+): Promise<string[]> {
+    if (!token) return []
+    return hubspotClient(token, deps.fetch ?? fetch).awayUserIds()
 }

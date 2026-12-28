@@ -48,7 +48,7 @@ AWX brought structure to Ansible automation with key capabilities like:
 *   **Credential Management:** Secure storage for SSH keys and other secrets.
 *   **Inventory Management:** A centralized place to define and manage infrastructure inventories.
 
-As infrastructure has grown more complex, AWX's limits have become more visible. AWX hasn't shipped a release since 24.6.1 on July 2, 2024. Red Hat refactored it into a service-oriented architecture on the development branch, and on November 16, 2026 the maintainers removed the release pipeline, noting that AWX releases are no longer published ([AWX release status](/resources/infrastructure/awx-release-status)). Teams on 24.6.1 get no security patches unless they build their own images from development commits. That, combined with AWX's focus on a single tool, has accelerated the search for more versatile [automation](/resources/infrastructure/automation) platforms.
+As infrastructure has grown more complex, AWX's limits have become more visible. AWX hasn't shipped a release since 24.6.1 on July 2, 2024. Red Hat refactored it into a service-oriented architecture on the development branch, and on November 16, 2026 the maintainers [removed the release pipeline](/blogs/ansible-awx-options), noting that AWX releases are no longer published ([AWX release status](/resources/infrastructure/awx-release-status)). Teams on 24.6.1 get no security patches unless they build their own images from development commits. That, combined with AWX's focus on a single tool, has accelerated the search for more versatile [automation](/resources/infrastructure/automation) platforms.
 
 ### Why Teams Seek Automation Beyond AWX's Scope
 
@@ -63,11 +63,7 @@ The ideal solution isn't just a better UI for Ansible; it's a true orchestration
 
 ### Need a UI for Ansible?
 
-Ansible itself runs from the command line. A web UI adds what the command line lacks: a form to launch a playbook, schedules, stored credentials, access control and a history of every run. AWX was the free default for that, and the options now depend on how much you need around the UI:
-
-*   **Semaphore UI** or **Ascender**, if you mainly want a web UI to run playbooks.
-*   **Ansible Automation Platform**, if you want Red Hat's supported controller.
-*   **Kestra**, if the same UI also needs to run Terraform and scripts, react to events and hold approvals around your playbooks.
+If you run Ansible from the command line today and are looking for your first web UI, start with our comparison of [Ansible GUIs](/resources/infrastructure/ansible-gui). The rest of this page is for teams that already run AWX.
 
 ## Evaluating Automation Platforms: Key Criteria for AWX Replacements
 

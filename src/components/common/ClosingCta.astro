@@ -20,7 +20,7 @@ const { title, primary, secondary } = Astro.props
     <div class="container-xl">
         <div class="rails">
             <h2>{title}</h2>
-            <p><slot /></p>
+            {Astro.slots.has("default") && <p><slot /></p>}
             <div class="ctas">
                 <a href={primary.href} class="btn-solid">
                     {primary.text}

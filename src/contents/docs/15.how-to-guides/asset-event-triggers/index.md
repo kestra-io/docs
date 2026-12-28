@@ -18,7 +18,18 @@ When one team loads staging tables and another builds marts from them, a fixed s
 
 - A Kestra Enterprise Edition or Cloud instance.
 - Permission to create flows in the `company.data` namespace, and the `ASSET` permissions `VIEW` and `LIST` to inspect the result.
-- A single worker, or workers that share `/tmp`. The examples store tables in a DuckDB file at `/tmp/kestra_warehouse.duckdb` so they run without credentials. In production, point both flows at your warehouse instead.
+- A `/data/warehouse` directory on the worker, shared by all workers if you run more than one. The examples store tables in a DuckDB file at `/data/warehouse/kestra_warehouse.duckdb` so they run without credentials. In production, point both flows at your warehouse instead.
+- The `/data/warehouse` directory allowed for DuckDB `Queries` tasks in the Kestra configuration. DuckDB tasks can only reach files outside the task working directory when an administrator lists the directory:
+
+  ```yaml
+  kestra:
+    plugins:
+      configurations:
+        - type: io.kestra.plugin.jdbc.duckdb.Queries
+          values:
+            allowed-paths:
+              - /data/warehouse
+  ```
 
 ## Step 1: Create the producer flow
 
@@ -35,7 +46,7 @@ tasks:
 
   - id: load_orders
     type: io.kestra.plugin.jdbc.duckdb.Queries
-    url: jdbc:duckdb:/tmp/kestra_warehouse.duckdb
+    url: jdbc:duckdb:/data/warehouse/kestra_warehouse.duckdb
     inputFiles:
       orders.csv: "{{ outputs.download_orders.uri }}"
     sql: |
@@ -73,7 +84,7 @@ namespace: company.data
 tasks:
   - id: build_mart
     type: io.kestra.plugin.jdbc.duckdb.Queries
-    url: jdbc:duckdb:/tmp/kestra_warehouse.duckdb
+    url: jdbc:duckdb:/data/warehouse/kestra_warehouse.duckdb
     sql: |
       CREATE OR REPLACE TABLE mart_orders_by_customer AS
       SELECT customer_name, count(order_id) AS orders

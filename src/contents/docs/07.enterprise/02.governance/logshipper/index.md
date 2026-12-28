@@ -24,6 +24,8 @@ Log Shipper can distribute Kestra logs from across your instance to an external 
 
 Log Shipper is built on top of [Kestra plugins](/plugins), ensuring it can integrate with popular logging platforms and expand as more plugins are developed. Supported observability platforms include ElasticSearch, Datadog, New Relic, Azure Monitor, Google Operational Suite, AWS Cloudwatch, Splunk, OpenSearch, Huawei Cloud LTS, OpenTelemetry, Graylog, Dash0, and Syslog (CEF).
 
+To ship Kestra's logs to a SIEM, use the Splunk, Graylog, or Syslog (CEF) exporter below. For security work that flows do, such as triaging alerts, see [Security Automation](../../../security-automation/index.mdx).
+
 ## Log shipper properties
 
 The Log Shipper plugin has several key properties to define where the logs should be sent and how they are batched. Below is a list of the definable properties and their purpose:
@@ -31,7 +33,7 @@ The Log Shipper plugin has several key properties to define where the logs shoul
 - `logExporters` - This property is required, and it specifies the platform where the logs will be exported. It supports a list of entries, allowing you to export logs to different platforms at once
 - `logLevelFilter` - Specifies the minimum log level to send with the default being `INFO`. With `INFO`, all log levels `INFO` and above (`WARNING` and `ERROR`) are batched. If you only want logs that are warnings or errors, then you can set this property to `WARNING` and so on.
 - `lookbackPeriod` - Determines the fetch period for logs to be sent. For example, with a default value of `P1D`, all logs generated between now and one day ago are batched.
-- `namespace` - Sets the task to only gather logs from a specific Kestra [Namespace](../../../05.workflow-components/02.namespace/index.md). If not specified, all instance logs are fetched.
+- `namespace` - Sets the task to only gather logs from a specific Kestra [Namespace](../../../05.workflow-components/02.namespace/index.md). If not specified, the logs of every namespace in the tenant are fetched, unless a namespace's [Allowed Namespaces](../07.namespace-management/index.md#allowed-namespaces) excludes the flow's namespace, in which case the task fails.
 - `offsetKey` - Specifies the prefix of the [Key Value (KV) store](../../../06.concepts/05.kv-store/index.md) key that contains the last execution's end fetched date. By default this is set as `LogShipper-state`. You can change this key store name to reset the last fetched date if, for example, you want to export previously exported logs.
 - `delete` - By default this property is set to `false`. Boolean property that when set to `true` deletes the batched logs as a part of the task run
 
@@ -209,6 +211,18 @@ tasks:
         logFilePrefix: kestra-log-file
         maxLinesPerFile: 1000000
 ```
+
+If the Kestra Worker reaches AWS through a forward proxy, both AWS exporters (`io.kestra.plugin.ee.aws.cloudwatch.LogExporter` and `io.kestra.plugin.ee.aws.s3.LogExporter`) accept an optional `proxy` property. It also covers the STS calls. Set `type` to `HTTP`:
+
+```yaml
+proxy:
+  type: HTTP
+  address: proxy.example.com
+  port: 3128
+  username: "{{ secret('PROXY_USERNAME') }}"
+  password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
 ### Google Operational Suite
 
 This example exports logs to [Google Cloud Observability](https://cloud.google.com/products/observability):
@@ -610,6 +624,48 @@ tasks:
         authToken: "{{ secret('DASH0_AUTH_TOKEN') }}"
         dataset: my-dataset
 ```
+
+## Send logs through a proxy
+
+If the Kestra Worker reaches the logging platform through a forward proxy, set the `proxy` property on the log exporter. The [Audit Log Shipper](#audit-log-shipper) uses the same exporters, so the same property applies there. Without `proxy`, the exporter connects directly.
+
+| Exporter | Where to set it | Proxy `type` | Notes |
+|---|---|---|---|
+| Azure Monitor (`io.kestra.plugin.ee.azure.monitor.LogExporter`) and Azure Blob Storage (`io.kestra.plugin.ee.azure.storage.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | Also covers the Entra ID token calls. The managed-identity endpoints are always reached directly. |
+| Google Cloud Storage (`io.kestra.plugin.ee.gcp.gcs.LogExporter`) | `proxy` | `HTTP` or `SOCKS` | `type` defaults to `HTTP`. Credentials work only with `HTTP`. Also covers the token calls. The metadata server is always reached directly. |
+| Google Cloud Logging (`io.kestra.plugin.ee.gcp.operationalsuite.LogExporter`) | `proxy` | `HTTP` | `type` defaults to `HTTP`. `SOCKS` is rejected. With `proxy`, `projectId` is required: set it on the exporter, or use a service account key that carries it. Also covers the token calls. The metadata server is always reached directly. |
+| Elasticsearch (`io.kestra.plugin.ee.elasticsearch.LogExporter`) | `connection.proxy` | `HTTP` | `SOCKS` is rejected. |
+| Huawei Cloud LTS (`io.kestra.plugin.ee.huawei.lts.LogExporter`) | `proxy` | `HTTP` | Also covers the IAM STS exchange for `temporaryCredentials`. Set `username` and `password` together. An authenticated proxy needs an `https://` endpoint: it can't be used with an `http://` `endpointOverride`. |
+| OpenSearch (`io.kestra.plugin.ee.opensearch.LogExporter`) | `connection.proxy` | `HTTP` or `SOCKS` | `address` takes a bare host name or IP address, without a scheme, credentials, or path. |
+
+All of them share the same rules:
+
+- Except for the Google Cloud exporters, `type` defaults to `DIRECT`, which fails when `address` is set, so set it explicitly. `port` is required.
+- `username` and `password` authenticate to the proxy only. The exporter's own credentials, such as the Elasticsearch or OpenSearch `basicAuth`, are never sent to the proxy.
+- Prefer `https://` endpoints, so the proxy only tunnels the traffic. With an `http://` host, the proxy can read the requests, including the `Authorization` header.
+
+For example, an Elasticsearch exporter behind an authenticated proxy:
+
+```yaml
+logExporters:
+  - id: elasticsearch
+    type: io.kestra.plugin.ee.elasticsearch.LogExporter
+    indexName: kestra-logs
+    connection:
+      hosts:
+        - https://elastic.example.com:9200
+      basicAuth:
+        username: kestra_user
+        password: "{{ secret('ES_PASSWORD') }}"
+      proxy:
+        type: HTTP
+        address: proxy.example.com
+        port: 3128
+        username: "{{ secret('PROXY_USERNAME') }}"
+        password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+For the exporters whose **Where to set it** column says `proxy`, put the same block at the top level of the exporter instead of under `connection`.
 
 ## Audit log shipper
 

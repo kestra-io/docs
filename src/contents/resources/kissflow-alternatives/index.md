@@ -57,7 +57,7 @@ We evaluated each Kissflow alternative based on several key criteria: deployment
 
 [Kestra](/) is an open-source, declarative orchestration platform that unifies data, AI, infrastructure, and business workflows under a single control plane. Kestra is not a visual app builder: workflows are defined as YAML files that teams version, review, and deploy like any other code.
 
-Kestra is built to be language-agnostic, allowing teams to run scripts in Python, Node.js, or any other language, execute SQL queries, and run containers in the same workflow. More than 2,000 plugins connect it to the databases, cloud services, and business tools teams already use. Its event-driven architecture enables you to build reactive workflows that respond to real-time events from APIs, message queues, or file uploads.
+Kestra is built to be language-agnostic, allowing teams to run scripts in Python, Node.js, or any other language, execute SQL queries, and run containers in the same workflow. More than {totalPlugins} plugins connect it to the databases, cloud services, and business tools teams already use. Its event-driven architecture enables you to build reactive workflows that respond to real-time events from APIs, message queues, or file uploads.
 
 For business processes, Kestra supports [human-in-the-loop approvals](/docs/workflow-components/approvals) with `Pause` tasks, and the Enterprise Edition adds [Kestra Apps](/docs/enterprise/scalability/apps) to put forms in front of flows. That fits processes where an approval sits between technical steps, as in an [approval workflow](/resources/business/approval-workflow) that provisions access or posts to an ERP. [FILA](/stories/fila), the global sportswear leader, orchestrates complex ERP and supply-chain workflows across continents with Kestra; [Quadis](/stories/quadis) automates financial reporting for its car retail operations; and [Víssimo](/stories/vissimo-group) chose Kestra over Temporal, Airflow, Prefect, and n8n for its mission-critical e-commerce integrations and BI workflows.
 
@@ -125,7 +125,7 @@ Its low-code "recipes" allow users to build powerful integrations, and the platf
 
 | Tool | License | Deployment | Primary Use Case | Extensibility | Best for |
 |---|---|---|---|---|---|
-| **Kestra** | Apache 2.0 (+ Enterprise) | Self-Hosted, Cloud, Hybrid | Technical Orchestration | YAML, API, 2,000+ Plugins | Engineer-led, cross-domain automation |
+| **Kestra** | Apache 2.0 (+ Enterprise) | Self-Hosted, Cloud, Hybrid | Technical Orchestration | YAML, API, {totalPlugins}+ Plugins | Engineer-led, cross-domain automation |
 | **Appian** | Proprietary | SaaS, Self-Hosted | Enterprise BPM, Low-Code Apps | API, Custom Plugins | Large-scale, regulated business apps |
 | **monday.com** | Proprietary | SaaS | Project Management, Collaboration | API, Integrations | Visual team and project coordination |
 | **Zapier** | Proprietary | SaaS | SaaS App Integration | Code steps, Webhooks | Simple app-to-app tasks for non-technical users |

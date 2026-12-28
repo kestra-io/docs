@@ -29,6 +29,12 @@ describe("buildContentSecurityPolicy", () => {
         )
     })
 
+    it("allows the Google Ads ccm/collect beacon and the Vector pixel as images", () => {
+        const img = directive(production, "img-src")
+        expect(img).toContain("https://*.googlesyndication.com")
+        expect(img).toContain("https://*.vector.co")
+    })
+
     it("keeps loopback out of the production policy", () => {
         expect(production).not.toContain("localhost")
         expect(production).not.toContain("127.0.0.1")

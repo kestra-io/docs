@@ -5,10 +5,10 @@ sidebarTitle: SDK Auth Required
 icon: /src/contents/docs/icons/migration-guide.svg
 release: 2.0.0
 editions: ["OSS", "EE"]
-description: Tasks that call the Kestra API internally — such as git sync tasks — now require explicit credentials. In 1.3, these tasks ran without authentication.
+description: Tasks that call the Kestra API internally — such as git sync tasks — now require explicit credentials. In 1.3, these tasks accessed Kestra directly.
 ---
 
-In Kestra 2.0, tasks that call the Kestra API internally now use the Kestra SDK and require explicit credentials. In 1.3, these calls were unauthenticated. Affected tasks include `io.kestra.plugin.git.SyncFlows`, `io.kestra.plugin.git.NamespaceSync`, and `io.kestra.plugin.git.SyncNamespaceFiles`.
+In Kestra 2.0, tasks that call the Kestra API internally now use the Kestra SDK and require explicit credentials. In 1.3, these tasks accessed Kestra's repositories directly, without going through the API. Affected tasks include `io.kestra.plugin.git.SyncFlows`, `io.kestra.plugin.git.NamespaceSync`, and `io.kestra.plugin.git.SyncNamespaceFiles`.
 
 Without credentials configured, the task fails with a 401 Unauthorized error when it tries to export or import data from the Kestra API:
 
@@ -49,7 +49,7 @@ kestra:
 
 **OSS:** if `kestra.server.basic-auth` is already configured, Kestra automatically derives the global SDK credentials from it — no additional configuration is needed.
 
-**Worker deployments:** in a setup where workers run separately from the webserver, the SDK call originates from the worker process and will by default target the worker's own host rather than the webserver. Set `url` to the webserver's address so SDK-based tasks route their API calls correctly. You can set this at any level: the global config above, the namespace or tenant default in the UI, or the task-level `auth` block.
+**Worker deployments:** in a setup where workers run separately from the webserver, the SDK call originates from the worker process and targets `kestra.url`, or `http://localhost:8080` when it isn't set, rather than the webserver. Set `url` to the webserver's address so SDK-based tasks route their API calls correctly. You can set this at any level: the global config above, the namespace or tenant default in the UI, or the task's `kestraUrl` property.
 
 ### 3. Inline auth on the task
 
@@ -63,8 +63,8 @@ tasks:
     gitDirectory: _flows
     url: https://github.com/your-org/your-repo
     branch: main
+    kestraUrl: "http://your-webserver:8080"
     auth:
-      url: "http://your-webserver:8080"
       apiToken: "{{ secret('KESTRA_API_TOKEN') }}"
       # username and password are also accepted instead of apiToken
 ```
@@ -74,7 +74,7 @@ tasks:
 Any task that calls the Kestra API internally requires credentials. The affected plugin families are:
 
 - `io.kestra.plugin.git.*` — sync tasks such as `SyncFlows`, `SyncNamespaceFiles`, and `NamespaceSync`
-- `io.kestra.plugin.kestra.*` — Kestra SDK tasks such as `CreateCase`. These tasks resolve the webserver URL in this order: the task's `kestraUrl` property → the SDK auth `url` from config or namespace/tenant default → the internal `{{ kestra.url }}` variable. In a split worker/webserver deployment, set `kestraUrl` explicitly or configure `url` at the global/namespace/tenant level. Set `auto: false` on the task to opt out of all default SDK credentials and URL resolution.
+- `io.kestra.plugin.kestra.*` — Kestra SDK tasks such as `CreateCase`. These tasks resolve the webserver URL in this order: the task's `kestraUrl` property → the SDK auth `url` from config or namespace/tenant default → the internal `{{ kestra.url }}` variable. In a split worker/webserver deployment, set `kestraUrl` explicitly or configure `url` at the global/namespace/tenant level. Set `auth.auto: false` on the task to opt out of all default SDK credentials and URL resolution.
 - `io.kestra.plugin.ai.*` — the `KestraFlow` tool
 
 If a task fails with a 401 error after upgrading, adding credentials is the fix.

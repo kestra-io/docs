@@ -300,6 +300,8 @@ Pebble operators are evaluated in this order:
 
 Pebble tags are enclosed in `{% %}` and control template flow.
 
+A `set` variable, a `for` loop variable, a `macro` argument, or a named argument in a macro call can't use the name of a variable Kestra provides: `flow`, `execution`, `task`, `taskrun`, `trigger`, `inputs`, `outputs`, `tasks`, `labels`, `files`, `envs`, `globals`, or `kestra`. The expression fails with `The variable '<name>' is provided by Kestra and cannot be redefined in an expression.` Use another name, such as `value`, or `item`, which is allowed.
+
 ### `set`
 
 Defines a variable in the template context:
