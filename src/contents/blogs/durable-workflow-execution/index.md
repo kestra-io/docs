@@ -87,12 +87,6 @@ So far this was about failures of Kestra itself. By configuring [retries](/docs/
 
 Each task attempt is itself durable. It is immutable, and it is persisted before the result is sent to the queue, so the history of attempts survives an engine failure too.
 
-## Where durability stops
-
-Kestra is durable between tasks. It is not durable inside a task: if a task fails, it restarts from the beginning. This includes the `WorkingDirectory` task, whose sub-tasks are executed as a single step inside the Worker. The same goes for an `AIAgent` task: it runs as one task, so it is durable between tasks, not between the tool calls it makes.
-
-Kestra 2.1 starts to close that gap for scripts. With [checkpoints](/docs/scripts/checkpoints), in beta, a script task with `durable: true` saves its progress as it runs, and a retry or a restart picks up where it stopped.
-
 ## Compared with Temporal and Restate
 
 Tools like Temporal or Restate resume a workflow by replaying it: they run the workflow code again from the start and feed it the results they recorded. For the replay to land in the same place, the developer has to guarantee **determinism** in their own code: no wall-clock time, no randomness, replay-safe versioning, manual checkpoints.
