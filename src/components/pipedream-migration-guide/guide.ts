@@ -275,7 +275,7 @@ const TERMINALS = [
                 "  inflating: export/vendor-sync-p_def456.json",
             ],
         },
-        { cmd: "jq -r '.workflows[].warnings[]' export/manifest.json" },
+        { cmd: "jq -r '.workflows[].warnings[]?' export/manifest.json" },
         {
             out: [
                 "step post_to_netsuite: secret prop token was omitted from the export and must be re-entered after import",
