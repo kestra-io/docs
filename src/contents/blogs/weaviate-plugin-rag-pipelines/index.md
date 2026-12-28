@@ -1,7 +1,7 @@
 ---
 title: "Durable RAG Pipelines with Kestra and Weaviate"
 description: "The Weaviate team rewrote the Kestra Weaviate plugin. Build RAG pipelines that survive failures, stay auditable, and compress vectors at scale."
-date: 2026-12-09T10:00:00
+date: 2026-12-28T10:00:00
 category: Solutions
 author:
   name: Martin-Pierre Roset
