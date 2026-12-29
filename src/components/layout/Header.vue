@@ -74,7 +74,7 @@
                 </a>
                 <GithubButton
                     :small="true"
-                    class="d-none d-lg-inline-block"
+                    class="d-none d-lg-inline-block d-xl-none d-xxl-inline-block"
                 />
                 <a
                     @click="globalClick(true)"

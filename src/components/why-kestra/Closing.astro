@@ -1,0 +1,104 @@
+---
+import { Icon } from "astro-icon/components"
+import Backdrop from "./Backdrop.astro"
+---
+
+<section
+    class="closing surface-dark"
+    aria-labelledby="why-closing"
+    data-header-dark
+>
+    <Backdrop flip />
+    <div class="container-xl">
+        <div class="rails">
+            <h2 id="why-closing">Bring us your hardest workflow.</h2>
+            <p>Start with one workload, or bring us your whole map.</p>
+            <div class="ctas">
+                <a href="/demo" class="btn-solid">
+                    Talk to our team <Icon name="mdi:chevron-right" />
+                </a>
+                <a href="/get-started" class="btn-ghost">Get started</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    @use "../about/style/section" as *;
+
+    .closing {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: linear-gradient(180deg, #000000 30%, #17181e 100%);
+        color: #ffffff;
+
+        > .container-xl {
+            position: relative;
+            z-index: 1;
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            left: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.11);
+        }
+    }
+
+    .rails {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 7.5rem clamp(1.5rem, 4vw, 3.5rem);
+        border-inline: 1px solid rgba(255, 255, 255, 0.11);
+        text-align: center;
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 4.5rem;
+        }
+    }
+
+    h2 {
+        @include title;
+        max-width: 16em;
+        font-size: clamp(2rem, 3.6vw, 3rem);
+        color: #ffffff;
+    }
+
+    p {
+        @include lead;
+        max-width: 40rem;
+        color: rgba(255, 255, 255, 0.72);
+    }
+
+    .ctas {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 2.25rem;
+
+        > a {
+            max-width: 100%;
+            white-space: normal;
+            text-align: center;
+        }
+
+        @include media-breakpoint-down(sm) {
+            flex-direction: column;
+            align-self: stretch;
+
+            > a {
+                justify-content: center;
+            }
+        }
+    }
+</style>

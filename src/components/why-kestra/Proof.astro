@@ -1,0 +1,464 @@
+---
+import { Image } from "astro:assets"
+import { getCollection } from "astro:content"
+import Rails from "~/components/platform/Rails.astro"
+import creditAgricole from "~/assets/trusted-companies/CreditAgricole.svg"
+import jpmorgan from "~/components/home/assets/companies/jpmorgan.svg"
+import apple from "~/components/home/assets/companies/apple.svg"
+import totalenergies from "./assets/totalenergies-logo.svg"
+import totalenergiesPhoto from "./assets/totalenergies.webp"
+
+const CASES = [
+    {
+        company: "Crédit Agricole",
+        story: "Crédit Agricole",
+        logo: creditAgricole,
+        height: 2.25,
+        title: "Runs infrastructure automation across the bank",
+        value: "100",
+        suffix: "+",
+        label: "managed clusters",
+        text: "Seven teams share one self-hosted control plane, operated by the group's IT production arm.",
+    },
+    {
+        company: "JPMorgan Chase",
+        story: "JPMorgan Chase",
+        logo: jpmorgan,
+        height: 1.375,
+        title: "Lets security analysts build their own workflows",
+        value: "100",
+        suffix: "+",
+        label: "analysts on Kestra",
+        text: "They process billions of security records and 4,000 API pulls a week, and went live in under 3 months.",
+    },
+    {
+        company: "Apple",
+        story: "Apple",
+        logo: apple,
+        height: 2.125,
+        title: "Runs large-scale data pipelines for machine learning",
+        value: "200",
+        suffix: "",
+        label: "ML engineers on Kestra",
+        text: "The team moved off Airflow to feed products such as the App Store and Apple Music.",
+    },
+    {
+        company: "TotalEnergies",
+        logo: totalenergies,
+        photo: totalenergiesPhoto,
+        height: 2.5,
+        title: "Runs power-trading operations on its own infrastructure",
+        value: "Main",
+        suffix: "",
+        label: "workflow manager of the trading platform",
+        text: "Triggered through the API, on TotalEnergies’ own infrastructure.",
+    },
+]
+
+const stories = await getCollection("customerStories")
+const storyOf = (company?: string) =>
+    company ? stories.find((e) => e.data.companyName === company) : undefined
+---
+
+<section class="proof" aria-labelledby="why-proof">
+    <Rails>
+        <div class="head">
+            <h2 id="why-proof">
+                Banks, energy groups and tech companies run
+                <span>critical operations on Kestra.</span>
+            </h2>
+            <figure class="testimonial">
+                <svg viewBox="0 0 46 40" class="glyph" aria-hidden="true">
+                    <path d="M0 0v20.742h11.843c-.161 2.37-.822 6.365-3.33 9.113C6.543 32.01 3.757 33.06 0 33.06V40c5.683 0 10.228-1.823 13.513-5.417 4.062-4.446 5.244-10.484 5.422-13.835V0H0Z"></path>
+                    <path d="M27.06 0v20.742h11.842c-.161 2.37-.821 6.365-3.33 9.113-1.97 2.155-4.756 3.205-8.512 3.205V40c5.682 0 10.227-1.823 13.512-5.417 4.063-4.446 5.245-10.484 5.422-13.835V0H27.06Z"></path>
+                </svg>
+                <blockquote>
+                    “For the first time, with Kestra, our analysts weren’t
+                    waiting for engineering to catch up. They could define the
+                    workflows themselves.”
+                </blockquote>
+                <figcaption>Product Owner, JPMorgan Chase</figcaption>
+            </figure>
+        </div>
+        <ul class="cases">
+            {CASES.map((item) => {
+                const photo = item.photo ?? storyOf(item.story)?.data.heroImage
+                return (
+                    <li class:list={{ "has-photo": photo }}>
+                        {photo && (
+                            <Image
+                                src={photo}
+                                alt=""
+                                class="photo"
+                                width={720}
+                                loading="lazy"
+                            />
+                        )}
+                        <h3>{item.title}</h3>
+                        {item.value && (
+                            <p class="figure">
+                                <span
+                                    class="value"
+                                    data-count={/\d/.test(item.value) ? item.value : undefined}
+                                >
+                                    {item.value}
+                                </span>
+                                {item.suffix}
+                                <span class="unit">{item.label}</span>
+                            </p>
+                        )}
+                        <p class="text">{item.text}</p>
+                        <p class="meta">
+                            {item.logo ? (
+                                <Image
+                                    src={item.logo}
+                                    alt={item.company}
+                                    class="logo"
+                                    style={`--h: ${item.height}rem`}
+                                />
+                            ) : (
+                                <strong>{item.company}</strong>
+                            )}
+                        </p>
+                    </li>
+                )
+            })}
+        </ul>
+        <a href="/stories" class="stories-link">
+            See all success stories <span class="arrow">→</span>
+        </a>
+    </Rails>
+</section>
+
+<script>
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+    const format = new Intl.NumberFormat("en-US")
+    const io = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return
+                io.unobserve(entry.target)
+                const el = entry.target as HTMLElement
+                const final = el.dataset.count!
+                const end = Number(final.replace(/\D/g, ""))
+                const start = performance.now()
+                const step = (now: number) => {
+                    const t = Math.min(1, (now - start) / 1400)
+                    const eased = 1 - Math.pow(1 - t, 3)
+                    el.textContent = format.format(Math.round(end * eased))
+                    if (t < 1) requestAnimationFrame(step)
+                    else el.textContent = final
+                }
+                requestAnimationFrame(step)
+            })
+        },
+        { threshold: 0.6 },
+    )
+
+    function init() {
+        if (reduced) return
+        document
+            .querySelectorAll<HTMLElement>(
+                ".proof [data-count]:not([data-ready])",
+            )
+            .forEach((el) => {
+                el.dataset.ready = "true"
+                io.observe(el)
+            })
+    }
+
+    document.addEventListener("astro:page-load", init)
+    init()
+</script>
+
+<style lang="scss">
+    @use "./style/why" as *;
+    @use "/src/components/platform/style/platform" as *;
+
+    .proof {
+        @include band;
+
+        --surface: #f0f0fd;
+
+        background: var(--surface);
+
+        :global(html.dark) & {
+            --surface: #1c1b2e;
+        }
+
+        @media (hover: hover) and (min-width: 768px) {
+            :global(.cases > li:hover) {
+                background: color-mix(
+                    in srgb,
+                    var(--ks-background-body) 60%,
+                    var(--surface)
+                );
+            }
+        }
+    }
+
+    .stories-link {
+        display: block;
+        width: fit-content;
+        margin: 2.5rem 0 0 auto;
+        font-size: $font-size-md;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+        text-decoration: none;
+        transition: color 0.2s ease;
+
+        @include arrow-nudge;
+    }
+
+    .head {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+        align-items: end;
+        gap: 4rem;
+        margin-bottom: 3.5rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+    }
+
+    h2 {
+        @include heading;
+    }
+
+    .testimonial {
+        margin: 0;
+
+        .glyph {
+            width: 1.75rem;
+            height: 1.5rem;
+            margin-bottom: 1.25rem;
+            fill: #4f6df7;
+
+            :global(html.dark) & {
+                fill: #a796ff;
+            }
+            transform: scaleX(-1);
+        }
+    }
+
+    blockquote {
+        margin: 0;
+        font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+        font-weight: 500;
+        line-height: 1.35;
+        text-wrap: balance;
+        color: var(--ks-content-primary);
+    }
+
+    figcaption {
+        margin-top: 1rem;
+        font-size: $font-size-md;
+        color: var(--ks-content-tertiary);
+    }
+
+    .cases {
+        @include ruled-grid(4);
+
+        position: relative;
+
+        &::before,
+        &::after {
+            content: "";
+            position: absolute;
+            left: -100vw;
+            right: -100vw;
+            height: 1px;
+            background: var(--ks-border-primary);
+            pointer-events: none;
+        }
+
+        &::before {
+            top: -1px;
+        }
+
+        &::after {
+            bottom: -1px;
+        }
+
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            margin-inline: 0;
+            border: 0;
+            border-radius: 0;
+            overflow: visible;
+
+            &::before,
+            &::after {
+                display: none;
+            }
+
+            > li {
+                overflow: hidden;
+                border: 1px solid var(--ks-border-primary);
+                border-radius: 0.75rem;
+            }
+        }
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li {
+            display: grid;
+            grid-row: span 4;
+            grid-template-rows: subgrid;
+            row-gap: 0;
+            align-content: start;
+            padding: 3rem 2.5rem;
+            background: var(--ks-background-body);
+            transition: background-color 0.6s ease;
+
+            @include media-breakpoint-down(md) {
+                padding: 2rem var(--inset);
+            }
+        }
+    }
+
+    h3 {
+        margin: 0 0 1.75rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        color: var(--ks-content-primary);
+    }
+
+    .figure {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        margin: 0 0 1rem;
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+        color: var(--ks-content-primary);
+
+        .unit {
+            margin-left: 0.5rem;
+            font-size: $font-size-md;
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+    }
+
+    .text {
+        margin: 0 0 2.5rem;
+        font-size: $font-size-md;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .meta {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        margin: 0;
+        padding-top: 2rem;
+        border-top: 1px solid var(--ks-border-primary);
+        font-size: $font-size-md;
+        line-height: 1.4;
+
+        strong {
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        span {
+            color: var(--ks-content-tertiary);
+        }
+
+        :global(.logo) {
+            width: auto;
+            align-self: flex-start;
+            height: var(--h);
+            margin-block: calc((2.5rem - var(--h)) / 2);
+            filter: brightness(0);
+            transition: filter 0.6s ease;
+
+            :global(html.dark) & {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+
+    .photo {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+
+        @include media-breakpoint-down(md) {
+            display: none;
+        }
+    }
+
+    .has-photo {
+        isolation: isolate;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(10, 10, 14, 0.5),
+                rgba(10, 10, 14, 0.75)
+            );
+            opacity: 0;
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        > :not(.photo) {
+            position: relative;
+            z-index: 1;
+            transition:
+                color 0.6s ease,
+                border-color 0.6s ease;
+        }
+
+        @media (hover: hover) and (min-width: 768px) {
+            &:hover {
+                .photo,
+                &::after {
+                    opacity: 1;
+                }
+
+                h3,
+                .figure,
+                .meta strong {
+                    color: #ffffff;
+                }
+
+                .text,
+                .meta span {
+                    color: rgba(255, 255, 255, 0.8);
+                }
+
+                .meta {
+                    border-top-color: rgba(255, 255, 255, 0.2);
+                }
+
+                :global(.logo) {
+                    filter: brightness(0) invert(1);
+                }
+            }
+        }
+    }
+</style>

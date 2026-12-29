@@ -268,6 +268,7 @@ export const menus: Menu[] = [
 const [product, customers, learn, company] = menus
 
 export const nav: (Menu | NavLink)[] = [
+    { id: "why-kestra", label: "Why Kestra", link: "/why-kestra" },
     product,
     customers,
     learn,
