@@ -89,29 +89,31 @@ const jsonLd = {
             )}
             <slot name="band" />
             <div class="container-xl">
-                <div class="rails">
+                <div class:list={["rails", { landing: hasVisual }]}>
                     <TwoColumnStickyLayout wide>
-                        <div slot="sidebar" class="report-sidebar">
-                            <ReportNav
-                                items={navItems}
-                                currentPath={currentPath}
-                                sections={sections}
-                            />
-                            <a
-                                class="btn-solid compact pdf-download"
-                                href={PDF_PATH}
-                                download
-                            >
-                                Download the PDF
-                            </a>
-                            <div class="share share-sidebar">
-                                <Share
-                                    title={h1}
-                                    url={shareUrl}
-                                    titleText="Share this report"
+                        {!hasVisual && (
+                            <div slot="sidebar" class="report-sidebar">
+                                <ReportNav
+                                    items={navItems}
+                                    currentPath={currentPath}
+                                    sections={sections}
                                 />
+                                <a
+                                    class="btn-solid compact pdf-download"
+                                    href={PDF_PATH}
+                                    download
+                                >
+                                    Download the PDF
+                                </a>
+                                <div class="share share-sidebar">
+                                    <Share
+                                        title={h1}
+                                        url={shareUrl}
+                                        titleText="Share this report"
+                                    />
+                                </div>
                             </div>
-                        </div>
+                        )}
                         {!hasVisual && (
                             <ReportPager
                                 items={navItems}
@@ -126,12 +128,14 @@ const jsonLd = {
                                 <slot name="hero" />
                             </header>
                         )}
-                        <div class="nav-mobile">
-                            <ReportNavMobile
-                                items={navItems}
-                                currentPath={currentPath}
-                            />
-                        </div>
+                        {!hasVisual && (
+                            <div class="nav-mobile">
+                                <ReportNavMobile
+                                    items={navItems}
+                                    currentPath={currentPath}
+                                />
+                            </div>
+                        )}
                         <div class="page-actions">
                             <MarkdownActionsMenu
                                 client:idle
@@ -329,6 +333,26 @@ const jsonLd = {
             :global(.layout-wrapper .container.wide .left) {
                 display: none;
             }
+        }
+    }
+
+    .report .landing {
+        :global(.layout-wrapper.wide::before),
+        :global(.layout-wrapper .container.wide .left) {
+            display: none;
+        }
+
+        div.bd-content {
+            max-width: none;
+
+            > :global(figure) {
+                width: auto;
+                margin-inline: 0;
+            }
+        }
+
+        .share-content {
+            display: block;
         }
     }
 

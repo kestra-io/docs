@@ -5,6 +5,7 @@ import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLay
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
 import ReportQuote from "~/components/state-of-workflow-orchestration/ReportQuote.astro"
 import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
+import ChapterPreview from "~/components/state-of-workflow-orchestration/ChapterPreview.astro"
 import HeadlineNumbers from "~/components/state-of-workflow-orchestration/HeadlineNumbers.astro"
 import HeroVisual from "~/components/state-of-workflow-orchestration/HeroVisual.astro"
 import {
@@ -21,6 +22,7 @@ import {
 
 const pages = await getReportPages()
 const { items } = buildReportNavigation(pages)
+const chapters = pages.filter((page) => page.data.chapter)
 const appendix = pages.filter((page) => !page.data.chapter)
 const url = new URL(REPORT_PATH, Astro.site).href
 const landscapePath = `${REPORT_PATH}/landscape`
@@ -67,77 +69,94 @@ const schema = {
 
     <ReportQuote />
 
-    <h2 id="main-findings">The main findings</h2>
-    <ol class="findings">
-        {FINDINGS.map(({ title, text }, index) => (
-            <li>
-                <p class="finding-number">Finding {index + 1}</p>
-                <h3>{title}</h3>
-                <p>{text}</p>
-            </li>
-        ))}
-    </ol>
-    <aside class="analyst">
-        <h3>How this report relates to analyst research</h3>
-        <p>
-            Analyst firms cover this market in separate categories, each
-            centered on one domain of work, and evaluate vendors within that
-            category in depth. This report reads the market across all four
-            domains and includes the platforms that span more than one.{" "}
-            {appendix[0] && (
-                <a href={pagePath(appendix[0])}>Notes and references</a>
-            )}{" "}
-            list the analyst research by domain, with full sources.
-        </p>
-    </aside>
+    <section class="block split">
+        <h2 id="main-findings">The main findings</h2>
+        <div>
+            <ol class="findings">
+                {FINDINGS.map(({ title, text }, index) => (
+                    <li>
+                        <p class="finding-number">Finding {index + 1}</p>
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                    </li>
+                ))}
+            </ol>
+            <aside class="analyst">
+                <h3>How this report relates to analyst research</h3>
+                <p>
+                    Analyst firms cover this market in separate categories, each
+                    centered on one domain of work, and evaluate vendors within
+                    that category in depth. This report reads the market across
+                    all four domains and includes the platforms that span more
+                    than one.{" "}
+                    {appendix[0] && (
+                        <a href={pagePath(appendix[0])}>Notes and references</a>
+                    )}{" "}
+                    list the analyst research by domain, with full sources.
+                </p>
+            </aside>
+        </div>
+    </section>
 
-    <h2 id="market">The workflow orchestration market in 2027</h2>
-    <p class="opening">
-        <strong>
-            Workflow orchestration is the software that runs work in the right
-            order across many systems.
-        </strong>
-        It starts each step, tracks it and handles failures, across the data
-        pipelines, infrastructure, applications and business processes an
-        enterprise already owns. For years it was plumbing that engineers and
-        process analysts saw and executives did not. In 2026 it became a topic
-        for boards and CIOs, because AI agents need it and because investors put
-        large sums into it.
-    </p>
-    <div class="neutrality">
-        <CheckDecagramOutline class="neutrality-icon" />
-        <p>
-            Kestra publishes the report. It draws on public sources, applies the
-            same rules to every vendor, Kestra included, and no vendor paid to
-            be included.
-        </p>
-    </div>
-    <p>
-        A core of nineteen platforms with bands of tools around it. A dashed
-        outline marks an open source core under Apache 2.0 or MIT. Read the full
-        map in <a href={landscapePath}>{landscapeLabel}</a>.
-    </p>
-    <MarketMap caption={false} />
+    <section class="block">
+        <div class="split">
+            <h2 id="market">The workflow orchestration market in 2027</h2>
+            <div>
+                <p class="opening">
+                    <strong>
+                        Workflow orchestration is the software that runs work in
+                        the right order across many systems.
+                    </strong>
+                    It starts each step, tracks it and handles failures, across
+                    the data pipelines, infrastructure, applications and
+                    business processes an enterprise already owns. For years it
+                    was plumbing that engineers and process analysts saw and
+                    executives did not. In 2026 it became a topic for boards and
+                    CIOs, because AI agents need it and because investors put
+                    large sums into it.
+                </p>
+                <p class="map-intro">
+                    A core of nineteen platforms with bands of tools around it.
+                    A dashed outline marks an open source core under Apache 2.0
+                    or MIT. Read the full map in{" "}
+                    <a href={landscapePath}>{landscapeLabel}</a>.
+                </p>
+            </div>
+        </div>
+        <MarketMap caption={false} />
+    </section>
 
-    <h2 id="chapters">Chapters</h2>
-    <ol class="chapters">
-        {pages.map((page) => (
-            <li>
-                <a href={pagePath(page)}>
-                    <span class="chapter-number">
-                        {page.data.chapter
-                            ? `Chapter ${String(page.data.chapter).padStart(2, "0")}`
-                            : "Appendix"}
-                    </span>
-                    <span class="chapter-title">{page.data.h1}</span>
-                    <span class="chapter-summary">{page.data.summary}</span>
-                    <span class="arrow" aria-hidden="true">
-                        <ArrowRight />
-                    </span>
-                </a>
-            </li>
-        ))}
-    </ol>
+    <section class="block">
+        <h2 id="chapters">Chapters</h2>
+        <ol class="chapters">
+            {chapters.map((page) => (
+                <li>
+                    <ChapterPreview page={page} />
+                    <a href={pagePath(page)}>
+                        <span class="chapter-number">
+                            Chapter {String(page.data.chapter).padStart(2, "0")}
+                        </span>
+                        <span class="chapter-title">{page.data.h1}</span>
+                        <span class="chapter-summary">{page.data.summary}</span>
+                        <span class="arrow" aria-hidden="true">
+                            <ArrowRight />
+                        </span>
+                    </a>
+                </li>
+            ))}
+        </ol>
+        <div class="neutrality">
+            <CheckDecagramOutline class="neutrality-icon" />
+            <p>
+                Kestra publishes the report. It draws on public sources, applies
+                the same rules to every vendor, Kestra included, and no vendor
+                paid to be included.{" "}
+                {appendix[0] && (
+                    <a href={pagePath(appendix[0])}>Notes and references</a>
+                )}
+            </p>
+        </div>
+    </section>
 </ReportLayout>
 
 <style lang="scss">
@@ -176,7 +195,52 @@ const schema = {
         margin-top: 1.25rem;
     }
 
+    .block {
+        position: relative;
+        padding-block: 4rem;
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 100vw;
+            border-top: 1px solid var(--ks-border-primary);
+            translate: -50% 0;
+        }
+
+        &:last-of-type {
+            padding-bottom: 0;
+        }
+
+        h2 {
+            margin: 0;
+            text-wrap: balance;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 3rem;
+        }
+    }
+
+    .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: 2rem 4rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .map-intro {
+        margin: 0;
+        font-size: 1.125rem;
+        line-height: 1.7;
+    }
+
     .opening {
+        margin-top: 0;
         font-size: 1.25rem;
         line-height: 1.6;
         color: var(--ks-content-primary);
@@ -186,17 +250,15 @@ const schema = {
         display: flex;
         align-items: center;
         gap: 1.25rem;
-        margin-block: 2rem;
-        padding: 1.25rem 1.5rem;
-        border-radius: 1rem;
-        background: var(--ks-background-secondary);
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--ks-border-primary);
 
         p {
             margin: 0;
-            font-size: 1.0625rem;
-            font-weight: 500;
+            font-size: $font-size-base;
             line-height: 1.6;
-            color: var(--ks-content-primary);
+            color: var(--ks-content-secondary);
         }
 
         :global(.neutrality-icon) {
@@ -290,26 +352,52 @@ const schema = {
     }
 
     .chapters {
-        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.5rem;
+        margin: 2rem 0 0;
         padding: 0;
         list-style: none;
-        border-bottom: 1px solid var(--ks-border-primary);
 
-        li {
-            border-top: 1px solid var(--ks-border-primary);
+        @include media-breakpoint-down(xl) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        > li {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            overflow: hidden;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 1rem;
+            transition: border-color 0.15s ease;
+
+            &:hover,
+            &:focus-within {
+                border-color: var(--ks-border-active);
+            }
         }
 
         a {
             @include arrow-nudge;
             display: grid;
-            grid-template-columns: 7rem minmax(0, 1fr) auto;
+            flex: 1;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-content: start;
             column-gap: 1.5rem;
-            padding-block: 1.25rem;
+            padding: 1.25rem 1.375rem 1.5rem;
             color: var(--ks-content-primary);
             text-decoration: none;
 
-            @include media-breakpoint-down(md) {
-                grid-template-columns: minmax(0, 1fr) auto;
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
             }
 
             &:hover .chapter-title {
@@ -318,55 +406,39 @@ const schema = {
             }
         }
 
+        .chapter-number,
+        .chapter-title,
+        .chapter-summary {
+            grid-column: 1;
+        }
+
         .chapter-number {
-            grid-row: 1 / span 2;
-            padding-top: 0.2rem;
+            margin-bottom: 0.5rem;
             font-size: $font-size-sm;
             font-weight: 500;
             line-height: 1.35;
             color: var(--ks-content-tertiary);
-
-            @include media-breakpoint-down(md) {
-                grid-column: 1 / -1;
-                grid-row: auto;
-                margin-bottom: 0.25rem;
-            }
         }
 
         .chapter-title {
-            grid-column: 2;
             margin-bottom: 0.375rem;
-            font-size: 1.125rem;
+            font-size: 1.25rem;
             font-weight: 600;
-            line-height: 1.35;
-
-            @include media-breakpoint-down(md) {
-                grid-column: 1;
-            }
+            line-height: 1.3;
         }
 
         .chapter-summary {
-            grid-column: 2;
             font-size: $font-size-base;
-            line-height: 1.6;
+            line-height: 1.55;
             color: var(--ks-content-secondary);
-
-            @include media-breakpoint-down(md) {
-                grid-column: 1;
-            }
         }
 
         .arrow {
-            grid-column: 3;
-            grid-row: 1 / span 2;
+            grid-column: 2;
+            grid-row: 1 / span 3;
             display: inline-flex;
             align-self: center;
             color: var(--ks-content-primary);
-
-            @include media-breakpoint-down(md) {
-                grid-column: 2;
-                grid-row: 2 / span 2;
-            }
         }
     }
 </style>
