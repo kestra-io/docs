@@ -249,6 +249,8 @@ errors:
 
 The repository holds `inventory.ini`, `site.yml` and a `known_hosts` file. That last one is needed because each run starts in a new container, which has never connected to your servers. For a private repository, add `username` and `password` (an access token) to the `clone` task.
 
+The `playbook` task writes its own `ansible.cfg`, which replaces the one in your repository. If your project needs custom settings such as `roles_path` or `remote_user`, add them to the task's `ansibleConfig` property and keep the [default callback lines](/docs/how-to-guides/ansible-explicit-outputs#custom-ansibleconfig), which Kestra uses to show each Ansible task.
+
 ![Kestra Gantt view of the scheduled run, with one line per Ansible task and its duration](./ansible-schedule-gantt.png)
 
 Compared with the crontab line:
@@ -259,7 +261,7 @@ Compared with the crontab line:
 - Every Ansible task shows its host, status and duration.
 - The SSH key is read from a [secret](/docs/concepts/secret). In the open source edition, that is a base64-encoded environment variable on the Kestra server, here `SECRET_SSH_PRIVATE_KEY`.
 
-Ansible itself doesn't have to be on the server, since it comes with the container image. The [Ansible how-to guide](/docs/how-to-guides/ansible) covers inventories, Vault and outputs, and the [playbook from Git blueprint](/blueprints/ansible-playbook-from-git) builds the list of hosts at run time. To check for drift without changing anything, set `checkMode: true` and `diff: true` on the `playbook` task: the run reports what the playbook would change. The [config drift guide](/docs/how-to-guides/ansible-config-drift) shows how to send a Slack message for each changed host, with a flow that applies the playbook and runs Ansible on the Kestra server itself.
+Ansible itself doesn't have to be on the server, since it comes with the container image. The [Ansible how-to guide](/docs/how-to-guides/ansible) covers inventories, Vault and outputs, and the [playbook from Git blueprint](/blueprints/ansible-playbook-from-git) shows the same pattern with a private repository. To check for drift without changing anything, set `checkMode: true` and `diff: true` on the `playbook` task: the run reports what the playbook would change. The [config drift guide](/docs/how-to-guides/ansible-config-drift) shows how to send a Slack message for each changed host, with a flow that applies the playbook and runs Ansible on the Kestra server itself.
 
 ### When cron is enough
 
