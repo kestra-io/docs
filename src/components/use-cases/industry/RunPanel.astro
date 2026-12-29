@@ -180,6 +180,7 @@ const icons = await Promise.all(
 
         position: relative;
         width: min(100%, 36rem);
+        container-type: inline-size;
         margin: 0 auto;
         overflow: hidden;
         border: 1px solid var(--line);
@@ -321,7 +322,7 @@ const icons = await Promise.all(
 
     li {
         display: grid;
-        grid-template-columns: 1.25rem minmax(0, 1fr) minmax(0, 1fr) 8.5rem;
+        grid-template-columns: 1.25rem minmax(0, 1.25fr) minmax(0, 1fr) 8.5rem;
         align-items: center;
         gap: 0.75rem;
         padding: 0.625rem 0.75rem;
@@ -345,7 +346,7 @@ const icons = await Promise.all(
             box-shadow: inset 2px 0 var(--paused);
         }
 
-        @include media-breakpoint-down(sm) {
+        @container (max-width: 33rem) {
             grid-template-columns: 1.25rem minmax(0, 1fr) auto;
             gap: 0.625rem;
             padding-inline: 0.5rem;
