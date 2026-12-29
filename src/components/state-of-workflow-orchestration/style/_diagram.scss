@@ -20,6 +20,14 @@
     );
 }
 
+@mixin night {
+    --night: #0a0a0c;
+    --ink: #ffffff;
+    --accent: #8b52fd;
+    --glow: #6a2cf5;
+    --edge: #cdb8ff;
+}
+
 @mixin pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
