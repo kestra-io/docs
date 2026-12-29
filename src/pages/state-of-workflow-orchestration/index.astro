@@ -5,7 +5,7 @@ import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLay
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
 import ReportQuote from "~/components/state-of-workflow-orchestration/ReportQuote.astro"
 import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
-import ChapterPreview from "~/components/state-of-workflow-orchestration/ChapterPreview.astro"
+import ChapterVisual from "~/components/state-of-workflow-orchestration/ChapterVisual.astro"
 import HeadlineNumbers from "~/components/state-of-workflow-orchestration/HeadlineNumbers.astro"
 import HeroVisual from "~/components/state-of-workflow-orchestration/HeroVisual.astro"
 import {
@@ -125,7 +125,7 @@ const schema = {
         <ol class="chapters">
             {chapters.map((page) => (
                 <li>
-                    <ChapterPreview page={page} />
+                    <ChapterVisual page={page} />
                     <a href={pagePath(page)}>
                         <span class="chapter-number">
                             Chapter {String(page.data.chapter).padStart(2, "0")}

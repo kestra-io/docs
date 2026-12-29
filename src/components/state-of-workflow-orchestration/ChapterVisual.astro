@@ -1,0 +1,261 @@
+---
+import {
+    CORE,
+    DOMAINS,
+} from "~/components/state-of-workflow-orchestration/marketData"
+import type { ReportPage } from "~/utils/stateOfOrchestration"
+
+interface Props {
+    page: ReportPage
+}
+
+const { page } = Astro.props
+const { chapter } = page.data
+
+const MONTHS = [
+    "Dec 2025",
+    "Jan 2026",
+    "Feb 2026",
+    "Mar 2026",
+    "Apr 2026",
+    "May 2026",
+    "Jun 2026",
+    "Jul 2026",
+    "Aug 2026",
+    "Sep 2026",
+    "Oct 2026",
+]
+const RINGS = [1, 2, 3, 4]
+const TREND_ENDS = [28, 60, 92, 124, 156]
+const STEP_COUNTS = [9, 7, 5, 3, 1]
+const ARCS = [84, 118, 152, 186, 220]
+const DEVELOPMENTS = 8
+
+const eventsIn = (month: string) =>
+    (page.body ?? "").split(`<b>${month}</b>`).length - 1
+
+const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
+    const angle = Math.PI * (1 - (index + 0.5) / DEVELOPMENTS)
+    return { x: 220 + 118 * Math.cos(angle), y: 192 - 118 * Math.sin(angle) }
+})
+---
+
+<svg class="chapter-visual" viewBox="0 0 440 192" aria-hidden="true">
+    {chapter === 1 && (
+        <>
+            {RINGS.map((ring) => (
+                <rect
+                    class="line item"
+                    style={`--i: ${ring * 3}`}
+                    x={132 - ring * 28}
+                    y={62 - ring * 24}
+                    width={176 + ring * 56}
+                    height={68 + ring * 48}
+                    rx={16 + ring * 10}
+                />
+            ))}
+            <rect
+                class="accent"
+                x="132"
+                y="62"
+                width="176"
+                height="68"
+                rx="16"
+            />
+            {CORE.map((_, index) => (
+                <circle
+                    class="ink"
+                    cx={(index < 10 ? 152 : 159.5) + (index % 10) * 15}
+                    cy={index < 10 ? 86 : 106}
+                    r="4"
+                />
+            ))}
+        </>
+    )}
+    {chapter === 2 && (
+        <>
+            <line class="line" x1="0" x2="440" y1="156" y2="156" />
+            {MONTHS.map((month, column) => (
+                <>
+                    <line
+                        class="line"
+                        x1={40 + column * 36}
+                        x2={40 + column * 36}
+                        y1="156"
+                        y2="164"
+                    />
+                    {Array.from({ length: eventsIn(month) }, (_, row) => (
+                        <circle
+                            class:list={[
+                                "item",
+                                eventsIn(month) === 3 ? "accent" : "ink",
+                            ]}
+                            style={`--i: ${column + row}`}
+                            cx={40 + column * 36}
+                            cy={134 - row * 32}
+                            r="12"
+                        />
+                    ))}
+                </>
+            ))}
+        </>
+    )}
+    {chapter === 3 &&
+        CORE.map(({ use }, column) =>
+            DOMAINS.map((_, row) => {
+                const x = 31 + column * 21
+                const y = 39 + row * 38
+                const level = use[row]
+                return (
+                    <g class="item" style={`--i: ${column * 0.6 + row}`}>
+                        {level ? (
+                            <circle
+                                class:list={[
+                                    level === "primary" ? "ink" : "ring",
+                                ]}
+                                cx={x}
+                                cy={y}
+                                r={level === "primary" ? 7.5 : 6.5}
+                            />
+                        ) : (
+                            <circle class="faint" cx={x} cy={y} r="1.75" />
+                        )}
+                        {level === "regular" && (
+                            <path
+                                class="ink"
+                                d={`M${x} ${y - 6.5}a6.5 6.5 0 0 0 0 13z`}
+                            />
+                        )}
+                    </g>
+                )
+            }),
+        )}
+    {chapter === 4 &&
+        TREND_ENDS.map((end, index) => (
+            <>
+                <path
+                    class:list={["curve", { lead: index === 0 }]}
+                    style={`--i: ${index * 1.5}`}
+                    pathLength="1"
+                    d={`M-4 164C170 164 190 ${end} 372 ${end}`}
+                />
+                <circle
+                    class:list={["item", index === 0 ? "accent" : "ink"]}
+                    style={`--i: ${index * 1.5 + 6}`}
+                    cx="380"
+                    cy={end}
+                    r="8"
+                />
+            </>
+        ))}
+    {chapter === 5 &&
+        STEP_COUNTS.map((count, step) =>
+            Array.from({ length: count }, (_, row) => (
+                <circle
+                    class:list={["item", count === 1 ? "accent" : "ink"]}
+                    style={`--i: ${step * 3}`}
+                    cx={64 + step * 78}
+                    cy={96 + (row - (count - 1) / 2) * 18}
+                    r={count === 1 ? 18 : 5.5}
+                />
+            )),
+        )}
+    {chapter === 6 && (
+        <>
+            {ARCS.map((radius, index) => (
+                <circle
+                    class="line item"
+                    style={`--i: ${index * 1.5}`}
+                    cx="220"
+                    cy="192"
+                    r={radius}
+                />
+            ))}
+            <circle class="accent" cx="220" cy="192" r="50" />
+            {developments.map(({ x, y }, index) => (
+                <circle
+                    class="ink item"
+                    style={`--i: ${index + 3}`}
+                    cx={x}
+                    cy={y}
+                    r="8"
+                />
+            ))}
+        </>
+    )}
+</svg>
+
+<style lang="scss">
+    .chapter-visual {
+        --ink: #ffffff;
+        --accent: #8b52fd;
+
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #0d0d0f;
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    .ink {
+        fill: var(--ink);
+    }
+
+    .accent {
+        fill: var(--accent);
+    }
+
+    .faint {
+        fill: var(--ink);
+        opacity: 0.3;
+    }
+
+    .ring,
+    .line,
+    .curve {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.5;
+    }
+
+    .line {
+        stroke: color-mix(in srgb, var(--ink) 24%, transparent);
+    }
+
+    .lead {
+        stroke: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        :global(li:hover) > .chapter-visual,
+        :global(li:focus-within) > .chapter-visual {
+            .item {
+                animation: appear 0.35s ease-out backwards;
+                animation-delay: calc(var(--i) * 30ms);
+            }
+
+            .curve {
+                stroke-dasharray: 1;
+                animation: draw 0.5s ease-out backwards;
+                animation-delay: calc(var(--i) * 30ms);
+            }
+        }
+    }
+
+    @keyframes appear {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+
+    @keyframes draw {
+        from {
+            stroke-dashoffset: 1;
+        }
+
+        to {
+            stroke-dashoffset: 0;
+        }
+    }
+</style>
