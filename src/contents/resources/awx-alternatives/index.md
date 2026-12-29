@@ -63,7 +63,7 @@ The ideal solution isn't just a better UI for Ansible; it's a true orchestration
 
 ### Need a UI for Ansible?
 
-If you run Ansible from the command line today and are looking for your first web UI, start with our comparison of [Ansible GUIs](/resources/infrastructure/ansible-gui). The rest of this page is for teams that already run AWX.
+If you run Ansible from the command line today and are looking for your first web UI, start with our comparison of [Ansible GUIs](/resources/infrastructure/ansible-gui). If all you need is a schedule, see [how to run a playbook from cron, systemd or an orchestrator](/resources/infrastructure/ansible-cron). The rest of this page is for teams that already run AWX.
 
 ## Evaluating Automation Platforms: Key Criteria for AWX Replacements
 
