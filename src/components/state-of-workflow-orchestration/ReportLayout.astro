@@ -8,6 +8,7 @@ import NextEditionForm from "~/components/state-of-workflow-orchestration/NextEd
 import { Image } from "astro:assets"
 import cover from "~/components/state-of-workflow-orchestration/assets/cover-2027.webp"
 import ReportNav from "~/components/state-of-workflow-orchestration/ReportNav.astro"
+import ReportNavMobile from "~/components/state-of-workflow-orchestration/ReportNavMobile.astro"
 import Share from "~/components/common/Share.vue"
 import MarkdownActionsMenu from "~/components/docs/MarkdownActionsMenu.vue"
 import {
@@ -66,30 +67,22 @@ const jsonLd = {
     </Fragment>
     <PageShell>
         <section class="report">
-            <div class="hero-band">
-                <PixelEdges left="cluster" right="tall" />
-                <div class="container-xl">
-                    <div
-                        class:list={[
-                            "header-content",
-                            { "has-visual": hasVisual },
-                        ]}
-                    >
-                        <PixelEdges left="tall" right="wide" />
-                        <div class="header-left">
-                            {breadcrumbItems && (
-                                <Breadcrumb items={breadcrumbItems} />
-                            )}
-                            <slot name="hero" />
-                        </div>
-                        {hasVisual && (
+            {hasVisual && (
+                <div class="hero-band">
+                    <PixelEdges left="cluster" right="tall" />
+                    <div class="container-xl">
+                        <div class="header-content">
+                            <PixelEdges left="tall" right="wide" />
+                            <div class="header-left">
+                                <slot name="hero" />
+                            </div>
                             <div class="header-visual">
                                 <slot name="visual" />
                             </div>
-                        )}
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
             <slot name="band" />
             <div class="container-xl">
                 <div class="rails">
@@ -113,6 +106,20 @@ const jsonLd = {
                                     titleText="Share this report"
                                 />
                             </div>
+                        </div>
+                        {!hasVisual && (
+                            <header class="chapter-header">
+                                {breadcrumbItems && (
+                                    <Breadcrumb items={breadcrumbItems} />
+                                )}
+                                <slot name="hero" />
+                            </header>
+                        )}
+                        <div class="nav-mobile">
+                            <ReportNavMobile
+                                items={navItems}
+                                currentPath={currentPath}
+                            />
                         </div>
                         <div class="page-actions">
                             <MarkdownActionsMenu
@@ -225,24 +232,17 @@ const jsonLd = {
     .header-content {
         position: relative;
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
-
-        &.has-visual {
-            grid-template-columns:
-                minmax(0, 1fr)
-                calc(
-                    (200% / 3 - 2 * var(--gutter)) * 0.8 + var(--gutter) +
-                        var(--hero-inset)
-                );
-        }
+        grid-template-columns:
+            minmax(0, 1fr)
+            calc(
+                (200% / 3 - 2 * var(--gutter)) * 0.8 + var(--gutter) +
+                    var(--hero-inset)
+            );
 
         @include media-breakpoint-down(xl) {
-            &,
-            &.has-visual {
-                grid-template-columns: minmax(0, 1fr);
-                gap: 1.5rem;
-                padding: 4.5rem var(--gutter) 4.75rem;
-            }
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.5rem;
+            padding: 4.5rem var(--gutter) 4.75rem;
         }
 
         @include media-breakpoint-down(md) {
@@ -281,15 +281,6 @@ const jsonLd = {
         @include media-breakpoint-down(xl) {
             padding: 0;
         }
-
-        :global(nav.slug) {
-            width: auto;
-            margin: 0;
-        }
-
-        :global(.breadcrumb) {
-            margin-bottom: 0;
-        }
     }
 
     .header-visual {
@@ -322,29 +313,52 @@ const jsonLd = {
                 min-width: 0;
             }
         }
+
+        @include media-breakpoint-down(lg) {
+            :global(.layout-wrapper .container.wide .left) {
+                display: none;
+            }
+        }
     }
 
     .report-sidebar {
         .share-sidebar {
             margin-top: 2rem;
-
-            @include media-breakpoint-down(lg) {
-                display: none;
-            }
         }
 
         .pdf-download {
             width: 100%;
             margin-top: 1.5rem;
-
-            @include media-breakpoint-down(lg) {
-                display: none;
-            }
         }
     }
 
     .share-content {
         margin-top: 2.5rem;
+
+        @include media-breakpoint-up(lg) {
+            display: none;
+        }
+    }
+
+    .chapter-header {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 46rem;
+        margin: 0 auto 2.5rem;
+
+        :global(nav.slug) {
+            width: auto;
+            margin: 0;
+        }
+
+        :global(.breadcrumb) {
+            margin-bottom: 0;
+        }
+    }
+
+    .nav-mobile {
+        margin-bottom: 2rem;
 
         @include media-breakpoint-up(lg) {
             display: none;
