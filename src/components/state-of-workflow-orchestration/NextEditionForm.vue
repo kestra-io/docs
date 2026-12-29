@@ -1,10 +1,18 @@
 <script lang="ts" setup>
-    import { ref } from "vue"
+    import { computed, ref } from "vue"
     import newsletterSubmit from "~/utils/newsletterSubmit.js"
 
     const valid = ref(false)
-    const message = ref(null)
+    const message = ref<string | null>(null)
     const newsletter = ref(null)
+
+    const messageText = computed(() =>
+        message.value
+            ? new DOMParser()
+                  .parseFromString(message.value, "text/html")
+                  .body.textContent?.trim()
+            : "",
+    )
 
     function checkForm(e: Event) {
         newsletterSubmit({ newsletter, valid, message }, e)
@@ -31,11 +39,12 @@
             <button type="submit" class="btn-solid compact">Notify me</button>
         </form>
         <p
-            v-if="message"
+            v-if="messageText"
             class="message"
             :class="valid ? 'text-success' : 'text-danger'"
-            v-html="message"
-        />
+        >
+            {{ messageText }}
+        </p>
     </div>
 </template>
 
