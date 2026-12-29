@@ -24,6 +24,7 @@ const REVIEWS = [
     },
     {
         name: "Shivam K.",
+        reviewId: "12929420",
         role: "Frontend Developer",
         size: "Small-Business",
         date: "2026-06-07",
@@ -31,6 +32,7 @@ const REVIEWS = [
     },
     {
         name: "Ayan G.",
+        reviewId: "12930897",
         role: "Open Source Developer",
         size: "Small-Business",
         date: "2026-06-08",
@@ -38,6 +40,7 @@ const REVIEWS = [
     },
     {
         name: "Bavya S.",
+        reviewId: "12917518",
         role: "Site Reliability Engineer (SRE)",
         size: "Enterprise",
         date: "2026-06-04",
@@ -61,6 +64,7 @@ const REVIEWS = [
     },
     {
         name: "Rahil A.",
+        reviewId: "12923082",
         role: "Student",
         size: "Small-Business",
         date: "2026-06-07",
@@ -68,6 +72,7 @@ const REVIEWS = [
     },
     {
         name: "Shaik D.",
+        reviewId: "12927027",
         role: "Student",
         size: "Small-Business",
         date: "2026-06-06",
@@ -103,18 +108,10 @@ const initials = (name: string) =>
                 <li class="review">
                     <a
                         class="review-link"
-                        href={
-                            review.reviewId
-                                ? `${G2_URL}/kestra-review-${review.reviewId}`
-                                : G2_URL
-                        }
+                        href={`${G2_URL}/kestra-review-${review.reviewId}`}
                         target="_blank"
                         rel="noopener"
-                        aria-label={
-                            review.reviewId
-                                ? `Read ${review.name}'s review on G2`
-                                : "Read all reviews on G2"
-                        }
+                        aria-label={`Read ${review.name}'s review on G2`}
                     />
                     <div class="rating">
                         <Image
