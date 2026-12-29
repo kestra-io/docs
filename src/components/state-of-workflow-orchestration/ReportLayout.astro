@@ -303,9 +303,28 @@ const jsonLd = {
         }
     }
 
-    .report-sidebar {
-        padding-right: 1rem;
+    .report .rails {
+        --sidebar-width: 16rem;
 
+        @include media-breakpoint-up(lg) {
+            :global(.layout-wrapper.wide::before) {
+                left: calc(var(--gutter) + var(--sidebar-width) + 1.5rem);
+            }
+
+            :global(.layout-wrapper .container.wide) {
+                gap: 4rem;
+                padding-inline: var(--gutter);
+            }
+
+            :global(.layout-wrapper .container.wide .left) {
+                flex: 0 0 var(--sidebar-width);
+                width: var(--sidebar-width);
+                min-width: 0;
+            }
+        }
+    }
+
+    .report-sidebar {
         .share-sidebar {
             margin-top: 2rem;
 
@@ -321,10 +340,6 @@ const jsonLd = {
             @include media-breakpoint-down(lg) {
                 display: none;
             }
-        }
-
-        @include media-breakpoint-down(lg) {
-            padding-right: 0;
         }
     }
 
