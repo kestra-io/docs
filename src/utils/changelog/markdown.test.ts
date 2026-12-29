@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buildChangelogMarkdown, formatReleaseDate } from "./markdown"
+import { buildChangelogMarkdown, buildReleaseMarkdown, formatReleaseDate } from "./markdown"
 import { buildChangelogEntry } from "./parseRelease"
 
 const ENTRY = buildChangelogEntry({
@@ -64,5 +64,30 @@ Product updates and improvements.
         expect(markdown).toContain("#### Bug Fixes")
         // Enterprise SHAs are private, so they must not become links.
         expect(markdown).not.toContain("73dac2f")
+    })
+})
+
+describe("buildReleaseMarkdown", () => {
+    const release = {
+        tag_name: "v1.3.35",
+        name: "Kestra 1.3.35",
+        published_at: "2026-08-25T09:12:33Z",
+        body: "## Changelog\r\n\r\n## Contributors\r\nLoïc Mathieu\r\n",
+    }
+
+    it("puts the release name and date above the full notes", () => {
+        expect(buildReleaseMarkdown(release)).toBe(
+            "# Kestra 1.3.35\n\nPublished on August 25, 2026\n\n## Changelog\r\n\r\n## Contributors\r\nLoïc Mathieu\n",
+        )
+    })
+
+    it("falls back to the tag when the release has no name", () => {
+        expect(buildReleaseMarkdown({ ...release, name: undefined })).toMatch(/^# v1\.3\.35\n/)
+    })
+
+    it("renders a release without notes", () => {
+        const markdown = buildReleaseMarkdown({ ...release, body: null as unknown as string })
+        expect(markdown).not.toContain("null")
+        expect(markdown).toContain("Published on August 25, 2026")
     })
 })

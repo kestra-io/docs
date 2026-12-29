@@ -104,7 +104,7 @@ Kestra Cloud can pull flows from Git with [Git Sync](../../../version-control-ci
 
 ### Compliance
 
-Kestra Technologies holds a SOC 2 Type 2 report covering Security, Availability, and Confidentiality, with GDPR Article 5 audited in the same report. Kestra Cloud is in scope. Request the report, read Kestra's policies, and see the current list of sub-processors on the [Trust Center](https://kestra.io/trust).
+Kestra Technologies holds a SOC 2 Type 2 report covering Security, Availability, and Confidentiality, with GDPR Article 5 audited in the same report. Kestra Cloud is in scope. Request the report, read Kestra's policies, and see the current list of sub-processors on the [Trust Center](https://trust.kestra.io).
 
 ### Where your data lives
 

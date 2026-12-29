@@ -30,7 +30,7 @@ Every resource in Kestra belongs to exactly one tenant. The following are fully 
 
 [Worker Queues](../../07.enterprise/04.scalability/worker-group/index.md) are instance-level: an Instance Owner can restrict a Worker Queue to specific tenants, so tasks from other tenants can't use it.
 
-Instance-level resources — configuration, license, static policies, and instance owner banners — sit above the tenant layer and require Instance Owner access.
+Instance-level resources, such as static policies and instance owner banners, sit above the tenant layer, and only an Instance Owner can manage them. Every signed-in user can read the instance configuration and license information, because the UI needs them.
 
 Users switch between tenants using the tenant dropdown in the bottom-left corner of the UI. The dropdown lists every tenant the user has access to; the active tenant is indicated with a checkmark. Each UI page also includes the tenant ID in the URL (e.g., `https://demo.kestra.io/ui/yourTenantId/executions/namespace/flow/executionId`).
 
