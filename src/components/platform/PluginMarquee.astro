@@ -3,7 +3,7 @@ import sharp from "sharp"
 import { fetchPluginIcon } from "~/utils/pluginIcon"
 import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
 
-const PLUGIN_ROWS = [
+const DEFAULT_ROWS = [
     [
         ["Terraform", "terraform"],
         ["Ansible", "ansible"],
@@ -48,6 +48,12 @@ const PLUGIN_ROWS = [
     ],
 ]
 
+interface Props {
+    rows?: string[][][]
+}
+
+const { rows: PLUGIN_ROWS = DEFAULT_ROWS } = Astro.props
+
 const isDark = async (svg: string) => {
     try {
         const { data } = await sharp(Buffer.from(svg))
@@ -74,7 +80,7 @@ const ROWS = await Promise.all(
     PLUGIN_ROWS.map(async (row) =>
         (
             await Promise.all(
-                row.map(async ([name, group]) => {
+                row.map(async ([name, group, look]) => {
                     const icon = await fetchPluginIcon(
                         `io.kestra.plugin.${group}`,
                     ).catch(() => null)
@@ -82,6 +88,7 @@ const ROWS = await Promise.all(
                         name,
                         icon,
                         dark: icon ? await isDark(icon) : false,
+                        plate: look === "plate",
                     }
                 }),
             )
@@ -105,7 +112,8 @@ const totalPlugins = await fetchTotalPluginsCount()
                                 class:list={[
                                     "tile",
                                     {
-                                        ink: plugin.dark,
+                                        ink: plugin.dark && !plugin.plate,
+                                        plate: plugin.plate,
                                     },
                                 ]}
                                 title={plugin.name}
@@ -207,6 +215,11 @@ const totalPlugins = await fetchTotalPluginsCount()
                 inset 0 1px 0 rgba(255, 255, 255, 0.12),
                 0 10px 30px rgba(0, 0, 0, 0.5);
             color: #ffffff;
+        }
+
+        :global(html.dark) &.plate {
+            background: #ffffff;
+            color: #2b2b33;
         }
 
         :global(html.dark) &.ink :global(svg) {

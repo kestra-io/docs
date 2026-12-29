@@ -1,0 +1,164 @@
+---
+import type { ComponentProps } from "astro/types"
+import { Icon } from "astro-icon/components"
+import Rails from "~/components/platform/Rails.astro"
+import HairlineFigure from "~/components/partners/HairlineFigure.astro"
+import Head from "../industry/Head.astro"
+
+interface Item {
+    title: string
+    description: string
+    href: string
+    linkText?: string
+    figure?: ComponentProps<typeof HairlineFigure>["name"]
+    icon?: string
+}
+
+interface Props {
+    id: string
+    title: string
+    lead?: string
+    items: Item[]
+}
+
+const { id, title, lead, items } = Astro.props
+---
+
+<section class="link-grid" aria-labelledby={id}>
+    <Rails>
+        <Head {id} {title} {lead} />
+        <ul>
+            {items.map((item) => (
+                <li>
+                    {item.figure && (
+                        <div class="figure">
+                            <HairlineFigure name={item.figure} />
+                        </div>
+                    )}
+                    {item.icon && <Icon name={item.icon} class="icon" />}
+                    <h3>
+                        <a href={item.href}>{item.title}</a>
+                    </h3>
+                    <p>{item.description}</p>
+                    <span class="more" aria-hidden="true">
+                        <span>{item.linkText ?? "Learn more"}</span>
+                        <Icon name="mdi:arrow-right" />
+                    </span>
+                </li>
+            ))}
+        </ul>
+    </Rails>
+</section>
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+    @use "../style/cells" as *;
+
+    .link-grid {
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    ul {
+        @include cells(3, 2);
+    }
+
+    li {
+        display: flex;
+        flex-direction: column;
+        padding: 2.25rem 2rem 2.25rem;
+
+        @include cell-hover;
+
+        &:hover :global(.icon) {
+            color: var(--ks-content-link);
+        }
+    }
+
+    li :global(.icon) {
+        width: 1.75rem;
+        height: 1.75rem;
+        margin-bottom: 1.25rem;
+        color: var(--ks-content-tertiary);
+        transition: color 0.3s ease;
+    }
+
+    .figure {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1.75rem;
+
+        :global(.hairline-figure) {
+            width: 100%;
+            max-width: 15rem;
+        }
+    }
+
+    h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.35;
+
+        a {
+            color: var(--ks-content-primary);
+            text-decoration: none;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+
+            &:focus-visible {
+                outline: none;
+
+                &::after {
+                    outline: 2px solid var(--ks-border-active);
+                    outline-offset: -2px;
+                }
+            }
+        }
+    }
+
+    p {
+        margin: 0 0 1.5rem;
+        font-size: $font-size-sm;
+        line-height: 1.6;
+        color: var(--ks-content-secondary);
+    }
+
+    .more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        align-self: flex-start;
+        margin-top: auto;
+        font-weight: 600;
+        color: var(--ks-content-primary);
+
+        span {
+            text-decoration: underline;
+            text-decoration-color: var(--ks-border-secondary);
+            text-underline-offset: 0.25em;
+            transition: text-decoration-color 0.2s ease;
+        }
+
+        :global(svg) {
+            flex: none;
+            width: 1.125em;
+            height: 1.125em;
+            transition: translate 0.2s ease;
+        }
+    }
+
+    li:hover .more,
+    li:focus-within .more {
+        span {
+            text-decoration-color: var(--ks-content-link);
+        }
+
+        :global(svg) {
+            translate: 0.25em 0;
+        }
+    }
+</style>
