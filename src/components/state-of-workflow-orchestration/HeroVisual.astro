@@ -143,9 +143,15 @@ const groups = [
     }
 
     .group {
+        --logo-size: 2.25rem;
+
         padding: 0.875rem 0.75rem 1rem;
         border-radius: 0.75rem;
         background: var(--ks-background-body);
+
+        @include media-breakpoint-up(xxl) {
+            --logo-size: 1.875rem;
+        }
 
         p {
             font-size: $font-size-sm;
@@ -156,9 +162,9 @@ const groups = [
 
         ul {
             display: grid;
-            grid-template-columns: repeat(5, 2.25rem);
+            grid-template-columns: repeat(5, var(--logo-size));
             justify-content: center;
-            gap: 0.5rem;
+            gap: calc(var(--logo-size) * 0.2);
             margin: 0.75rem 0 0;
             padding: 0;
             list-style: none;
@@ -169,13 +175,13 @@ const groups = [
         }
 
         :global(.vendor-logo) {
-            width: 2.25rem;
-            height: 2.25rem;
+            width: var(--logo-size);
+            height: var(--logo-size);
         }
 
         :global(.vendor-logo:not(.filled) img) {
-            width: 1.375rem;
-            height: 1.375rem;
+            width: 62%;
+            height: 62%;
         }
     }
 </style>
