@@ -60,20 +60,21 @@ const { id, title, lead, categories } = Astro.props
             </div>
             <div class="panels">
                 {categories.map((category, idx) => (
-                    <ul
-                        class="items"
+                    <div
                         role="tabpanel"
                         id={`${id}-panel-${idx}`}
                         aria-labelledby={`${id}-tab-${idx}`}
                         hidden={idx !== 0}
                     >
-                        {category.items.map((item) => (
-                            <li>
-                                <h3>{item.title}</h3>
-                                <p>{item.description}</p>
-                            </li>
-                        ))}
-                    </ul>
+                        <ul class="items">
+                            {category.items.map((item) => (
+                                <li>
+                                    <h3>{item.title}</h3>
+                                    <p>{item.description}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 ))}
             </div>
         </div>
@@ -238,10 +239,6 @@ const { id, title, lead, categories } = Astro.props
         margin: 0;
         padding: 0;
         list-style: none;
-
-        &[hidden] {
-            display: none;
-        }
 
         li {
             padding: 2.25rem 0;
