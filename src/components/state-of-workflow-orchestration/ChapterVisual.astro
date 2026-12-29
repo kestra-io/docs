@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { page } = Astro.props
-const { chapter } = page.data
+const { chapter = 0 } = page.data
 
 const MONTHS = [
     "Dec 2025",
@@ -31,6 +31,38 @@ const STEP_COUNTS = [9, 7, 5, 3, 1]
 const ARCS = [84, 118, 152, 186, 220]
 const DEVELOPMENTS = 8
 
+const PIXEL_PITCH = 14
+const PIXEL_SIZE = 11
+const PIXEL_LEVELS = [
+    { from: -0.1, to: 0.5, opacity: 0.045 },
+    { from: 0.5, to: 1.1, opacity: 0.075 },
+    { from: 1.1, to: 3, opacity: 0.11 },
+]
+
+const pixels = Array.from({ length: 32 * 14 }, (_, index) => {
+    const column = index % 32
+    const row = Math.floor(index / 32)
+    const phase = chapter * 1.9
+    return {
+        x: column * PIXEL_PITCH - 2,
+        y: row * PIXEL_PITCH - 1,
+        density:
+            Math.sin(column * 0.21 + phase) +
+            Math.cos(row * 0.38 + phase * 1.7) +
+            0.6 * Math.sin((column + row) * 0.17 + phase * 2.3),
+    }
+})
+const pixelLayers = PIXEL_LEVELS.map(({ from, to, opacity }) => ({
+    opacity,
+    path: pixels
+        .filter(({ density }) => density > from && density <= to)
+        .map(
+            ({ x, y }) =>
+                `M${x} ${y}h${PIXEL_SIZE}v${PIXEL_SIZE}h-${PIXEL_SIZE}z`,
+        )
+        .join(""),
+}))
+
 const eventsIn = (month: string) =>
     (page.body ?? "").split(`<b>${month}</b>`).length - 1
 
@@ -41,6 +73,9 @@ const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
 ---
 
 <svg class="chapter-visual" viewBox="0 0 440 192" aria-hidden="true">
+    {pixelLayers.map(({ opacity, path }) => (
+        <path class="ink" opacity={opacity} d={path} />
+    ))}
     {chapter === 1 && (
         <>
             {RINGS.map((ring) => (
