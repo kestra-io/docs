@@ -2,7 +2,11 @@ import type { APIRoute } from "astro"
 import { getCollection } from "astro:content"
 import { collectionContentDigest, entryCacheKey } from "~/utils/incrementalCacheKey"
 import { buildDocMarkdown } from "~/utils/docMarkdown"
-import { latestDocComponentsScope, loadLatestDocComponents } from "~/utils/latestDocComponents"
+import {
+    apiSpecsDigest,
+    latestDocComponentsScope,
+    loadLatestDocComponents,
+} from "~/utils/latestDocComponents"
 import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
 import { resolveDocsPagePath, resolvePageUrl } from "~/utils/markdown-actions"
 import {
@@ -16,6 +20,7 @@ export async function getStaticPaths() {
     const assetsDigest = docAssetUrlsDigest()
     const siblingsDigest = collectionContentDigest(docsPages)
     const totalPlugins = await fetchTotalPluginsCount()
+    const apiSpecs = await apiSpecsDigest()
     return docsPages.map((doc) => ({
         params: { docsPath: doc.id },
         props: {
@@ -30,7 +35,7 @@ export async function getStaticPaths() {
         cacheKey: entryCacheKey(
             doc,
             assetsDigest,
-            ...latestDocComponentsScope(doc.body, siblingsDigest, totalPlugins),
+            ...latestDocComponentsScope(doc.body, siblingsDigest, totalPlugins, apiSpecs),
         ),
     }))
 }

@@ -1,0 +1,68 @@
+---
+export const prerender = false
+
+import Layout from "~/components/layout.astro"
+import PageShell from "~/components/home/PageShell.astro"
+import ClosingCta from "~/components/common/ClosingCta.astro"
+import LeagueHero from "~/components/league/LeagueHero.astro"
+import LeagueBoard from "~/components/league/LeagueBoard.vue"
+import HowXpPanel from "~/components/league/HowXpPanel.astro"
+import { fetchLeague, fetchLeagueCounts } from "~/utils/league/api"
+import {
+    boardHref,
+    isRolling,
+    PAGE_SIZE,
+    readBoardQuery,
+    sameSearch,
+    withBoardParams,
+} from "~/components/league/types"
+
+const period = Astro.url.searchParams.get("period")
+const view = isRolling(period) ? period : undefined
+
+// The current season, a bad value and the old `quarter` links all have one URL: the default board
+const canonical = withBoardParams(Astro.url, view)
+if (!sameSearch(canonical, Astro.url))
+    return Astro.redirect(canonical.pathname + canonical.search, 301)
+
+// A search, a sort or a page shows the same board: only the league is a view of its own, so only it is canonical
+const query = readBoardQuery(Astro.url.searchParams)
+
+const data = await fetchLeague(view, query)
+
+const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE))
+if ((query.page ?? 1) > lastPage) return Astro.redirect(boardHref(view, { ...query, page: lastPage }))
+
+// The hero shows the figures and the leader of the period, which a filtered board does not, and always the current season
+const unfiltered = Object.keys(query).length === 0
+const [overall, current, leagueCounts] = await Promise.all([
+    unfiltered ? data : fetchLeague(view, {}, 1),
+    view ? fetchLeague(undefined, {}, 1) : undefined,
+    fetchLeagueCounts(data, view),
+])
+const season = (current ?? overall).season
+const board = { ...data, leagueCounts }
+---
+
+<Layout
+    title="Kestra Contributor League"
+    canonical={boardHref(view, { league: query.league })}
+    description="Merged work on Kestra earns XP. See the community leaderboard, the leagues and how XP is scored."
+    breadcrumbTitle="Contributor League"
+    headerClear
+    headerOverDark
+>
+    <PageShell>
+        <LeagueHero data={overall} season={season} view={view} />
+        <LeagueBoard data={board} seasonId={season.id} view={view ?? "season"} query={query} client:idle />
+        <HowXpPanel data={data} />
+        <ClosingCta
+            title="Start Contributing to Kestra"
+            primary={{
+                text: "Find a Good First Issue",
+                href: "https://github.com/kestra-io/kestra/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22",
+            }}
+            secondary={{ text: "Join the Community", href: "/community" }}
+        />
+    </PageShell>
+</Layout>
