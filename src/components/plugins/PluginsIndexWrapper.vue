@@ -73,9 +73,9 @@
             @navigate="navigate"
         >
             <template #markdown="{ content }">
-                <!-- The page title is already the level-1 heading; the
-                     long description starts with its own "# How to use…". -->
-                <MarkdownRendererSSR :content :heading-offset="1" />
+                <!-- The page title is already the level-1 heading; long
+                     descriptions start at "#", "##" or "####". -->
+                <MarkdownRendererSSR :content :top-heading-level="2" />
             </template>
         </PluginIndex>
     </Suspense>
@@ -95,7 +95,8 @@
     :deep(#how-to-use-this-plugin) {
         margin-top: 2rem;
 
-        // Headings here are demoted one level (see heading-offset above).
+        // Sections are h2 or h3 depending on the plugin (see top-heading-level
+        // above), so h3 needs its own spacing here.
         .markdown-renderer > :first-child {
             margin-top: 0;
         }

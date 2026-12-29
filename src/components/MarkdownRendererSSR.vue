@@ -24,9 +24,10 @@
     const props = defineProps<{
         content: string
         copyable?: boolean
-        // Demote headings by this many levels when the markdown is embedded
-        // under a page that already has its own <h1>.
-        headingOffset?: number
+        // Level of the highest heading in the output, e.g. 2 when the markdown
+        // is embedded under a page that already has its own <h1>. Headings
+        // keep the levels of the markdown when unset.
+        topHeadingLevel?: number
     }>()
 
     const htmlContent = ref<string>("")
@@ -36,10 +37,10 @@
             htmlContent.value = ""
             return
         }
-        const html = shiftHeadings(
-            await getMarked().parse(props.content),
-            props.headingOffset ?? 0,
-        )
+        const parsed = await getMarked().parse(props.content)
+        const html = props.topHeadingLevel
+            ? shiftHeadings(parsed, props.topHeadingLevel)
+            : parsed
         htmlContent.value = props.copyable ? injectCopyButtons(html) : html
     }
 
