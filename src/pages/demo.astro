@@ -27,6 +27,9 @@ const description = heading
                         </div>
                         <div class="form-cell">
                             <PixelEdges left="cluster" right="cluster" />
+                            <p class="required-note">
+                                All fields are required.
+                            </p>
                             <Meeting
                                 routePath="/demo"
                                 variant="plain"
@@ -200,6 +203,12 @@ const description = heading
             width: 64px;
         }
 
+        .required-note {
+            margin: 0 0 1.25rem;
+            font-size: $font-size-sm;
+            color: #3b3a41;
+        }
+
         :global(.meeting-plain) {
             position: relative;
         }
@@ -313,7 +322,12 @@ const description = heading
             color: transparent;
         }
 
+        :global(.meeting-plain form option) {
+            color: #131316;
+        }
+
         :global(.meeting-plain form .agree) {
+            opacity: 1;
             color: #3b3a41;
 
             :global(a) {
@@ -329,6 +343,7 @@ const description = heading
                 --pixel: rgba(167, 150, 255, 0.2);
             }
 
+            .required-note,
             :global(.meeting-plain form .form-label) {
                 color: #cfcdd9;
             }
@@ -369,6 +384,14 @@ const description = heading
             position: relative;
             min-height: 40rem;
             padding: 0;
+
+            .required-note {
+                display: none;
+            }
+
+            :global(.meeting-plain) {
+                position: static;
+            }
 
             :global(.iframe-wrapper) {
                 position: absolute;
