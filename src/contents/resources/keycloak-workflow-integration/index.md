@@ -87,7 +87,7 @@ Every step in these workflows is logged, providing a comprehensive audit trail. 
 ### Beyond native: Why Kestra extends Keycloak's automation capabilities
 
 Keycloak's native workflows are a step in the right direction for internal automation. However, Kestra provides the enterprise-grade capabilities needed for true end-to-end process orchestration:
--   **Universal Connectivity:** With hundreds of plugins, Kestra connects Keycloak to your entire stack, from databases and data warehouses to cloud services and SaaS applications.
+-   **Universal Connectivity:** With {totalPlugins}+ plugins, Kestra connects Keycloak to your entire stack, from databases and data warehouses to cloud services and SaaS applications.
 -   **Language-Agnostic:** Tasks can be written in Python, Shell, SQL, Node.js, and more, allowing teams to use the best tool for the job.
 -   **Declarative & Governed:** All workflows are defined in YAML, enabling GitOps practices and ensuring that every change is reviewed and versioned. For user synchronization, Kestra offers robust solutions for [Keycloak SCIM provisioning](/docs/enterprise/auth/scim/keycloak).
 

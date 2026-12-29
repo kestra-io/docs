@@ -102,7 +102,7 @@ This declarative model serves as a critical set of guardrails. It ensures that e
 
 Kestra's platform includes native support for building and running AI agents. It provides a framework where agents can be equipped with tools, memory, and a reasoning engine.
 
-*   **Tools:** Any of Kestra's 1,400+ [plugins](/plugins) can be exposed to an AI agent as a tool. This gives the agent the ability to interact with virtually any system, from databases and cloud services to messaging platforms and business applications.
+*   **Tools:** Any of Kestra's {totalPlugins}+ [plugins](/plugins) can be exposed to an AI agent as a tool. This gives the agent the ability to interact with virtually any system, from databases and cloud services to messaging platforms and business applications.
 *   **Memory:** Agents can use Kestra's built-in KV Store to maintain state and persist information across executions, enabling long-term memory and learning.
 *   **Human-in-the-Loop:** For critical operations, Kestra allows you to insert a pause for human approval before an agent takes a sensitive action. This ensures that a human expert can verify the agent's plan, providing a crucial safety layer.
 

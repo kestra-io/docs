@@ -5,6 +5,8 @@ import { loadLatestDocComponents } from "~/utils/latestDocComponents"
 import { resolveDocsPagePath, resolvePageUrl } from "~/utils/markdown-actions"
 import { docSourceFile, latestDocLinkResolver } from "~/utils/latestDocLinks"
 
+export const prerender = true
+
 /**
  * Serves the docs index page (`/docs`) as raw Markdown at `/docs.md`.
  *

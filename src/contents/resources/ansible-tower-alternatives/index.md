@@ -57,7 +57,7 @@ Here’s a brief timeline:
 ### Ansible vs. Ansible Tower: Engine and Controller
 
 *   **Ansible (`ansible-core`)** is the command-line engine that reads and executes YAML playbooks. It connects to servers, network devices, and cloud APIs to perform tasks.
-*   **Ansible Tower (now automation controller)** is the management layer that sits on top of the engine. It provides a web UI, a REST API, job scheduling, role-based access control (RBAC), a graphical inventory manager, and a centralized place to store credentials and view job history.
+*   **Ansible Tower (now automation controller)** is the management layer that sits on top of the engine. It provides a web UI, a REST API, job scheduling, role-based access control (RBAC), a graphical inventory manager, and a centralized place to store credentials and view job history. Other [web UIs for Ansible](/resources/infrastructure/ansible-gui) cover the same ground, with different limits.
 
 When you replace Tower, you are only replacing this controller layer. The underlying playbooks and `ansible-core` engine remain the same. If your goal is to find [alternatives to Ansible itself](/resources/infrastructure/alternatives-to-ansible), tools like Puppet, Chef, or Salt are more relevant.
 

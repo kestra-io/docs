@@ -5,13 +5,13 @@ sidebarTitle: local.Delete recursive Default
 icon: /src/contents/docs/icons/migration-guide.svg
 release: 2.0.0
 editions: ["OSS", "EE"]
-description: The recursive property of io.kestra.plugin.fs.local.Delete now defaults to false. Flows that delete a directory without setting recursive explicitly will stop removing subdirectory contents after upgrading.
+description: The recursive property of io.kestra.plugin.fs.local.Delete now defaults to false. Flows that delete a non-empty directory without setting recursive explicitly now fail.
 ---
 
-The `recursive` property of `io.kestra.plugin.fs.local.Delete` now defaults to `false` instead of `true`.
+The `recursive` property of `io.kestra.plugin.fs.local.Delete` now defaults to `false` instead of `true`. The change shipped in plugin-fs 2.7.0, so 1.3 instances running plugin-fs 2.7.0 or later already have it.
 
 :::alert{type="warning"}
-Flows that call `io.kestra.plugin.fs.local.Delete` on a directory without setting `recursive` explicitly will silently stop deleting subdirectory contents after upgrading to 2.0.0. No error is raised — the task will succeed but leave nested files in place.
+Flows that call `io.kestra.plugin.fs.local.Delete` on a non-empty directory without setting `recursive` explicitly fail with `DirectoryNotEmptyException`. An empty directory is still deleted.
 :::
 
 ## Why the change

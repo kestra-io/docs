@@ -19,7 +19,7 @@ Both `conditions` and `preconditions` are removed in Kestra 2.0. Flows that stil
 
 ## `conditions` → `when` on all triggers
 
-All trigger types gain a top-level `when` property containing a Pebble expression. When the expression evaluates to `true`, the trigger fires; when `false`, it is skipped. This replaces the `conditions` list, which required a fully qualified Java type for every filtering need and did not compose cleanly across trigger types.
+All trigger types gain a top-level `when` property containing a Pebble expression. When the expression renders to a truthy value, the trigger fires; when it renders to a falsy value (`false`, empty, or `0`), it is skipped. This replaces the `conditions` list, which required a fully qualified Java type for every filtering need and did not compose cleanly across trigger types.
 
 ### `when` expression context
 
@@ -27,13 +27,15 @@ The variables available in a `when` expression depend on the trigger type. For S
 
 | Trigger type | Available variables |
 |---|---|
-| Schedule | `trigger.date` |
-| Webhook | `trigger.body`, `trigger.headers` |
+| Schedule | `trigger.date`, `trigger.next`, `trigger.previous` |
+| Webhook | `trigger.body`, `trigger.headers`, `trigger.parameters` |
 | Flow (`dependsOn.when`) | `flow.namespace`, `flow.id`, `labels`, `execution.state`, `execution.outputs`, `execution.attemptNumber` |
 
 `flow` refers to the upstream flow (the one that just completed), and `execution` to its execution. The bare `namespace`, `flowId`, `state` and `hasRetryAttempt` variables, as well as `execution.namespace` and `execution.flowId`, do not exist: use `flow.namespace`, `flow.id` and `execution.state` instead. `execution.outputs` holds the upstream flow's declared outputs; `outputs` is also available but holds task outputs — use `execution.outputs.<key>` to filter on flow outputs.
 
-A `when` expression that cannot be rendered, for example because it references a variable that does not exist, does not fire the trigger. The error is logged as a `WARN` on the upstream execution and as an `ERROR` on the flow that owns the trigger.
+A `when` expression that cannot be rendered, for example because it references a variable that does not exist, does not fire the trigger. On a Flow trigger, the error is logged as a `WARN` on the upstream execution and, from 2.0.6, as an `ERROR` on the flow that owns the trigger. On a Schedule trigger, it creates a `FAILED` execution.
+
+`execution.attemptNumber` is available from 2.0.6.
 
 :::alert{type="info"}
 **Schedule date skipping:** When a Schedule trigger has a `when` expression, the scheduler evaluates it against each candidate date. If `when` evaluates to `false`, the scheduler skips that date and advances to the next cron-matching date. This is the same behavior as the previous `conditions` on Schedule triggers; `when` controls which scheduled dates fire, not just whether a single date fires.
@@ -448,7 +450,7 @@ Both `conditions` (execution-level types such as `ExecutionStatus`, `ExecutionFl
 
 Both `flowId` and `namespace` use exact matching: `namespace: company.team` matches only `company.team`, not `company.team.project`. For prefix or pattern matching, use `when` with `startsWith` or `endsWith`.
 
-When no `states` are specified on a `dependsOn` entry, the trigger evaluates against all terminal states (`SUCCESS`, `WARNING`, `FAILED`, `KILLED`, `CANCELLED`, `RETRIED`, `SKIPPED`, `RESUBMITTED`) and `PAUSED`. Specify `states` explicitly to narrow the match.
+When no `states` are specified on a `dependsOn` entry, the trigger evaluates against all terminal states (`SUCCESS`, `WARNING`, `FAILED`, `KILLED`, `CANCELLED`, `RETRIED`, `SKIPPED`, `RESUBMITTED`) and `PAUSED`. Specify `states` explicitly to narrow the match. The trigger-level `states` property still exists, with the same default, and is applied first: a `dependsOn` entry's `states` can only narrow it.
 
 ### Single upstream flow
 
@@ -505,7 +507,7 @@ triggers:
       id: staging_deps
       timeWindow:
         type: DAILY_TIME_DEADLINE
-        deadline: "09:00:00+01:00"
+        deadline: "09:00:00"
       flows:
         - namespace: company.team
           flowId: stg_sales
@@ -530,9 +532,9 @@ triggers:
       deadline: "09:00:00"
 ```
 
-`states` defaults to all terminal states and `PAUSED` when omitted. `window` moves to the trigger level. See [Window configuration](#window-configuration) for all window types and the `onMiss` property.
+`states` defaults to all terminal states and `PAUSED` when omitted. `window` moves to the trigger level. See [Window configuration](#window-configuration) for all window types. Window times are resolved in `window.timezone`, which defaults to the server timezone.
 
-### Multiple upstream flows (from `multipleConditions`)
+### Multiple upstream flows (from the `MultipleCondition` condition)
 
 **Before**
 
@@ -540,8 +542,9 @@ triggers:
 triggers:
   - id: multiple_listen_flow
     type: io.kestra.plugin.core.trigger.Flow
-    multipleConditions:
-      - id: multiple
+    conditions:
+      - type: io.kestra.plugin.core.condition.MultipleCondition
+        id: multiple
         window: P1D
         windowAdvance: P0D
         conditions:
@@ -572,7 +575,7 @@ triggers:
       every: P1D
 ```
 
-The arbitrary string keys (`flow_a`, `flow_b`) are dropped; `dependsOn` is always a list. The `windowAdvance` property is removed with no direct equivalent.
+The arbitrary string keys (`flow_a`, `flow_b`) are dropped; `dependsOn` is always a list. `window` becomes `window.every`, and `windowAdvance` becomes `window.offset`. `windowAdvance: P0D` is the default and can be dropped.
 
 ### Namespace-wide alerting (prefix matching)
 
@@ -680,7 +683,7 @@ triggers:
     type: io.kestra.plugin.core.trigger.Flow
     conditions:
       - type: io.kestra.plugin.core.condition.ExecutionOutputs
-        expression: "{{ outputs.row_count > 0 }}"
+        expression: "{{ trigger.outputs.row_count > 0 }}"
 ```
 
 **After**
@@ -736,14 +739,11 @@ triggers:
 triggers:
   - id: on_non_success
     type: io.kestra.plugin.core.trigger.Flow
-    dependsOn:
-      - flowId: extract
-        namespace: company.team
-        states: [FAILED, WARNING, KILLED, CANCELLED]
+    states: [WARNING, FAILED, KILLED, CANCELLED, RETRIED, SKIPPED, RESUBMITTED, PAUSED]
 ```
 
 :::alert{type="warning"}
-The variable `state` is not available in the `when` context. Use an explicit `states` list on the `dependsOn` entry to filter by execution state. `execution.state` is available as a plain string for cases that require an expression — for example, `when: "{{ execution.state != 'SUCCESS' }}"`.
+The variable `state` is not available in the `when` context. Use an explicit `states` list, on the trigger or on a `dependsOn` entry, to filter by execution state. `execution.state` is available as a plain string for cases that require an expression — for example, `when: "{{ execution.state != 'SUCCESS' }}"`.
 :::
 
 ### Mixed triggers: success and failure on the same upstream flow
@@ -824,7 +824,7 @@ triggers:
 ```
 
 :::alert{type="info"}
-`trigger.outputs.<key>` holds the outputs of the last upstream execution. For single-flow triggers, this is always the correct execution. For multi-flow triggers (`mode: ALL` or `mode: ANY` with multiple `dependsOn` entries), only the last-completed upstream flow's outputs are available through this path; per-flow output access is not yet supported.
+`trigger.outputs.<key>` holds the outputs of the last upstream execution. For single-flow triggers, this is always the correct execution. For multi-flow triggers, from 2.0.4, the outputs of each upstream flow are also available as `trigger.outputs['<namespace>']['<flowId>'].<key>`.
 :::
 
 #### ForEachItem chain
@@ -962,13 +962,13 @@ triggers:
 |---|---|
 | `conditions` list on Flow trigger | `dependsOn` list |
 | `preconditions` block | `dependsOn` list + `window` |
-| `multipleConditions` block | `dependsOn` list + `window.every` |
+| `MultipleCondition` condition | `dependsOn` list + `window.every` (+ `window.offset` for `windowAdvance`) |
 | `ExecutionStatus` (`in: [SUCCESS]`) | `states: [SUCCESS]` on the `dependsOn` entry |
 | `ExecutionFlow` (`flowId`, `namespace`) | `flowId` + `namespace` on the `dependsOn` entry |
 | `ExecutionNamespace` (exact) | `namespace` on the `dependsOn` entry |
 | `ExecutionNamespace` (`comparison: PREFIX`) | `when: "{{ flow.namespace \| startsWith('...') }}"` on the entry |
 | `ExecutionLabels` (`labels: {k: v}`) | `labels: {k: v}` on the `dependsOn` entry |
-| `ExecutionOutputs` (`expression`) | `when` with `execution.outputs.<key>` on the entry (flow-level outputs) |
+| `ExecutionOutputs` (`trigger.outputs.<key>` in `expression`) | `when` with `execution.outputs.<key>` on the entry (flow-level outputs) |
 | `HasRetryAttempt` | no direct replacement — `execution.attemptNumber > 1` matches a restarted or replayed upstream execution, not task retries |
 | `Not` > `ExecutionStatus` | Explicit `states` list only — `state` is not available in the `when` context; use `execution.state` for expression-based checks |
 | `where` filter `REGEX` | `{{ flow.id \| regexMatch('^pattern$') }}` — note: `regexMatch` matches anywhere in the value (partial match), while 1.3 `REGEX` matched the whole value. Use `^...$` anchors to preserve 1.3 behavior. |
@@ -990,7 +990,7 @@ The `window` property applies to Flow triggers and controls how Kestra accumulat
 | Fixed interval | `every: P1D` + optional `offset: PT6H` | Recurring window of a fixed size, offset from midnight |
 | Lookback | `lookback: PT1H` | Rolling window looking back from the current evaluation time |
 
-None of the window types changes how often the trigger fires. Once every `dependsOn` entry has been satisfied and an execution has been created, the stored results are reset, so every dependency has to be satisfied again before another execution is created.
+None of the window types changes how often the trigger fires. Once the `dependsOn` entries required by `mode` are satisfied and an execution has been created, the stored results are reset, so every dependency has to be satisfied again before another execution is created.
 
 ### Deadline
 
@@ -1043,9 +1043,9 @@ No migration action is required. Review your Flow trigger `inputs` expressions t
 
 ### State store reset and in-flight events
 
-Previously, auto-generated condition keys (`condition_1`, `condition_2`, …) meant that reordering entries could reset accumulated window state. In Kestra 2.0, `dependsOn` entry keys are derived from each entry's `namespace` and `flowId`, making them order-independent.
+Previously, auto-generated condition keys (`condition_1`, `condition_2`, …) meant that reordering entries could reset accumulated window state. In Kestra 2.0, `dependsOn` entry keys are derived from each entry's `namespace`, `flowId`, `when`, `states`, and `labels`, making them order-independent. Changing any of these on an entry resets its accumulated state.
 
-The trigger-level state store key also changes: the old scheme used `preconditions.id`; the new scheme uses `{flowId}/{triggerId}`. Existing accumulated state from `preconditions` will not be found after upgrading; in-flight multi-flow triggers re-evaluate from scratch. For most deployments this means at most one missed trigger cycle.
+The trigger-level state store key also changes: the old scheme used `preconditions.id`; the new scheme is keyed by the flow (tenant, namespace, and flow ID) and the trigger ID. Existing accumulated state from `preconditions` will not be found after upgrading; in-flight multi-flow triggers re-evaluate from scratch. For most deployments this means at most one missed trigger cycle.
 
 Old-format events in the async queue are discarded gracefully (logged as a warning). No user action is required.
 
@@ -1054,6 +1054,6 @@ Old-format events in the async queue are discarded gracefully (logged as a warni
 1. **Replace `conditions:` on all triggers** with a `when:` Pebble expression. This applies to Schedule, Webhook, HTTP, and any other trigger type that used `conditions`.
 2. **Replace `conditions:` and `preconditions:` on Flow triggers** with `dependsOn:` entries and (if applicable) `window:`.
 3. **Check `dependsOn` `states` values.** When omitted, `states` defaults to all terminal states and `PAUSED`. Add `states` explicitly on any entry that should match only specific states.
-4. **Check `trigger.outputs` references.** The form `trigger.outputs.<key>` holds the outputs of the last upstream execution. For single-flow triggers, no change is needed. For multi-flow triggers, only the last-completed upstream flow's outputs are accessible; per-flow output access is not yet available.
+4. **Check `trigger.outputs` references.** The form `trigger.outputs.<key>` holds the outputs of the last upstream execution. For single-flow triggers, no change is needed. For multi-flow triggers, from 2.0.4, each upstream flow's outputs are also available as `trigger.outputs['<namespace>']['<flowId>'].<key>`.
 5. **Update `timeWindow` to `window`** using the property mapping table above.
 6. **Validate** by saving updated flows in the Kestra UI or via the API and confirming they parse without errors.

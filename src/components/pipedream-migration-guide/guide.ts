@@ -1,18 +1,18 @@
 export const SHUTDOWN = [
     {
-        icon: "mdi:wrench-clock",
-        title: "Now",
-        text: "Workflows is in maintenance mode and closed to new signups. The export tool works on plans that include File Stores.",
+        icon: "mdi:power-plug-off-outline",
+        title: "December 4, 2026",
+        text: "Pipedream takes Workflows offline after a security incident. Workflows stop running.",
     },
     {
         icon: "mdi:calendar-remove-outline",
-        title: "March 31, 2027",
-        text: "Workflows and String stop running. Pipedream cancels subscriptions and refunds the unused part. Pipedream Connect keeps running.",
+        title: "December 17, 2026",
+        text: "Pipedream deprecates Workflows and String, ahead of the March 31, 2027 date it had announced, and refunds subscriptions from December 4. Pipedream Connect continues.",
     },
     {
         icon: "mdi:delete-clock-outline",
         title: "April 30, 2027",
-        text: "Pipedream deletes all Workflows data, including the OAuth tokens of your connected accounts.",
+        text: "The export tool closes and Pipedream deletes all Workflows data, including the OAuth tokens of your connected accounts.",
     },
 ]
 
@@ -20,7 +20,7 @@ export const STEPS = [
     {
         icon: "mdi:archive-arrow-down-outline",
         title: "Export each project",
-        text: "Settings › Export Workflows, then download the ZIP from the project's File Store. manifest.json lists every workflow and every secret prop you have to re-enter.",
+        text: "Open connect.pipedream.com/@/workflows-export, export each project and download its ZIP. manifest.json lists every workflow and every secret prop you have to re-enter.",
         link: {
             label: "Pipedream export docs",
             href: "https://pipedream.com/docs/workflows/export-workflows",
@@ -44,7 +44,7 @@ export const STEPS = [
     {
         icon: "mdi:swap-horizontal",
         title: "Switch one sender at a time",
-        text: "Deploy, post a real payload to the Kestra webhook, diff the result against Pipedream, then repoint the sender. Keep the Pipedream workflow as rollback.",
+        text: "Deploy, post a real payload to the Kestra webhook, check the outputs against a past record, then repoint the sender. Start with the workflow you miss most.",
         link: {
             label: "Webhook trigger",
             href: "/docs/workflow-components/triggers/webhook-trigger",
@@ -275,7 +275,7 @@ const TERMINALS = [
                 "  inflating: export/vendor-sync-p_def456.json",
             ],
         },
-        { cmd: "jq -r '.workflows[].warnings[]' export/manifest.json" },
+        { cmd: "jq -r '.workflows[].warnings[]?' export/manifest.json" },
         {
             out: [
                 "step post_to_netsuite: secret prop token was omitted from the export and must be re-entered after import",
@@ -300,7 +300,7 @@ const TERMINALS = [
             cmd: 'curl -s "$KESTRA/api/v1/main/executions/webhook/finance/invoice_intake/$KEY" -H "Content-Type: application/json" -d @invoice.json | jq -r .state.current',
         },
         { out: ["CREATED"] },
-        { note: "same result as Pipedream? point the sender at Kestra" },
+        { note: "outputs match a past record? point the sender at Kestra" },
     ],
 ]
 

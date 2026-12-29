@@ -12,6 +12,8 @@ topics:
 
 Lock an asset while one execution changes the underlying resource, so other executions can't change it at the same time.
 
+To lock every asset downstream of an incident at once, see [Find and contain the blast radius with Assets](../../incident-response/03.blast-radius-with-assets/index.md).
+
 Two executions that patch the same server, or a patch that runs while an inventory refresh rewrites the server's metadata, leave the resource and its asset record in an unknown state. An asset lock gives one execution exclusive write access for a limited time. Other executions either wait for the lock or have their writes skipped.
 
 ## Prerequisites
