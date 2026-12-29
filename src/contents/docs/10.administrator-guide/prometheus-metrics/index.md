@@ -98,12 +98,12 @@ Scheduler server exclusive:
 
 ### Kestra Worker Metrics
 
-Emitted by worker servers. Every metric except `kestra_worker_killed_count_total` is tagged with `worker_group`:
+Emitted by worker servers. Every metric except `kestra_worker_killed_count_total` is tagged with `worker_group`. Task run metrics, such as the started, ended, queued, and task duration metrics, are also tagged with `attempt_count`, the number of the attempt being run, starting at `1`:
 
 * `kestra_worker_abandoned_count` (gauge): The number of jobs the Worker stopped waiting for that are still holding a Worker thread.
 * `kestra_worker_ended_count_total` (counter): The total number of tasks ended by the Worker.
-* `kestra_worker_ended_duration_seconds` (summary): Task run duration inside the Worker.
-* `kestra_worker_ended_duration_seconds_max` (gauge): Maximum observed task run duration inside the Worker.
+* `kestra_worker_ended_duration_seconds` (summary): Duration of completed task runs, from the creation of the task run, so it includes queue time and earlier attempts. To measure only the time the Worker spends on a task, use `kestra_worker_task_duration_seconds`.
+* `kestra_worker_ended_duration_seconds_max` (gauge): Maximum observed task run duration.
 * `kestra_worker_job_thread` (gauge): The number of worker threads.
 * `kestra_worker_killed_count_total` (counter): The total number of execution kill events received by the Worker.
 * `kestra_worker_max_concurrency` (gauge): The maximum number of jobs the Worker can hold: running threads plus jobs waiting in its buffer.
@@ -117,6 +117,8 @@ Emitted by worker servers. Every metric except `kestra_worker_killed_count_total
 * `kestra_worker_running_count` (gauge): The number of tasks currently running inside the Worker.
 * `kestra_worker_started_count_total` (counter): The total number of tasks started by the Worker.
 * `kestra_worker_stream_reconnect_count_total` (counter): The total number of times the Worker opened a new job stream to the Worker Controller after losing the previous one, also tagged by `reason` (`stream_error`, `stream_completed`, or `sync_unacknowledged`).
+* `kestra_worker_task_duration_seconds` (summary): Time the Worker spent processing a task attempt, from the moment it picked the task up, without queue time. Its sum is the total processing time on the Worker.
+* `kestra_worker_task_duration_seconds_max` (gauge): Maximum observed task processing time.
 * `kestra_worker_tasks_running_count` (gauge): The number of tasks currently running inside the Worker, also tagged by `task_type`, `namespace_id`, `flow_id`, and `tenant_id`.
 * `kestra_worker_timeout_count_total` (counter): The total number of tasks and polling trigger evaluations that timed out inside the Worker.
 * `kestra_worker_trigger_duration_seconds` (summary): Trigger evaluation duration inside the Worker.

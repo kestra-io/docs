@@ -82,7 +82,7 @@ These platforms are strong choices for their intended use cases but may not prov
 
 Windmill is an open-source platform designed for developers to build internal tools and scripts. It has excellent support for Python, TypeScript, and Go, and can run on Windows. Its strength lies in turning scripts into manageable applications and workflows quickly.
 
-However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](https://kestra.io/features/declarative-data-orchestration) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/overview).
+However, for enterprise-wide orchestration, the focus shifts from individual scripts to governing complex, multi-system processes. While [Windmill](https://kestra.io/vs/windmill) is a great tool for developer-led automation, Kestra provides a more comprehensive feature set for enterprise needs, including a richer plugin ecosystem, advanced scheduling, multi-tenancy, and a [declarative approach](/blogs/yaml-vs-python-workflow) that is accessible to a wider range of technical users beyond just developers. For a deeper understanding of Kestra's philosophy, see [Why Kestra](https://kestra.io/overview).
 
 ## Benefits of Implementing Workflow Orchestration in Windows
 

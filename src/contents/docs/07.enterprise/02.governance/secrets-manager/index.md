@@ -77,7 +77,7 @@ Set the backend globally in your Kestra configuration file using `kestra.secret.
 **Property naming differs between global config and the UI.** In your `kestra.yml` configuration file, use kebab-case (e.g., `safe-name`, `auth-method`). For a dedicated secrets manager on a namespace or tenant, the form and its **Code** view use camelCase (e.g., `safeName`, `authMethod`). See [Use camelCase keys](../tenants/index.md#use-camelcase-keys) for examples and common renames.
 :::
 
-**Supported backends:** [AWS Secrets Manager](#aws-secrets-manager) · [AWS SSM Parameter Store](#aws-ssm-parameter-store) · [Azure Key Vault](#azure-key-vault) · [Google Secret Manager](#google-secret-manager) · [HashiCorp Vault](#hashicorp-vault) · [CyberArk](#cyberark) · [Doppler](#doppler) · [1Password](#1password) · [BeyondTrust](#beyondtrust) · [Delinea Secret Server](#delinea-secret-server) · [Bitwarden](#bitwarden) · [JDBC](#jdbc-postgresql-h2-mysql) · [Elasticsearch](#elasticsearch)
+**Supported backends:** [AWS Secrets Manager](#aws-secrets-manager) · [AWS SSM Parameter Store](#aws-ssm-parameter-store) · [Azure Key Vault](#azure-key-vault) · [Google Secret Manager](#google-secret-manager) · [HashiCorp Vault](#hashicorp-vault) · [CyberArk](#cyberark) · [Doppler](#doppler) · [Infisical](#infisical) · [1Password](#1password) · [BeyondTrust](#beyondtrust) · [Delinea Secret Server](#delinea-secret-server) · [Bitwarden](#bitwarden) · [JDBC](#jdbc-postgresql-h2-mysql) · [Elasticsearch](#elasticsearch)
 
 ---
 
@@ -737,6 +737,61 @@ kestra:
       token: YOUR_SERVICE_TOKEN
       project: my-project
       config: production
+```
+
+---
+
+## Infisical
+
+Kestra integrates with [Infisical](https://infisical.com) as a secrets backend, on Infisical Cloud or a self-hosted instance. Secrets are accessed at runtime via the Infisical REST API (`/api/v3/secrets/raw`) and kept only in memory.
+
+### Minimum configuration
+
+```yaml
+kestra:
+  secret:
+    type: infisical
+    infisical:
+      client-id: YOUR_UNIVERSAL_AUTH_CLIENT_ID
+      client-secret: YOUR_UNIVERSAL_AUTH_CLIENT_SECRET
+      project-id: YOUR_PROJECT_ID
+      environment: prod
+```
+
+### Configuration reference
+
+| Property | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `address` | string | No | `https://app.infisical.com` | Base URL of the Infisical instance. Set it for a self-hosted instance. |
+| `client-id` | string | Conditional | — | Universal Auth client ID. Required with `client-secret` unless `token` is set. |
+| `client-secret` | string | Conditional | — | Universal Auth client secret. |
+| `token` | string | Conditional | — | Static access token. Used instead of Universal Auth when set. |
+| `project-id` | string | **Yes** | — | Infisical project ID. |
+| `environment` | string | **Yes** | — | Environment slug, for example `dev` or `prod`. |
+| `secret-path` | string | No | `/` | Folder path of the secrets. |
+| `secret-name-prefix` | string | No | — | Prefix added to secret keys to avoid collisions when sharing a backend. |
+| `connect-timeout` | duration | No | `PT15S` | HTTP connection timeout for Infisical API calls. |
+| `read-timeout` | duration | No | `PT60S` | HTTP read timeout for Infisical API calls. |
+| `tags` | map | No | — | Default tags for new or updated secrets. |
+| `filter-on-tags` | map | No | — | Filter visible secrets by tags. |
+| `excluded-tags` | map | No | — | Secrets with these tags are excluded. |
+
+### Read-only mode
+
+Use an identity with read access only. The `project-id`, `environment` and `secret-path` values scope Kestra's view to a single folder.
+
+```yaml
+kestra:
+  secret:
+    type: infisical
+    read-only: true
+    infisical:
+      address: https://infisical.example.com
+      client-id: YOUR_UNIVERSAL_AUTH_CLIENT_ID
+      client-secret: YOUR_UNIVERSAL_AUTH_CLIENT_SECRET
+      project-id: YOUR_PROJECT_ID
+      environment: prod
+      secret-path: /kestra
 ```
 
 ---

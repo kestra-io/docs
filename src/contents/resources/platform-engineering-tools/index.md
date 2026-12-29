@@ -5,6 +5,7 @@ metaTitle: "7 Best Platform Engineering Tools for IDPs in 2026"
 metaDescription: "Compare the top platform engineering tools for internal developer platforms: Kestra, Backstage, Port, Kubernetes, Crossplane, OpenTofu, and Argo CD."
 tag: "infrastructure"
 date: 2026-12-01
+lastUpdated: 2026-12-17
 slug: "platform-engineering-tools"
 faq:
   - question: "What is the difference between DevOps tools and platform engineering tools?"
@@ -158,7 +159,7 @@ Port gives teams a configurable portal without building one. Platform engineers 
 
 ### Trade-offs
 
-Port is a commercial product, and it provides the catalog and the forms, not the execution: the actions it sends must be run by another system, such as Kestra, GitHub Actions, or a Kubernetes operator.
+Port is a commercial product. It provides the catalog, the forms, and workflows with approvals, but the technical steps still run in another system, such as Kestra, GitHub Actions, or a Kubernetes operator.
 
 **Port is best for** teams that want a ready-to-use portal with catalogs and self-service forms, without maintaining TypeScript plugins.
 
@@ -229,6 +230,21 @@ Argo CD is scoped to Kubernetes workloads. It does not manage resources outside 
 | **Crossplane** | Cloud control plane | Apache 2.0 | On Kubernetes | Cloud resources as Kubernetes objects | Reconciles resources; Kestra runs the wider procedures |
 | **OpenTofu / Terraform** | Infrastructure as Code | MPL 2.0 / BSL 1.1 | CLI, runners | Reusable infrastructure modules | Kestra wraps runs in inputs, approvals, and follow-up steps |
 | **Argo CD** | GitOps delivery | Apache 2.0 | On Kubernetes | Application delivery to clusters | Delivers apps; Kestra handles cross-system steps |
+
+## Backstage, Port, or an orchestrator: which one first?
+
+Start with the orchestrator if people know what to ask for and wait days to get it. Start with Backstage or Port if they cannot find the service, its owner, or its documentation. The two work together, so the choice is about order.
+
+| What you see today | Start with | Reason |
+|---|---|---|
+| Requests are well known but sit in a ticket queue | Kestra and its input forms | The delay is in the work behind the request, which a portal does not shorten |
+| Nobody can say who owns a service | Backstage or Port, with Kestra behind the first action | A catalog fixes this, and one working action gives people a reason to open it |
+| A portal exists, but its buttons open tickets | Kestra behind the existing portal | Developers keep the page they know, and the button starts a flow |
+| No one on the team writes TypeScript | Kestra's forms, or Port if you also need a catalog | Backstage needs people to build and maintain it |
+
+Port overlaps with an orchestrator more than Backstage does. Its workflows chain approvals and conditions, then [hand each technical step](https://docs.port.io/workflows/overview/) to the system that already does it. Put each approval in one place: in Port when it depends on catalog data such as the service owner, in Kestra when it depends on what the run finds, such as a name already in use or a size above the limit.
+
+The [self-service Kubernetes namespace blueprint](/blueprints/kubernetes-namespace-self-service-provisioning) shows the split. A portal posts the request to a webhook. Kestra approves small requests by policy, asks a person about the others, creates the namespace with its quota and access rules, and flags it for deletion once it expires.
 
 ## How to design your platform engineering architecture
 

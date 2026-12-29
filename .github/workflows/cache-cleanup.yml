@@ -1,10 +1,11 @@
 name: Cache cleanup
 
 # A PR's caches live under its merge ref and outlive the PR until the 7-day expiry or
-# an eviction under the 10 GB quota. pull_request_target: a fork PR's own token cannot
-# delete caches, and nothing from the PR is checked out or run here.
+# an eviction under the 10 GB quota. GitHub blocks pull_request_target on public repos by
+# default, so this runs on pull_request: fork PR tokens are read-only and cannot delete
+# caches, their caches expire on their own.
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 permissions:
@@ -13,6 +14,7 @@ permissions:
 jobs:
   delete-pr-caches:
     name: Delete the closed PR's caches
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Delete caches of refs/pull/${{ github.event.pull_request.number }}/merge

@@ -96,8 +96,12 @@
         placePill()
         observer = new ResizeObserver(placePill)
         if (list.value) observer.observe(list.value)
+        window.addEventListener("resize", placePill)
     })
-    onUnmounted(() => observer?.disconnect())
+    onUnmounted(() => {
+        observer?.disconnect()
+        window.removeEventListener("resize", placePill)
+    })
     watch(
         () => props.modelValue,
         () =>

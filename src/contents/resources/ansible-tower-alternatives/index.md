@@ -52,12 +52,12 @@ Here’s a brief timeline:
 *   **2017:** Red Hat open-sources the Tower codebase as the AWX project, which becomes the free upstream version.
 *   **2021:** Red Hat launches Ansible Automation Platform 2. Tower is rebranded as "automation controller" and becomes one component of the platform, next to private automation hub.
 *   **July 2024:** The AWX project pauses new releases after version 24.6.1 to focus on a large-scale refactor, as noted in the project's official repository.
-*   **November 16, 2026:** The AWX maintainers remove the release pipeline from the repository, noting that AWX releases are no longer published.
+*   **November 16, 2026:** The AWX maintainers remove the release pipeline from the repository, noting that [AWX releases are no longer published](/blogs/ansible-awx-options).
 
 ### Ansible vs. Ansible Tower: Engine and Controller
 
 *   **Ansible (`ansible-core`)** is the command-line engine that reads and executes YAML playbooks. It connects to servers, network devices, and cloud APIs to perform tasks.
-*   **Ansible Tower (now automation controller)** is the management layer that sits on top of the engine. It provides a web UI, a REST API, job scheduling, role-based access control (RBAC), a graphical inventory manager, and a centralized place to store credentials and view job history.
+*   **Ansible Tower (now automation controller)** is the management layer that sits on top of the engine. It provides a web UI, a REST API, job scheduling, role-based access control (RBAC), a graphical inventory manager, and a centralized place to store credentials and view job history. Other [web UIs for Ansible](/resources/infrastructure/ansible-gui) cover the same ground, with different limits.
 
 When you replace Tower, you are only replacing this controller layer. The underlying playbooks and `ansible-core` engine remain the same. If your goal is to find [alternatives to Ansible itself](/resources/infrastructure/alternatives-to-ansible), tools like Puppet, Chef, or Salt are more relevant.
 

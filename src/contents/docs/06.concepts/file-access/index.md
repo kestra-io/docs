@@ -65,6 +65,14 @@ java.lang.SecurityException: The path /scripts/hello.py is not authorized. Only 
 
 This means the allowed paths are not configured correctly. Confirm that the host directory is bind-mounted into the container and that `kestra.local-files.allowed-paths` includes that path.
 
+### DuckDB tasks
+
+DuckDB tasks (`Query`, `Queries`, and `Trigger`) can access only files inside the task working directory. Relative paths in file functions such as `read_csv_auto('orders.csv')` and in `COPY` resolve to the working directory, and `{{ workingDir }}` paths work as before. To reach another directory on the worker, list it in the `allowed-paths` plugin configuration of each DuckDB task type; `kestra.local-files.allowed-paths` doesn't apply to these tasks. See [Local file access](../../configuration/02.runtime-and-storage/index.md#local-file-access) for the configuration.
+
+### NFS tasks
+
+From version 3.0.1 of the File System plugin, NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger`) can access only paths below the directories listed in the `allowed-paths` plugin configuration of each NFS task type, and fail when it isn't set. `kestra.local-files.allowed-paths` doesn't apply to these tasks. See [Local file access](../../configuration/02.runtime-and-storage/index.md#local-file-access) for the configuration.
+
 ## Protocol reference
 
 | Scheme | Purpose |

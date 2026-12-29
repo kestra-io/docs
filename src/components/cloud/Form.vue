@@ -208,6 +208,7 @@
         return getMeetingUrl(routing?.tier ?? tierFromEmployees(employees), {
             fallback: CONNOR_CLOUD_MEETING_LINK,
             territory: routing?.territory,
+            away: routing?.away,
         })
     }
 
@@ -241,9 +242,55 @@
         }
     }
 
+    // Submission funnel events. Properties hold field names and error codes,
+    // no field values.
+    function track(event: string, properties: Record<string, unknown> = {}) {
+        try {
+            posthog.capture(event, { page_uri: pageUri, variant, ...properties })
+        } catch (analyticsError) {
+            console.error("Cloud form analytics error", analyticsError)
+        }
+    }
+
+    function invalidFields(form: HTMLFormElement | null) {
+        if (!form) return []
+        return Array.from(form.elements)
+            .filter(
+                (el): el is HTMLInputElement =>
+                    "validity" in el &&
+                    !!(el as HTMLInputElement).name &&
+                    !(el as HTMLInputElement).validity.valid,
+            )
+            .map((el) => el.name)
+    }
+
+    function errorProperties(error: any) {
+        if (error?.response) {
+            return {
+                stage: "hubspot_rejected",
+                http_status: error.response.status,
+                error_types: (error.response.data?.errors ?? [])
+                    .map((e: any) => e?.errorType)
+                    .filter(Boolean),
+            }
+        }
+        return {
+            stage: "exception",
+            error_name: error?.name,
+            error_message: String(error?.message ?? error).slice(0, 200),
+        }
+    }
+
     const onSubmit = async () => {
         const form = formRef.value
-        if (!form || !form.checkValidity()) {
+        const fieldsValid = !!form && form.checkValidity()
+        track("cloud_form_attempt", { valid: fieldsValid })
+
+        if (!fieldsValid) {
+            track("cloud_form_error", {
+                stage: "validation",
+                invalid_fields: invalidFields(form),
+            })
             message.value = "Please fill in all required fields correctly."
             return
         }
@@ -299,6 +346,11 @@
             } catch (error) {
                 if (!(error instanceof HubspotDeliveryError)) throw error
                 console.error("Cloud form delivery not confirmed", error)
+                // The visitor still gets the meeting step, so log it here.
+                track("cloud_form_error", {
+                    stage: "delivery_unconfirmed",
+                    delivery: error.delivery,
+                })
             }
 
             valid.value = true
@@ -329,6 +381,7 @@
                 hsq.push(["trackPageView"])
             })
         } catch (error: any) {
+            track("cloud_form_error", errorProperties(error))
             const isBlocked = error?.response?.data?.errors?.some(
                 (e: any) => e.errorType === "BLOCKED_EMAIL",
             )

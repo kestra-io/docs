@@ -8,7 +8,7 @@ editions: ["EE", "Cloud"]
 docId: namespace.management
 ---
 
-Namespaces provide an additional layer of isolation for secrets, variables, and Policies within a tenant.
+Namespaces provide an additional layer of isolation for secrets, variables, and Policies within a tenant. This isolation is lighter than a tenant's: namespaces of a tenant are open to each other until you set [Allowed Namespaces](#allowed-namespaces). To choose between the two, see [Business unit separation](../../../14.best-practices/8.business-unit-separation/index.md).
 
 <div class="video-container">
     <iframe src="https://www.youtube.com/embed/As4y2oliD_8?si=d-2AsAuqlwaBFuEX" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
@@ -354,6 +354,10 @@ kestra_password = "your-kestra-password"
 The `allowedNamespaces` setting controls which namespaces can access a namespace's flows and resources. Configure it on the **Edit** tab of any namespace.
 
 By default, all namespaces are allowed. To restrict access, select specific namespaces — access automatically extends to each selected namespace's children.
+
+Allowed Namespaces controls what flows can reach, and [RBAC](../../03.auth/rbac/index.md) controls what users can do. A role bound to one namespace doesn't stop flows in other namespaces from reading its secrets, KV pairs, or files. Anyone with the `UPDATE` action on the `NAMESPACE` permission can change this setting.
+
+To protect a namespace, set Allowed Namespaces on its parent namespaces as well. A parent's Allowed Namespaces restricts every namespace below it.
 
 The setting covers:
 
