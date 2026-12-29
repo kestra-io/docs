@@ -11,10 +11,10 @@ const { id, title, lead, align = "start", dark = false } = Astro.props
 const twoTone = title.includes("<em>")
 ---
 
-<header class:list={["industry-head", align, { dark }]}>
+<div class:list={["industry-head", align, { dark }]}>
     <h2 {id} class:list={{ "two-tone": twoTone }} set:html={title} />
     {lead && <p set:html={lead} />}
-</header>
+</div>
 
 <style lang="scss">
     .industry-head {
