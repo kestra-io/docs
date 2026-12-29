@@ -50,7 +50,7 @@ const {
             )}
             <ul>
                 {features.map((feature) => (
-                    <li data-covers={(feature.covers ?? []).join(" ")}>
+                    <li data-covers={(feature.covers ?? []).join("|")}>
                         <Icon name={feature.icon} class="icon" />
                         <h3>{feature.title}</h3>
                         <p>{feature.description}</p>
@@ -101,7 +101,7 @@ const {
                 })
                 cards.forEach((card) => {
                     const match =
-                        !!reg && card.dataset.covers!.split(" ").includes(reg)
+                        !!reg && card.dataset.covers!.split("|").includes(reg)
                     card.classList.toggle("match", match)
                     card.querySelectorAll<HTMLElement>(".covers span").forEach(
                         (tag) =>
