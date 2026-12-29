@@ -120,11 +120,21 @@ const jsonLd = {
                                 currentPath={currentPath}
                             />
                         )}
+                        <div class="page-actions">
+                            {breadcrumbItems && (
+                                <Breadcrumb items={breadcrumbItems} />
+                            )}
+                            <MarkdownActionsMenu
+                                client:idle
+                                pagePath={currentPath}
+                                pageTitle={h1}
+                                pageUrl={Astro.url.href}
+                                lazyMarkdown
+                                excludeActions={["edit"]}
+                            />
+                        </div>
                         {!hasVisual && (
                             <header class="chapter-header">
-                                {breadcrumbItems && (
-                                    <Breadcrumb items={breadcrumbItems} />
-                                )}
                                 <slot name="hero" />
                             </header>
                         )}
@@ -136,16 +146,6 @@ const jsonLd = {
                                 />
                             </div>
                         )}
-                        <div class="page-actions">
-                            <MarkdownActionsMenu
-                                client:idle
-                                pagePath={currentPath}
-                                pageTitle={h1}
-                                pageUrl={Astro.url.href}
-                                lazyMarkdown
-                                excludeActions={["edit"]}
-                            />
-                        </div>
                         <div class="bd-content">
                             <slot />
                             <div class="share share-content">
@@ -310,6 +310,7 @@ const jsonLd = {
     }
 
     .report .rails {
+        --content-width: 56rem;
         --sidebar-width: 16rem;
 
         @include media-breakpoint-up(lg) {
@@ -336,30 +337,45 @@ const jsonLd = {
         }
     }
 
+    .rails:not(.landing) > :global(.layout-wrapper::after) {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 100vw;
+        border-top: 1px solid var(--ks-border-primary);
+        translate: -50% 0;
+    }
+
     .report .landing {
+        --content-width: none;
+
         :global(.layout-wrapper.wide::before),
         :global(.layout-wrapper .container.wide .left) {
             display: none;
         }
 
-        div.bd-content {
-            max-width: none;
-
-            > :global(figure) {
-                width: auto;
-                margin-inline: 0;
-            }
-        }
-
         .share-content {
             display: block;
+        }
+
+        div.page-actions {
+            justify-content: flex-end;
+
+            @include media-breakpoint-up(xl) {
+                position: absolute;
+                top: 1rem;
+                right: calc(1rem + 1px);
+                z-index: 2;
+                margin: 0;
+            }
         }
     }
 
     .report-sidebar {
         display: flex;
         flex-direction: column;
-        max-height: calc(100dvh - 100px - var(--announce-height) - 1.5rem);
+        max-height: calc(100dvh - 100px - var(--announce-height) - 3.5rem);
 
         .share-sidebar {
             flex: none;
@@ -385,17 +401,8 @@ const jsonLd = {
         display: flex;
         flex-direction: column;
         gap: 10px;
-        max-width: 46rem;
+        max-width: var(--content-width);
         margin: 0 auto 2.5rem;
-
-        :global(nav.slug) {
-            width: auto;
-            margin: 0;
-        }
-
-        :global(.breadcrumb) {
-            margin-bottom: 0;
-        }
     }
 
     .nav-mobile {
@@ -408,19 +415,25 @@ const jsonLd = {
 
     div.page-actions {
         display: flex;
-        justify-content: flex-end;
-        margin-bottom: 1rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        max-width: var(--content-width);
+        margin: 0 auto 1rem;
 
-        @include media-breakpoint-up(xl) {
-            position: absolute;
-            top: 1rem;
-            right: calc(1rem + 1px);
-            z-index: 2;
+        :global(nav.slug) {
+            width: auto;
             margin: 0;
         }
 
+        :global(.breadcrumb) {
+            margin-bottom: 0;
+        }
+
         :global(.markdown-actions) {
+            flex: none;
             padding: 0;
+            white-space: nowrap;
         }
 
         :global(.markdown-actions-menu) {
@@ -429,16 +442,7 @@ const jsonLd = {
     }
 
     div.bd-content {
-        max-width: 46rem;
-
-        @include media-breakpoint-up(xxl) {
-            > :global(figure),
-            > :global(table) {
-                width: calc(100% + 7rem);
-                max-width: none;
-                margin-inline: -3.5rem;
-            }
-        }
+        max-width: var(--content-width);
 
         > :global(p:not([class])),
         > :global(ul:not([class]) > li),
