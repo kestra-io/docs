@@ -122,7 +122,12 @@
                         </a>
                     </div>
                     <div v-if="i % 5 === 0" class="media">
-                        <img :src="story.heroImage" alt="" decoding="async" />
+                        <img
+                            :loading="i === 0 ? 'eager' : 'lazy'"
+                            :src="story.heroImage"
+                            alt=""
+                            decoding="async"
+                        />
                     </div>
                 </article>
 

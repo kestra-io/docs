@@ -59,7 +59,9 @@ export function sortForGrid(entries: StoryEntry[]): StoryEntry[] {
     )
 }
 
-export function parseKpi(raw: string | undefined): { value: string; label: string } | null {
+export function parseKpi(
+    raw: string | undefined,
+): { value: string; label: string; context?: string } | null {
     if (!raw) return null
     const lines = raw
         .trim()
@@ -67,8 +69,7 @@ export function parseKpi(raw: string | undefined): { value: string; label: strin
         .map((l) => l.trim())
         .filter(Boolean)
     const value = lines[0]?.replace(/^#{1,6}\s*/, "") ?? ""
-    const label = lines.slice(1).join(" ")
-    return value ? { value, label } : null
+    return value ? { value, label: lines[1] ?? "", context: lines[2] } : null
 }
 
 export const toSlug = (entry: StoryEntry): string =>
