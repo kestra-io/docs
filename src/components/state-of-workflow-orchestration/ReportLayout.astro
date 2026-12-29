@@ -83,13 +83,15 @@ const jsonLd = {
                                 currentPath={currentPath}
                                 sections={sections}
                             />
-                            <a
-                                class="btn-solid compact pdf-download"
-                                href={PDF_PATH}
-                                download
-                            >
-                                Download the PDF
-                            </a>
+                            {!hasVisual && (
+                                <a
+                                    class="btn-solid compact pdf-download"
+                                    href={PDF_PATH}
+                                    download
+                                >
+                                    Download the PDF
+                                </a>
+                            )}
                             <div class="share share-sidebar">
                                 <Share
                                     title={h1}
