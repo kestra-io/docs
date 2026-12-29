@@ -100,7 +100,7 @@ By being open-source, Activepieces allows for deep customization and extensibili
 
 Pipedream Workflows was a serverless integration product for developers. They wrote Node.js, Python, or Go code in the browser, added pre-built components, and triggered workflows from HTTP requests, schedules, or app events.
 
-> **Pipedream Workflows has shut down.** It has been offline since December 4, 2026, and exports are available until April 30, 2027. The [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
+> **Pipedream Workflows has shut down.** It has been offline since December 4, 2026, and [exports are available until April 30, 2027](/resources/infrastructure/pipedream-shutdown). The [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
 
 Pipedream Connect, its integration layer for AI agents and applications, continues. To replace Workflows, compare the [Pipedream alternatives](/resources/infrastructure/pipedream-alternatives).
 
