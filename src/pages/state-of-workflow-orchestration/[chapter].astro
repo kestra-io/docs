@@ -71,11 +71,9 @@ const schema = {
     <Fragment slot="hero">
         <p class="eyebrow">{number ? `Chapter ${number}` : "Appendix"}</p>
         <h1 class="title">{page.data.h1}</h1>
-        <div class="hero-row">
-            <p class="intro">{page.data.summary}</p>
-            <div class="byline">
-                <ReportAuthor />
-            </div>
+        <p class="intro">{page.data.summary}</p>
+        <div class="byline">
+            <ReportAuthor />
         </div>
         <a class="btn-solid pdf-download" href={PDF_PATH} download>
             Download the PDF
@@ -116,26 +114,16 @@ const schema = {
 
     .intro {
         @include lead;
-        max-width: 40rem;
-        margin: 0;
-    }
-
-    .hero-row {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        margin-top: 0.75rem;
-
-        @include media-breakpoint-up(lg) {
-            flex-direction: row;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 3rem;
-        }
+        max-width: 48rem;
+        margin: 0.75rem 0 0;
     }
 
     .byline {
-        flex: none;
+        margin-top: 0.25rem;
+
+        @include media-breakpoint-up(lg) {
+            display: none;
+        }
     }
 
     a.btn-solid.pdf-download {
