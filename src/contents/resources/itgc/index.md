@@ -203,6 +203,8 @@ tasks:
         body: "{{ {'note': 'Implemented by Kestra execution ' ~ execution.id ~ ', approved by ' ~ outputs['wait-for-approval'].by} | toJson }}"
 ```
 
+This example needs the Enterprise Edition. The open source edition doesn't record who reviewed a request, so the self-approval check fails and the change never runs.
+
 The comparison between the requester and the approver assumes both systems identify people the same way, for example by corporate email through single sign-on.
 
 A few things are worth noticing in this workflow:

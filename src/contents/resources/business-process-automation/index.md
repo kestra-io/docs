@@ -145,7 +145,7 @@ tasks:
         uri: https://api.hrsystem.example.com/leave
         method: POST
         contentType: application/json
-        body: "{{ {'employeeId': inputs.employee_id, 'reason': inputs.reason, 'status': 'APPROVED', 'approvedBy': outputs['human-approval'].by} | toJson }}"
+        body: "{{ {'employeeId': inputs.employee_id, 'reason': inputs.reason, 'status': 'APPROVED', 'approvedBy': outputs['human-approval'].by ?? 'unknown'} | toJson }}"
 ```
 
 ### Polyglot execution for any business logic, anywhere

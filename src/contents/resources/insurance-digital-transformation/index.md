@@ -111,7 +111,7 @@ tasks:
         parameters:
           batch_id: "{{ execution.id }}"
           ai_findings: "{{ outputs['ai-fraud-detection'].textOutput }}"
-          approved_by: "{{ outputs['human-review-and-approval'].by }}"
+          approved_by: "{{ outputs['human-review-and-approval'].by ?? 'unknown' }}"
 
 errors:
   - id: send-failure-alert

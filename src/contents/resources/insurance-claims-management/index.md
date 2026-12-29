@@ -156,7 +156,7 @@ tasks:
       VALUES (:claim_id, 'APPROVED', :approved_by);
     parameters:
       claim_id: "{{ fromJson(outputs['create-claim-in-cms'].body).claimId }}"
-      approved_by: "{{ outputs['human-approval-gate'].by }}"
+      approved_by: "{{ outputs['human-approval-gate'].by ?? 'unknown' }}"
 
 errors:
   - id: notify-on-failure

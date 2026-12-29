@@ -99,6 +99,7 @@ tasks:
   - id: human-review
     type: io.kestra.plugin.core.flow.Approval
     description: Review the drafted reply before it is sent.
+    commentRequired: ON_DENY
     onApprove:
       - id: post-approved-reply
         type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
@@ -117,7 +118,7 @@ A few things are worth noticing in this example:
 
 - **Declarative Definition**: The agent's instructions, the approval step, and what happens afterwards are all in one version-controlled YAML file.
 - **The agent drafts, it does not send**: The `AIAgent` task returns its draft as `textOutput`. Sending is a separate step that only runs after the review.
-- **Built-in Human-in-the-Loop**: The [`Approval` task](/docs/workflow-components/approvals) stops the execution until someone approves or denies the draft from the UI or API, then runs the tasks for that decision. The decision, the reviewer, and an optional comment stay in the execution history.
+- **Built-in Human-in-the-Loop**: The [`Approval` task](/docs/workflow-components/approvals) stops the execution until someone approves or denies the draft from the UI or API, then runs the tasks for that decision. The decision, the reviewer, and any comment stay in the execution history, and a denial requires a comment.
 - **Event-Driven Architecture**: The webhook trigger starts the workflow as soon as a request arrives; the `key` is the endpoint's secret, so it should be a long random string.
 
 ## Real-World Applications of Agentic Automation
