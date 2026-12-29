@@ -231,7 +231,7 @@ GET /api/v1/{tenant}/executions/search?filters[searchableData][EQUALS][orderIds]
 To list the searchable values of one execution, call `GET /api/v1/{tenant}/searchable_data/{executionId}`. Each result has a `dataId` (the input or output ID) and a `value`. Results are paginated with `page` and `size`.
 
 :::alert{type="info"}
-In the Enterprise Edition, filtering by searchable values and listing an execution's searchable values both require the `ACCESS_OUTPUTS` action on `EXECUTION`, for inputs as well as outputs. See [RBAC](../../07.enterprise/03.auth/rbac/index.md).
+In the Enterprise Edition, filtering by searchable values and listing an execution's searchable values both require the `ACCESS_OUTPUTS` action on `EXECUTION`, for inputs as well as outputs. A filter on searchable values only matches executions in the namespaces where you hold `ACCESS_OUTPUTS`, or in every namespace when you hold it on the whole tenant. See [RBAC](../../07.enterprise/03.auth/rbac/index.md).
 :::
 
 ## Encrypted outputs

@@ -5,7 +5,7 @@ description: Check a Kestra Infra deployment for changes made outside its code w
 sidebarTitle: Detect and Fix Drift
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 stage: Advanced
 topics:
   - Integrations

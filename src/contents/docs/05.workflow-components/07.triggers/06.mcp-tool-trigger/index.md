@@ -76,6 +76,12 @@ A flow can be registered on exactly one MCP server at a time via the `mcpServer`
 
 `McpToolTrigger` supports all [common trigger properties](../index.mdx#trigger-common-properties), including `when` (a Pebble guard evaluated before invoking the flow) and `inputs` (values passed to flow inputs on each invocation).
 
+## Checks and draft revisions
+
+Kestra evaluates the flow's [checks](../../07.checks/index.md) against the inputs of each tool call. A blocking check returns its error to the agent instead of starting an execution.
+
+The tool always comes from the last published revision of the flow. When the latest revision is a draft, agents see and call the tool as it is in the last published revision. A flow with only draft revisions exposes no tool.
+
 ## Input and output mapping
 
 Flow inputs and outputs are automatically mapped to the MCP tool's input and output schema.

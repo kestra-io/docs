@@ -5,7 +5,7 @@ description: Understand how app templates create a flow and the app that runs it
 sidebarTitle: App Templates
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 An app template creates a flow and the [app](../../07.enterprise/04.scalability/apps/index.md) that runs it, in a namespace chosen when the template is used.
@@ -29,7 +29,7 @@ App templates don't appear under **Blueprints** → **App Blueprints**. They're 
 
 ## Find app templates
 
-Open **Templates**, in the **Automation** group of the sidebar. The entry appears only in an [Infrastructure tenant](../index.mdx), when your license includes Custom Blueprints and you hold at least one `BLUEPRINT` permission. In other tenants, manage templates through the [API](#manage-templates-with-the-api). Each template card shows its title, description, argument count, and tags, with **Edit**, **Use**, and delete actions.
+Open **Templates**, in the **Build** group of the sidebar. The entry appears only in an [Infrastructure tenant](../index.mdx), when your license includes Custom Blueprints and you hold at least one `BLUEPRINT` permission. In other tenants, manage templates through the [API](#manage-templates-with-the-api). Each template card shows its title, description, argument count, and tags, with **Edit**, **Use**, and delete actions.
 
 ![The Templates page in an Infrastructure tenant, showing the New application environment card with 5 arguments, a platform tag, and Edit and Use buttons](./app-templates-list.png)
 

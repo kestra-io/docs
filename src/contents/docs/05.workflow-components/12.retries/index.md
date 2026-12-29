@@ -293,4 +293,7 @@ Flow-level retries also restart Subflows as new executions.
 
 After a replay, the new execution's Overview tab shows an **Original Execution** field linking back to the source run.
 
+<!-- TODO(runtime test): verified from kestra#23860 source (StatefulTask, Pause.startsOverOnRestart, ExecutionService); test on a develop image built after 2026-12-17, then remove this marker. -->
+A `LoopUntil`, `Pause`, or `Approval` that failed on its own, for example because it reached its iteration limit or its request was denied or expired, starts over on a restart. If one of its child tasks failed instead, a restart keeps the iteration or decision and reruns only the failed child. A replay from one of these tasks always starts it over.
+
 A script task with `durable: true` keeps its [checkpoints](../../16.scripts/10.checkpoints/index.md) across retries and restarts, so it resumes from its last checkpoint. A replay starts a new execution, so the task starts over.

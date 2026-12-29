@@ -5,7 +5,7 @@ description: Browse every resource in an Infrastructure tenant, and import exist
 sidebarTitle: Inventory
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 The Inventory lists the resources inside your deployments: VMs, databases, buckets, tables, files, and any other asset type your flows declare.

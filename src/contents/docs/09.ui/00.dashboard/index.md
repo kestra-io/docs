@@ -343,6 +343,7 @@ The top-level dashboard properties are:
 
 | Property | Description |
 | --- | --- |
+| `id` | Unique identifier of the dashboard. Required. |
 | `title` | Dashboard title |
 | `description` | Optional description |
 | `timeWindow.default` | Default time range, as an ISO 8601 duration (e.g., `P7D`) |
@@ -353,6 +354,7 @@ The example below defines a dashboard with a TimeSeries execution chart, a succe
 
 :::collapse{title="Expand for an example dashboard definition"}
 ```yaml
+id: getting_started
 title: Getting Started
 description: First custom dashboard
 timeWindow:

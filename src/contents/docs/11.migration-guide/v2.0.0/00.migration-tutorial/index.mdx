@@ -423,42 +423,7 @@ After `kestra-migrate`, grep for patterns the tool does not rewrite and fix them
 :::alert{type="info"}
 Two AI options can help with the manual rewrites in this step:
 
-- **`migrate-kestra-2` Claude Code skill** — an interactive agent that reads your flow files, runs a pre-flight audit, then steps through each unsupported pattern with a three-tab decision UI (ForEach/ForEachItem, Defaults, Triggers) showing the flagged YAML and the proposed rewrite before asking for confirmation. It edits the files in place. Install from [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills), then open a Claude Code session in your flows directory and say "migrate my Kestra flows to 2.0".
-
-  **Phase 1 — Pre-flight audit** (example output):
-  ```
-  ┌─────────────────────────────────────────────────────────┐
-  │  Kestra Migration Pre-flight Audit                      │
-  │  Source: ./flows/ (8 flows)                             │
-  ├───────────────────────┬─────────────────────────────────┤
-  │ Pattern               │ Flows affected                  │
-  ├───────────────────────┼─────────────────────────────────┤
-  │ ForEach               │ 01-foreach.yaml                 │
-  │ ForEachItem           │ 03-foreachitem.yaml             │
-  │ pluginDefaults        │ 04-plugin-defaults.yaml         │
-  │ taskDefaults          │ 07-task-defaults.yaml           │
-  │ Flow trigger          │ 08-trigger-conditions.yaml      │
-  └───────────────────────┴─────────────────────────────────┘
-  ```
-
-  **Phase 2 — Triage complete** (example summary):
-  ```
-  ┌──────────────────────────────────┬──────────────────────────────────────┬──────────┐
-  │ Flow                             │ Change applied                       │ Status   │
-  ├──────────────────────────────────┼──────────────────────────────────────┼──────────┤
-  │ 01-foreach.yaml                  │ ForEach → Loop (confirmed)           │ ✔        │
-  │ 03-foreachitem.yaml              │ ForEachItem → Split+Loop+Subflow     │ ✔        │
-  │ 04-plugin-defaults.yaml          │ pluginDefaults inlined               │ ✔        │
-  │ 07-task-defaults.yaml            │ taskDefaults inlined                 │ ✔        │
-  │ 08-trigger-conditions.yaml       │ Trigger shipped disabled: true       │ ✔        │
-  └──────────────────────────────────┴──────────────────────────────────────┴──────────┘
-
-  ⚠  Attention items:
-  1. 07-task-defaults.yaml — transform_data calls json.dumps without import json.
-     Pre-existing bug on 1.3, not migration-caused; carried through unchanged.
-  2. 08-trigger-conditions.yaml — trigger ships disabled: true. Enable after the
-     gating probe confirms correct dependsOn firing behavior.
-  ```
+- **[`upgrading-instances` agent skill](../../../develop-with-ai/03.agent-skills/index.md#upgrading-instances)**: runs a pre-flight audit and writes a readiness report and an upgrade plan without changing anything. After you reply `apply`, it runs `kestra-migrate`, then shows each rewrite the CLI can't make (`ForEach` and `ForEachItem`, trigger `conditions`, `pluginDefaults`) as a diff and applies it after you confirm. Install it from [kestra-io/agent-skills](https://github.com/kestra-io/agent-skills), open your coding agent in your flows directory, and ask: "Scan ./flows and migrate what is needed before upgrading to Kestra 2.0."
 
 - **[AI Copilot](../../../develop-with-ai/01.ai-copilot/index.md)** — available directly in the Kestra UI. Open the flow editor, switch to Edit mode, and describe the migration: "Rewrite this flow to replace ForEach with Loop". The Copilot rewrites the YAML in place and waits for your confirmation before saving.
 :::

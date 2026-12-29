@@ -5,7 +5,7 @@ description: Remind the owners of a Kestra Infra deployment before its lease end
 sidebarTitle: Decommission on Lease Expiry
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 stage: Intermediate
 topics:
   - Integrations

@@ -83,7 +83,7 @@ The following chronological timeline records the major milestones, community upd
 * **April 30, 2026**: Red Hat announces that development of the web interface, removed from AWX during the refactor, has resumed in the public `ansible/ansible-ui` repository. The post describes the UI as in active development and warns that "not everything is going to work out of the box" when running AWX from the `devel` branch.
 * **May 6, 2026**: Maintainers publish the source code for Jewel, a lightweight reverse proxy and authentication routing layer designed to connect AWX with peripheral pluggable services. The post explicitly clarifies that Jewel is an upstream development project with no planned standalone packaged releases.
 * **August 11, 2026**: Asked on the forum whether a release is possible in 2026, an Ansible Steering Committee member replies that they are not involved in AWX and do not know of any plans or ETAs.
-* **November 16, 2026**: The maintainers merge a pull request that removes the release staging and publishing workflows from `ansible/awx`. Its description states that "AWX releases are no longer published, so the release pipeline in this repo is dead code." Commits continue to land on the `devel` branch.
+* **November 16, 2026**: The maintainers merge a pull request that removes the release staging and publishing workflows from `ansible/awx`. Its description states that "AWX releases are no longer published, so the release pipeline in this repo is dead code." Commits continue to land on the `devel` branch. See [what this means for AWX teams](/blogs/ansible-awx-options).
 
 ---
 
