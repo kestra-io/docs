@@ -5,7 +5,7 @@ description: The Requester, Approver, and Platform engineer managed roles of an 
 sidebarTitle: Roles
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 An Infrastructure tenant has three [managed roles](../../07.enterprise/03.auth/rbac/index.md#managed-roles) for the people who use it: someone who requests infrastructure, someone who approves requests, and someone who builds the catalog. The sidebar and the buttons follow the role, so each role sees only what it can use.

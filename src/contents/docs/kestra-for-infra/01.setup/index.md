@@ -5,7 +5,7 @@ description: Create an Infrastructure tenant or switch an existing tenant to it,
 sidebarTitle: Set Up an Infrastructure Tenant
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 Create an Infrastructure tenant, or switch an existing tenant to the `INFRASTRUCTURE` type, to give its members the [self-service layout](../index.mdx).

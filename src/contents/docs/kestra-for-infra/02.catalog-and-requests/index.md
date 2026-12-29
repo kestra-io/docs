@@ -5,7 +5,7 @@ description: Publish request forms to the Catalog of an Infrastructure tenant, c
 sidebarTitle: Catalog and Requests
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 The Catalog is where teams request infrastructure, and Requests is where everyone follows what was asked for.

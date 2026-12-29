@@ -5,7 +5,7 @@ description: Understand how app templates create a flow and the app that runs it
 sidebarTitle: App Templates
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 An app template creates a flow and the [app](../../07.enterprise/04.scalability/apps/index.md) that runs it, in a namespace chosen when the template is used.

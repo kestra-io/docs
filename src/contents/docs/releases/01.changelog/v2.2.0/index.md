@@ -26,6 +26,10 @@ description: Notable changes in Kestra 2.2.0, including new features, behavior c
 
 ## Infrastructure
 
+- **Kestra Infra (EE)**: an Infrastructure tenant type with a self-service catalog, requests, deployments, inventory, and approvals. [Docs](../../../kestra-for-infra/index.mdx)
+- **App templates (EE)**: one template creates a flow and the app that runs it, with guardrails set by the platform team. [Docs](../../../kestra-for-infra/05.app-templates/index.md)
+- **Inventory import (EE)**: import Terraform state, CSV, JSON, or YAML into the asset inventory. [Docs](../../../kestra-for-infra/04.inventory/index.md#import-an-existing-inventory)
+
 ## Plugins
 
 ### New plugins

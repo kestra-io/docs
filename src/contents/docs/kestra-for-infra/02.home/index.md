@@ -5,7 +5,7 @@ description: What platform engineers, approvers, and requesters see when they op
 sidebarTitle: Home
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 Home shows what needs attention in an Infrastructure tenant, with blocks that depend on what each person is allowed to do.

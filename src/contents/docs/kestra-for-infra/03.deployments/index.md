@@ -5,7 +5,7 @@ description: Track the environments teams requested as deployments, set a lease 
 sidebarTitle: Deployments
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 ---
 
 A deployment is one environment a team received, such as an application's VM and database, with a lease on it.

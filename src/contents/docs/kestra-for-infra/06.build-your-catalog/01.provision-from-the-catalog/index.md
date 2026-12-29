@@ -5,7 +5,7 @@ description: Publish a catalog entry that plans a PostgreSQL database with OpenT
 sidebarTitle: Provision from the Catalog
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 stage: Intermediate
 topics:
   - Integrations

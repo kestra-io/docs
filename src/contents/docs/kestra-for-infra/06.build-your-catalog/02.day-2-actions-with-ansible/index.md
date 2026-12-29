@@ -5,7 +5,7 @@ description: Attach an Ansible playbook to a Kestra Infra deployment as a day-2 
 sidebarTitle: Day-2 Actions with Ansible
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
-version: ">= 2.1.0"
+version: ">= 2.2.0"
 stage: Intermediate
 topics:
   - Integrations
