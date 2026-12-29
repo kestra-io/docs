@@ -47,7 +47,6 @@ tasks:
 
 ### Read dependencies from a requirements file
 
-<!-- TODO(runtime test): verified from plugin-scripts source (kestra-io/plugin-scripts#501, merge e7f8e97c0) but not released yet; run the example on the first plugin-scripts release that includes `requirementsFile`, then remove this marker. -->
 Set `requirementsFile` to read the package list from a `requirements.txt`-style file. Kestra installs and caches the packages the same way as `dependencies`. This example reads `requirements.txt` from the flow's namespace files:
 
 ```yaml
