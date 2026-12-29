@@ -3,6 +3,7 @@ import Layout from "~/components/layout.astro"
 import FAQs from "~/components/common/Faq.vue"
 import Squared from "~/components/layout/Squared.vue"
 import SeeHow from "~/components/common/SeeHow.astro"
+import { KESTRA_DEFINITION } from "~/utils/kestraDefinition"
 
 const title = "Frequently Asked Questions"
 const description = "Get responses on all your common questions about Kestra"
@@ -10,7 +11,7 @@ const description = "Get responses on all your common questions about Kestra"
 const GENERAL_FAQ = [
     {
         question: "What is Kestra?",
-        answer: "Kestra is an open-source orchestrator designed to bring Infrastructure as Code (IaC) best practices to all workflows — from those orchestrating mission-critical operations, business processes, and data pipelines to simple Zapier-style automation. Built with an API-first philosophy, Kestra enables users to define and manage data pipelines through a simple YAML configuration file. This approach frees you from being tied to a specific client implementation, allowing for greater flexibility and easier integration with various tools and services.",
+        answer: `${KESTRA_DEFINITION} You define each workflow in a YAML file, so it can be versioned and reviewed in Git like Infrastructure as Code (IaC). A workflow can be a mission-critical operation, a business process, a data pipeline or a simple Zapier-style automation. Kestra is API-first: every action available in the UI is also available through the REST API.`,
     },
     {
         question: "What is a declarative orchestrator?",
