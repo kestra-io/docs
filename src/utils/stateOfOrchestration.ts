@@ -60,7 +60,7 @@ export interface ReportNavItem {
 
 export function buildReportNavigation(pages: ReportPage[]) {
     const items: ReportNavItem[] = [
-        { label: "Overview", path: REPORT_PATH },
+        { label: "Home", path: REPORT_PATH },
         ...pages.map((page) => ({
             label: page.data.h1,
             path: pagePath(page),

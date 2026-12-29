@@ -35,7 +35,7 @@ interface Props {
 }
 
 const { page, pages } = Astro.props
-const { Content } = await render(page)
+const { Content, headings } = await render(page)
 const { items, pageOrder } = buildReportNavigation(pages)
 const path = pagePath(page)
 const number = page.data.chapter
@@ -64,6 +64,7 @@ const schema = {
     h1={page.data.h1}
     navItems={items}
     currentPath={path}
+    sections={headings.filter(({ depth }) => depth === 2)}
     breadcrumbItems={[{ label: REPORT_TITLE, href: REPORT_PATH }]}
     schema={schema}
 >
