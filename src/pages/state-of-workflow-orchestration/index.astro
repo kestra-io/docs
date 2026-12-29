@@ -3,6 +3,7 @@ import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
 import CheckDecagramOutline from "vue-material-design-icons/CheckDecagramOutline.vue"
 import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
+import ReportQuote from "~/components/state-of-workflow-orchestration/ReportQuote.astro"
 import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
 import ChapterVisual from "~/components/state-of-workflow-orchestration/ChapterVisual.astro"
 import HeadlineNumbers from "~/components/state-of-workflow-orchestration/HeadlineNumbers.astro"
@@ -67,6 +68,8 @@ const schema = {
     </Fragment>
     <HeroVisual slot="visual" />
     <HeadlineNumbers slot="band" />
+
+    <ReportQuote />
 
     <section class="block">
         <h2 id="main-findings">The main findings</h2>
