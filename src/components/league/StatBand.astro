@@ -1,0 +1,136 @@
+---
+interface Stat {
+    label: string
+    value: string
+    note: string
+}
+
+interface Props {
+    stats: Stat[]
+    side?: Stat
+}
+
+const { stats, side } = Astro.props
+---
+
+<section class="stat-band">
+    <div class="container-xl">
+        <div class="band">
+            {
+                stats.map(({ label, value, note }) => (
+                    <dl class="key">
+                        <dt>{label}</dt>
+                        <dd>
+                            <b>{value}</b>
+                            <small>{note}</small>
+                        </dd>
+                    </dl>
+                ))
+            }
+            {
+                side ? (
+                    <dl class="key side">
+                        <dt>{side.label}</dt>
+                        <dd>
+                            <b>{side.value}</b>
+                            <small>{side.note}</small>
+                        </dd>
+                    </dl>
+                ) : (
+                    <slot name="side" />
+                )
+            }
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    .stat-band {
+        --cell: 2rem;
+
+        border-top: 1px solid var(--ks-border-primary);
+        background: var(--ks-background-body);
+
+        @include media-breakpoint-down(md) {
+            --cell: 1.25rem;
+        }
+
+        .container-xl {
+            @include media-breakpoint-down(xl) {
+                padding-inline: 0;
+            }
+        }
+    }
+
+    .band {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 22rem;
+        border-inline: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        :global(dt) {
+            font-family: $font-family-monospace;
+            font-size: 0.6875rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ks-content-tertiary);
+        }
+
+        :global(dd) {
+            margin: 0;
+            font-variant-numeric: tabular-nums;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    .key {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+        margin: 0;
+        padding: 1.5rem var(--cell) 1.625rem;
+
+        & + .key {
+            border-left: 1px solid var(--ks-border-primary);
+        }
+
+        b {
+            display: block;
+            font-size: clamp(1.75rem, 3vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        small {
+            display: block;
+            margin-top: 0.5rem;
+            font-size: 0.8125rem;
+            color: var(--ks-content-secondary);
+        }
+
+        @include media-breakpoint-down(md) {
+            padding: 1.125rem var(--cell) 1.25rem;
+        }
+    }
+
+    .side {
+        @include media-breakpoint-down(lg) {
+            grid-column: 1 / -1;
+
+            &.key {
+                border-left: 0;
+                border-top: 1px solid var(--ks-border-primary);
+            }
+        }
+    }
+</style>

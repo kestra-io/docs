@@ -378,11 +378,12 @@ tasks:
     outputs:
       - id: has_more
         type: BOOL
-        value: "{{ outputs.fetch.value | number < 3 }}"
+        value: "{{ outputs.fetch.values.page | number < 3 }}"
     tasks:
       - id: fetch
-        type: io.kestra.plugin.core.debug.Return
-        format: "{{ item.value }}"
+        type: io.kestra.plugin.core.output.OutputValues
+        values:
+          page: "{{ item.value }}"
 ```
 
 Kestra checks `breakWhen` only while some iterations have not started yet. With the default `concurrencyLimit: 0`, every iteration starts at once, so `breakWhen` has no effect. Set `concurrencyLimit: 1` to check the condition before each new iteration starts.

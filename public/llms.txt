@@ -157,8 +157,10 @@ Use this section to find working code for a specific tool or integration, unders
 
 Use this section when interacting with Kestra programmatically — deploying flows, triggering executions, querying results, or managing resources as code.
 
-- [REST API reference — OSS](https://kestra.io/docs/api-reference/open-source.md): All endpoints for flows, executions, logs, triggers, namespaces, storage, and more
-- [REST API reference — Enterprise](https://kestra.io/docs/api-reference/enterprise.md): Additional endpoints for tenants, users, roles, audit logs, and worker groups
+- [REST API reference — OSS](https://kestra.io/docs/api-reference/open-source.md): Every endpoint for flows, executions, logs, triggers, namespaces, storage, and more, listed by method and path, with a one-line summary where the spec provides one
+- [REST API reference — Enterprise](https://kestra.io/docs/api-reference/enterprise.md): Every Enterprise and Cloud endpoint, including tenants, users, roles, audit logs, and worker groups, listed by method and path, with a one-line summary where the spec provides one
+- [OpenAPI specification — OSS](https://kestra.io/kestra.yml): Full request and response schemas for the Open Source API
+- [OpenAPI specification — Enterprise](https://kestra.io/kestra-ee.yml): Full request and response schemas for the Enterprise and Cloud API
 - [kestractl CLI](https://kestra.io/docs/kestra-cli/kestractl.md): CLI for flow deployment, execution management, and namespace operations
 - [Terraform provider](https://kestra.io/docs/terraform.md): Manage flows, namespaces, users, roles, and secrets as code using the official Kestra Terraform provider
 - [Kestra SDK](https://kestra.io/docs/api-reference/kestra-sdk.md): Java, Python, and Node.js API clients
@@ -290,13 +292,13 @@ Every page in the Kestra documentation. Use this section to enumerate all availa
 - [Kestra Asset Best Practices: IDs, Metadata, and Namespaces](https://kestra.io/docs/best-practices/assets.md): How to choose stable asset IDs that match plugin-emitted IDs, a shared metadata vocabulary, namespaced vs Global assets, failure behavior, trigger design, and catalog cleanup
 - [Business Unit Separation in Kestra Enterprise](https://kestra.io/docs/best-practices/business-unit-separation.md)
 - [Choosing Where to Store Sensitive and Shared Values](https://kestra.io/docs/best-practices/credentials-vs-secrets-vs-kv-store.md)
+- [Develop with Kestra: Dev Instances, Tenants, and Tools](https://kestra.io/docs/best-practices/develop-with-kestra.md)
 - [Expressions with Namespace Files in Kestra](https://kestra.io/docs/best-practices/expressions-with-namespace-files.md)
 - [Choose the Right Fetch Pattern in Kestra](https://kestra.io/docs/best-practices/fetch-patterns.md)
 - [Flow Best Practices: Performance and Reliability](https://kestra.io/docs/best-practices/flows.md)
 - [Loop Task Best Practices in Kestra](https://kestra.io/docs/best-practices/loop.md)
 - [Dev to Production in Kestra: Promote Flows Safely](https://kestra.io/docs/best-practices/from-dev-to-prod.md)
 - [Version Control with Git in Kestra](https://kestra.io/docs/best-practices/git.md)
-- [Managing Environments in Kestra: Dev, Prod & Tenants](https://kestra.io/docs/best-practices/manage-environments.md)
 - [Naming Conventions in Kestra: Flows and Namespaces](https://kestra.io/docs/best-practices/naming-conventions.md)
 - [Managing and Purging Flow Outputs in Kestra](https://kestra.io/docs/best-practices/outputs.md)
 - [Data Retention and Purging in Kestra: Choose a Strategy](https://kestra.io/docs/best-practices/purging-data.md)
