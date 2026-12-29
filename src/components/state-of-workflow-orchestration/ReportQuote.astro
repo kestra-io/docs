@@ -31,9 +31,7 @@ import kai from "~/components/about/assets/leaders/kai.jpg"
 
         display: grid;
         grid-template-columns: 15rem minmax(0, 1fr);
-        margin: 0 0 3rem;
-        overflow: hidden;
-        border-radius: 1rem;
+        margin: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--bleed-start));
         background: var(--surface);
 
         :global(html.dark) & {
