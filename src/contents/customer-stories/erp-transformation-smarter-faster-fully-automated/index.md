@@ -11,7 +11,7 @@ logo: ./logo.svg
 logoDark: ./logo-dark.svg
 tasks:
   - io.kestra.plugin.jdbc.sqlserver.Query
-  - io.kestra.plugin.core.flow.ForEachItem
+  - io.kestra.plugin.core.flow.Loop
   - io.kestra.plugin.aws.sqs.Trigger
   - io.kestra.plugin.fs.sftp.Upload
   - io.kestra.plugin.fs.ssh.Command
