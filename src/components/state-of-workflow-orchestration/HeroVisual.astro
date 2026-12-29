@@ -1,189 +1,181 @@
 ---
+import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
 import {
+    BOTTOM_BANDS,
     CORE,
-    LOGOS,
+    CORE_TITLE,
+    TOP_BANDS,
+    WORKLOAD_BAND,
 } from "~/components/state-of-workflow-orchestration/marketData"
+import { REPORT_PATH } from "~/utils/stateOfOrchestration"
 
-const cx = 280
-const cy = 210
-const ringRadius = 140
-
-const platforms = CORE.map(({ name }, index) => {
-    const angle = (index / CORE.length) * Math.PI * 2 - Math.PI / 2
-    return {
-        ...LOGOS[name],
-        x: cx + Math.cos(angle) * ringRadius,
-        y: cy + Math.sin(angle) * ringRadius,
-    }
-})
-
-const domains = [
-    { label: "Infrastructure", x: 92, y: 62 },
-    { label: "Data pipelines", x: 468, y: 62 },
-    { label: "Business processes", x: 92, y: 358 },
-    { label: "AI agents", x: 468, y: 358 },
-].map((domain) => ({ ...domain, width: domain.label.length * 6.9 + 24 }))
+const groups = [
+    {
+        title: "Open source core",
+        platforms: CORE.filter(({ openSource }) => openSource),
+    },
+    {
+        title: "Other licenses",
+        platforms: CORE.filter(({ openSource }) => !openSource),
+    },
+]
 ---
 
-<div class="hero-visual" aria-hidden="true">
-    <svg viewBox="0 0 560 420" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <clipPath id="sowo-logo-clip">
-                <circle r="17.5" />
-            </clipPath>
-        </defs>
-        <circle cx={cx} cy={cy} r="188" class="orbit outer" />
-        <circle cx={cx} cy={cy} r={ringRadius} class="orbit" />
-
-        {domains.map((domain) => (
-            <line x1={cx} y1={cy} x2={domain.x} y2={domain.y} class="link" />
+<div class="hero-map">
+    <div class="pair">
+        {TOP_BANDS.map(({ title }) => (
+            <p class="band">{title}</p>
         ))}
-
-        <g class="ring">
-            {platforms.map((platform) => (
-                <g transform={`translate(${platform.x} ${platform.y})`}>
-                    <g class="upright">
-                        {platform.fill ? (
-                            <>
-                                <circle
-                                    r="18"
-                                    class="platform"
-                                    style={`fill: ${platform.fill}`}
-                                />
-                                <image
-                                    href={platform.src.src}
-                                    x="-17"
-                                    y="-17"
-                                    width="34"
-                                    height="34"
-                                    clip-path="url(#sowo-logo-clip)"
-                                />
-                            </>
-                        ) : (
-                            <>
-                                <circle r="18" class="platform" />
-                                <image
-                                    href={platform.src.src}
-                                    x="-10"
-                                    y="-10"
-                                    width="20"
-                                    height="20"
-                                />
-                            </>
-                        )}
-                    </g>
-                </g>
+    </div>
+    <div class="core">
+        <p class="core-title">{CORE_TITLE}</p>
+        <div class="groups">
+            {groups.map(({ title, platforms }) => (
+                <div class="group">
+                    <p>{title}</p>
+                    <ul>
+                        {platforms.map(({ name }) => (
+                            <li>
+                                <VendorLogo name={name} />
+                                <span class="visually-hidden">{name}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             ))}
-        </g>
-
-        <circle cx={cx} cy={cy} r="58" class="core" />
-        <text x={cx} y={cy + 4} class="core-number">
-            19
-        </text>
-        <text x={cx} y={cy + 24} class="core-label">
-            core platforms
-        </text>
-
-        {domains.map((domain) => (
-            <g
-                transform={`translate(${domain.x - domain.width / 2} ${domain.y - 15})`}
-            >
-                <rect width={domain.width} height="30" rx="15" class="chip" />
-                <text x={domain.width / 2} y="19.5" class="chip-label">
-                    {domain.label}
-                </text>
-            </g>
+        </div>
+    </div>
+    <div class="pair">
+        {BOTTOM_BANDS.map(({ title }) => (
+            <p class="band">{title}</p>
         ))}
-    </svg>
+    </div>
+    <p class="band">{WORKLOAD_BAND.title}</p>
+    <a href={`${REPORT_PATH}/landscape`}>
+        See the {CORE.length} core platforms
+    </a>
 </div>
 
 <style lang="scss">
-    .hero-visual {
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .hero-map {
+        @include canvas;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
         width: 100%;
-    }
+        padding: clamp(0.75rem, 1.75vw, 1.5rem);
 
-    svg {
-        display: block;
-        width: 100%;
-        height: auto;
-    }
+        p {
+            margin: 0;
+        }
 
-    .orbit {
-        fill: none;
-        stroke: var(--ks-border-primary);
+        > a {
+            align-self: center;
+            margin-top: 0.375rem;
+            font-size: $font-size-sm;
+            font-weight: 600;
+            color: var(--ks-content-link);
+            text-decoration: none;
 
-        &.outer {
-            stroke-dasharray: 2 5;
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: 1rem;
+            }
+
+            &:hover,
+            &:focus-visible {
+                text-decoration: underline;
+                text-underline-offset: 0.2em;
+            }
         }
     }
 
-    .link {
-        stroke: var(--ks-border-primary);
+    .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.625rem;
     }
 
-    .ring,
-    .upright {
-        animation: sowo-spin 90s linear infinite;
-
-        @media (prefers-reduced-motion: reduce) {
-            animation: none;
-        }
-    }
-
-    .ring {
-        transform-origin: 280px 210px;
-    }
-
-    .upright {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation-direction: reverse;
-    }
-
-    .platform {
-        fill: var(--ks-background-body);
-        stroke: var(--ks-border-primary);
+    .band {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.625rem 0.75rem;
+        font-size: $font-size-sm;
+        font-weight: 500;
+        line-height: 1.3;
+        text-align: center;
+        color: var(--ks-content-secondary);
+        background: var(--ks-background-body);
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.75rem;
     }
 
     .core {
-        fill: var(--ks-content-primary);
+        @include highlight;
+        padding: 1rem;
+        text-align: center;
+        border-style: solid;
+        border-radius: 1rem;
     }
 
-    .core-number,
-    .core-label {
-        fill: var(--ks-background-body);
-        text-anchor: middle;
-        font-family: inherit;
-    }
-
-    .core-number {
-        font-size: 40px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
-    }
-
-    .core-label {
-        font-size: 11px;
+    .core-title {
+        font-size: $font-size-base;
         font-weight: 600;
-        letter-spacing: 0.02em;
+        line-height: 1.3;
+        color: var(--ks-content-primary);
     }
 
-    .chip {
-        fill: var(--ks-background-body);
-        stroke: var(--ks-border-primary);
+    .groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: 1fr;
+        }
     }
 
-    .chip-label {
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 500;
-        text-anchor: middle;
-        fill: var(--ks-content-secondary);
-    }
+    .group {
+        padding: 0.875rem 0.75rem 1rem;
+        border-radius: 0.75rem;
+        background: var(--ks-background-body);
 
-    @keyframes sowo-spin {
-        to {
-            rotate: 360deg;
+        p {
+            font-size: $font-size-sm;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--ks-content-primary);
+        }
+
+        ul {
+            display: grid;
+            grid-template-columns: repeat(5, 2.25rem);
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 0.75rem 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+        }
+
+        :global(.vendor-logo) {
+            width: 2.25rem;
+            height: 2.25rem;
+        }
+
+        :global(.vendor-logo:not(.filled) img) {
+            width: 1.375rem;
+            height: 1.375rem;
         }
     }
 </style>
