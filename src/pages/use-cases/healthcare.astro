@@ -241,7 +241,7 @@ const BUILD_TABS = [
         name: "Medical image AI pipeline",
         title: "From DICOM arrival to clinician review, with the AI pipeline orchestrated end to end.",
         description:
-            "A medical study lands on the webhook. Kestra loads credentials from Vault, segments the volume with a Python container, scores anomalies, pauses for case-analyst confirmation on flagged studies, and writes results back to PACS. A common pattern for cardiac, radiology, and pathology AI at scale.",
+            "A medical study lands on the webhook. Kestra segments the volume with a Python container, scores anomalies, pauses for case-analyst confirmation on flagged studies, and writes results back to PACS with credentials from your secrets manager. A common pattern for cardiac, radiology, and pathology AI at scale.",
         code: `id: medical-image-pipeline
 namespace: company.health.imaging
 
@@ -251,12 +251,6 @@ inputs:
     displayName: DICOM study payload (study UID, modality, patient ref)
 
 tasks:
-  - id: load_secrets
-    type: io.kestra.plugin.hashicorp.vault.kv.Read
-    url: "{{ secret('VAULT_URL') }}"
-    token: "{{ secret('VAULT_TOKEN') }}"
-    path: "secret/health/imaging"
-
   - id: segment_volume
     type: io.kestra.plugin.scripts.python.Commands
     containerImage: "ghcr.io/health/segmentation:1.4"
@@ -285,7 +279,7 @@ tasks:
     method: POST
     contentType: application/json
     headers:
-      Authorization: "Bearer {{ outputs.load_secrets.data.pacs_token }}"
+      Authorization: "Bearer {{ secret('PACS_TOKEN') }}"
     body: "{{ outputs.score_anomaly.outputFiles.report }}"
 
   - id: archive_lineage
@@ -294,7 +288,6 @@ tasks:
     key: "studies/{{ execution.startDate | date('yyyy/MM/dd') }}/{{ inputs.study.study_uid }}.json"
     from: "{{ outputs.score_anomaly.outputFiles.report }}"`,
         plugins: [
-            { cls: "io.kestra.plugin.hashicorp.vault.kv.Read" },
             { cls: "io.kestra.plugin.scripts.python.Commands" },
             { cls: "io.kestra.plugin.core.flow.Pause" },
             { cls: "io.kestra.plugin.aws.s3.Upload" },
@@ -565,12 +558,6 @@ const RUN = [
         result: "DICOM accepted",
     },
     {
-        name: "load_secrets",
-        type: "hashicorp.vault.kv.Read",
-        plugin: "hashicorp.vault.kv.Read",
-        result: "4 keys",
-    },
-    {
         name: "segment_volume",
         type: "scripts.python (GPU)",
         plugin: "scripts.python.Commands",
@@ -594,6 +581,12 @@ const RUN = [
         type: "core.http.Request",
         plugin: "core.http.Request",
         result: "posted",
+    },
+    {
+        name: "archive_lineage",
+        type: "aws.s3.Upload",
+        plugin: "aws.s3.Upload",
+        result: "archived",
     },
 ]
 
