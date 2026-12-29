@@ -1,5 +1,4 @@
 ---
-import PixelBackdrop from "~/components/state-of-workflow-orchestration/PixelBackdrop.astro"
 import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
 import {
     BOTTOM_BANDS,
@@ -23,15 +22,6 @@ const groups = [
 ---
 
 <div class="hero-map">
-    <div class="backdrop">
-        <PixelBackdrop
-            seed={9}
-            width={600}
-            height={440}
-            light={{ x: 580, y: 10 }}
-            radius={420}
-        />
-    </div>
     <div class="pair">
         {TOP_BANDS.map(({ title }) => (
             <p class="band">{title}</p>
@@ -70,24 +60,13 @@ const groups = [
     @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
 
     .hero-map {
-        @include night;
-        --ks-content-primary: var(--ink);
-        --ks-content-secondary: #d9d6e3;
-        --ks-content-link: var(--edge);
-        --ks-border-primary: rgb(255 255 255 / 16%);
-        --ks-border-active: var(--accent);
         --panel: rgb(10 10 12 / 60%);
 
         position: relative;
-        isolation: isolate;
-        overflow: hidden;
         display: flex;
         flex-direction: column;
         gap: 0.625rem;
         width: 100%;
-        padding: clamp(0.75rem, 1.75vw, 1.5rem);
-        border-radius: 1rem;
-        background: var(--night);
 
         p {
             margin: 0;
@@ -116,12 +95,6 @@ const groups = [
         }
     }
 
-    .backdrop {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-    }
-
     .pair {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -132,7 +105,7 @@ const groups = [
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 0.625rem 0.75rem;
+        padding: 0.625rem 0.375rem;
         font-size: $font-size-sm;
         font-weight: 500;
         line-height: 1.3;

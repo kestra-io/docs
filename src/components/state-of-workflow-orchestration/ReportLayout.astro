@@ -7,6 +7,7 @@ import Breadcrumb from "~/components/layout/Breadcrumb.vue"
 import NextEditionForm from "~/components/state-of-workflow-orchestration/NextEditionForm.vue"
 import { Image } from "astro:assets"
 import cover from "~/components/state-of-workflow-orchestration/assets/cover-2027.webp"
+import PixelBackdrop from "~/components/state-of-workflow-orchestration/PixelBackdrop.astro"
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
 import ReportNav from "~/components/state-of-workflow-orchestration/ReportNav.astro"
 import ReportNavMobile from "~/components/state-of-workflow-orchestration/ReportNavMobile.astro"
@@ -101,25 +102,38 @@ const jsonLd = {
                             </div>
                         </div>
                         {!hasVisual && (
-                            <ReportPager
-                                items={navItems}
-                                currentPath={currentPath}
-                            />
+                            <>
+                                <ReportPager
+                                    items={navItems}
+                                    currentPath={currentPath}
+                                />
+                                <div class="page-actions">
+                                    {breadcrumbItems && (
+                                        <Breadcrumb items={breadcrumbItems} />
+                                    )}
+                                    <MarkdownActionsMenu
+                                        client:idle
+                                        pagePath={currentPath}
+                                        pageTitle={h1}
+                                        pageUrl={Astro.url.href}
+                                        lazyMarkdown
+                                        excludeActions={["edit"]}
+                                    />
+                                </div>
+                            </>
                         )}
-                        <div class="page-actions">
-                            {breadcrumbItems && (
-                                <Breadcrumb items={breadcrumbItems} />
-                            )}
-                            <MarkdownActionsMenu
-                                client:idle
-                                pagePath={currentPath}
-                                pageTitle={h1}
-                                pageUrl={Astro.url.href}
-                                lazyMarkdown
-                                excludeActions={["edit"]}
-                            />
-                        </div>
                         <header class="report-header">
+                            {hasVisual && (
+                                <div class="backdrop">
+                                    <PixelBackdrop
+                                        seed={9}
+                                        width={1120}
+                                        height={620}
+                                        light={{ x: 1100, y: 10 }}
+                                        radius={620}
+                                    />
+                                </div>
+                            )}
                             <div class="header-text">
                                 <slot name="hero" />
                             </div>
@@ -170,6 +184,8 @@ const jsonLd = {
 
 <style lang="scss">
     @use "/src/components/about/style/section" as *;
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as
+        diagram;
 
     .report {
         --gutter: clamp(1.5rem, 4vw, 3.5rem);
@@ -262,35 +278,46 @@ const jsonLd = {
             max-width: none;
         }
 
-        :global(.markdown-actions) {
-            position: absolute;
-            top: 2rem;
-            right: var(--gutter);
-            z-index: 2;
-
-            @include media-breakpoint-up(lg) {
-                top: 1rem;
-                right: calc(1.5rem + 1px);
-            }
-        }
-
-        .page-actions {
-            margin: 0;
-        }
-
         .nav-mobile {
             margin-block: 2rem;
         }
 
         .report-header {
+            @include diagram.night-surface;
+            --wrapper-padding: 2rem;
+
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             display: grid;
             gap: 2rem 3rem;
+            max-width: none;
+            margin: calc(-1 * var(--wrapper-padding)) calc(-1 * var(--gutter)) 0
+                calc(-1 * var(--bleed-start));
+            padding: var(--wrapper-padding)
+                calc(var(--gutter) + var(--content-inset)) 4rem
+                calc(var(--bleed-start) + var(--content-inset));
+            background: var(--night);
+
+            @include media-breakpoint-up(xl) {
+                --wrapper-padding: 4rem;
+            }
 
             @include media-breakpoint-up(xxl) {
-                grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+                grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
                 align-items: center;
             }
         }
+    }
+
+    .backdrop {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: -1;
+        width: 1120px;
+        height: 620px;
+        mask-image: linear-gradient(#000 70%, transparent);
     }
 
     .report-sidebar {

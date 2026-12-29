@@ -28,6 +28,17 @@
     --edge: #cdb8ff;
 }
 
+@mixin night-surface {
+    @include night;
+    --ks-content-primary: var(--ink);
+    --ks-content-secondary: #d9d6e3;
+    --ks-content-color-highlight: var(--edge);
+    --ks-content-link: var(--edge);
+    --ks-background-input: #17171b;
+    --ks-border-primary: rgb(255 255 255 / 16%);
+    --ks-border-active: var(--accent);
+}
+
 @mixin pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
