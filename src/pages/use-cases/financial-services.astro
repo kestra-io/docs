@@ -466,7 +466,8 @@ tasks:
   - id: transform
     type: io.kestra.plugin.dbt.cli.Build
     projectDir: "./dbt/regulatory"
-    vars: '{ "cutoff": "{{ inputs.cutoffDate }}" }'
+    env:
+      CUTOFF_DATE: "{{ inputs.cutoffDate }}"
 
   - id: human_approval
     type: io.kestra.plugin.core.flow.Pause

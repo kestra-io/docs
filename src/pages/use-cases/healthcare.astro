@@ -371,6 +371,7 @@ tasks:
     type: io.kestra.plugin.aws.s3.Downloads
     bucket: "raw-sequencing"
     prefix: "{{ flow.namespace }}/inbound/"
+    action: NONE
 
   - id: run_pipeline
     type: io.kestra.plugin.kubernetes.kubectl.Apply
@@ -386,7 +387,7 @@ tasks:
             containers:
               - name: pipeline
                 image: ghcr.io/research/bio:v3
-                args: ["--input", "{{ outputs.pull_raw_data.uri }}"]
+                args: ["--input", "{{ outputs.pull_raw_data.objects | jq('.[].uri') | join(',') }}"]
             restartPolicy: Never
 
   - id: quality_checks
@@ -425,6 +426,8 @@ triggers:
   - id: intake_webhook
     type: io.kestra.plugin.core.trigger.Webhook
     key: "phi-intake"
+    inputs:
+      document: "{{ trigger.body }}"
 
 inputs:
   - id: document
@@ -446,8 +449,7 @@ tasks:
   - id: dbt_transform
     type: io.kestra.plugin.dbt.cli.Build
     projectDir: "./dbt/intake"
-    commands:
-      - dbt build --target intake
+    target: intake
 
   - id: archive_with_retention
     type: io.kestra.plugin.aws.s3.Upload

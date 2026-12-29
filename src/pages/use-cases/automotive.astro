@@ -398,10 +398,11 @@ triggers:
     serdeProperties:
       valueDeserializer: JSON
 
+tasks:
   - id: detect_targets
     type: io.kestra.plugin.scripts.python.Commands
     commands:
-      - python detect_fleet.py --batch {{ trigger.value }}
+      - python detect_fleet.py --batch {{ trigger.uri }}
 
   - id: engineering_approval
     type: io.kestra.plugin.core.flow.Pause

@@ -259,7 +259,7 @@ tasks:
     password: "{{ secret('VCENTER_PASS') }}"
     vmName: "{{ inputs.vm_name }}"
     snapshotName: "pre-change-{{ execution.id }}"
-    description: "Automatic snapshot before patching"
+    snapshotDescription: "Automatic snapshot before patching"
 
   - id: apply_patch
     type: io.kestra.plugin.scripts.shell.Commands
@@ -269,7 +269,8 @@ tasks:
   - id: verify_health
     type: io.kestra.plugin.core.http.Request
     uri: "https://monitoring.internal/health/{{ inputs.vm_name }}"
-    allowFailed: true
+    options:
+      allowFailed: true
 
   - id: rollback_if_failed
     type: io.kestra.plugin.core.flow.If
@@ -307,6 +308,8 @@ triggers:
   - id: siem_webhook
     type: io.kestra.plugin.core.trigger.Webhook
     key: "siem-events"
+    inputs:
+      alert: "{{ trigger.body }}"
 
 inputs:
   - id: alert
@@ -415,6 +418,9 @@ tasks:
     url: "{{ secret('NETBOX_URL') }}"
     token: "{{ secret('NETBOX_API_TOKEN') }}"
     name: "{{ inputs.hostname }}"
+    deviceType: generic-server
+    deviceRole: application-server
+    site: nyc-dc1
 
   - id: assign_ip
     type: io.kestra.plugin.ee.netbox.AssignIpAddress
@@ -458,8 +464,7 @@ tasks:
   - id: dbt_build
     type: io.kestra.plugin.dbt.cli.Build
     projectDir: "./dbt"
-    commands:
-      - dbt build --target {{ flow.namespace }}
+    target: "{{ flow.namespace }}"
 
   - id: quality_checks
     type: io.kestra.plugin.scripts.python.Commands

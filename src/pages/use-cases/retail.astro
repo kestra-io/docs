@@ -280,8 +280,7 @@ tasks:
   - id: dbt_build
     type: io.kestra.plugin.dbt.cli.Build
     projectDir: "./dbt"
-    commands:
-      - dbt build --target {{ flow.namespace }}
+    target: "{{ flow.namespace }}"
 
   - id: quality_checks
     type: io.kestra.plugin.scripts.python.Commands
@@ -445,6 +444,8 @@ triggers:
   - id: gorgias_webhook
     type: io.kestra.plugin.core.trigger.Webhook
     key: "gorgias-events"
+    inputs:
+      ticket: "{{ trigger.body }}"
 
 inputs:
   - id: ticket
@@ -457,7 +458,7 @@ tasks:
     url: "jdbc:postgresql://oms:5432/orders"
     username: "{{ secret('PG_USER') }}"
     password: "{{ secret('PG_PASSWORD') }}"
-    fetchType: FETCH
+    fetchType: STORE
     sql: |
       SELECT order_id, total, currency, status, fulfilled_at
       FROM orders.completed

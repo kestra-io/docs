@@ -310,18 +310,18 @@ inputs:
     type: INT
     defaults: 1
   - id: with_validation
-    type: BOOLEAN
+    type: BOOL
     defaults: true
 
 tasks:
   - id: provision_vms
-    type: io.kestra.plugin.core.flow.ForEach
+    type: io.kestra.plugin.core.flow.Loop
     values: "{{ range(1, inputs.vm_count + 1) }}"
     tasks:
       - id: provision_vm
         type: io.kestra.plugin.scripts.shell.Commands
         commands:
-          - /opt/scripts/provision-vm.sh --env {{ inputs.environment_name }} --idx {{ taskrun.value }}
+          - /opt/scripts/provision-vm.sh --env {{ inputs.environment_name }} --idx {{ item.value }}
 
   - id: install_app_stack
     type: io.kestra.plugin.core.flow.Subflow
@@ -351,7 +351,7 @@ tasks:
     uri: "https://portal.internal/environments/{{ inputs.environment_name }}/ready"
     method: POST`,
         plugins: [
-            { cls: "io.kestra.plugin.core.flow.ForEach" },
+            { cls: "io.kestra.plugin.core.flow.Loop" },
             { cls: "io.kestra.plugin.scripts.shell.Commands" },
             { cls: "io.kestra.plugin.core.flow.Subflow" },
             { cls: "io.kestra.plugin.core.flow.Parallel" },
@@ -370,6 +370,9 @@ triggers:
   - id: client_request
     type: io.kestra.plugin.core.trigger.Webhook
     key: "client-request"
+    inputs:
+      client_id: "{{ trigger.body.client_id }}"
+      source_doc: "{{ trigger.body.source_doc }}"
 
 inputs:
   - id: client_id
@@ -448,14 +451,14 @@ tasks:
   - id: transform_with_dbt
     type: io.kestra.plugin.dbt.cli.Build
     projectDir: "./dbt"
-    commands:
-      - dbt build --target acme
+    target: acme
 
   - id: aggregate_on_databricks
     type: io.kestra.plugin.databricks.job.CreateJob
     host: "{{ secret('DATABRICKS_HOST') }}"
     authentication:
       token: "{{ secret('DATABRICKS_TOKEN') }}"
+    jobName: tenant-acme-aggregate
     jobTasks:
       - taskKey: aggregate
         notebookTask:
