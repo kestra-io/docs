@@ -40,7 +40,7 @@ This practice is a foundational element of modern IT operations, closely related
 
 ## Why Modern IT Demands New Server Automation Approaches
 
-While the concept of server automation isn't new, the context has changed dramatically. Manual processes and simple shell scripts are no longer viable in today's complex environments. The limitations are stark: they are error-prone, time-consuming, difficult to scale, and create knowledge silos.
+While the concept of server automation isn't new, the context has changed dramatically. Manual processes and simple shell scripts are no longer viable in today's complex environments. The limitations are stark: they are error-prone, time-consuming, difficult to scale, and create knowledge silos. A [scheduled PowerShell script](/resources/infrastructure/powershell-task-scheduler) is easy to follow on one server and much harder on fifty.
 
 Even early-generation automation tools can present challenges. Many are siloed, focusing on one specific domain (e.g., only configuration management) and failing to provide a unified view across the entire IT landscape. This leads to a fragmented toolchain, complex integrations held together by custom glue code, and potential vendor lock-in.
 

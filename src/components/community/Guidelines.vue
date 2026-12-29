@@ -7,10 +7,10 @@
                     <p data-usal="fade-l">The Kestra community is a friendly and welcoming place for everyone.</p>
                 </div>
                 <div class="actions">
-                    <a href="/slack" target="_blank" rel="noopener" class="btn btn-primary">
-                        Join our Slack <ArrowRight />
+                    <a href="/slack" target="_blank" rel="noopener" class="btn-solid">
+                        Join our Slack <ChevronRight />
                     </a>
-                    <a href="https://www.reddit.com/r/kestra_io/" target="_blank" rel="noopener" class="btn btn-secondary">
+                    <a href="https://www.reddit.com/r/kestra_io/" target="_blank" rel="noopener" class="btn-ghost">
                         Join our Reddit
                     </a>
                 </div>
@@ -48,7 +48,7 @@
     import Plus from "vue-material-design-icons/Plus.vue";
     import Minus from "vue-material-design-icons/Minus.vue";
     import OpenInNew from "vue-material-design-icons/OpenInNew.vue";
-    import ArrowRight from "vue-material-design-icons/ArrowRight.vue";
+    import ChevronRight from "vue-material-design-icons/ChevronRight.vue";
 
     const FAQ_ITEMS = [
         {
@@ -89,8 +89,13 @@
 
 
     section.guidelines {
-        padding-top: 120px;
-        padding-bottom: 120px;
+        padding: 7rem 0;
+        border-top: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(md) {
+            padding: 4.5rem 0;
+        }
+
         margin: 0 auto;
         border-bottom: 1px solid var(--ks-border-primary);
         background: var(--ks-background-primary);
@@ -115,6 +120,10 @@
 
             h2 {
                 margin-bottom: 0.5rem;
+                font-size: clamp(2rem, 3.6vw, 3rem);
+                font-weight: 600;
+                letter-spacing: -0.02em;
+                line-height: 1.1;
             }
 
             p {
@@ -126,25 +135,6 @@
                 flex-wrap: wrap;
                 gap: 1rem;
                 flex-shrink: 0;
-            }
-
-            .btn {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.625rem;
-
-                :deep(svg) {
-                    width: 1rem;
-                    height: 1rem;
-                }
-            }
-
-            .btn-primary {
-                color: var(--ks-content-primary-inverse, #fff);
-            }
-
-            .btn-secondary {
-                color: var(--ks-content-primary);
             }
         }
 
