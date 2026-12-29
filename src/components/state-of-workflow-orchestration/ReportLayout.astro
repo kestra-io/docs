@@ -2,7 +2,6 @@
 import type { MarkdownHeading } from "astro"
 import Layout from "~/components/layout.astro"
 import PageShell from "~/components/home/PageShell.astro"
-import PixelEdges from "~/components/about/PixelEdges.astro"
 import TwoColumnStickyLayout from "~/components/layouts/TwoColumnStickyLayout.vue"
 import Breadcrumb from "~/components/layout/Breadcrumb.vue"
 import NextEditionForm from "~/components/state-of-workflow-orchestration/NextEditionForm.vue"
@@ -72,52 +71,33 @@ const jsonLd = {
     </Fragment>
     <PageShell>
         <section class="report">
-            {hasVisual && (
-                <div class="hero-band">
-                    <PixelEdges left="cluster" right="tall" />
-                    <div class="container-xl">
-                        <div class="header-content">
-                            <PixelEdges left="tall" right="wide" />
-                            <div class="header-left">
-                                <slot name="hero" />
-                            </div>
-                            <div class="header-visual">
-                                <slot name="visual" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
-            <slot name="band" />
             <div class="container-xl">
                 <div class:list={["rails", { landing: hasVisual }]}>
                     <TwoColumnStickyLayout wide>
-                        {!hasVisual && (
-                            <div slot="sidebar" class="report-sidebar">
-                                <div class="sidebar-author">
-                                    <ReportAuthor />
-                                </div>
-                                <ReportNav
-                                    items={navItems}
-                                    currentPath={currentPath}
-                                    sections={sections}
-                                />
-                                <a
-                                    class="btn-solid compact pdf-download"
-                                    href={PDF_PATH}
-                                    download
-                                >
-                                    Download the PDF
-                                </a>
-                                <div class="share share-sidebar">
-                                    <Share
-                                        title={h1}
-                                        url={shareUrl}
-                                        titleText="Share this report"
-                                    />
-                                </div>
+                        <div slot="sidebar" class="report-sidebar">
+                            <div class="sidebar-author">
+                                <ReportAuthor />
                             </div>
-                        )}
+                            <ReportNav
+                                items={navItems}
+                                currentPath={currentPath}
+                                sections={sections}
+                            />
+                            <a
+                                class="btn-solid compact pdf-download"
+                                href={PDF_PATH}
+                                download
+                            >
+                                Download the PDF
+                            </a>
+                            <div class="share share-sidebar">
+                                <Share
+                                    title={h1}
+                                    url={shareUrl}
+                                    titleText="Share this report"
+                                />
+                            </div>
+                        </div>
                         {!hasVisual && (
                             <ReportPager
                                 items={navItems}
@@ -137,19 +117,19 @@ const jsonLd = {
                                 excludeActions={["edit"]}
                             />
                         </div>
-                        {!hasVisual && (
-                            <header class="chapter-header">
+                        <header class="report-header">
+                            <div class="header-text">
                                 <slot name="hero" />
-                            </header>
-                        )}
-                        {!hasVisual && (
-                            <div class="nav-mobile">
-                                <ReportNavMobile
-                                    items={navItems}
-                                    currentPath={currentPath}
-                                />
                             </div>
-                        )}
+                            <slot name="visual" />
+                        </header>
+                        <slot name="band" />
+                        <div class="nav-mobile">
+                            <ReportNavMobile
+                                items={navItems}
+                                currentPath={currentPath}
+                            />
+                        </div>
                         <div class="bd-content">
                             <slot />
                             <div class="share share-content">
@@ -191,10 +171,6 @@ const jsonLd = {
 
     .report {
         --gutter: clamp(1.5rem, 4vw, 3.5rem);
-        --hero-inset: max(
-            0px,
-            calc(var(--gutter) - max(0px, (100vw - 1520px) / 2))
-        );
         border-bottom: 1px solid var(--ks-border-primary);
     }
 
@@ -228,96 +204,14 @@ const jsonLd = {
         }
     }
 
-    .hero-band {
-        position: relative;
-
-        > .container-xl {
-            @include media-breakpoint-down(xl) {
-                padding-inline: 0;
-            }
-        }
-
-        > :global(.pixel-edges .edge.right) {
-            display: none;
-        }
-
-        @media (width < 1700px) {
-            > :global(.pixel-edges) {
-                display: none;
-            }
-        }
-    }
-
-    .header-content {
-        position: relative;
-        display: grid;
-        grid-template-columns:
-            minmax(0, 1fr)
-            calc(
-                (200% / 3 - 2 * var(--gutter)) * 0.8 + var(--gutter) +
-                    var(--hero-inset)
-            );
-
-        @include media-breakpoint-down(xl) {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 1.5rem;
-            padding: 4.5rem var(--gutter) 4.75rem;
-        }
-
-        @include media-breakpoint-down(md) {
-            padding-block: 3rem;
-        }
-
-        &::before,
-        &::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            width: 100vw;
-            border-top: 1px solid var(--ks-border-primary);
-            translate: -50% 0;
-        }
-
-        &::before {
-            top: 0;
-            bottom: auto;
-        }
-
-        :global(.edge.left) {
-            display: none;
-        }
-    }
-
-    .header-left {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 10px;
-        padding: 3rem var(--gutter) 3rem var(--hero-inset);
-
-        @include media-breakpoint-down(xl) {
-            padding: 0;
-        }
-    }
-
-    .header-visual {
-        position: relative;
-        display: flex;
-        align-items: center;
-        padding: var(--gutter) var(--hero-inset) var(--gutter) var(--gutter);
-
-        @include media-breakpoint-down(xl) {
-            padding: 0;
-        }
-    }
-
     .report .rails {
         --content-width: 56rem;
         --sidebar-width: 16rem;
+        --bleed-start: var(--gutter);
 
         @include media-breakpoint-up(lg) {
+            --bleed-start: 2.5rem;
+
             :global(.layout-wrapper.wide::before) {
                 left: calc(var(--gutter) + var(--sidebar-width) + 1.5rem);
             }
@@ -341,7 +235,7 @@ const jsonLd = {
         }
     }
 
-    .rails:not(.landing) > :global(.layout-wrapper::after) {
+    .rails > :global(.layout-wrapper::after) {
         content: "";
         position: absolute;
         top: 0;
@@ -351,7 +245,7 @@ const jsonLd = {
         translate: -50% 0;
     }
 
-    .rails:not(.landing) :global(.markdown-actions) {
+    .rails :global(.markdown-actions) {
         @include media-breakpoint-up(lg) {
             position: absolute;
             top: 4.25rem;
@@ -363,24 +257,29 @@ const jsonLd = {
     .report .landing {
         --content-width: none;
 
-        :global(.layout-wrapper.wide::before),
-        :global(.layout-wrapper .container.wide .left) {
-            display: none;
-        }
+        :global(.markdown-actions) {
+            position: absolute;
+            top: 2rem;
+            right: var(--gutter);
+            z-index: 2;
 
-        .share-content {
-            display: block;
-        }
-
-        div.page-actions {
-            justify-content: flex-end;
-
-            @include media-breakpoint-up(xl) {
-                position: absolute;
+            @include media-breakpoint-up(lg) {
                 top: 1rem;
-                right: calc(1rem + 1px);
-                z-index: 2;
-                margin: 0;
+                right: calc(1.5rem + 1px);
+            }
+        }
+
+        .page-actions {
+            margin: 0;
+        }
+
+        .report-header {
+            display: grid;
+            gap: 2rem 3rem;
+
+            @include media-breakpoint-up(xxl) {
+                grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+                align-items: center;
             }
         }
     }
@@ -415,12 +314,15 @@ const jsonLd = {
         }
     }
 
-    .chapter-header {
+    .report-header {
+        max-width: var(--content-width);
+        margin: 0 auto 2.5rem;
+    }
+
+    .header-text {
         display: flex;
         flex-direction: column;
         gap: 10px;
-        max-width: var(--content-width);
-        margin: 0 auto 2.5rem;
     }
 
     .nav-mobile {

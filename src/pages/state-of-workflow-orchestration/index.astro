@@ -61,7 +61,9 @@ const schema = {
             <a class="btn-solid" href={PDF_PATH} download>
                 Download the PDF
             </a>
-            <ReportAuthor />
+            <div class="byline">
+                <ReportAuthor />
+            </div>
         </div>
     </Fragment>
     <HeroVisual slot="visual" />
@@ -69,60 +71,52 @@ const schema = {
 
     <ReportQuote />
 
-    <section class="block split">
+    <section class="block">
         <h2 id="main-findings">The main findings</h2>
-        <div>
-            <ol class="findings">
-                {FINDINGS.map(({ title, text }, index) => (
-                    <li>
-                        <p class="finding-number">Finding {index + 1}</p>
-                        <h3>{title}</h3>
-                        <p>{text}</p>
-                    </li>
-                ))}
-            </ol>
-            <aside class="analyst">
-                <h3>How this report relates to analyst research</h3>
-                <p>
-                    Analyst firms cover this market in separate categories, each
-                    centered on one domain of work, and evaluate vendors within
-                    that category in depth. This report reads the market across
-                    all four domains and includes the platforms that span more
-                    than one.{" "}
-                    {appendix[0] && (
-                        <a href={pagePath(appendix[0])}>Notes and references</a>
-                    )}{" "}
-                    list the analyst research by domain, with full sources.
-                </p>
-            </aside>
-        </div>
+        <ol class="findings">
+            {FINDINGS.map(({ title, text }, index) => (
+                <li>
+                    <p class="finding-number">Finding {index + 1}</p>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                </li>
+            ))}
+        </ol>
+        <aside class="analyst">
+            <h3>How this report relates to analyst research</h3>
+            <p>
+                Analyst firms cover this market in separate categories, each
+                centered on one domain of work, and evaluate vendors within that
+                category in depth. This report reads the market across all four
+                domains and includes the platforms that span more than one.{" "}
+                {appendix[0] && (
+                    <a href={pagePath(appendix[0])}>Notes and references</a>
+                )}{" "}
+                list the analyst research by domain, with full sources.
+            </p>
+        </aside>
     </section>
 
     <section class="block">
-        <div class="split">
-            <h2 id="market">The workflow orchestration market in 2027</h2>
-            <div>
-                <p class="opening">
-                    <strong>
-                        Workflow orchestration is the software that runs work in
-                        the right order across many systems.
-                    </strong>
-                    It starts each step, tracks it and handles failures, across
-                    the data pipelines, infrastructure, applications and
-                    business processes an enterprise already owns. For years it
-                    was plumbing that engineers and process analysts saw and
-                    executives did not. In 2026 it became a topic for boards and
-                    CIOs, because AI agents need it and because investors put
-                    large sums into it.
-                </p>
-                <p class="map-intro">
-                    A core of nineteen platforms with bands of tools around it.
-                    A dashed outline marks an open source core under Apache 2.0
-                    or MIT. Read the full map in{" "}
-                    <a href={landscapePath}>{landscapeLabel}</a>.
-                </p>
-            </div>
-        </div>
+        <h2 id="market">The workflow orchestration market in 2027</h2>
+        <p class="opening">
+            <strong>
+                Workflow orchestration is the software that runs work in the
+                right order across many systems.
+            </strong>
+            It starts each step, tracks it and handles failures, across the data
+            pipelines, infrastructure, applications and business processes an
+            enterprise already owns. For years it was plumbing that engineers
+            and process analysts saw and executives did not. In 2026 it became a
+            topic for boards and CIOs, because AI agents need it and because
+            investors put large sums into it.
+        </p>
+        <p class="map-intro">
+            A core of nineteen platforms with bands of tools around it. A dashed
+            outline marks an open source core under Apache 2.0 or MIT. Read the
+            full map in <a href={landscapePath}>{landscapeLabel}</a>.
+        </p>
+
         <MarketMap caption={false} />
     </section>
 
@@ -174,7 +168,7 @@ const schema = {
 
     .title {
         @include title;
-        font-size: clamp(2.5rem, 4vw, 3.75rem);
+        font-size: clamp(2.25rem, 3.2vw, 3rem);
         letter-spacing: -0.03em;
         line-height: 1.04;
         color: var(--ks-content-primary);
@@ -195,6 +189,12 @@ const schema = {
         margin-top: 1.25rem;
     }
 
+    .byline {
+        @include media-breakpoint-up(lg) {
+            display: none;
+        }
+    }
+
     .block {
         position: relative;
         padding-block: 4rem;
@@ -203,10 +203,9 @@ const schema = {
             content: "";
             position: absolute;
             top: 0;
-            left: 50%;
-            width: 100vw;
+            right: calc(-1 * var(--gutter));
+            left: calc(-1 * var(--bleed-start));
             border-top: 1px solid var(--ks-border-primary);
-            translate: -50% 0;
         }
 
         &:last-of-type {
@@ -214,22 +213,12 @@ const schema = {
         }
 
         h2 {
-            margin: 0;
+            margin: 0 0 1.5rem;
             text-wrap: balance;
         }
 
         @include media-breakpoint-down(md) {
             padding-block: 3rem;
-        }
-    }
-
-    .split {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        gap: 2rem 4rem;
-
-        @include media-breakpoint-down(lg) {
-            grid-template-columns: minmax(0, 1fr);
         }
     }
 
@@ -353,15 +342,11 @@ const schema = {
 
     .chapters {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.5rem;
-        margin: 2rem 0 0;
+        margin: 0;
         padding: 0;
         list-style: none;
-
-        @include media-breakpoint-down(xl) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
 
         @include media-breakpoint-down(md) {
             grid-template-columns: minmax(0, 1fr);
