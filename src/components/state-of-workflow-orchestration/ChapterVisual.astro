@@ -34,22 +34,63 @@ const DEVELOPMENTS = 8
 const PIXEL_PITCH = 14
 const PIXEL_SIZE = 11
 const PIXEL_LEVELS = [
-    { from: -0.1, to: 0.5, opacity: 0.045 },
-    { from: 0.5, to: 1.1, opacity: 0.075 },
-    { from: 1.1, to: 3, opacity: 0.11 },
+    { from: 0, to: 0.7, opacity: 0.04 },
+    { from: 0.7, to: 1.4, opacity: 0.08 },
+    { from: 1.4, to: 4, opacity: 0.14 },
 ]
+const LIGHTS = [
+    { x: 432, y: 6 },
+    { x: 24, y: 0 },
+    { x: 436, y: 186 },
+    { x: 20, y: 12 },
+    { x: 436, y: 0 },
+    { x: 16, y: 16 },
+]
+const LIGHT_RADIUS = 230
+const HALOS: Record<number, { x: number; y: number; r: number }> = {
+    1: { x: 220, y: 96, r: 150 },
+    2: { x: 364, y: 102, r: 90 },
+    4: { x: 380, y: 28, r: 80 },
+    5: { x: 376, y: 96, r: 85 },
+    6: { x: 220, y: 192, r: 130 },
+}
+const DUST_COUNT = 26
+
+const light = LIGHTS[chapter - 1] ?? LIGHTS[0]
+const halo = HALOS[chapter]
+const lightId = `chapter-light-${chapter}`
+const haloId = `chapter-halo-${chapter}`
+const beamId = `chapter-beam-${chapter}`
+
+const noise = (seed: number) => {
+    const value = Math.sin(seed * 127.1 + chapter * 311.7) * 43758.5453
+    return value - Math.floor(value)
+}
+const dust = Array.from({ length: DUST_COUNT }, (_, index) => {
+    const depth = noise(index + 0.5)
+    return {
+        x: (noise(index + 1.3) * 440).toFixed(1),
+        y: (noise(index + 2.7) * 192).toFixed(1),
+        size: (1.2 + depth ** 4 * 6).toFixed(1),
+        opacity: (0.55 - depth * 0.35).toFixed(2),
+    }
+})
 
 const pixels = Array.from({ length: 32 * 14 }, (_, index) => {
     const column = index % 32
     const row = Math.floor(index / 32)
     const phase = chapter * 1.9
+    const x = column * PIXEL_PITCH - 2
+    const y = row * PIXEL_PITCH - 1
+    const distance = Math.hypot(x - light.x, y - light.y)
     return {
-        x: column * PIXEL_PITCH - 2,
-        y: row * PIXEL_PITCH - 1,
+        x,
+        y,
         density:
-            Math.sin(column * 0.21 + phase) +
-            Math.cos(row * 0.38 + phase * 1.7) +
-            0.6 * Math.sin((column + row) * 0.17 + phase * 2.3),
+            1.6 * (1 - distance / LIGHT_RADIUS) +
+            0.6 * Math.sin(column * 0.21 + phase) +
+            0.6 * Math.cos(row * 0.38 + phase * 1.7) +
+            0.4 * Math.sin((column + row) * 0.17 + phase * 2.3),
     }
 })
 const pixelLayers = PIXEL_LEVELS.map(({ from, to, opacity }) => ({
@@ -73,9 +114,52 @@ const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
 ---
 
 <svg class="chapter-visual" viewBox="0 0 440 192" aria-hidden="true">
+    <defs>
+        <radialGradient
+            id={lightId}
+            gradientUnits="userSpaceOnUse"
+            cx={light.x}
+            cy={light.y}
+            r={LIGHT_RADIUS}
+        >
+            <stop class="glow" offset="0" stop-opacity="0.6" />
+            <stop class="glow" offset="0.45" stop-opacity="0.2" />
+            <stop class="glow" offset="1" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id={haloId}>
+            <stop class="glow" offset="0" stop-opacity="0.6" />
+            <stop class="glow" offset="0.5" stop-opacity="0.2" />
+            <stop class="glow" offset="1" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient
+            id={beamId}
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            x2="300"
+            y1="0"
+            y2="0"
+        >
+            <stop class="beam" offset="0" stop-opacity="0.15" />
+            <stop class="beam" offset="1" />
+        </linearGradient>
+    </defs>
+    <rect width="440" height="192" fill={`url(#${lightId})`} />
     {pixelLayers.map(({ opacity, path }) => (
         <path class="ink" opacity={opacity} d={path} />
     ))}
+    {dust.map(({ x, y, size, opacity }) => (
+        <rect
+            class="dust"
+            x={x}
+            y={y}
+            width={size}
+            height={size}
+            opacity={opacity}
+        />
+    ))}
+    {halo && (
+        <circle cx={halo.x} cy={halo.y} r={halo.r} fill={`url(#${haloId})`} />
+    )}
     {chapter === 1 && (
         <>
             {RINGS.map((ring) => (
@@ -171,6 +255,7 @@ const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
                 <path
                     class:list={["curve", { lead: index === 0 }]}
                     style={`--i: ${index * 1.5}`}
+                    stroke={index === 0 ? undefined : `url(#${beamId})`}
                     pathLength="1"
                     d={`M-4 164C170 164 190 ${end} 372 ${end}`}
                 />
@@ -224,11 +309,13 @@ const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
     .chapter-visual {
         --ink: #ffffff;
         --accent: #8b52fd;
+        --glow: #6a2cf5;
+        --edge: #cdb8ff;
 
         display: block;
         width: 100%;
         height: auto;
-        background: #0d0d0f;
+        background: #0a0a0c;
         border-bottom: 1px solid var(--ks-border-primary);
     }
 
@@ -238,6 +325,20 @@ const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
 
     .accent {
         fill: var(--accent);
+        stroke: var(--edge);
+        stroke-width: 1;
+    }
+
+    .glow {
+        stop-color: var(--glow);
+    }
+
+    .beam {
+        stop-color: var(--ink);
+    }
+
+    .dust {
+        fill: var(--edge);
     }
 
     .faint {
@@ -249,8 +350,11 @@ const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
     .line,
     .curve {
         fill: none;
-        stroke: var(--ink);
         stroke-width: 1.5;
+    }
+
+    .ring {
+        stroke: var(--ink);
     }
 
     .line {
@@ -259,6 +363,7 @@ const developments = Array.from({ length: DEVELOPMENTS }, (_, index) => {
 
     .lead {
         stroke: var(--accent);
+        stroke-width: 2;
     }
 
     @media (prefers-reduced-motion: no-preference) {
