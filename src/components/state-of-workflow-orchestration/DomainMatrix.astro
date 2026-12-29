@@ -34,7 +34,7 @@ import {
                             <td>
                                 {level && (
                                     <span
-                                        class:list={["mark", level]}
+                                        class:list={["use-dot", level]}
                                         role="img"
                                         aria-label={domainUseLabel(level)}
                                     />
@@ -49,7 +49,7 @@ import {
     <ul class="legend">
         {DOMAIN_LEVELS.map(({ level, label }) => (
             <li>
-                <span class:list={["mark", level]} aria-hidden="true" />
+                <span class:list={["use-dot", level]} aria-hidden="true" />
                 {label}
             </li>
         ))}
@@ -113,22 +113,22 @@ import {
         gap: 0.5rem;
     }
 
-    .mark {
+    .use-dot {
         display: inline-block;
         width: 0.875rem;
         height: 0.875rem;
         vertical-align: middle;
-        border: 1.5px solid var(--ks-border-active);
+        border: 1.5px solid var(--ks-content-primary);
         border-radius: 50%;
 
         &.primary {
-            background: var(--ks-border-active);
+            background: var(--ks-content-primary);
         }
 
         &.regular {
             background: linear-gradient(
                 90deg,
-                var(--ks-border-active) 50%,
+                var(--ks-content-primary) 50%,
                 transparent 50%
             );
         }
