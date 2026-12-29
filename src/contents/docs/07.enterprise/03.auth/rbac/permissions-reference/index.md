@@ -62,8 +62,6 @@ CREATE
 UPDATE
 - `PUT /api/v1/{tenant}/flows/{namespace}/{id}`
 - `POST /api/v1/{tenant}/flows/bulk` (also requires `CREATE` and `DELETE`)
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval`
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}`
 
 DELETE
 - `DELETE /api/v1/{tenant}/flows/{namespace}/{id}`
@@ -75,6 +73,8 @@ EXECUTE
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}` (create execution)
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}/validate`
 - `GET /api/v1/{tenant}/executions/namespaces/{namespace}/flows`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval` (also requires `EXECUTION: VIEW` on the execution)
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}` (also requires `EXECUTION: VIEW` on the execution)
 
 DISABLE
 - `POST /api/v1/{tenant}/flows/disable/by-query`
@@ -122,7 +122,7 @@ Notes
 - `LIST`: search or browse executions.
 - `DELETE`: delete executions.
 - `RESTART`: restart one or more executions from the beginning or a specific task.
-- `KILL`: kill a running execution.
+- `KILL`: kill a running execution, or interrupt one of its running task runs.
 - `REPLAY`: replay an execution (creates a new execution from a previous one).
 - `PAUSE`: pause a running execution.
 - `RESUME`: resume a paused execution. An execution paused only on an `Approval` task cannot be resumed this way; decide it with `REVIEW` instead.
@@ -168,9 +168,10 @@ KILL
 - `DELETE /api/v1/{tenant}/executions/{executionId}/actions/kill`
 - `DELETE /api/v1/{tenant}/executions/kill/by-ids`
 - `DELETE /api/v1/{tenant}/executions/kill/by-query`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/interrupt` (interrupt a running task run)
 
 REPLAY
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay` (also `ACCESS_OUTPUTS` when the body replaces task run outputs; see [Replay with overrides](../../../../15.how-to-guides/replay/index.md#replay-with-overrides))
 - `POST /api/v1/{tenant}/executions/{executionId}/actions/replay-with-inputs`
 - `POST /api/v1/{tenant}/executions/replay/by-ids`
 - `POST /api/v1/{tenant}/executions/replay/by-query`
@@ -207,6 +208,7 @@ ACCESS_OUTPUTS
 - `GET /api/v1/{tenant}/outputs/tasks/{executionId}/{taskRunId}`
 - `GET /api/v1/{tenant}/outputs/tasks/{executionId}`
 - `GET /api/v1/{tenant}/outputs/executions/{executionId}`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/replay` with outputs in the body (also `REPLAY`)
 
 ACCESS_FILES
 - `GET /api/v1/{tenant}/executions/{executionId}/file`
@@ -304,12 +306,12 @@ BACKFILL
 **Scope:** Namespace
 
 **Actions and their meaning**
-- `VIEW`: read a namespace's details and inherited variables.
+- `VIEW`: read a namespace's details, inherited variables, and namespace files.
 - `LIST`: search or browse namespaces.
 - `CREATE`: create a namespace.
 - `UPDATE`: update namespace configuration.
 - `DELETE`: delete a namespace.
-- `MANAGE_FILES`: all namespace file operations (search, read, create, move, delete, export).
+- `MANAGE_FILES`: read namespace files, and create, move, and delete files and directories.
 
 **Endpoints**
 
@@ -330,13 +332,15 @@ UPDATE
 DELETE
 - `DELETE /api/v1/{tenant}/namespaces/{id}`
 
-MANAGE_FILES (all namespace file operations)
+VIEW or MANAGE_FILES (read namespace files)
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/search`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/stats`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/revisions`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/directory`
 - `GET /api/v1/{tenant}/namespaces/{namespace}/files/export`
+
+MANAGE_FILES (change namespace files)
 - `POST /api/v1/{tenant}/namespaces/{namespace}/files/directory` (create directory)
 - `POST /api/v1/{tenant}/namespaces/{namespace}/files` (create file)
 - `PUT /api/v1/{tenant}/namespaces/{namespace}/files` (move file or directory)
@@ -737,7 +741,7 @@ Notes
 - Cross-tenant audit log endpoints under `/api/v1/auditlogs/...` (no tenant segment) are instance-owner-only and are not controlled by `AUDITLOG` permissions.
 - `GET /api/v1/{tenant}/auditlogs/history` and `GET /api/v1/{tenant}/auditlogs/{id}/diff` are not controlled by `AUDITLOG`. They check your permission on the audited resource instead:
   - Most entries require `VIEW` on the audited resource type in the entry's namespace. Entries without a namespace, such as App, Asset, Case, Namespace, Test suite, and Dashboard entries, require a tenant-wide `VIEW` grant.
-  - Namespace file entries require `NAMESPACE` `MANAGE_FILES`.
+  - Namespace file entries require `NAMESPACE` `VIEW` or `MANAGE_FILES` in the entry's namespace.
   - Entries for instance-level resources, such as banners, tenants, settings (`SYSTEM_SETTINGS`), worker groups, and security integrations, require an instance owner. So do policies with `INSTANCE` or `STATIC` scope.
   - An instance owner with `AUDITLOG` `VIEW` can view entries for `ROLE`, `INVITATION`, `GROUP`, `BINDING`, `USER`, and `SERVICE_ACCOUNT`.
   - The history endpoint checks your permission on the resource type and namespace in its filters before it reads any entry, so a resource that doesn't exist and one you can't view both return `403`. Policies with `INSTANCE` or `STATIC` scope are left out of the results unless you are an instance owner.

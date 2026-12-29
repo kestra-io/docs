@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
-import { BLUEPRINT_COUNT_FLOOR } from "~/utils/blueprints/blueprintCount"
+import {
+    BLUEPRINT_COUNT_FLOOR,
+    formatBlueprintCount,
+} from "~/utils/blueprints/blueprintCount"
 
 // ~/utils/fetch imports astro:env/client, which only exists inside an Astro
 // build; mock that virtual module and stub global fetch so the real
@@ -14,6 +17,14 @@ function jsonResponse(data: unknown) {
         headers: { "content-type": "application/json" },
     })
 }
+
+describe("formatBlueprintCount", () => {
+    it("floors to the ten and adds a thousands separator, without a plus", () => {
+        expect(formatBlueprintCount(2257)).toBe("2,250")
+        expect(formatBlueprintCount(698)).toBe("690")
+        expect(formatBlueprintCount(9)).toBe("0")
+    })
+})
 
 describe("fetchTotalBlueprintsCount", () => {
     // The count is memoized at module level, so each test re-imports a fresh copy.
@@ -48,12 +59,19 @@ describe("fetchTotalBlueprintsCount", () => {
         expect(fetchMock).toHaveBeenCalledTimes(1)
     })
 
+    it("adds a thousands separator once the total passes 1,000", async () => {
+        fetchMock.mockResolvedValue(jsonResponse({ total: 2257 }))
+        const fetchTotalBlueprintsCount = await freshFetchTotalBlueprintsCount()
+
+        expect(await fetchTotalBlueprintsCount()).toBe("2,250")
+    })
+
     it("falls back to the floor rather than shipping 0 when the response carries no usable total", async () => {
         fetchMock.mockResolvedValue(jsonResponse({}))
         const fetchTotalBlueprintsCount = await freshFetchTotalBlueprintsCount()
 
         await expect(fetchTotalBlueprintsCount()).resolves.toBe(
-            `${BLUEPRINT_COUNT_FLOOR}`,
+            formatBlueprintCount(BLUEPRINT_COUNT_FLOOR),
         )
         // The request itself succeeded, so it is not retried.
         expect(fetchMock).toHaveBeenCalledTimes(1)
@@ -64,7 +82,7 @@ describe("fetchTotalBlueprintsCount", () => {
         const fetchTotalBlueprintsCount = await freshFetchTotalBlueprintsCount()
 
         await expect(fetchTotalBlueprintsCount()).resolves.toBe(
-            `${BLUEPRINT_COUNT_FLOOR}`,
+            formatBlueprintCount(BLUEPRINT_COUNT_FLOOR),
         )
     })
 
@@ -139,7 +157,9 @@ describe("fetchTotalBlueprintsCount", () => {
             await vi.advanceTimersByTimeAsync(500)
             expect(fetchMock).toHaveBeenCalledTimes(3)
 
-            await expect(promise).resolves.toBe(`${BLUEPRINT_COUNT_FLOOR}`)
+            await expect(promise).resolves.toBe(
+                formatBlueprintCount(BLUEPRINT_COUNT_FLOOR),
+            )
         } finally {
             vi.useRealTimers()
         }
@@ -157,7 +177,9 @@ describe("fetchTotalBlueprintsCount", () => {
 
             const failing = fetchTotalBlueprintsCount()
             await vi.runAllTimersAsync()
-            await expect(failing).resolves.toBe(`${BLUEPRINT_COUNT_FLOOR}`)
+            await expect(failing).resolves.toBe(
+                formatBlueprintCount(BLUEPRINT_COUNT_FLOOR),
+            )
             expect(fetchMock).toHaveBeenCalledTimes(3)
 
             const retried = fetchTotalBlueprintsCount()

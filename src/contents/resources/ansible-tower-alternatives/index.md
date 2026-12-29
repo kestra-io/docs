@@ -52,7 +52,7 @@ Here’s a brief timeline:
 *   **2017:** Red Hat open-sources the Tower codebase as the AWX project, which becomes the free upstream version.
 *   **2021:** Red Hat launches Ansible Automation Platform 2. Tower is rebranded as "automation controller" and becomes one component of the platform, next to private automation hub.
 *   **July 2024:** The AWX project pauses new releases after version 24.6.1 to focus on a large-scale refactor, as noted in the project's official repository.
-*   **November 16, 2026:** The AWX maintainers remove the release pipeline from the repository, noting that AWX releases are no longer published.
+*   **November 16, 2026:** The AWX maintainers remove the release pipeline from the repository, noting that [AWX releases are no longer published](/blogs/ansible-awx-options).
 
 ### Ansible vs. Ansible Tower: Engine and Controller
 

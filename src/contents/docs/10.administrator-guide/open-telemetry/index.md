@@ -146,22 +146,26 @@ kestra:
 
 ### Span attributes
 
+<!-- TODO(runtime test): HTTP request span attributes verified from kestra develop RouteSpanAttributesExtractor (kestra#23378); check a traced API request on a develop image built after 2026-12-17, then remove this marker. -->
 Kestra attaches `kestra.*` attributes to spans. The attributes available depend on the span type.
 
-| Attribute | Worker task spans | Executor spans | Subflow / Loop spans |
-|---|---|---|---|
-| `kestra.source` | ✓ | ✓ | ✓ |
-| `kestra.namespace` | ✓ | ✓ | ✓ |
-| `kestra.flowId` | ✓ | ✓ | ✓ |
-| `kestra.executionId` | ✓ | ✓ | ✓ |
-| `kestra.tenantId` | When set | When set | When set |
-| `kestra.taskId` | ✓ | — | — |
-| `kestra.uid` | ✓ | — | — |
-| `kestra.state` | ✓ | ✓ | — |
+| Attribute | Worker task spans | Executor spans | Subflow / Loop spans | HTTP request spans |
+|---|---|---|---|---|
+| `kestra.source` | ✓ | ✓ | ✓ | — |
+| `kestra.namespace` | ✓ | ✓ | ✓ | From the path |
+| `kestra.flowId` | ✓ | ✓ | ✓ | From the path |
+| `kestra.executionId` | ✓ | ✓ | ✓ | From the path |
+| `kestra.tenantId` | When set | When set | When set | From the path |
+| `kestra.taskId` | ✓ | — | — | — |
+| `kestra.uid` | ✓ | — | — | — |
+| `kestra.state` | ✓ | ✓ | — | — |
+| `kestra.taskRunId` | — | — | — | From the path |
+| `kestra.id` | — | — | — | From the path |
 
 - **Worker task spans** are emitted by `io.kestra.core.runners.Worker` for each runnable task execution. `kestra.taskId` is the task's YAML-defined `id` (for example, `send-alert` or `transform-data`), making spans from multiple tasks of the same type distinguishable without additional API lookups. `kestra.uid` is the task run UID. `kestra.state` is the final state of the task run, such as `SUCCESS` or `FAILED`.
 - **Executor spans** are emitted by `io.kestra.executor.DefaultExecutor` for execution-level orchestration messages. No single task is in scope at this level, so `kestra.taskId` and `kestra.uid` are not set. `kestra.state` is the execution state when the Executor received the message, not the state the message produced. The first Executor span of an execution carries `CREATED`, and the terminal state, such as `SUCCESS` or `FAILED`, appears on the last Executor spans.
 - **Subflow / Loop spans** are emitted by `io.kestra.plugin.core.flow.Subflow` and `io.kestra.plugin.core.flow.Loop` for child execution boundaries. These spans carry execution-level attributes only; `kestra.taskId`, `kestra.uid`, and `kestra.state` are not set.
+- **HTTP request spans** are the spans of requests to the Kestra API. Kestra adds the attributes whose values appear in the request path: the tenant, namespace, flow ID, execution ID, task run ID, and the path's `id`. `kestra.flowId` is set only on routes with a `flowId` path variable. On flow routes, such as `/api/v1/{tenant}/flows/{namespace}/{id}`, the flow ID is in `kestra.id`; on other routes, `kestra.id` holds the ID of that route's resource. Kestra adds them only when the request completes without an error and isn't rejected with a 401, 403, or 404 status, so a request can't tag its span with a tenant or execution it can't access.
 
 An execution can have more than one Executor span with its terminal state, and a restarted execution reaches a terminal state again under the same `kestra.executionId`. Sampling, exporter queues, and disabled trace categories can also drop spans. Use `kestra.state` to filter and inspect traces, not to count executions.
 

@@ -297,6 +297,8 @@ Emitted assets and declared assets combine. You can turn on `enableAuto` and als
 
 ### Plugins that emit assets
 
+<!-- TODO(runtime test): NetBox row verified against plugin-ee-netbox v1.5.0 source (NetboxAssets, AbstractNetboxAssetListTask) only; needs a NetBox instance. -->
+
 | Plugin and tasks | Emits | Asset IDs |
 | --- | --- | --- |
 | JDBC `Query`, `Queries`, and `Batch` (all databases) | One `Table` output per table the task creates or writes to, and one `Table` input per table it only reads. Temporary tables, dropped tables, files, and system schemas are skipped. Each output carries `system`, `database`, `schema`, `name`, `lastStatementKind`, and `rowsAffected` when known, and the first 10 also carry `columns`. | `<database>.<schema>.<table>`, with the connection's current schema when the SQL doesn't name one, or `<database>.<table>` for MySQL and MariaDB. Unquoted names follow the database's case rules, such as lowercase for PostgreSQL. |
@@ -308,6 +310,7 @@ Emitted assets and declared assets combine. You can turn on `enableAuto` and als
 | Qlik Cloud `apps.Reload` | One `io.kestra.plugin.qlikcloud.assets.App` output for the reloaded app. Set the task's `emitAssets` to `false` to turn this off. | The app ID |
 | Ansible `AnsibleCLI` | One `VM` input per host in an INI inventory file named exactly `inventory.ini` at the working directory root | The host name |
 | Helm `Upgrade`, `Rollback`, `Status`, and `Uninstall` | One `io.kestra.plugin.ee.assets.HelmRelease` output, with the chart and `valuesFrom` files as inputs, plus one `io.kestra.plugin.ee.assets.KubernetesResource` per managed resource. `Uninstall` deletes these assets. | Built from the cluster, Kubernetes namespace, and release name |
+| NetBox `device.Create`, `device.Update`, `ipam.AssignIpAddress`, `device.List`, and `site.List` | `device.Create` and `device.Update` emit one `io.kestra.plugin.ee.netbox.assets.Device` output, and `ipam.AssignIpAddress` one `io.kestra.plugin.ee.netbox.assets.IpAddress` output. Each carries the NetBox `id`, `type`, `url`, and `name` in its metadata, not a copy of the object. `device.List` and `site.List` emit one `Device` or `io.kestra.plugin.ee.netbox.assets.Site` input per row they fetch, up to `maxAssets` (default 100, maximum 1000). The task skips rows past the cap and logs a warning. | `netbox:<host>:<model>:<id>`, for example `netbox:netbox.example.com:dcim.device:42`. `<host>` is the lowercased host of the task's `url`. |
 
 dbt, Fivetran, and Airbyte use the same `<database>.<schema>.<table>` ID format, so a Fivetran or Airbyte table and the dbt source that reads it join into one lineage chain. Airbyte keeps the case of table names, so a Snowflake table can differ in case from the ID another plugin emits. JDBC IDs use the same format, so a table that a JDBC task writes joins the same chain when its name matches, including case. Versions of the JDBC plugin before 3.0.0 emitted only `CREATE TABLE` targets, with IDs that left out the schema, so after an upgrade a schema-qualified table gets a new asset ID.
 

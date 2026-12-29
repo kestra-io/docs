@@ -4,7 +4,7 @@ h1: Access AWS, Google Cloud, and JFrog Without Static Credentials
 description: Configure Kestra Enterprise as an OIDC issuer so flows exchange short-lived tokens for AWS, Google Cloud, or JFrog credentials instead of stored keys.
 sidebarTitle: OIDC Issuer
 icon: /src/contents/docs/icons/admin.svg
-editions: ["EE"]
+editions: ["EE", "Cloud"]
 version: ">= 2.1.0"
 docId: oidc-issuer
 ---
@@ -16,7 +16,7 @@ This matters most when Kestra runs outside the cloud it needs to reach, for exam
 The issuer identifies tenants, namespaces, and flows to other services. It doesn't sign users in to Kestra: for that, see [Single Sign-On](../sso/index.md).
 
 :::alert{type="info"}
-The OIDC issuer isn't available on Kestra Cloud yet. If you'd like to use it, contact your Kestra account team.
+The OIDC issuer is also available on Kestra Cloud, on request: [contact sales](https://kestra.io/demo).
 :::
 
 ## How it works

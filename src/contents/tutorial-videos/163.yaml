@@ -1,0 +1,7 @@
+title: "Every DevOps Stack Is Missing the Same Layer"
+description: "DevOps automation stops at the edge of each tool, and automation in DevOps needs a layer that connects them. Terraform builds servers, Ansible configures them, Kubernetes runs apps and Grafana watches them, but nothing passes the results from one tool to the next. We show five ways an orchestration layer connects them into one platform, from a single view of every run to a dev environment that stops costing money for seventy percent of the week."
+category: "Infrastructure"
+author: "Kestra"
+url: "https://www.youtube.com/watch?v=ols2Jgz4Dtk"
+publicationDate: "2026-12-09T00:00:00.000"
+contentType: "Infrastructure"

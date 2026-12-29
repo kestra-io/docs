@@ -275,6 +275,8 @@ triggers:
     when: "{{ trigger.body.event == 'push' and trigger.headers['X-GitHub-Event'] contains 'push' }}"
 ```
 
+The flow's [checks](../../07.checks/index.md#where-checks-apply) also apply to webhook calls. Unlike `when`, which ignores a request, a blocking check rejects it with a `422`.
+
 ## Webhook response
 
 By default, the trigger responds immediately without waiting for the flow to finish. Set `wait: true` to hold the HTTP connection open until the execution completes (or the trigger's timeout is reached), and `returnOutputs: true` to include the flow outputs as a JSON object in the response body.
