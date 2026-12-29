@@ -38,7 +38,7 @@ Each KV pair can have a Time to Live (TTL) to automatically expire data that is 
 
 KV pairs are scoped to a namespace. Access them under **Namespaces → [namespace] → KV Store** or under **Tenant → KV Store** in the sidebar for a tenant-wide view.
 
-KV pairs are readable across namespaces when those namespaces are [allowed](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces).
+KV pairs are readable across namespaces by default. Restrict access with [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces) on the namespace that holds them.
 
 ## Managing KV pairs
 

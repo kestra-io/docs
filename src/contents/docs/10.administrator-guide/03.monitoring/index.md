@@ -158,7 +158,7 @@ Each task type can expose custom metrics that will be also exposed on Prometheus
 
 #### Worker
 
-All Worker metrics except `worker.killed.count` are tagged with `worker_group`.
+All Worker metrics except `worker.killed.count` are tagged with `worker_group`. Task run metrics are also tagged with `attempt_count`, the number of the attempt being run, starting at `1`, so you can tell the first attempt of a task from its retries. These are `worker.tasks.running.count`, `worker.queued.duration`, `worker.started.count`, `worker.task.duration`, `worker.ended.count`, `worker.ended.duration`, and `worker.timeout.count`.
 
 |Metrics|Type|Description|
 |-|-|-|
@@ -171,7 +171,8 @@ All Worker metrics except `worker.killed.count` are tagged with `worker_group`.
 |worker.queued.duration|`TIMER`|Time a task waited inside the Worker before running|
 |worker.started.count|`COUNTER`|Count of tasks started|
 |worker.ended.count|`COUNTER`|Count of tasks completed|
-|worker.ended.duration|`TIMER`|Duration of tasks completed|
+|worker.task.duration|`TIMER`|Time the Worker spent processing a task attempt, from the moment it picked the task up, without the time the task waited in a queue. For a `WorkingDirectory` task, it includes the tasks inside it.|
+|worker.ended.duration|`TIMER`|Duration of completed task runs, computed from their state history: it starts when the task run is created, so it includes queue time and earlier attempts|
 |worker.timeout.count|`COUNTER`|Count of tasks and polling trigger evaluations that timed out|
 |worker.killed.count|`COUNTER`|Count of execution kill events received|
 |worker.trigger.started.count|`COUNTER`|Count of trigger evaluations started|

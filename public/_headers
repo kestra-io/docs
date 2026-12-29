@@ -13,5 +13,8 @@
 /.well-known/mcp/index.json
   Content-Type: application/json
 
+/.well-known/mcp/server-card.json
+  Content-Type: application/json
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable

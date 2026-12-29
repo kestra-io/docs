@@ -24,7 +24,7 @@ The [Docs MCP Server](../../develop-with-ai/02.kestra-mcp-resources/index.md) ex
 
 ## Community blueprints
 
-Community blueprints are available in the open-source product and reflect common workflow patterns across the Kestra user base. All blueprints are verified by the Kestra team. To contribute a new blueprint or suggest improvements, use the [GitHub issue template](https://github.com/kestra-io/kestra/issues/new?assignees=&labels=blueprint&projects=&template=blueprint.yml).
+Community blueprints are available in the open-source product and reflect common workflow patterns across the Kestra user base. The **Blueprints** page in Kestra lists only blueprints verified by the Kestra team. The full catalog, including unverified community contributions, is at [kestra.io/blueprints](/blueprints). To contribute a new blueprint or suggest improvements, use the [GitHub issue template](https://github.com/kestra-io/kestra/issues/new?assignees=&labels=blueprint&projects=&template=blueprint.yml).
 
 ### Where to find blueprints
 
