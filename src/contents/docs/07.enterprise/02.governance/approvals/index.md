@@ -101,6 +101,12 @@ Set `case.enabled: false` to skip the approval case. The request then doesn't ap
 
 **Approvals** in the left menu lists every approval request you can see, with a **Resolution** column that shows how each request ended. Use the **List** and **Board** switch to show the requests as a list or as a board grouped by status: **Pending**, **Resolved**, or **Cancelled**. Switch the scope to **Mine** to see only the requests assigned to you or to one of your groups.
 
+The list is sorted by **Deadline**: open requests with a deadline first, the nearest at the top, then open requests without a deadline, then closed requests. Click **Requested** to see the newest requests first. On each page, the requests you can review come first.
+
+A pending request you can't review shows **Review** disabled. Hover over it to see why: the request is assigned to other users or groups, your role can't review approvals in its namespace, or its execution is no longer available.
+
+![The Approvals list with a pending request whose Review button is disabled, and the tooltip Only security-lead@example.com can review this approval](./approvals-review-disabled.png)
+
 Click a request's title to open its approval page, with its details and timeline. Once the request is decided, the page shows the decision, the reviewer, their comment, and the values they entered in the review inputs. The input values are shown only to users who can read the execution.
 
 Click **Review**, on a list row or a board card, to open the execution with the review dialog. After the decision, **Back to Approvals** returns to the list. On the execution page, the banner of a paused execution offers **Open approval** and **Review**.
@@ -131,6 +137,23 @@ curl -X POST "https://{host}/api/v1/{tenant}/cases/approvals/reviewable/by-ids" 
   -H "Authorization: Bearer {token}" \
   -H "Content-Type: application/json" \
   -d '["{caseId1}", "{caseId2}"]'
+```
+
+Of the IDs you send, the `reviewable/by-ids` response lists the requests you can review in `reviewable`, and the other pending ones in `refusals`, each with its `reason`: `NOT_ASSIGNEE`, `NO_REVIEW_PERMISSION`, or `UNAVAILABLE`. For `NOT_ASSIGNEE`, `users` and `groups` list the assignees:
+
+```json
+{
+  "reviewable": [],
+  "refusals": [
+    {
+      "caseId": "69s0BWdvanPhiKMCxDEQz2",
+      "reason": "NOT_ASSIGNEE",
+      "namespace": "platform.catalog",
+      "users": ["security-lead@example.com"],
+      "groups": []
+    }
+  ]
+}
 ```
 
 ## Chain several sign-offs
@@ -267,3 +290,5 @@ The App needs a layout for each stage the execution goes through:
 `task` binds a layout to one `Approval` task when the flow has several. To review from the App, open it as one of the users in the flow's `assignment`.
 
 `ApprovalReview` checks `REVIEW` and the `assignment` the same way as the Kestra UI.
+
+<!-- Approvals list sort and disabled Review (kestra-ee#12786, PR #13123) live-verified 2026-12-14 on EE develop (:8092, image 2026-12-08), tenant docs-infra: Deadline header sorted by default; an approval assigned to another user showed Review disabled with "Only <user> can review this approval."; reviewable/by-ids returned the refusal as shown (assignee masked). Reasons NO_REVIEW_PERMISSION and UNAVAILABLE from CasesController and en.json. -->
