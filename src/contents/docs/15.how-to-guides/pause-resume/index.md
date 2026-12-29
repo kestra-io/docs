@@ -124,7 +124,7 @@ After the execution resumes, downstream tasks read the values entered at resume 
 
 ### Who resumed the execution
 
-The `Pause` task records the identity of whoever resumed the execution in `outputs.<taskId>.resumed.by`. Reference it in downstream tasks to capture the approver:
+In Enterprise Edition, the `Pause` task records the identity of whoever resumed the execution in `outputs.<taskId>.resumed.by`. Reference it in downstream tasks to capture the approver:
 
 ```yaml
   - id: log_approver
@@ -133,6 +133,14 @@ The `Pause` task records the identity of whoever resumed the execution in `outpu
 ```
 
 `resumed.by` is set when the execution is resumed from the Kestra UI, the API, or an App. For service accounts it contains the service account name; for standard users it contains the username.
+
+In the open-source edition, including with basic authentication, Kestra doesn't record who resumed the execution, so `resumed` has no `by` key and the expression above fails. Add a fallback to keep the task from failing:
+
+```yaml
+  - id: log_approver
+    type: io.kestra.plugin.core.log.Log
+    message: "Approved by {{ outputs.wait_for_approval.resumed.by ?? 'unknown' }}"
+```
 
 `resumed` also holds `on`, when the execution was resumed, and `to`, the state the `Pause` task ended in.
 

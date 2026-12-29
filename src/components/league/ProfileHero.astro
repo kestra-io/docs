@@ -1,0 +1,321 @@
+---
+import Github from "vue-material-design-icons/Github.vue"
+import ArrowLeft from "vue-material-design-icons/ArrowLeft.vue"
+import DarkHero from "./DarkHero.astro"
+import ProgressCard from "./ProgressCard.astro"
+import StatBand from "./StatBand.astro"
+import LeagueIcon from "./LeagueIcon.vue"
+import PixelText from "./PixelText.vue"
+import {
+    formatNumber,
+    fullDate,
+    type LeagueData,
+    type Profile,
+} from "./types"
+
+interface Props {
+    data: LeagueData
+    profile: Profile
+    leaderXp?: number
+}
+
+const { data, profile, leaderXp } = Astro.props
+const { season, league, leagueXp: xp, next } = profile
+const floor = data.leagues.find((tier) => tier.name === league)?.min ?? 0
+
+const leader = Math.max(xp, leaderXp ?? 0)
+const ceiling = next.min ?? leader
+const progress = ceiling > floor ? ((xp - floor) / (ceiling - floor)) * 100 : 100
+const scale: [string, string, string] = next.name
+    ? [
+          `${league} · ${floor} XP`,
+          `${formatNumber(next.missing)} XP to ${next.name}`,
+          `${next.name} · ${next.min} XP`,
+      ]
+    : [
+          `${league} · ${floor} XP`,
+          xp < leader ? `${formatNumber(leader - xp)} XP to #1` : "Top of the League",
+          `#1 · ${formatNumber(leader)} XP`,
+      ]
+
+const EXTERNAL_ICON =
+    "M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.854-1h4.146a.25.25 0 0 1 .25.25v4.146a.25.25 0 0 1-.427.177L13.03 4.03 9.28 7.78a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042l3.75-3.75-1.543-1.543A.25.25 0 0 1 10.604 1Z"
+
+const keyStats = [
+    {
+        label: "Season rank",
+        value: season?.rank ? `#${season.rank}` : "–",
+        note: "All leagues",
+    },
+    {
+        label: "League rank",
+        value: season?.leagueRank ? `#${season.leagueRank}` : "–",
+        note: `${league} league`,
+    },
+    {
+        label: "Merge rate",
+        value: season?.rate == null ? "–" : `${Math.round(season.rate * 100)}%`,
+        note: `${formatNumber(season?.merged ?? 0)} merged · ${formatNumber(season?.closed ?? 0)} closed`,
+    },
+]
+
+const facts = [
+    [
+        "First merged PR",
+        profile.firstMerged ? fullDate(profile.firstMerged) : "–",
+    ],
+    ["Merged repos", formatNumber(profile.repos.length)],
+    [
+        "Streak",
+        profile.streakMonths > 0
+            ? `${profile.streakMonths} ${profile.streakMonths === 1 ? "month" : "months"}`
+            : "–",
+    ],
+    ["Bugs reported", formatNumber(profile.bugs)],
+]
+---
+
+<DarkHero compact>
+    <a class="back btn-ghost" href="/community/league">
+        <ArrowLeft title="" />
+        Back to the Board
+    </a>
+    <div class="identity">
+        <div class="portrait">
+            <img
+                class="avatar"
+                src={`https://avatars.githubusercontent.com/${profile.login}?s=192`}
+                alt=""
+                width="96"
+                height="96"
+            />
+            <span class="league-badge"><LeagueIcon league={league} size={28} /></span>
+        </div>
+        <div class="who">
+            <h1>{profile.login}</h1>
+            <div class="sub">
+                <span class="tier">{league} league</span>
+                <a
+                    class="gh"
+                    href={`https://github.com/${profile.login}`}
+                    target="_blank"
+                    rel="noopener"
+                >
+                    <Github title="" />
+                    <span class="gh-text">github.com/{profile.login}</span>
+                    <svg class="ext" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                        <path d={EXTERNAL_ICON} />
+                    </svg>
+                    <span class="visually-hidden">(opens on GitHub)</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <ProgressCard slot="aside" progress={progress} scale={scale}>
+        <Fragment slot="title">
+            <LeagueIcon league={league} size={22} />
+            {league} league
+        </Fragment>
+        <span
+            slot="aside"
+            class="xp"
+            aria-label={`${formatNumber(xp)} XP in the last 12 months`}
+        >
+            <PixelText text={`${formatNumber(xp)} XP`} pixel={3} />
+        </span>
+    </ProgressCard>
+</DarkHero>
+
+<StatBand stats={keyStats}>
+    <dl class="facts" slot="side">
+        {
+            facts.map(([label, value]) => (
+                <div>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                </div>
+            ))
+        }
+    </dl>
+</StatBand>
+
+<style lang="scss">
+    .back {
+        margin-bottom: 1.5rem;
+
+        :global(.material-design-icon),
+        :global(svg) {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+    }
+
+    .identity {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        min-width: 0;
+        margin-top: 0.5rem;
+
+        @include media-breakpoint-down(md) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.25rem;
+        }
+    }
+
+    .portrait {
+        position: relative;
+        flex-shrink: 0;
+        padding: 0.375rem;
+        border: 1px solid var(--line);
+        border-radius: 1.25rem;
+        background: rgba(17, 17, 20, 0.72);
+        backdrop-filter: blur(6px);
+    }
+
+    .avatar {
+        display: block;
+        width: 6rem;
+        height: 6rem;
+        border-radius: 0.875rem;
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .league-badge {
+        position: absolute;
+        right: -0.625rem;
+        bottom: -0.625rem;
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: #111114;
+    }
+
+    .who {
+        min-width: 0;
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.25rem, 6.25vw - 1.5rem, 4rem);
+
+            @include media-breakpoint-down(md) {
+                font-size: clamp(2rem, 9vw, 2.5rem);
+            }
+
+            &::after {
+                content: none;
+            }
+        }
+    }
+
+    .sub {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        margin-top: 0.75rem;
+        font-size: $font-size-sm;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .tier {
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .gh {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: inherit;
+        text-decoration: none;
+
+        :global(.material-design-icon) {
+            display: flex;
+        }
+
+        :global(.material-design-icon svg) {
+            width: 1.125rem;
+            height: 1.125rem;
+        }
+
+        &:hover {
+            color: #fff;
+
+            .gh-text {
+                text-decoration: underline;
+                text-underline-offset: 0.25em;
+            }
+
+            .ext {
+                opacity: 1;
+            }
+        }
+    }
+
+    .ext {
+        opacity: 0;
+        fill: currentColor;
+        transition: opacity 0.2s ease;
+    }
+
+    .facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0;
+        border-left: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-left: 0;
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        div {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+            padding: 1rem var(--cell);
+
+            &:nth-child(even) {
+                border-left: 1px solid var(--ks-border-primary);
+            }
+
+            &:nth-child(n + 3) {
+                border-top: 1px solid var(--ks-border-primary);
+            }
+
+            @include media-breakpoint-only(md) {
+                &:nth-child(n + 2) {
+                    border-left: 1px solid var(--ks-border-primary);
+                }
+
+                &:nth-child(n + 3) {
+                    border-top: 0;
+                }
+            }
+
+            @include media-breakpoint-down(md) {
+                padding: 0.875rem var(--cell);
+            }
+        }
+
+        dd {
+            font-size: $font-size-md;
+            font-weight: 600;
+        }
+    }
+
+    .xp {
+        color: var(--ks-content-link);
+    }
+</style>

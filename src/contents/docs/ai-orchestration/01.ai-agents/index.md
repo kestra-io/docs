@@ -383,6 +383,8 @@ A single `Skill` tool can define multiple skills. Each skill must have a unique 
 
 - [**TavilyWebSearch**](/plugins/plugin-ai/tool/io.kestra.plugin.ai.tool.tavilywebsearch): Gives the agent access to live web results via the Tavily search API.
 - [**GoogleCustomWebSearch**](/plugins/plugin-ai/tool/io.kestra.plugin.ai.tool.googlecustomwebsearch): Gives the agent access to live web results via a Google Custom Search Engine.
+- [**FirecrawlWebSearch**](/plugins/plugin-ai/tool/io.kestra.plugin.ai.tool.firecrawlwebsearch): Gives the agent access to live web results via the Firecrawl search API, optionally with each result page as Markdown.
+- [**SearchApiWebSearch**](/plugins/plugin-ai/tool/io.kestra.plugin.ai.tool.searchapiwebsearch): Gives the agent access to live web results from Google, Google News, Bing, Bing News, or Baidu via the SearchApi API.
 
 ### Code execution
 

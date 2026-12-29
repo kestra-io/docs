@@ -62,8 +62,6 @@ CREATE
 UPDATE
 - `PUT /api/v1/{tenant}/flows/{namespace}/{id}`
 - `POST /api/v1/{tenant}/flows/bulk` (also requires `CREATE` and `DELETE`)
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval`
-- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}`
 
 DELETE
 - `DELETE /api/v1/{tenant}/flows/{namespace}/{id}`
@@ -75,6 +73,8 @@ EXECUTE
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}` (create execution)
 - `POST /api/v1/{tenant}/executions/{namespace}/{id}/validate`
 - `GET /api/v1/{tenant}/executions/namespaces/{namespace}/flows`
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval` (also requires `EXECUTION: VIEW` on the execution)
+- `POST /api/v1/{tenant}/executions/{executionId}/actions/eval/{taskRunId}` (also requires `EXECUTION: VIEW` on the execution)
 
 DISABLE
 - `POST /api/v1/{tenant}/flows/disable/by-query`
@@ -252,6 +252,7 @@ Notes
 
 **Actions and their meaning**
 - `LIST`: search or browse triggers.
+- `VIEW`: see a namespace's triggers in search results. A trigger search requires `LIST` and returns only the triggers of namespaces where you also have `VIEW`.
 - `UNLOCK`: unlock a locked trigger.
 - `RESTART`: restart a trigger.
 - `DISABLE` / `ENABLE`: disable or enable triggers (both operations check the `DISABLE` action).
@@ -385,6 +386,7 @@ DELETE
 - `CREATE`: create dashboards.
 - `UPDATE`: update dashboard configuration.
 - `DELETE`: delete dashboards.
+- `EXPORT`: export chart data to a file.
 
 **Endpoints**
 
@@ -397,6 +399,8 @@ VIEW / LIST (any `DASHBOARD` action — no dedicated per-action check at control
 - `POST /api/v1/{tenant}/dashboards/charts/state-counts`
 - `POST /api/v1/{tenant}/dashboards/validate`
 - `POST /api/v1/{tenant}/dashboards/validate/chart`
+
+EXPORT
 - `POST /api/v1/{tenant}/dashboards/{id}/charts/{chartId}/export`
 - `POST /api/v1/{tenant}/dashboards/charts/export`
 

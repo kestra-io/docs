@@ -150,7 +150,7 @@ Code that works in isolation may not be ready for production. The final steps in
 
 ## Kestra's Role in Orchestrating AI Code Generation Workflows
 
-While AI tools generate code, an orchestration platform is needed to manage the end-to-end workflow, ensuring governance, reliability, and integration with the broader software development lifecycle. Kestra serves as the control plane for these complex, multi-stage processes.
+While AI tools generate code, an orchestration platform is needed to manage the end-to-end workflow, [ensuring governance](/resources/ai/enterprise-vibe-coding), reliability, and integration with the broader software development lifecycle. Kestra serves as the control plane for these complex, multi-stage processes.
 
 ### Declarative YAML for auditable AI workflows
 

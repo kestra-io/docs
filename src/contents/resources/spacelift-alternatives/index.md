@@ -5,6 +5,7 @@ metaTitle: "Spacelift Alternatives: IaC Orchestration Tools Compared"
 metaDescription: "Compare Spacelift alternatives for IaC orchestration: HCP Terraform, env0, Scalr, Pulumi Cloud, Atlantis, Terrateam, and Kestra, by scope and deployment."
 tag: "infrastructure"
 date: 2026-11-03
+lastUpdated: 2026-12-17
 slug: "spacelift-alternatives"
 faq:
   - question: "Why should I consider alternatives to Spacelift for IaC orchestration?"
@@ -135,6 +136,21 @@ Terrateam is available as both a hosted service and a self-hosted open-source ed
 | **Pulumi Cloud** | Commercial | SaaS | Pulumi | No | Yes (CrossGuard) |
 | **Atlantis** | Open Source (Apache 2.0) | Self-hosted | Terraform, OpenTofu | No | Via integrations (Conftest) |
 | **Terrateam** | Open Source & Commercial | SaaS, Self-hosted | Terraform, OpenTofu | No | Access controls and apply rules |
+
+## Spacelift vs env0 vs open source
+
+Pick Spacelift or env0 (now written env zero) if you want a commercial platform that runs and governs IaC for you. Pick an open-source tool if you want to run the control plane yourself without a vendor contract: Atlantis when the pull request is the whole workflow, Kestra when a run starts from a ticket or a form and other systems have to follow.
+
+| Question | Spacelift | env0 | Atlantis | Kestra |
+|---|---|---|---|---|
+| Where does the control plane run? | SaaS, or a [self-hosted edition](https://docs.spacelift.io/self-hosted/latest/) that can be air-gapped | SaaS, with runners in your own Kubernetes cluster | Your servers | Your servers, air-gapped if needed, or Kestra Cloud |
+| How does a developer ask for an environment? | Template form, on the Business plan and above | Self-service from a template | Pull request | Form built from the flow's inputs, or a portal calling a webhook |
+| How does an environment expire? | Scheduled deletion set in a blueprint | [Time-to-live](https://docs.envzero.com/guides/policies-governance/policy-ttl) per environment, with a maximum set by policy | Not covered | Timer or schedule you add to the flow |
+| What about steps outside IaC? | Hooks, webhooks and Spacelift Flows | Custom Flows, which add commands around a deployment | Custom workflow commands | Tasks in the same flow: ITSM, Ansible, databases, chat |
+
+Expiry is the clearest gap between the commercial tools and the open-source ones. env0 has it as a setting, while in Kestra you write it once as a flow and reuse it for resources Terraform does not manage.
+
+Two checks narrow the list. env0 has no self-hosted control plane, which rules it out for closed networks. Atlantis only works through pull requests, which rules it out when the people asking for environments do not write Terraform. For the two-way comparison, including state, policies and secrets, see [Kestra vs Spacelift](/vs/spacelift).
 
 ## Example: a Terraform plan, approval, and apply workflow in Kestra
 

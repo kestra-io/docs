@@ -1,0 +1,118 @@
+---
+interface Props {
+    progress: number
+    scale: [string, string, string]
+}
+
+const { progress, scale } = Astro.props
+const width = Math.max(2, Math.min(100, progress))
+---
+
+<div class="progress-card">
+    <div class="head">
+        <span class="title"><slot name="title" /></span>
+        <slot name="aside" />
+    </div>
+    <div
+        class="bar"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={Math.round(progress)}
+        aria-label={scale[1]}
+    >
+        <i style={`width:${width}%`}></i>
+    </div>
+    <div class="scale">
+        {scale.map((step) => <span>{step}</span>)}
+    </div>
+</div>
+
+<style lang="scss">
+    .progress-card {
+        min-width: 0;
+        padding: 1.5rem 1.75rem 1.375rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 1rem;
+        background: var(--ks-background-body);
+        color: var(--ks-content-primary);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+
+        @include media-breakpoint-down(md) {
+            padding: 1.25rem;
+        }
+    }
+
+    .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-tertiary);
+    }
+
+    .title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: $font-size-lg;
+        font-weight: 600;
+        white-space: nowrap;
+        color: var(--ks-content-primary);
+
+        @include media-breakpoint-down(md) {
+            font-size: $font-size-md;
+        }
+    }
+
+    .bar {
+        height: 0.5rem;
+        margin-top: 1.25rem;
+        border-radius: 99px;
+        background: var(--ks-border-primary);
+        overflow: hidden;
+
+        i {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: #8440ff;
+            animation: fill 1.4s cubic-bezier(0.33, 1, 0.68, 1);
+
+            @media (prefers-reduced-motion: reduce) {
+                animation: none;
+            }
+        }
+    }
+
+    @keyframes fill {
+        from {
+            width: 0;
+        }
+    }
+
+    .scale {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 0.75rem;
+        font-size: 0.8125rem;
+        color: var(--ks-content-tertiary);
+
+        span:nth-child(2) {
+            color: var(--ks-content-primary);
+        }
+
+        @include media-breakpoint-down(md) {
+            flex-wrap: wrap;
+            gap: 0.25rem 1rem;
+            white-space: nowrap;
+
+            span:nth-child(2) {
+                order: -1;
+                width: 100%;
+            }
+        }
+    }
+</style>
