@@ -1,6 +1,8 @@
 ---
 title: Riverside Runs dbt Cloud, Snowflake and Hightouch as One Pipeline, With Kestra Starting Each Step When the Last One Finishes
 rank: 2
+date: 2026-06-12
+lastUpdated: 2026-12-30
 description: Riverside's analytics engineering team replaced separate timers with one dependency-aware pipeline across dbt Cloud, Snowflake and Hightouch. No existing script was rewritten, and new flows are written with an AI coding agent.
 metaTitle: "Riverside & Kestra: dbt Cloud, Snowflake and Hightouch as One Pipeline"
 metaDescription: Riverside's analytics engineering team replaced separate timers with one dependency-aware pipeline across dbt Cloud, Snowflake and Hightouch, on Kestra Cloud.

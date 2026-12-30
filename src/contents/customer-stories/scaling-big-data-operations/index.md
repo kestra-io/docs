@@ -1,6 +1,7 @@
 ---
 title: Acxiom Gives Every Enterprise Client Its Own Isolated Pipelines, With Kestra as the Base of Its Cloud Platform
 rank: 2
+lastUpdated: 2026-12-30
 description: Acxiom embedded Kestra as the orchestration layer under its Axiom Cloud platform. Each enterprise client runs as an isolated tenant, and one metadata-driven flow template adapts to every client.
 metaTitle: "Acxiom & Kestra: An Isolated Tenant for Every Enterprise Client"
 metaDescription: Acxiom runs each enterprise client as an isolated Kestra tenant on AWS and Databricks, with one metadata-driven flow template and Terraform-managed deployment.

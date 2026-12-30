@@ -1,6 +1,8 @@
 ---
 title: Amdocs Hands Developers Integration Environments That Are Already Tested, With Kestra Running Every Step Behind Its Own Portal
 rank: 1
+date: 2026-04-08
+lastUpdated: 2026-12-30
 description: Amdocs' Foundation delivery team built an internal service that provisions, installs and tests a full integration environment on request. Kestra runs the whole chain through the team's own APIs.
 metaTitle: "Amdocs & Kestra: Tested Integration Environments on Request"
 metaDescription: Amdocs' Foundation delivery team built an internal service that provisions, installs and tests a full integration environment on request. Kestra runs the whole chain.

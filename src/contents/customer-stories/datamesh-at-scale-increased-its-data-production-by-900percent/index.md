@@ -1,6 +1,7 @@
 ---
 title: Leroy Merlin France Lets Every Squad Ship Its Own Data Products, With Kestra as the Shared Platform
 rank: 1
+lastUpdated: 2026-12-30
 description: Leroy Merlin France's data platform team offers Kestra as an internal service. Product squads build their own data products on one shared pattern, across more than 6,900 flows and 500 namespaces.
 metaTitle: "Leroy Merlin France & Kestra: A Data Platform Every Squad Can Build On"
 metaDescription: Leroy Merlin France's data platform team offers Kestra as an internal service. Product squads build their own data products on one shared pattern, across more than 6,900 flows and 500 namespaces.

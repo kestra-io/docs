@@ -1,6 +1,7 @@
 ---
 title: "Gorgias Declares Its Whole Data Stack as Code, With Kestra Running Ingestion, dbt, Reverse ETL and CI/CD"
 rank: 2
+lastUpdated: 2026-12-30
 description: "The Gorgias data team declares its flows in Terraform and runs Airbyte, dbt and Hightouch from one Kestra instance. Kestra also applies the team's own infrastructure changes."
 metaTitle: "Gorgias & Kestra: A Data Stack Declared as Code"
 metaDescription: "The Gorgias data team declares its flows in Terraform and runs Airbyte, dbt and Hightouch from one Kestra instance. Kestra also applies the team's own infrastructure changes."

@@ -21,9 +21,34 @@ const stories = [
     ...featured,
     ...sortForGrid(allEntries).filter((entry) => !featured.includes(entry)),
 ].map(toStoryCard)
+
+const storiesSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "https://kestra.io/stories",
+    name: title,
+    description,
+    url: "https://kestra.io/stories",
+    mainEntity: {
+        "@type": "ItemList",
+        numberOfItems: stories.length,
+        itemListElement: stories.map((story, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: story.title,
+            url: `https://kestra.io/stories/${story.slug}`,
+        })),
+    },
+}
 ---
 
 <Layout title={title} description={description}>
+    <script
+        is:inline
+        slot="head"
+        type="application/ld+json"
+        set:html={JSON.stringify(storiesSchema)}
+    />
     <PageShell>
         <StoriesHero />
         <StoryLogos />

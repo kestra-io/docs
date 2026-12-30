@@ -1,6 +1,7 @@
 ---
 title: Crédit Agricole's Data Team Turns Its Infrastructure Scripts Into One Shared Platform, With Kestra Running It for Seven Teams
 rank: 1
+lastUpdated: 2026-12-30
 featured: true
 description: CAGIP, the IT production arm of Crédit Agricole, rebuilt the automation behind more than 100 clusters as reusable Kestra flows, with Vault, Git and alerting wired in before any team was onboarded.
 metaTitle: "Crédit Agricole & Kestra: One Automation Platform for Seven Data Teams"

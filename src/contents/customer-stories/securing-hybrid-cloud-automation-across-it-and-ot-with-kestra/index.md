@@ -1,6 +1,8 @@
 ---
 title: A Fortune 500 Industrial Company Gives Each OT Domain Its Own Automation Platform, With Kestra Replacing VMware Aria Automation
 rank: 1
+lastUpdated: 2026-12-30
+anonymous: true
 description: A Fortune 500 industrial company rebuilt its hybrid cloud automation so that no control plane spans two OT domains. Each domain runs its own Kestra, and VMware Aria Automation is retired.
 metaTitle: "Fortune 500 Industrial Company & Kestra: One Automation Platform per OT Domain"
 metaDescription: A Fortune 500 industrial company rebuilt its hybrid cloud automation so that no control plane spans two OT domains. Each domain runs its own Kestra, and VMware Aria Automation is retired.

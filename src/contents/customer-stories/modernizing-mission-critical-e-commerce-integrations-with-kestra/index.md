@@ -1,6 +1,7 @@
 ---
 title: Víssimo Writes the Failure Policy of Every Order Flow in YAML, With Kestra Replacing an iPaaS and AWS Lambdas
 rank: 1
+lastUpdated: 2026-12-30
 description: Víssimo Group, the company behind Evino and Grand Cru, moved its commerce integrations and BI pipelines onto Kestra. Retries, timeouts and concurrency limits are declared in each flow, and Black Friday 2025 ran with zero incidents.
 metaTitle: "Víssimo & Kestra: Failure Policy in YAML, Zero Black Friday Incidents"
 metaDescription: Víssimo moved its commerce integrations and BI pipelines from an iPaaS and AWS Lambdas onto Kestra. Integration costs fell 90%, BI costs 40%, and Black Friday 2025 ran with zero incidents.

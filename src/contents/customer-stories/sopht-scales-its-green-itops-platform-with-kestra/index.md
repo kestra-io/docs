@@ -1,6 +1,7 @@
 ---
 title: Sopht Onboards Each Customer With a Few Lines of Terraform, With Kestra Running Every Tenant in Its Own Namespace
 rank: 2
+lastUpdated: 2026-12-30
 description: Sopht measures the carbon footprint of its customers' IT. With DataFlooder, it built a platform where Terraform deploys each customer's pipelines into its own Kestra namespace, for more than 300 tenants.
 metaTitle: "Sopht & Kestra: Customer Pipelines Deployed With Terraform"
 metaDescription: Sopht measures the carbon footprint of its customers' IT. Terraform deploys each customer's pipelines into its own Kestra namespace, for more than 300 tenants.

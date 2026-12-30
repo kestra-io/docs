@@ -94,6 +94,11 @@ const jsonLinkedData = {
     description: data.metaDescription,
     image: [`${Astro.url.origin}${data.heroImage.src}`],
     author: { "@id": "https://kestra.io/#organization" },
+    ...(data.date ? { datePublished: data.date } : {}),
+    ...(data.lastUpdated ? { dateModified: data.lastUpdated } : {}),
+    ...(data.anonymous
+        ? {}
+        : { about: { "@type": "Organization", name: data.companyName } }),
     publisher: {
         "@type": "Organization",
         "@id": "https://kestra.io/#organization",

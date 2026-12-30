@@ -1,6 +1,7 @@
 ---
 title: Copines de Voyage Moves From PHP Cron Jobs to dbt and BigQuery, With Kestra Orchestrating the New Stack
 rank: 3
+lastUpdated: 2026-12-30
 description: Copines de Voyage, a travel agency for women, replaced PHP scripts and cron jobs with BigQuery, dbt and Kestra, working with its partner Data Hanalytics. The team reports twice the efficiency.
 metaTitle: "Copines de Voyage & Kestra: From PHP Cron Jobs to dbt and BigQuery"
 metaDescription: Copines de Voyage replaced PHP scripts and cron jobs with BigQuery, dbt and Kestra, working with its partner Data Hanalytics. The team reports twice the efficiency.

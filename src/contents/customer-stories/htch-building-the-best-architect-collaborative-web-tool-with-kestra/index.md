@@ -1,6 +1,7 @@
 ---
 title: HTCH Turns Every 3D Model Upload Into a Web-Ready Model, With Kestra Reacting to Each Kafka Event
 rank: 3
+lastUpdated: 2026-12-30
 description: HTCH turns native 3D architectural files into models architects can open in the browser. Each upload publishes a Kafka event, and a Kestra flow picks the right optimization for the file format.
 metaTitle: "HTCH & Kestra: 3D Architecture Files Processed on Every Upload"
 metaDescription: HTCH turns native 3D architectural files into models architects can open in the browser. Each upload publishes a Kafka event, and a Kestra flow picks the right optimization for the file format.

@@ -1,6 +1,8 @@
 ---
 title: Apple's ML Team Chose Kestra Over Airflow to Keep 200 Engineers Coding on ML
 rank: 1
+date: 2026-03-30
+lastUpdated: 2026-12-30
 description: Apple's 200-engineer ML team ran Airflow for years, then chose Kestra for the pipelines that feed its ML platform.
 metaTitle: "Apple & Kestra: Why a 200-Engineer ML Team Replaced Airflow"
 metaDescription: Apple's 200-engineer ML team ran Airflow for years, then chose Kestra for the pipelines that feed its ML platform.

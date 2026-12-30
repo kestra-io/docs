@@ -1,6 +1,7 @@
 ---
 title: Bouygues Immobilier's Valorissimo Sends Its Warehouse Data Back to Its Sales Tools, With Kestra Running the Whole Chain
 rank: 2
+lastUpdated: 2026-12-30
 description: Valorissimo, Bouygues Immobilier's real estate investment platform, built a modern data stack with Hanalytics. Kestra runs it end to end, from Airbyte ingestion to Hightouch syncs into HubSpot.
 metaTitle: "Bouygues Immobilier & Kestra: One Pipeline From Ingestion to the CRM"
 metaDescription: Valorissimo, Bouygues Immobilier's real estate investment platform, built a modern data stack with Hanalytics. Kestra runs it end to end, from Airbyte to Hightouch.
