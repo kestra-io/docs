@@ -89,7 +89,8 @@ export const domainUseLabel = (level: DomainUse) =>
 export const MATRIX_CAPTION =
     "Where each core workflow orchestration platform is used"
 
-export const MAP_TITLE = "Core and bands of the workflow orchestration market"
+export const MAP_TITLE =
+    "Core workflow orchestration platforms and the tools around them"
 export const MAP_CAPTION =
     "A core of nineteen platforms with bands of tools around it. A dashed outline marks an open source core under Apache 2.0 or MIT."
 export const CORE_TITLE = "Core workflow orchestration platforms"
