@@ -107,7 +107,7 @@ One of its key features is the inclusion of Robotic Process Automation (RPA) cap
 
 Pipedream Workflows was a serverless platform where developers connected APIs and built event-driven workflows in code (Node.js, Python, Go, and Bash), with a library of pre-built triggers and actions.
 
-> **Pipedream Workflows has shut down.** It has been offline since December 4, 2026, and exports are available until April 30, 2027. The [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
+> **Pipedream Workflows has shut down.** It has been offline since December 4, 2026, and [exports are available until April 30, 2027](/resources/infrastructure/pipedream-shutdown). The [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
 
 Pipedream Connect, its integration layer for AI agents and applications, continues. To replace Workflows, compare the [Pipedream alternatives](/resources/infrastructure/pipedream-alternatives).
 

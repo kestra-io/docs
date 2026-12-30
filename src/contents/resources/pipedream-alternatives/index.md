@@ -171,6 +171,7 @@ The flows are the same YAML in all three, so starting on Kestra Cloud does not l
 
 ## Where to start
 
-1. [Request Kestra Cloud access](/cloud) for a managed setup like the one you had on Pipedream, or start Kestra Open Source with [Docker Compose](/docs/installation/docker-compose) if you prefer to self-host. The free courses on [Kestra Academy](https://academy.kestra.io/) cover the basics.
-2. Rebuild two or three real workflows first: one webhook-triggered, one scheduled, and the most complex one you have. That shows quickly whether the platform fits your estate.
-3. When you are ready to move everything, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the concept mapping and the cutover. [Talk to us](/demo) if you want help with the conversion.
+1. Export every project before April 30, 2027, and note [what Pipedream's export leaves out](/resources/infrastructure/pipedream-shutdown).
+2. [Request Kestra Cloud access](/cloud) for a managed setup like the one you had on Pipedream, or start Kestra Open Source with [Docker Compose](/docs/installation/docker-compose) if you prefer to self-host. The free courses on [Kestra Academy](https://academy.kestra.io/) cover the basics.
+3. Rebuild two or three real workflows first: one webhook-triggered, one scheduled, and the most complex one you have. That shows quickly whether the platform fits your estate.
+4. When you are ready to move everything, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the concept mapping and the cutover. [Talk to us](/demo) if you want help with the conversion.

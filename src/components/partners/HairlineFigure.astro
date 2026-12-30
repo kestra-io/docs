@@ -11,6 +11,23 @@ interface Props {
         | "cloud"
         | "vm"
         | "cluster"
+        | "mainframe"
+        | "ledger"
+        | "stamp"
+        | "profile"
+        | "assembly"
+        | "carlift"
+        | "slices"
+        | "blister"
+        | "helix"
+        | "gears"
+        | "ecu"
+        | "mesh"
+        | "pallet"
+        | "bag"
+        | "radar"
+        | "perimeter"
+        | "neural"
     // Draws the figure in its dark palette on this ground colour, whatever
     // the page's theme: for figures that sit on a dark tile.
     dark?: string
@@ -38,6 +55,23 @@ const { name, dark } = Astro.props
     import cloud from "./illustrations/cloud.js"
     import cluster from "./illustrations/cluster.js"
     import vm from "./illustrations/vm.js"
+    import mainframe from "./illustrations/mainframe.js"
+    import ledger from "./illustrations/ledger.js"
+    import stamp from "./illustrations/stamp.js"
+    import profile from "./illustrations/profile.js"
+    import assembly from "./illustrations/assembly.js"
+    import carlift from "./illustrations/carlift.js"
+    import slices from "./illustrations/slices.js"
+    import blister from "./illustrations/blister.js"
+    import helix from "./illustrations/helix.js"
+    import gears from "./illustrations/gears.js"
+    import ecu from "./illustrations/ecu.js"
+    import mesh from "./illustrations/mesh.js"
+    import pallet from "./illustrations/pallet.js"
+    import bag from "./illustrations/bag.js"
+    import radar from "./illustrations/radar.js"
+    import perimeter from "./illustrations/perimeter.js"
+    import neural from "./illustrations/neural.js"
 
     const FIGURES = {
         deploy,
@@ -50,6 +84,23 @@ const { name, dark } = Astro.props
         cloud,
         cluster,
         vm,
+        mainframe,
+        ledger,
+        stamp,
+        profile,
+        assembly,
+        carlift,
+        slices,
+        blister,
+        helix,
+        gears,
+        ecu,
+        mesh,
+        pallet,
+        bag,
+        radar,
+        perimeter,
+        neural,
     }
 
     function mountAll() {
