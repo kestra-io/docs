@@ -1,7 +1,7 @@
 ---
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
-import Link from "~/components/common/Link.astro"
 import PartnerCard from "./PartnerCard.vue"
 import PluginCard from "~/components/plugins/PluginCard.vue"
 import Related from "~/components/blueprints/Related.astro"
@@ -411,9 +411,11 @@ const related = listPartners(partner.type)
                     <section class="related">
                         <div class="related-head">
                             <h2>{t.related}</h2>
-                            <Link href={`/partners/find?type=${partner.type}`}>
+                            <ArrowLink
+                                href={`/partners/find?type=${partner.type}`}
+                            >
                                 {t.all}
-                            </Link>
+                            </ArrowLink>
                         </div>
                         <div class="row">
                             {related.map((p) => (

@@ -110,13 +110,8 @@ const PLANS: {
                                     <p class="more">
                                         {secondary && (
                                             <a href={secondary.href}>
-                                                {secondary.label}
-                                                <span
-                                                    class="arrow"
-                                                    aria-hidden="true"
-                                                >
-                                                    →
-                                                </span>
+                                                <span>{secondary.label}</span>
+                                                <Icon name="mdi:arrow-right" />
                                             </a>
                                         )}
                                     </p>
@@ -136,10 +131,8 @@ const PLANS: {
                 </ul>
                 <p class="compare">
                     <a href="#comparison-table">
-                        Compare plans and features
-                        <span class="arrow" aria-hidden="true">
-                            ↓
-                        </span>
+                        <span>Compare plans and features</span>
+                        <Icon name="mdi:arrow-down" />
                     </a>
                 </p>
                 <div class="customers">
@@ -281,25 +274,12 @@ const PLANS: {
         text-align: center;
 
         a {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 500;
-            color: var(--ks-content-primary);
-            text-decoration: none;
+            @include arrow-link(":global(svg)");
 
-            &:hover {
-                color: var(--ks-content-link);
+            &:hover :global(svg),
+            &:focus-visible :global(svg) {
+                translate: 0 0.25em;
             }
-        }
-
-        .arrow {
-            transition: translate 0.2s ease;
-        }
-
-        a:hover .arrow,
-        a:focus-visible .arrow {
-            translate: 0 0.2em;
         }
     }
 
@@ -457,18 +437,7 @@ const PLANS: {
         font-size: 0.9375rem;
 
         a {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.375rem;
-            font-weight: 600;
-            color: var(--ks-content-primary);
-            text-decoration: none;
-
-            @include arrow-nudge;
-
-            &:hover {
-                color: var(--ks-content-link);
-            }
+            @include arrow-link(":global(svg)");
         }
     }
 

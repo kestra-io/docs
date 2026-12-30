@@ -130,7 +130,7 @@ description: |
 
 tasks:
   - id: approval_gate
-    type: io.kestra.plugin.core.flow.Pause
+    type: io.kestra.plugin.core.flow.Approval
     description: "Wait for human approval before provisioning infrastructure."
     timeout: PT24H
 

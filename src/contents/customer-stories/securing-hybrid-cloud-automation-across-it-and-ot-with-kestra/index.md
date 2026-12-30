@@ -1,30 +1,31 @@
 ---
-title: Securing Hybrid Cloud Automation Across IT & OT with Kestra
+title: A Fortune 500 Industrial Company Gives Each OT Domain Its Own Automation Platform, With Kestra Replacing VMware Aria Automation
 rank: 1
-description: How a Fortune 500 industrial company replaced VMware Aria
-  Automation with Kestra to cut costs and secure OT operations.
-metaTitle: Securing Hybrid Cloud Automation Across IT & OT with Kestra
-metaDescription: How a Fortune 500 industrial company replaced VMware Aria
-  Automation with Kestra to cut costs and secure OT operations
+description: A Fortune 500 industrial company rebuilt its hybrid cloud automation so that no control plane spans two OT domains. Each domain runs its own Kestra, and VMware Aria Automation is retired.
+metaTitle: "Fortune 500 Industrial Company & Kestra: One Automation Platform per OT Domain"
+metaDescription: A Fortune 500 industrial company rebuilt its hybrid cloud automation so that no control plane spans two OT domains. Each domain runs its own Kestra, and VMware Aria Automation is retired.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
 logo: ./logo.svg
 logoDark: ./logo-dark.svg
-tasks:
+tasks: 
   - io.kestra.plugin.ansible.cli.AnsibleCLI
-  - io.kestra.plugin.scripts.python.Commands
+  - io.kestra.plugin.scripts.python.Script
+  - io.kestra.plugin.scripts.powershell.Script
   - io.kestra.plugin.servicenow.Get
+  - io.kestra.plugin.git.SyncFlows
 kpi1: |
-  ##### 4 <abbr title="Operational Technology">OT</abbr> + 1 <abbr title="Information Technology">IT</abbr>
+  4 OT + 1 IT
   isolated automation platforms
-kpi2: |+
-  ##### 30× faster
+  no control plane spans two domains
+kpi2: |
+  30× faster
   time to deliver
-
-kpi3: |+
-  ##### –90%
-  in licensing cost VS Aria Automation
-
+  six days, where it took six months
+kpi3: |
+  –90%
+  licensing cost
+  compared with Aria Automation
 quote: We eliminated the high cost and risk of VMware vRA.  What used to take 6
   months now takes 6 days with Kestra!
 quotePerson: Principal Hosting
@@ -33,93 +34,67 @@ industry: Heavy Industry
 headquarter: Australia
 region: Australia
 companySize: "5,000+"
-solution: Global leader in heavy industry across the globe
+solution: Hybrid cloud automation rebuilt as one isolated platform for each OT domain, replacing VMware Aria Automation
 tagline: Global Fortune 500 heavy industry manufacturer
 companyName: Fortune 500 Company
-useCase: Replacing VMware Aria Automation to deliver isolated per-OT-asset orchestration 30x faster at 90% lower licensing cost for a Fortune 500 industrial manufacturer
+useCase: Server provisioning, decommissioning and alert remediation, with one isolated orchestrator for each OT domain
 useCaseShort: Infrastructure Orchestration
-cta: "What would change if your hybrid cloud automation ran securely across every OT domain—isolated by design, auditable by default?"
+cta: "What would your security team say if no automation control plane spanned two OT domains?"
+intro: A Fortune 500 industrial company rebuilt its hybrid cloud automation so that each OT domain runs its own isolated platform. Kestra replaced VMware Aria Automation, and Ansible, Python and ServiceNow stayed in place.
+deployment: Self-hosted · Kestra Enterprise
 ---
 
-A Fortune 500 industrial company was running critical hybrid cloud automations on a legacy orchestrator that was becoming *too expensive*, *too opaque to develop on*, and, most importantly, *too risky to keep spanning multiple OT domains*.
+## A cyber requirement that one orchestrator could not meet
 
-**Why Kestra:** They needed a modern, self-hosted orchestration layer that could be deployed **per OT asset**,  enforce **least privilege**, keep execution **site-local**, and integrate cleanly with the tools already doing the heavy lifting (Ansible, Python, ServiceNow, Splunk).
+The company's Hybrid Cloud Automation team runs provisioning, decommissioning and remediation workflows across virtualization platforms and IT service management. For years VMware Aria Automation was the orchestration front end.
 
-**The result:** A redesigned Hybrid Cloud Automation Platform that’s **segmented by design**, **auditable by default**, and ready to scale across assets—without the licensing burden and operational fragility of the old approach.
+Two things changed. The licensing cost stopped matching the value. And a cybersecurity realignment of the OT tenancies set a rule the old design could not follow.
 
-## The story
+> "One of these cyber requirements is no control plane shall span any of them, it could be six separate control planes."
 
-This company’s Hybrid Cloud Automation team sits at the center of a lot of operational reality: provisioning, decommissioning, and remediation workflows that touch everything from virtualization platforms to ITSM processes. For years, VMware Aria Automation (vRA/vRO) was the orchestration front-end. It worked, until it didn’t.
+## One Kestra for each OT domain
 
-Two forces hit at once.
+The team turned the rule into its architecture. Each OT domain gets its own self-hosted Kestra, and the IT side gets another.
 
-First: economics. Licensing and total cost started to feel disconnected from the value they were getting.
+![How the company uses Kestra: ServiceNow requests, monitoring alerts and engineers start flows on a separate Kestra instance for each OT domain, which clone servers, run Ansible and update ServiceNow](./architecture.webp)
 
-> “We’re using Aria Automation, that’s a massive cost, the cost doesn’t justify it anymore.”
-> 
+**Isolated by design.** Each instance is deployed for one asset and can run air-gapped. Remote workers keep execution on site, traffic follows the approved OT network zones, access goes through Active Directory with least-privilege roles, and audit events go to Splunk.
 
-Second: cybersecurity and OT tenancy realignment. The organization needed stricter separation across OT domains, with a clear requirement that **one orchestration control plane should not span them all**.
+**The existing tools kept their jobs.** Ansible still does the heavy lifting, API integrations are written in Python, ServiceNow approves the work and Splunk holds the audit trail. Kestra took over the orchestration only.
 
-> “One of these cyber requirements is no control plane shall span any of them, it could be six separate control planes.”
-> 
+> "Ansible output parsing was a massive win, it's deterministic and made our life so much easier."
 
-At that point, “tweaking the current setup” was no longer a plan. They needed a new foundation.
+**Server provisioning.** A flow clones a server from a vCenter template, runs an Ansible playbook that joins it to the domain and installs the agents, then creates the entry in the ServiceNow CMDB. Decommissioning runs the same way once ServiceNow approves it.
 
-## Why Kestra won
+**Alert remediation.** An alert from Splunk or SCOM, such as a server at 100% CPU, starts triage and remediation steps, and the flow updates the incident in ServiceNow.
 
-They wanted something that fit the way they already operated: keep **Ansible** for the heavy lifting, keep building **Python** integrations, keep **ServiceNow** as the workflow gatekeeper, and keep **Splunk** as the source of truth for auditability.
+**Workflows as software.** Flows, their scripts and their tests are synced from Git, so a change is versioned and reviewed before it runs. Engineers start a flow from a form with dynamic dropdowns.
 
-> “We use Ansible for the heavy lifting, and we’re developing a lot more API integrations in Python.”
-> 
+> "Everything come from the UI with dynamic dropdown and then the magic green button and off we go."
 
-The proof of concept made one thing immediately obvious: day-to-day engineering would get easier. Errors were clearer. Execution was more predictable. Workflows felt less like a black box.
+## Aria Automation retired, and a second team moving in
 
-> “[The legacy tool] will give you a very ambiguous message, whereas a native Python runtime shows you exactly.”
-> 
+- **Four OT platforms and one IT platform run in isolation.**
+- **An automation is delivered in six days**, where it took six months.
+- **Licensing costs 90% less** than Aria Automation.
+- **A disruptive automation stays inside its asset boundary**, and a domain can be isolated during a cyber event.
+- **Errors are readable.** A native Python runtime shows the failure, where the old tool gave an ambiguous message.
+- **Aria Automation was retired in the first half of 2026**, after both ran side by side.
 
-And in the practical work of moving automation over, a small but important detail became a big win:
+A second infrastructure team has since started moving its Ansible automations onto Kestra. Its first automations run in production, each one a Kestra flow that wraps an existing playbook, and the team plans to finish the move by mid-2027.
 
-> “Ansible output parsing was a massive win, it's deterministic and made our life so much easier.”
-> 
+The approach the first team followed, from inventorying the estate to retiring vRA, is written up in our [vRA to Kestra migration guide](/resources/migration/vra).
 
-Kestra aligned with the requirements that mattered most: self-hosted, air-gapped deployments, per-asset isolation, remote workers in OT domains, AD-backed authentication, least-privilege RBAC, and centralized logging to the enterprise SIEM.
+## Kestra in the stack
 
-## Before Kestra / After Kestra
-
-**Before:** Automation was effective, but the orchestration layer was increasingly costly and harder to evolve. OT requirements were pushing the platform away from shared constructs, and debugging workflow failures could be slow and frustrating.
-
-**After:** The orchestration model became a platform pattern: **deploy per asset**, keep execution local with **remote workers**, restrict ingress/egress through approved OT network zoning, and treat workflows like real software—versioned, reviewable, and observable.
-
-It changed the operating posture: instead of hoping the orchestrator could be “contained,” containment became the default architecture.
-
-## What they run on the platform
-
-A typical flow might look like: provision a server from a vCenter template, wait for completion, run Ansible to configure it and join domains, install required agents, then update the ServiceNow CMDB and notify stakeholders.
-
-> “Clone it from the template then we run a playbook and join it to the domain, install all the agents and then create the entry in ServiceNow.”
-> 
-
-They also automate the other half of the lifecycle—decommissioning—driven by ServiceNow approvals, and they wire monitoring signals into action: alerts from Splunk/SCOM can trigger triage and remediation steps, with the incident updated automatically.
-
-> “A server might throw up a 100% CPU alert, we pick that alert up and then we have an automation workflok that update the incident in ServiceNow.”
-> 
-
-## The outcome: security posture and operability improve together
-
-It is a controlled redesign with clear operational benefits:
-
-- **OT security posture improved** because the platform is segmented by default and easier to isolate during a cyber event.
-- **Operational risk dropped** because automation that can be disruptive is contained inside the asset boundary.
-- **Engineering velocity improved** because workflows are clearer to develop, easier to debug, and more deterministic—especially when orchestrating Ansible and Python.
-- **Governance got simpler** because audit trails and execution events land in Splunk and access is built around least privilege.
-
-Or as one engineer described the experience:
-
-> “Everything come from the UI with dynamic dropdown and then the magic green button and off we go.”
-> 
-
-## Where they are now
-
-The rollout ran in phases, with the legacy orchestrator and Kestra running side by side while workflows moved and management interfaces were realigned to their target OT tenancies. The migration was completed in April 2026, roughly twelve months after the proof of concept began. Kestra is now **the control plane pattern for hybrid cloud automations** that must operate safely across multiple OT environments.
-
-The approach they followed, from inventorying the estate to retiring vRA, is written up in our [vRA to Kestra migration guide](/resources/migration/vra).
+<div class="stack-row">
+<span class="stack-pill">Kestra Enterprise</span>
+<span class="stack-pill">Remote workers</span>
+<span class="stack-pill">Ansible</span>
+<span class="stack-pill">Python</span>
+<span class="stack-pill">PowerShell</span>
+<span class="stack-pill">ServiceNow</span>
+<span class="stack-pill">Splunk</span>
+<span class="stack-pill">vCenter</span>
+<span class="stack-pill">Git</span>
+</div>

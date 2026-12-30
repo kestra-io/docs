@@ -46,6 +46,7 @@ interface Story {
     logo?: string
     logoDark?: string
     logoIcon?: string
+    logoScale?: number
     kpi1: string
     kpi2: string
     kpi3: string

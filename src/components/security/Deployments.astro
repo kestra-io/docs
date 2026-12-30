@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import SectionTitle from "./SectionTitle.astro"
 import { DEPLOYMENTS } from "./securityData"
 ---
@@ -42,7 +43,8 @@ import { DEPLOYMENTS } from "./securityData"
                             ))}
                         </dl>
                         <a href={deployment.link.href} class="card-link">
-                            {deployment.link.text} →
+                            <span>{deployment.link.text}</span>
+                            <Icon name="mdi:arrow-right" />
                         </a>
                     </article>
                 ))
@@ -58,6 +60,8 @@ import { DEPLOYMENTS } from "./securityData"
 </section>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .deployments {
         position: relative;
         isolation: isolate;
@@ -153,17 +157,12 @@ import { DEPLOYMENTS } from "./securityData"
     }
 
     .card-link {
+        @include arrow-link(":global(svg)");
+        align-self: flex-start;
         margin-top: auto;
         padding-top: 0.5rem;
-        color: var(--ks-content-link);
         font-size: $font-size-sm;
-        font-weight: 600;
         line-height: 20px;
-        text-decoration: none;
-
-        &:hover {
-            text-decoration: underline;
-        }
     }
 
     .note {

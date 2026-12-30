@@ -34,7 +34,8 @@ const { items, title = "Frequently asked questions", trust = true } = Astro.prop
                         is available on request.
                     </p>
                     <a href="/security">
-                        Security overview <Icon name="mdi:arrow-right" />
+                        <span>Security overview</span>
+                        <Icon name="mdi:arrow-right" />
                     </a>
                 </div>
                 )}
@@ -47,6 +48,8 @@ const { items, title = "Frequently asked questions", trust = true } = Astro.prop
 </section>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .ee-faq {
         position: relative;
         background: var(--ks-background-body);
@@ -116,17 +119,8 @@ const { items, title = "Frequently asked questions", trust = true } = Astro.prop
         }
 
         a {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
+            @include arrow-link(":global(svg)");
             font-size: $font-size-sm;
-            font-weight: 600;
-            color: var(--ks-content-link);
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
-            }
         }
     }
 

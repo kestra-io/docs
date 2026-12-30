@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import BlogCard from "~/components/blogs/BlogCard.vue"
 import LatestVideos from "~/components/blogs/LatestVideos.vue"
 import BlogGrid from "~/components/blogs/BlogGrid.vue"
@@ -25,7 +26,8 @@ const { blogs, externalNews, videos, category } = Astro.props
                 <div class="band-head">
                     <h2>Latest Community News</h2>
                     <a href="/blogs/community" class="more">
-                        More Community News <span class="arrow">→</span>
+                        <span>More Community News</span>
+                        <Icon name="mdi:arrow-right" />
                     </a>
                 </div>
                 <ul class="cells plain">
@@ -80,18 +82,9 @@ const { blogs, externalNews, videos, category } = Astro.props
             color: var(--ks-content-primary);
         }
 
-        :global(.more) {
-            @include text-link;
+        .more {
+            @include arrow-link(":global(svg)");
             font-size: $font-size-sm;
-        }
-
-        :global(.more .arrow) {
-            display: inline-block;
-            transition: transform 0.2s ease;
-        }
-
-        :global(.more:hover .arrow) {
-            transform: translateX(0.25em);
         }
 
         :global(.cells) {

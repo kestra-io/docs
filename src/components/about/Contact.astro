@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import PixelEdges from "./PixelEdges.astro"
 const CHANNELS = [
     {
@@ -36,7 +37,8 @@ const CHANNELS = [
                         <p>{c.text}</p>
                         {c.links.map((l) => (
                             <a href={l.href}>
-                                {l.label} <span class="arrow">→</span>
+                                <span>{l.label}</span>
+                                <Icon name="mdi:arrow-right" />
                             </a>
                         ))}
                     </li>
@@ -134,7 +136,7 @@ const CHANNELS = [
     }
 
     a {
-        @include text-link;
+        @include arrow-link(":global(svg)");
         font-size: $font-size-sm;
     }
 </style>

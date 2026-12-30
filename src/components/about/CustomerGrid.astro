@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import jpmorgan from "~/assets/teams/jpmorgan.svg?raw"
 import bloomberg from "~/assets/landing/infrastructure/companies/bloomberg.svg?raw"
 import amdocs from "~/assets/landing/infrastructure/companies/amdocs.svg?raw"
@@ -104,7 +105,8 @@ const { columns = 4, flush = false } = Astro.props
     })}
     <li class="more">
         <a href="/stories">
-            See all success stories <span class="arrow">→</span>
+            <span>See all success stories</span>
+            <Icon name="mdi:arrow-right" />
         </a>
     </li>
 </ul>
@@ -195,7 +197,7 @@ const { columns = 4, flush = false } = Astro.props
         }
 
         .more a {
-            @include text-link;
+            @include arrow-link(":global(svg)");
         }
 
         .story {
