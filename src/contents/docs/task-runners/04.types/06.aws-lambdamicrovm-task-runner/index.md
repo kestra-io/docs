@@ -341,8 +341,6 @@ kotlp reports the command's resource usage as `process.*` task metrics, sampled 
 
 The three sum metrics (`process.cpu.time`, `process.disk.io`, `process.network.io`) are cumulative and reflect totals for the entire run. The gauge metrics reflect the last sample taken before the command exits, not a peak.
 
-kotlp also runs an embedded OTLP receiver, so traces the command exports are captured as task traces.
-
 ```yaml
 id: lambda_microvm_with_monitoring
 namespace: company.team
