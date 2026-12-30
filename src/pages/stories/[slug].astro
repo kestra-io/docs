@@ -18,7 +18,13 @@ import {
     layoutDigest,
 } from "~/utils/incrementalCacheKey"
 import { buildTaskUrls } from "~/utils/plugins/taskUrls"
-import { relatedEntries, toSlug, toStory, toStoryCard } from "~/utils/stories"
+import {
+    parseKpi,
+    relatedEntries,
+    toSlug,
+    toStory,
+    toStoryCard,
+} from "~/utils/stories"
 
 interface Props {
     entry: CollectionEntry<"customerStories">
@@ -66,17 +72,7 @@ const ctaCopy =
     "Open source, self-hosted or cloud. Start with a blueprint and be in production today."
 
 const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
-    .map((raw) => {
-        const lines = (raw ?? "")
-            .trim()
-            .split("\n")
-            .map((l) => l.trim())
-            .filter(Boolean)
-        const value = lines[0]?.replace(/^#{1,6}\s*/, "") ?? ""
-        return value
-            ? { value, label: lines[1] ?? "", context: lines[2] }
-            : null
-    })
+    .map(parseKpi)
     .filter((kpi) => kpi !== null)
 
 const socialImage = await getImage({
