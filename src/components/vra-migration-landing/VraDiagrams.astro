@@ -1,0 +1,195 @@
+---
+import TabGroup from "~/components/common/TabGroup.astro"
+import TabPanel from "~/components/common/TabPanel.astro"
+import AwxTitle from "~/components/awx-migration-guide/AwxTitle.astro"
+import AwxShot from "~/components/awx-migration-guide/AwxShot.astro"
+import { DIAGRAMS } from "./guide"
+import today from "~/contents/resources/vra-migration-guide/figure-1.webp"
+import underItsm from "~/contents/resources/vra-migration-guide/figure-2.webp"
+import frontDoor from "~/contents/resources/vra-migration-guide/figure-3.webp"
+
+// In DIAGRAMS.targets order.
+const TARGETS = [underItsm, frontDoor]
+// The stage's width on desktop, full width below it.
+const DISPLAY = 1200
+const SIZES = "(max-width: 1199px) 100vw, 1200px"
+---
+
+<section class="vra-diagrams" aria-labelledby={DIAGRAMS.headingId}>
+    <div class="container-xl">
+        <div class="rails">
+            <header class="head">
+                <h2 id={DIAGRAMS.headingId}>
+                    <AwxTitle text={DIAGRAMS.title} soft={DIAGRAMS.soft} />
+                </h2>
+                <p>{DIAGRAMS.lead}</p>
+            </header>
+            <div class="stage">
+                <figure class="diagram">
+                    <p class="label">{DIAGRAMS.today.label}</p>
+                    <div class="scroller">
+                        <AwxShot src={today} alt={DIAGRAMS.today.alt} display={DISPLAY} sizes={SIZES} />
+                    </div>
+                    <figcaption>{DIAGRAMS.today.caption}</figcaption>
+                    <p class="hint">{DIAGRAMS.scrollHint}</p>
+                </figure>
+                <div class="diagram glow">
+                    <p class="label">{DIAGRAMS.tabsLabel}</p>
+                    <TabGroup
+                        id="vra-targets"
+                        label={DIAGRAMS.tabsLabel}
+                        variant="switch"
+                        flush
+                        tabs={DIAGRAMS.targets.map((target) => ({ label: target.label }))}
+                    >
+                        {DIAGRAMS.targets.map((target, i) => (
+                            <TabPanel group="vra-targets" index={i + 1}>
+                                <figure>
+                                    <div class="scroller">
+                                        <AwxShot
+                                            src={TARGETS[i]}
+                                            alt={target.alt}
+                                            display={DISPLAY}
+                                            sizes={SIZES}
+                                        />
+                                    </div>
+                                    <figcaption>{target.caption}</figcaption>
+                                    <p class="hint">{DIAGRAMS.scrollHint}</p>
+                                </figure>
+                            </TabPanel>
+                        ))}
+                    </TabGroup>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    import zoom from "medium-zoom/dist/pure"
+
+    // The site's zoom script only wires docs pages, so attach it here.
+    function wire() {
+        const images = document.querySelectorAll<HTMLImageElement>(
+            "img[data-awx-zoom]:not(.medium-zoom-image)",
+        )
+        if (images.length) zoom(images, { background: "#0A0B0D" })
+    }
+
+    wire()
+    document.addEventListener("astro:page-load", wire)
+</script>
+
+<style lang="scss">
+    @use "/src/components/migration/migration" as *;
+
+    .vra-diagrams {
+        @include band;
+    }
+
+    .rails {
+        @include rails;
+    }
+
+    .head {
+        @include head;
+    }
+
+    .stage {
+        display: grid;
+        justify-content: center;
+        grid-template-columns: minmax(0, min(100%, 75rem));
+        gap: 2.5rem;
+        padding: 0 var(--inset) 3.5rem;
+
+        @include media-breakpoint-down(md) {
+            padding-bottom: 2.5rem;
+        }
+    }
+
+    .diagram {
+        display: grid;
+        gap: 0.75rem;
+        min-width: 0;
+        margin: 0;
+
+        figure {
+            display: grid;
+            gap: 0.75rem;
+            margin: 0;
+        }
+
+        .label {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--ks-content-primary);
+        }
+
+        .scroller {
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 10px;
+            // The figures are drawn on white.
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            cursor: zoom-in;
+        }
+
+        figcaption {
+            max-width: 54rem;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+            color: var(--ks-content-secondary);
+        }
+
+        .hint {
+            display: none;
+            margin: 0;
+            font-size: 0.8125rem;
+            color: var(--ks-content-tertiary);
+        }
+
+        // Too small to read at phone width, so it keeps a readable size
+        // and scrolls sideways.
+        @include media-breakpoint-down(md) {
+            .scroller {
+                overflow-x: auto;
+            }
+
+            img {
+                width: 900px;
+                max-width: none;
+            }
+
+            .hint {
+                display: block;
+            }
+        }
+
+        // With Kestra: the violet edge of the AWX page's second diagram.
+        &.glow .scroller {
+            --violet: var(--tokens-border-border-active, #8405ff);
+
+            border-color: color-mix(in srgb, var(--violet) 45%, var(--ks-border-primary));
+            box-shadow: 0 0 0 1px color-mix(in srgb, var(--violet) 12%, transparent);
+        }
+
+        :global(.ks-tabs > .tablist) {
+            justify-self: start;
+            margin-bottom: 0.75rem;
+        }
+
+        :global(.ks-tab-panel) {
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+        }
+    }
+</style>

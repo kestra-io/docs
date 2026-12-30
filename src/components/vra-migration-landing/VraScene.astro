@@ -1,0 +1,416 @@
+---
+import AwxCode from "~/components/awx-migration-guide/AwxCode.astro"
+import { HOW, KESTRA_FLOW, lineOf, rich } from "./guide"
+
+const ks = (needle: string) => lineOf(KESTRA_FLOW, needle)
+
+// The lines of the flow each callout points at, in HOW.callouts order.
+const RANGES: [number, number][][] = [
+    [[ks("id: vmware-provision-configure-register"), ks("new host in ServiceNow CMDB")]],
+    [[ks("inputs:"), ks("tasks:") - 2]],
+    [[ks("- id: clone_vm"), ks("powerOn: true")]],
+    [
+        [ks("- id: ansible_configure"), ks("inputs.environment }}\"")],
+        [ks("- id: servicenow_register"), ks("short_description:")],
+    ],
+    [
+        [ks("secret('VMWARE_VCENTER_USERNAME')"), ks("secret('VMWARE_VCENTER_PASSWORD')")],
+        [ks("secret('ANSIBLE_PLAYBOOK')"), ks("secret('ANSIBLE_PLAYBOOK')")],
+        [ks("secret('SERVICENOW_DOMAIN')"), ks("secret('SERVICENOW_CLIENT_SECRET')")],
+        [ks("secret('SLACK_WEBHOOK')"), ks("secret('SLACK_WEBHOOK')")],
+    ],
+    [[ks("retry:"), ks("maxAttempts: 3")]],
+]
+const CALLOUTS = HOW.callouts.map((label, i) => {
+    const [from, to] = label.split(" → ")
+    return { from, to, lines: RANGES[i].map(([a, b]) => `${a}-${b}`).join(",") }
+})
+
+// Collapsed view keeps the first line of every callout in sight.
+const KESTRA_SHOW: [number, number][] = [
+    [1, ks("- id: source_vm_name") - 1],
+    [ks("tasks:"), ks("targetVmName:")],
+    [ks("- id: ansible_configure"), ks("type: io.kestra.plugin.ansible.cli.AnsibleCLI")],
+    [ks("retry:"), ks("type: io.kestra.plugin.servicenow.Post")],
+]
+---
+
+<div class="scene-grid translate" data-vra-scene>
+    <div class="controller">
+        <div class="demo-copy">
+            <p class="side-title">{HOW.demoTitle}</p>
+            <p class="demo-text">{HOW.demoText}</p>
+            <p class="parts-title">{HOW.partsTitle}</p>
+            <ol class="screen-list">
+                {HOW.parts.map((part) => <li>{part}</li>)}
+            </ol>
+        </div>
+        <div class="video">
+            <iframe
+                src={`https://www.youtube.com/embed/${HOW.demo.id}`}
+                title={HOW.demo.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+            ></iframe>
+        </div>
+    </div>
+    <div class="middle">
+        <div class="flow-head">
+            <p class="side-title">{HOW.kestraTitle}</p>
+            <p class="hint">{HOW.calloutHint}</p>
+        </div>
+        <ol class="pairs" aria-label="What each part of the catalog item becomes">
+            {CALLOUTS.map((pair, i) => (
+                <li>
+                    <button
+                        type="button"
+                        aria-pressed={i === 0 ? "true" : "false"}
+                        data-lines={pair.lines}
+                    >
+                        <span class="name">{pair.from}</span>
+                        <code class="key">{pair.to}</code>
+                    </button>
+                </li>
+            ))}
+        </ol>
+    </div>
+    <div class="side">
+        <AwxCode title={HOW.flowFile} code={KESTRA_FLOW} show={KESTRA_SHOW} fit />
+        <p class="plugin-note" set:html={rich(HOW.note)} />
+    </div>
+</div>
+
+<script>
+    function wire() {
+        for (const scene of document.querySelectorAll<HTMLElement>(
+            "[data-vra-scene]:not([data-wired])",
+        )) {
+            scene.dataset.wired = ""
+            const code = scene.querySelector<HTMLElement>("[data-awx-code]")
+            const pre = code?.querySelector("pre")
+            if (!code || !pre) continue
+            const buttons = [...scene.querySelectorAll<HTMLButtonElement>("[data-lines]")]
+            const calm = matchMedia("(prefers-reduced-motion: reduce)")
+
+            const linesOf = (button: HTMLButtonElement) =>
+                button.dataset.lines!.split(",").flatMap((range) => {
+                    const [from, to] = range.split("-").map(Number)
+                    const lines: HTMLElement[] = []
+                    for (let n = from; n <= to; n++) {
+                        const line = pre.querySelector<HTMLElement>(`[data-line="${n}"]`)
+                        if (line) lines.push(line)
+                    }
+                    return lines
+                })
+
+            // The first row starts selected, to show the rows can be clicked.
+            const first = buttons.find((button) => button.getAttribute("aria-pressed") === "true")
+            if (first) for (const line of linesOf(first)) line.classList.add("hl")
+
+            for (const button of buttons)
+                button.addEventListener("click", (event) => {
+                    if (event.detail > 0) button.blur()
+                    const on = button.getAttribute("aria-pressed") !== "true"
+                    for (const other of buttons)
+                        other.setAttribute("aria-pressed", String(on && other === button))
+                    for (const line of pre.querySelectorAll(".hl")) line.classList.remove("hl")
+                    if (!on) return
+
+                    const lines = linesOf(button)
+                    for (const line of lines) line.classList.add("hl")
+                    // Unfold the file when the lines sit in a folded part.
+                    if (
+                        code.dataset.open === "false" &&
+                        lines.some((line) => line.classList.contains("hidden"))
+                    )
+                        code.querySelector<HTMLButtonElement>(".toggle")?.click()
+
+                    const first = lines[0]
+                    if (!first) return
+                    const behavior = calm.matches ? "auto" : "smooth"
+                    const top =
+                        first.getBoundingClientRect().top -
+                        pre.getBoundingClientRect().top +
+                        pre.scrollTop
+                    pre.scrollTo({ top: Math.max(top - 32, 0), behavior })
+                    // On small screens the file sits below the callouts.
+                    const box = code.getBoundingClientRect()
+                    if (box.top < 0 || box.top > innerHeight * 0.6)
+                        code.scrollIntoView({ block: "start", behavior })
+                })
+        }
+    }
+
+    wire()
+    document.addEventListener("astro:page-load", wire)
+</script>
+
+<style lang="scss">
+    @use "/src/components/enterprise/mocks/tokens" as *;
+
+    .scene-grid {
+        @include tokens;
+
+        display: grid;
+        gap: 1rem;
+        width: 100%;
+        color: var(--text);
+        font-size: 0.75rem;
+    }
+
+    .translate {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        align-items: start;
+        gap: 0.625rem 3rem;
+        padding: 2rem;
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 12px;
+        background: var(--ks-background-body);
+        box-shadow: 0 12px 32px -24px rgba(43, 43, 51, 0.35);
+
+        @include media-breakpoint-down(md) {
+            padding: 1.25rem;
+        }
+
+        // Row 1: the demo, full width. Row 2: the callouts next to the file.
+        .controller {
+            grid-column: 1 / -1;
+            display: grid;
+            gap: 1.5rem;
+            margin: -2rem -2rem 1.5rem;
+            padding: 2rem;
+            border-bottom: 1px solid var(--ks-border-primary);
+            border-radius: 12px 12px 0 0;
+            background: var(--ks-background-secondary);
+
+            @include media-breakpoint-down(md) {
+                margin: -1.25rem -1.25rem 1.25rem;
+                padding: 1.25rem;
+            }
+
+            @include media-breakpoint-up(lg) {
+                grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+                column-gap: 3rem;
+                align-items: start;
+            }
+        }
+
+        .demo-text {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--ks-content-secondary);
+        }
+
+        .parts-title {
+            margin: 1.5rem 0 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+
+        .screen-list {
+            display: grid;
+            gap: 0.625rem;
+            margin: 0.875rem 0 0;
+            padding: 0;
+            list-style: none;
+            counter-reset: screen;
+
+            li {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                font-size: 1rem;
+                color: var(--ks-content-secondary);
+                counter-increment: screen;
+
+                &::before {
+                    content: counter(screen);
+                    display: grid;
+                    flex: none;
+                    place-items: center;
+                    width: 1.5rem;
+                    height: 1.5rem;
+                    border: 1px solid var(--ks-border-primary);
+                    border-radius: 50%;
+                    background: var(--ks-background-body);
+                    font-size: 0.75rem;
+                    font-weight: 600;
+                    color: var(--ks-content-tertiary);
+                }
+            }
+        }
+
+        .video {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #0a0b0d;
+            overflow: hidden;
+
+            iframe {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                border: 0;
+            }
+        }
+
+        .flow-head {
+            display: grid;
+            gap: 0.125rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .side {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        .side-title {
+            flex: none;
+            margin: 0 0 0.25rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--ks-content-primary);
+        }
+
+        :global(.awx-code.fit[data-open="true"] pre) {
+            max-height: 38rem;
+        }
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+
+            :global(.awx-code.fit[data-open="true"] pre) {
+                max-height: 32rem;
+            }
+        }
+    }
+
+    .middle {
+        min-width: 0;
+    }
+
+    .plugin-note {
+        margin: 0.5rem 0 0;
+        font-size: 0.75rem;
+        color: var(--muted);
+
+        :global(a) {
+            color: var(--ks-content-link);
+        }
+    }
+
+    .hint {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.45;
+        color: var(--muted);
+    }
+
+    .pairs {
+        display: flex;
+        flex-direction: column;
+        margin: 0 -1rem;
+        padding: 0;
+        border-bottom: 1px solid var(--ks-border-primary);
+        list-style: none;
+
+        button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 0;
+            border-top: 1px solid var(--ks-border-primary);
+            background: none;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.25s ease;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 3px;
+                background: var(--ks-content-link);
+                transform: scaleY(0);
+                transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            &[aria-pressed="true"] {
+                background: color-mix(in srgb, var(--ks-content-link) 6%, var(--ks-background-body));
+
+                &::before {
+                    transform: none;
+                }
+
+                .name {
+                    color: var(--ks-content-primary);
+                }
+
+                .key {
+                    background: var(--ks-content-link);
+                    color: var(--ks-background-body);
+                }
+            }
+
+            &:hover .name {
+                color: var(--ks-content-primary);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--ks-border-active);
+                outline-offset: -2px;
+            }
+
+            @include media-breakpoint-down(md) {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.375rem;
+
+                .key {
+                    max-width: none;
+                    text-align: left;
+                }
+            }
+        }
+
+        .name {
+            font-size: 1.0625rem;
+            font-weight: 600;
+            color: var(--ks-content-tertiary);
+            transition: color 0.25s ease;
+        }
+
+        .key {
+            flex: none;
+            max-width: 55%;
+            padding: 0 0.3125rem;
+            border-radius: var(--ks-border-radius);
+            background-color: var(--ks-background-function);
+            font-family: $font-family-monospace;
+            font-size: 0.8125rem;
+            color: var(--ks-content-secondary);
+            text-align: right;
+            transition:
+                background-color 0.25s ease,
+                color 0.25s ease;
+        }
+    }
+</style>
