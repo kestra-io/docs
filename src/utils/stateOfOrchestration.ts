@@ -14,31 +14,45 @@ export const REPORT_DESCRIPTION =
 export const FINDINGS = [
     {
         title: "AI agents need orchestration",
-        text: "Agents act on real systems, so they need approvals, budgets, retries that cannot double-book, and an audit record. Every large application suite launched a studio for agents, and every cloud provider launched a runtime for them.",
+        text: "Agents act on real systems, so they need approvals, budgets, retries that cannot double-book, and an audit record.",
+        href: `${REPORT_PATH}/2026-in-review#why-orchestration-became-a-topic-for-boards-and-cios`,
+        source: "Chapter 2: Why orchestration became a topic for boards",
     },
     {
         title: "Most enterprises run several orchestration layers side by side",
-        text: "Orchestration platforms grow out of their home domain, and clouds, data platforms and suites add orchestration of their own. Unified orchestration across data, infrastructure, applications and business processes is a target picture that some vendors pursue and many enterprises approach in steps.",
+        text: "Orchestration platforms grow out of their home domain, and clouds, data platforms and suites add orchestration of their own.",
+        href: `${REPORT_PATH}/trends#trend-1-platforms-grow-beyond-their-home-domain`,
+        source: "Chapter 4: Trend 1",
     },
     {
         title: "Durable execution is a concept that every layer adopts",
-        text: "Code that persists each completed step and resumes after a crash used to be associated mainly with one vendor. Since December 2025, AWS has shipped it as a feature of Lambda, UiPath runs its Maestro process engine on it, and in 2026 Apache Airflow added it for agent steps.",
+        text: "Code that persists each completed step and resumes after a crash used to be associated mainly with one vendor.",
+        href: `${REPORT_PATH}/trends#trend-3-durable-execution-spreads-to-every-layer`,
+        source: "Chapter 4: Trend 3",
     },
     {
         title: "Investors funded orchestration vendors at a new scale",
-        text: "Temporal raised 850 million dollars in two rounds and reached a valuation of 12.55 billion dollars. Prefect agreed to acquire Dagster, SAP invested in n8n, and Camunda opened a funded campaign to win customers from Pega. Kestra, Orkes and Restate closed Series A and B rounds one level below, for platforms that already run in enterprise production.",
+        text: "Temporal raised 850 million dollars in two rounds and reached a valuation of 12.55 billion dollars.",
+        href: `${REPORT_PATH}/2026-in-review#funding-and-ownership`,
+        source: "Chapter 2: Funding and ownership",
     },
     {
         title: "Large installed bases are up for decision",
-        text: "Broadcom’s licensing changes force enterprises to decide where their VMware provisioning workflows run next. AWX, the open source upstream of the automation controller in Red Hat’s Ansible Automation Platform, has not published a release since July 2024, although development in the repository continues. Camunda 7’s community edition has been at end of life since October 2025, and the move to Camunda 8 is a migration to a new architecture.",
+        text: "Broadcom’s licensing changes force enterprises to decide where their VMware provisioning workflows run next.",
+        href: `${REPORT_PATH}/2026-in-review#installed-bases-up-for-decision`,
+        source: "Chapter 2: Installed bases up for decision",
     },
     {
         title: "Sovereignty and licenses became procurement criteria",
         text: "Many tenders now require self-hosted or air-gapped deployment, and regulators in Europe and the United States ask for exit plans and audit records.",
+        href: `${REPORT_PATH}/trends#trend-5-sovereignty-and-open-source-as-procurement-criteria`,
+        source: "Chapter 4: Trend 5",
     },
     {
-        title: "No analyst category covers the whole market",
-        text: "Each category covers one slice, so this report maps the market as a core of platforms with bands of tools around it and reads the core through four domains of work.",
+        title: "The market crosses analyst categories",
+        text: "Each category covers one slice, so this report maps the market as a core of platforms with bands of tools around it.",
+        href: `${REPORT_PATH}/notes-and-references#how-this-report-complements-analyst-research`,
+        source: "How this report complements analyst research",
     },
 ]
 

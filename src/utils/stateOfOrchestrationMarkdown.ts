@@ -284,10 +284,10 @@ export function reportMarkdown(pages: ReportPage[]) {
         "",
         "## The main findings",
         "",
-        ...FINDINGS.flatMap(({ title, text }, index) => [
+        ...FINDINGS.flatMap(({ title, text, href, source }, index) => [
             `### Finding ${index + 1}: ${title}`,
             "",
-            text,
+            `${text} [${source}](${SITE}${href})`,
             "",
         ]),
         "## Chapters",
