@@ -816,9 +816,7 @@ kestra:
 | `max-output-size` | `10485760` (10 MiB) | Maximum number of characters in the rendered result of one expression. Set it to `0` or less to disable the check. |
 | `max-render-depth` | `16` | Maximum nesting depth of `render()` calls. |
 | `max-computed-size` | `104857600` | Maximum number of characters and collection elements that one render computes in total. This counts the intermediate values that operators, filters, functions, macros, and `set` tags compute, not only the result, and nested `render()` calls share the same budget. Set it to `0` or less to disable the check. |
-| `max-computed-size-action` | `FAIL` | What happens when a render goes over `max-computed-size`. `FAIL` fails the render. `WARN` lets the render finish, then logs a warning with the flow, tenant, execution, and total size, but not the expression. `NONE` disables the check. |
-
-<!-- TODO(runtime test): max-computed-size and max-computed-size-action verified against kestra releases/v2.0.x source (VariableConfiguration, RenderBudget, RenderLimitAction; backport 738558dd19), not in v2.0.17. Live-test FAIL and WARN on the next 2.0 patch image. -->
+| `max-computed-size-action` | `FAIL` | What happens when a render goes over `max-computed-size`. `FAIL` fails the render. `WARN` lets the render finish, then writes a warning to the server log with the flow, tenant, execution, and total size, but not the expression. `NONE` disables the check. |
 
 ## Optional runtime features
 
