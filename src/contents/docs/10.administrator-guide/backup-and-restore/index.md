@@ -8,7 +8,7 @@ description: Learn how to perform full or metadata-only backups and restores of 
 
 Back up and restore your Kestra instance.
 
-Kestra provides a built-in metadata backup feature in Enterprise Edition. For full disaster recovery, you can also back up the underlying database and internal storage directly using backend tools.
+Kestra provides a built-in metadata backup feature in Enterprise Edition. For full disaster recovery, you can also back up the underlying database and internal storage directly using backend tools. To keep a standby site ready to take over, see [Disaster recovery](../disaster-recovery/index.md).
 
 Backup and restore are CLI-only operations — there is no REST API, no UI, and no built-in scheduler. Wire the CLI commands into your own cron, CI/CD, or disaster-recovery tooling.
 
