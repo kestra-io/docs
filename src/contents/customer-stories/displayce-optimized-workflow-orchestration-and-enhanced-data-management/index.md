@@ -42,7 +42,7 @@ useCase: Orchestrating dbt, ClickHouse, PostgreSQL and S3 pipelines for a digita
 useCaseShort: Data Orchestration
 cta: "What would your data team build if every pipeline ran and reported in one place?"
 intro: Displayce buys digital out-of-home campaigns on more than 1 million screens worldwide. Its data team moved its pipelines off command-line scripts and legacy schedulers, and runs the whole data stack from Kestra.
-deployment: Self-hosted · Kestra Open Source
+deployment: Self-hosted
 ---
 
 ## Ad data for more than a million screens, ingested from the command line
@@ -79,7 +79,7 @@ The data team gave each part of its stack a single role and put Kestra between t
 ## Kestra in the Displayce stack
 
 <div class="stack-row">
-<span class="stack-pill">Kestra Open Source</span>
+<span class="stack-pill">Kestra</span>
 <span class="stack-pill">Amazon S3</span>
 <span class="stack-pill">Amazon Athena</span>
 <span class="stack-pill">ClickHouse</span>

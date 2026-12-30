@@ -40,7 +40,7 @@ useCase: Integration environments provisioned, installed and tested on request, 
 useCaseShort: IT Automation
 cta: "What would your developers do with the days they spend assembling environments by hand?"
 intro: Amdocs' Foundation delivery team built an internal service that hands developers and testers a full integration environment, already installed and tested. Kestra runs every step behind the team's own portal.
-deployment: Self-hosted on AWS · Kestra Open Source
+deployment: Self-hosted on AWS
 ---
 
 ## An environment used to take days to assemble
@@ -83,7 +83,7 @@ Build, deploy and install pipelines are the next processes the team plans to run
 ## Kestra in the Amdocs stack
 
 <div class="stack-row">
-<span class="stack-pill">Kestra Open Source</span>
+<span class="stack-pill">Kestra</span>
 <span class="stack-pill">AWS</span>
 <span class="stack-pill">Kestra API</span>
 <span class="stack-pill">Virtual machines</span>

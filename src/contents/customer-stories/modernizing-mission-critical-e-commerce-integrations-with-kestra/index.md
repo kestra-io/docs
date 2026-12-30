@@ -37,7 +37,7 @@ tagline: Brazil's leading premium wine e-commerce and retail group
 companyName: Víssimo Group
 useCase: E-commerce order, ERP and BI flows with failure policy declared in YAML, replacing an iPaaS and AWS Lambdas
 useCaseShort: E-commerce Orchestration
-deployment: Self-hosted · Kestra Open Source
+deployment: Self-hosted
 intro: "Víssimo Group runs two wine brands in Brazil, Evino and Grand Cru. Its engineering team moved commerce integrations and BI pipelines onto Kestra and wrote the failure policy of every flow in YAML: retries, timeouts, concurrency limits and a business key for replay."
 cta: "What would change if the failure policy of every order flow was written where your whole team can read it?"
 ---
@@ -89,7 +89,7 @@ Rafael Bartalotti now leads Víssimo's work on AI and plans to use the same patt
 ## Kestra in the Víssimo stack
 
 <div class="stack-row">
-<span class="stack-pill">Kestra Open Source</span>
+<span class="stack-pill">Kestra</span>
 <span class="stack-pill">Kubernetes</span>
 <span class="stack-pill">AWS</span>
 <span class="stack-pill">PostgreSQL</span>
