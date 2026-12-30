@@ -26,7 +26,8 @@
                             <h2 class="name">Kestra vs. {{ entry.competitorName }}</h2>
                             <p class="desc">{{ entry.shortDescription }}</p>
                             <span class="read">
-                                Read comparison <span class="arrow">→</span>
+                                <span>Read comparison</span>
+                                <ArrowRight />
                             </span>
                         </a>
                     </li>
@@ -40,6 +41,7 @@
 <script setup lang="ts">
     import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue"
     import Tabs from "~/components/common/Tabs.vue"
+    import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
     import { ALL_TOOLS, vsTabs, type VsCategory } from "./categories"
 
     const props = defineProps<{
@@ -189,7 +191,10 @@
             padding-block: 2rem;
         }
 
-        @include arrow-nudge;
+        &:hover .read,
+        &:focus-visible .read {
+            @include arrow-link-active(".material-design-icon");
+        }
     }
 
     .pictos {
@@ -263,21 +268,11 @@
     }
 
     .read {
+        @include arrow-link(".material-design-icon");
         align-self: flex-start;
         margin-top: auto;
         padding-top: 1rem;
         font-size: 0.9375rem;
-        font-weight: 600;
-        color: var(--ks-content-primary);
-        text-decoration: underline;
-        text-decoration-color: transparent;
-        text-underline-offset: 0.25em;
-        transition: text-decoration-color 0.2s ease;
-
-        .vs-card:hover &,
-        .vs-card:focus-visible & {
-            text-decoration-color: var(--ks-content-link);
-        }
     }
 
     .empty {

@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 interface Edition {
     id: "core" | "cloud" | "enterprise"
     title: string
@@ -80,7 +81,8 @@ const {
                     }
                 </div>
                 <a href={compare.href} class="compare">
-                    {compare.label} <span aria-hidden="true">→</span>
+                    <span>{compare.label}</span>
+                    <Icon name="mdi:arrow-right" />
                 </a>
             </div>
         </div>
@@ -561,6 +563,8 @@ const {
 </script>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .run-kestra {
         position: relative;
         overflow: hidden;
@@ -683,30 +687,16 @@ const {
     }
 
     .compare {
+        @include arrow-link(
+            ":global(svg)",
+            #ffffff,
+            rgba(255, 255, 255, 0.35),
+            #c4b8ff
+        );
         position: relative;
-        display: flex;
-        align-items: center;
-        gap: 0.375rem;
-        justify-content: flex-start;
         padding: 1.5rem 0 0;
         font-size: 0.9375rem;
-        font-weight: 600;
-        color: #ffffff;
         text-shadow: 0 0 0.75rem rgba(8, 6, 18, 0.9);
-        text-decoration: none;
-        transition: color 0.2s ease;
-
-        span {
-            transition: translate 0.2s ease;
-        }
-
-        &:hover {
-            color: #c4b8ff;
-
-            span {
-                translate: 0.25em 0;
-            }
-        }
     }
 
     .badge {

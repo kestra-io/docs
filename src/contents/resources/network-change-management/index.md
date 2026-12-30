@@ -130,9 +130,8 @@ tasks:
           - ansible-playbook -i inventory/production playbooks/deploy_firewall_rule.yml
 
   - id: change_approval
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT4H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT4H
 
   - id: deploy_change
     type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -186,7 +185,7 @@ errors:
 
 *   **Git-Driven Workflow:** The Git provider calls the webhook when a change is merged into the network configuration repository.
 *   **Pre-Deployment Validation:** A validation script and an Ansible dry run (`checkMode` with `diff`) show the exact change *before* anyone approves it.
-*   **Human-in-the-Loop Approval:** The `Pause` task waits up to four hours for a network engineer to approve; without an answer the execution is cancelled, so nothing is deployed by default.
+*   **Human-in-the-Loop Approval:** The [`Approval` task](/docs/workflow-components/approvals) waits up to four hours for a network engineer to approve. A denial or no answer cancels the execution, so nothing is deployed by default.
 *   **Idempotent Deployment:** Ansible ensures that the configuration is applied idempotently, meaning running the playbook multiple times has the same result as running it once.
 *   **Automated Rollback:** The rollback is attached to the deployment step only: if the playbook or the verification fails, the rollback playbook runs, and the flow-level `errors` block alerts the team. A failed validation never triggers a rollback.
 *   **Secure Credential Management:** All sensitive information, such as API keys and passwords, is handled using Kestra's [secrets management](/docs/concepts/secret).

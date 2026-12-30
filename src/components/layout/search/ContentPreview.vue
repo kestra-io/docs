@@ -11,8 +11,10 @@
                 v-if="truncated"
                 class="content-preview-more"
                 :href="`/${section}/${id}`"
-                >Continue reading →</a
             >
+                <span>Continue reading</span>
+                <ArrowRight />
+            </a>
         </template>
         <p v-else-if="failed" class="content-preview-failed">
             This page could not be loaded.
@@ -26,6 +28,7 @@
 <script setup lang="ts">
     import { useResizeObserver } from "@vueuse/core"
     import { ref, useTemplateRef, watch } from "vue"
+    import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
     import { useDeferredLoad } from "~/composables/useDeferredLoad"
     import {
         adoptPreviewAssets,
@@ -64,6 +67,8 @@
 </script>
 
 <style scoped lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .content-preview {
         display: flex;
         flex-direction: column;
@@ -95,10 +100,9 @@
         }
 
         .content-preview-more {
+            @include arrow-link(".material-design-icon");
             align-self: flex-start;
             margin-top: 4px;
-            font-weight: 600;
-            color: var(--ks-content-link);
         }
 
         :deep(.doc-video) {

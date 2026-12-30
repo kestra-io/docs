@@ -37,6 +37,8 @@ Generates a list of integers up to and including `end`. The step defaults to 1:
 {# output: [0, 2, 4, 6] #}
 ```
 
+One call can produce at most 1,000,000 elements. A larger range fails to render.
+
 ## `uuid()`
 
 Generates a UUID in URL-safe base62 encoding:

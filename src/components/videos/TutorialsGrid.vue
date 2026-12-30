@@ -37,7 +37,8 @@
                         </small>
                         <h2 class="featured-title">{{ featured.title }}</h2>
                         <span class="more">
-                            Watch video <span class="arrow">→</span>
+                            <span>Watch video</span>
+                            <ArrowRight />
                         </span>
                     </div>
                 </div>
@@ -87,6 +88,7 @@
 
 <script setup lang="ts">
     import { computed, ref, watch } from "vue"
+    import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
     import { useYoutube } from "~/utils/useYoutube"
     import Tabs from "~/components/common/Tabs.vue"
     import Modal from "~/components/common/Modal.vue"
@@ -241,8 +243,8 @@
                 transform: translate(-50%, -50%) scale(1.08);
             }
 
-            .arrow {
-                transform: translateX(0.25em);
+            .more {
+                @include arrow-link-active(".material-design-icon");
             }
         }
     }
@@ -313,14 +315,9 @@
         }
 
         .more {
+            @include arrow-link(".material-design-icon");
             margin-top: 1.5rem;
-            @include text-link;
             font-size: $font-size-sm;
-        }
-
-        .arrow {
-            display: inline-block;
-            transition: transform 0.2s ease;
         }
     }
 

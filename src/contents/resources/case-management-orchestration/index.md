@@ -143,7 +143,7 @@ All workflows in Kestra are defined as simple, human-readable YAML files. This d
 
 ### Human-in-the-Loop: Approvals and Manual Tasks
 
-Not every step in a case can be fully automated. Kestra natively supports human-in-the-loop workflows with features like `Pause` tasks, which can halt a workflow pending manual approval. This allows you to seamlessly integrate human decision-making and expertise into your automated processes, ensuring that complex or sensitive cases receive the necessary oversight. The platform provides a full guide to [automate manual approval processes](/docs/workflow-components/approvals).
+Not every step in a case can be fully automated. Kestra natively supports human-in-the-loop workflows with features like `Approval` tasks, which halt a workflow until someone approves or denies it. This allows you to seamlessly integrate human decision-making and expertise into your automated processes, ensuring that complex or sensitive cases receive the necessary oversight. The platform provides a full guide to [automate manual approval processes](/docs/workflow-components/approvals).
 
 ### Polyglot Task Execution: Integrating Any System or API
 

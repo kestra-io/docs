@@ -1,6 +1,6 @@
 ---
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import { Icon } from "astro-icon/components"
-import Link from "~/components/common/Link.astro"
 import SectionTitle from "./SectionTitle.astro"
 import Pill from "./Pill.astro"
 import PointScan from "./assets/point-scan.svg"
@@ -105,10 +105,9 @@ const NEEDS = [
                             </p>
                         </div>
                         <div class="how-links">
-                            <Link
-                                href={contributingUrl}
-                                text="Read the full contributing guide"
-                            />
+                            <ArrowLink href={contributingUrl}>
+                                Read the full contributing guide
+                            </ArrowLink>
                             <p class="also">
                                 Also see the <a
                                     href="/docs/plugin-developer-guide"

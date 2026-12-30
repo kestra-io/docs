@@ -59,7 +59,7 @@ Most tools that come up in a Pipedream replacement search are strong in one slic
 | Primary job | No-code SaaS automation | Visual workflow automation | Durable execution in application code | Scripts, workflows and internal apps | Workflow orchestration across systems |
 | Definition format | Visual builder | Visual builder, JSON export | Code (Go, Java, Python, TypeScript and others) | Scripts plus flow definitions | Declarative YAML, plus a no-code editor |
 | Runs Pipedream code steps as code | Limited code steps | JavaScript and Python nodes | Only inside your application | Yes, many languages | Yes: Node.js, Python, Go, Bash and more |
-| Native loops and approvals | Iterators; limited approvals | Loop node; wait nodes | In code | Yes | `Loop`, `Switch`, `Parallel`, `Pause` |
+| Native loops and approvals | Iterators; limited approvals | Loop node; wait nodes | In code | Yes | `Loop`, `Switch`, `Parallel`, [`Approval`](/docs/workflow-components/approvals) |
 | Git and environments | No | Source control on paid plans | Your application's repository | Git sync | Git sync, CI/CD, Terraform provider |
 | Managed cloud | Yes, only option | n8n Cloud | Temporal Cloud | Windmill Cloud | Kestra Cloud |
 | Self-hosted | No | Yes, fair-code license | Yes, MIT | Yes, AGPLv3 core | Yes, Open Source (Apache 2.0) or Enterprise |
@@ -171,6 +171,7 @@ The flows are the same YAML in all three, so starting on Kestra Cloud does not l
 
 ## Where to start
 
-1. [Request Kestra Cloud access](/cloud) for a managed setup like the one you had on Pipedream, or start Kestra Open Source with [Docker Compose](/docs/installation/docker-compose) if you prefer to self-host. The free courses on [Kestra Academy](https://academy.kestra.io/) cover the basics.
-2. Rebuild two or three real workflows first: one webhook-triggered, one scheduled, and the most complex one you have. That shows quickly whether the platform fits your estate.
-3. When you are ready to move everything, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the concept mapping and the cutover. [Talk to us](/demo) if you want help with the conversion.
+1. Export every project before April 30, 2027, and note [what Pipedream's export leaves out](/resources/infrastructure/pipedream-shutdown).
+2. [Request Kestra Cloud access](/cloud) for a managed setup like the one you had on Pipedream, or start Kestra Open Source with [Docker Compose](/docs/installation/docker-compose) if you prefer to self-host. The free courses on [Kestra Academy](https://academy.kestra.io/) cover the basics.
+3. Rebuild two or three real workflows first: one webhook-triggered, one scheduled, and the most complex one you have. That shows quickly whether the platform fits your estate.
+4. When you are ready to move everything, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the concept mapping and the cutover. [Talk to us](/demo) if you want help with the conversion.

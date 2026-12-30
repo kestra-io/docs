@@ -79,35 +79,40 @@ namespace: company.infrastructure
 triggers:
   - id: webhook_trigger
     type: io.kestra.plugin.core.trigger.Webhook
+    key: replace-with-a-long-random-key
 
 tasks:
   - id: approval_gate
-    type: io.kestra.plugin.core.flow.Pause
-    description: "Pause execution for infrastructure team review and approval."
+    type: io.kestra.plugin.core.flow.Approval
+    description: "Review by the infrastructure team before anything is provisioned."
 
   - id: provision_vmware
-    type: io.kestra.plugin.ee.vmware.vcenter.CreateVm
-    url: "{{ secret('VCENTER_URL') }}"
+    type: io.kestra.plugin.ee.vmware.vcenter.CloneVm
+    server: "{{ secret('VCENTER_SERVER') }}"
     username: "{{ secret('VCENTER_USER') }}"
     password: "{{ secret('VCENTER_PASSWORD') }}"
-    datacenter: "Datacenter"
-    vmName: "prod-app-{{ execution.id }}"
-    template: "ubuntu-base-template"
+    sourceVmName: ubuntu-base
+    targetVmName: "prod-app-{{ execution.id | lower }}"
+    hostname: esxi01.example.com
+    datastoreName: datastore1
+    powerOn: true
 
   - id: configure_gcp_resources
     type: io.kestra.plugin.gcp.cli.GCloudCLI
+    projectId: "{{ secret('GCP_PROJECT_ID') }}"
+    serviceAccount: "{{ secret('GCP_SERVICE_ACCOUNT_JSON') }}"
     commands:
-      - gcloud compute instances create app-instance-{{ execution.id }} --zone=us-central1-a --machine-type=e2-medium
+      - gcloud compute instances create app-instance-{{ execution.id | lower }} --zone=us-central1-a --machine-type=e2-medium
 
   - id: notify_slack
-    type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
+    type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
     url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-    payload: '{"text": "Cloud automation workflow {{ flow.id }} completed successfully for execution {{ execution.id }}."}'
+    messageText: "Cloud automation workflow {{ flow.id }} completed for execution {{ execution.id }}."
 ```
 
 ### Worth noticing in this workflow:
 - **Declarative Definition:** The entire multi-cloud provisioning sequence is defined in clear YAML, making it fully version-controlled and auditable.
-- **Human-in-the-Loop Governance:** The pause task enforces an approval gate before executing resource creation in production environments.
+- **Human-in-the-Loop Governance:** The [`Approval` task](/docs/workflow-components/approvals) holds the flow until someone approves it. A denial cancels the execution, so nothing is created.
 - **Hybrid Integration:** The workflow orchestrates tasks across an on-premises VMware vCenter instance and Google Cloud Platform via CLI execution.
 - **Secure Secret Management:** All credentials are securely injected at runtime via `{{ secret('...') }}` rather than hardcoded into the configuration.
 

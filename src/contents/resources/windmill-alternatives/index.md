@@ -70,7 +70,7 @@ n8n is an open-source workflow automation tool that allows users to connect APIs
 
 Pipedream Workflows was a hosted platform where developers connected APIs, wrote custom code (Node.js, Python, Go, Bash), and ran serverless workflows triggered by webhooks, HTTP requests, or schedules.
 
-> **Pipedream Workflows has shut down.** It has been offline since December 4, 2026, and exports are available until April 30, 2027. The [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
+> **Pipedream Workflows has shut down.** It has been offline since December 4, 2026, and [exports are available until April 30, 2027](/resources/infrastructure/pipedream-shutdown). The [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
 
 Pipedream Connect, its integration layer for AI agents and applications, continues. To replace Workflows, read the [Kestra vs. Pipedream comparison](https://kestra.io/vs/pipedream).
 

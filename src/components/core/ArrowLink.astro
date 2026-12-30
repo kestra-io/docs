@@ -1,14 +1,15 @@
 ---
 import { Icon } from "astro-icon/components"
+import type { HTMLAttributes } from "astro/types"
 
-interface Props {
+interface Props extends HTMLAttributes<"a"> {
     href: string
 }
 
-const { href } = Astro.props
+const { href, ...rest } = Astro.props
 ---
 
-<a class="arrow-link" {href}>
+<a class="arrow-link" {href} {...rest}>
     <span>
         <slot />
     </span>
@@ -16,37 +17,9 @@ const { href } = Astro.props
 </a>
 
 <style lang="scss">
+    @use "../about/style/section" as *;
+
     .arrow-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
-        font-weight: 600;
-        color: var(--ks-content-primary);
-        text-decoration: none;
-
-        span {
-            text-decoration: underline;
-            text-decoration-color: var(--ks-border-secondary);
-            text-underline-offset: 0.25em;
-            transition: text-decoration-color 0.2s ease;
-        }
-
-        :global(svg) {
-            flex: none;
-            width: 1.125em;
-            height: 1.125em;
-            transition: translate 0.2s ease;
-        }
-
-        &:hover,
-        &:focus-visible {
-            span {
-                text-decoration-color: var(--ks-content-link);
-            }
-
-            :global(svg) {
-                translate: 0.25em 0;
-            }
-        }
+        @include arrow-link(":global(svg)");
     }
 </style>

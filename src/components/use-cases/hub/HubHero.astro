@@ -1,0 +1,106 @@
+---
+import { Icon } from "astro-icon/components"
+import PixelEdges from "~/components/about/PixelEdges.astro"
+
+interface Cta {
+    text: string
+    href: string
+}
+
+interface Props {
+    title: string
+    lead: string
+    primary: Cta
+    secondary?: Cta
+}
+
+const { title, lead, primary, secondary } = Astro.props
+---
+
+<section class="hub-hero">
+    <PixelEdges left="tall" right="wide" />
+    <div class="container-xl">
+        <div class="hero-inner">
+            <h1>{title}</h1>
+            <p>{lead}</p>
+            <div class="buttons">
+                <a href={primary.href} class="btn-solid">
+                    {primary.text}
+                    <Icon name="mdi:chevron-right" />
+                </a>
+                {secondary && (
+                    <a href={secondary.href} class="btn-ghost">
+                        {secondary.text}
+                    </a>
+                )}
+            </div>
+        </div>
+    </div>
+</section>
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
+    .hub-hero {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border-block: 1px solid var(--ks-border-primary);
+
+        > .container-xl {
+            position: relative;
+        }
+    }
+
+    .hero-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 6rem clamp(1.5rem, 4vw, 3.5rem);
+        border-inline: 1px solid var(--ks-border-primary);
+        text-align: center;
+
+        @include media-breakpoint-down(xl) {
+            border-inline: 0;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 3.5rem;
+        }
+    }
+
+    h1 {
+        max-width: 56rem;
+        margin: 0;
+        font-size: clamp(2.5rem, 4.6vw, 4rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.04;
+        color: var(--ks-content-primary);
+        text-wrap: balance;
+
+        &::after {
+            content: "";
+            display: inline-block;
+            width: 0.15em;
+            height: 0.15em;
+            margin-left: 0.05em;
+            background: #fe0071;
+        }
+    }
+
+    p {
+        @include lead;
+        max-width: 38rem;
+        margin-top: 1.5rem;
+        font-size: $font-size-md;
+    }
+
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 2.25rem;
+    }
+</style>

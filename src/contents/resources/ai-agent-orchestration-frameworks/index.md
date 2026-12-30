@@ -155,7 +155,7 @@ Agent frameworks define how an agent reasons. They do not decide when an agent r
 *   **What it is:** An open-source, declarative orchestration platform that can manage and govern workflows across data, infrastructure, and AI.
 *   **Control model:** Declarative YAML workflows. Execution is defined as a series of explicit steps in a version-controlled file, providing a clear and auditable plan.
 *   **State management:** Native and durable. Kestra persists the state of every execution, allowing for full recovery and replayability after a crash.
-*   **Human-in-the-loop:** A first-class feature. The `Pause` task can halt a workflow indefinitely, awaiting manual approval or input via the UI or API before proceeding.
+*   **Human-in-the-loop:** A first-class feature. The [`Approval` task](/docs/workflow-components/approvals) halts a workflow until someone approves or denies it via the UI or API.
 *   **License & governance:** Apache-2.0 license. Backed by Kestra Technologies with a commitment to open-source development.
 *   **When to choose it:** When you need to run agents in a governed, auditable, and reliable production environment. Kestra is ideal for scheduling agent runs, integrating them with other systems (like data sources or infrastructure tools), and enforcing human approval before critical actions. Its ability to expose any workflow as an MCP tool makes it straightforward to integrate [multi-vendor agents](/resources/ai/mcp-orchestration). For more detail, see the [Kestra AI Agents documentation](/docs/ai-orchestration/ai-agents).
 *   **When to avoid it:** If your entire workflow logic is simple, synchronous, and embedded within a single application. In such cases, a lighter-weight library might suffice.
