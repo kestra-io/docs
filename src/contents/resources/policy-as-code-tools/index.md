@@ -51,7 +51,7 @@ Kestra is an open-source, declarative orchestration platform for data, infrastru
 
 A typical gate plans the change with Terraform, evaluates the plan with OPA, stops the run on a violation, waits for an approval when a rule raises a warning, and only then applies. Kestra Enterprise adds controls on the orchestrator itself: RBAC, audit logs, and allowlists that restrict which plugins can run.
 
-- **Advantages:** one versioned [pipeline as code](/resources/infrastructure/pipeline-as-code) definition covers provisioning, scans, and approvals; the `Pause` task holds high-risk steps until someone approves; every run keeps its logs and outputs.
+- **Advantages:** one versioned [pipeline as code](/resources/infrastructure/pipeline-as-code) definition covers provisioning, scans, and approvals; the [`Approval` task](/docs/workflow-components/approvals) holds high-risk steps until someone approves; every run keeps its logs and outputs.
 - **Trade-offs:** policy checks run in containers, which adds startup time compared with an engine embedded in-process. Teams that only need to evaluate JSON inside an application should call OPA directly.
 
 **Best for:** platform teams that want IaC runs, policy gates, approvals, and audit trails in one workflow. See [infrastructure automation with Kestra](/infra-automation).
@@ -185,9 +185,8 @@ tasks:
     condition: "{{ outputs.opa_check.vars.warnings > 0 }}"
     then:
       - id: approve_apply
-        type: io.kestra.plugin.core.flow.Pause
-        pauseDuration: PT4H
-        behavior: CANCEL
+        type: io.kestra.plugin.core.flow.Approval
+        timeout: PT4H
 
   - id: terraform_apply
     type: io.kestra.plugin.scripts.shell.Commands

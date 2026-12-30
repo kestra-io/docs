@@ -117,9 +117,8 @@ tasks:
     errorMessage: "No account found for {{ inputs.customer_id }}; nothing was deleted."
 
   - id: compliance_approval
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT24H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT24H
 
   - id: purge_storage
     type: io.kestra.plugin.aws.s3.DeleteList

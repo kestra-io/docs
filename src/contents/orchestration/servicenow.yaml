@@ -244,7 +244,7 @@ comparison:
         - "Discovery + orchestration packs"
         - "Custom reconciliation"
     - feature: "Approval gate before destructive runbook"
-      kestra: "✓ Pause + resume + servicenow.Update on approve"
+      kestra: "✓ Approval task + servicenow.Update on approve"
       values:
         - "SN approval rules native"
         - "SN approval rules native"

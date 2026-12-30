@@ -79,59 +79,69 @@ namespace: company.finance
 triggers:
   - id: webhook_trigger
     type: io.kestra.plugin.core.trigger.Webhook
+    key: replace-with-a-long-random-key
 
 tasks:
-  - id: preprocessing
-    type: io.kestra.plugin.core.flow.WorkingDirectory
-    tasks:
-      - id: extract_metadata
-        type: io.kestra.plugin.scripts.python.Script
-        script: |
-          import json
-          import os
-          
-          payload = os.environ.get('KESTRA_TRIGGER_PAYLOAD', '{}')
-          data = json.loads(payload)
-          
-          # Write structured payload for the agent
-          with open('expense.json', 'w') as f:
-              json.dump(data, f)
-          print(f"Extracted expense report for employee: {data.get('employee_id')}")
+  - id: validate_report
+    type: io.kestra.plugin.scripts.python.Script
+    env:
+      EXPENSE_REPORT: "{{ trigger.body | toJson }}"
+    script: |
+      import json
+      import os
+
+      report = json.loads(os.environ["EXPENSE_REPORT"])
+      missing = [f for f in ("employee_id", "amount", "category") if f not in report]
+      if missing:
+          raise ValueError(f"Missing fields: {missing}")
+      print(f"Valid expense report for employee: {report['employee_id']}")
 
   - id: evaluate_with_agent
     type: io.kestra.plugin.ai.agent.AIAgent
-    instructions: |
-      You are an AI financial auditor. Analyze the expense report in expense.json against company policy:
-      1. Meals cannot exceed $75 per day without receipt.
+    provider:
+      type: io.kestra.plugin.ai.provider.OpenAI
+      apiKey: "{{ secret('OPENAI_API_KEY') }}"
+      modelName: gpt-5-mini
+    systemMessage: |
+      You are a financial auditor. Check the expense report against company policy:
+      1. Meals cannot exceed $75 per day without a receipt.
       2. Travel must be booked via the corporate portal.
-      Return a JSON object with keys 'flagged' (boolean) and 'reason' (string).
-    model: gpt-4o
+      Return ONLY valid JSON matching the schema.
+    configuration:
+      responseFormat:
+        type: JSON
+        jsonSchema:
+          type: object
+          required: ["flagged", "reason"]
+          properties:
+            flagged:
+              type: boolean
+            reason:
+              type: string
+    prompt: "Expense report: {{ trigger.body | toJson }}"
 
   - id: check_anomaly
     type: io.kestra.plugin.core.flow.If
-    condition: "{{ outputs.evaluate_with_agent.flagged == true }}"
+    condition: "{{ outputs.evaluate_with_agent.jsonOutput.flagged }}"
     then:
-      - id: notify_and_pause
-        type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
-        url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-        payload: |
-          {
-            "text": "⚠️ Expense report flagged by AI auditor. Reason: {{ outputs.evaluate_with_agent.reason }}. Manual approval required."
-          }
-
-      - id: human_approval
-        type: io.kestra.plugin.core.flow.Pause
-        delay: PT48H
+      - id: manager_approval
+        type: io.kestra.plugin.core.flow.Approval
+        timeout: PT48H
+        commentRequired: ON_DENY
+        onWait:
+          - id: notify_manager
+            type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+            url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+            messageText: "Expense report flagged: {{ outputs.evaluate_with_agent.jsonOutput.reason }} Review execution {{ execution.id }}."
 
   - id: finalize_processing
-    type: io.kestra.plugin.scripts.python.Script
-    script: |
-      print("Expense report successfully processed and queued for reimbursement.")
+    type: io.kestra.plugin.core.log.Log
+    message: "Expense report from {{ trigger.body.employee_id }} queued for reimbursement."
 ```
 
 ### Worth noticing in this workflow:
-- **Declarative YAML definition:** The entire end-to-end process—including data extraction, AI evaluation, conditional routing, and human-in-the-loop pauses—is defined in clean, version-controlled code, matching practices outlined in documentation on [AI Agents in Kestra](/docs/ai-orchestration/ai-agents).
-- **Native human-in-the-loop control:** The `Pause` task halts execution when an anomaly is detected, preventing automated errors from resulting in improper financial disbursements.
+- **Declarative YAML definition:** The entire end-to-end process, with validation, AI evaluation, conditional routing, and the manager's approval, is defined in clean, version-controlled code, matching practices outlined in documentation on [AI Agents in Kestra](/docs/ai-orchestration/ai-agents).
+- **Native human-in-the-loop control:** The [`Approval` task](/docs/workflow-components/approvals) halts execution when an anomaly is detected. If the manager denies the report, or nobody answers within 48 hours, the execution is cancelled and nothing is reimbursed.
 - **Secure credential management:** Sensitive endpoints like the Slack webhook URL are injected securely using runtime secrets (`{{ secret('...') }}`), keeping credentials out of source control.
 - **Complete auditability:** Every intermediate output, agent evaluation decision, and human sign-off is preserved in Kestra's execution history, satisfying strict enterprise governance requirements.
 

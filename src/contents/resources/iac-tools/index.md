@@ -54,7 +54,7 @@ We compared each tool on five criteria:
 
 Kestra is an open-source, declarative orchestration platform. It does not replace OpenTofu, Terraform, or Ansible: it runs them. Workflows are written in YAML, and each step runs in its own container, so a flow can call OpenTofu, an older Terraform version, a Python check, and an Ansible playbook without dependency conflicts.
 
-A typical infrastructure flow clones the repository, runs a plan, stops on a `Pause` task until an engineer approves, then applies the reviewed plan and runs follow-up steps: health checks, Ansible configuration, a Slack message. Kestra does not keep its own resource graph; state stays in the provisioner's backend. What it adds is the workflow around the provisioner, with approvals, retries, secrets, and the logs of every run in one place. Teams comparing it with dedicated IaC runners can read our [Spacelift alternatives guide](/resources/infrastructure/spacelift-alternatives).
+A typical infrastructure flow clones the repository, runs a plan, stops on an [`Approval` task](/docs/workflow-components/approvals) until an engineer approves, then applies the reviewed plan and runs follow-up steps: health checks, Ansible configuration, a Slack message. Kestra does not keep its own resource graph; state stays in the provisioner's backend. What it adds is the workflow around the provisioner, with approvals, retries, secrets, and the logs of every run in one place. Teams comparing it with dedicated IaC runners can read our [Spacelift alternatives guide](/resources/infrastructure/spacelift-alternatives).
 
 **Best for**: platform and DevOps teams that run several IaC tools and scripts and want one governed, event-driven workflow for provisioning and day-2 operations. See [Kestra for infrastructure automation](/infra-automation).
 
@@ -126,7 +126,7 @@ The limit is scope: CloudFormation provisions AWS resources. Third-party resourc
 
 ## Orchestrating IaC tools in delivery workflows
 
-In production, an IaC run should follow the same steps every time: get the code, plan, have a person review the plan, apply exactly what was reviewed, then trigger what comes next. The flow below does this with OpenTofu. It saves the plan file, waits up to a day for approval, and applies that file; if nobody approves, the execution is cancelled and nothing changes.
+In production, an IaC run should follow the same steps every time: get the code, plan, have a person review the plan, apply exactly what was reviewed, then trigger what comes next. The flow below does this with OpenTofu. It saves the plan file, waits up to a day for approval, and applies that file; if the plan is denied or nobody approves it, the execution is cancelled and nothing changes.
 
 ```yaml
 id: opentofu-deployment-pipeline
@@ -160,9 +160,8 @@ tasks:
           - tfplan
 
   - id: approval_gate
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT24H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT24H
 
   - id: apply_stage
     type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -189,7 +188,7 @@ tasks:
           - tofu apply -input=false tfplan
 ```
 
-The point of the flow: the plan file produced before the pause is the one applied after it, so what the reviewer approved is exactly what changes. Credentials come from Kestra secrets, both stages use the OpenTofu task in a pinned container, and each run keeps the plan file and logs for audit.
+The point of the flow: the plan file produced before the approval is the one applied after it, so what the reviewer approved is exactly what changes. Credentials come from Kestra secrets, both stages use the OpenTofu task in a pinned container, and each run keeps the plan file and logs for audit.
 
 ## Choosing the right IaC tool for your team
 

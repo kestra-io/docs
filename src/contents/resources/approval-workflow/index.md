@@ -14,7 +14,7 @@ faq:
   - question: "How do you create an effective approval workflow?"
     answer: "To create an effective approval workflow, first identify the process needing approval and its stakeholders. Map out current steps, then design the optimal flow by defining roles, rules, and stages. Choose a suitable orchestration tool, implement the workflow, and continuously test and refine it for efficiency and compliance."
   - question: "How do you approve a workflow in Kestra?"
-    answer: "In Kestra, you can approve a workflow by interacting with a human-in-the-loop task, often via a custom UI (App) or a notification (e.g., Slack). The workflow pauses at an approval step, awaiting a decision. Once an approver acts, the workflow resumes, executing subsequent tasks based on the 'approve' or 'reject' outcome."
+    answer: "Add an Approval task to the flow. The execution pauses until a reviewer approves or denies it from the Kestra UI or the API, or from an App in the Enterprise Edition. Kestra then runs the tasks defined for that decision and records who decided, when, and their comment."
   - question: "What is the difference between a workflow and an approval workflow?"
     answer: "A workflow is a sequence of tasks designed to achieve a specific outcome, which can be fully automated. An approval workflow is a specific type of workflow that explicitly incorporates human or automated decision points where a task or process must be explicitly approved or rejected before it can continue, adding a layer of governance."
   - question: "What are common use cases for approval workflows?"
@@ -75,13 +75,13 @@ An orchestration platform is essential for:
 *   **Providing comprehensive audit trails:** Orchestrators automatically log every step, decision, and data point, creating an immutable record for compliance audits and internal reviews.
 *   **Integrating with diverse systems:** Modern approvals often require data from or actions in multiple systems (ITSM, ERP, HR platforms, Slack, email). An orchestration platform with a rich plugin ecosystem can connect these disparate tools into a single, cohesive workflow.
 *   **Handling retries, timeouts, and error scenarios:** What happens if an approver doesn't respond? Or if a downstream system is temporarily unavailable? An orchestration platform can manage these [workflow errors](/docs/workflow-components/errors) with automated retries, timeouts, and fallback procedures.
-*   **Enabling human-in-the-loop decisions:** The ability to [pause and resume flows](/docs/how-to-guides/pause-resume) is fundamental to approval workflows. Orchestration platforms provide this as a core feature, allowing a fully automated process to halt for a human decision and then resume based on the outcome, a key principle of [Human-in-the-Loop (HITL) Orchestration](/resources/ai/human-in-the-loop-orchestration).
+*   **Enabling human-in-the-loop decisions:** The ability to [stop a flow until someone approves or denies it](/docs/workflow-components/approvals) is fundamental to approval workflows. Orchestration platforms provide this as a core feature, allowing a fully automated process to halt for a human decision and then continue based on the outcome, a key principle of [Human-in-the-Loop (HITL) Orchestration](/resources/ai/human-in-the-loop-orchestration).
 
 ## Orchestrate Approval Workflows with Kestra: An Expense Report Scenario
 
 Let's illustrate how orchestration works with a practical example: an automated expense report approval process. An employee submits their expenses through a simple form, which triggers a Kestra workflow via a webhook. The workflow then automates the entire approval process.
 
-The YAML below defines this flow. It listens for a webhook submission, sends a formatted approval request to a manager in Slack, and pauses execution. Based on the manager's decision (made by resuming the flow with a specific status), it either proceeds to a mock payment processing step or notifies the employee of the rejection.
+The YAML below defines this flow. It listens for a webhook submission, then pauses on an `Approval` task that sends the manager a Slack message with a link to the execution. If the manager approves, the flow runs a mock payment step. If they deny the report, it notifies the employee with the manager's comment.
 
 ```yaml
 id: expense-report-approval
@@ -93,83 +93,70 @@ triggers:
     key: "expense-report-key"
 
 tasks:
-  - id: send-approval-request
-    type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
-    url: "{{ secret('SLACK_WEBHOOK_URL') }}"
-    payload: |
-      {
-        "text": "New Expense Report for Approval",
-        "blocks": [
+  - id: manager-decision
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: P3D # The request expires after 3 days
+    commentRequired: ON_DENY
+    onWait:
+      - id: send-approval-request
+        type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
+        url: "{{ secret('SLACK_WEBHOOK_URL') }}"
+        payload: |
           {
-            "type": "section",
-            "text": {
-              "type": "mrkdwn",
-              "text": "An expense report from *{{ trigger.body.employee_name }}* for *${{ trigger.body.amount }}* requires your approval."
-            }
-          },
-          {
-            "type": "section",
-            "text": {
-              "type": "mrkdwn",
-              "text": "Reason: _{{ trigger.body.reason }}_"
-            }
-          },
-          {
-            "type": "actions",
-            "elements": [
+            "text": "New Expense Report for Approval",
+            "blocks": [
               {
-                "type": "button",
+                "type": "section",
                 "text": {
-                  "type": "plain_text",
-                  "text": "Approve"
-                },
-                "style": "primary",
-                "action_id": "approve"
+                  "type": "mrkdwn",
+                  "text": "An expense report from *{{ trigger.body.employee_name }}* for *${{ trigger.body.amount }}* requires your approval."
+                }
               },
               {
-                "type": "button",
+                "type": "section",
                 "text": {
-                  "type": "plain_text",
-                  "text": "Reject"
-                },
-                "style": "danger",
-                "action_id": "reject"
+                  "type": "mrkdwn",
+                  "text": "Reason: _{{ trigger.body.reason }}_"
+                }
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "Review the request"
+                    },
+                    "style": "primary",
+                    "url": "{{ outputs['manager-decision'].url }}"
+                  }
+                ]
               }
             ]
           }
-        ]
-      }
-
-  - id: wait-for-decision
-    type: io.kestra.plugin.core.flow.Pause
-    timeout: PT3D # Pause for up to 3 days
-
-  - id: process-decision
-    type: io.kestra.plugin.core.flow.If
-    condition: "{{ parent.outputs['wait-for-decision'].state.name == 'SUCCESS' }}"
-    then:
+    onApprove:
       - id: process-payment
         type: io.kestra.plugin.scripts.python.Script
         script: |
           print("Processing payment for employee: {{ trigger.body.employee_name }} for amount {{ trigger.body.amount }}")
           # Add API call to financial system here
-    else:
+    onDeny:
       - id: notify-rejection
-        type: io.kestra.plugin.notifications.slack.SlackIncomingWebhook
+        type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
         url: "{{ secret('SLACK_EMPLOYEE_WEBHOOK_URL') }}"
         payload: |
           {
-            "text": "Your expense report for ${{ trigger.body.amount }} was rejected. Reason: {{ parent.outputs['wait-for-decision'].state.value }}"
+            "text": "Your expense report for ${{ trigger.body.amount }} was rejected. Reason: {{ outputs['manager-decision'].comment }}"
           }
-
 ```
 
 Points worth noticing in this example:
 
 *   **Declarative Logic:** The entire approval process, including integrations and conditional logic, is defined in a single, version-controllable YAML file.
-*   **Human-in-the-Loop:** The built-in [`Pause` task](/plugins/core/flow/io.kestra.plugin.core.flow.pause) is designed specifically for human interaction, cleanly separating the automated and manual steps.
-*   **Integrated Communication:** The workflow communicates directly with users on platforms like Slack for notifications and decision-making, meeting them where they work.
-*   **Full Audit Trail:** Kestra automatically logs the initial submission, the pause for approval, and the final decision, providing a complete and auditable history of the entire process.
+*   **Human-in-the-Loop:** The built-in [`Approval` task](/docs/workflow-components/approvals) pauses the flow for the manager's decision and keeps a separate branch for each answer. If nobody answers within three days, the request expires and the execution is cancelled.
+*   **Integrated Communication:** The workflow communicates directly with users on platforms like Slack for notifications, with a link that opens the request. The link needs the instance's [`kestra.url`](/docs/configuration/runtime-and-storage) to be configured.
+*   **Full Audit Trail:** Kestra automatically logs the initial submission, the approval request, and the final decision with the reviewer and their comment, providing a complete and auditable history of the entire process.
 *   **Extensibility:** The Python script for payment processing can be easily replaced with a dedicated plugin or API call to any financial system, making the pattern adaptable to various [business processes](/blueprints/business-processes).
 
 ## Key Capabilities in Approval Workflow Software

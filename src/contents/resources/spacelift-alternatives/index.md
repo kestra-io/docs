@@ -191,9 +191,8 @@ tasks:
           - tfplan
 
   - id: manual_approval
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT8H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT8H
 
   - id: apply_workspace
     type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -225,7 +224,7 @@ errors:
 
 A few things are worth noticing:
 *   **Same commit, same plan:** both clones check out the pushed commit, and the apply step runs the saved `tfplan`, so nothing changes between review and apply.
-*   **No silent apply:** the `Pause` task cancels the execution if nobody approves it in time.
+*   **No silent apply:** the [`Approval` task](/docs/workflow-components/approvals) cancels the execution if the reviewer denies the plan or nobody answers in time.
 *   **Credentials stay in secrets:** cloud keys and the webhook key never appear in the flow.
 
 ## Choosing the right Spacelift alternative for your team

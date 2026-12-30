@@ -16,7 +16,7 @@ faq:
   - question: "Is AWX still maintained?"
     answer: "AWX receives commits on its devel branch, including dependency updates, but it is not maintained through stable releases or backported bug fixes. Teams running AWX 24.6.1 do not receive security patches unless they build custom container images directly from untagged development commits."
   - question: "How do I move AWX job templates to Kestra?"
-    answer: "Each job template becomes a Kestra flow with an AnsibleCLI task that runs the same playbook. Surveys become flow inputs, schedules become Schedule triggers, credentials become secrets and approval nodes become Pause tasks. Your playbooks, roles and inventories do not change. The <a href='/resources/migration/awx'>AWX migration guide</a> walks through each step."
+    answer: "Each job template becomes a Kestra flow with an AnsibleCLI task that runs the same playbook. Surveys become flow inputs, schedules become Schedule triggers, credentials become secrets and approval nodes become Approval tasks. Your playbooks, roles and inventories do not change. The <a href='/resources/migration/awx'>AWX migration guide</a> walks through each step."
   - question: "Does Kestra still ship security fixes?"
     answer: "Yes. Kestra publishes patch releases every week: eight 2.0 patch releases came out between October 13 and November 24, 2026, and the 1.3 line is still maintained. Every release is listed on <a href='https://github.com/kestra-io/kestra/releases'>GitHub</a>."
   - question: "Can I keep my playbooks if I move off AWX?"
@@ -143,7 +143,7 @@ Unlike AWX, Kestra still ships. It published eight 2.0 patch releases between Oc
 | **Credentials** | Secrets |
 | **Inventory** | A file in Git or Namespace Files, or built at run time from NetBox or a Terraform output |
 | **Workflow template** | A flow, with subflows, If and Switch |
-| **Approval node** | Pause task |
+| **Approval node** | [Approval task](/docs/workflow-components/approvals) |
 | **Instance group** | Worker group (Enterprise) |
 
 #### Run one of your playbooks in a few minutes
