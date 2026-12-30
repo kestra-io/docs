@@ -196,3 +196,33 @@ export const WORKLOAD_BAND: Band = {
         "Stonebranch",
     ],
 }
+
+export const SCOPE_TITLE = "Which orchestration this report covers"
+export const OUT_OF_SCOPE: Band[] = [
+    {
+        title: "Other markets called orchestration",
+        note: "Coordinate one kind of resource inside their own system",
+        names: [
+            "Containers",
+            "Payments",
+            "Telecom networks",
+            "Customer journeys",
+            "Supply chains",
+        ],
+    },
+    {
+        title: "Neighboring categories",
+        note: "Move data, build agents or ship code",
+        names: [
+            "Integration and iPaaS",
+            "ETL and ELT",
+            "Data streaming",
+            "Agent frameworks",
+            "CI/CD and GitOps",
+        ],
+    },
+]
+export const SINGLE_INDUSTRY = {
+    title: "Tools built for a single industry",
+    note: "Run workflows for one industry only",
+}

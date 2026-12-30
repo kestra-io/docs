@@ -7,6 +7,7 @@ chapter: 1
 ---
 
 import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
+import ScopeDiagram from "~/components/state-of-workflow-orchestration/ScopeDiagram.astro"
 
 <p class="lead">
     Enterprises have automated for decades, but each team automated its own
@@ -87,7 +88,9 @@ This report reads the core through four domains of work. Most enterprises have f
 
 ## What this report does not cover
 
-"Orchestration" also names markets that this report does not cover. The most common are container orchestration (Kubernetes), telecom network orchestration, payment orchestration and customer journey orchestration, and industries add their own, such as supply chain orchestration in logistics. The rule is the same in each case. These products coordinate one kind of resource inside their own system and have their own buyers. Kubernetes schedules containers on a cluster, for example, and infrastructure orchestration coordinates the changes around it. An industry process that crosses systems, such as a shipment with a customs hold or a patient admission, is a business process in the terms of this report.
+"Orchestration" also names markets that this report does not cover. The most common are container orchestration (Kubernetes), telecom network orchestration, payment orchestration and customer journey orchestration, and industries add their own, such as supply chain orchestration in logistics. The rule is the same in each case. These products coordinate one kind of resource inside their own system and have their own buyers. Kubernetes schedules containers on a cluster, for example, and infrastructure orchestration coordinates the changes around it. An industry process that crosses systems, such as a shipment with a customs hold or a patient admission, is a business process in the terms of this report. Tools built for a single industry are left out as well, because this report covers platforms used across industries.
+
+<ScopeDiagram />
 
 One boundary matters more than the others. **Integration moves and reshapes data between systems. Orchestration decides what runs, in what order, and what happens when a step fails.** By that test, ETL and ELT engines, iPaaS platforms such as MuleSoft, Boomi, Informatica and IBM webMethods, and data streaming platforms such as Confluent, part of IBM since March 2026, sit on the integration side of the line. Agent frameworks such as LangGraph, CrewAI and the agent SDKs of OpenAI and Anthropic stay out as well, because a framework builds the agent and orchestration governs where it runs.
 

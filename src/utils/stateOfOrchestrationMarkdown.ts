@@ -16,6 +16,9 @@ import {
     MAP_CAPTION,
     MAP_TITLE,
     MATRIX_CAPTION,
+    OUT_OF_SCOPE,
+    SCOPE_TITLE,
+    SINGLE_INDUSTRY,
     TOP_BANDS,
     WORKLOAD_BAND,
     domainUseLabel,
@@ -139,6 +142,20 @@ function marketMap(vendors: boolean, caption: boolean) {
     return parse(lines.join("\n"))
 }
 
+function scopeDiagram() {
+    const lines = [
+        `**${SCOPE_TITLE}**`,
+        "",
+        `- **Covered: Workflow orchestration**: ${DOMAINS.join(", ")}`,
+        ...OUT_OF_SCOPE.map(
+            ({ title, note, names }) =>
+                `- **Not covered: ${title}** (${note}): ${names.join(", ")}`,
+        ),
+        `- **Not covered: ${SINGLE_INDUSTRY.title}** (${SINGLE_INDUSTRY.note})`,
+    ]
+    return parse(lines.join("\n"))
+}
+
 function domainMatrix() {
     const rows = [
         `| Platform | ${DOMAINS.join(" | ")} |`,
@@ -188,6 +205,8 @@ function element(node: JsxElement): RootContent[] {
                 attribute(node, "vendors") !== "false",
                 attribute(node, "caption") !== "false",
             )
+        case "ScopeDiagram":
+            return scopeDiagram()
         case "DomainMatrix":
             return domainMatrix()
         case "table":
