@@ -37,6 +37,8 @@ In this video, Diego Arias, Senior DevOps Engineer at Kestra, goes through the s
 
 Broadcom closed its acquisition of VMware in November 2023, then [ended the sale of perpetual licenses](https://blogs.vmware.com/cloud-foundation/2024/01/22/vmware-end-of-availability-of-perpetual-licensing-and-saas-services/) in favor of subscriptions. vSAN and NSX now come mainly as parts of a bundle. Broadcom has since added vSphere Express, a smaller offer with a cap on cores, so larger teams that only want the hypervisor are the most likely to pay for more than they use.
 
+There is also a deadline: [vSphere 8 loses general support on October 11, 2027](/resources/infrastructure/vsphere-8-end-of-life).
+
 The same bundle holds the automation. vRA is sold as part of VMware Cloud Foundation, so a team that leaves the bundle has to replace its VM request forms and workflows too, and that part is often discovered halfway through the project.
 
 Moving the disks takes more preparation than it did. Broadcom [stopped public downloads of the VDDK](https://www.theregister.com/virtualization/2026/09/10/vmware-defends-ending-downloads-of-sdk-that-helps-vm-backups-or-migrations-to-rivals/5295421), the software kit many migration and backup tools use to read VMware disks. Ask how a tool reads your disks before you build a plan around it.

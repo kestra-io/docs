@@ -34,6 +34,8 @@ The search for alternatives is driven by a confluence of commercial, strategic, 
 
 Following its acquisition by Broadcom, VMware has overhauled its product portfolio and licensing model. The end of perpetual licenses in favor of subscription-based models, the bundling of products into the VMware Cloud Foundation (VCF) offering, and the discontinuation of many standalone products have created uncertainty and budget pressure for existing customers. Organizations are now forced to evaluate whether the new, often more expensive, bundles align with their actual needs. This has made exploring [VMware Aria Automation alternatives](/resources/infrastructure/vmware-aria-automation-alternatives) and other components a top priority.
 
+VCF 5.2 and vSphere 8 also [lose general support on October 11, 2027](/resources/infrastructure/vsphere-8-end-of-life).
+
 ### Seeking Cost Efficiency and Reducing Vendor Lock-in
 
 The new subscription models have, in many cases, led to a substantial increase in the total cost of ownership. This financial pressure is a primary catalyst for organizations to investigate more cost-effective solutions, including open-source hypervisors and competitive commercial offerings. Beyond immediate cost savings, there's a growing strategic desire to reduce vendor lock-in. Committing to a single vendor's full stack can limit flexibility and negotiating power, prompting a move towards more open and interoperable technologies.
