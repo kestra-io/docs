@@ -88,9 +88,16 @@ micronaut:
 
 When a client connects to an `OAUTH`-protected MCP server and presents no token, the server responds with a `WWW-Authenticate` header pointing to the OAuth Protected Resource Metadata endpoint (RFC 9728). MCP-compliant clients such as Claude web discover the OIDC provider from this automatically and initiate the authorization code + PKCE flow; no manual client configuration is needed beyond the MCP server URL.
 
-:::alert{type="info"}
-The authenticating user must already have a Kestra account. The OAuth token's `email` or `preferred_username` claim is matched against existing Kestra users. If no matching user is found, the connection is rejected.
-:::
+Kestra identifies the user from the access token's `email` claim. For Microsoft Entra ID, it uses `preferred_username` instead when that claim holds an email address. A token without an email is rejected.
+
+The same rules apply as for an [SSO login](../../07.enterprise/03.auth/sso/index.md#users-and-groups):
+
+- A user who already has a Kestra account has their groups synced from the token, then connects if they still have access to a tenant. See [Group sync](../../07.enterprise/03.auth/sso/index.md#group-sync).
+- A user who doesn't have an account yet is created on their first connection if one of their groups exists in Kestra, a tenant has a default role, or they have a pending invitation. Otherwise, the connection is rejected. See [First login](../../07.enterprise/03.auth/sso/index.md#first-login).
+
+Unlike an ID token, an access token often has no groups claim at all, so Kestra doesn't read a missing claim as "no groups". When the access token has no groups claim, an existing user keeps their groups, and a new user is created only through a default role or an invitation. With [LDAP group sync](../../07.enterprise/03.auth/sso/ldap/index.md#group-sync-with-sso-group_sync_only), the user's LDAP groups are synced instead.
+
+<!-- TODO(runtime test): verified against kestra-ee develop source only (OpenIdUserResolver.resolveFromAccessToken: email from JWTUtils.getEmailFromClaims, findByUsername, provisionNewUser via IdentityProviderUserProvisioner + InvitationService.canSignIn, group sync via syncUserWithExistingExternalGroups when the groups claim or LDAP group sync is present; McpOAuthTokenValidator caches the resolved user per token hash for 5 minutes). Missing groups claim (kestra-ee#13062 / #13302): groupsFromClaims leaves groups untouched for an access token, while an ID token with groups-claim-path set counts as no groups. Not run live: the local develop image predates kestra-ee#13249, and no OIDC provider is set up locally. -->
 
 Kestra accepts a token only if its issuer matches the provider named in `oauthProvider`. Also set `oauthScopesSupported` to the scopes MCP clients should request, for example `openid`, `profile`, and `email`. Kestra advertises them in the Protected Resource Metadata document.
 

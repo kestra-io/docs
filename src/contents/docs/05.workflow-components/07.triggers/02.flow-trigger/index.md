@@ -144,6 +144,8 @@ triggers:
         namespace: company.team
 ```
 
+An execution without an `env` label doesn't fire this trigger, and Kestra logs nothing. See [how `when` treats missing keys](#filtering-with-when-expressions).
+
 ## Time window
 
 The `window` property controls how long Kestra accumulates upstream executions before evaluating whether all `dependsOn` entries are satisfied.
@@ -303,7 +305,11 @@ triggers:
         when: "{{ execution.attemptNumber > 1 }}"
 ```
 
-A `when` expression that cannot be rendered, for example because it references a variable that does not exist, does not fire the trigger. The error is logged as a `WARN` on the upstream execution and as an `ERROR` on the flow that owns the trigger.
+A `when` expression that reads a key the execution doesn't have, such as a missing label (`labels.env`) or an output the upstream flow didn't produce (`execution.outputs.row_count`), counts as false. The trigger doesn't fire, and Kestra logs nothing. This applies to the top-level `when` and to the `when` of each `dependsOn` entry. A misspelled key, such as `labels.evn`, is treated the same way, so check key names when a trigger never fires.
+
+A `when` expression that can't be rendered for another reason, such as a variable that doesn't exist (`{{ nmespace }}`) or a syntax error, doesn't fire the trigger either. The error is logged as a `WARN` on the upstream execution and as an `ERROR` on the flow that owns the trigger.
+
+<!-- TODO(runtime test): missing-key `when` behavior verified against kestra develop source (kestra#22118: ConditionService.isMissingNestedAttribute, ConditionServiceTest, FlowTriggerInvalidWhenCycleTest), not live-tested. Confirm on a develop image built after 2026-12-29. -->
 
 ## SLA deadline window
 

@@ -251,6 +251,10 @@ triggers:
     when: "{{ trigger.body.hello == 'world' }}"
 ```
 
+If the expression reads a key the request doesn't have, such as a body without a `hello` field, Kestra ignores the request without logging an error.
+
+<!-- TODO(runtime test): verified against kestra develop source (kestra#22118: ConditionService, ConditionServiceTest.shouldSilentlyRejectWebhookConditionWhenNestedAttributeIsMissing), not live-tested. -->
+
 ### Filtering on headers
 
 `trigger.headers` maps each header name to a **list** of values, so use `contains` rather than `==` when filtering:

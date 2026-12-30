@@ -26,6 +26,8 @@ Choose a mode from the dropdown at the bottom left of the chat panel:
 
 You can switch modes at any point; Copilot keeps the conversation history.
 
+In the Enterprise Edition, Edit mode only drafts what you could save yourself: a flow needs `CREATE` or `UPDATE` on `FLOW`, and the same applies to apps (`APP`), dashboards (`DASHBOARD`), and unit tests (`TESTSUITE`, plus `VIEW` on the flow). See the [Kestra MCP Server tools](../05.kestra-mcp-server/index.md#tools), which apply the same rule.
+
 | If you want to… | Use |
 |---|---|
 | Build, modify, or refactor a flow | Edit |

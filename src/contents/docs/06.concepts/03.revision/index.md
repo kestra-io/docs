@@ -17,7 +17,7 @@ Every time you save a flow, Kestra creates a new revision. The **Revisions** tab
 
 ## Draft revisions
 
-A draft revision saves your changes without making them live. Triggers, other flows, and the **Execute** button only run published revisions, so you can iterate on a flow that is already in production.
+A draft revision saves your changes without making them live. Triggers and other flows only start published revisions, so you can iterate on a flow that is already in production.
 
 In the flow editor:
 
@@ -28,8 +28,8 @@ With unsaved changes, **Save draft** is the main button and **Publish** is in it
 
 While the latest revision is a draft, the flow's name in the top bar shows a **Draft** badge. Hover over the badge to see what the draft means for the flow:
 
-- **This flow is a draft**: the flow has no published revision. Triggers and other flows don't start it, and the **Execute** button is hidden. Run it from the Playground, or publish it.
-- **The latest revision is a draft**: schedules, webhooks, other flows, and **Execute** still run the published revision.
+- **This flow is a draft**: the flow has no published revision, so triggers and other flows don't start it. Run it from the Playground, or publish it.
+- **The latest revision is a draft**: schedules, webhooks, and other flows still run the published revision.
 
 When you publish, Kestra confirms which revision is now live.
 
@@ -38,6 +38,19 @@ Flow triggers don't fall back to the published revision. While the latest revisi
 :::
 
 In a Playground run, a `Subflow` task without a `revision` runs the latest revision of the child flow, draft included, so you can test a set of draft flows together. Other executions only call published revisions.
+
+### Execute a flow that has a draft
+
+<!-- TODO(runtime test): verified against kestra#23511 and kestra-ee#13451 source only; check on a develop image built after 2026-12-15. -->
+
+An execution always runs a published revision. The **Execute** button in the top bar shows which one:
+
+- **Publish & Execute**: the flow has no published revision. The button saves the editor content as a draft and opens the execute dialog, which validates the draft's inputs. Click **Publish & Execute** in the dialog to publish the draft as a new revision and execute it. **Cancel**, `Esc`, or closing the dialog leaves the flow as a draft. The button appears only if you can edit and execute the flow.
+- **Execute revision N**: the latest revision is a draft over published revision N. The execution runs revision N, not the draft shown in the editor.
+
+To publish a draft over a published revision and execute it in one step, open the dropdown next to **Save draft** or **Publish** and select **Publish & Execute**. The item also appears when a published flow has unsaved changes.
+
+`Ctrl`+`E` or `Cmd`+`E` does the same as the **Execute** button.
 
 :::alert{type="info"}
 On Kestra Enterprise, you can promote a published revision to another environment (staging, production) directly from the flow's **Deploy** tab, without copy-pasting YAML or setting up a CI/CD pipeline. See [Promote flows across environments](../../07.enterprise/02.governance/promote/index.md).

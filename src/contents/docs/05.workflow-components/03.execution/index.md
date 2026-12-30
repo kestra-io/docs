@@ -71,6 +71,23 @@ Executions and task runs move through the following states:
 
 For a detailed overview of state transitions, see the [States](../17.states/index.md) page.
 
+### Re-submit a task run stuck in `SUBMITTED`
+
+<!-- TODO(runtime test): verified from kestra#23538 source (ExecutionService.validateResubmitTaskRun, ExecutionController, Resubmit.vue); test on a develop image built after 2026-12-17, then remove this marker. -->
+A task run stays `SUBMITTED` until a Worker picks it up. If no Worker picks it up, send it to the Worker again: in the execution's **Gantt** or **Topology** view, open the task run's actions, click **Re-submit**, and confirm.
+
+Kestra sets the task run back to `CREATED`, logs a warning on it, and dispatches it again in the same execution. The action is available only while the task run is `SUBMITTED` and the execution hasn't ended or started being killed. Flowable tasks, which the Executor runs, can't be re-submitted. In Enterprise Edition, it requires the `EXECUTION` `UPDATE` permission.
+
+:::alert{type="warning"}
+If the original submission is still in the Worker queue, the task runs twice. Re-submit only a task run you know no Worker will pick up.
+:::
+
+To re-submit through the API, pass the task run ID:
+
+```bash
+curl -X POST "http://localhost:8080/api/v1/main/executions/{executionId}/actions/resubmit?taskRunId={taskRunId}"
+```
+
 ## Execution expressions
 
 | Parameter | Description |
