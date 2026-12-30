@@ -50,7 +50,7 @@ Kestra is an open-source, declarative orchestration platform that unifies data, 
 *   **Best for:** Data teams seeking a language-agnostic, event-driven orchestrator that can manage dbt jobs across any environment (cloud, on-prem, hybrid) and integrate them into broader, polyglot data pipelines.
 *   **Key differentiators:** Workflows are defined as declarative YAML, making them version-controllable and reviewable through GitOps practices. Kestra supports polyglot execution (Python, SQL, Shell, Docker) as first-class citizens and features event-driven triggers for building reactive data pipelines. This allows you to [orchestrate dbt Cloud with Kestra](/orchestration/dbt-cloud) jobs directly or execute dbt Core commands within isolated containerized environments.
 *   **Honest limitation:** Kestra is an orchestrator, not a transformation tool itself. It provides the control plane around dbt, not a replacement for dbt's SQL templating and modeling capabilities.
-*   **Proof point:** JPMorgan Chase uses Kestra for cybersecurity analytics orchestration, processing billions of rows weekly with Trino and dbt. Leroy Merlin France transformed its DataMesh architecture with Kestra, increasing data production by 900%.
+*   **Proof point:** [JPMorgan Chase](/stories/jpmorgan-chase) uses Kestra for cybersecurity analytics orchestration, processing billions of rows weekly with Trino and dbt. [Leroy Merlin France](/stories/leroy-merlin-france) transformed its DataMesh architecture with Kestra, increasing data production by 900%.
 
 ### 2. SQLMesh: Open-Source SQL Transformation with Advanced Governance
 

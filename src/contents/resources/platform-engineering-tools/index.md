@@ -128,7 +128,7 @@ What the flow shows: nothing is provisioned without an approval, an unapproved o
 - **Human approvals:** the [`Approval` task](/docs/workflow-components/approvals) stops a run until someone approves or denies it, before production or costly changes.
 - **Enterprise controls:** SSO, RBAC, audit logs, and worker groups for isolated networks in Kestra Enterprise.
 
-Kestra is already used for this kind of work. The Foundation team at Amdocs delivers integration environments as a service with Kestra: end-to-end environment provisioning, deployment, and automated validation at scale. Dataport, Germany's public-sector IT services provider, standardized API-driven cloud orchestration on its private cloud with Kestra as a government-grade orchestration control plane.
+Kestra is already used for this kind of work. The Foundation team at [Amdocs](/stories/amdocs) delivers integration environments as a service with Kestra: end-to-end environment provisioning, deployment, and automated validation at scale. [Dataport](/stories/dataport), Germany's public-sector IT services provider, standardized API-driven cloud orchestration on its private cloud with Kestra as a government-grade orchestration control plane.
 
 ### Trade-offs
 

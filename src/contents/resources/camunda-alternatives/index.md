@@ -51,7 +51,7 @@ To provide a clear comparison, we evaluated each alternative based on a set of c
 ### 1. Kestra: The declarative control plane for universal orchestration
 Kestra is an open-source, declarative orchestration platform that unifies data, AI, infrastructure, and business workflows under a single control plane. Workflows are defined as simple YAML files, making them easy to write, review, and manage with GitOps practices. Its language-agnostic architecture allows teams to run Python, Shell, SQL, and hundreds of other task types natively without being locked into a single programming language.
 
-Kestra's event-driven design makes it ideal for building responsive, real-time automations. For example, financial institutions like Crédit Agricole use Kestra to replace fragmented infrastructure scripts with a single, governed orchestration layer. This ability to coordinate diverse tools and teams makes Kestra a powerful alternative for organizations looking to consolidate their automation stack.
+Kestra's event-driven design makes it ideal for building responsive, real-time automations. For example, financial institutions like [Crédit Agricole](/stories/credit-agricole) use Kestra to replace fragmented infrastructure scripts with a single, governed orchestration layer. This ability to coordinate diverse tools and teams makes Kestra a powerful alternative for organizations looking to consolidate their automation stack.
 
 **Best for**: Organizations seeking a single, declarative, and highly extensible platform to orchestrate diverse technical and business workflows, moving beyond domain-specific tools.
 

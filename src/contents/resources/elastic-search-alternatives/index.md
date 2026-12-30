@@ -75,7 +75,7 @@ tasks:
     from: "{{ outputs['fetch-data'].uri }}"
 ```
 
-Kestra's strength lies in its ability to unify [data]( /data), [infrastructure]( /infra-automation), and [AI workflows]( /ai-automation). This is critical for complex use cases, such as the cybersecurity analytics orchestration implemented by JPMorgan Chase, which involves processing billions of rows from thousands of API pulls. Kestra provides the reliability and visibility needed to manage such intricate data flows.
+Kestra's strength lies in its ability to unify [data]( /data), [infrastructure]( /infra-automation), and [AI workflows]( /ai-automation). This is critical for complex use cases, such as the cybersecurity analytics orchestration implemented by [JPMorgan Chase](/stories/jpmorgan-chase), which involves processing billions of rows from thousands of API pulls. Kestra provides the reliability and visibility needed to manage such intricate data flows.
 
 *   **Honest Limitation:** Kestra is not a search engine and does not provide indexing or query capabilities. It relies on integrating with a dedicated search platform like those listed below.
 *   **Best for:** Teams that need to build reliable, auditable, and automated data pipelines around their search and analytics infrastructure, regardless of the underlying engine.

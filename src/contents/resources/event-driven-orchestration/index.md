@@ -186,6 +186,8 @@ triggers:
 
 Every message published to the `orders` topic starts a new workflow execution with millisecond latency. The same pattern works for SQS, Google Pub/Sub, Pulsar, NATS, MQTT, Redis, AMQP, and Azure Event Hubs — the only thing that changes is the trigger type.
 
+HTCH processes 3D architecture files from a Kafka trigger: [each upload publishes a Kafka event](/stories/htch), and that event starts the flow that prepares the model for the web.
+
 ### Combining triggers
 
 A single workflow can define multiple triggers: a webhook for manual testing, a schedule for nightly backfills, and a real-time event trigger for production. All three produce the same execution type, processed by the same logic, visible in the same UI.

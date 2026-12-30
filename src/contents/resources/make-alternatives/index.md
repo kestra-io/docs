@@ -67,7 +67,7 @@ Kestra is an open-source, event-driven orchestration platform that unifies data,
 
 Its language-agnostic architecture allows you to run tasks written in any language, including Python, Shell, SQL, and Node.js, or execute containerized applications. This makes Kestra a powerful control plane that can sit above your existing tools and scripts, coordinating them into resilient, observable workflows. For example, a single Kestra flow can trigger a dbt job, run an Ansible playbook, call a SaaS API via an [HTTP request](/docs/how-to-guides/http-request), and send a Slack notification upon completion.
 
-While it has a steeper learning curve for non-technical users compared to Make.com, its built-in UI provides a visual representation of the YAML, a code editor, and detailed execution logs, making it accessible to a wide range of technical roles. As seen with CAGIP, the IT production arm of Crédit Agricole, Kestra can transform infrastructure operations and scale data workflows across more than 100 clusters.
+While it has a steeper learning curve for non-technical users compared to Make.com, its built-in UI provides a visual representation of the YAML, a code editor, and detailed execution logs, making it accessible to a wide range of technical roles. Víssimo Group, a Brazilian wine retailer, [moved its commerce integrations from an iPaaS to Kestra](/stories/vissimo-group), where every flow is a YAML file in version control.
 
 **Best for:** Platform engineers, data engineers, and DevOps teams needing a unified, code-driven orchestration layer for complex, production-grade workflows across diverse systems. It is also a powerful [n8n alternative](/resources/infrastructure/n8n-alternatives) for teams who need stronger engineering capabilities.
 

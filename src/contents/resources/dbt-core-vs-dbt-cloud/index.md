@@ -93,6 +93,8 @@ Choose dbt Core if your team:
 - **Has an existing orchestration platform**: Already uses a powerful orchestrator like Kestra to [manage dbt jobs](/blogs/2024-04-02-dbt-kestra) and can easily add dbt as another step.
 - **Is on a tight budget**: Wants to avoid subscription fees and has the engineering resources to manage the infrastructure. A good example is running [dbt transformations on DuckDB from Git](/blueprints/dbt-duckdb) for a low-cost setup.
 
+[Foundation Data](/stories/foundation-data), which serves car dealerships in the United States, replaced dbt Cloud with dbt Core, kept the same transformation logic, and runs it in Kestra flows.
+
 ### Ideal Use Cases for dbt Cloud
 
 Choose dbt Cloud if your team:

@@ -135,6 +135,8 @@ If your goal is to create a unified, declarative, and version-controlled automat
 
 For organizations with strict data residency, compliance, or security requirements, self-hosted and air-gapped deployment is non-negotiable. Kestra's architecture is designed for these scenarios, providing robust governance and [workflow orchestration security](/resources/infrastructure/workflow-orchestration-security) features in its Enterprise Edition, including RBAC, audit logs, and secrets management. Dedicated SOAR platforms also offer strong on-premise options tailored for regulated industries.
 
+[Dataport's security operations center](/stories/dataport) replaced Palo Alto XSOAR with its own platform on self-hosted Kestra, because its security data has to stay in its own data centers.
+
 ### For Teams Prioritizing Open Source and Flexibility
 
 If avoiding vendor lock-in and maintaining full control over your automation stack is a priority, the open-source options are the clear winners. Kestra offers the broadest orchestration capabilities. Tracecat provides a focused, open-source SOAR experience. n8n excels at visual, API-centric automation. Each provides a powerful foundation for building a custom [IT automation platform](/resources/infrastructure/it-automation-platform).

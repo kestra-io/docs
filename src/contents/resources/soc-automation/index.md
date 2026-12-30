@@ -67,7 +67,7 @@ Key benefits include:
 
 SOC automation does not replace analysts; it removes the lookups and copy-paste around their decisions. Once an alert is confirmed as an incident, [incident response automation](/resources/infrastructure/incident-response-automation) takes over the containment and recovery steps.
 
-Security data work benefits from the same orchestration. JPMorgan Chase uses Kestra for cybersecurity analytics orchestration, processing billions of rows with Trino, dbt, and AWS.
+Security data work benefits from the same orchestration. [JPMorgan Chase](/stories/jpmorgan-chase) uses Kestra for cybersecurity analytics orchestration, processing billions of rows with Trino, dbt, and AWS. [Dataport's security operations center](/stories/dataport) has built 200 Kestra flows, and every analyst action runs as one.
 
 ## Orchestrate SOC Automation with Kestra: Automated Alert Triage and Enrichment
 

@@ -109,7 +109,7 @@ Instead of being a monolithic data platform, Kestra acts as a vendor-neutral lay
 
 **Best for:** Organizations seeking a unified, flexible, and open-source orchestration layer to coordinate complex workflows across heterogeneous stacks, avoiding vendor lock-in.
 
-For example, financial services giant Crédit Agricole replaced fragmented infrastructure scripts and cron jobs with Kestra, creating a single, governed orchestration layer for secure infrastructure across disparate teams and tools.
+For example, financial services giant [Crédit Agricole](/stories/credit-agricole) replaced fragmented infrastructure scripts and cron jobs with Kestra, creating a single, governed orchestration layer for secure infrastructure across disparate teams and tools.
 
 ### 2. Databricks: Unified Analytics Platform for Lakehouse
 

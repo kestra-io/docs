@@ -72,7 +72,7 @@ Kestra is an open-source, declarative orchestration platform designed to unify d
 
 Workflows in Kestra are defined in YAML, a simple, human-readable language. This declarative approach separates the workflow logic from the execution engine, making pipelines easier to version, review, and maintain. It's a language-agnostic platform, capable of running tasks written in Python, SQL, Java, Shell, and more, all within a single workflow.
 
-This means you can orchestrate an entire ETL process—from triggering an Airbyte sync, to running a dbt transformation, to loading data with a custom Python script—all from one place. Organizations like Acxiom have used Kestra to modernize their Big Data orchestration, integrating it seamlessly with their existing DevOps practices.
+This means you can orchestrate an entire ETL process—from triggering an Airbyte sync, to running a dbt transformation, to loading data with a custom Python script—all from one place. Organizations like [Acxiom](/stories/acxiom) have used Kestra to modernize their Big Data orchestration, integrating it seamlessly with their existing DevOps practices.
 
 ```yaml
 id: simple-etl-from-api-to-warehouse
