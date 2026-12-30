@@ -115,6 +115,7 @@ export const collections = {
             h1: z.string(),
             description: z.string(),
             summary: z.string(),
+            tldr: z.array(z.string()).optional(),
             chapter: z.number().optional(),
         }),
     }),

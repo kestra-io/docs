@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content"
 import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
+import ChapterTldr from "~/components/state-of-workflow-orchestration/ChapterTldr.astro"
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
 import PrevNext from "~/components/layout/PrevNext.vue"
 import {
@@ -71,7 +72,11 @@ const schema = {
     <Fragment slot="hero">
         <p class="eyebrow">{number ? `Chapter ${number}` : "Appendix"}</p>
         <h1 class="title">{page.data.h1}</h1>
-        <p class="intro">{page.data.summary}</p>
+        {page.data.tldr ? (
+            <ChapterTldr lines={page.data.tldr} headings={headings} />
+        ) : (
+            <p class="intro">{page.data.summary}</p>
+        )}
         <div class="byline">
             <ReportAuthor />
         </div>

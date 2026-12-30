@@ -1,0 +1,81 @@
+---
+import type { MarkdownHeading } from "astro"
+
+interface Props {
+    lines: string[]
+    headings: MarkdownHeading[]
+}
+
+const { lines, headings } = Astro.props
+// A line that starts with "Trend 1:" links its label to that section
+const items = lines.map((line) => {
+    const label = /^Trend \d+(?=: )/.exec(line)?.[0]
+    const heading =
+        label && headings.find(({ text }) => text.startsWith(`${label}:`))
+    return heading
+        ? { label, slug: heading.slug, text: line.slice(label.length + 2) }
+        : { text: line }
+})
+---
+
+<section class="tldr" aria-labelledby="tldr-title">
+    <p class="tldr-title" id="tldr-title">
+        TL;DR
+    </p>
+    <ul>
+        {items.map(({ label, slug, text }) => (
+            <li>
+                {label && (
+                    <>
+                        <a href={`#${slug}`}>{label}</a>:{" "}
+                    </>
+                )}
+                {text}
+            </li>
+        ))}
+    </ul>
+</section>
+
+<style lang="scss">
+    @use "/src/assets/styles/variable" as *;
+
+    .tldr {
+        max-width: 48rem;
+        margin: 1.5rem 0 1rem;
+        padding: 1.25rem 1.5rem;
+        border-left: 3px solid var(--ks-border-active);
+        border-radius: 0 0.75rem 0.75rem 0;
+        background: color-mix(
+            in srgb,
+            var(--ks-border-active) 6%,
+            var(--ks-background-body)
+        );
+    }
+
+    .tldr-title {
+        margin: 0 0 0.625rem;
+        font-size: $font-size-sm;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--ks-content-color-highlight);
+    }
+
+    ul {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin: 0;
+        padding-left: 1.125rem;
+    }
+
+    li {
+        font-size: $font-size-base;
+        line-height: 1.55;
+        color: var(--ks-content-primary);
+    }
+
+    a {
+        font-weight: 600;
+        color: var(--ks-content-link);
+    }
+</style>

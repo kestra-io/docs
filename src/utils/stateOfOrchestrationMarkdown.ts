@@ -286,7 +286,9 @@ export function chapterMarkdown(page: ReportPage) {
     const header = [
         `# ${page.data.h1}`,
         "",
-        `> ${page.data.summary}`,
+        ...(page.data.tldr
+            ? ["**TL;DR**", "", ...page.data.tldr.map((line) => `- ${line}`)]
+            : [`> ${page.data.summary}`]),
         "",
         `Part of [${REPORT_TITLE}](${SITE}${REPORT_PATH}).`,
         "",
