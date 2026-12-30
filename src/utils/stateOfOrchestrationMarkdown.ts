@@ -25,10 +25,12 @@ import {
     type Band,
 } from "~/components/state-of-workflow-orchestration/marketData"
 import {
+    ABOUT_PATH,
     FINDINGS,
     REPORT_DESCRIPTION,
     REPORT_PATH,
     REPORT_TITLE,
+    SCOPE_PATH,
     pagePath,
     type ReportPage,
 } from "~/utils/stateOfOrchestration"
@@ -303,6 +305,8 @@ export function reportMarkdown(pages: ReportPage[]) {
         "",
         `> ${REPORT_DESCRIPTION}`,
         "",
+        `**Workflow orchestration is the software that runs the steps of a workflow in the right order across many systems.** This report covers platforms used across industries, in four domains: data pipelines, infrastructure, applications and business processes. Tools built for a single industry are not covered. See [what this report covers](${SITE}${SCOPE_PATH}) and [the full map](${SITE}${REPORT_PATH}/landscape).`,
+        "",
         "## The main findings",
         "",
         ...FINDINGS.flatMap(({ title, text, href, source }, index) => [
@@ -317,6 +321,8 @@ export function reportMarkdown(pages: ReportPage[]) {
             (page) =>
                 `- [${page.data.h1}](${SITE}${pagePath(page)}): ${page.data.summary}`,
         ),
+        "",
+        `Kestra publishes this report. It uses public sources and applies the same rules to every vendor, including Kestra. No vendor paid to be included. Read [how the report was made](${SITE}${ABOUT_PATH}), including sources, vendor selection and corrections.`,
     ]
     return lines.join("\n") + "\n"
 }

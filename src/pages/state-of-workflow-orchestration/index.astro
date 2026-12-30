@@ -24,7 +24,6 @@ import {
 const pages = await getReportPages()
 const { items } = buildReportNavigation(pages)
 const chapters = pages.filter((page) => page.data.chapter)
-const appendix = pages.filter((page) => !page.data.chapter)
 const url = new URL(REPORT_PATH, Astro.site).href
 const landscapePath = `${REPORT_PATH}/landscape`
 
@@ -96,21 +95,6 @@ const schema = {
                 </li>
             ))}
         </ol>
-        <aside class="analyst">
-            <h3>How this report relates to analyst research</h3>
-            <p>
-                Analyst firms cover this market in separate categories, each
-                centered on one domain of work, and evaluate vendors within that
-                category in depth. This report reads the market across all four
-                domains and includes the platforms that span more than one.{" "}
-                {appendix[0] && (
-                    <a href={pagePath(appendix[0])}>
-                        About this report and references
-                    </a>
-                )}{" "}
-                lists the analyst research by domain, with full sources.
-            </p>
-        </aside>
     </section>
 
     <section class="block">
@@ -272,10 +256,6 @@ const schema = {
         li:nth-child(-n + 2),
         li:nth-child(n + 6) {
             grid-column: span 3;
-
-            h3 {
-                font-size: 1.5rem;
-            }
         }
 
         @include media-breakpoint-down(lg) {
@@ -303,24 +283,6 @@ const schema = {
             font-size: $font-size-sm;
             font-weight: 600;
             text-decoration: none;
-        }
-    }
-
-    .analyst {
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--ks-border-primary);
-
-        h3 {
-            margin: 0 0 0.375rem;
-            font-size: $font-size-base;
-            text-box: none;
-        }
-
-        p {
-            margin: 0;
-            font-size: $font-size-sm;
-            line-height: 1.6;
-            color: var(--ks-content-secondary);
         }
     }
 
