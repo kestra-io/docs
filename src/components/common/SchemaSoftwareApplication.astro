@@ -13,6 +13,7 @@ interface Props {
     edition?: "open-source" | "enterprise"
 }
 
+import { KESTRA_DEFINITION } from "~/utils/kestraDefinition"
 import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
 
 const { id, name, description, url, isVariantOf, featureList, edition = "open-source" } = Astro.props
@@ -70,7 +71,7 @@ const schema: Record<string, unknown> = {
     "url": canonicalUrl,
     "description":
         description ??
-        `Open-source workflow orchestration platform for data pipelines, infrastructure automation, and AI workflows. YAML-native, language-agnostic, ${totalPlugins}+ plugins.`,
+        `${KESTRA_DEFINITION} YAML-native, language-agnostic, ${totalPlugins}+ plugins.`,
     "applicationCategory": "DeveloperApplication",
     "applicationSubCategory": "Workflow Orchestration",
     "operatingSystem": "Linux, macOS, Windows",
