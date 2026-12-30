@@ -21,13 +21,17 @@ import vmware from "~/components/versus/assets/vmware-cloud-foundation-monograme
 import terraform from "~/components/awx-migration-guide/assets/hero/terraform.svg?raw"
 import servicenow from "~/components/awx-migration-guide/assets/hero/servicenow.svg?raw"
 import terminal from "~/components/awx-migration-guide/assets/hero/terminal.svg?raw"
+import nutanix from "~/components/vra-migration-landing/assets/nutanix.svg?raw"
+import proxmox from "~/components/vra-migration-landing/assets/proxmox.svg?raw"
 import {
     COMPARE,
+    FAQ_FIRST,
     FAQ_SOFT,
     FAQ_TITLE,
     FULL_GUIDE,
     HERO,
     HOW,
+    HOWTO_NAME,
     LEAVE,
     PLAN_DOMAINS,
     PLAN_SOFT,
@@ -48,10 +52,13 @@ const totalPlugins = await fetchTotalPluginsCount()
 
 const description = page.metaDescription ?? page.description
 // The answers link into the full guide's sections.
-const faqItems = (page.faq ?? []).map((item) => ({
-    ...item,
-    answer: item.answer.replaceAll('href="#', `href="${FULL_GUIDE}#`),
-}))
+const faqItems = [
+    ...FAQ_FIRST,
+    ...(page.faq ?? []).map((item) => ({
+        ...item,
+        answer: item.answer.replaceAll('href="#', `href="${FULL_GUIDE}#`),
+    })),
+]
 const pageUrl = Astro.url.href.split("#")[0]
 
 const bullets = (column: { icon: string; title: string; bullets: string[] }) => ({
@@ -69,13 +76,17 @@ const COMPARE_ROWS = COMPARE.rows.map((row) => ({
     values: row.values.map((value) => value.replace("{totalPlugins}", String(totalPlugins))),
 }))
 
-// vSphere first: it stays, and Kestra calls it like the rest.
-const HERO_TOOLS: HeroTool[] = [
+// The hypervisors sit together under Kestra: keep one or switch.
+const HERO_PLATFORMS: HeroTool[] = [
     { id: "vsphere", label: "vSphere", svg: vmware, white: true },
+    { id: "nutanix", label: "Nutanix", svg: nutanix },
+    { id: "proxmox", label: "Proxmox", svg: proxmox },
+]
+
+const HERO_TOOLS: HeroTool[] = [
     { id: "terraform", label: "Terraform", svg: terraform },
     { id: "servicenow", label: "ServiceNow", svg: servicenow },
     { id: "ansible", label: "Ansible", icon: "mdi:ansible", white: true },
-    { id: "kubernetes", label: "Kubernetes", icon: "mdi:kubernetes", white: true },
     { id: "terminal", label: "Scripts", svg: terminal, white: true },
 ]
 
@@ -103,7 +114,7 @@ const jsonLinkedData = {
 const howToData = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: HERO.title,
+    name: HOWTO_NAME,
     description: HERO.lead,
     step: STEPS.map((step, index) => ({
         "@type": "HowToStep",
@@ -156,25 +167,18 @@ const howToData = {
             ctas={HERO.ctas}
             link={HERO.link}
             mesh
-            highlight="Kestra"
+            highlight={HERO.highlight}
         >
             <div class="hero-art" role="img" aria-label={HERO.visualAlt}>
                 <AwxHeroVisual
                     legacy={HERO.legacy}
-                    sourceLabel={HERO.sourceLabel}
                     tools={HERO_TOOLS}
+                    platforms={HERO_PLATFORMS}
+                    platformsLabel={HERO.platformsLabel}
                 />
             </div>
         </MigrationHero>
-        <ReplaceLegacy id="vra-leave-title" items={LEAVE_ITEMS} ctas={[]}>
-            <AwxTitle slot="title" text={LEAVE.title} soft={LEAVE.soft} />
-            <Fragment slot="lead">{LEAVE.lead}</Fragment>
-            <p slot="after" class="conclusion">
-                <AwxTitle text={LEAVE.after} soft={LEAVE.afterSoft} />
-            </p>
-        </ReplaceLegacy>
-        <VraDiagrams />
-        <!-- The customer quote, between the diagrams and the comparison. -->
+        <!-- The customer quote, right under the hero. -->
         <section class="quote-band" aria-label={`${QUOTE.company} quote`}>
             <div class="container-xl">
                 <div class="quote-rails">
@@ -212,6 +216,14 @@ const howToData = {
                 </div>
             </div>
         </section>
+        <ReplaceLegacy id="vra-leave-title" items={LEAVE_ITEMS} ctas={[]}>
+            <AwxTitle slot="title" text={LEAVE.title} soft={LEAVE.soft} />
+            <Fragment slot="lead">{LEAVE.lead}</Fragment>
+            <p slot="after" class="conclusion">
+                <AwxTitle text={LEAVE.after} soft={LEAVE.afterSoft} />
+            </p>
+        </ReplaceLegacy>
+        <VraDiagrams />
         <HowToChoose
             headingId="vra-compare-choose"
             title={COMPARE.title}
@@ -350,7 +362,7 @@ const howToData = {
             --art: min(21rem, 100%);
 
             max-width: var(--art);
-            margin: calc(var(--art) * -0.12) auto calc(var(--art) * -0.11);
+            margin: calc(var(--art) * -0.04) auto 0;
         }
     }
 
@@ -363,7 +375,7 @@ const howToData = {
         }
     }
 
-    /* Why Teams Leave: the lead fits two lines */
+    /* Why Start With the Orchestrator: the lead fits two lines */
     :global(#vra-leave-title + p) {
         max-width: calc(52rem + 2 * var(--inset));
     }
@@ -532,6 +544,7 @@ const howToData = {
 
             div {
                 display: grid;
+                align-content: start;
                 gap: 0.125rem;
             }
 

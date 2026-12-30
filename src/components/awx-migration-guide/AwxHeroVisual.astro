@@ -9,13 +9,9 @@ import terminal from "./assets/hero/terminal.svg?raw"
 
 const W = 600
 const H = 480
-const CORE = { x: 300, y: 270, size: 100 }
 const TILE = 58
-const LEGACY_Y = 112
-const DROP_TOP = 146
 const LEFT = 92
 const RIGHT = 508
-const ROWS = [170, 270, 370]
 
 interface Tool {
     id: string
@@ -36,7 +32,12 @@ interface Props {
     // The label over the first tile.
     sourceLabel?: string
     // Six tiles: three down the left, then three down the right.
+    // With `platforms`, four tiles: two on each side.
     tools?: HeroTool[]
+    // Named tiles grouped in one box under Kestra. They replace the source tile.
+    platforms?: HeroTool[]
+    // The label over that box.
+    platformsLabel?: string
 }
 
 const DEFAULT_TOOLS: HeroTool[] = [
@@ -52,13 +53,30 @@ const {
     legacy = ["AWX", "AAP"],
     sourceLabel = "Your playbooks",
     tools = DEFAULT_TOOLS,
+    platforms = [],
+    platformsLabel,
 } = Astro.props
+
+// The box under Kestra needs room, so everything above it moves up.
+const grouped = platforms.length > 0
+const CORE = { x: 300, y: grouped ? 214 : 270, size: 100 }
+const LEGACY_Y = grouped ? 56 : 112
+const DROP_TOP = LEGACY_Y + 34
+const ROWS = grouped ? [160, 268] : [170, 270, 370]
+const GROUP = { x: 120, y: 336, width: 360, height: 128 }
 
 const TOOLS: Tool[] = tools.map((tool, i) => ({
     ...tool,
-    x: i < 3 ? LEFT : RIGHT,
-    y: ROWS[i % 3],
+    x: i < ROWS.length ? LEFT : RIGHT,
+    y: ROWS[i % ROWS.length],
 }))
+
+const PLATFORMS: Tool[] = platforms.map((tool, i) => ({
+    ...tool,
+    x: GROUP.x + (GROUP.width / platforms.length) * (i + 0.5),
+    y: GROUP.y + 52,
+}))
+const GROUP_PATH = `M${CORE.x} ${CORE.y + CORE.size / 2}V${GROUP.y}`
 
 const edge = (tool: Tool) => {
     const out = tool.x < CORE.x ? 1 : -1
@@ -69,7 +87,7 @@ const edge = (tool: Tool) => {
 }
 const WIRES = TOOLS.map((tool, i) => {
     const { from, to } = edge(tool)
-    const playbooks = i === 0
+    const playbooks = i === 0 && !grouped
     const path = playbooks
         ? `M${from[0]} ${from[1]}L${to[0]} ${to[1]}`
         : `M${to[0]} ${to[1]}L${from[0]} ${from[1]}`
@@ -103,28 +121,73 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`
                 />
             </>
         ))}
+        {grouped && (
+            <>
+                <rect
+                    class="group"
+                    x={GROUP.x}
+                    y={GROUP.y}
+                    width={GROUP.width}
+                    height={GROUP.height}
+                    rx="14"
+                />
+                <path class="wire playbooks" d={GROUP_PATH} />
+                <circle
+                    class="pulse out"
+                    r="3.5"
+                    style={`offset-path: path('${GROUP_PATH}')`}
+                />
+            </>
+        )}
     </svg>
 
     <div class="legacy" style={`top: ${pct(LEGACY_Y, H)}`}>
         {legacy.map((name) => <span class="chip">{name}</span>)}
     </div>
 
-    <span
-        class="playbooks-label"
-        style={`left: ${pct(LEFT, W)}; top: ${pct(ROWS[0] - TILE / 2 - 16, H)}`}
-    >
-        {sourceLabel}
-    </span>
+    {!grouped && (
+        <span
+            class="playbooks-label"
+            style={`left: ${pct(LEFT, W)}; top: ${pct(ROWS[0] - TILE / 2 - 16, H)}`}
+        >
+            {sourceLabel}
+        </span>
+    )}
 
     {TOOLS.map((tool, i) => (
         <span
-            class:list={["tool", { source: i === 0, white: tool.white }]}
+            class:list={["tool", { source: i === 0 && !grouped, white: tool.white }]}
             style={`left: ${pct(tool.x, W)}; top: ${pct(tool.y, H)}; --order: ${i - 1}`}
             title={tool.label}
         >
             {tool.icon ? <Icon name={tool.icon} /> : <Fragment set:html={tool.svg} />}
         </span>
     ))}
+
+    {PLATFORMS.map((tool) => (
+        <>
+            <span
+                class:list={["tool", "source", { white: tool.white }]}
+                style={`left: ${pct(tool.x, W)}; top: ${pct(tool.y, H)}`}
+            >
+                {tool.icon ? <Icon name={tool.icon} /> : <Fragment set:html={tool.svg} />}
+            </span>
+            <span
+                class="platform-name"
+                style={`left: ${pct(tool.x, W)}; top: ${pct(tool.y + TILE / 2 + 8, H)}`}
+            >
+                {tool.label}
+            </span>
+        </>
+    ))}
+    {grouped && platformsLabel && (
+        <span
+            class="platforms-label"
+            style={`left: ${pct(CORE.x + 14, W)}; top: ${pct(GROUP.y - 12, H)}`}
+        >
+            {platformsLabel}
+        </span>
+    )}
 
     <span class="core" style={`left: ${pct(CORE.x, W)}; top: ${pct(CORE.y, H)}`}>
         <img src={kestraMark.src} alt="" />
@@ -184,6 +247,12 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`
             stroke-dasharray: 4 5;
             animation-duration: 1s;
         }
+    }
+
+    .group {
+        fill: rgba(183, 148, 246, 0.06);
+        stroke: rgba(183, 148, 246, 0.35);
+        stroke-width: 1;
     }
 
     .pulse {
@@ -249,6 +318,25 @@ const pct = (value: number, total: number) => `${(value / total) * 100}%`
         font-weight: 500;
         color: #c9c9d4;
         white-space: nowrap;
+    }
+
+    .platforms-label,
+    .platform-name {
+        position: absolute;
+        font-size: clamp(0.6875rem, 2.3cqw, 0.8125rem);
+        font-weight: 500;
+        line-height: 1.2;
+        color: #c9c9d4;
+        white-space: nowrap;
+    }
+
+    .platforms-label {
+        translate: 0 -100%;
+    }
+
+    .platform-name {
+        translate: -50% 0;
+        color: #ffffff;
     }
 
     .tool {

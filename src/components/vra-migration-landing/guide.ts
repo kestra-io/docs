@@ -28,6 +28,12 @@ const ALTERNATIVES = "/resources/infrastructure/vmware-aria-automation-alternati
 const OPEN_SOURCE = "/resources/infrastructure/open-source-vmware-vra-replacement"
 const BLUEPRINT = "/blueprints/vmware-provision-configure-register"
 const GARTNER = "https://www.theregister.com/2024/08/26/vmware_explore_preview/"
+const SUPPORT_DATES =
+    "https://blogs.vmware.com/cloud-foundation/2026/10/13/customer-favorite-capabilities-accelerating-your-path-to-vcf-9-1-1/"
+const VCF_90_NOTES =
+    "https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes/product-support-notes-vcf-automation.html"
+const VCF_911_NOTES =
+    "https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/release-notes/vmware-cloud-foundation-9-1-1-0-release-notes/vcfautomation-9-1-1-0-release-notes.html"
 const DEMO_VIDEO = "brZo-5NdP2E"
 
 // Buttons repeated across the page.
@@ -46,45 +52,47 @@ export const lineOf = (code: string, needle: string) => {
 }
 
 export const HERO = {
-    title: "Migrate from VMware vRA and vRO to Kestra",
-    lead: "Most of the environment around vRA stays where it is. Replace the workflow engine, reconnect the systems around it, and end the licence at renewal.",
-    ctas: [
-        { ...TALK, solid: true, arrow: true },
-        { label: "See how it works", href: "#vra-keep-title", solid: false },
-    ],
+    // The no-break space keeps "Start With" on one line.
+    title: "Moving Off VMware? Start\u00a0With vRA and vRO",
+    highlight: "vRA and vRO",
+    lead: "General support for vSphere 8 and Aria Automation 8.18 ends on October 11, 2027. Move your vRA and vRO workflows to Kestra first, then decide separately whether to upgrade VMware or switch hypervisors.",
+    ctas: [{ ...TALK, solid: true, arrow: true }, ASSESS],
     link: { label: "Read the full guide", href: FULL_GUIDE },
     visualAlt:
-        "vRA and vRO struck through, with an arrow down to Kestra. Kestra connects vSphere with Terraform, ServiceNow, Ansible, Kubernetes and scripts.",
+        "vRA and vRO struck through, with an arrow down to Kestra. Kestra connects to Terraform, ServiceNow, Ansible and scripts, with vSphere, Nutanix and Proxmox together underneath.",
     legacy: ["vRA", "vRO"],
-    sourceLabel: "Your hypervisor",
+    platformsLabel: "Your choice of hypervisor",
 }
 
+// The H1 is a question, so the HowTo schema gets its own name.
+export const HOWTO_NAME = "Migrate from VMware vRA and vRO to Kestra"
+
 export const LEAVE = {
-    title: "Why Teams Leave vRA and vRO",
-    soft: "vRA and vRO",
-    lead: "Teams leave vRA for several reasons, and most have more than one in play. The two that come up most often are both about who controls your automation.",
+    title: "Why Start With the Orchestrator",
+    soft: "With the Orchestrator",
+    lead: "vSphere 8 and vRA lose general support on the same day, but you can replace them separately. In Kestra, a change of hypervisor only touches the tasks that create the VMs.",
     columns: [
         {
-            icon: "mdi:cash-multiple",
-            title: "Pricing and Packaging",
+            icon: "mdi:calendar-clock-outline",
+            title: "The Deadline and the Renewal",
             bullets: [
+                `**General support for both ends on October 11, 2027.** Upgrading to VCF 9.0 doesn't buy time, because [its own support ends on September 17, 2027](${SUPPORT_DATES}). You would need 9.1.`,
                 "**No longer sold on its own.** vRA is part of VMware Cloud Foundation, licensed per core on subscription, so the automation layer is priced as part of the hypervisor.",
                 `**Renewals are going up.** [Gartner expects](${GARTNER}) most VMware customers' bills to grow by 200 to 500 percent at their next renewal.`,
-                "**The bill tracks your estate.** It follows the size of what you run, whether or not you automate more of it.",
             ],
         },
         {
             icon: "mdi:road-variant",
-            title: "Dependence on VMware's Roadmap",
+            title: "Automation Tied to One Hypervisor",
             bullets: [
-                "**VMware decides what your automation can reach.** Several vRO plugins were deprecated in VCF 9, and native AWS, Azure and GCP management was deprecated and switched off by default.",
+                "**The workflows don't follow the VMs.** Workflows built on the vCenter plugin only act on vCenter, so a VM you move to Nutanix or Proxmox leaves them behind.",
+                `**VMware decides what your automation can reach.** VCF 9 [ended support for Pipelines and the vRO Update Manager plugin](${VCF_90_NOTES}). Native AWS, Azure and GCP management is deprecated and [off by default in 9.1.1](${VCF_911_NOTES}), until an administrator turns it back on.`,
                 "**Few plugins reach outside VMware.** Every other integration is a library you write and then maintain yourself, and the Git integration needs a vRA licence.",
-                "**vRO JavaScript is a dialect.** The number of people who can confidently read and change it shrinks every year.",
             ],
         },
     ],
-    after: "Either way, VMware can stay as your hypervisor.",
-    afterSoft: "Either way,",
+    after: "You can leave vRA and keep vSphere.",
+    afterSoft: "and keep vSphere.",
 }
 
 // From the story's page, /stories/fortune-500-company, as quoted in the
@@ -136,7 +144,7 @@ export const COMPARE = {
             label: "What it reaches",
             values: [
                 "VMware, with a handful of built-in plugins that reach outside it",
-                "vSphere and Nutanix, cloud accounts, Kubernetes, ITSM and CMDB, IPAM and DNS, Terraform and Ansible",
+                "vSphere, Nutanix and Proxmox, cloud accounts, Kubernetes, ITSM and CMDB, IPAM and DNS, Terraform and Ansible",
             ],
         },
         {
@@ -233,7 +241,7 @@ export const WHERE = {
             label: "Approvals",
             values: [
                 "ITSM approval step. Kestra receives the approved request.",
-                "Kestra, with a Pause task, a named approver step or Cases",
+                "Kestra, with an Approval task or Cases",
             ],
         },
         {
@@ -334,16 +342,16 @@ export const STEPS: {
         label: "Exit",
         paragraphs: [
             "Retire the vRA side of each wave once it is verified, then decommission and close out the licence.",
-            "Term licences do not refund mid-contract, so build the wave plan backwards from the renewal date and leave enough time to validate the final wave before notice is due.",
+            "Term licences do not refund mid-contract, so build the wave plan backwards from the renewal date, or from October 11, 2027 if that comes first, and leave enough time to validate the final wave before notice is due.",
         ],
         note: `Stage 4 in detail: [section 6 of the full guide](${FULL_GUIDE}#section-6).`,
         cta: { label: "Work out your payback", href: PAYBACK },
         visual: {
             kind: "checklist",
-            label: "The renewal date, and the checklist that validates the exit from each wave",
+            label: "The renewal and support dates, and the checklist that validates the exit from each wave",
             callout: {
-                title: "The Renewal Date Is the One Fixed Point",
-                body: "If the last wave slips past it, you renew, and the saving moves out by a full term.",
+                title: "Two Dates Set the Schedule",
+                body: "If the last wave slips past your renewal date, you renew, and the saving moves out by a full term. After October 11, 2027, when general support for Aria Automation 8.18 ends, whatever still runs on vRA gets no new patches.",
             },
             listTitle: "Validate the exit from each wave",
             list: [
@@ -433,3 +441,15 @@ export const START = {
 
 export const FAQ_TITLE = "Questions from vRA and vRO Teams"
 export const FAQ_SOFT = "from vRA and vRO Teams"
+
+// The questions this page adds before the full guide's own FAQ.
+export const FAQ_FIRST = [
+    {
+        question: "Should we upgrade to VCF Automation 9 or replace it?",
+        answer: "Upgrade if you are staying on VMware Cloud Foundation and your workflows rarely leave VMware. Go straight to 9.1, because general support for 9.0 ends on September 17, 2027, before vSphere 8. Check first whether you use Pipelines or the vRO Update Manager plugin, which VCF 9 no longer supports. Replace it if your workflows also have to reach other systems, or if you haven't settled on a hypervisor. They then run in Kestra, and vSphere stays for as long as you need it.",
+    },
+    {
+        question: "Are vRA, Aria Automation and VCF Automation the same product?",
+        answer: "Yes, under three successive names. vRealize Automation (vRA) became Aria Automation, then VCF Automation in VMware Cloud Foundation 9. vRealize Orchestrator (vRO) became Aria Automation Orchestrator, then VCF Operations orchestrator. This plan applies whichever name your version carries.",
+    },
+]
