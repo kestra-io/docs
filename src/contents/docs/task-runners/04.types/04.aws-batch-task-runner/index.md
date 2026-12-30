@@ -291,7 +291,6 @@ The `containerImage` must have an ARM64 build. The sidecar containers that trans
 
 `cpuArchitecture` applies only to Fargate compute environments. On EC2 and EKS, the architecture comes from the compute environment's instances, so the task runner ignores the property and logs a warning.
 
-<!-- TODO(runtime test): cpuArchitecture verified against plugin-ee-aws v1.22.0 source (Batch.java: cpuArchitecture, runtimePlatform on ECS task properties, warning outside FARGATE; amazon/aws-cli manifest lists arm64), not run on AWS. -->
 
 ## How to run tasks on AWS Batch with EKS
 
