@@ -305,7 +305,7 @@ export function reportMarkdown(pages: ReportPage[]) {
         "",
         `> ${REPORT_DESCRIPTION}`,
         "",
-        `**Workflow orchestration is the software that runs the steps of a workflow in the right order across many systems.** This report covers platforms used across industries, in four domains: data pipelines, infrastructure, applications and business processes. Tools built for a single industry are not covered. See [what this report covers](${SITE}${SCOPE_PATH}) and [the full map](${SITE}${REPORT_PATH}/landscape).`,
+        `**Workflow orchestration is the software that runs the steps of a workflow in the right order across many systems.** This report covers platforms used across industries, in four domains: data pipelines, infrastructure, applications and business processes. Tools built for a single industry are [not covered](${SITE}${SCOPE_PATH}). See [the full map](${SITE}${REPORT_PATH}/landscape).`,
         "",
         "## The main findings",
         "",
