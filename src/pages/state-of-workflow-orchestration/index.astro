@@ -8,6 +8,7 @@ import ChapterVisual from "~/components/state-of-workflow-orchestration/ChapterV
 import HeadlineNumbers from "~/components/state-of-workflow-orchestration/HeadlineNumbers.astro"
 import HeroVisual from "~/components/state-of-workflow-orchestration/HeroVisual.astro"
 import {
+    ABOUT_PATH,
     EDITION_LABEL,
     REPORT_PATH,
     FINDINGS,
@@ -103,9 +104,11 @@ const schema = {
                 category in depth. This report reads the market across all four
                 domains and includes the platforms that span more than one.{" "}
                 {appendix[0] && (
-                    <a href={pagePath(appendix[0])}>Notes and references</a>
+                    <a href={pagePath(appendix[0])}>
+                        About this report and references
+                    </a>
                 )}{" "}
-                list the analyst research by domain, with full sources.
+                lists the analyst research by domain, with full sources.
             </p>
         </aside>
     </section>
@@ -132,12 +135,11 @@ const schema = {
         <div class="neutrality">
             <CheckDecagramOutline class="neutrality-icon" />
             <p>
-                Kestra publishes the report. It draws on public sources, applies
-                the same rules to every vendor, Kestra included, and no vendor
-                paid to be included.{" "}
-                {appendix[0] && (
-                    <a href={pagePath(appendix[0])}>Notes and references</a>
-                )}
+                Kestra publishes this report. It uses public sources and applies
+                the same rules to every vendor, including Kestra. No vendor paid
+                to be included. Read{" "}
+                <a href={ABOUT_PATH}>how the report was made</a>, including
+                sources, vendor selection and corrections.
             </p>
         </div>
     </section>

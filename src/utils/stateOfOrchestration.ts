@@ -6,6 +6,7 @@ export const EDITION = "2027"
 export const EDITION_LABEL = "January 2027 edition"
 export const PUBLISHED = "2027-01-12"
 export const SCOPE_PATH = `${REPORT_PATH}/workflow-orchestration-defined#what-this-report-does-not-cover`
+export const ABOUT_PATH = `${REPORT_PATH}/notes-and-references#about-this-report`
 export const PDF_PATH = "/the-state-of-workflow-orchestration-2027.pdf"
 
 export const REPORT_DESCRIPTION =
