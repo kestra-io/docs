@@ -240,8 +240,6 @@ kotlp reports the command's resource usage as `process.*` task metrics, sampled 
 
 The three sum metrics (`process.cpu.time`, `process.disk.io`, `process.network.io`) are cumulative and reflect totals for the entire run. `process.network.io` counts all non-loopback traffic in the network namespace the command runs in, not only the command's own. The gauge metrics reflect the last sample taken before the command exits, not a peak. A task that spikes memory early and frees it before finishing reports the figure at exit, not the high-water mark.
 
-kotlp also runs an embedded OTLP receiver, so traces the command exports are captured as task traces.
-
 Monitoring fixes a limitation of the CCI Pod-log stream: stdout and stderr are delivered as a single stream with no way to distinguish them. kotlp tags each line with the stream it came from, so lines the command wrote to stderr are logged at ERROR instead of INFO.
 
 The default interval is `PT10S` rather than 1 second because Pod log tailing in CCI is capped at 10 MiB. At 1-second sampling, each `resourceMetrics` frame is approximately 3.3 KB, which exhausts the cap in roughly 54 minutes and stops log delivery for the rest of the task.
