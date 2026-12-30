@@ -77,6 +77,19 @@ tasks:
 
 `TRACEPARENT` is recognized by all major OTel SDKs and works the same way for Node.js, Bash, and any other script type. The variable is also usable in HTTP task headers and any other [expression-capable property](../../expressions/01.context/index.mdx#default-execution-context-variables).
 
+### Spans from monitored task runners
+
+When a task runner runs its command under [kotlp](https://github.com/kestra-io/kotlp), with `monitoring.enabled: true`, Kestra gives kotlp the trace context of the Worker task span in `TRACEPARENT`, and exports the spans kotlp reports along with its own spans:
+
+- kotlp's own span for the command.
+- The spans the command exports to kotlp's embedded OTLP receiver.
+
+Each forwarded span keeps its name, kind, timestamps, attributes, events, links, and status, and becomes a child of the Worker task span, or of its own parent when kotlp reported that parent. A span whose parent is unknown is attached to the Worker task span, and the task logs a warning. Kestra sets `kestra.namespace`, `kestra.flowId`, `kestra.executionId`, `kestra.tenantId`, and `kestra.taskId` on each span last, so the command can't change them. Nothing is forwarded when OpenTelemetry is disabled with `micronaut.otel.enabled: false`.
+
+These task runners support monitoring: [Kubernetes](../../task-runners/04.types/03.kubernetes-task-runner/index.md), [AWS Batch](../../task-runners/04.types/04.aws-batch-task-runner/index.md), [AWS EC2](../../task-runners/04.types/05.aws-ec2-task-runner/index.md), [AWS Lambda MicroVM](../../task-runners/04.types/06.aws-lambdamicrovm-task-runner/index.md), [Azure Batch](../../task-runners/04.types/07.azure-batch-task-runner/index.md), [Azure Virtual Machine](../../task-runners/04.types/08.azure-virtualmachine-task-runner/index.md), [Google Batch](../../task-runners/04.types/09.google-batch-task-runner/index.md), [Google Cloud Run](../../task-runners/04.types/11.google-cloudrun-task-runner/index.md), and [Huawei CCI](../../task-runners/04.types/12.huawei-cci-task-runner/index.md).
+
+<!-- TODO(runtime test): kotlp span forwarding (kestra#18107, PR kestra#23377, develop only) from source: SpanForwarder, CommandsWrapper TRACEPARENT, AbstractWorkerJobProcessor. Check in Jaeger with a Kubernetes or AWS Batch runner and monitoring.enabled on a develop image. -->
+
 ### Example: Jaeger with Docker Compose
 
 Enable [Jaeger](https://www.jaegertracing.io), an OpenTelemetry-compatible tracing platform, with Kestra in a Docker Compose configuration file:

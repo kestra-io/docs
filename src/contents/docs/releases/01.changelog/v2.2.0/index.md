@@ -28,6 +28,8 @@ description: Notable changes in Kestra 2.2.0, including new features, behavior c
 
 ## Infrastructure
 
+- **Traces from monitored task runners**: with `monitoring.enabled` and tracing enabled, Kestra exports the spans of kotlp and of the command it wraps, under the task span. [Docs](../../../10.administrator-guide/open-telemetry/index.md#spans-from-monitored-task-runners)
+
 ## Plugins
 
 ### New plugins

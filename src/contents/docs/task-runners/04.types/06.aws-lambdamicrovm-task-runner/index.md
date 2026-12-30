@@ -341,7 +341,7 @@ kotlp reports the command's resource usage as `process.*` task metrics, sampled 
 
 The three sum metrics (`process.cpu.time`, `process.disk.io`, `process.network.io`) are cumulative and reflect totals for the entire run. The gauge metrics reflect the last sample taken before the command exits, not a peak.
 
-kotlp also runs an embedded OTLP receiver, so traces the command exports are captured as task traces.
+kotlp also runs an embedded OTLP receiver. The command can send its spans to it. When [tracing](../../../10.administrator-guide/open-telemetry/index.md#spans-from-monitored-task-runners) is enabled, Kestra exports those spans, and kotlp's own span for the command, under the task span.
 
 ```yaml
 id: lambda_microvm_with_monitoring
