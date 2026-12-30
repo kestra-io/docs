@@ -178,7 +178,7 @@ faqTitle: "Questions from Pipedream teams"
 
 commonQuestions:
   - question: "When did Pipedream Workflows shut down?"
-    answer: "Workflows went offline on December 4, 2026 after a security incident, and Pipedream deprecated Workflows and String on December 17, ahead of the March 31, 2027 date it had announced. All Workflows data, including connected-account credentials and OAuth tokens, is permanently deleted on April 30, 2027. Pipedream Connect, including its API, MCP servers and API proxy, continues."
+    answer: "<a href='/resources/infrastructure/pipedream-shutdown'>Workflows went offline on December 4, 2026</a> after a security incident, and Pipedream deprecated Workflows and String on December 17, ahead of the March 31, 2027 date it had announced. All Workflows data, including connected-account credentials and OAuth tokens, is permanently deleted on April 30, 2027. Pipedream Connect, including its API, MCP servers and API proxy, continues."
   - question: "How do I export my workflows from Pipedream?"
     answer: "Open connect.pipedream.com/@/workflows-export, click Export on each project, then Download. You get a ZIP named project_export-PROJECT_ID.zip, with a manifest.json and one JSON file per workflow holding its latest deployed version. One export covers up to 500 workflows or 256 MB. Credentials, OAuth tokens, environment variables, secret props, data store contents and File Store files are not included, so list what each workflow used. The export tool closes on April 30, 2027. The <a href='/resources/migration/pipedream#pd-map-title'>export checklist</a> in the migration guide says where each one goes in Kestra."
   - question: "How do I migrate from Pipedream to Kestra?"

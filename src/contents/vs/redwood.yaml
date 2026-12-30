@@ -64,7 +64,7 @@ proof:
     - story: modernizing-mission-critical-workflows-in-a-highly-regulated-environment
       industry: "Healthcare"
       stat: "400+"
-      label: "pharmacies rely on Kestra workflows at a pharmacy retailer that replaced a 30-year-old platform in a few months."
+      label: "pharmacies rely on Kestra workflows at a pharmacy retailer that is replacing a 30-year-old platform."
     - story: securing-hybrid-cloud-automation-across-it-and-ot-with-kestra
       industry: "Heavy industry"
       stat: "30x"

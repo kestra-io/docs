@@ -1,15 +1,9 @@
 ---
-title: "Copines De Voyage: Enhancing Travel Experiences Through Advanced Data
-  Orchestration with Kestra"
+title: Copines de Voyage Moves From PHP Cron Jobs to dbt and BigQuery, With Kestra Orchestrating the New Stack
 rank: 3
-description: This is the story of how Copines De Voyage, an exclusively
-  female-focused travel agency, partnered with Data Hanalytics to transition
-  from a legacy PHP and cron job infrastructure to Kestra
-metaTitle: "Copines De Voyage: Enhancing Travel Experiences Through Advanced
-  Data Orchestration with Kestra"
-metaDescription: This is the story of how Copines De Voyage, an exclusively
-  female-focused travel agency, partnered with Data Hanalytics to transition
-  from a legacy PHP and cron job infrastructure to Kestra
+description: Copines de Voyage, a travel agency for women, replaced PHP scripts and cron jobs with BigQuery, dbt and Kestra, working with its partner Data Hanalytics. The team reports twice the efficiency.
+metaTitle: "Copines de Voyage & Kestra: From PHP Cron Jobs to dbt and BigQuery"
+metaDescription: Copines de Voyage replaced PHP scripts and cron jobs with BigQuery, dbt and Kestra, working with its partner Data Hanalytics. The team reports twice the efficiency.
 heroImage: ./hero.webp
 featuredImage: ./hero.webp
 logo: ./logo.svg
@@ -19,60 +13,77 @@ tasks:
   - io.kestra.plugin.jdbc.mysql.Query
   - io.kestra.plugin.gcp.bigquery.Load
   - io.kestra.plugin.aws.cli.AwsCLI
-kpi1: |-
-  ##### X2
+kpi1: |
+  PHP and cron
+  replaced
+  by BigQuery, dbt and Kestra
+kpi2: |
+  x2
   team efficiency
-kpi2: |-
-  ##### Simplified
-  workflow management
-kpi3: |-
-  ##### Terabytes
+  less manual work on ingestion and processing
+kpi3: |
+  Terabytes
   of data parsed from APIs
+  loaded into BigQuery and modelled with dbt
 quote: The experience with Kestra is just awesome.
 quotePerson: Thomas Tourlourat
-quotePersonTitle: ""
+quotePersonTitle: Copines de Voyage
 industry: Travel Industry
 headquarter: Annecy, France
 region: Europe
 companySize: "1–50"
-solution: Exclusive travel agency for women only.
+solution: A data stack rebuilt on BigQuery, dbt and Kestra in place of PHP scripts and cron jobs
 tagline: Exclusive travel agency for women
 companyName: Copines de Voyage
-useCase: Replacing legacy PHP cron jobs with dbt and BigQuery pipelines for a women-only travel agency, doubling team efficiency
+useCase: API ingestion into BigQuery and dbt modelling, replacing PHP scripts and cron jobs
 useCaseShort: Data Orchestration
-cta: "What would change if your travel data pipelines ran end-to-end automatically—delivering better experiences for every traveler?"
+cta: "What would your team build if its cron jobs became flows it could see?"
+intro: Copines de Voyage organises trips for women. Its growing IT team replaced PHP scripts and cron jobs with BigQuery, dbt and Kestra, working with its partner Data Hanalytics.
 ---
 
-##  About Copines de Voyage
+## A travel agency that outgrew its cron jobs
 
-Copines De Voyage is a unique travel agency dedicated to creating secure, intimate, and memorable travel experiences exclusively for women. With destinations that inspire and a community that connects, they turn simple trips into lifelong memories and friendships. To keep up with their growth and enhance their technological capabilities, Copines De Voyage partnered with Data Hanalytics to overhaul their data infrastructure, transitioning from a legacy PHP and cron job setup to a modern data stack that includes BigQuery, dbt, and Kestra.
+Copines de Voyage is a travel agency that organises trips exclusively for women. Its data ran on PHP scripts scheduled with cron jobs, a setup with no central place to see or manage a workflow.
 
-## Identifying the Need for Change
+The IT team was growing and wanted one platform for workflows that were getting more complex. "We were growing fast and needed more structure," the team said.
 
-The initiative to upgrade their data system was driven by the limitations of their existing setup, which included basic scheduling through cron jobs and a reliance on legacy PHP scripts. The growing IT team at Copines De Voyage sought a solution that could offer a centralized platform to manage increasingly complex data workflows. "We were growing fast and needed more structure," they explained, emphasizing the necessity for a more robust and scalable solution.
+## A new stack, built with Data Hanalytics
 
-##Why Kestra Stood Out
+Copines de Voyage rebuilt its data stack with its partner Data Hanalytics, on BigQuery, dbt and Kestra. Data Hanalytics recommended Kestra because the team could use it straight away.
 
-Kestra was recommended by Data Hanalytics for its immediacy and simplicity. The introduction of Kestra marked a pivotal step towards simplifying data access and enhancing insight generation, which were critical for the team to simplify the onboarding of the team and to create data pipelines at scale. "Kestra is easy and offers great accessibility; we can see things quite quickly," noted a team member. The user-friendly interface and YAML-based configuration of Kestra made it a perfect fit for their needs, allowing for efficient and scalable workflow management.
+> "Kestra is easy and offers great accessibility; we can see things quite quickly."
+>
+> **Team member**, Copines de Voyage
 
-## The Broad Impact of Kestra's Integration
+![How Copines de Voyage uses Kestra: data from APIs and the application database is loaded into BigQuery and modelled with dbt, in place of PHP scripts and cron jobs](./architecture.webp)
 
-Integrating Kestra into Copines De Voyage data ecosystem has been transformative. It facilitated the modernization of their data stack, allowing for streamlined workflow management. With Kestra, the team can now efficiently model data with dbt, ingest data into BigQuery more effectively, and achieve greater accuracy and utility from data parsed from APIs. This upgrade has improved all operations but also laid a robust foundation for continuous improvement and growth.
+**Ingestion into BigQuery.** Flows parse data from APIs and load it into BigQuery.
 
-For instance, by using Kestra to automate the ingestion and processing of travel data, the team significantly reduced manual interventions, freeing up time to focus on more strategic initiatives. One team member remarked, "The experience with Kestra support is just awesome. I already convinced a friend to use Kestra for his data processes."
+**Modelling with dbt.** Kestra triggers the dbt runs that model the data once it has landed.
 
- ## Overcoming Legacy Challenges
- 
-Before Kestra, Copines De Voyage faced numerous challenges with their legacy system. The reliance on PHP scripts and cron jobs led to inefficiencies and a lack of scalability. The transition to a modern data stack was crucial. Now, with Kestra, they can automate and monitor data workflows more effectively, reducing errors and ensuring timely data processing.
+**YAML flows the whole team can read.** New team members get started quickly, and the team builds new pipelines in the same format.
 
-## Future Directions
+**Workflows the team can watch.** Each run now shows in Kestra.
 
-Looking ahead, Copines De Voyage plans to deepen their integration with current tools while exploring new technologies to enhance their data management capabilities further. They aim to refine data modeling, expand data ingestion sources, and develop more nuanced data parsing methods. The focus will be on optimizing analytics processes and ensuring they continue to deliver exceptional travel experiences.
+## Twice the efficiency for the team
 
-## Conclusion
+- **PHP scripts and cron jobs are replaced** by BigQuery, dbt and Kestra.
+- **The team reports twice the efficiency.**
+- **Terabytes of data are parsed from APIs.**
+- **Ingestion and processing need far less manual work**, which frees the team for other projects.
 
-By adopting Kestra, Copines De Voyage has significantly advanced its data management capabilities, aligning technology with its mission to deliver unique and memorable travel experiences for women. 
+> "The experience with Kestra support is just awesome. I already convinced a friend to use Kestra for his data processes."
+>
+> **Team member**, Copines de Voyage
 
-> "Kestra has provided us with a robust platform to manage our data workflows efficiently. The support and accessibility have been fantastic."
+Copines de Voyage plans to add ingestion sources and refine its data models.
 
-Through this transformation, Copines De Voyage is well-positioned to continue providing outstanding travel experiences, supported by a modern, scalable, and efficient data infrastructure.
+## Kestra in the Copines de Voyage stack
+
+<div class="stack-row">
+<span class="stack-pill">Kestra</span>
+<span class="stack-pill">BigQuery</span>
+<span class="stack-pill">dbt</span>
+<span class="stack-pill">MySQL</span>
+<span class="stack-pill">YAML flows</span>
+</div>

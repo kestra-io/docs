@@ -271,6 +271,7 @@
     }
 
     .card-kpi-label {
+        min-height: 2.5rem;
         margin: 0;
         font-size: 0.875rem;
         line-height: 1.25rem;

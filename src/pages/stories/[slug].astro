@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro"
 import { getCollection, render, type CollectionEntry } from "astro:content"
-import { Image } from "astro:assets"
+import { getImage, Image } from "astro:assets"
 import Layout from "~/components/layout.astro"
 import PageShell from "~/components/home/PageShell.astro"
 import ClosingCta from "~/components/common/ClosingCta.astro"
@@ -74,14 +74,51 @@ const ctaCopy =
 const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
     .map(parseKpi)
     .filter((kpi) => kpi !== null)
+
+const socialImage = await getImage({
+    src: data.heroImage,
+    width: 1200,
+    height: 630,
+    fit: "cover",
+    format: "jpeg",
+})
+
+const jsonLinkedData = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": Astro.url.href,
+    },
+    headline: data.title,
+    description: data.metaDescription,
+    image: [`${Astro.url.origin}${data.heroImage.src}`],
+    author: { "@id": "https://kestra.io/#organization" },
+    publisher: {
+        "@type": "Organization",
+        "@id": "https://kestra.io/#organization",
+        name: "Kestra",
+        logo: { "@type": "ImageObject", url: "https://kestra.io/logo.svg" },
+    },
+}
 ---
 
 <Layout
     title={story.metaTitle}
     description={story.metaDescription}
+    image={socialImage.src}
+    breadcrumbTitle={data.companyName}
     headerClear
     headerOverDark
 >
+    <Fragment slot="head">
+        <meta property="og:type" content="article" />
+        <script
+            is:inline
+            type="application/ld+json"
+            set:html={JSON.stringify(jsonLinkedData)}
+        />
+    </Fragment>
     <PageShell>
         <section class="story">
             <div class="hero-band" data-header-dark>
@@ -131,7 +168,9 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
                                 alt={data.companyName}
                                 width={1200}
                                 height={675}
+                                sizes="(min-width: 992px) 50vw, 100vw"
                                 loading="eager"
+                                fetchpriority="high"
                             />
                         </div>
                         {kpis.length > 0 && (
@@ -662,11 +701,6 @@ const kpis = [data.kpi1, data.kpi2, data.kpi3, data.kpi4]
 
         :global(.inline-quote) {
             font-style: italic;
-            color: var(--ks-content-primary);
-        }
-
-        :global(.section-subtitle) {
-            font-weight: 700;
             color: var(--ks-content-primary);
         }
 

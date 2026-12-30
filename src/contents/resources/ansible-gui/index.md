@@ -32,7 +32,7 @@ The other options answer different needs. Semaphore UI is the simplest to set up
 A web UI starts to pay off when several people run the same playbooks. It gives them:
 
 - a form to launch a playbook, instead of a list of extra variables to remember
-- a schedule that doesn't live in one person's crontab
+- a [schedule for playbooks](/resources/infrastructure/ansible-cron) that doesn't live in one person's crontab
 - credentials they can use without seeing them
 - access control by user or team
 - a history of every run, with its output
