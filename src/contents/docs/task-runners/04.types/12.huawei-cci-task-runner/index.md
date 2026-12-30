@@ -173,6 +173,32 @@ taskRunner:
 
 For testing against a local mock server, use `endpointOverride` to supply a full URL directly. `endpointOverride` takes precedence over `endpointSuffix`.
 
+## Behind a proxy
+
+If the Kestra Worker reaches Huawei Cloud through a forward proxy, set the optional `proxy` property on the task runner. It routes every call the runner makes from the worker through the proxy: the CCI API (Pod and Secret management and the Pod log polling), the OBS file staging, and the IAM STS exchange for `temporaryCredentials`. Without `proxy`, the runner connects directly.
+
+```yaml
+taskRunner:
+  type: io.kestra.plugin.ee.huawei.runner.Cci
+  region: eu-west-101
+  namespace: kestra
+  accessKeyId: "{{ secret('HUAWEI_ACCESS_KEY_ID') }}"
+  secretAccessKey: "{{ secret('HUAWEI_SECRET_ACCESS_KEY') }}"
+  proxy:
+    type: HTTP
+    address: proxy.example.com
+    port: 3128
+    username: "{{ secret('PROXY_USERNAME') }}"
+    password: "{{ secret('PROXY_PASSWORD') }}"
+```
+
+- Set `type` to `HTTP`: it defaults to `DIRECT`, and any type other than `HTTP` fails the task when `address` is set.
+- `address` takes a bare host name or IP address, without a scheme, credentials, or path. `port` is required.
+- `username` and `password` are optional, but set them together: the task fails if only one is set. The runner sends them with Basic authentication. Store them as secrets.
+- A proxy that rejects the credentials fails the task with an HTTP 407 error that points to `proxy.username` and `proxy.password`.
+
+The proxy applies only to calls made from the Kestra Worker. The containers in the Pod, including the OBS sync containers, use the Pod's own network, which CCI and the VPC control.
+
 ## Image pull in CCI
 
 CCI 2.0 pulls **all** images through the in-region SWR mirror — including public Docker Hub images. Public egress (NAT gateway, EIP) is not involved. The subnet needs a route to the internal service range (`100.125.0.0/16`) and, in EU sovereign regions, a VPC endpoint for the SWR service with *Create a Private Domain Name* enabled.
@@ -213,8 +239,6 @@ kotlp reports the command's resource usage as `process.*` task metrics, sampled 
 | `process.open_file_descriptor.count` | gauge | `{count}` | — |
 
 The three sum metrics (`process.cpu.time`, `process.disk.io`, `process.network.io`) are cumulative and reflect totals for the entire run. `process.network.io` counts all non-loopback traffic in the network namespace the command runs in, not only the command's own. The gauge metrics reflect the last sample taken before the command exits, not a peak. A task that spikes memory early and frees it before finishing reports the figure at exit, not the high-water mark.
-
-kotlp also runs an embedded OTLP receiver, so traces the command exports are captured as task traces.
 
 Monitoring fixes a limitation of the CCI Pod-log stream: stdout and stderr are delivered as a single stream with no way to distinguish them. kotlp tags each line with the stream it came from, so lines the command wrote to stderr are logged at ERROR instead of INFO.
 

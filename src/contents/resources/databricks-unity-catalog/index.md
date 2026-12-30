@@ -241,15 +241,13 @@ tasks:
       - id: notify_owner
         type: io.kestra.plugin.slack.notifications.SlackIncomingWebhook
         url: "{{ secret('SLACK_WEBHOOK') }}"
-        messageText: "{{ outputs.check_invoices.size }} invoices without amount or currency for {{ render(vars.load_date) }}. Resume or kill execution {{ execution.id }}."
+        messageText: "{{ outputs.check_invoices.size }} invoices without amount or currency for {{ render(vars.load_date) }}. Approve or deny publishing in execution {{ execution.id }}."
       - id: owner_decision
-        type: io.kestra.plugin.core.flow.Pause
-        pauseDuration: PT4H
-        behavior: FAIL
-        onResume:
-          - id: reason
-            type: STRING
-            description: Why publish despite the failed check
+        type: io.kestra.plugin.core.flow.Approval
+        description: Publish despite the failed check? Explain why in the comment.
+        timeout: PT4H
+        commentRequired: ON_APPROVE
+        expireBehavior: FAIL
 
   - id: publish_gold
     type: io.kestra.plugin.databricks.job.SubmitRun
@@ -279,7 +277,7 @@ Each layer governs its own part of this run.
 
 Unity Catalog enforces data access. The token's service principal needs `WRITE VOLUME` on the landing volume, the job's run-as identity needs `MODIFY` on the silver and gold tables, and the SQL check only needs `SELECT`. If someone widens the flow to touch another schema, Unity Catalog rejects the query; Kestra does not bypass it. Because the load and publish steps trigger jobs defined in Databricks rather than one-off submitted code, the tables keep their lineage link to a named job. The load job in this example reads the landing folder incrementally, so it needs no file parameter.
 
-Kestra governs the run. The execution records what triggered it, the exact flow revision used, the outcome and duration of every task, and the Databricks run ID and console link returned by each `SubmitRun`. The `runName` puts the Kestra execution ID on the Databricks side too, so you can go from a Databricks job run back to the execution that caused it. When the check fails, the `Pause` task stops the flow; the [pause and resume](/docs/how-to-guides/pause-resume) output records who resumed it and when, with the reason they typed. If nobody decides within four hours, the task fails and gold is not published.
+Kestra governs the run. The execution records what triggered it, the exact flow revision used, the outcome and duration of every task, and the Databricks run ID and console link returned by each `SubmitRun`. The `runName` puts the Kestra execution ID on the Databricks side too, so you can go from a Databricks job run back to the execution that caused it. When the check fails, the [`Approval` task](/docs/workflow-components/approvals) stops the flow, and its output records who decided and when, with the reason they typed. A denial cancels the execution. If nobody decides within four hours, the task fails. Either way, gold is not published.
 
 Retries are deliberate. The download is a read and retries freely. The Databricks jobs do not retry, because a second attempt would launch a second load. `SubmitRun` already deduplicates the case where a Kestra worker is lost mid-task, adopting the in-flight Databricks run instead of starting a new one.
 

@@ -1,18 +1,18 @@
 ---
 title: "Pipedream Alternatives: Your Options After the Workflows Shutdown"
-description: "Pipedream Workflows shuts down on March 31, 2027 and its data is deleted on April 30. How Zapier, Make, n8n, Temporal, Windmill and Kestra compare as Pipedream alternatives, and which fits the workflows you built."
+description: "Pipedream Workflows shut down in December 2026 and its data is deleted on April 30, 2027. How Zapier, Make, n8n, Temporal, Windmill and Kestra compare as Pipedream alternatives, and which fits the workflows you built."
 metaTitle: "Pipedream Alternatives in 2026: Your Options After the Shutdown"
-metaDescription: "Comparing Pipedream alternatives? Pipedream Workflows shuts down March 31, 2027. How Zapier, Make, n8n, Temporal, Windmill and Kestra compare."
+metaDescription: "Pipedream Workflows stopped on December 4, 2026 and exports close April 30, 2027. Compare Zapier, Make, n8n, Temporal, Windmill and Kestra to replace it."
 tag: "infrastructure"
 date: 2026-10-20
-lastUpdated: 2026-11-25
+lastUpdated: 2026-12-28
 related:
   - zapier-alternatives
   - n8n-alternatives
   - windmill-alternatives
 faq:
   - question: "Is Pipedream shutting down?"
-    answer: "Pipedream Workflows and String are shutting down on March 31, 2027. Existing workflows keep running until then, but the product takes no new signups or subscriptions and ships no new features. All Workflows data, including connected-account credentials and OAuth tokens, is permanently deleted by April 30, 2027. Pipedream Connect, which covers the Connect API, MCP servers and the API proxy, is not affected."
+    answer: "Pipedream Workflows and String have already shut down. Workflows went offline on December 4, 2026 after a security incident, and Pipedream deprecated both on December 17 instead of waiting for March 31, 2027. You can export workflows until April 30, 2027, when all Workflows data, including connected-account credentials and OAuth tokens, is permanently deleted. Pipedream Connect, which covers the Connect API, MCP servers and the API proxy, continues."
   - question: "What is the best alternative to Pipedream Workflows?"
     answer: "It depends on what your workflows do. For simple SaaS-to-SaaS automations built by business users, Zapier or Make are the closest fit. For teams that want a self-hosted visual builder, n8n. When the logic belongs inside an application your developers own, Temporal. For developers who want scripts, flows and internal apps in one product, Windmill. When workflows loop over records, call slow APIs, run code in several languages and need Git, environments, retries and observability, Kestra. For teams leaving a hosted product like Pipedream, Kestra Cloud is the closest fit because it is fully managed; Kestra Open Source and Enterprise cover teams that prefer to self-host."
   - question: "Is there an open-source alternative to Pipedream?"
@@ -22,11 +22,11 @@ faq:
 resourceCtaOverride:
   href: /resources/migration/pipedream
   label: Read the migration guide
-  tagline: "Moving off Pipedream Workflows before March 31?"
+  tagline: "Rebuilding your Pipedream workflows?"
   taglineEnd: "Export, map, convert, cut over: the full Pipedream migration guide."
 ---
 
-Pipedream Workflows, the serverless product for connecting APIs with triggers, code steps and pre-built actions, is being retired. Pipedream was acquired by Workday, and Workflows is now in maintenance mode: no new signups, no new features, and a hard stop on **March 31, 2027**. A month later, on **April 30, 2027**, all Workflows data is permanently deleted, including the credentials and OAuth tokens of every connected account.
+Pipedream Workflows, the serverless product for connecting APIs with triggers, code steps and pre-built actions, has shut down. It went offline on **December 4, 2026** after a security incident, and on December 17 Pipedream, now part of Workday, deprecated it instead of waiting for the March 31, 2027 date it had announced. You can still export your workflows until **April 30, 2027**, when all Workflows data is permanently deleted, including the credentials and OAuth tokens of every connected account.
 
 That changes the usual search for a Pipedream alternative: the question is no longer whether to move, but where to. This page compares the options against the workflows teams actually built on Pipedream: code steps in several languages, webhooks, loops over records and calls to slow APIs.
 
@@ -36,12 +36,12 @@ That changes the usual search for a Pipedream alternative: the question is no lo
 
 | Date | What happens |
 |---|---|
-| Now | Workflows is in maintenance mode: no new signups or subscriptions, no new features. Existing workflows keep running. |
-| March 31, 2027 | Pipedream Workflows and String shut down. Subscriptions are cancelled with a prorated refund. Every `*.m.pipedream.net` endpoint stops working. |
-| April 30, 2027 | All Workflows data is permanently deleted, including credentials and OAuth tokens. |
-| After | Pipedream Connect, its API, MCP servers and API proxy, continues. |
+| December 4, 2026 | Workflows goes offline after a security incident. Workflows stop running, and events sent to `*.m.pipedream.net` endpoints no longer start them. |
+| December 10, 2026 | Pipedream Connect, its API, MCP servers and API proxy, comes back and continues. Client secrets have to be rotated. |
+| December 17, 2026 | Workflows and String are deprecated. Refunds cover December 4 to the end of the billing period, with nothing to request. |
+| April 30, 2027 | The export tool closes and all Workflows data is permanently deleted, including credentials and OAuth tokens. |
 
-The dates come from Pipedream's own [shutdown notice](https://pipedream.com/docs/workflows). Monthly subscribers can cancel early in account settings; annual subscribers contact Pipedream support for an early, prorated cancellation.
+The dates come from Pipedream's own [shutdown notice](https://pipedream.com/docs/workflows). The [export page](https://pipedream.com/docs/workflows/export-workflows) explains how to download one ZIP per project.
 
 ::resource-cta
 
@@ -59,7 +59,7 @@ Most tools that come up in a Pipedream replacement search are strong in one slic
 | Primary job | No-code SaaS automation | Visual workflow automation | Durable execution in application code | Scripts, workflows and internal apps | Workflow orchestration across systems |
 | Definition format | Visual builder | Visual builder, JSON export | Code (Go, Java, Python, TypeScript and others) | Scripts plus flow definitions | Declarative YAML, plus a no-code editor |
 | Runs Pipedream code steps as code | Limited code steps | JavaScript and Python nodes | Only inside your application | Yes, many languages | Yes: Node.js, Python, Go, Bash and more |
-| Native loops and approvals | Iterators; limited approvals | Loop node; wait nodes | In code | Yes | `Loop`, `Switch`, `Parallel`, `Pause` |
+| Native loops and approvals | Iterators; limited approvals | Loop node; wait nodes | In code | Yes | `Loop`, `Switch`, `Parallel`, [`Approval`](/docs/workflow-components/approvals) |
 | Git and environments | No | Source control on paid plans | Your application's repository | Git sync | Git sync, CI/CD, Terraform provider |
 | Managed cloud | Yes, only option | n8n Cloud | Temporal Cloud | Windmill Cloud | Kestra Cloud |
 | Self-hosted | No | Yes, fair-code license | Yes, MIT | Yes, AGPLv3 core | Yes, Open Source (Apache 2.0) or Enterprise |
@@ -155,7 +155,7 @@ The parsing code is the code from the Pipedream step, reading its input from the
 
 ## Kestra Cloud, Open Source or Enterprise
 
-Pipedream teams are used to a platform someone else runs, and a deadline is a bad time to start operating new infrastructure. That is why we recommend Kestra Cloud for most Pipedream migrations; the self-hosted editions are there for teams that want them.
+Pipedream teams are used to a platform someone else runs, and an outage is a bad time to start operating new infrastructure. That is why we recommend Kestra Cloud for most Pipedream migrations; the self-hosted editions are there for teams that want them.
 
 | Option | Who runs it | Best for |
 |---|---|---|
@@ -171,6 +171,7 @@ The flows are the same YAML in all three, so starting on Kestra Cloud does not l
 
 ## Where to start
 
-1. [Request Kestra Cloud access](/cloud) for a managed setup like the one you had on Pipedream, or start Kestra Open Source with [Docker Compose](/docs/installation/docker-compose) if you prefer to self-host. The free courses on [Kestra Academy](https://academy.kestra.io/) cover the basics.
-2. Rebuild two or three real workflows first: one webhook-triggered, one scheduled, and the most complex one you have. That shows quickly whether the platform fits your estate.
-3. When you are ready to move everything, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the concept mapping and the cutover. [Talk to us](/demo) if you want help with the conversion.
+1. Export every project before April 30, 2027, and note [what Pipedream's export leaves out](/resources/infrastructure/pipedream-shutdown).
+2. [Request Kestra Cloud access](/cloud) for a managed setup like the one you had on Pipedream, or start Kestra Open Source with [Docker Compose](/docs/installation/docker-compose) if you prefer to self-host. The free courses on [Kestra Academy](https://academy.kestra.io/) cover the basics.
+3. Rebuild two or three real workflows first: one webhook-triggered, one scheduled, and the most complex one you have. That shows quickly whether the platform fits your estate.
+4. When you are ready to move everything, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the concept mapping and the cutover. [Talk to us](/demo) if you want help with the conversion.

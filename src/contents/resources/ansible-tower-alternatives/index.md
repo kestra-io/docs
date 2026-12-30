@@ -57,7 +57,7 @@ Here’s a brief timeline:
 ### Ansible vs. Ansible Tower: Engine and Controller
 
 *   **Ansible (`ansible-core`)** is the command-line engine that reads and executes YAML playbooks. It connects to servers, network devices, and cloud APIs to perform tasks.
-*   **Ansible Tower (now automation controller)** is the management layer that sits on top of the engine. It provides a web UI, a REST API, job scheduling, role-based access control (RBAC), a graphical inventory manager, and a centralized place to store credentials and view job history.
+*   **Ansible Tower (now automation controller)** is the management layer that sits on top of the engine. It provides a web UI, a REST API, job scheduling, role-based access control (RBAC), a graphical inventory manager, and a centralized place to store credentials and view job history. Other [web UIs for Ansible](/resources/infrastructure/ansible-gui) cover the same ground, with different limits.
 
 When you replace Tower, you are only replacing this controller layer. The underlying playbooks and `ansible-core` engine remain the same. If your goal is to find [alternatives to Ansible itself](/resources/infrastructure/alternatives-to-ansible), tools like Puppet, Chef, or Salt are more relevant.
 
@@ -117,7 +117,7 @@ Ansible Tower concepts map to Kestra as follows:
 *   **Schedule → Schedule Trigger:** A simple cron expression in the flow's `triggers` block.
 *   **Credentials → Secrets:** Kestra manages secrets that are injected into tasks at runtime. The Enterprise Edition integrates with external secret managers like HashiCorp Vault, AWS, Azure, and GCP.
 *   **Inventory → Files or Built at Run Time:** Inventories live in Git or Namespace Files, or are built inside the flow from NetBox or a Terraform output.
-*   **Workflow Template → Composable Flows:** Complex workflows are built using subflows, conditional logic (`If`, `Switch`), and `Pause` tasks for manual approvals.
+*   **Workflow Template → Composable Flows:** Complex workflows are built using subflows, conditional logic (`If`, `Switch`), and [`Approval` tasks](/docs/workflow-components/approvals) for sign-offs.
 *   **Instance Groups → Worker Groups:** In the Enterprise Edition, worker groups route tasks to workers in a given network zone or data center.
 
 The [migration guide for Tower, AWX and AAP](/resources/migration/awx) shows how to move each of these objects, with both controllers running until cutover.
@@ -154,7 +154,7 @@ tasks:
     condition: "{{ inputs.require_approval }}"
     then:
       - id: approve
-        type: io.kestra.plugin.core.flow.Pause
+        type: io.kestra.plugin.core.flow.Approval
 
   - id: apply
     type: io.kestra.plugin.core.flow.WorkingDirectory

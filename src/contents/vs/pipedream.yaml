@@ -1,14 +1,14 @@
-title: "Kestra vs Pipedream: Before the 2027 Shutdown"
-description: "Pipedream Workflows shuts down on March 31, 2027. Compare Kestra and Pipedream: code steps, triggers, data stores and apps moved to YAML flows you own."
+title: "Kestra vs Pipedream: After the Workflows Shutdown"
+description: "Pipedream Workflows shut down in December 2026. Compare Kestra and Pipedream: code steps, triggers, data stores and apps moved to YAML flows you own."
 competitorName: Pipedream
 guideCta:
   title: "Moving off Pipedream?"
-  description: "The migration guide covers the export, the secrets you re-enter by hand, and a four-stage plan that finishes before March 31, 2027."
+  description: "The migration guide covers the export, open until April 30, 2027, the secrets you re-enter by hand, and the cutover of each webhook."
   cta:
     label: "Read the Pipedream migration guide"
     href: "/resources/migration/pipedream"
 category: Business Automation
-shortDescription: "A serverless integration product being shut down vs. declarative orchestration, fully managed in Kestra Cloud or self-hosted."
+shortDescription: "A serverless workflow product that has shut down vs. declarative orchestration, fully managed in Kestra Cloud or self-hosted."
 
 brandColor:
   color: "#34D399"
@@ -16,27 +16,27 @@ brandColor:
 
 intro:
   title: "Kestra vs. Pipedream"
-  description: "Pipedream Workflows shuts down on March 31, 2027. Kestra, an open-source orchestration platform, runs the same webhook triggers and code steps as YAML you keep in Git, on Kestra Cloud or your own servers."
+  description: "Pipedream Workflows shut down in December 2026. Kestra, an open-source orchestration platform, runs the same webhook triggers and code steps as YAML you keep in Git, on Kestra Cloud or your own servers."
 
 choose:
   title: "Pipedream or Kestra?"
   kestra:
     title: "Choose Kestra if"
     list:
-      - "You run Pipedream Workflows and need them moved before March 31, 2027."
+      - "Your Pipedream workflows stopped in December 2026 and need a new home."
       - "Your workflows loop over records, retry failed calls, or run code that outgrew one step."
       - "You want flows reviewed in Git and promoted from dev to prod."
   competitor:
     title: "Pipedream is the better fit if"
     list:
       - "You only use Pipedream Connect to give AI agents access to SaaS apps. Connect isn't part of the shutdown."
-      - "You rely on a pre-built action for a niche SaaS app that has no Kestra plugin, and an HTTP call won't replace it."
+      - "You want pre-built SaaS actions called from your own application or agent, which Pipedream Connect still offers."
 
 table:
   title: "How do Pipedream and Kestra compare, feature by feature?"
   rows:
     - label: "Status"
-      competitor: "Maintenance mode, shuts down March 31, 2027"
+      competitor: "Workflows discontinued December 17, 2026"
       kestra: "Actively developed, open source under Apache 2.0"
     - label: "Hosting"
       competitor: "Pipedream cloud only"
@@ -60,14 +60,14 @@ table:
       competitor: "Shared workspace"
       kestra: "SSO, RBAC per namespace, audit logs"
     - label: "Pricing"
-      competitor: "1 credit per 30 seconds of compute"
+      competitor: "Was 1 credit per 30 seconds of compute"
       kestra: "Free open source; Kestra Cloud bills task runs"
 
 architecture:
   title: "How are Pipedream and Kestra built?"
   competitor:
     title: "Pipedream: hosted steps"
-    text: "A workflow is a trigger followed by steps in Pipedream's builder. Each step runs on Pipedream's serverless runtime and exports its return value to the steps after it."
+    text: "A workflow was a trigger followed by steps in Pipedream's builder. Each step ran on Pipedream's serverless runtime and exported its return value to the steps after it."
     list:
       - "HTTP, schedule and app-event triggers"
       - "Code steps in Node.js, Python, Go or Bash"
@@ -161,15 +161,15 @@ pairs:
     columns:
       - label: "Leaving Pipedream"
         brand: competitor
-        text: "The export holds each workflow's latest deployed version as JSON. Credentials, OAuth tokens, environment variables, secret props and data store contents stay behind, and every *.m.pipedream.net webhook URL stops working at shutdown."
+        text: "The export holds each workflow's latest deployed version as JSON. Credentials, OAuth tokens, environment variables, secret props and data store contents stay behind, and events sent to *.m.pipedream.net webhook URLs no longer start a workflow."
       - label: "Moving to Kestra"
         brand: kestra
-        text: "Code steps move into script tasks in the same language. Triggers become Kestra triggers, pre-built actions become plugin tasks or HTTP requests, and data stores become KV Store entries. The <a href='/resources/migration/pipedream'>migration guide</a> plans the move in four stages."
+        text: "Code steps move into script tasks in the same language. Triggers become Kestra triggers, pre-built actions become plugin tasks or HTTP requests, and data stores become KV Store entries. The <a href='/resources/migration/pipedream'>migration guide</a> covers the move in four steps."
   - title: "How do Pipedream and Kestra compare on licensing, pricing and self-hosting?"
     columns:
       - label: "Pipedream"
         brand: competitor
-        text: "A hosted service with no self-hosted option. Workflows is billed in credits, one per 30 seconds of compute, and shuts down on March 31, 2027."
+        text: "A hosted service with no self-hosted option. Workflows was billed in credits, one per 30 seconds of compute, until it was discontinued in December 2026."
       - label: "Kestra"
         brand: kestra
         text: "Apache 2.0 and free to self-host, with no limits on flows or executions. Kestra Cloud is billed on usage, and Kestra Enterprise is licensed per instance. Both are on the <a href='/pricing'>pricing page</a>."
@@ -177,18 +177,18 @@ pairs:
 faqTitle: "Questions from Pipedream teams"
 
 commonQuestions:
-  - question: "When does Pipedream Workflows shut down?"
-    answer: "Pipedream Workflows and String shut down on March 31, 2027. Existing workflows keep running until then, but the product takes no new signups or subscriptions and ships no new features. All Workflows data, including connected-account credentials and OAuth tokens, is permanently deleted by April 30, 2027. Pipedream Connect, including its API, MCP servers and API proxy, is not affected."
+  - question: "When did Pipedream Workflows shut down?"
+    answer: "<a href='/resources/infrastructure/pipedream-shutdown'>Workflows went offline on December 4, 2026</a> after a security incident, and Pipedream deprecated Workflows and String on December 17, ahead of the March 31, 2027 date it had announced. All Workflows data, including connected-account credentials and OAuth tokens, is permanently deleted on April 30, 2027. Pipedream Connect, including its API, MCP servers and API proxy, continues."
   - question: "How do I export my workflows from Pipedream?"
-    answer: "Open each project, go to Settings and click Export Workflows. Pipedream writes a ZIP named project_export-PROJECT_ID.zip to the project's File Store, with a manifest.json and one JSON file per workflow holding its latest deployed version. One export covers up to 500 workflows or 256 MB. Credentials, OAuth tokens, environment variables, secret props, data store contents and File Store files are not included, so list and save those separately before April 30, 2027. The <a href='/resources/migration/pipedream#pd-map-title'>export checklist</a> in the migration guide says where each one goes in Kestra."
+    answer: "Open connect.pipedream.com/@/workflows-export, click Export on each project, then Download. You get a ZIP named project_export-PROJECT_ID.zip, with a manifest.json and one JSON file per workflow holding its latest deployed version. One export covers up to 500 workflows or 256 MB. Credentials, OAuth tokens, environment variables, secret props, data store contents and File Store files are not included, so list what each workflow used. The export tool closes on April 30, 2027. The <a href='/resources/migration/pipedream#pd-map-title'>export checklist</a> in the migration guide says where each one goes in Kestra."
   - question: "How do I migrate from Pipedream to Kestra?"
-    answer: "Start on Kestra Cloud, or self-host Kestra Open Source or Enterprise. Export each project, triage the workflows (retire, merge, convert), then convert them one wave at a time. Each Pipedream trigger becomes a Kestra trigger, each code step a script task in the same language, each pre-built action a plugin task or an HTTP request, and each data store a KV Store namespace. The AI Copilot, or your own assistant through the Kestra MCP server, can draft a flow from an exported workflow for an engineer to review. Run old and new side by side, then repoint webhooks and retire the Pipedream version. The <a href='/resources/migration/pipedream'>Pipedream migration guide</a> covers each stage, and <a href='/resources/infrastructure/pipedream-alternatives'>Pipedream alternatives compared</a> sets Kestra against the other options."
+    answer: "Start on Kestra Cloud, or self-host Kestra Open Source or Enterprise. Export each project, triage the workflows (retire, merge, convert), then convert them one wave at a time. Each Pipedream trigger becomes a Kestra trigger, each code step a script task in the same language, each pre-built action a plugin task or an HTTP request, and each data store a KV Store namespace. The AI Copilot, or your own assistant through the Kestra MCP server, can draft a flow from an exported workflow for an engineer to review. Test each flow with a real payload, then repoint its webhooks. The <a href='/resources/migration/pipedream'>Pipedream migration guide</a> covers each stage, and <a href='/resources/infrastructure/pipedream-alternatives'>Pipedream alternatives compared</a> sets Kestra against the other options."
   - question: "Can Kestra run my Pipedream Go and Python code steps?"
     answer: "Yes. Kestra has script tasks for Node.js, Python, Go, Bash and other languages. The code from a Pipedream step runs with its dependencies, reading its inputs from flow variables and returning outputs to the flow. Long or memory-heavy steps can run on a task runner in your own cloud account, where there is no shared execution time limit. The migration guide walks through a <a href='/resources/migration/pipedream#pd-compare-title'>full worked conversion</a>."
   - question: "What happens to my Pipedream webhook URLs?"
-    answer: "Every *.m.pipedream.net endpoint stops working when Workflows shuts down, so each sender, such as Stripe, GitHub or an internal system, has to be pointed at a new URL. In Kestra, a Webhook trigger exposes a URL per flow with a secret key. Plan the cutover per sender: run the Kestra flow in parallel, switch the URL in the sender, confirm executions arrive, then disable the Pipedream workflow. The <a href='/resources/migration/pipedream#pd-steps-title'>cutover plan</a> in the migration guide covers testing and promotion."
+    answer: "Events sent to *.m.pipedream.net endpoints no longer start a workflow, so each sender, such as Stripe, GitHub or an internal system, has to be pointed at a new URL. In Kestra, a Webhook trigger exposes a URL per flow with a secret key. Plan the cutover per sender: post a test payload to the Kestra flow, switch the URL in the sender, then confirm executions arrive. The <a href='/resources/migration/pipedream#pd-steps-title'>cutover plan</a> in the migration guide covers testing and promotion."
   - question: "How does Kestra pricing compare with Pipedream credits?"
-    answer: "Pipedream bills credits: one per 30 seconds of compute, and more when a workflow runs with extra memory. Kestra Open Source is free to self-host. Kestra Cloud bills task runs, and loops, conditions and triggers aren't counted. The <a href='/pricing'>pricing page</a> lists the editions."
+    answer: "Pipedream Workflows billed credits: one per 30 seconds of compute, and more when a workflow ran with extra memory. Kestra Open Source is free to self-host. Kestra Cloud bills task runs, and loops, conditions and triggers aren't counted. The <a href='/pricing'>pricing page</a> lists the editions."
 
 related:
   alternatives: pipedream-alternatives

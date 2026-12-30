@@ -1,8 +1,8 @@
 ---
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import type { ImageMetadata } from "astro"
 import { Image } from "astro:assets"
 import Snippets from "~/components/common/SnippetsIsland.astro"
-import Link from "~/components/common/Link.astro"
 import { Icon } from "astro-icon/components"
 
 export interface CardContent {
@@ -77,13 +77,9 @@ const bodyHtml = body.replace(
         }
         {
             layout !== "stack" && link && (
-                <Link
-                    href={link.href}
-                    text={link.text}
-                    class="more"
-                    target="_blank"
-                    rel="noopener"
-                />
+                <ArrowLink href={link.href} target="_blank" rel="noopener">
+                    {link.text}
+                </ArrowLink>
             )
         }
     </div>
@@ -207,7 +203,7 @@ const bodyHtml = body.replace(
         }
     }
 
-    :global(.more) {
+    .bento :global(.arrow-link) {
         margin-top: 1.5rem;
     }
 

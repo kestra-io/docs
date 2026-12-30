@@ -142,7 +142,7 @@ A few things are worth noticing:
 - **Event-Driven:** The entire process is initiated by an external event from a SIEM, enabling real-time response.
 - **Declarative and Version-Controlled:** The playbook is defined as code (YAML), making it easy to review, version, and audit in Git, just like any other piece of critical infrastructure.
 - **Failures are visible:** the `retry` block absorbs transient API errors, and the flow-level `errors` block pages the on-call channel if triage fails, so no alert is silently dropped.
-- **Extensible:** This is just the start. You could add a `Pause` task to require human approval before taking a containment action, such as isolating a host using the Kestra Enterprise [CrowdStrike plugin](/plugins/plugin-ee-crowdstrike). The analyst keeps the decision; the workflow prepares everything around it. For more complex scenarios, check out this [AI-powered Incident Response blueprint](/blueprints/ai-incident-response-automation).
+- **Extensible:** This is just the start. You could add an [`Approval` task](/docs/workflow-components/approvals) to require human approval before taking a containment action, such as isolating a host using the Kestra Enterprise [CrowdStrike plugin](/plugins/plugin-ee-crowdstrike). The analyst keeps the decision; the workflow prepares everything around it. For more complex scenarios, check out this [AI-powered Incident Response blueprint](/blueprints/ai-incident-response-automation).
 
 By managing security playbooks with an orchestration platform, you can create a unified [infrastructure automation](/infra-automation) strategy that spans security, data, and operations.
 

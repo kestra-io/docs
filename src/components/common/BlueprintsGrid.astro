@@ -1,6 +1,6 @@
 ---
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import BlueprintCard from "~/components/layout/BlueprintCard.astro"
-import Link from "~/components/common/Link.astro"
 import Carousel from "~/components/common/Carousel.astro"
 
 interface Props {
@@ -65,7 +65,7 @@ const displayBlueprints = blueprints?.slice(0, 20) ?? []
             class="align-self-end mt-4"
             data-usal="fade-in delay-0 duration-400 ease-out"
         >
-            <Link href={link.href} text={link.text} />
+            <ArrowLink href={link.href}>{link.text}</ArrowLink>
         </div>
     </div>
 </section>

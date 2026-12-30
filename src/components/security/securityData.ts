@@ -1,4 +1,4 @@
-export const TRUST_CENTER_URL = "/trust"
+export const TRUST_CENTER_URL = "https://trust.kestra.io"
 export const SECURITY_OVERVIEW_PDF_URL =
     "https://hs.kestra.io/hubfs/kestra-security-overview-enterprise-edition.pdf"
 export const ADVISORIES_URL = "https://github.com/kestra-io/kestra/security/advisories"
@@ -230,7 +230,7 @@ export interface TrustLink {
 
 export const TRUST_LINKS: TrustLink[][] = [
     [
-        { label: "Trust Center", text: "kestra.io/trust", href: TRUST_CENTER_URL },
+        { label: "Trust Center", text: "trust.kestra.io", href: TRUST_CENTER_URL },
         {
             label: "Security hardening guide",
             text: "kestra.io/docs/security-hardening",
@@ -296,7 +296,7 @@ export const FAQ_ITEMS = [
     },
     {
         question: "Is Kestra GDPR compliant, and do you offer a DPA?",
-        answer: 'Yes. GDPR Article 5 requirements are audited within the same report as our SOC 2. The Kestra Cloud <a href="/data-processing-agreement">Data Processing Agreement</a> is public, and the current subprocessor list is in the <a href="/trust" target="_blank" rel="noopener">Trust Center</a>.',
+        answer: `Yes. GDPR Article 5 requirements are audited within the same report as our SOC 2. The Kestra Cloud <a href="/data-processing-agreement">Data Processing Agreement</a> is public, and the current subprocessor list is in the <a href="${TRUST_CENTER_URL}" target="_blank" rel="noopener">Trust Center</a>.`,
     },
     {
         question: "Does Kestra support SSO and SCIM?",

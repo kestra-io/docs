@@ -47,6 +47,13 @@ const canonicalHref = props.canonical
     ? new URL(props.canonical, Astro.url).href
     : Astro.url.href
 
+// Every /docs page (latest and versioned) has a Markdown twin at the same
+// path plus `.md`; the plugin pages that share this layout do not.
+const markdownHref =
+    props.activeStem === "/docs" || props.activeStem?.startsWith("/docs/")
+        ? `${props.activeStem}.md`
+        : undefined
+
 const techArticleSchema = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
@@ -78,6 +85,7 @@ const techArticleSchema = {
 >
     <Fragment slot="head">
         <script is:inline type="application/ld+json" set:html={JSON.stringify(techArticleSchema)} />
+        {markdownHref && <link rel="alternate" type="text/markdown" href={markdownHref} />}
         <link rel="preload" as="image" href={squaredGrid.src} />
     </Fragment>
     <div

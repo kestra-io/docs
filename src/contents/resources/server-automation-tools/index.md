@@ -40,7 +40,7 @@ This practice is a foundational element of modern IT operations, closely related
 
 ## Why Modern IT Demands New Server Automation Approaches
 
-While the concept of server automation isn't new, the context has changed dramatically. Manual processes and simple shell scripts are no longer viable in today's complex environments. The limitations are stark: they are error-prone, time-consuming, difficult to scale, and create knowledge silos.
+While the concept of server automation isn't new, the context has changed dramatically. Manual processes and simple shell scripts are no longer viable in today's complex environments. The limitations are stark: they are error-prone, time-consuming, difficult to scale, and create knowledge silos. A [scheduled PowerShell script](/resources/infrastructure/powershell-task-scheduler) is easy to follow on one server and much harder on fifty.
 
 Even early-generation automation tools can present challenges. Many are siloed, focusing on one specific domain (e.g., only configuration management) and failing to provide a unified view across the entire IT landscape. This leads to a fragmented toolchain, complex integrations held together by custom glue code, and potential vendor lock-in.
 
@@ -78,7 +78,7 @@ Several organizations use Kestra for critical infrastructure operations. Datapor
 
 Ansible is one of the most popular open-source automation tools, known for its simplicity and agentless architecture. It uses SSH to connect to servers and executes tasks defined in YAML-based "playbooks." This makes it easy to get started and manage, as there is no agent software to install or maintain on target nodes.
 
-Ansible excels at configuration management, application deployment, and ad-hoc task execution. Its vast library of modules allows it to manage a wide range of systems, from Linux and Windows servers to network devices and cloud services. While Kestra provides a higher-level orchestration layer, it's common to see a [Kestra vs. Ansible Automation Platform](/vs/ansible-automation-platform) comparison for teams deciding on their primary automation engine.
+Ansible excels at configuration management, application deployment, and ad-hoc task execution. Its vast library of modules allows it to manage a wide range of systems, from Linux and Windows servers to network devices and cloud services. It has no scheduler of its own, so recurring runs need [cron, a systemd timer or an orchestrator](/resources/infrastructure/ansible-cron). While Kestra provides a higher-level orchestration layer, it's common to see a [Kestra vs. Ansible Automation Platform](/vs/ansible-automation-platform) comparison for teams deciding on their primary automation engine.
 
 **Honest limitation:** While excellent for its core tasks, Ansible's procedural nature can become complex when managing intricate, large-scale workflows with complex dependencies across tools that are not native Ansible modules. For a deeper dive, explore these [Ansible alternatives](/resources/infrastructure/alternatives-to-ansible).
 

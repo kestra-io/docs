@@ -129,6 +129,10 @@ For a full list of supported backends (including Cloudflare R2, Huawei OBS, Ceph
 
 Put a load balancer in front of the Webserver replicas: the Webserver is the only role that serves API and UI traffic. Workers connect to the Worker Controller's gRPC port (`50051` by default), so that port must be reachable from wherever Workers run. Webserver and standalone servers start an embedded Worker Controller unless you pass `--no-controller`.
 
+Run more than one Worker Controller so Workers can fail over. Use `DNS` discovery, or list each Worker Controller as its own `STATIC` endpoint; a single `STATIC` host name that resolves to several Worker Controllers doesn't fail over. Each Worker's job stream stays on one Worker Controller and moves between them over time, so streams aren't always spread evenly. See [controller discovery strategies](../../07.enterprise/04.scalability/worker-group/index.md#controller-discovery-strategies).
+
+A Worker that loses every Worker Controller for longer than the liveness timeout stops with exit code `0`. Run Workers with a restart policy that restarts them whatever the exit code, such as systemd `Restart=always` or Docker `restart: always`. See [Worker liveness and shutdown](../../08.architecture/02.server-components/03.worker/index.md#liveness-and-shutdown).
+
 Point load balancer health checks at the Webserver's [`/health` endpoint](../03.monitoring/index.md#kestra-endpoints) on the management port (`8081`), or at the unauthenticated `/ping` endpoint on the application port (`8080`).
 
 ## Queue backend and scale

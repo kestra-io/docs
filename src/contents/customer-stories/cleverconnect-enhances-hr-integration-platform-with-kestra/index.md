@@ -1,89 +1,89 @@
 ---
-title: CleverConnect Enhances HR Integration Platform with Kestra
+title: CleverConnect Builds Each HR Connector as a Flow, With Kestra Running 15 Million Executions a Month
 rank: 2
-description: This is the story of how CleverConnect, a human resources tech
-  company, leveraged Kestra's capabilities to create an advanced integration
-  platform
-metaTitle: CleverConnect Enhances HR Integration Platform with Kestra
-metaDescription: This is the story of how CleverConnect, a human resources tech
-  company, leveraged Kestra's capabilities to create an advanced integration
-  platform
+description: CleverConnect's integration team wrote its own building blocks as Kestra plugins, so every HR connector is a flow assembled from the same parts. It runs about 5,000 flows and more than 15 million executions a month.
+metaTitle: "CleverConnect & Kestra: Every HR Connector Built as a Flow"
+metaDescription: CleverConnect's integration team wrote its own building blocks as Kestra plugins, so every HR connector is a flow assembled from the same parts. It runs about 5,000 flows and more than 15 million executions a month.
 heroImage: ./hero.jpg
 featuredImage: ./hero.jpg
 logo: ./logo.svg
 logoDark: ./logo-dark.svg
 logoIcon: ./icon.svg
-tasks:
-  - io.kestra.plugin.mongodb.Load
+tasks: 
+  - io.kestra.plugin.kafka.Produce
+  - io.kestra.plugin.amqp.Publish
+  - io.kestra.plugin.serdes.avro.IonToAvro
+  - io.kestra.plugin.gcp.gcs.Upload
   - io.kestra.plugin.kubernetes.PodCreate
-  - io.kestra.plugin.git.Clone
-kpi1: |-
-  ##### 10x
-  increase in connector development speed
+kpi1: |
+  Connectors as flows
+  built from the same blocks
+  source, validate, transform, sink
 kpi2: |
-  ##### 2 Months
-  to production readiness
-kpi3: |-
-  ##### Hundreds
-  of new connectors created
-quote: Thank you Kestra for your great support and for providing a best-in-class
-  platform to power our integrations!
+  10x faster
+  connector development
+  days, where it took weeks or months
+kpi3: |
+  Hundreds
+  of connectors built
+  about 5,000 flows in production
+quote: Kestra's advanced low-code system streamlined customer integrations, reducing time and costs significantly, marking a major efficiency and scalability leap for CleverConnect.
 quotePerson: Patrick Ferreira
-quotePersonTitle: ""
+quotePersonTitle: Product Manager, CleverConnect
 industry: Human Resources
 headquarter: Paris, France
 region: Europe
 companySize: "51–500"
-solution: Leading HR tech company focused on AI-driven recruitment solutions.
+solution: An HR integration platform where every connector is a Kestra flow assembled from building blocks the team wrote itself
 tagline: AI-driven recruitment and talent management platform
 companyName: CleverConnect
-useCase: Accelerating connector development 10x to build hundreds of HR system integrations for an AI-driven recruitment platform
+useCase: HR system integrations built as flows from reusable source, transform and sink blocks
 useCaseShort: Business Automation
-cta: "What would change if your HR integration workflows were fully automated—scaling with your business without added engineering overhead?"
+cta: "What would your team ship if every new integration was a flow assembled from parts you already have?"
+intro: CleverConnect connects job applications and talent profiles with employers' HR systems. Its integration team wrote its own building blocks as Kestra plugins, so every connector is a flow assembled from the same parts.
+deployment: Self-hosted · Kestra Enterprise
 ---
 
-## A Journey Towards Efficiency
+## Every application has to reach the employer's HR system
 
-CleverConnect connects job applications and talent profiles with HR systems, supported by a modern tech architecture including Angular, Quarkus, MongoDB, and Kubernetes. Integrating data from diverse external sources to parse job postings, applications, and talents is at the heart of their operations. 
+CleverConnect connects job applications and talent profiles with HR systems, and aims to help more than 350 million people find a fulfilling job by 2030. Its platform is built on Angular, Quarkus, MongoDB and Kubernetes.
 
-They needed to create new connectors regularly and maintain API schemas in sync with their own integrations. Before adopting Kestra, the tech stack presented significant challenges. The architecture was a complex mix of technologies, causing scattered business logic and slow development times for new connectors.
+Each customer integration is a connector, and the integration team has to create new ones regularly and keep them in line with API schemas that change. The earlier architecture was a mix of technologies. Business logic was scattered across them, and a new connector took weeks or months.
 
-## Simplifying Architecture and Centralizing Logic
+## A connector is a flow, assembled from blocks the team wrote
 
-Kestra’s unified platform enabled CleverConnect to consolidate their tech stack, resulting in a more coherent system where business logic became centralized, enhancing both efficiency and clarity.
+CleverConnect runs Kestra Enterprise, self-hosted on Google Kubernetes Engine.
 
->“Kestra's advanced low-code system streamlined customer integrations, reducing time and costs significantly, marking a major efficiency and scalability leap for CleverConnect.” - Patrick Ferreira, Product Manager at CleverConnect.
+![How CleverConnect uses Kestra: schedules and messages start connector flows built from source, validate, transform and sink blocks, which publish to Kafka, AMQP and Cloud Storage](./architecture.webp)
 
-## Accelerating Connector Development
+**Its own building blocks, as Kestra plugins.** The integration team wrote a small family of custom plugins: a source, a validation step, a transformation and a sink. A connector is a YAML flow that assembles them, so a new integration reuses parts that already run in production.
 
-The deployment of Kestra dramatically reduced the time required to develop and launch new connectors. Tasks that previously took weeks or months can now be accomplished in days, and soon even hours. This rapid development capability is attributed to Kestra's API-first design and its declarative YAML features, simplifying both the creation and maintenance of data flows.
+**Source and destination are separate flows.** A source flow triggers the destination flows that depend on it. Each side is maintained on its own, and one source can feed several destinations.
 
-## Enhancing Scalability and Maintenance
+**Messages in, messages out.** Flows start on schedules or on messages from Kafka and AMQP. They serialize results to Avro, publish them to Kafka and AMQP, and write files to Cloud Storage.
 
-Kestra facilitated the decoupling of source and destination components within CleverConnect's system. This decoupling eased maintenance efforts and positioned the platform for scalable growth, enabling the management of an increasing number of connectors without compromising on performance or reliability.
+**Flows created through the API.** Kestra's API let the team build its own front ends and create flows automatically. Deployment runs through GitLab CI/CD and Terraform.
 
-## Democratizing Development Processes
+**Two instances, one version behind.** The team runs a development instance next to production, validates each new Kestra version there first, and keeps production one version behind the latest.
 
-Kestra's user-friendly design has democratized the development process within CleverConnect. Even junior developers, including those working remotely, can now efficiently build connectors. This accessibility has broadened the scope of who can contribute to the platform's growth and innovation.
+## Hundreds of connectors, built 10 times faster
 
->“Kestra is the first tool that allowed us to develop without installation, use your browser, and start to build a true business use case within a few hours. Since the learning curve is easy, you can easily onboard new teammates due to its descriptive language.”
+- **About 5,000 flows run in production**, across 55 namespaces.
+- **More than 15 million executions run each month**, up from 11 million a year earlier.
+- **Connector development is 10 times faster.** A connector takes days, where it took weeks or months.
+- **The team has built hundreds of connectors.**
+- **The first integrations were in production in under two months.**
+- **Junior developers build connectors**, including those working remotely.
 
-## Rapid Production Readiness
+## Kestra in the CleverConnect stack
 
-After adopting Kestra, CleverConnect achieved production readiness in under two months, with the first integrations seamlessly running in a production environment. Kestra's combination of rapid deployment and user-friendly operation outperformed other options evaluated.
-
-**Intuitive YAML Semantics**: The semantics of Kestra, based on YAML, sped up development processes and enhanced the general understanding of workflows. Crafting new connectors, which previously took weeks, now takes significantly less time. Junior profiles can create flows independently, and even less technical users can easily grasp visual flows.
-
-## Building Custom Solutions with API-First Design
-
-Kestra’s API-first design allowed CleverConnect to quickly build custom front-ends and automate flow creation. Kestra orchestrates the data flow and application logic, integrating all platform components together. The deployment workflow uses Google Kubernetes Engine (GKE) and is streamlined by GitLab CI/CD and Terraform.
-
-## Future Directions and Scalability
-
-The integration of Kestra into CleverConnect's operations has been transformative, enabling rapid development, scalable architecture, and efficient management of a growing number of connectors. As CleverConnect continues to expand its offerings and partnerships, Kestra remains a pivotal asset in their mission to revolutionize the recruitment industry, positioning them to achieve their ambitious goal of assisting over 350 million people in finding fulfilling jobs by 2030.
-
-## Conclusion
-
-Kestra has become a critical asset for CleverConnect, enabling them to accelerate development processes and manage an ever-growing number of connectors. The platform's versatility, rapid development capabilities, and robust API have played a crucial role in CleverConnect's ongoing mission to transform the recruitment industry. With Kestra by their side, CleverConnect is well on its way to achieving its ambitious goal by 2030: to help over 350 million people find fulfilling jobs.
-
->"The exceptional pre-sales support and commitment to providing a high-performance product have laid the foundation for a great partnership."
+<div class="stack-row">
+<span class="stack-pill">Kestra Enterprise</span>
+<span class="stack-pill">Google Kubernetes Engine</span>
+<span class="stack-pill">Kafka</span>
+<span class="stack-pill">AMQP</span>
+<span class="stack-pill">Avro</span>
+<span class="stack-pill">Cloud Storage</span>
+<span class="stack-pill">GitLab CI/CD</span>
+<span class="stack-pill">Terraform</span>
+</div>

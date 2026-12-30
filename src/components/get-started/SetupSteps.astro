@@ -192,7 +192,8 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
                 selection of Enterprise features and usage-based pricing.
             </p>
             <a href="/cloud">
-                Explore Kestra Cloud <Icon name="mdi:arrow-right" />
+                <span>Explore Kestra Cloud</span>
+                <Icon name="mdi:arrow-right" />
             </a>
         </aside>
 
@@ -272,6 +273,8 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
 </script>
 
 <style lang="scss" define:vars={SHELL_SYNTAX}>
+    @use "/src/components/about/style/section" as *;
+
     .setup-steps {
         position: relative;
         --rule: 1px solid var(--ks-border-primary);
@@ -689,12 +692,12 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
         }
 
         a {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.375rem;
-            font-weight: 600;
-            color: #b9a6ff;
-            text-decoration: none;
+            @include arrow-link(
+                ":global(svg)",
+                #ffffff,
+                rgba(255, 255, 255, 0.35),
+                #c4b8ff
+            );
             white-space: nowrap;
 
             &::after {
@@ -702,20 +705,10 @@ const afterStart = `Open <a href="http://localhost:8080" target="_blank"><code>h
                 position: absolute;
                 inset: 0;
             }
-
-            :global([data-icon]) {
-                width: 1rem;
-                height: 1rem;
-                transition: translate 0.2s ease;
-            }
         }
 
         &:hover a {
-            color: #ffffff;
-
-            :global([data-icon]) {
-                translate: 0.1875rem 0;
-            }
+            @include arrow-link-active(":global(svg)", #c4b8ff);
         }
     }
 

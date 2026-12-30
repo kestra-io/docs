@@ -882,7 +882,7 @@ Common runtime areas include:
 - `kestra.url` for the instance URL
 - `kestra.environment.*` for environment display metadata
 - `JAVA_OPTS` for JVM tuning such as timezone and heap settings
-- `kestra.variables.*` for global variables and recursive rendering behavior
+- `kestra.variables.*` for global variables, recursive rendering behavior, and rendering limits
 
 Environment metadata shown in the UI:
 
@@ -926,6 +926,24 @@ kestra:
   variables:
     cache-size: 1000
 ```
+
+Rendering limits stop an expression from using more memory than the server has. By default, an expression that goes over a limit fails to render:
+
+```yaml
+kestra:
+  variables:
+    max-output-size: 10485760
+    max-render-depth: 16
+    max-computed-size: 104857600
+    max-computed-size-action: FAIL
+```
+
+| Property | Default | Description |
+|---|---|---|
+| `max-output-size` | `10485760` (10 MiB) | Maximum number of characters in the rendered result of one expression. Set it to `0` or less to disable the check. |
+| `max-render-depth` | `16` | Maximum nesting depth of `render()` calls. |
+| `max-computed-size` | `104857600` | Maximum number of characters and collection elements that one render computes in total. This counts the intermediate values that operators, filters, functions, macros, and `set` tags compute, not only the result, and nested `render()` calls share the same budget. Set it to `0` or less to disable the check. |
+| `max-computed-size-action` | `FAIL` | What happens when a render goes over `max-computed-size`. `FAIL` fails the render. `WARN` lets the render finish, then writes a warning to the server log with the flow, tenant, execution, and total size, but not the expression. `NONE` disables the check. |
 
 ## Optional runtime features
 
@@ -983,6 +1001,46 @@ kestra:
           allowed-paths:
             - /data/uploads
 ```
+
+The DuckDB tasks `io.kestra.plugin.jdbc.duckdb.Query`, `io.kestra.plugin.jdbc.duckdb.Queries`, and `io.kestra.plugin.jdbc.duckdb.Trigger` can read and write files only inside the task working directory. They also use their own `allowed-paths` check rather than `kestra.local-files.allowed-paths`. To let them reach a host directory, such as one that holds a persistent database file set in `url`, list it under `plugins.configurations`. Plugin configurations match the exact task type, so add one entry per task type you use:
+
+```yaml
+kestra:
+  plugins:
+    configurations:
+      - type: io.kestra.plugin.jdbc.duckdb.Query
+        values:
+          allowed-paths:
+            - /data/warehouse
+      - type: io.kestra.plugin.jdbc.duckdb.Queries
+        values:
+          allowed-paths:
+            - /data/warehouse
+      - type: io.kestra.plugin.jdbc.duckdb.Trigger
+        values:
+          allowed-paths:
+            - /data/warehouse
+```
+
+Each listed directory must exist on the worker and be an absolute path.
+
+From version 3.0.1 of the File System plugin, the NFS tasks (`CheckMount`, `List`, `Copy`, `Move`, `Delete`, and `Trigger` under `io.kestra.plugin.fs.nfs`) require their own `allowed-paths` configuration and fail without it. They access only paths below the listed directories, and `kestra.local-files.allowed-paths` doesn't apply to them. Add one entry per task type you use, for example:
+
+```yaml
+kestra:
+  plugins:
+    configurations:
+      - type: io.kestra.plugin.fs.nfs.List
+        values:
+          allowed-paths:
+            - /mnt/nfs
+      - type: io.kestra.plugin.fs.nfs.Copy
+        values:
+          allowed-paths:
+            - /mnt/nfs
+```
+
+Each entry must be an absolute directory other than `/`, without wildcards. Don't list a directory that holds Kestra's configuration, internal storage, or working directory (`/app` in the Docker image), or a parent of one.
 
 ## When to use this page
 

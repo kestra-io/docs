@@ -177,9 +177,8 @@ tasks:
           AWS_DEFAULT_REGION: eu-west-1
 
   - id: approve
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT2H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT2H
 
   - id: apply_and_configure
     type: io.kestra.plugin.core.flow.WorkingDirectory
@@ -223,7 +222,7 @@ errors:
 
 What the flow shows:
 
-- **Apply what was reviewed**: the plan is in the execution logs and saved as `tfplan`; nothing changes until an engineer resumes the run, and the apply step runs that saved plan, not a new one. If the state changed in the meantime, Terraform rejects the stale plan instead of applying something else. With `behavior: CANCEL`, an unanswered approval cancels the run after two hours instead of applying.
+- **Apply what was reviewed**: the plan is in the execution logs and saved as `tfplan`; nothing changes until an engineer approves the run, and the apply step runs that saved plan, not a new one. If the state changed in the meantime, Terraform rejects the stale plan instead of applying something else. The [`Approval` task](/docs/workflow-components/approvals) cancels the run if the engineer denies it, or if nobody answers within two hours.
 - **One handoff, no wrapper script**: Terraform writes the new host's address to `inventory.ini`, and Ansible reads it from the same working directory. State lives in the repository's remote backend, so the plan and apply steps see the same infrastructure.
 - **Tools in their own containers**: Terraform and Ansible run in their default images, so the Kestra host needs neither binary.
 - **Secrets and alerts**: cloud keys and the SSH key come from Kestra secrets, and any failure posts to Slack.

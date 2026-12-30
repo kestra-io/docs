@@ -1,7 +1,7 @@
 ---
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import { Image } from "astro:assets"
 import { Icon } from "astro-icon/components"
-import Link from "~/components/common/Link.astro"
 import soc2Img from "~/components/layout/assets/soc2.png"
 import gdprImg from "~/components/layout/assets/gdpr.svg"
 import SectionTitle from "./SectionTitle.astro"
@@ -53,17 +53,17 @@ const REPORTS = [
                         <div class="body">
                             <h3>{report.name}</h3>
                             <p>{report.description}</p>
-                            <Link
+                            <ArrowLink
                                 href={TRUST_CENTER_URL}
-                                text="Download from the Trust Center"
                                 target="_blank"
                                 rel="noopener"
-                            />
+                            >
+                                Download from the Trust Center
+                            </ArrowLink>
                             {report.dpa && (
-                                <Link
-                                    href={report.dpa.href}
-                                    text={report.dpa.text}
-                                />
+                                <ArrowLink href={report.dpa.href}>
+                                    {report.dpa.text}
+                                </ArrowLink>
                             )}
                         </div>
                         <span class="status">

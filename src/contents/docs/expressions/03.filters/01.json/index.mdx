@@ -70,6 +70,8 @@ tasks:
 
 The practical rule with `jq` is that it is great for extracting or transforming a small part of a larger payload, but it is usually overkill when plain dot access already gets you the value you need.
 
+One `jq` expression can produce at most 1,000,000 values, and the `range` calls inside it share one budget of 1,000,000 values. An expression that goes over either limit fails to render.
+
 ## Worked JSON payload example
 
 This larger example is useful when you need to mix accessors, math, collection helpers, and JSON-aware filters in one expression flow:

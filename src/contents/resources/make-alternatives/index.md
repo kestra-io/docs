@@ -5,12 +5,13 @@ metaTitle: "8 Make Alternatives for Automation & AI Workflows (2026)"
 metaDescription: "Looking for Make.com or Makefile alternatives? Explore 8 top tools including Kestra, n8n, and Zapier for robust automation, AI, and developer workflows in 2026."
 tag: "infrastructure"
 date: 2026-07-01
+lastUpdated: 2026-12-28
 slug: "make-alternatives"
 faq:
   - question: "What does 'generate alternatives' mean?"
     answer: "In the context of 'Make,' generating alternatives refers to identifying and evaluating other tools or platforms that can perform similar automation, workflow orchestration, or task management functions, often addressing specific limitations or offering different capabilities."
   - question: "How do Make alternatives handle different scripting needs?"
-    answer: "Modern Make alternatives offer diverse scripting capabilities. Some provide visual builders for no-code/low-code scripting (e.g., Zapier, Make.com), while others support polyglot code execution (e.g., Kestra, Pipedream) for Python, JavaScript, Shell, and more, allowing developers to use their preferred language."
+    answer: "Modern Make alternatives offer diverse scripting capabilities. Some provide visual builders for no-code/low-code scripting (e.g., Zapier, Make.com), while others support polyglot code execution (e.g., Kestra, Windmill) for Python, JavaScript, Shell, and more, allowing developers to use their preferred language."
   - question: "Can Kestra replace Make.com?"
     answer: "Kestra can replace Make.com for many use cases, especially when workflows require code-level control, multi-language support, event-driven architecture, and integration across data, AI, and infrastructure. While Make.com excels at no-code SaaS integrations, Kestra provides a more powerful, declarative, and scalable platform for complex technical automations."
   - question: "What is the best free alternative to Make.com?"
@@ -22,7 +23,7 @@ author: "elliot"
 
 Make.com (formerly Integromat) has been a popular choice for visually automating workflows and integrating SaaS applications, helping countless teams to connect their tools without writing code. As automation needs evolve, though, many organizations find themselves seeking alternatives. Whether it's the need for more granular control over code, a desire for open-source flexibility, challenges with scaling complex scenarios, or the demand for broader orchestration capabilities spanning data, infrastructure, and AI, the search for a different approach is common. The same pressures push teams away from other visual iPaaS platforms; our guide to [Tray.ai alternatives](/resources/ai/tray-ai-alternatives) covers that segment.
 
-In 2026, the landscape of automation platforms offers a diverse array of options, each with unique strengths. The leading alternatives to Make.com include Kestra, Zapier, n8n, Lindy AI, Relay.app, Workato, Microsoft Power Automate, and Pipedream. This article will guide you through the reasons why teams are exploring these alternatives, the key criteria for evaluating them, and a detailed comparison of eight top contenders. By the end, you'll have a clear understanding of which platform best aligns with your specific technical requirements, team skillset, and long-term automation strategy, from simple integrations to complex, production-grade workflows.
+In 2026, the landscape of automation platforms offers a diverse array of options, each with unique strengths. The leading alternatives to Make.com include Kestra, Zapier, n8n, Lindy AI, Relay.app, Workato, and Microsoft Power Automate. This article will guide you through the reasons why teams are exploring these alternatives, the key criteria for evaluating them, and a detailed comparison of eight top contenders. By the end, you'll have a clear understanding of which platform best aligns with your specific technical requirements, team skillset, and long-term automation strategy, from simple integrations to complex, production-grade workflows.
 
 ## Why teams are looking for alternatives to Make.com
 
@@ -102,15 +103,13 @@ One of its key features is the inclusion of Robotic Process Automation (RPA) cap
 
 **Best for:** Organizations of all sizes that are heavily invested in the Microsoft ecosystem and need to automate internal business processes, including those involving desktop applications.
 
-### 6. Pipedream: Developer-centric API workflow automation
+### 6. Pipedream: Workflows discontinued in December 2026
 
-Pipedream is built from the ground up for developers. It provides a serverless platform where you can connect APIs and build event-driven workflows using code (Node.js, Python, Go, and Bash). While it offers a visual representation of the workflow, the core logic is written in code, giving developers full control and flexibility.
+Pipedream Workflows was a serverless platform where developers connected APIs and built event-driven workflows in code (Node.js, Python, Go, and Bash), with a library of pre-built triggers and actions.
 
-> **Pipedream Workflows is shutting down.** It stops on March 31, 2027 and is closed to new signups. If your workflows run on it today, the [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
+> **Pipedream Workflows has shut down.** It has been offline since December 4, 2026, and [exports are available until April 30, 2027](/resources/infrastructure/pipedream-shutdown). The [Pipedream migration guide](/resources/migration/pipedream) covers the export, the move and the cutover.
 
-It features a massive library of pre-built triggers and actions for popular APIs, which can be easily customized. Pipedream's serverless architecture means you don't have to manage any infrastructure, and its generous free tier makes it accessible for individual developers and small projects.
-
-**Best for:** Developers and technical teams building custom API integrations and event-driven serverless workflows who want full control over the code. It is an excellent choice for those looking for developer-focused [Pipedream alternatives](/resources/infrastructure/pipedream-alternatives).
+Pipedream Connect, its integration layer for AI agents and applications, continues. To replace Workflows, compare the [Pipedream alternatives](/resources/infrastructure/pipedream-alternatives).
 
 ### 7. Windmill: Open-source platform for internal tools and workflows
 
@@ -137,7 +136,7 @@ Its focus on collaboration allows multiple team members to build and manage auto
 | n8n | Fair-code OSS / EE | Cloud / Self-hosted | Visual App & API Automation | Medium-High | Tiered Subscription (Cloud) / Free (OSS) | Free (self-hosted); Cloud from ~$24/mo |
 | Workato | Proprietary | Cloud | Enterprise iPaaS, Business Process Automation | Medium | Custom Enterprise | Custom quote (enterprise) |
 | Microsoft Power Automate | Proprietary | Cloud | Microsoft Ecosystem Automation, RPA | Low-Medium | Per-user / Per-flow | From ~$15/user/mo |
-| Pipedream | Proprietary | Cloud | Developer API Workflows, Serverless | High | Usage-based | Free tier; paid from ~$19/mo |
+| Pipedream | Proprietary | Cloud | Developer API Workflows, Serverless | High | Discontinued | Discontinued |
 | Windmill | AGPLv3 OSS / EE | Self-hosted | Internal Tools, Scripting, Workflow Automation | High | Subscription (EE) / Free (OSS) | Free (OSS); EE via sales |
 | Relay.app | Proprietary | Cloud | AI-powered Operations Automation | Medium | Tiered Subscription | Free tier; paid from ~$9/user/mo |
 
@@ -159,7 +158,7 @@ If your primary goal is to connect SaaS applications with minimal technical over
 
 ### For data engineering and platform teams
 
-For teams managing complex data pipelines, infrastructure, and production systems, a declarative, code-driven approach is essential. **Kestra** is the ideal choice here, providing a unified control plane to orchestrate disparate tools and scripts with the reliability and observability required for production environments. Its YAML-based workflows fit directly into [GitOps and CI/CD practices](/infra-automation). **Pipedream** is also a strong contender for use cases centered purely on custom API development and serverless functions.
+For teams managing complex data pipelines, infrastructure, and production systems, a declarative, code-driven approach is essential. **Kestra** is the ideal choice here, providing a unified control plane to orchestrate disparate tools and scripts with the reliability and observability required for production environments. Its YAML-based workflows fit directly into [GitOps and CI/CD practices](/infra-automation).
 
 ### For open-source and self-hosting advocates
 

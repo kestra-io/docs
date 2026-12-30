@@ -1,5 +1,5 @@
 ---
-import Link from "~/components/common/Link.astro"
+import { Icon } from "astro-icon/components"
 import Snippets from "~/components/common/SnippetsIsland.astro"
 import TaskIcon from "~/components/common/TaskIcon.vue"
 
@@ -78,9 +78,12 @@ const {
                                     ))}
                                 </div>
                                 {bp.href && (
-                                    <Link class="goto" href={bp.href}>
-                                        {bp.ctaText ?? defaultCtaText}
-                                    </Link>
+                                    <a class="goto" href={bp.href}>
+                                        <span>
+                                            {bp.ctaText ?? defaultCtaText}
+                                        </span>
+                                        <Icon name="mdi:arrow-right" />
+                                    </a>
                                 )}
                             </div>
                         </div>
@@ -128,6 +131,8 @@ const {
 </script>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .blueprint-tabs {
         padding: 3rem 0 4.5rem;
         background: var(--ks-background-primary);
@@ -316,11 +321,15 @@ const {
                             }
 
                             .goto {
+                                @include arrow-link(
+                                    ":global(svg)",
+                                    var(--ks-content-primary-inverse),
+                                    var(--ks-border-secondary-inverse),
+                                    var(--ks-content-link-inverse)
+                                );
                                 position: absolute;
                                 bottom: 0;
                                 right: 0;
-                                color: var(--ks-content-link-inverse);
-                                font-weight: 600;
 
                                 @include media-breakpoint-down(xl) {
                                     position: relative;

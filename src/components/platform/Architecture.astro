@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import Rails from "./Rails.astro"
 import ArchitectureDiagram from "./ArchitectureDiagram.astro"
 
@@ -101,7 +102,8 @@ const PARTS = [
         <div class="closing">
             <p>Add workers to absorb load. Your flows don’t change.</p>
             <a href="/docs/architecture">
-                Learn more about architecture <span class="arrow">→</span>
+                <span>Learn more about architecture</span>
+                <Icon name="mdi:arrow-right" />
             </a>
         </div>
     </Rails>
@@ -572,7 +574,7 @@ const PARTS = [
         }
 
         a {
-            @include text-link;
+            @include arrow-link(":global(svg)");
         }
     }
 </style>

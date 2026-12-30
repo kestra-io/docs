@@ -49,4 +49,4 @@ System flow executions appear across the Dashboard, Flows, and Executions pages.
 
 ![Dashboard Scope filter with User executions and System executions options](./system-filters.png)
 
-The `system` namespace is open by default. Using namespace-level RBAC in the Enterprise Edition, you can restrict it to admins while assigning `company.*` namespaces to your general user base.
+The `system` namespace is open by default. Using namespace-level RBAC in the Enterprise Edition, you can restrict it to admins while assigning `company.*` namespaces to your general user base. RBAC restricts users only: to stop flows in other namespaces from reading the `system` namespace's secrets, KV pairs, and files, set its [Allowed Namespaces](../../07.enterprise/02.governance/07.namespace-management/index.md#allowed-namespaces).
