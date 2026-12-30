@@ -66,7 +66,7 @@ Apotek Hjärtat runs Kestra Enterprise on-premises, on Kubernetes.
 
 ![How Apotek Hjärtat uses Kestra: supplier files arrive over SFTP, Python converts them, each order runs as its own subflow, and support staff rerun a single order](./architecture.webp)
 
-**Supplier ordering.** An SFTP trigger picks up a supplier's files. Python converts them from EDIFACT to XML and JSON, and back to each supplier's format on the way out. Orders go to the supplier and the responses come back through the same flows. Six to seven suppliers run this way, with three flows for each.
+**Supplier ordering.** An SFTP trigger picks up a supplier's files. Python converts them from [EDIFACT](/resources/business/edi-integration) to XML and JSON, and back to each supplier's format on the way out. Orders go to the supplier and the responses come back through the same flows. Six to seven suppliers run this way, with three flows for each.
 
 **One parent flow for the batch, one subflow for each order.** When one order fails, the team reruns that order and leaves the rest of the batch alone.
 

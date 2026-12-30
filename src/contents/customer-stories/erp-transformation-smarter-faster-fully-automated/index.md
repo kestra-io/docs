@@ -56,7 +56,7 @@ The company is moving its product lifecycle management and ERP systems onto a ne
 
 Batch scripts and point-to-point integrations could not keep up with frequent schema changes, and each new region meant building the same integrations again. In an ERP, one bad row causes failures further down the chain, so the team needed to see every run and replay it after a fix.
 
-Fila compared Airflow and NiFi, and chose Kestra for how it scales and for the plugins that connect to its systems.
+Fila compared [Airflow](/vs/airflow) and [NiFi](/vs/apache-nifi), and chose Kestra for how it scales and for the plugins that connect to its systems.
 
 ## Flows built from the schema, started by events
 

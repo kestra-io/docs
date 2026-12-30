@@ -49,11 +49,11 @@ cta: What could your squads ship if the data platform was a service they could b
 
 Leroy Merlin France is the French subsidiary of ADEO Group, one of the world's largest home improvement and gardening retailers, with 140 stores and more than 80,000 employees.
 
-The data platform team runs Kestra as a service for the rest of the company. Product squads own their data products and build the pipelines for them. The platform team defines how a pipeline is built and keeps the service running.
+The data platform team runs Kestra as a service for the rest of the company. Product squads [own their data products](/resources/data/data-mesh-architecture) and build the pipelines for them. The platform team defines how a pipeline is built and keeps the service running.
 
 ## A cloud move that Airflow couldn't carry
 
-Leroy Merlin France set itself a deadline to move fully to Google Cloud. Its schedulers and ELT tools were built for on-premises systems. The team tried Google Cloud Composer, then Airflow on Kubernetes. Tasks failed in its benchmarks, and a single badly written DAG could slow the whole cluster, so engineers could not be allowed to write DAGs without a mandatory review. That ruled out self-service.
+Leroy Merlin France set itself a deadline to move fully to Google Cloud. Its schedulers and ELT tools were built for on-premises systems. The team tried [Google Cloud Composer](/vs/cloud-composer), then Airflow on Kubernetes. Tasks failed in its benchmarks, and a single badly written DAG could slow the whole cluster, so engineers could not be allowed to write DAGs without a mandatory review. That ruled out self-service.
 
 Shipping a pipeline took days and involved four teams.
 
@@ -71,7 +71,7 @@ Leroy Merlin France has run Kestra since 2020, self-hosted on its own Kubernetes
 
 **Open to the whole company.** Role-based access and single sign-on in Kestra Enterprise let the team open the platform to every squad.
 
-**Kestra where other systems are involved.** Pipelines that pull files from a partner's SFTP, read an Oracle database or refresh a Power BI dataset before or after a transformation run in Kestra, which handles the whole chain.
+**Kestra where other systems are involved.** Pipelines that pull files from a partner's SFTP, read an Oracle database or [refresh a Power BI dataset](/resources/data/power-bi-refresh-automation) before or after a transformation run in Kestra, which handles the whole chain.
 
 ## 6,900 flows, built by the squads
 

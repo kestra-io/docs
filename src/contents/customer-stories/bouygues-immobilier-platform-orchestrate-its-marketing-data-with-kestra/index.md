@@ -70,11 +70,11 @@ That left one problem: each step has to start only when the one before it has su
 
 ![How Valorissimo uses Kestra: Airbyte loads Azure and Google Analytics data into BigQuery, dbt transforms it, Elementary checks it, and Hightouch syncs it into HubSpot and Looker Studio](./architecture.webp)
 
-**Ingestion.** Kestra starts the Airbyte syncs that bring data from Azure and Google Analytics into BigQuery.
+**Ingestion.** Kestra starts the [Airbyte syncs](/orchestration/airbyte) that bring data from Azure and Google Analytics into BigQuery.
 
 **Transformation and quality.** When the load succeeds, Kestra triggers dbt Core. Elementary runs in the same flow and checks data quality.
 
-**Back to the business.** Hightouch then pushes the modeled data into HubSpot, where it feeds automated marketing campaigns, and into Looker Studio for reporting.
+**Back to the business.** Hightouch then [pushes the modeled data into HubSpot](/resources/data/reverse-etl), where it feeds automated marketing campaigns, and into Looker Studio for reporting.
 
 **Alerts.** Slack messages tell the team where each run stands.
 

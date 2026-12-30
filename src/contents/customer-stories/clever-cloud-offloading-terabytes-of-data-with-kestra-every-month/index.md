@@ -47,7 +47,7 @@ intro: Clever Cloud runs a platform as a service for teams across Europe. Its en
 
 Clever Cloud has run a platform as a service since 2011. Development teams deploy applications on it and Clever Cloud keeps them up through traffic peaks, security updates, attacks and hardware failures.
 
-Keeping that promise takes monitoring, and the monitoring data reaches 20TB a week. Clever Cloud had to move older data out of its live systems without hurting performance or filling its storage.
+Keeping that promise takes monitoring, and the monitoring data reaches 20TB a week. Clever Cloud had to [move older data out of its live systems](/resources/data/data-retention-automation) without hurting performance or filling its storage.
 
 ## One monthly workflow that launches the archive
 

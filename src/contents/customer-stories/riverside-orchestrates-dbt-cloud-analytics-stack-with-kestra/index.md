@@ -129,7 +129,7 @@ A layer that connects the tools the team already has and <strong class="problem-
 
 ## Kestra in the Riverside analytics stack
 
-Riverside runs Kestra Cloud on GCP. Fivetran connectors and custom Python scripts handle ELT ingestion. Kestra triggers dbt Cloud jobs in order, calls Metaplane over HTTP, and starts Hightouch when dbt completes. Pipeline failures and data quality alerts go to Slack, and a tag mutes alerts while a flow is in development.
+Riverside runs [Kestra Cloud](/cloud) on GCP. Fivetran connectors and custom Python scripts handle ELT ingestion. Kestra triggers [dbt Cloud jobs](/orchestration/dbt-cloud) in order, calls Metaplane over HTTP, and starts [Hightouch](/orchestration/hightouch) when dbt completes. Pipeline failures and data quality alerts go to Slack, and a tag mutes alerts while a flow is in development.
 
 <div class="stack-row">
 <span class="stack-pill">Kestra Cloud</span>

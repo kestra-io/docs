@@ -56,7 +56,7 @@ CleverConnect runs Kestra Enterprise, self-hosted on Google Kubernetes Engine.
 
 ![How CleverConnect uses Kestra: schedules and messages start connector flows built from source, validate, transform and sink blocks, which publish to Kafka, AMQP and Cloud Storage](./architecture.webp)
 
-**Its own building blocks, as Kestra plugins.** The integration team wrote a small family of custom plugins: a source, a validation step, a transformation and a sink. A connector is a YAML flow that assembles them, so a new integration reuses parts that already run in production.
+**Its own building blocks, as Kestra plugins.** The integration team wrote a small family of [custom plugins](/docs/plugin-developer-guide): a source, a validation step, a transformation and a sink. A connector is a YAML flow that assembles them, so a new integration reuses parts that already run in production.
 
 **Source and destination are separate flows.** A source flow triggers the destination flows that depend on it. Each side is maintained on its own, and one source can feed several destinations.
 

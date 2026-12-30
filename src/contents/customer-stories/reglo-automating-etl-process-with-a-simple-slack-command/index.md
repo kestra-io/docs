@@ -49,7 +49,7 @@ Its data ran on Airbyte and dbt jobs at fixed intervals. The team also keeps som
 
 ## One command, and the flow does the rest
 
-Reglo wrote a custom Slack command. It starts a Kestra flow that runs the Airbyte ingestion and then the dbt transformations.
+Reglo wrote a [custom Slack command](/orchestration/slack). It starts a Kestra flow that runs the Airbyte ingestion and then the dbt transformations.
 
 ![How Reglo uses Kestra: a Slack command starts one flow that runs Airbyte ingestion and then dbt transformations](./architecture.webp)
 

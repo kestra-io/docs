@@ -52,7 +52,7 @@ HTCH takes native three-dimensional architectural files and makes them usable on
 
 ![How HTCH uses Kestra: the web app uploads a file to S3 and the API publishes a Kafka event, a Kestra flow switches on the file extension and runs Node and Python optimization, then publishes the result to Kafka and notifies Discord](./architecture.webp)
 
-**The upload publishes a Kafka event.** The web application uploads the file to S3, then calls the API. The API publishes a Kafka message with everything needed to process the file, and Kestra's Kafka trigger starts the flow.
+**The upload publishes a Kafka event.** The web application uploads the file to S3, then calls the API. The API publishes a Kafka message with everything needed to process the file, and Kestra's [Kafka trigger](/orchestration/kafka) starts the flow.
 
 **The flow picks the optimization from the file itself.** It parses the file's URI for the extension, folder and path, then a switch on the extension starts the optimization flow for that format.
 

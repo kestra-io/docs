@@ -43,7 +43,7 @@ intro: Copines de Voyage organises trips for women. Its growing IT team replaced
 
 ## A travel agency that outgrew its cron jobs
 
-Copines de Voyage is a travel agency that organises trips exclusively for women. Its data ran on PHP scripts scheduled with cron jobs, a setup with no central place to see or manage a workflow.
+Copines de Voyage is a travel agency that organises trips exclusively for women. Its data ran on PHP scripts scheduled with [cron jobs](/resources/infrastructure/migrate-from-cron), a setup with no central place to see or manage a workflow.
 
 The IT team was growing and wanted one platform for workflows that were getting more complex. "We were growing fast and needed more structure," the team said.
 

@@ -71,6 +71,8 @@ Apple's engineers write code all day, so YAML was never about avoiding code. The
 | Running the orchestrator | Ongoing work to tune, debug and scale | Runs at Apple's scale without constant attention |
 | Who can write a pipeline | Engineers with Airflow expertise | Any engineer on the team |
 
+The [Airflow migration guide](/resources/migration/airflow) covers how to move DAGs, and [Kestra vs Airflow](/vs/airflow) compares the two in detail.
+
 ## The pipelines that feed the ML platform
 
 ![How Apple's ML team uses Kestra: data from the App Store, Apple Music, device logs and user interactions is ingested, transformed and delivered to the ML platform](./architecture.webp)

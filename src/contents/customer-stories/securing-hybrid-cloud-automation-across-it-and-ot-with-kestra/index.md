@@ -66,7 +66,7 @@ The team turned the rule into its architecture. Each OT domain gets its own self
 
 **Server provisioning.** A flow clones a server from a vCenter template, runs an Ansible playbook that joins it to the domain and installs the agents, then creates the entry in the ServiceNow CMDB. Decommissioning runs the same way once ServiceNow approves it.
 
-**Alert remediation.** An alert from Splunk or SCOM, such as a server at 100% CPU, starts triage and remediation steps, and the flow updates the incident in ServiceNow.
+**Alert remediation.** An alert from Splunk or SCOM, such as a server at 100% CPU, starts triage and remediation steps, and the flow [updates the incident in ServiceNow](/resources/infrastructure/servicenow-automation).
 
 **Workflows as software.** Flows, their scripts and their tests are synced from Git, so a change is versioned and reviewed before it runs. Engineers start a flow from a form with dynamic dropdowns.
 
@@ -81,7 +81,7 @@ The team turned the rule into its architecture. Each OT domain gets its own self
 - **Errors are readable.** A native Python runtime shows the failure, where the old tool gave an ambiguous message.
 - **Aria Automation was retired in the first half of 2026**, after both ran side by side.
 
-A second infrastructure team has since started moving its Ansible automations onto Kestra. Its first automations run in production, each one a Kestra flow that wraps an existing playbook, and the team plans to finish the move by mid-2027.
+A second infrastructure team has since started moving its Ansible automations onto Kestra. Its first automations run in production, each one a Kestra flow that [wraps an existing playbook](/orchestration/ansible), and the team plans to finish the move by mid-2027.
 
 The approach the first team followed, from inventorying the estate to retiring vRA, is written up in our [vRA to Kestra migration guide](/resources/migration/vra).
 

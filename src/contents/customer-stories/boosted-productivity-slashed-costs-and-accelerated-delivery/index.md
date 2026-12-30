@@ -49,7 +49,7 @@ cta: "What would your pipelines look like if each step ran in the language that 
 
 Foundation Data provides marketing analytics and benchmarking to car dealerships across the United States. It pulls data from manufacturer and dealership systems, transforms it with dbt, and serves it from BigQuery. The number of dealerships grew from about 2,000 to about 2,800, and one data engineer runs the whole stack.
 
-The previous stack was SuperMetrics for extraction, dbt Cloud for transformations and Prefect for orchestration. It was Python only, changes were made by hand in a user interface, and refreshing one dealership in SuperMetrics meant refreshing all of them.
+The previous stack was SuperMetrics for extraction, dbt Cloud for transformations and [Prefect](/vs/prefect) for orchestration. It was Python only, changes were made by hand in a user interface, and refreshing one dealership in SuperMetrics meant refreshing all of them.
 
 ## Extraction in Go, where Python allowed three requests at a time
 
@@ -59,11 +59,11 @@ Kestra's task runners run each step in its own container, in any language. The G
 
 ## One platform, declared in Terraform
 
-Foundation Data runs Kestra Cloud on a dedicated instance.
+Foundation Data runs [Kestra Cloud](/cloud) on a dedicated instance.
 
 ![How Foundation Data uses Kestra: schedules and an analyst app start flows that extract dealership data in Go, transform it with dbt Core and load BigQuery, with the whole setup declared in Terraform](./architecture.webp)
 
-**Go, dbt Core and BigQuery in one flow.** A flow extracts with Go containers, runs dbt Core and loads BigQuery. dbt Core replaced dbt Cloud with the same transformation logic, and SuperMetrics is gone.
+**Go, dbt Core and BigQuery in one flow.** A flow extracts with Go containers, runs dbt Core and loads BigQuery. [dbt Core replaced dbt Cloud](/resources/data/dbt-core-vs-dbt-cloud) with the same transformation logic, and SuperMetrics is gone.
 
 **Everything in Terraform.** Namespaces, secrets, users, flows and apps are declared in Terraform and deployed from Git. A change is a pull request, and it applies on merge.
 
