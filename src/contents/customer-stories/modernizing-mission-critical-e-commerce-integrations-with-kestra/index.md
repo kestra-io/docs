@@ -84,10 +84,6 @@ Víssimo runs open-source Kestra on Kubernetes on AWS, with a PostgreSQL backend
 - **About 500 active flows run about 70,000 executions a day**, across both brands.
 - **One trace for each execution** replaces a search across five tools.
 
-> "With Kestra, orchestration stopped being a fragile point in the architecture and became a stable foundation for the business."
->
-> **Rafael Bartalotti**, Engineering and Architecture Manager, Víssimo Group
-
 Rafael Bartalotti now leads Víssimo's work on AI and plans to use the same pattern for AI agents. His first example is fraud detection: an agent reads recent orders, flags a customer who places five orders in a row with different credit cards, and routes the alert through a flow with an audit trail.
 
 ## Kestra in the Víssimo stack
