@@ -125,6 +125,13 @@ GoAlert is a simple, open-source, and self-hosted on-call scheduling and alertin
 -   **Best for:** Small to medium-sized teams that need a straightforward, self-hosted solution for on-call management without complex features or proprietary dependencies.
 -   **Limitation:** It offers a basic feature set focused on alerting and scheduling, lacking the advanced automation and collaboration tools of more comprehensive platforms.
 
+## 13. Flashduty: PagerDuty-Compatible On-Call With Responder-Based Licensing
+
+Flashduty is an on-call and incident response platform that implements the PagerDuty Events API v1/v2. Tools that already send events to PagerDuty, including Kestra's `PagerDutyAlert` task, switch to Flashduty by changing the event URL, with no new plugin. It groups related alerts into incidents, routes them through on-call schedules and escalation rules, and notifies responders by phone, SMS, email, mobile app, Slack, Microsoft Teams, Feishu/Lark, DingTalk or WeCom. Only people who triage, acknowledge or resolve incidents need a license; people who only receive notifications are free. It runs as a hosted service or as a private on-prem deployment.
+
+-   **Best for:** Teams moving off PagerDuty that want existing alert senders to keep working, pay only for responders, or need on-prem deployment or Chinese chat platforms for staff in China.
+-   **Limitation:** Flashduty is proprietary, and its integration catalog and English-language community are smaller than PagerDuty's. Teams that require an open-source tool should look at GoAlert.
+
 ## Comparison of PagerDuty Alternatives
 
 | Tool                         | License              | Deployment                     | Best for                                            | Key Differentiator                                    |
@@ -141,6 +148,7 @@ GoAlert is a simple, open-source, and self-hosted on-call scheduling and alertin
 | Xurrent IMR (fmr. Zenduty)   | Proprietary (free tier) | SaaS                        | Small teams, startups, cost-conscious users         | Free tier, part of Xurrent ESM ecosystem              |
 | Grafana Cloud IRM / OnCall   | OSS (maint. mode) / SaaS | SaaS / Self-hosted        | Grafana users                                       | Seamless integration with Grafana alerts              |
 | GoAlert                      | Open-Source          | Self-hosted                    | Small teams needing simple on-call                  | Simple, reliable, self-hosted on-call scheduling      |
+| Flashduty                    | Proprietary (free tier) | SaaS / On-prem              | Teams moving off PagerDuty, paying per responder    | PagerDuty Events API v1/v2 compatible endpoint        |
 
 ## How to choose the best PagerDuty alternative for your needs
 
