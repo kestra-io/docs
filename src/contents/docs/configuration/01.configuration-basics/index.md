@@ -165,6 +165,8 @@ If only one of `username` or `password` is set — either explicitly or resolved
 
 If no credential is available at any level, SDK-based tasks using `DEFAULT` or `AUTO` authentication fail. This applies to OSS instances without basic auth configured, and to EE/Cloud instances without a namespace or tenant-level service account.
 
+For setup steps and the fix for this error, see [Default SDK credentials](../07.sdk-credentials/index.md).
+
 ## What belongs on the other configuration pages
 
 - Use [Runtime and Storage](../02.runtime-and-storage/index.md) for datasources, queue, repository, internal storage, JVM, environment metadata, and global variables.
