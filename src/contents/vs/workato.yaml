@@ -71,7 +71,7 @@ proof:
     - story: modernizing-mission-critical-workflows-in-a-highly-regulated-environment
       industry: "Healthcare"
       stat: "400+"
-      label: "pharmacies rely on Kestra workflows that replaced a 30-year-old integration platform."
+      label: "pharmacies rely on Kestra workflows that are replacing a 30-year-old integration platform."
 
 architecture:
   title: "How are Workato and Kestra built?"
