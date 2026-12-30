@@ -89,6 +89,8 @@
 # JPMorgan Chase
 - regexp: "^/customers/orchestrating-cybersecurity-for-100-users-and-billions-of-rows/?$"
   to: "/stories/jpmorgan-chase"
+- regexp: "^/customers/jpmorgan/?$"
+  to: "/stories/jpmorgan-chase"
 
 # Quadis
 - regexp: "^/customers/quadis-drives-innovation-transforming-car-retail-operations-with-kestra/?$"

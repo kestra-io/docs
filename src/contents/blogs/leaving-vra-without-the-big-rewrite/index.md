@@ -17,7 +17,7 @@ I spent nearly three years at VMware as an Automation Consultant, building custo
 
 Now at Kestra, I talk with teams that want to leave vRA, often because of licensing changes, but don't know how much work the migration would involve. Many inherited automation built over several years, sometimes by professional services, and the people maintaining it don't always know what every workflow does. That makes it hard to estimate the migration or confidently approve a plan.
 
-That's why we built the **Kestra Migration Assistant for vRA**. Kestra is an open-source orchestrator that infrastructure teams at [Crédit Agricole](/customers/credit-agricole) and [Dataport](/customers/dataport) run in production. The Migration Assistant's open-source assessment runs locally against your vRA and vRO exports, inventories the automation, and recommends what to retire, merge, wrap, convert or rebuild. Your engineers review the plan, and we help you migrate the remaining work in waves while vRA keeps running.
+That's why we built the **Kestra Migration Assistant for vRA**. Kestra is an open-source orchestrator that infrastructure teams at [Crédit Agricole](/stories/credit-agricole) and [Dataport](/stories/dataport) run in production. The Migration Assistant's open-source assessment runs locally against your vRA and vRO exports, inventories the automation, and recommends what to retire, merge, wrap, convert or rebuild. Your engineers review the plan, and we help you migrate the remaining work in waves while vRA keeps running.
 
 Here's what that looks like in practice, in an 8-minute demo:
 
@@ -125,7 +125,7 @@ The licence is what starts most of these conversations, but the bigger reason to
 
 The business case still has to work for your environment. The [payback calculator](/resources/migration/vra/payback) compares staying and moving with your own numbers, and the proof of concept replaces its assumptions with rates measured on your own workflows. If you're keeping VMware Cloud Foundation, confirm that removing vRA actually lowers your licensing bill.
 
-For one customer's result, a [Fortune 500 manufacturer](/customers/fortune-500-company) that replaced vRA and vRO with Kestra reports licensing costs 90 percent lower than [Aria Automation](/vs/vmware-cloud-foundation), and automation services that used to take six months to deliver now take six days.
+For one customer's result, a [Fortune 500 manufacturer](/stories/fortune-500-company) that replaced vRA and vRO with Kestra reports licensing costs 90 percent lower than [Aria Automation](/vs/vmware-cloud-foundation), and automation services that used to take six months to deliver now take six days.
 
 ## Where to Start
 

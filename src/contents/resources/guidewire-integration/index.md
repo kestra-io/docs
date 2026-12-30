@@ -167,5 +167,5 @@ Beyond FNOL intake, the same pattern applies to most cross-system Guidewire proc
 - **[Insurance Claims Automation](/resources/infrastructure/insurance-claims-automation):** How claims workflows are automated end to end.
 - **[Insurance Digital Transformation](/resources/business/insurance-digital-transformation):** Where core-system integration fits in a wider modernization program.
 - **[Everything as Code](/resources/infrastructure/everything-as-code):** Learn how defining workflows, infrastructure, and business logic as code enhances governance and collaboration.
-- **[Amdocs Case Study](/customers/amdocs):** How the Foundation team delivers integration environments as a service with Kestra.
-- **[CleverConnect Case Study](/customers/cleverconnect):** How an HR tech company built an advanced integration platform on Kestra.
+- **[Amdocs Case Study](/stories/amdocs):** How the Foundation team delivers integration environments as a service with Kestra.
+- **[CleverConnect Case Study](/stories/cleverconnect):** How an HR tech company built an advanced integration platform on Kestra.
