@@ -10,6 +10,8 @@ description: Notable changes in Kestra 2.2.0, including new features, behavior c
 
 ## Assets
 
+- **Search for an asset type by name (EE)**: wherever you pick an asset type, search the types of the installed plugins and those your assets already use, or enter one that isn't listed, such as `AWS::EC2::VPC`. [Docs](../../../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#assets-list)
+
 ## Workflow components
 
 ## UI
@@ -40,6 +42,8 @@ Smaller changes to existing behavior that don't need a migration guide.
 - **MCP OAuth sign-in creates users (EE)**: a user connecting to an `OAUTH` MCP server without a Kestra account is created on their first connection if one of their groups exists in Kestra, a tenant has a default role, or they have a pending invitation. Their groups sync from the token, as with an SSO login. Before, they were rejected. [Docs](../../../ai-orchestration/03.mcp-server/index.md#configuring-oauth-authentication)
 - **Debug Expression blocks functions that act as the flow**: `http()`, `subflow()`, and, in the Enterprise Edition, `credential()` and `oidcToken()` are no longer available in **Debug Expression**, which runs with the execution's access. Flows still use them. [Docs](../../../09.ui/02.executions/index.md#inputoutput)
 - **Trigger `when` with a missing key no longer logs errors**: in Flow and Webhook triggers, a `when` that reads a key the execution or request doesn't have, such as a missing label, counts as false and logs nothing. Before, each one logged an `ERROR` on the flow that owns the trigger. A variable that doesn't exist still logs one. [Docs](../../../05.workflow-components/07.triggers/02.flow-trigger/index.md#filtering-with-when-expressions)
+
+- **Asset type `CONTAINS` filter ignores case (EE)**: on H2, PostgreSQL, and Elasticsearch, `filters[type][CONTAINS]` now ignores case, as it already did on MySQL, and matches `*`, `?`, `%`, and `_` as typed. `DELETE /assets/by-query` uses the same filter, so the same query can now delete more assets.
 
 ## Breaking changes
 

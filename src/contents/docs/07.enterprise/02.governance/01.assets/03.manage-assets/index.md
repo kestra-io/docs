@@ -14,9 +14,13 @@ Most assets come from flows. Use the UI, the API, or `kestractl` to inspect them
 
 ## Assets list
 
-Open **Assets** in the left navigation to list every asset you can see in the tenant. The list shows each asset's ID, display name, type, namespace, and metadata, and you can filter it by ID, namespace, type, metadata, and lock status.
+Open **Assets** in the left navigation to list every asset you can see in the tenant. The list shows each asset's ID, display name, type, namespace, and metadata, and you can filter it by ID, namespace, type, metadata, and lock status. To filter on one type, or on every type but one, search for the type by name, or enter one that isn't listed. The contains, starts with, and ends with operators match the text you enter.
 
-To register an asset, select **Create Asset**. Enter an ID, choose a type or type a custom one, and optionally set a namespace, display name, description, status, TTL, owner, and metadata. Kestra rejects an ID that another asset already uses.
+To register an asset, select **Create Asset**. Enter an ID, choose a type, and optionally set a namespace, display name, description, status, TTL, owner, and metadata. Kestra rejects an ID that another asset already uses.
+
+To choose a type, search for it by name. The list shows the types of the installed plugins and the types already used by assets you can see. Each type shows its name, its title and plugin when a plugin provides it, and how many assets have it when any do. You can also enter a type that isn't listed, such as `AWS::EC2::VPC`. The `assetType` of an `ASSET` input offers the same search in the no-code editor, and the YAML editor suggests the same types.
+
+<!-- TODO(runtime test): type search (kestra-ee#13404, PRs kestra-ee#13735 + kestra#24055) from source only: plugin + Inventory types with counts, unlisted type, type filter EQUALS/NOT_EQUALS search, no-code ASSET input and YAML suggestions. Needs a develop image built after 2026-12-30. -->
 
 In the same dialog, set a **Parent** to make the asset part of another one, and select **Add relationship** to link it to other assets or flows:
 
@@ -166,6 +170,7 @@ The Assets API is available at `/api/v1/{tenant}/assets`. Create and update requ
 | `PUT /assets/{id}` | Update an existing asset with the same [update rules](../01.declare-assets/index.md#update-rules) as a flow write. Returns 404 if it doesn't exist. | `ASSET:UPDATE` |
 | `GET /assets/{id}` | Get one asset. The response's `actionAvailability` lists, for each asset action, whether its conditions hold and the asset's current value for each unmet one. | `ASSET:VIEW` |
 | `GET /assets/search` | Search assets with query filters | `ASSET:LIST` |
+| `GET /assets/types/search` | List the types of the assets you can see, with how many assets have each. Narrow it with query filters, such as `filters[type][CONTAINS]=vpc`, and page with `page` and `size`. | `ASSET:LIST` |
 | `PATCH /assets/{id}` | Update `description`, `displayName`, or `metadata` with a JSON body. Metadata keys are merged into the stored metadata. | `ASSET:UPDATE` |
 | `POST /assets/bulk` | Create or update many assets from YAML documents separated by `---`. Add `dryRun=true` to preview. See [Create or update assets in bulk](#create-or-update-assets-in-bulk). | `ASSET:CREATE`, and `ASSET:UPDATE` to update existing assets |
 | `GET /assets/{id}/dependencies` | Get the dependencies graph of one asset. Filter with `kinds`, and use `expandAll` and `hubCursor` to page through large parents. | `ASSET:VIEW` |
