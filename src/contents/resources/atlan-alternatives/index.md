@@ -112,7 +112,7 @@ Secoda integrates tightly with tools like dbt, Snowflake, and BigQuery, automati
 
 ## Informatica Intelligent Data Management Cloud (IDMC)
 
-Informatica is a long-standing leader in the data management space, and its Intelligent Data Management Cloud (IDMC) offers a comprehensive suite of tools that includes a powerful data catalog. Unlike standalone catalogs, Informatica's offering is part of a broader platform that covers data integration (ETL/ELT), application integration, master data management (MDM), and data quality.
+[Informatica](/resources/data/informatica-alternatives) is a long-standing leader in the data management space, and its Intelligent Data Management Cloud (IDMC) offers a comprehensive suite of tools that includes a powerful data catalog. Unlike standalone catalogs, Informatica's offering is part of a broader platform that covers data integration (ETL/ELT), application integration, master data management (MDM), and data quality.
 
 This integrated approach is IDMC's main advantage. Organizations can manage the entire data lifecycle, from ingestion and transformation to governance and consumption, within a single cloud-native platform. Its AI-powered CLAIRE engine automates many aspects of metadata discovery, classification, and lineage mapping.
 

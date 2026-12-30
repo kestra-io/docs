@@ -36,7 +36,7 @@ At its core, insurance claims management is the entire process an insurer follow
 ### The Claims Journey: From FNOL to Settlement
 
 The claims lifecycle typically unfolds in several distinct stages:
-1.  **First Notice of Loss (FNOL):** The policyholder reports the incident. Data is collected to initiate the claim.
+1.  **[First Notice of Loss (FNOL)](/resources/business/fnol):** The policyholder reports the incident. Data is collected to initiate the claim.
 2.  **Policy Verification & Coverage Analysis:** The insurer confirms the policy is active and the loss is covered.
 3.  **Investigation & Assessment:** An adjuster investigates the claim's validity and assesses the extent of the damage or loss.
 4.  **Adjudication & Negotiation:** The insurer decides on the claim's outcome and negotiates the settlement amount with the policyholder.

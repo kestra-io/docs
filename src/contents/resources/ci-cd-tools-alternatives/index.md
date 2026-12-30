@@ -55,7 +55,7 @@ The trade-off is that its power is most realized when you commit to the entire G
 
 ### CircleCI: Speed and cloud-native flexibility
 
-CircleCI has built its reputation on performance and a cloud-native architecture. It offers fast build times through features like advanced caching, parallelism, and the ability to run jobs in a clean, containerized environment. Its configuration is YAML-based and provides powerful primitives for defining complex pipelines. CircleCI's support for Docker and its integrations with major cloud providers make it a strong choice for teams building and deploying containerized applications.
+[CircleCI](/resources/infrastructure/circleci-alternatives) has built its reputation on performance and a cloud-native architecture. It offers fast build times through features like advanced caching, parallelism, and the ability to run jobs in a clean, containerized environment. Its configuration is YAML-based and provides powerful primitives for defining complex pipelines. CircleCI's support for Docker and its integrations with major cloud providers make it a strong choice for teams building and deploying containerized applications.
 
 The primary drawback is cost. While it offers a generous free tier, pricing for larger teams can escalate quickly, especially with heavy use of parallelization and high-performance machine types. The configuration, while powerful, can also become complex to manage for very large and intricate pipelines.
 

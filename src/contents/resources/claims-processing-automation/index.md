@@ -59,7 +59,7 @@ Implementing claims automation delivers tangible benefits across the organizatio
 
 ### Accelerating Claims Settlement and Reducing Processing Times
 
-Automation drastically cuts down the time from first notice of loss (FNOL) to settlement. By eliminating manual data entry and handoffs, straight-through processing rates for simple claims can increase significantly. This speed not only reduces administrative overhead but also meets the modern customer's expectation of a fast, digital-first experience.
+Automation drastically cuts down the time from [first notice of loss (FNOL)](/resources/business/fnol) to settlement. By eliminating manual data entry and handoffs, straight-through processing rates for simple claims can increase significantly. This speed not only reduces administrative overhead but also meets the modern customer's expectation of a fast, digital-first experience.
 
 ### Enhancing Accuracy and Minimizing Human Error
 
