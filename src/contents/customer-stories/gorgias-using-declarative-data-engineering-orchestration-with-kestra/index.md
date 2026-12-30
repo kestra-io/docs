@@ -44,7 +44,7 @@ useCase: Airbyte ingestion, dbt transformations and Hightouch reverse ETL declar
 useCaseShort: Data Orchestration
 cta: "What would your data team stop maintaining if one orchestrator ran the pipelines and the deployments?"
 intro: Gorgias builds an AI customer experience platform used by more than 15,000 ecommerce merchants. Its data team declares every flow in Terraform and runs ingestion, transformation, reverse ETL and its own deployments from Kestra.
-deployment: Self-hosted · Kestra Open Source
+deployment: Self-hosted
 ---
 
 ## A data stack managed as infrastructure as code
@@ -80,7 +80,7 @@ Gorgias runs open-source Kestra, self-hosted on Kubernetes.
 ## Kestra in the Gorgias stack
 
 <div class="stack-row">
-<span class="stack-pill">Kestra Open Source</span>
+<span class="stack-pill">Kestra</span>
 <span class="stack-pill">Kubernetes</span>
 <span class="stack-pill">Terraform</span>
 <span class="stack-pill">Airbyte</span>

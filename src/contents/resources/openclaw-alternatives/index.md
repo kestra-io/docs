@@ -55,7 +55,7 @@ Kestra is an open-source orchestration platform, not a personal chat assistant. 
 
 With Kestra, an AI agent becomes a task within a larger flow. You can use Kestra's built-in `AIAgent` task with any major LLM provider (OpenAI, Anthropic, Google, Mistral, and more) or execute an existing agent's CLI inside a secure container.
 
-The key difference is control. Tools are not granted arbitrarily; they are exposed as other Kestra tasks or flows, with permissions managed by the platform. Sensitive operations can be gated with a `Pause` task, requiring [human-in-the-loop orchestration](/resources/ai/human-in-the-loop-orchestration) before proceeding. Secrets and credentials are injected by Kestra's secret management system, not stored in the agent's code or memory.
+The key difference is control. Tools are not granted arbitrarily; they are exposed as other Kestra tasks or flows, with permissions managed by the platform. Sensitive operations can be gated with an [`Approval` task](/docs/workflow-components/approvals), requiring [human-in-the-loop orchestration](/resources/ai/human-in-the-loop-orchestration) before proceeding. Secrets and credentials are injected by Kestra's secret management system, not stored in the agent's code or memory.
 
 Every execution is logged, versioned, and auditable. With the Enterprise Edition, you get fine-grained [RBAC for workflow orchestration](/resources/infrastructure/rbac-workflow-orchestration) and audit logs, ensuring that you can prove exactly what an agent did, when, and with what permissions.
 

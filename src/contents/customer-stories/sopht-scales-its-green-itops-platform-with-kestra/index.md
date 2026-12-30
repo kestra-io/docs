@@ -39,7 +39,7 @@ useCase: Customer pipelines deployed with Terraform, one Kestra namespace for ea
 useCaseShort: Business Automation
 cta: "What would onboarding a customer take if their pipelines were a few lines of Terraform?"
 intro: Sopht measures the carbon footprint of its customers' IT and helps them reduce it. With its partner DataFlooder, it built a platform where a few lines of Terraform deploy each customer's pipelines into its own Kestra namespace.
-deployment: Self-hosted · Kestra Open Source
+deployment: Self-hosted
 ---
 
 ## Carbon accounting for every machine and device
@@ -79,7 +79,7 @@ Sopht designed and built the platform with [DataFlooder](https://www.dataflooder
 ## Kestra in the Sopht stack
 
 <div class="stack-row">
-<span class="stack-pill">Kestra Open Source</span>
+<span class="stack-pill">Kestra</span>
 <span class="stack-pill">Kubernetes</span>
 <span class="stack-pill">Terraform</span>
 <span class="stack-pill">Python</span>

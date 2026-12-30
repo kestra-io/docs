@@ -193,8 +193,10 @@ const formatNumber = new Intl.NumberFormat("en-US").format
                     class="browse-all"
                     href={`/blueprints?q=${encodeURIComponent(toolName)}`}
                 >
-                    Browse all {formatNumber(allBlueprintsCount)} {toolName} blueprints
-                    <Icon name="mdi:chevron-right" width={16} height={16} />
+                    <span>
+                        Browse all {formatNumber(allBlueprintsCount)} {toolName} blueprints
+                    </span>
+                    <Icon name="mdi:arrow-right" />
                 </a>
             )
         }
@@ -241,6 +243,8 @@ const formatNumber = new Intl.NumberFormat("en-US").format
 </script>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .orch-pattern {
         position: relative;
         overflow: hidden;
@@ -427,21 +431,11 @@ const formatNumber = new Intl.NumberFormat("en-US").format
     }
 
     .browse-all {
+        @include arrow-link(":global(svg)");
         display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.25rem;
-        margin: 1.5rem auto 0;
         width: fit-content;
+        margin: 1.5rem auto 0;
         font-size: 0.9375rem;
-        font-weight: 600;
-        color: var(--ks-content-color-highlight);
-        text-decoration: none;
-
-        &:hover {
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
     }
 
     .orch-tabs__panel {

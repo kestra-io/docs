@@ -43,8 +43,57 @@
     &:hover {
         text-decoration-color: var(--ks-content-link);
     }
+}
 
-    @include arrow-nudge;
+@mixin arrow-link(
+    $icon: "svg",
+    $color: var(--ks-content-primary),
+    $line: var(--ks-border-secondary),
+    $hover: var(--ks-content-link)
+) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: $color;
+    text-decoration: none;
+
+    > span {
+        text-decoration: underline;
+        text-decoration-color: $line;
+        text-underline-offset: 0.25em;
+        transition: text-decoration-color 0.2s ease;
+    }
+
+    #{$icon} {
+        flex: none;
+        width: 1.125em;
+        height: 1.125em;
+        transition: translate 0.2s ease;
+    }
+
+    @if $icon == ".material-design-icon" {
+        #{$icon} :deep(svg) {
+            position: static;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    &:hover,
+    &:focus-visible {
+        @include arrow-link-active($icon, $hover);
+    }
+}
+
+@mixin arrow-link-active($icon: "svg", $hover: var(--ks-content-link)) {
+    > span {
+        text-decoration-color: $hover;
+    }
+
+    #{$icon} {
+        translate: 0.25em 0;
+    }
 }
 
 @mixin featured-ring($spread: 6px) {

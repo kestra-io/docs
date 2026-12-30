@@ -42,7 +42,7 @@ useCase: AI-generated OpenAPI specifications and champion/challenger model testi
 useCaseShort: API Management
 cta: "What would your team build if a failed AI pipeline could be fixed and replayed from the step that broke?"
 intro: Gravitee is an API management platform used by brands such as Michelin, Roche and Blue Yonder. Its SpecGen system watches real API traffic and writes OpenAPI specifications, and Kestra runs every step behind it.
-deployment: Self-hosted · Kestra Open Source
+deployment: Self-hosted
 ---
 
 ## Documentation written from the traffic itself
