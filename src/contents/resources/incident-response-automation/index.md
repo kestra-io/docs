@@ -147,7 +147,7 @@ Treat your response playbooks as code. By defining workflows in declarative YAML
 
 ### Ensure Human-in-the-Loop Validation
 
-For critical actions, such as isolating a production server or blocking an IP address range, build human approval steps into your workflows. Kestra's `Pause` task allows a workflow to wait for manual validation from an authorized user before proceeding. This combines the speed of automation with the judgment of experienced security professionals, especially important in sensitive environments like [public services](/use-cases/public-services).
+For critical actions, such as isolating a production server or blocking an IP address range, build human approval steps into your workflows. With Kestra's [`Approval` task](/docs/workflow-components/approvals), the workflow waits until an authorized user approves or denies the action. This combines the speed of automation with the judgment of experienced security professionals, especially important in sensitive environments like [public services](/use-cases/public-services).
 
 ## Related Concepts
 

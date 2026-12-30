@@ -9,7 +9,7 @@ tool:
 
 hero:
   title: "Scale VMware ops without vRA complexity."
-  description: "Drive vCenter from cron, vSphere events, webhooks, or any HTTP signal. Snapshot before patching, gate destructive ops with the Pause task, retry only the failed step, and chain VMware with Ansible, Terraform, and ServiceNow in one execution history."
+  description: "Drive vCenter from cron, vSphere events, webhooks, or any HTTP signal. Snapshot before patching, gate destructive ops with the Approval task, retry only the failed step, and chain VMware with Ansible, Terraform, and ServiceNow in one execution history."
   cta:
     label: "Book a Demo"
     href: "/demo"
@@ -46,7 +46,7 @@ pillars:
       description: "After CloneVm finishes, the VM's IP, hostname, and UUID flow into the next task. <a href='/orchestration/ansible'>Ansible</a> joins the domain and installs agents. <a href='/orchestration/servicenow'>ServiceNow</a> gets a new CMDB record. One execution ID across the whole chain, retries scoped to the failing step."
     - icon: "mdi:shield-check-outline"
       title: "Approval gates and self-service forms in front of every destructive action"
-      description: "The Pause task suspends the flow before delete, reset, or template conversion. A Kestra App turns the operation into a typed form: dropdowns for the VM, the snapshot, the datastore, the target environment. Operators submit. RBAC controls who can launch what. Use the same form as your self-service catalog, or call the flow from your existing portal, such as ServiceNow."
+      description: "The Approval task suspends the flow before delete, reset, or template conversion. A Kestra App turns the operation into a typed form: dropdowns for the VM, the snapshot, the datastore, the target environment. Operators submit. RBAC controls who can launch what. Use the same form as your self-service catalog, or call the flow from your existing portal, such as ServiceNow."
     - icon: "mdi:network-outline"
       title: "Per-zone control plane for multi-domain isolation"
       description: "Kestra runs as a <a href='/enterprise'>self-hosted control plane</a> inside each network zone, with remote workers close to the vSphere endpoint. No external connectivity, no shared control plane across regulated boundaries. One control plane per zone keeps blast radius contained."
