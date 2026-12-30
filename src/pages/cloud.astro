@@ -3,6 +3,7 @@ import Layout from "~/components/layout.astro"
 import Quotes from "~/components/common/Quotes.vue"
 import CardGrid from "~/components/card/CardGrid.astro"
 import SeeHow from "~/components/common/SeeHow.astro"
+import Link from "~/components/common/Link.astro"
 import Header from "~/components/cloud/Header.astro"
 import RunningOrNew from "~/components/cloud/RunningOrNew.astro"
 import { optimizeSvgIcon } from "~/utils/svgo"
@@ -115,10 +116,22 @@ const quotes = [
         items={platformCards}
     />
     <RunningOrNew />
-    <SeeHow
-        imgSrc={ctaImg}
-        cta={{ text: "Request early access", href: "#get-access" }}
-    >
+    <SeeHow imgSrc={ctaImg}>
         <Fragment slot="title">Ready to let us run Kestra for you?</Fragment>
+        <Fragment slot="footer">
+            <Link
+                href="#get-access"
+                class="btn btn-primary text-nowrap"
+                data-usal="zoomin"
+                data-cloud-action="talk"
+                data-cloud-location="closing"
+            >
+                Request early access
+            </Link>
+        </Fragment>
     </SeeHow>
 </Layout>
+
+<script>
+    import "../scripts/cloud-tracking.ts"
+</script>
