@@ -1,124 +1,125 @@
 ---
-title: "Top VMware Aria Automation Alternatives for Modern Infrastructure"
-description: "Explore leading VMware Aria Automation alternatives, comparing features, deployment models, and costs. Find the best solution for your cloud infrastructure and IT automation needs."
-metaTitle: "VMware Aria Automation Alternatives"
-metaDescription: "Discover top VMware Aria Automation alternatives. Compare features, pricing, and user reviews to find the best solution for your needs today!"
+title: "VMware Aria Automation Alternatives: 6 Ways to Replace VCF Automation (vRA)"
+description: "Six alternatives to VMware Aria Automation, now VCF Automation, compared by what each one replaces: the request catalog, the vRO workflow engine, provisioning and day-2 actions."
+metaTitle: "VMware Aria Automation (VCF Automation) Alternatives"
+metaDescription: "Compare six alternatives to VMware Aria Automation (now VCF Automation): what each replaces in vRA and vRO, and what to decide before October 2027."
 tag: infrastructure
 date: 2026-05-15
+lastUpdated: 2026-12-30
 faq:
-  - question: "What is the old name for VMware Aria Automation?"
-    answer: "VMware Aria Automation was formerly known as vRealize Automation. VMware rebranded its entire cloud management portfolio under the 'Aria' family in 2022, consolidating various products for multi-cloud management."
-  - question: "What is replacing ESXi?"
-    answer: "While ESXi is still widely used, organizations seeking alternatives often consider open-source hypervisors like Proxmox or commercial solutions like Nutanix AHV. The shift is often driven by cost, vendor lock-in concerns, or a move towards container-native and cloud-agnostic infrastructure."
-  - question: "Is VMware Aria the same as vRealize?"
-    answer: "Yes, VMware Aria is the rebranded suite of products that previously fell under the vRealize portfolio. For instance, vRealize Automation became Aria Automation, and vRealize Operations became Aria Operations, reflecting a broader focus on multi-cloud management."
+  - question: "What are the best alternatives to VCF Automation?"
+    answer: "It depends on which part you need to replace. Kestra replaces the workflow engine (vRO) and the request forms, on any hypervisor. HPE Morpheus Enterprise is the closest to a full cloud management platform, Nutanix NCM Self-Service suits teams moving to Nutanix, Red Hat Ansible Automation Platform suits automation already written as playbooks, and HCP Terraform suits teams that provision everything with Terraform."
+  - question: "What is VMware Aria Automation called now?"
+    answer: "VCF Automation. The product was first called vRealize Automation (vRA), then Aria Automation, and became VCF Automation in VMware Cloud Foundation 9. Its workflow engine, vRealize Orchestrator (vRO), is now VCF Operations orchestrator."
+  - question: "When does support for Aria Automation end?"
+    answer: "General support for Aria Automation 8.18 ends on October 11, 2027, the same day as vSphere 8. Earlier Aria Automation and vRealize Automation releases are already out of general support."
+  - question: "Do I have to leave vSphere to replace Aria Automation?"
+    answer: "No. The automation and the hypervisor are separate decisions. Kestra, Ansible Automation Platform, HPE Morpheus and Terraform all work with vSphere, so you can replace vRA first and keep your VMs where they are."
+  - question: "Is there an open source alternative to Aria Automation?"
+    answer: "Kestra's core is open source under Apache 2.0 and covers the workflow engine, request forms and approvals. The native vSphere plugin and the Apps catalog are part of Kestra Enterprise. With the open source edition, you provision on vSphere through Terraform."
   - question: "What is VMware Aria Automation used for?"
-    answer: "VMware Aria Automation is used to automate the delivery and management of applications and infrastructure, primarily in private and hybrid cloud environments. It provides capabilities for self-service provisioning, governance, and release pipeline management for DevOps teams."
-  - question: "Why is VMware falling?"
-    answer: "Recent changes, particularly the acquisition by Broadcom, have led to user concerns about pricing increases, uncertainty regarding product roadmaps, and potential changes in support quality. This has prompted many organizations to explore alternative solutions to mitigate vendor risk."
-  - question: "What are Aria Operations called now?"
-    answer: "VMware Aria Operations retains its name as of the latest branding. It functions as the intelligence layer for visibility, automation, and performance optimization across virtual infrastructure and multi-cloud environments."
+    answer: "It lets users request virtual machines and other infrastructure from a self-service catalog, applies approvals and policies, and runs vRO workflows around each deployment. It is mostly used in private and hybrid clouds built on vSphere."
+  - question: "Is this the same product as Aria Operations (vROps)?"
+    answer: "No. Aria Operations, formerly vRealize Operations (vROps) and now VCF Operations, monitors performance, capacity and cost. Aria Automation provisions infrastructure and runs workflows. To replace vROps, look at monitoring platforms. Kestra can then act on their alerts, for example by starting a remediation flow."
 ---
 
-The landscape of cloud infrastructure automation is in flux, with many organizations re-evaluating their strategies following recent changes to VMware's portfolio and business model. VMware Aria Automation, previously known as vRealize Automation, has long been a staple for private and hybrid cloud infrastructure delivery. It empowers IT teams with self-service provisioning, governance, and release pipeline management, making it a powerful tool for complex environments. However, the shift towards a more consolidated product offering under Broadcom has introduced uncertainties regarding pricing, support, and long-term strategic alignment for many users. Kestra approaches the same problem differently — see [orchestrate VMware with Kestra](/orchestration/vmware) for the architectural alternative.
+The main alternatives to VMware Aria Automation, now called VCF Automation, are [Kestra](/infra-automation), Red Hat Ansible Automation Platform, HPE Morpheus Enterprise, Nutanix NCM Self-Service, Quali Torque and HCP Terraform.
 
-This evolving environment has spurred a significant search for viable alternatives. The leading alternatives to VMware Aria Automation in 2026 include Kestra, Red Hat Ansible Automation Platform, HPE [Morpheus](/resources/infrastructure/morpheus-alternatives) Enterprise Software, Quali Torque, AWS Step Functions, and HashiCorp Terraform Cloud. Each offers distinct approaches to infrastructure automation, ranging from declarative orchestration to comprehensive cloud management and platform engineering. This article will delve into why exploring these alternatives is crucial now, how we evaluated them, and provide a detailed comparison to help you choose the best fit for your organization's unique needs. Teams reassessing Aria frequently reconsider the underlying platform at the same time; our guide to [VMware alternatives](/resources/infrastructure/vmware-alternatives) compares the hypervisors, and the one on [VMware cloud alternatives](/resources/infrastructure/vmware-cloud-alternatives) covers public clouds and VMware Cloud Foundation.
+They don't all replace the same thing. Aria Automation, which many teams still call vRA, is a self-service catalog with a workflow engine behind it, vRealize Orchestrator (vRO). Some of these products are strong on the catalog, others on the workflows. This page compares them on both.
 
-Already decided to leave Aria Automation? Our [vRA to Kestra migration guide](/resources/migration/vra) shows how teams move off vRA and vRO in four stages, with vRA running until each wave is verified, and includes a payback calculator for your own numbers.
+Two related decisions have their own guides: which hypervisor to run ([VMware alternatives](/resources/infrastructure/vmware-alternatives)), and whether to move to a public cloud ([VMware cloud alternatives](/resources/infrastructure/vmware-cloud-alternatives)). If you have already chosen Kestra, go straight to the [vRA migration guide](/resources/migration/vra).
 
-## Why explore alternatives to VMware Aria Automation?
+## Why look for an alternative to VMware Aria Automation?
 
-The primary catalyst for seeking alternatives is the industry disruption following Broadcom's acquisition of VMware. This event has created significant uncertainty, with users reporting concerns over substantial price increases, shifts in product bundling, and questions about the future quality of support. For many, the predictable, long-term partnership they had with VMware is now in question, making it a prudent time to assess the market for more stable, cost-effective, and flexible solutions.
+General support for vSphere 8 and the VCF 5 stack [ends on October 11, 2027](https://blogs.vmware.com/cloud-foundation/2026/10/13/customer-favorite-capabilities-accelerating-your-path-to-vcf-9-1-1/). Aria Automation 8.18, the last release under that name, stops on the same day.
 
-Beyond the business context, technical drivers are also pushing teams to look elsewhere. Modern engineering practices favor vendor-agnostic, multi-cloud strategies to avoid lock-in and leverage the best services from each provider. Platforms that are deeply tied to a single vendor's ecosystem, like Aria Automation is to VMware, can hinder this flexibility. Furthermore, many organizations are moving towards declarative, GitOps-driven workflows that treat infrastructure and automation as code. This requires tools that are API-first, developer-friendly, and integrate seamlessly with CI/CD pipelines, a paradigm where some legacy platforms can feel cumbersome. Evaluating modern [alternatives to VMware's automation suite](https://kestra.io/vs/vmware-cloud-foundation) is now a strategic necessity for future-proofing infrastructure operations.
+Pricing is the other reason. Aria Automation is no longer sold on its own. It comes with VMware Cloud Foundation, licensed per core, so the cost of your automation follows the size of your vSphere estate, however much or little you automate.
 
-## How we evaluated these alternatives
+You can also upgrade to VCF Automation 9. Before you plan for it, check that it still does what you rely on:
 
-To provide a clear comparison, we evaluated each alternative based on a core set of criteria relevant to modern platform and DevOps teams. These criteria include:
+- Pipelines is [no longer supported](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-0/release-notes/vmware-cloud-foundation-90-release-notes/platform-product-support-notes/product-support-notes-vcf-automation.html), and neither are VMware Cloud Director and Avi Load Balancer cloud accounts.
+- Since 9.1.1, native management of AWS, Azure and Google Cloud is [deprecated and disabled by default](https://techdocs.broadcom.com/us/en/vmware-cis/vcf/vcf-9-0-and-later/9-1/release-notes/vmware-cloud-foundation-9-1-1-0-release-notes/vcfautomation-9-1-1-0-release-notes.html) in VM Apps organizations. An administrator can turn it back on.
 
-*   **Deployment Model:** Can the tool be self-hosted, consumed as a managed service, or deployed in a hybrid model?
-*   **License:** Is the core offering open-source, commercial, or a mix?
-*   **Primary Use Case:** Is the tool a general-purpose orchestrator, a specialized configuration management tool, or a cloud management platform?
-*   **Multi-cloud Support:** Does the platform operate agnostically across AWS, Azure, GCP, and on-premises environments?
-*   **Integration Ecosystem:** How well does it connect with the broader ecosystem of IaC tools, CI/CD systems, and ITSM platforms?
-*   **Declarative vs. Imperative:** Is the workflow defined by *what* you want (declarative) or *how* to do it (imperative)?
-*   **Developer Experience:** Does the platform align with GitOps principles and provide a strong developer-first workflow?
+The upgrade also keeps your workflows inside the hypervisor contract, which is what most of the products below let you avoid.
 
-## 1. Kestra: Declarative Orchestration for the AI Era
+## How we compared these alternatives
 
-Kestra is an open-source, event-driven orchestration platform that uses a declarative YAML interface to define and manage workflows. Unlike tools focused solely on infrastructure, Kestra acts as a universal control plane, capable of coordinating tasks across infrastructure, data pipelines, AI/ML models, and business processes from a single platform.
+We looked at how each product handles the four jobs Aria Automation does today:
 
-Its language-agnostic architecture allows you to orchestrate the tools you already use, whether it's [Terraform](/orchestration/terraform), [Ansible](/orchestration/ansible), Python scripts, or shell commands — and to drive open hypervisor stacks like [Proxmox VE](/orchestration/proxmox) or [Nutanix AHV](/orchestration/nutanix) end to end. This makes it a powerful choice for unifying disparate automation scripts and cron jobs into a governed, auditable system. Workflows are managed as code, aligning perfectly with [GitOps principles for infrastructure automation](https://kestra.io/resources/infrastructure/everything-as-code).
+- the [self-service catalog](/resources/infrastructure/self-service-infrastructure), with its request forms and approvals
+- the workflows around each request, which call ServiceNow, IPAM, DNS or your own scripts
+- provisioning, on vSphere and on whatever you may run after it
+- [day-2 operations](/resources/infrastructure/day-2-operations) such as resizing, patching and decommissioning
 
-At a [Fortune 500 manufacturer](/stories/fortune-500-company), Kestra replaced VMware vRA, cutting licensing costs by 90% and delivery time from six months to six days. This demonstrates its capacity to handle complex, enterprise-grade automation with greater speed and flexibility. Kestra can be deployed anywhere—on Kubernetes, VMs, or even air-gapped environments—providing true multi-cloud and hybrid flexibility.
+| Tool | Request catalog | Workflow engine | Provisions on | License |
+|---|---|---|---|---|
+| **Kestra** | Flow inputs shown as a form; Apps in Enterprise and Cloud | YAML flows with triggers, approvals and retries | vSphere, Nutanix, Proxmox and public clouds, with plugins or Terraform | Apache 2.0, plus an Enterprise edition |
+| **Red Hat Ansible Automation Platform** | Self-service automation portal | Job and workflow templates that run playbooks | Any platform with an Ansible collection, vSphere included | Commercial |
+| **HPE Morpheus Enterprise** | Built-in service catalog | Provisioning and operational workflows | VMware, HPE HVM, Nutanix, Hyper-V and public clouds | Commercial |
+| **Nutanix NCM Self-Service** | Marketplace of published blueprints | Blueprints and runbooks | Nutanix, VMware, AWS, Azure and Google Cloud | Commercial |
+| **Quali Torque** | Catalog of environments | Runs your Terraform and Helm files | Wherever your infrastructure code deploys | Commercial |
+| **HCP Terraform** | No-code modules | Terraform runs | Any platform with a Terraform provider, vSphere included | Commercial |
 
-**Best for:** Organizations seeking a unified, vendor-agnostic control plane to orchestrate infrastructure, data, and AI workflows with a developer-first, declarative approach. Explore the [Kestra infrastructure automation platform](https://kestra.io/infra-automation), or read the [vRA migration guide](/resources/migration/vra).
+## 1. Kestra: one workflow layer for any hypervisor
 
-## 2. Red Hat Ansible Automation Platform: Enterprise-Grade IT Automation
+Kestra is an open source orchestration platform. Each workflow is a YAML file, called a flow, that calls the tools you already use, such as [Terraform](/orchestration/terraform), [Ansible](/orchestration/ansible), ServiceNow or a PowerShell script. It takes over from vRO, and from the request form in front of it.
 
-Red Hat Ansible Automation Platform (AAP) is the enterprise-grade solution for scaling and governing Ansible-based automation. It builds on the popular open-source Ansible project, adding features like a centralized UI, role-based access control (RBAC), and certified content collections.
+A VM request becomes a flow with inputs, which users fill in as a form, an [approval](/docs/workflow-components/approvals), and the tasks that create and configure the machine. Only the tasks that create the VM know which hypervisor they talk to. The same request can run on [vSphere](/orchestration/vmware) today and on [Proxmox VE](/orchestration/proxmox) or [Nutanix AHV](/orchestration/nutanix) later. Flows are kept in Git and reviewed like the rest of your [infrastructure code](/resources/infrastructure/everything-as-code).
 
-Its core strength lies in agentless configuration management, application deployment, and IT process automation. For teams already standardized on Ansible playbooks, AAP provides the necessary control and visibility for production environments. However, it remains primarily focused on the infrastructure domain. While it can trigger external systems, it's less natural as a universal orchestrator for complex, cross-domain workflows involving data pipelines or AI model training. Its approach, while using YAML, is fundamentally imperative—defining the steps to execute rather than the desired end state.
+The engine, the forms and the approvals are open source. The native vSphere and Nutanix plugins, the Apps catalog, RBAC and SSO come with Kestra Enterprise. With the open source edition, you reach vSphere through Terraform.
 
-**Best for:** Teams heavily invested in Ansible for configuration management, patching, and IT operations who need enterprise support, governance, and scalability. See how it compares directly in our [Kestra vs. Ansible Automation Platform analysis](https://kestra.io/vs/ansible-automation-platform).
+A [Fortune 500 manufacturer](/stories/fortune-500-company) replaced vRA with Kestra. Its automation licensing cost dropped by 90%, and deliveries that took six months now take six days.
 
-## 3. HPE Morpheus Enterprise Software: Hybrid Cloud Management Platform
+**Best for:** infrastructure teams that want to replace vRA without tying their workflows to the next hypervisor. [Kestra vs VMware Aria Automation](/vs/vmware-cloud-foundation) compares the two feature by feature.
 
-Morpheus is a comprehensive hybrid cloud management platform (CMP) that offers a unified interface for managing infrastructure and applications across multiple clouds and on-premises environments. It excels at providing a self-service catalog, enabling users to provision VMs, containers, and applications on demand while enforcing governance and cost controls.
+## 2. Red Hat Ansible Automation Platform: for automation already in playbooks
 
-Its capabilities extend beyond simple provisioning to include cost management, monitoring, and security compliance. This makes it a strong contender for enterprises looking to centralize control over a sprawling, heterogeneous IT landscape. The trade-off is that Morpheus is a heavyweight platform, more aligned with the traditional CMP model than with lightweight, declarative workflow orchestration. For teams that just need to automate specific tasks, it may be more complex than necessary.
+Ansible Automation Platform is Red Hat's commercial platform for running Ansible across an organization, with access control, certified collections and Event-Driven Ansible. Its [self-service automation portal](https://www.redhat.com/en/technologies/management/ansible/self-service-automation) turns job templates into forms, and workflow templates can include approval nodes.
 
-**Best for:** Enterprises needing a unified portal for hybrid cloud consumption, governance, and cost optimization, especially those with diverse cloud and on-premises footprints.
+It fits if your vRO workflows mostly configure and patch machines. Branching on data returned by an earlier job, or looping at the workflow level, requires Red Hat's automation orchestrator, a paid add-on. Kestra does both in its open source edition and runs your existing playbooks as tasks, so you don't have to rewrite them.
 
-## 4. Quali Torque: Platform Engineering for Dynamic Environments
+**Best for:** teams that have standardized on Ansible and don't expect to orchestrate much else. See [Kestra vs Ansible Automation Platform](/vs/ansible-automation-platform).
 
-Quali Torque is an Environment-as-a-Service (EaaS) platform designed to help organizations implement platform engineering principles. Its primary focus is on providing developers with on-demand, self-service access to application environments for development, testing, and production.
+## 3. HPE Morpheus Enterprise: a full cloud management platform
 
-Torque allows platform teams to create reusable blueprints of complex environments, which can include infrastructure, applications, and data. This approach helps standardize environments, control costs, and accelerate the development lifecycle. While it integrates with IaC tools like Terraform, its scope is narrower than a general-purpose orchestrator. It is purpose-built for the "environment" lifecycle, not for orchestrating broader operational or data-centric workflows.
+Morpheus is the product closest to Aria Automation in scope. One console holds the service catalog, provisioning on VMware, HPE's own HVM hypervisor and public clouds, and cost reporting. It also integrates with vRealize Orchestrator.
 
-**Best for:** DevOps and platform engineering teams looking to provide on-demand, self-service environments for development and testing, with strong cost governance and an emphasis on the developer experience.
+Workflows are lists of tasks attached to a provisioning phase or run on demand, and they need the Advanced or Enterprise tier. The platform is proprietary, so your catalog and your workflows depend on one vendor's license again.
 
-## 5. AWS Step Functions: Serverless Workflow Orchestration on AWS
+**Best for:** enterprises that want the catalog, the inventory and cost reporting in a single console. Read [Kestra vs HPE Morpheus](/vs/morpheus), or our list of [Morpheus alternatives](/resources/infrastructure/morpheus-alternatives).
 
-AWS Step Functions is a serverless workflow service designed to coordinate components of distributed applications and microservices using visual workflows. It integrates deeply with the entire AWS ecosystem, making it a natural choice for orchestrating AWS Lambda functions, ECS tasks, and other native services.
+## 4. Nutanix NCM Self-Service: the native option on Nutanix
 
-Its main advantages are its managed nature, state management capabilities, and event-driven architecture, which are ideal for building resilient, scalable applications entirely within AWS. The significant limitation, however, is vendor lock-in. Step Functions is not designed for multi-cloud or hybrid environments, and its workflow definitions are specific to the AWS platform. This makes it a poor fit for organizations committed to a vendor-agnostic strategy.
+NCM Self-Service, formerly Nutanix Calm, publishes blueprints to a marketplace where users deploy them, with runbooks for day-2 tasks. It [supports Nutanix, VMware, AWS, Azure and Google Cloud](https://www.nutanix.com/library/datasheets/ncm), with an add-on for public cloud accounts.
 
-**Best for:** AWS-native organizations building serverless applications and microservices that primarily interact within the AWS ecosystem. For a deeper look, see our [Kestra vs. AWS Step Functions comparison](https://kestra.io/vs/aws-step-functions).
+It is a natural choice if you are moving to Nutanix AHV. Your automation would then come from the hypervisor vendor, as it did with VMware. Kestra drives Nutanix from the outside, so the workflows stay if the platform changes.
 
-## 6. HashiCorp Terraform Cloud / Enterprise: IaC Lifecycle Management
+**Best for:** teams that have already chosen Nutanix and want its own portal.
 
-Terraform has become the industry standard for defining [infrastructure as code](https://kestra.io/resources/infrastructure/everything-as-code). Terraform Cloud and Enterprise are HashiCorp's managed offerings that provide a collaborative environment for teams using Terraform at scale. They offer features like remote state management, a private module registry, policy-as-code with Sentinel, and collaborative run workflows.
+## 5. Quali Torque: on-demand environments
 
-These platforms are excellent for what they do: governing the Terraform lifecycle. However, they are not general-purpose orchestrators. Their role ends once the infrastructure is provisioned. They do not manage the application deployment, data pipelines, or operational tasks that run on top of that infrastructure. They are a critical component of a modern automation stack, but not a complete replacement for a workflow automation platform.
+Torque turns existing Terraform and Helm files into complete environments that developers request from a catalog. It runs on-premises, in a private cloud or in a hybrid setup.
 
-**Best for:** Teams standardizing on [Terraform for infrastructure as code](https://kestra.io/docs/terraform) who require advanced governance, collaboration, and a managed service for their IaC workflows.
+It manages whole environments, so runbooks and patching usually stay in another tool. Quali now presents Torque mainly as a control plane for AI workloads. Ask how well it covers ordinary VM requests before you shortlist it.
 
-## Comparison Table
+**Best for:** platform teams that hand out short-lived development and test environments.
 
-| Tool                               | License                 | Deployment                | Best For                               | Multi-Cloud Support | Declarative? |
-| ---------------------------------- | ----------------------- | ------------------------- | -------------------------------------- | ------------------- | ------------ |
-| **Kestra**                         | Apache 2.0 + Enterprise | Hybrid (Self-hosted/Cloud)    | Unified Orchestration (Infra, Data, AI) | Full                | Yes          |
-| **Red Hat Ansible Automation Platform** | Commercial              | Hybrid (Self-hosted/Cloud)    | Enterprise IT Automation               | Full                | No (Imperative) |
-| **HPE Morpheus Enterprise Software** | Commercial              | Hybrid (Self-hosted)      | Hybrid Cloud Management (CMP)          | Full                | No           |
-| **Quali Torque**                   | Commercial              | Hybrid (Self-hosted/Cloud)    | Environment-as-a-Service (EaaS)        | Full                | No           |
-| **AWS Step Functions**             | Commercial              | Managed (AWS Only)        | AWS-Native Serverless Workflows        | Partial (AWS Only)  | Yes          |
-| **HashiCorp Terraform Cloud**      | Freemium + Commercial   | Managed                   | IaC Lifecycle Management               | Full                | Yes          |
+## 6. HCP Terraform: for teams that provision everything with Terraform
+
+HCP Terraform is the new name of Terraform Cloud, and Terraform Enterprise is the version you host yourself. Both run Terraform remotely, with shared state, a private module registry and policy checks. [No-code provisioning](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/no-code-provisioning/module-design), in the Standard and Premium editions, lets users deploy an approved module without writing Terraform.
+
+What it manages is the Terraform run. A vRA request often has to wait for an approval, configure the machine and close a ticket as well, which takes an orchestrator around Terraform. In Kestra, the Terraform run is one task in that flow.
+
+**Best for:** teams whose requests start and end with Terraform. Our guide to [Terraform Cloud alternatives](/resources/infrastructure/terraform-cloud-alternative) covers the other options.
 
 ## How to choose the right alternative
 
-Choosing the right platform depends on your team's primary focus and long-term strategic goals.
+Start from what you are keeping:
 
-*   **For infrastructure and DevOps teams,** the key considerations are GitOps alignment, IaC integration, and multi-cloud support. Tools like Kestra, Ansible Automation Platform, and Terraform Cloud are strong contenders. Kestra stands out for its ability to orchestrate multi-tool workflows (e.g., Terraform *then* Ansible) within a single, declarative framework, providing a unified control plane for all infrastructure operations. You can find more resources on the [Kestra for Infrastructure Automation](https://kestra.io/infra-automation) page.
+- If vSphere stays, replace only the automation. Kestra calls vCenter like any other system, and the hypervisor decision can wait.
+- If you are moving to Nutanix, NCM Self-Service is the native portal. Choose Kestra if some of your VMs will run elsewhere.
+- If nearly all your automation is Ansible, Ansible Automation Platform keeps it in one place. Kestra fits better once requests also involve Terraform, tickets and other teams.
+- If you need cost reporting next to the catalog, look at Morpheus, with Kestra for the processes that go beyond provisioning.
+- If you want to test without a contract, install Kestra's open source edition. Our page on [open source vRA replacements](/resources/infrastructure/open-source-vmware-vra-replacement) shows what it covers and where it stops.
 
-*   **For data engineering teams,** the priority is orchestrating complex, multi-step data pipelines. While Aria was not a primary data tool, a replacement should be. A platform with declarative, polyglot, and event-driven capabilities is essential. Kestra excels here, as it was built to handle data-intensive workflows alongside infrastructure tasks. More details can be found on the [Kestra for Data Orchestration](https://kestra.io/data) page.
-
-*   **For AI and ML platform teams,** the need is for a language-agnostic platform that can orchestrate heterogeneous tasks, from data preparation to GPU-based model training and serving. Kestra's ability to run any code in any container, combined with its new agentic orchestration features, makes it a future-proof choice for the [AI automation stack](https://kestra.io/ai-automation).
-
-*   **For small teams getting started,** ease of deployment and a strong open-source community are key. Kestra's Apache 2.0 open-source edition can be spun up quickly with Docker, offering a fast path to value without initial license costs. Our guide to the [open-source options](/resources/infrastructure/open-source-vmware-vra-replacement) for replacing vRA shows what they take over and where they stop.
-
-## Conclusion
-
-The shift in the VMware ecosystem has created a compelling reason to evaluate the broader infrastructure automation market. While VMware Aria Automation has been a powerful tool, modern alternatives offer greater flexibility, vendor neutrality, and alignment with developer-centric practices.
-
-Platforms like Kestra provide a path forward by offering a single, declarative control plane that unifies not just infrastructure, but also the data, AI, and business workflows that run on it. By choosing a solution that is open, flexible, and built for the future of multi-cloud and AI-driven operations, you can turn a moment of market uncertainty into a strategic advantage for your organization.
+Then try your shortlist on one real catalog item, including the approval and the ticket update. A demo that only creates a VM won't show you the differences.
