@@ -40,14 +40,16 @@
                     {{ item.description }}
                 </small>
             </template>
-            <Link
+            <a
                 v-if="item.link"
                 class="feature-link"
                 :href="item.link.href"
-                :text="item.link.text"
                 :target="item.link.external ? '_blank' : undefined"
                 :rel="item.link.external ? 'noopener' : undefined"
-            />
+            >
+                <span>{{ item.link.text }}</span>
+                <ArrowRight />
+            </a>
         </div>
         <slot />
     </div>
@@ -55,7 +57,7 @@
 
 <script setup lang="ts">
     import type { Component } from 'vue'
-    import Link from '~/components/common/Link.vue'
+    import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
 
     export interface NoGapGridItem {
         icon: Component;
@@ -85,6 +87,8 @@
 </script>
 
 <style lang="scss" scoped>
+    @use "/src/components/about/style/section" as *;
+
     .features-grid {
         --grid-border: var(--ks-border-secondary-inverse);
         --grid-shadow: var(--ks-shadows-light-inverse);
@@ -162,9 +166,10 @@
             }
 
             .feature-link {
+                @include arrow-link(".material-design-icon");
+                align-self: flex-start;
                 margin-top: auto;
                 padding-top: 8px;
-                color: var(--grid-icon);
                 font-size: $font-size-sm;
             }
         }

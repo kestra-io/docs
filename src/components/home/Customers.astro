@@ -229,7 +229,8 @@ const {
                         </p>
                     </slot>
                     <a href="/stories" class="all">
-                        See all stories <Icon name="mdi:arrow-right" />
+                        <span>See all stories</span>
+                        <Icon name="mdi:arrow-right" />
                     </a>
                 </div>
             )}
@@ -327,6 +328,8 @@ const {
 </script>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .customers {
         position: relative;
         background: var(--ks-background-body);
@@ -435,30 +438,11 @@ const {
         }
 
         .all {
-            color: var(--ks-content-secondary);
-            text-decoration: none;
+            @include arrow-link(":global(svg)");
             white-space: nowrap;
-            transition: color 0.2s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
 
             &:only-child {
                 margin-left: auto;
-            }
-
-            :global(svg) {
-                width: 1.125rem;
-                height: 1.125rem;
-                transition: translate 0.2s ease;
-            }
-
-            &:hover {
-                color: var(--ks-content-primary);
-
-                :global(svg) {
-                    translate: 0.25em 0;
-                }
             }
         }
     }
@@ -671,28 +655,8 @@ const {
     }
 
     .read {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
+        @include arrow-link(":global(svg)");
         font-size: 0.875rem;
-        font-weight: 600;
-        color: var(--ks-content-primary);
-        text-decoration: none;
-
-        span {
-            background: linear-gradient(currentColor, currentColor) left
-                bottom / 100% 1px no-repeat;
-        }
-
-        :global(svg) {
-            width: 1rem;
-            height: 1rem;
-            transition: transform 0.2s ease;
-        }
-
-        &:hover :global(svg) {
-            transform: translateX(3px);
-        }
     }
 
     @media (prefers-reduced-motion: reduce) {

@@ -1,14 +1,15 @@
 ---
 import { Icon } from "astro-icon/components"
+import type { HTMLAttributes } from "astro/types"
 
-interface Props {
+interface Props extends HTMLAttributes<"a"> {
     href: string
 }
 
-const { href } = Astro.props
+const { href, ...rest } = Astro.props
 ---
 
-<a class="arrow-link" {href}>
+<a class="arrow-link" {href} {...rest}>
     <span>
         <slot />
     </span>

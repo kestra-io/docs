@@ -5,7 +5,8 @@
                 <div class="band-head">
                     <h2>Video Tutorials</h2>
                     <a href="/videos" class="more">
-                        More Videos <span class="arrow">→</span>
+                        <span>More Videos</span>
+                        <ArrowRight />
                     </a>
                 </div>
 
@@ -71,6 +72,7 @@
 
 <script setup lang="ts">
     import { ref, onMounted, onUnmounted } from "vue"
+    import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
     import { useYoutube } from "~/utils/useYoutube"
 
     const props = defineProps<{
@@ -128,7 +130,12 @@
 </script>
 
 <style lang="scss" scoped>
+    @use "/src/components/about/style/section" as *;
 
+    .more {
+        @include arrow-link(".material-design-icon");
+        font-size: $font-size-sm;
+    }
 
     .band {
         .video {
