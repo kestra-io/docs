@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro"
 import { getEntry } from "astro:content"
+import { rewriteEmbeds } from "~/utils/docMarkdown"
 import { resolveTotalPluginsPlaceholder } from "~/utils/plugins/pluginCount"
 import { authorMarkdown } from "~/components/whitepaper/author"
 
@@ -18,8 +19,8 @@ export const GET: APIRoute = async () => {
     const intro = description ? `${description}\n\n` : ""
     // The sidebar is an `:::alert` directive in the entry; a plain blockquote
     // reads better as markdown.
-    const source = (
-        await resolveTotalPluginsPlaceholder(post.body ?? "")
+    const source = rewriteEmbeds(
+        await resolveTotalPluginsPlaceholder(post.body ?? ""),
     ).replace(/^:::alert\{[^}]*\}\n([\s\S]*?)\n:::$/gm, (_, inner: string) =>
         inner
             .split("\n")

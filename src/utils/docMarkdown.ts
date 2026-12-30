@@ -372,6 +372,76 @@ export function expandComponents(
     )
 }
 
+const WRAPPED_IFRAME_RE = /<div\b[^>]*>\s*<iframe\b([^>]*)>[\s\S]*?<\/iframe>\s*<\/div>/g
+const IFRAME_RE = /<iframe\b([^>]*)>[\s\S]*?<\/iframe>/g
+const GENERIC_EMBED_TITLES = new Set(["youtube video player"])
+const ENTITIES: Record<string, string> = { amp: "&", quot: '"', "#39": "'", apos: "'", lt: "<", gt: ">" }
+
+function attribute(attributes: string, name: string): string | undefined {
+    const value = new RegExp(`(?<![\\w-])${name}\\s*=\\s*(["'])([\\s\\S]*?)\\1`).exec(attributes)?.[2]
+    return value?.replace(/&(amp|quot|#39|apos|lt|gt);/g, (_, entity: string) => ENTITIES[entity]).trim()
+}
+
+export function embedLink(src: string, title?: string): { label: string; url: string } {
+    const named = title && !GENERIC_EMBED_TITLES.has(title.toLowerCase()) ? title : undefined
+    let parsed: URL | undefined
+    try {
+        parsed = new URL(src)
+    } catch {
+        parsed = undefined
+    }
+    const host = parsed?.hostname.replace(/^www\./, "")
+    if (parsed && (host === "youtube.com" || host === "youtube-nocookie.com")) {
+        const id = /^\/embed\/([^/]+)/.exec(parsed.pathname)?.[1]
+        const list = parsed.searchParams.get("list")
+        const start = parsed.searchParams.get("start")
+        const url = new URL("https://www.youtube.com/watch")
+        if (id === "videoseries" && list) {
+            url.pathname = "/playlist"
+            url.searchParams.set("list", list)
+        } else if (id) {
+            url.searchParams.set("v", id)
+            if (list) url.searchParams.set("list", list)
+            if (start) url.searchParams.set("t", start)
+        }
+        if (id) {
+            const kind = url.pathname === "/playlist" ? "playlist" : "video"
+            const label = named
+                ? `${kind === "playlist" ? "Playlist" : "Video"}: ${named}`
+                : `Watch the ${kind} on YouTube`
+            return { label, url: url.href }
+        }
+    }
+    if (parsed && host === "demo.arcade.software") {
+        const id = parsed.pathname.split("/").find(Boolean)
+        if (id) {
+            return {
+                label: named ? `Interactive demo: ${named}` : "Open the interactive demo",
+                url: `https://app.arcade.software/share/${id}`,
+            }
+        }
+    }
+    if (parsed && host === "docs.google.com" && parsed.pathname.startsWith("/presentation/")) {
+        return { label: named ? `Presentation: ${named}` : "Open the presentation", url: src }
+    }
+    return { label: named ?? "Open the embedded content", url: src }
+}
+
+function embedMarkdown(written: string, attributes: string): string {
+    const src = attribute(attributes, "src")
+    if (!src) return written
+    const { label, url } = embedLink(src, attribute(attributes, "title"))
+    const target = url.replace(/[()\s]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`)
+    return `[${label.replace(/[[\]]/g, "\\$&")}](${target})`
+}
+
+export function rewriteEmbeds(body: string): string {
+    if (!body.includes("<iframe")) return body
+    return mapOutsideFences(body, (text) =>
+        text.replace(WRAPPED_IFRAME_RE, embedMarkdown).replace(IFRAME_RE, embedMarkdown),
+    )
+}
+
 export function renderDocBody(
     body: string,
     resolveLink?: RelativeLinkResolver,
@@ -382,7 +452,8 @@ export function renderDocBody(
     // its frontmatter; the heading already provides that separation.
     const trimmed = source.body.replace(/^(?:[ \t]*\r?\n)+/, "")
     const linked = resolveLink ? rewriteRelativeLinks(trimmed, resolveLink) : trimmed
-    return components ? expandComponents(linked, components, source.scope) : linked
+    const content = components ? expandComponents(linked, components, source.scope) : linked
+    return rewriteEmbeds(content)
 }
 
 export function buildDocMarkdown(
