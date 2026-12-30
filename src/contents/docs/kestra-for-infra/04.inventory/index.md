@@ -1,7 +1,7 @@
 ---
 title: "Infrastructure Inventory and Import in Kestra"
 h1: Track and Import Your Infrastructure Inventory
-description: Browse every resource in an Infrastructure tenant, and import existing infrastructure from Terraform state, CSV, JSON, or YAML into Kestra's inventory.
+description: Browse every resource in an Infrastructure tenant, and import existing infrastructure from CSV, JSON, or YAML files into Kestra's inventory.
 sidebarTitle: Inventory
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
@@ -18,27 +18,26 @@ The list opens with the newest resource first.
 
 - **Filters**: by status.
 - **Deployment** column: the deployment the resource is `partOf`. Click it to open the deployment.
-- **Source** column, hidden by default: where an imported resource came from: `terraform`, `csv`, `json`, or `yaml`. Add it from the column settings.
+- **Source** column, hidden by default: what created the resource: a `Deploy` task, such as `opentofu` or `terraform`, or an imported `csv`, `json`, or `yaml` file. Add it from the column settings.
 - **Add a resource**: declare a single asset by hand.
 - **Import**: import a file. See [Import an existing inventory](#import-an-existing-inventory).
+- **Hide examples**: hide the [example environment](../01.setup/index.md#example-environment).
 
 **Add a resource** and **Import** show only to people who can create assets, so a requester sees neither. The checkboxes that select several resources to delete at once show only to people who can delete assets, and only on the rows they can delete.
-- **Hide examples**: hide the [example environment](../01.setup/index.md#example-environment).
 
 Click a resource to open its page, with its metadata, its day-2 actions, the executions that touched it, and its dependencies. To run an action on it, see [Run a day-2 action](../03.deployments/index.md#run-a-day-2-action).
 
 ## Import an existing inventory
 
-Import a Terraform state or a file of records to bring existing infrastructure into Kestra. Kestra creates one asset per resource and groups the resources under a single deployment, so they appear in Deployments and Inventory next to the resources your flows provision.
+Import a table or a file of records to bring existing infrastructure into Kestra. Kestra creates one asset per resource and groups the resources under a single deployment, so they appear in Deployments and Inventory next to the resources your flows provision.
 
 You need the `ASSET` `CREATE` permission in the target namespace, and `ASSET` `UPDATE` for assets that already exist.
 
 1. On the **Deployments** or **Inventory** page, click **Import**.
 2. Drop a file in the upload area, or click it to select one:
-   - Terraform state: `.tfstate`, `.backup`, or a `.json` state file
-   - Table: `.csv` or `.tsv`
-   - Records: `.json`, `.jsonl`, `.ndjson`, `.yaml`, or `.yml`
-3. For a table or records file, check the **Id column**, **Name column**, and **Resource type column**. Kestra preselects them from the column names.
+   - Table: `.csv` or `.tsv`, one row per resource
+   - Records: `.json`, `.jsonl`, `.ndjson`, `.yaml`, or `.yml`, one object per resource
+3. Check the **Id column**, **Name column**, and **Resource type column**. Kestra preselects them from the column names, ignoring case and punctuation: the ID from `id`, `identifier`, `resourceId`, or `arn`, otherwise the first column; the name from `displayName`, `name`, `label`, or `title`; the type from `resourceType`, `type`, or `kind`.
 4. Check the **Deployment** name, which defaults to the file name. Optionally, choose a **Namespace**.
 5. Review the preview, then click **Import**.
 
@@ -46,18 +45,17 @@ You need the `ASSET` `CREATE` permission in the target namespace, and `ASSET` `U
 
 A confirmation shows how many assets were imported and into which deployment.
 
-<div style="position: relative; padding-bottom: calc(56.4617% + 41px); height: 0px; width: 100%;"><iframe src="https://demo.arcade.software/V1PLG7Nrqv2CK7j9afh4?embed&embed_mobile=tab&embed_desktop=inline&show_copy_link=true" title="Import and View a Terraform State Inventory" frameborder="0" loading="lazy" webkitallowfullscreen mozallowfullscreen allowfullscreen allow="clipboard-write; autoplay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; color-scheme: light;" ></iframe></div>
+
+Terraform and OpenTofu state files aren't imported. To bring infrastructure that a Terraform or OpenTofu project already manages under Kestra, run its `Deploy` task in the default `APPLY` mode against a state in sync with the code: it records the deployment and its resources without changing the infrastructure. See [Adopt existing infrastructure](../06.build-your-catalog/01.provision-from-the-catalog/index.md#adopt-existing-infrastructure).
 
 ### How a file maps to assets
 
-| Asset field | Terraform state | Table or records file |
-|---|---|---|
-| ID | `tf:<deployment>:<resource address>`, made into a valid ID, so `aws_instance.web[0]` in deployment `prod` becomes `tf:prod:aws_instance.web_0` | Value of the **Id column**, made into a valid ID |
-| Display name | Resource address, for example `aws_instance.web[0]` | Value of the **Name column**, or the ID |
-| Type | Resource type in PascalCase, for example `AwsInstance` | Value of the **Resource type column** |
-| Metadata | `provider` and `externalId`, the resource's `arn` or `id` | Every other column |
-
-A Terraform state imports one asset per instance of each managed resource. Data sources are skipped. The deployment gets a `terraformVersion` metadata entry from the state file. The output of `terraform show -json` isn't accepted. Import the state file itself, for example the output of `terraform state pull`.
+| Asset field | Value |
+|---|---|
+| ID | Value of the **Id column**, made into a valid ID |
+| Display name | Value of the **Name column**, or the ID |
+| Type | Value of the **Resource type column** |
+| Metadata | Every other column |
 
 Kestra makes each ID valid before importing it:
 
@@ -65,15 +63,15 @@ Kestra makes each ID valid before importing it:
 - `/` becomes `:`.
 - Leading and trailing characters that aren't letters or digits are removed.
 
-So `orders db (eu)` becomes `orders_db_eu`, and `arn:aws:rds:eu-west-1:1:db/orders` becomes `arn:aws:rds:eu-west-1:1:db:orders`. For a table or records file, when this changes an ID, the original value is kept in the `externalId` metadata. An ID longer than 150 characters is shortened to a prefix and a hash, and the original ID is kept in the `system.fullId` metadata.
+So `orders db (eu)` becomes `orders_db_eu`, and `arn:aws:rds:eu-west-1:1:db/orders` becomes `arn:aws:rds:eu-west-1:1:db:orders`. When this changes an ID, the original value is kept in the `externalId` metadata. An ID longer than 150 characters is shortened to a prefix and a hash, and the original ID is kept in the `system.fullId` metadata.
 
-For a table or records file:
+Types, rows, and columns:
 
 - A type that contains a dot, such as `com.example.VirtualMachine`, is used as is. Other values are converted to PascalCase, so `virtual_machine` becomes `VirtualMachine`. An empty value becomes `io.kestra.core.models.assets.External`.
 - Rows with an empty ID, an ID already used earlier in the file, or the deployment's own ID are skipped. The preview shows how many.
 - The columns mapped to the ID, name, and type aren't imported as metadata, and neither are a `deployment` column or columns starting with `system.`.
 
-Each imported resource is linked to its deployment with `partOf`, so it appears in the **Inventory** card of the deployment's page and in the **Deployment** column of Inventory. The resources and the deployment also get a `system.source` value of `terraform`, `csv`, `json`, or `yaml`, shown in the **Source** column.
+Each imported resource is linked to its deployment with `partOf`, so it appears in the **Inventory** card of the deployment's page and in the **Deployment** column of Inventory. The resources and the deployment also get a `system.source` value of `csv`, `json`, or `yaml`, shown in the **Source** column.
 
 If you leave **Namespace** empty and the deployment already exists, new resources go into the deployment's namespace.
 
@@ -119,3 +117,5 @@ curl -X POST "https://kestra.example.com/api/v1/<tenant>/assets/bulk?dryRun=true
 ```
 
 The response lists asset IDs under `created`, `updated`, and `skipped`, which match the preview's **New**, **Will be updated**, and **Outside this deployment**. To import, set `dryRun=false` or omit it.
+
+<!-- Terraform state import removed (kestra-ee#13067, in kestra-ee#13383 35b2c74: terraformState.ts deleted, accepted extensions, the state-file message, the format help). The removed Arcade (V1PLG7Nrqv2CK7j9afh4) showed the Terraform state import; re-record with a CSV if a demo is wanted. TODO(runtime test) on a 2.1.x image. -->

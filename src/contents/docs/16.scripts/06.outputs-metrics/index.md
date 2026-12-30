@@ -187,7 +187,7 @@ The [kestra-io/libs](https://github.com/kestra-io/libs) repository has a Kestra 
 
 - Send outputs, and `counter`, `gauge`, and `timer` metrics. A timer can also time a block of code and return its result.
 - Send log lines at a given level, such as a warning, with the language's usual logging style.
-- Declare the task's input and output assets, in the Enterprise Edition and Kestra Cloud. Kestra only records them when the task has `assets.enableAuto: true`. See [Emit assets from a script](../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#emit-assets-from-a-script).
+- Declare the task's input and output assets, in the Enterprise Edition and Kestra Cloud. Kestra records them unless the task sets `assets.enableAuto: false`. See [Emit assets from a script](../../07.enterprise/02.governance/01.assets/01.declare-assets/index.md#emit-assets-from-a-script).
 - Read the execution context when the task has `executionContext: true`. See [Execution context](../09.execution-context/index.md).
 
 The libraries aren't published to the language package registries, so a task downloads the library from GitHub before the script runs. The files are under `https://raw.githubusercontent.com/kestra-io/libs/main/`:

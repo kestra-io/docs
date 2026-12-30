@@ -70,7 +70,7 @@ You can register assets in several ways, and you can mix them:
 | Method | When to use it |
 | --- | --- |
 | Declare `assets.inputs` and `assets.outputs` on a task | You know which resources the task touches. Works on any task. |
-| Turn on `assets.enableAuto` on a plugin that emits assets | The plugin can detect resources itself, for example dbt models or tables created by a SQL query. |
+| Use a plugin that emits assets | The plugin can detect resources itself, for example dbt models or tables created by a SQL query. |
 | Print an asset line from a script task | A Python, Shell, or other script task creates resources that only the script knows about. |
 | Run the `Set` task | You want to register or update an asset as its own step, without tying it to another task. |
 | Use the UI, the API, or [`kestractl`](../../../kestra-cli/kestractl/index.md#installation) | You want to register resources that no flow manages, or automate registration from outside Kestra. |

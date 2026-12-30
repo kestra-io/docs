@@ -1,7 +1,7 @@
 ---
-title: "Detect and Fix Infrastructure Drift with OpenTofu in Kestra Infra"
-h1: Detect and Fix Drift with OpenTofu
-description: Run a nightly OpenTofu plan for every database deployment in Kestra Infra, open a Case with the plan when the live resource drifted, and let the owners reconcile it from the deployment's page.
+title: "Detect and Fix Infrastructure Drift in Kestra Infra"
+h1: Detect and Fix Drift
+description: Check a Kestra Infra deployment for changes made outside its code with a scheduled drift check flow, and have the platform team revert the drift or keep it.
 sidebarTitle: Detect and Fix Drift
 icon: /src/contents/docs/icons/admin.svg
 editions: ["EE"]
@@ -12,159 +12,139 @@ topics:
   - DevOps
 ---
 
-Compare every deployment with its OpenTofu configuration each night, open a Case when someone changed a resource by hand, and fix it from the deployment's page.
+<!-- DRAFT for Governed Provisioning, rewritten 2026-12-28 against what is merged on develop. A drift check is a flow whose Deploy task has mode: DRIFT_CHECK; there is no Check now button, drift schedule, or operations API (kestra-ee#13383 and plugin-kestra#248 closed unmerged). TODO(runtime test) on a develop image with the plugins. -->
 
-Drift happens when a resource changes outside the flow that manages it, for example when someone raises a database's connection limit during an incident and doesn't change it back. Two flows handle it:
+Check a deployment for changes made outside its code, on a schedule or from its page, and let the platform team revert them or keep them.
 
-1. `detect_database_drift` runs `tofu plan` for every active database deployment. When the plan isn't empty, it opens a [Case](../../../07.enterprise/02.governance/cases/index.md) with the plan and flags the deployment.
-2. `reconcile_drift` runs `tofu apply` on a flagged deployment. It's the **Reconcile drift** action from [Provision a database from the Catalog with OpenTofu](../01.provision-from-the-catalog/index.md), available only while the deployment is flagged.
+A drift check is a flow that runs the same `Deploy` task as the provisioning flow, with `mode: DRIFT_CHECK`. `Deploy` plans with the variables that the deployment's last apply recorded, against the real infrastructure:
+
+- **In sync:** nothing to review, nothing applied.
+- **Drift found:** it opens an approval Case with the plan, which lists what changed outside the code. The reviewer chooses **Revert the drift** or **Keep the drift**.
 
 ## Prerequisites
 
-- The deployments and the setup from [Provision a database from the Catalog with OpenTofu](../01.provision-from-the-catalog/index.md).
-- Cases, available in the Enterprise Edition.
-- The `CreateCase` task calls the Kestra API with the authentication configured for SDK tasks. If `kestra.url` isn't reachable from your workers, or no SDK authentication is configured, set its `kestraUrl` and `auth` properties. See [Connection properties for API-based tasks](../../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#connection-properties-for-api-based-tasks).
+- The `orders-web` deployment from [Provision a server pool from the Catalog](../01.provision-from-the-catalog/index.md). Its `Deploy` task offers a **Check for drift** action that runs the flow in this guide.
 
-## Detect drift every night
+## Create the drift check flow
 
-````yaml
-id: detect_database_drift
+```yaml
+id: check_web_pool_drift
 namespace: platform.catalog
-description: Compare every active database deployment with its OpenTofu configuration, and open a Case when they differ.
+description: Check a server pool for changes made outside its code.
+
+inputs:
+  - id: pool
+    type: STRING
+    displayName: Pool
+    required: false
+    description: The pool to check, when the flow doesn't run from a deployment's page.
+
+variables:
+  pool: "{{ labels.system.assetId ??? inputs.pool }}"
 
 tasks:
-  - id: each_database
-    type: io.kestra.plugin.core.flow.Loop
-    values: "{{ assets(type='io.kestra.plugin.ee.assets.Deployment', namespace='platform.catalog', metadata={'provisioner': 'opentofu', 'system.status': 'active'}) | jq('[.[].id]') | first }}"
-    tasks:
-      - id: plan
-        type: io.kestra.plugin.opentofu.cli.OpenTofuCLI
-        containerImage: ghcr.io/opentofu/opentofu:1.10
-        namespaceFiles:
-          enabled: true
-          include:
-            - opentofu/postgres-database/**
-        env:
-          PG_CONN_STR: "{{ secret('TF_STATE_CONN') }}"
-          TF_VAR_admin_password: "{{ secret('PG_ADMIN_PASSWORD') }}"
-          TF_VAR_name: "{{ item.value }}"
-        commands:
-          - cd opentofu/postgres-database
-          - tofu init -input=false -no-color
-          - tofu workspace select {{ item.value }}
-          - tofu plan -input=false -no-color -detailed-exitcode -out=drift.tfplan && code=0 || code=$?
-          - test "$code" -ne 1
-          - tofu show -no-color drift.tfplan > plan.txt
-          - echo "::{\"outputs\":{\"exitCode\":$code}}::"
-        outputFiles:
-          - opentofu/postgres-database/plan.txt
-
-      - id: if_drifted
-        type: io.kestra.plugin.core.flow.If
-        condition: "{{ outputs.plan.vars.exitCode == 2 }}"
-        then:
-          - id: open_case
-            type: io.kestra.plugin.kestra.ee.cases.CreateCase
-            title: "Drift on {{ item.value }}"
-            severity: MEDIUM
-            deduplicationKey: "drift.{{ item.value }}"
-            linkMatchingExecutions: true
-            assetIds:
-              - "{{ item.value }}"
-            caseDescription: |
-              The live database no longer matches its OpenTofu configuration.
-              Review the plan, then run **Reconcile drift** from the deployment's page,
-              or update the configuration to keep the change.
-
-              ```
-              {{ read(outputs.plan.outputFiles['opentofu/postgres-database/plan.txt']) }}
-              ```
-
-          - id: flag_deployment
-            type: io.kestra.plugin.core.log.Log
-            message: "{{ item.value }} drifted: {{ outputs.open_case.url }}"
-            assets:
-              outputs:
-                - id: "{{ item.value }}"
-                  metadata:
-                    drift: detected
+  - id: deploy
+    type: io.kestra.plugin.ee.opentofu.Deploy
+    mode: DRIFT_CHECK
+    directory: opentofu/web-pool
+    namespaceFiles:
+      enabled: true
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      volumes:
+        - /var/run/docker.sock:/var/run/docker.sock
+    variables:
+      ssh_public_key: "{{ secret('WEB_POOL_SSH_PUBLIC_KEY') }}"
+    title: "Drift found on {{ render(vars.pool) }}"
+    assignment:
+      groups:
+        - platform
+    timeout: P7D
+    deployment:
+      id: "{{ render(vars.pool) }}"
 
 triggers:
   - id: nightly
     type: io.kestra.plugin.core.trigger.Schedule
-    cron: "0 5 * * *"
-````
+    cron: "0 6 * * *"
+    timezone: Europe/Paris
+    inputs:
+      pool: orders-web
+```
+
+<!-- TODO(runtime test): the whole flow; `???` falling through to inputs.pool when no system.assetId label is set; whether the drift check needs resourceMappings to keep the host metadata; Schedule inputs. -->
 
 How it works:
 
-- **The [`assets()` function](../../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#assets-pebble-function)** lists the deployments in `platform.catalog` that this module provisioned and that are still `active`, so destroyed deployments are skipped. The `jq` filter keeps only their IDs, and the [`Loop`](../../../05.workflow-components/01.tasks/00.flowable-tasks/index.md#loop) task runs once per ID, available as `item.value`.
-- **`-detailed-exitcode`** makes `tofu plan` exit with `0` when the database matches its configuration, `2` when it doesn't, and `1` on an error. The commands keep the code instead of failing the task, fail only on `1`, and send the code to Kestra as the `exitCode` output. `tofu show` writes the readable plan to `plan.txt`.
-- **`if_drifted`** runs only when the exit code is `2`:
-  - `open_case` opens a Case linked to the deployment, with the plan in its description. Its `deduplicationKey` is per deployment, so a drift that lasts several nights stays one Case, and each night's execution is linked to it.
-  - `flag_deployment` sets `drift: detected` in the deployment's metadata. A declaration with only `metadata` keeps the deployment's type, status, owner, and lease. The flag enables the **Reconcile drift** action.
+- **`mode: DRIFT_CHECK`** plans against what the last apply recorded, instead of applying a change of the code. A drift check of a deployment that was never applied fails.
+- **`variables`** sets only `ssh_public_key`. `Deploy` reuses the `name` and `servers` that the last apply recorded. It doesn't reuse a variable recorded from a secret, since the deployment stores it masked, so set those on the task again.
+- **`taskRunner`** mounts the Docker socket, as in the provisioning flow.
+- **`deployment.id`** names the deployment to check. Run from the deployment's page, the execution carries the deployment in its `system.assetId` label. Run by the schedule, it takes the `pool` input.
+- **`title`**, **`assignment`**, and **`timeout`** describe the review, as in the provisioning flow.
+- **The `Schedule` trigger** checks `orders-web` every morning at 6:00, Paris time.
+
+If another run holds the deployment's lock, for example an apply waiting for its review, the drift check is cancelled instead of waiting.
+
+## Check a deployment now
+
+1. Open **Deployments** and select `orders-web`.
+2. On the **Actions** card, click **Open actions**, select **Check for drift**, and click **Execute**.
+
+The execution appears on the deployment's **Executions** tab.
 
 ## Test it
 
-Change the database outside OpenTofu, for example in `psql`:
+Change a server outside OpenTofu. For example, stop one container:
 
-```sql
-ALTER DATABASE orders_dev CONNECTION LIMIT 500;
+```bash
+docker stop orders-web-2
 ```
 
-Execute `detect_database_drift`. The Case **Drift on orders_dev** opens, with the plan that would set the limit back to `50`:
+Then run **Check for drift**. The plan finds the stopped container, and the request waits for review.
 
-![The Drift on orders_dev Case, with severity Medium, status Open, and a description that holds the OpenTofu plan changing connection_limit from 500 to 50](./infra-drift-case.png)
+<!-- TODO(runtime test): confirm a stopped docker_container shows as drift (must_run defaults to true in the Docker provider), and the exact plan and drift card text. -->
 
-The deployment's `drift` metadata is now `detected`, and **Reconcile drift** is available in its **Actions**. A deployment without drift gets no Case and keeps `drift: none`.
+## Review the drift
 
-## Fix the drift
+Open the approval Case. Its plan lists the resources **Changed outside the code**, next to what the code describes. Choose:
 
-```yaml
-id: reconcile_drift
-namespace: platform.catalog
-description: Day-2 action. Apply the OpenTofu configuration to undo drift on a database.
+- **Revert the drift:** applies the code again, which puts the changed resources back as the code describes them. Any code change not applied yet is applied with it.
+- **Keep the drift:** writes the values found into the state with a refresh-only plan, without changing the infrastructure. Later checks don't report the same drift again.
 
-tasks:
-  - id: apply
-    type: io.kestra.plugin.opentofu.cli.OpenTofuCLI
-    containerImage: ghcr.io/opentofu/opentofu:1.10
-    namespaceFiles:
-      enabled: true
-      include:
-        - opentofu/postgres-database/**
-    env:
-      PG_CONN_STR: "{{ secret('TF_STATE_CONN') }}"
-      TF_VAR_admin_password: "{{ secret('PG_ADMIN_PASSWORD') }}"
-      TF_VAR_name: "{{ labels.system.assetId }}"
-    commands:
-      - cd opentofu/postgres-database
-      - tofu init -input=false -no-color
-      - tofu workspace select {{ labels.system.assetId }}
-      - tofu apply -input=false -no-color -auto-approve
-    assets:
-      outputs:
-        - id: "{{ labels.system.assetId }}"
-          metadata:
-            drift: none
-```
+Kept drift stays different from the code. The next apply that would undo it lists it under **Reverts kept drift** and always waits for a review, even with `autoApprove`. To keep it for good, change the code to match, and deploy again.
 
-On the deployment's page, click **Open actions**, select **Reconcile drift**, and click **Execute**. OpenTofu sets the connection limit back to `50`, and the deployment's `drift` metadata returns to `none`, which disables the action again. Resolve the Case once you've checked the result.
+Checks of the same flow share one open Case: a new check takes over the Case of the previous one, and the execution that waited on it is killed, so only the latest check can be decided.
 
-To keep the change instead, update the configuration so it matches the database, for example `connection_limit = 500`. The next night's plan is empty. Set `drift` back to `none` on the deployment's page, then resolve the Case.
+<!-- TODO(runtime test): the execution state after Keep the drift (the earlier draft said WARN; not found in merged source). -->
 
-## Use your own tools
+## Read the drift card
 
-**Check drift with Terraform or Terragrunt.** `terraform plan -detailed-exitcode` uses the same exit codes. Replace the task type and the `tofu` commands, as in [Provision a database from the Catalog with OpenTofu](../01.provision-from-the-catalog/index.md#use-your-own-tools).
+The **Drift** card on the deployment's page shows the result of the last check for each tool. It's read-only: to check again, run the drift check flow.
 
-**Check configuration drift on hosts.** For hosts that Ansible configures, run the playbook on a schedule and treat a task that reports a change as drift. Set `checkMode: true` and `diff: true` on `AnsibleCLI` to report the change without making it. See [Detect Ansible config drift](../../../15.how-to-guides/ansible-config-drift/index.md).
+| Status | Meaning |
+|---|---|
+| **In sync** | The last check found the deployment as its last apply left it. |
+| **Drifted** | The last check found resources changed outside the code. Its review decides whether to revert the drift or to keep it. |
+| **Drift reverted** | The code was applied again, which put the changed resources back as it describes. |
+| **Drift kept** | Nothing changed in the infrastructure. The next deployment undoes the change unless you add it to the code. |
 
-**Start from Spacelift.** If Spacelift runs your stacks, the [Spacelift](/plugins/plugin-spacelift) `stacks.Trigger` starts a flow when one of a stack's runs reaches a state you choose, so the flow can open the Case.
+The card also lists the resources **Changed outside the code**, when the check ran or was decided and by whom, and links to the drift check execution and to the execution that decided. Before any check, it tells you to set the task's mode to `DRIFT_CHECK` and run it.
 
-**Open a ticket too.** Add a [ServiceNow](/plugins/plugin-servicenow) or [Jira](/plugins/plugin-jira) task after `open_case`, and record the ticket on the Case with the `SetTicket` task.
+<!-- TODO(screenshot): the Drift card of orders-web after a check. -->
+
+## Check a configuration for drift
+
+The `Configure` task from [Configure the servers with Ansible](../02.day-2-actions-with-ansible/index.md) also takes `mode: DRIFT_CHECK`. It runs the playbook in check mode against what its last run applied. **Revert the drift** runs the playbook again on the hosts. **Keep the drift** changes nothing on the hosts and records the drift as kept, so later checks report it as kept, without a review, until the hosts change again or the playbook describes them. The **Drift** card lists the **Hosts not in sync**.
+
+## At production scale
+
+- **Many deployments.** Loop over the deployments of the catalog entry, for example with the [`assets()` function](../../../07.enterprise/02.governance/01.assets/02.tasks-and-triggers/index.md#assets-pebble-function) and a `ForEach` that starts the drift check flow as a subflow for each one.
+- **Stagger the checks.** Spread the cron expressions over the night, since each check runs a full plan against your provider's API.
+- **Notify the owners.** Add an `onWait` task to `Deploy`, or a flow with a [Flow trigger](../../../05.workflow-components/07.triggers/02.flow-trigger/index.md) on drift check executions, to post to Slack or open a ticket.
 
 ## Next steps
 
-- [Decommission a deployment when its lease expires](../04.decommission-on-lease-expiry/index.md): destroy the database at the end of its lease.
-- [Cases](../../../07.enterprise/02.governance/cases/index.md): assign the Case and set its SLA.
+- [Decommission a deployment when its lease expires](../04.decommission-on-lease-expiry/index.md).
+- [Deployments, leases, and day-2 actions](../../03.deployments/index.md).
 
-<!-- Live-verified 2026-12-11 on EE develop (2.2.0-SNAPSHOT, :8092): ALTER DATABASE orders_dev CONNECTION LIMIT 500, then detect_database_drift opened one Case 'Drift on orders_dev' with the tofu show plan (500 -> 50), set drift: detected (type, status, owner, ttl kept), and enabled Reconcile drift; two more runs linked to the same open Case (3 linked executions); reports_tmp without drift got no Case. reconcile_drift (action) set the limit back to 50 and drift: none. The test added a Docker task runner with the compose network, and kestraUrl/auth on CreateCase because kestra.url was a host port. -->
+<!-- Drafted 2026-12-14, rewritten 2026-12-28 against merged source: plugin-ee-opentofu main (Deploy second @Example, DRIFT_CHECK with a Schedule trigger), plugin-ee-deploy-lib main (AbstractChangeSetPlan.resolve: recorded parameters replayed in DRIFT_CHECK only, masked secrets skipped with a warning; drift check without a recorded deployment fails; AbstractDeploymentLock: DRIFT_CHECK cancelled instead of waiting; AbstractConfigure mode; AbstractReviewedTask REVERT_DRIFT/KEEP_DRIFT decisions; AutoApproval kept drift), kestra-ee develop (DeploymentDriftCard.vue, en.json deployment.drift.*, ApprovalCaseDeduplication same flow, decommission_resource.yaml system.assetId label on action runs). TODO(runtime test): every block; the assets() + ForEach suggestion; the onWait suggestion. -->

@@ -16,7 +16,7 @@ Assets only help if the same resource always gets the same record and people can
 - Give each resource one stable ID that every flow uses, built from its real address, such as `analytics.marts.fct_orders`.
 - Agree on a small set of metadata keys, such as `environment` and `system`, and use them everywhere. Set ownership, lifecycle state, and expiry with the `owner`, `status`, and `ttl` fields.
 - Declare assets on the task that actually reads or writes the resource, not on a separate step.
-- Turn on `enableAuto` for plugins that emit assets, and declare only what the plugin can't see.
+- Let plugins that emit assets record them, and declare only what the plugin can't see.
 - Put team-owned assets in the team's namespace. Use Global assets only for resources every namespace must reference.
 
 ## Choose stable, meaningful IDs
@@ -95,7 +95,7 @@ List every resource a task reads in `assets.inputs`, including sources that no K
 
 ### Combine automatic and declared assets
 
-When a plugin emits assets, turn on `assets.enableAuto: true` and add only the declarations the plugin can't infer. BI tools such as Hex and Qlik Cloud emit their output but not the tables they read, so declare those tables as inputs. The emitted and declared assets combine.
+When a plugin emits assets, add only the declarations the plugin can't infer. BI tools such as Hex and Qlik Cloud emit their output but not the tables they read, so declare those tables as inputs. The emitted and declared assets combine.
 
 ## Choose a failure behavior
 
@@ -128,7 +128,7 @@ See [Failure behavior](../../07.enterprise/02.governance/01.assets/01.declare-as
 | `Set` task after the work | No lineage, and it fails once the asset exists | Declare `assets.outputs` on the working task |
 | Omitting `namespace` by accident | The asset becomes Global and skips namespace RBAC | Set `namespace` explicitly |
 | Free-form metadata keys per team | Filters and triggers miss assets | Agree on a shared vocabulary |
-| `enableAuto` left off | Plugins emit nothing | Turn it on for every plugin that emits assets |
+| `enableAuto: false` on a plugin that emits assets | The plugin's assets are discarded | Remove it unless you want to drop them |
 
 ## Summary
 
