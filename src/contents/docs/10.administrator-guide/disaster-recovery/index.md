@@ -34,19 +34,19 @@ Workers can run outside both sites. They never connect to the database, only to 
 
 Replicate everything Kestra keeps outside its servers:
 
-- **Database.** Use your database's replication, such as a PostgreSQL streaming replica or a managed cross-region read replica. With the default database queue, the queue lives in this database and replicates with it.
+- **Database.** Use your database's replication, such as a PostgreSQL streaming replica or a managed cross-region read replica. Keep the queue in this same database, which is the default for the database queue, so one replica carries both and they can't drift apart.
 - **Internal storage.** Use your object store's replication, such as S3 cross-region replication, Azure geo-redundant storage, or GCS dual-region buckets. See [Backup and restore of internal storage](../backup-and-restore/index.md#backup-and-restore-of-internal-storage).
 
-The data lost in a failover equals the replication lag at the moment the active site fails.
+The data lost in a failover equals the larger of the two replication lags at the moment the active site fails.
 
-<!-- TODO(confirm with Faizan): queue backends other than the database queue (dedicated queue database, Kafka, Redis, other brokers) and Elasticsearch as repository need their own replication. Scope this page to the database queue, or document each. -->
+This architecture covers the database queue in the same database as the repository. A [dedicated queue database](../../configuration/02.runtime-and-storage/index.md#dedicated-queue-database) can work, but both databases then need replication, and they promote at slightly different points. For Kafka, Redis, other queue backends, or Elasticsearch as the repository, contact Kestra before you build a standby site.
 
 ### Use the same configuration in both sites
 
 Deploy the standby site from the same configuration as the active site, with these values identical:
 
 - `kestra.encryption.secret-key`. Kestra encrypts `SECRET` inputs and outputs with this key, and some Enterprise Edition data, such as the credentials of Promote targets. See [Encryption](../../configuration/05.security-and-secrets/index.md#encryption).
-- The secrets. With the [JDBC secrets backend](../../07.enterprise/02.governance/secrets-manager/index.md#jdbc-postgresql-h2-mysql), the secrets replicate with the database, so set the same `kestra.secret.jdbc.secret` key. In the open-source edition, set the same [`SECRET_` environment variables](../../06.concepts/04.secret/index.md#secrets-in-open-source). An external secrets manager must be reachable from the standby site.
+- The secrets. With the [JDBC secrets backend](../../07.enterprise/02.governance/secrets-manager/index.md#jdbc-postgresql-h2-mysql), the secrets replicate with the database, so set the same `kestra.secret.jdbc.secret` key. In the open-source edition, set the same [`SECRET_` environment variables](../../06.concepts/04.secret/index.md#secrets-in-open-source).
 - The Enterprise Edition license, under `kestra.ee.license`.
 - `kestra.ee.worker.auth.jwt-signing-key`, if you enable [worker authentication](../../07.enterprise/04.scalability/worker-group/index.md#worker-authentication).
 - `kestra.url`, set to the DNS name of the UI, so links in notifications work from either site. See [Webserver URL](../webserver-url/index.md).
@@ -54,7 +54,12 @@ Deploy the standby site from the same configuration as the active site, with the
 
 Point the standby site's database connection at a host name you can repoint to the promoted replica, so its configuration doesn't change at failover. Point its internal storage configuration at the replicated copy, which can be a different bucket or account than the active site's.
 
-Anything else Kestra reaches outside these two sites must also be reachable from the standby site.
+Check that the standby site can reach everything the active site uses:
+
+- The identity the standby site's servers run as can read and write the internal storage and read the secrets manager.
+- Your identity provider is reachable, and the TLS certificates are valid for the DNS names the site serves.
+- The image registry and the plugin repository are reachable.
+- Firewall rules and IP allowlists on the systems your flows connect to include the standby site's addresses.
 
 ### Point Workers at a DNS name
 
@@ -93,13 +98,17 @@ After the switch, Workers reconnect on their own. A Worker that lost its Worker 
 
 ## What to expect after failover
 
-- **Lost data.** Changes that weren't replicated yet when the active site failed are lost. The database and the internal storage replicate separately, so an execution can reference a file that didn't reach the standby storage.
+- **Lost data.** Changes that weren't replicated yet when the active site failed are lost. The database and the internal storage replicate separately, so a database record can point to a file that never reached the standby storage. This includes execution files, KV values, and namespace files, whose content is in internal storage.
 - **Tasks that run again.** The failed site's servers are still registered in the replicated database. The Executor in the new site marks them as disconnected once they miss their heartbeats, and resubmits the jobs of their Workers according to [`worker-task-restart-strategy`](../../configuration/05.security-and-secrets/index.md#liveness-and-worker-task-restarts). With the default `AFTER_TERMINATION_GRACE_PERIOD` strategy, the Executor waits one termination grace period after marking them disconnected, 5 minutes by default. Tasks that were running at the time of the failure can run twice, so make tasks idempotent where you can. See [Worker job resubmission](../server-lifecycle/index.md#worker-job-resubmission).
-- **Missed schedules.** Schedules that came due while no site was running run when the Scheduler starts, according to [`recoverMissedSchedules`](../../05.workflow-components/07.triggers/01.schedule-trigger/index.md#recover-missed-schedules), which recovers all of them by default. A schedule that ran in the failed site but whose trigger state didn't replicate in time also runs again.
+- **Missed schedules.** Schedules that came due while no site was running run when the Scheduler starts, according to [`recoverMissedSchedules`](../../05.workflow-components/07.triggers/01.schedule-trigger/index.md#recover-missed-schedules), which recovers all of them by default. A schedule that ran in the failed site but whose trigger state didn't replicate in time also runs again. Choose the setting for each flow before you go live: `ALL` for flows that process each time window, and `NONE` for flows where a late run does harm. You can [backfill](../../05.workflow-components/07.triggers/01.schedule-trigger/index.md#using-backfill) the skipped runs later.
+
+## Switch sites during a planned window
+
+When you move to the standby site on purpose, such as for maintenance, you can switch without losing data. Stop Kestra in the active site, wait until both the database and the internal storage replicas have caught up, then follow the [failover steps](#fail-over-to-the-standby-site) from step 2.
 
 ## Fail back
 
-To return to the original site, rebuild it as the standby: set up its database as a replica of the new primary and replicate the internal storage back. Then fail over again with the same steps, during a planned window.
+To return to the original site, rebuild it as the standby: set up its database as a replica of the new primary and replicate the internal storage back. Then [switch sites during a planned window](#switch-sites-during-a-planned-window).
 
 ## Test the procedure
 
