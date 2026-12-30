@@ -274,6 +274,25 @@ tasks:
 For a full list of available properties, see the [AWS plugin documentation](/plugins/plugin-ee-aws/aws-task-runners/io.kestra.plugin.ee.aws.runner.batch) or view them in the built-in Code Editor.
 :::
 
+### Run on ARM64 (Graviton)
+
+Fargate runs jobs on `X86_64` processors by default. To run them on ARM64 (Graviton) processors, set `cpuArchitecture: ARM64`:
+
+```yaml
+taskRunner:
+  type: io.kestra.plugin.ee.aws.runner.Batch
+  # ...
+  cpuArchitecture: ARM64
+```
+
+To check the architecture a job ran on, run `uname -m` in the task. It prints `aarch64` on ARM64.
+
+The `containerImage` must have an ARM64 build. The sidecar containers that transfer `inputFiles`, `namespaceFiles`, and `outputFiles` use the `amazon/aws-cli` image, which has ARM64 builds.
+
+`cpuArchitecture` applies only to Fargate compute environments. On EC2 and EKS, the architecture comes from the compute environment's instances, so the task runner ignores the property and logs a warning.
+
+<!-- TODO(runtime test): cpuArchitecture verified against plugin-ee-aws v1.22.0 source (Batch.java: cpuArchitecture, runtimePlatform on ECS task properties, warning outside FARGATE; amazon/aws-cli manifest lists arm64), not run on AWS. -->
+
 ## How to run tasks on AWS Batch with EKS
 
 The example below shows how to run a shell command using an EKS compute environment. The container image must include `/bin/sh`. Use `serviceAccountName` with [IRSA](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) to grant the pod access to AWS services like S3 — `taskRoleArn` and `executionRoleArn` are ignored for EKS.
