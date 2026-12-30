@@ -57,10 +57,6 @@ The dealership APIs are rate-limited, and the extraction jobs took five to seven
 
 Kestra's task runners run each step in its own container, in any language. The Go jobs now finish in under an hour, on smaller machines.
 
-> "Kestra completely transformed our operational workflows. We now deploy new pipelines rapidly, easily manage our integrations, and have vastly improved our productivity and cost efficiency."
->
-> **Jack Perry**, Founding Engineer, Foundation Data
-
 ## One platform, declared in Terraform
 
 Foundation Data runs Kestra Cloud on a dedicated instance.

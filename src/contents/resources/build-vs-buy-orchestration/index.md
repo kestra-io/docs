@@ -98,9 +98,8 @@ tasks:
       maxInterval: PT10M
 
   - id: await_approval
-    type: io.kestra.plugin.core.flow.Pause
-    pauseDuration: PT8H
-    behavior: CANCEL
+    type: io.kestra.plugin.core.flow.Approval
+    timeout: PT8H
 
   - id: publish_report
     type: io.kestra.plugin.core.log.Log
@@ -114,7 +113,7 @@ errors:
       {"text": "Nightly report failed: {{ flow.id }} (execution {{ execution.id }})."}
 ```
 
-If nobody approves the report within eight hours, the execution is cancelled instead of publishing unreviewed data.
+If the report is denied, or nobody approves it within eight hours, the execution is cancelled instead of publishing unreviewed data.
 
 ### Balancing Code-Level Customization with Platform Stability
 
@@ -124,7 +123,7 @@ Here is what the flow replaces:
 |---------------------|--------------------------------|
 | Cron daemon / scheduler | `Schedule` trigger |
 | Custom Retry Loop in Code | `retry` block on any task |
-| Approval emails or Slack threads | `Pause` task, resumed from the UI or API |
+| Approval emails or Slack threads | [`Approval` task](/docs/workflow-components/approvals), reviewed from the UI or API |
 | Alerting Framework | `errors` block with notifications |
 | Run History Database | Kestra's built-in execution logs |
 | Secrets Management Script | `secret()` function |

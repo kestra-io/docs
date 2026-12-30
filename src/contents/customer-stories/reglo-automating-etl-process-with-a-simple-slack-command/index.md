@@ -53,10 +53,6 @@ Reglo wrote a custom Slack command. It starts a Kestra flow that runs the Airbyt
 
 ![How Reglo uses Kestra: a Slack command starts one flow that runs Airbyte ingestion and then dbt transformations](./architecture.webp)
 
-> "Initially, I just had Airbyte and dbt jobs at regular intervals, but that posed a problem especially when someone from the team was updating data in a GSheet and had to go to 3 tools to refresh the data. Now, a Slack command triggers a Kestra flow that triggers Airbyte and then dbt."
->
-> **Engineer**, Reglo
-
 **The person who changes the data refreshes it.** Nobody has to open Airbyte or dbt.
 
 **The order is in the flow.** The flow runs Airbyte first and dbt after it, every time.
