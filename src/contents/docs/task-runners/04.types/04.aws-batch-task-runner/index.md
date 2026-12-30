@@ -291,7 +291,6 @@ The `containerImage` must have an ARM64 build. The sidecar containers that trans
 
 `cpuArchitecture` applies only to Fargate compute environments. On EC2 and EKS, the architecture comes from the compute environment's instances, so the task runner ignores the property and logs a warning.
 
-
 ## How to run tasks on AWS Batch with EKS
 
 The example below shows how to run a shell command using an EKS compute environment. The container image must include `/bin/sh`. Use `serviceAccountName` with [IRSA](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) to grant the pod access to AWS services like S3 — `taskRoleArn` and `executionRoleArn` are ignored for EKS.
