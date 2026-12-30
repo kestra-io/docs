@@ -4,7 +4,6 @@ import CheckDecagramOutline from "vue-material-design-icons/CheckDecagramOutline
 import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
 import ReportQuote from "~/components/state-of-workflow-orchestration/ReportQuote.astro"
-import MarketMap from "~/components/state-of-workflow-orchestration/MarketMap.astro"
 import ChapterVisual from "~/components/state-of-workflow-orchestration/ChapterVisual.astro"
 import HeadlineNumbers from "~/components/state-of-workflow-orchestration/HeadlineNumbers.astro"
 import HeroVisual from "~/components/state-of-workflow-orchestration/HeroVisual.astro"
@@ -14,6 +13,7 @@ import {
     FINDINGS,
     REPORT_DESCRIPTION,
     REPORT_TITLE,
+    SCOPE_PATH,
     buildReportNavigation,
     PDF_PATH,
     getReportPages,
@@ -26,7 +26,6 @@ const chapters = pages.filter((page) => page.data.chapter)
 const appendix = pages.filter((page) => !page.data.chapter)
 const url = new URL(REPORT_PATH, Astro.site).href
 const landscapePath = `${REPORT_PATH}/landscape`
-const landscapeLabel = "03 The Workflow Orchestration Landscape"
 
 const schema = {
     "@type": "Report",
@@ -71,6 +70,20 @@ const schema = {
 
     <ReportQuote />
 
+    <section class="block definition" aria-label="What this report covers">
+        <p>
+            <strong>
+                Workflow orchestration is the software that runs the steps of a
+                workflow in the right order across many systems.
+            </strong>
+            This report covers platforms used across industries, in four
+            domains: data pipelines, infrastructure, applications and business
+            processes. Tools built for a single industry are not covered. See{" "}
+            <a href={SCOPE_PATH}>what this report covers</a> and{" "}
+            <a href={landscapePath}>the full map</a>.
+        </p>
+    </section>
+
     <section class="block">
         <h2 id="main-findings">The main findings</h2>
         <ol class="findings">
@@ -95,29 +108,6 @@ const schema = {
                 list the analyst research by domain, with full sources.
             </p>
         </aside>
-    </section>
-
-    <section class="block">
-        <h2 id="market">The workflow orchestration market in 2027</h2>
-        <p class="opening">
-            <strong>
-                Workflow orchestration is the software that runs work in the
-                right order across many systems.
-            </strong>
-            It starts each step, tracks it and handles failures, across the data
-            pipelines, infrastructure, applications and business processes an
-            enterprise already owns. For years it was plumbing that engineers
-            and process analysts saw and executives did not. In 2026 it became a
-            topic for boards and CIOs, because AI agents need it and because
-            investors put large sums into it.
-        </p>
-        <p class="map-intro">
-            A core of nineteen platforms with bands of tools around it. A dashed
-            outline marks an open source core under Apache 2.0 or MIT. Read the
-            full map in <a href={landscapePath}>{landscapeLabel}</a>.
-        </p>
-
-        <MarketMap caption={false} />
     </section>
 
     <section class="block">
@@ -222,17 +212,16 @@ const schema = {
         }
     }
 
-    .map-intro {
-        margin: 0;
-        font-size: 1.125rem;
-        line-height: 1.7;
-    }
+    .definition {
+        padding-block: 2.5rem;
 
-    .opening {
-        margin-top: 0;
-        font-size: 1.25rem;
-        line-height: 1.6;
-        color: var(--ks-content-primary);
+        p {
+            max-width: 56rem;
+            margin: 0;
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: var(--ks-content-primary);
+        }
     }
 
     .neutrality {
