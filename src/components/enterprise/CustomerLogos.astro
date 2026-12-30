@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import { Image } from "astro:assets"
 import { getCollection } from "astro:content"
 import { toSlug } from "~/utils/stories"
@@ -55,7 +56,8 @@ const height = (logo: ImageMetadata, scale: number) =>
                         <a class="has-story" href={href}>
                             {image}
                             <span class="read">
-                                Read story <span class="arrow">→</span>
+                                <span>Read story</span>
+                                <Icon name="mdi:arrow-right" />
                             </span>
                         </a>
                     ) : (
@@ -68,6 +70,8 @@ const height = (logo: ImageMetadata, scale: number) =>
 </section>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .ee-logos {
         border-bottom: 1px solid var(--ks-border-primary);
         background: var(--ks-background-body);
@@ -133,14 +137,13 @@ const height = (logo: ImageMetadata, scale: number) =>
             text-decoration: none;
 
             .read {
+                @include arrow-link(":global(svg)");
                 position: absolute;
                 top: 100%;
                 left: 50%;
                 padding-top: 0.5rem;
                 font-size: 0.75rem;
-                font-weight: 500;
                 white-space: nowrap;
-                color: var(--ks-content-secondary);
                 opacity: 0;
                 translate: -50% -4px;
                 transition:
@@ -148,20 +151,11 @@ const height = (logo: ImageMetadata, scale: number) =>
                     translate 0.2s ease;
             }
 
-            .arrow {
-                display: inline-block;
-                transition: transform 0.2s ease;
-            }
-
             &:hover .read,
             &:focus-visible .read {
-                color: var(--ks-content-primary);
                 opacity: 1;
                 translate: -50% 0;
-            }
-
-            &:hover .arrow {
-                transform: translateX(0.2em);
+                @include arrow-link-active(":global(svg)");
             }
 
             @media (hover: none) {

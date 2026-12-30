@@ -1,6 +1,6 @@
 ---
+import { Icon } from "astro-icon/components"
 import { Image } from "astro:assets"
-import Link from "./Link.astro"
 
 interface Props {
     plugins: {
@@ -58,13 +58,18 @@ const PLUGINS_CAROUSEL = [...plugins, ...plugins]
     {
         link && (
             <div class="align-self-lg-start">
-                <Link href={link.href} text={link.text} class="text-white" />
+                <a href={link.href} class="plugins-link">
+                    <span>{link.text}</span>
+                    <Icon name="mdi:arrow-right" />
+                </a>
             </div>
         )
     }
 </div>
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .plugins-carousel {
         display: flex;
         flex-direction: column;
@@ -213,5 +218,14 @@ const PLUGINS_CAROUSEL = [...plugins, ...plugins]
         100% {
             transform: translate(-50%, 0);
         }
+    }
+
+    .plugins-link {
+        @include arrow-link(
+            ":global(svg)",
+            #ffffff,
+            rgba(255, 255, 255, 0.35),
+            #c4b8ff
+        );
     }
 </style>

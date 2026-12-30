@@ -1,5 +1,5 @@
 ---
-import Link from "~/components/common/Link.astro"
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import SectionTitle from "./SectionTitle.astro"
 import PointScan from "./assets/point-scan.svg"
 import Pill from "./Pill.astro"
@@ -156,12 +156,13 @@ const TRACKS: {
                                 </li>
                             ))}
                         </ul>
-                        <Link
+                        <ArrowLink
                             href={track.link.href}
-                            text={track.link.text}
                             target={track.link.external ? "_blank" : undefined}
                             rel={track.link.external ? "noopener" : undefined}
-                        />
+                        >
+                            {track.link.text}
+                        </ArrowLink>
                     </div>
                 ))
             }
@@ -391,7 +392,7 @@ const TRACKS: {
             }
         }
 
-        :global(.link) {
+        :global(.arrow-link) {
             margin-top: 1rem;
         }
 
