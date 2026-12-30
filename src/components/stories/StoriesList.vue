@@ -95,10 +95,7 @@
                 >
                     <div class="body">
                         <div class="brand">
-                            <span
-                                class="tile"
-                                :style="story.logoBackground ? { background: story.logoBackground } : undefined"
-                            >
+                            <span class="tile">
                                 <img
                                     v-if="story.logoIcon || story.logo"
                                     :src="story.logoIcon ?? story.logo"

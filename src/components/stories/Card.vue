@@ -2,10 +2,7 @@
     <article class="story-card" @click="onCardClick">
         <div class="card-face">
             <div class="card-header">
-                <div
-                    class="card-logo"
-                    :style="story.logoBackground ? { background: story.logoBackground } : undefined"
-                >
+                <div class="card-logo">
                     <img
                         v-if="story.logoIcon || story.logo"
                         :src="story.logoIcon ?? story.logo"

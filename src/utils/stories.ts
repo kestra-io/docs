@@ -3,7 +3,7 @@ import { slugify } from "~/utils/slugify"
 
 type StoryEntry = CollectionEntry<"customerStories">
 
-/** Featured carousel — editorially curated order. */
+/** Featured stories — editorially curated order. */
 const FEATURED_ORDER = [
     "erp-transformation-smarter-faster-fully-automated",
     "apple-ml-team-orchestrates-large-scale-data-pipelines-with-kestra",
