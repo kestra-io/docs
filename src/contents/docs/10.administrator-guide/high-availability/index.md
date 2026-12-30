@@ -9,6 +9,8 @@ description: Design and configure Kestra for High Availability (HA) to ensure fa
 
 High availability in Kestra is achieved by running each server role as its own independently scaled process in a distributed deployment. If one instance fails, the cluster continues operating: other instances pick up the work and the liveness model releases any orphaned jobs back onto the queue.
 
+High availability covers the failure of a server, VM, or zone inside one site. To recover from the loss of a whole site, see [Disaster recovery](../disaster-recovery/index.md).
+
 High availability does not require a specific queue backend. Any distributed deployment (database queue, AMQP/Redis, or Kafka) is eligible. The choice of backend affects throughput and latency, not fault tolerance. See [Deployment Architecture](../../08.architecture/03.deployment-architecture/index.md) for guidance on choosing a backend.
 
 ## Distributed deployment
