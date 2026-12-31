@@ -15,14 +15,12 @@ import {
     REPORT_DESCRIPTION,
     REPORT_TITLE,
     SCOPE_PATH,
-    buildReportNavigation,
     PDF_PATH,
     getReportPages,
     pagePath,
 } from "~/utils/stateOfOrchestration"
 
 const pages = await getReportPages()
-const { items } = buildReportNavigation(pages)
 const chapters = pages.filter((page) => page.data.chapter)
 const url = new URL(REPORT_PATH, Astro.site).href
 const landscapePath = `${REPORT_PATH}/landscape`
@@ -46,7 +44,6 @@ const schema = {
     title={REPORT_TITLE}
     description={REPORT_DESCRIPTION}
     h1={REPORT_TITLE}
-    navItems={items}
     currentPath={REPORT_PATH}
     schema={schema}
 >
@@ -60,9 +57,7 @@ const schema = {
             <a class="btn-solid" href={PDF_PATH} download>
                 Download the PDF
             </a>
-            <div class="byline">
-                <ReportAuthor />
-            </div>
+            <ReportAuthor />
         </div>
     </Fragment>
     <HeroVisual slot="visual" />
@@ -163,12 +158,6 @@ const schema = {
         align-items: center;
         gap: 1rem 1.5rem;
         margin-top: 1.25rem;
-    }
-
-    .byline {
-        @include media-breakpoint-up(lg) {
-            display: none;
-        }
     }
 
     .block {
