@@ -405,9 +405,11 @@ const CAPABILITIES = [
             domains={HUB_DOMAINS}
             bridge={false}
         />
-        <div class="blueprints">
-            <Blueprints {blueprints} {tags} total={totalBlueprints} />
-        </div>
+        {blueprints.length > 0 && (
+            <div class="blueprints">
+                <Blueprints {blueprints} {tags} total={totalBlueprints} />
+            </div>
+        )}
         <LinkGrid
             id="use-cases-capabilities"
             title="<em>Kestra's Capabilities</em> - Find Out More"
