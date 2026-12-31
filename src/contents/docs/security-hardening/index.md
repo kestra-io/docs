@@ -321,7 +321,7 @@ Changing a signing key invalidates the tokens it signed. After a session key cha
 
 ## Plugin restrictions (EE)
 
-Plugin restrictions control which task runners and plugins flow authors can use. At minimum, restrict the Process task runner in multi-tenant or untrusted environments: it runs directly on the worker host with no container isolation.
+Plugin restrictions control which task runners and plugins flow authors can use. At minimum, restrict the Process task runner in multi-tenant or untrusted environments: it runs directly on the worker host with no container isolation. See [Harden task runners](#harden-task-runners) to limit what the other runners can use.
 
 Configure plugin restrictions and worker isolation under [Worker Isolation](../07.enterprise/02.governance/worker-isolation/index.md). For finer-grained policy enforcement across namespaces and tenants, use [Policies](../07.enterprise/02.governance/policies/index.md) to inject, validate, or reject plugin and flow configuration at save or execution time.
 
@@ -340,6 +340,232 @@ kestra:
 Kestra then can't use local storage. A namespace can still be saved with the `local` type, but every read or write of its files fails with `No storage interface can be found for 'kestra.storage.type=local'`, and nothing is written to the path.
 
 The exclusion removes local storage everywhere, not only for namespaces: an instance whose internal storage is `local` fails to start. Use it only when the instance's own internal storage, every tenant's dedicated storage, and every namespace's dedicated storage use another type, such as S3, GCS, or Azure Blob Storage. See [Plugin security and management](../configuration/04.plugins-and-execution/index.md#plugin-security-and-management) for the `includes` and `excludes` settings.
+
+## Harden task runners
+
+A script task runs code written by the flow author. Without limits, one script can use all the CPU, memory, or disk of the machine it runs on and slow down every other execution. Decide where scripts run, then cap what each run can use.
+
+### Choose where scripts run
+
+| Task runner | Isolation | What to limit |
+| --- | --- | --- |
+| [Process](../task-runners/04.types/01.process-task-runner/index.md) | None: the script shares the worker's user, environment variables, CPU, memory, and disk. | It has no resource settings. Block it for authors you don't fully trust, or keep it on dedicated workers. |
+| [Docker](../task-runners/04.types/02.docker-task-runner/index.md) | Container on the Docker host. | `cpu`, `memory`, `networkMode`, and `privileged`. All are unlimited or left to the author by default. |
+| [Kubernetes](../task-runners/04.types/03.kubernetes-task-runner/index.md) (EE) | Pod in your cluster. | `resources`, `containerSpec`, and `podSpec`, plus the controls of the Kubernetes namespace. |
+| [Cloud runners](../task-runners/04.types/index.mdx) (EE) | Job or virtual machine in your cloud account. | The machine size or resource request of the runner, plus the quotas of the cloud account. |
+
+Whichever runner you use:
+
+- Set a [`timeout`](../05.workflow-components/13.timeout/index.md) on script tasks, so that a script that never ends is stopped.
+- Set a [`concurrency`](../05.workflow-components/14.concurrency/index.md) limit on flows that run scripts. Resource limits apply to each container, so ten concurrent executions can use ten times the limit.
+- Run scripts from less trusted teams on a separate [Worker Group](../07.enterprise/04.scalability/worker-group/index.md) (EE), away from the workers that run critical flows.
+- Don't run workers on the same machine as the other Kestra components or the database. A script that exhausts the host then affects only that worker.
+
+### Enforce limits with Policies (EE)
+
+Limits written in a flow protect you only as long as its author keeps them. In Enterprise Edition, use a [Policy](../07.enterprise/02.governance/policies/index.md) to apply them to every flow in a namespace, a tenant, or the whole instance.
+
+This Policy runs script tasks in Docker and caps each container:
+
+```yaml
+id: harden-docker-runner
+description: "Run scripts in Docker with CPU, memory, and time limits."
+enforcement: ACTIVE
+rules:
+  # Declare the runner on script tasks that omit it, so that the next rules apply to it
+  - type: io.kestra.plugin.ee.rules.Add
+    on: PLUGIN
+    where:
+      - field: type
+        operator: STARTS_WITH
+        value: io.kestra.plugin.scripts
+      - field: type
+        operator: NOT_CONTAINS
+        value: .runner.
+    values:
+      taskRunner:
+        type: io.kestra.plugin.scripts.runner.docker.Docker
+
+  # Stop script tasks after one hour
+  - type: io.kestra.plugin.ee.rules.Add
+    on: PLUGIN
+    override: true
+    where:
+      - field: type
+        operator: STARTS_WITH
+        value: io.kestra.plugin.scripts
+      - field: type
+        operator: NOT_CONTAINS
+        value: .runner.
+    values:
+      timeout: PT1H
+
+  # Cap every Docker container, whatever the author wrote
+  - type: io.kestra.plugin.ee.rules.Add
+    on: PLUGIN
+    override: true
+    where:
+      - field: type
+        operator: EQUAL_TO
+        value: io.kestra.plugin.scripts.runner.docker.Docker
+    values:
+      privileged: false
+      cpu:
+        cpus: 1
+      memory:
+        memory: "1GB"
+        memorySwap: "1GB"
+```
+
+A second Policy keeps containers off the host network, limits the sizes an author can choose, rejects every other task runner, including Process, and blocks script triggers:
+
+```yaml
+id: restrict-task-runners
+description: "Allow only the Docker task runner, within limits and without host networking."
+enforcement: ACTIVE
+rules:
+  - type: io.kestra.plugin.ee.rules.Restrict
+    on: PLUGIN
+    where:
+      - field: type
+        operator: EQUAL_TO
+        value: io.kestra.plugin.scripts.runner.docker.Docker
+    property: networkMode
+    enum:
+      - bridge
+      - none
+    errorMessage: "networkMode must be bridge or none."
+
+  - type: io.kestra.plugin.ee.rules.Restrict
+    on: PLUGIN
+    property: taskRunner.type
+    enum:
+      - io.kestra.plugin.scripts.runner.docker.Docker
+    errorMessage: "Only the Docker task runner is allowed."
+
+  # Script triggers run their script without the taskRunner and timeout of the flow
+  - type: io.kestra.plugin.ee.rules.Deny
+    on: PLUGIN
+    where:
+      - field: type
+        operator: STARTS_WITH
+        value: io.kestra.plugin.scripts
+      - field: type
+        operator: CONTAINS
+        value: Trigger
+    errorMessage: "Use a Schedule trigger and a script task instead of a script trigger."
+```
+
+- Script triggers accept neither `taskRunner` nor `timeout`, so the first Policy can't limit them. Keep the `Deny` rule unless every flow author is trusted.
+- Keep the two Policies separate. A Policy doesn't check the content that its own rules added, so a `Restrict` rule on the Docker runner has no effect in the Policy that sets its limits.
+- The `.runner.` condition matters: the type of the Docker runner also starts with `io.kestra.plugin.scripts`, and without the condition the runner would receive the properties meant for tasks.
+- If your scripts use a custom Docker network, add its name to the `networkMode` list.
+- `memorySwap` is the total of memory and swap. When it equals `memory`, the container can't use swap. When it isn't set, Docker lets the container use as much swap as memory.
+- Tasks outside `io.kestra.plugin.scripts` also accept a `taskRunner`, such as the dbt, AWS, Azure, and Google Cloud CLI tasks. The container caps apply to them only when the flow declares the runner. Repeat the first two rules for each of these plugins you allow.
+- `override: true` replaces the author's value, including a lower one. To let authors choose smaller limits, remove `override: true` from the third rule, so that it only fills in the values an author leaves out, and add the `Restrict` rules below to `restrict-task-runners`. Keep `privileged: false` in a rule with `override: true`. An author who lowers `memory.memory` should set `memorySwap` to the same value, or the default of 1 GB fills it in and lets the container swap. A `Restrict` rule alone doesn't apply to a value that isn't set.
+
+```yaml
+  - type: io.kestra.plugin.ee.rules.Restrict
+    on: PLUGIN
+    where:
+      - field: type
+        operator: EQUAL_TO
+        value: io.kestra.plugin.scripts.runner.docker.Docker
+    property: cpu.cpus
+    max: 1
+
+  - type: io.kestra.plugin.ee.rules.Restrict
+    on: PLUGIN
+    where:
+      - field: type
+        operator: EQUAL_TO
+        value: io.kestra.plugin.scripts.runner.docker.Docker
+    property: memory.memory
+    enum:
+      - "256MB"
+      - "512MB"
+      - "1GB"
+
+  - type: io.kestra.plugin.ee.rules.Restrict
+    on: PLUGIN
+    where:
+      - field: type
+        operator: EQUAL_TO
+        value: io.kestra.plugin.scripts.runner.docker.Docker
+    property: memory.memorySwap
+    enum:
+      - "256MB"
+      - "512MB"
+      - "1GB"
+```
+
+Start `restrict-task-runners` with `enforcement: EVALUATE` to find the flows it would block. To enforce both Policies on every tenant, declare them as [static policies](../07.enterprise/02.governance/policies/index.md#static-policies) in the server configuration.
+
+To remove the Process runner from the whole instance, add `io.kestra.plugin.core.runner.Process` to [`kestra.plugins.security.excludes`](../configuration/04.plugins-and-execution/index.md#plugin-security-and-management).
+
+Also leave [`volume-enabled`](../16.scripts/bind-mount/index.md) off in the Docker runner's plugin configuration unless you need it: a flow that can mount host paths can read and change files on the Docker host.
+
+### Limit Kubernetes pods
+
+For the Kubernetes task runner, this Policy sets the resources of the main container. It also removes the properties that can otherwise add privileged sidecars, mount host paths, or change the image and security settings of the containers that transfer files:
+
+```yaml
+id: harden-kubernetes-runner
+description: "Cap the pods created by the Kubernetes task runner."
+enforcement: ACTIVE
+rules:
+  - type: io.kestra.plugin.ee.rules.Add
+    on: PLUGIN
+    override: true
+    where:
+      - field: type
+        operator: EQUAL_TO
+        value: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+    values:
+      namespace: kestra-scripts
+      resources:
+        request:
+          cpu: "250m"
+          memory: "256Mi"
+        limit:
+          cpu: "1"
+          memory: "1Gi"
+      containerSpec:
+        securityContext:
+          privileged: false
+          allowPrivilegeEscalation: false
+
+  - type: io.kestra.plugin.ee.rules.Delete
+    on: PLUGIN
+    where:
+      - field: type
+        operator: EQUAL_TO
+        value: io.kestra.plugin.ee.kubernetes.runner.Kubernetes
+    properties:
+      - podSpec
+      - containerSpec.securityContext.capabilities
+      - containerDefaultSpec
+      - fileSidecar
+      - fileSideCarSpec
+```
+
+Flows lose their own file sidecar settings with this Policy. If your cluster needs a specific sidecar image, set `fileSidecar` in the `Add` rule and remove it from `properties`.
+
+If you also use `restrict-task-runners`, add `io.kestra.plugin.ee.kubernetes.runner.Kubernetes` to the task runners it allows.
+
+Then back the Policy with controls in the cluster, which apply however the pod was created:
+
+- Create the pods in a dedicated Kubernetes namespace with a [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/) for the total and a [LimitRange](https://kubernetes.io/docs/concepts/policy/limit-range/) for containers that set no limit.
+- Enforce the `baseline` or `restricted` [Pod Security Standard](https://kubernetes.io/docs/concepts/security/pod-security-standards/) on that namespace to reject privileged containers and host mounts.
+- Cap the number of processes per pod with the kubelet's [`podPidsLimit`](https://kubernetes.io/docs/concepts/policy/pid-limiting/).
+
+### Harden runners in the open-source edition
+
+The open-source edition has no Policies, so a flow author can always change the limits of a task. Protect the host instead:
+
+- Run the Docker daemon used by scripts on a machine that doesn't host Kestra or its database.
+- Set default limits, such as the number of open files, for every container in the Docker daemon with [`default-ulimits`](https://docs.docker.com/reference/cli/dockerd/#default-ulimit-settings).
+- Limit the CPU and memory of the worker itself, with the limits of its container or systemd service. Scripts run by the Process runner share these limits with the worker.
 
 ## Plugin and code validation
 
