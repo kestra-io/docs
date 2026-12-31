@@ -1,0 +1,311 @@
+---
+import { Icon } from "astro-icon/components"
+
+const LINES = [
+    { text: "Port 22" },
+    { text: "PermitRootLogin yes", kind: "removed" },
+    { text: "PermitRootLogin no", kind: "added" },
+    { text: "PasswordAuthentication yes", kind: "removed" },
+    { text: "PasswordAuthentication no", kind: "added" },
+    { text: "MaxAuthTries 3" },
+]
+const SIGNS: Record<string, string> = { removed: "-", added: "+" }
+
+const CHECKS = [
+    "Root login disabled",
+    "Password login disabled",
+    "No configuration drift",
+]
+---
+
+<div class="diff">
+    <div class="head">
+        <span class="tab">
+            <Icon name="mdi:git" class="git" />
+            sshd_config
+        </span>
+        <span class="revision">
+            <Icon name="mdi:source-commit" />
+            <span>12</span>
+            <Icon name="mdi:arrow-right" />
+            <b>13</b>
+        </span>
+    </div>
+    <pre><code>{LINES.map((line) => (
+        <span class:list={["line", line.kind]}><span class="sign">{line.kind ? SIGNS[line.kind] : ""}</span>{line.text}</span>
+    ))}</code></pre>
+    <ul>
+        {CHECKS.map((check, idx) => (
+            <li class={`check check-${idx + 1}`}>
+                <span class="state">
+                    <span class="idle" />
+                    <Icon name="mdi:check-circle-outline" class="ok" />
+                </span>
+                {check}
+                <span class="passed">Passed</span>
+            </li>
+        ))}
+    </ul>
+    <p class="foot">
+        <Icon name="mdi:history" />
+        Roll back to revision 12
+    </p>
+</div>
+
+<style lang="scss">
+    @property --done {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 1;
+    }
+
+    .diff {
+        --cycle: 9s;
+        --bad: #c4323a;
+
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        font-size: 0.875rem;
+        color: var(--text);
+
+        :global(html.dark) & {
+            --bad: #ff8a8a;
+        }
+
+        :global(svg) {
+            flex: none;
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    .head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        height: 3rem;
+        padding: 0 1rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--field);
+    }
+
+    .tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        height: 2.375rem;
+        margin-bottom: -1px;
+        padding: 0 0.875rem 0 0.75rem;
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: var(--panel);
+        font-weight: 500;
+
+        :global(.git) {
+            color: #f05032;
+        }
+    }
+
+    .revision {
+        display: inline-flex;
+        align-items: center;
+        align-self: center;
+        gap: 0.375rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+
+        b {
+            font-weight: 600;
+            color: var(--text);
+        }
+    }
+
+    pre {
+        margin: 0;
+        padding: 0.875rem 0;
+        overflow: hidden;
+        background: none;
+        font-family: $font-family-monospace;
+        font-size: 0.8125rem;
+        line-height: 1.9;
+        color: var(--text);
+    }
+
+    code {
+        display: block;
+        padding: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+    }
+
+    .line {
+        display: block;
+        padding-right: 1rem;
+    }
+
+    .sign {
+        display: inline-block;
+        width: 2.5rem;
+        text-align: center;
+    }
+
+    .removed {
+        background: color-mix(in srgb, var(--bad) 10%, transparent);
+        color: var(--bad);
+        animation: removed var(--cycle) ease infinite;
+
+        .sign {
+            animation: reveal var(--cycle) ease infinite;
+        }
+    }
+
+    .added {
+        background: color-mix(in srgb, var(--ok) 12%, transparent);
+        color: var(--ok);
+        animation: added var(--cycle) ease infinite;
+    }
+
+    ul {
+        margin: 0;
+        padding: 0.5rem 1rem;
+        border-top: 1px solid var(--line);
+        list-style: none;
+    }
+
+    .check {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.5rem 0;
+        font-weight: 500;
+
+        & + & {
+            border-top: 1px solid var(--line);
+        }
+    }
+
+    .state {
+        display: grid;
+        place-items: center;
+
+        > :global(*) {
+            grid-area: 1 / 1;
+        }
+
+        :global(.ok) {
+            width: 1.125rem;
+            height: 1.125rem;
+            color: var(--ok);
+            opacity: var(--done);
+        }
+    }
+
+    .idle {
+        width: 0.875rem;
+        height: 0.875rem;
+        border: 1.5px solid var(--muted);
+        border-radius: 50%;
+        opacity: calc((1 - var(--done)) * 0.6);
+    }
+
+    .passed {
+        margin-left: auto;
+        padding: 0.125rem 0.5rem;
+        border-radius: 0.375rem;
+        background: var(--ok-bg);
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ok);
+        opacity: var(--done);
+    }
+
+    .foot {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0.75rem 1rem;
+        border-top: 1px solid var(--line);
+        background: var(--field);
+        font-size: 0.8125rem;
+        color: var(--muted);
+    }
+
+    @for $i from 1 through 3 {
+        $start: 26% + $i * 8%;
+
+        .check-#{$i} {
+            animation: check-#{$i} var(--cycle) linear infinite;
+        }
+
+        @keyframes check-#{$i} {
+            0%,
+            #{$start} {
+                --done: 0;
+            }
+
+            #{$start + 3%},
+            95% {
+                --done: 1;
+            }
+
+            100% {
+                --done: 0;
+            }
+        }
+    }
+
+    @keyframes removed {
+        0%,
+        8%,
+        100% {
+            background: transparent;
+            color: var(--text);
+        }
+
+        13%,
+        95% {
+            background: color-mix(in srgb, var(--bad) 10%, transparent);
+            color: var(--bad);
+        }
+    }
+
+    @keyframes reveal {
+        0%,
+        8%,
+        100% {
+            opacity: 0;
+        }
+
+        13%,
+        95% {
+            opacity: 1;
+        }
+    }
+
+    @keyframes added {
+        0%,
+        18%,
+        100% {
+            opacity: 0;
+            transform: translateX(-0.5rem);
+        }
+
+        24%,
+        95% {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .diff * {
+            animation: none !important;
+        }
+    }
+</style>

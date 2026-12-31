@@ -1,0 +1,465 @@
+---
+import { Icon } from "astro-icon/components"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
+
+const PODS = ["web-1", "web-2", "web-3", "web-4", "web-5", "web-6"]
+const BEAT = "h14l4-8 6 14 5-10 3 4h18"
+---
+
+<div class="rollout">
+    <div class="node">
+        <Icon name="mdi:docker" class="docker" />
+        <span class="name">web:2.4.0</span>
+        <span class="chip">docker.Build</span>
+    </div>
+    <span class="wire first" />
+    <div class="node kestra">
+        <img src={kestraMark.src} alt="" width="24" height="24" />
+        <span class="name">Kestra</span>
+        <span class="chip">company.platform</span>
+    </div>
+    <span class="wire second" />
+    <div class="cluster">
+        <div class="head">
+            <Icon name="mdi:kubernetes" class="k8s" />
+            <span class="name">production</span>
+            <span class="chip">kubectl.Apply</span>
+            <span class="status">
+                <span class="rolling">Rolling out</span>
+                <span class="ready">
+                    {PODS.length}/{PODS.length} ready
+                </span>
+            </span>
+        </div>
+        <ul>
+            {PODS.map((pod, idx) => (
+                <li class={`pod pod-${idx + 1}`}>
+                    <Icon name="mdi:cube-outline" />
+                    <span class="name">{pod}</span>
+                    <span class="tag">
+                        <span class="old">2.3.1</span>
+                        <span class="new">2.4.0</span>
+                    </span>
+                    <span class="bar" />
+                </li>
+            ))}
+        </ul>
+        <div class="monitor">
+            <span class="live">Live</span>
+            <svg viewBox="0 0 400 24" preserveAspectRatio="none">
+                <path d={`M0 14${BEAT.repeat(16)}`} />
+            </svg>
+        </div>
+    </div>
+</div>
+
+<style lang="scss">
+    @property --live {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 1;
+    }
+
+    @property --busy {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+    }
+
+    .rollout {
+        --cycle: 10s;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: var(--text);
+    }
+
+    .node,
+    .cluster {
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+    }
+
+    .node {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+        font-size: 0.875rem;
+
+        img {
+            border-radius: 0.375rem;
+        }
+    }
+
+    .kestra {
+        animation: got var(--cycle) ease infinite;
+    }
+
+    .docker,
+    .k8s {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        color: #2496ed;
+    }
+
+    .k8s {
+        color: #326ce5;
+
+        :global(html.dark) & {
+            color: #6f9bf2;
+        }
+    }
+
+    .name {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .chip {
+        padding: 0.125rem 0.5rem;
+        border-radius: 999px;
+        background: var(--chip);
+        font-family: $font-family-monospace;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        color: var(--soft);
+    }
+
+    .wire {
+        position: relative;
+        width: 1px;
+        height: 2.25rem;
+        background: color-mix(in srgb, var(--run) 55%, var(--line));
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: -3px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--run);
+            box-shadow: 0 0 0 3px
+                color-mix(in srgb, var(--run) 22%, transparent);
+            opacity: 0;
+            animation: drop-first var(--cycle) ease-in-out infinite;
+        }
+
+        &.second::after {
+            animation-name: drop-second;
+        }
+    }
+
+    .cluster {
+        width: 100%;
+        padding: 1rem;
+    }
+
+    .head {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: 0.875rem;
+    }
+
+    .status {
+        display: grid;
+        margin-left: auto;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+
+        > span {
+            grid-area: 1 / 1;
+            justify-self: end;
+        }
+    }
+
+    .rolling {
+        color: var(--wait);
+        opacity: 0;
+        animation: rolling var(--cycle) linear infinite;
+    }
+
+    .ready {
+        color: var(--ok);
+        animation: ready var(--cycle) linear infinite;
+    }
+
+    ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.625rem;
+        margin: 1rem 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .pod {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.125rem 0.5rem;
+        align-items: center;
+        overflow: hidden;
+        padding: 0.625rem 0.75rem 0.75rem;
+        border: 1px solid
+            color-mix(
+                in srgb,
+                var(--run) calc(var(--busy) * 100%),
+                color-mix(
+                    in srgb,
+                    var(--ok) calc(var(--live) * 45%),
+                    var(--line)
+                )
+            );
+        border-radius: 0.5rem;
+        background: var(--field);
+        font-size: 0.8125rem;
+
+        :global(svg) {
+            width: 1.125rem;
+            height: 1.125rem;
+            color: color-mix(
+                in srgb,
+                var(--ok) calc(var(--live) * 100%),
+                var(--muted)
+            );
+        }
+    }
+
+    .tag {
+        display: grid;
+        grid-column: 2;
+        font-family: $font-family-monospace;
+        font-size: 0.75rem;
+
+        > span {
+            grid-area: 1 / 1;
+        }
+    }
+
+    .old {
+        color: var(--muted);
+        opacity: calc(1 - var(--live));
+    }
+
+    .new {
+        color: var(--ok);
+        opacity: var(--live);
+    }
+
+    .bar {
+        position: absolute;
+        inset: auto 0 0;
+        height: 2px;
+        background: var(--run);
+        opacity: var(--busy);
+        transform: scaleX(var(--live));
+        transform-origin: left;
+    }
+
+    .monitor {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-top: 0.875rem;
+        border-top: 1px solid var(--line);
+
+        svg {
+            flex: 1;
+            min-width: 0;
+            height: 1.5rem;
+            overflow: hidden;
+            mask-image: linear-gradient(
+                90deg,
+                transparent,
+                #000 15%,
+                #000 85%,
+                transparent
+            );
+        }
+
+        path {
+            fill: none;
+            stroke: var(--ok);
+            stroke-width: 1.5;
+            vector-effect: non-scaling-stroke;
+            animation: beat 3s linear infinite;
+        }
+    }
+
+    .live {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+
+        &::before {
+            content: "";
+            width: 0.4375rem;
+            height: 0.4375rem;
+            border-radius: 50%;
+            background: var(--ok);
+        }
+    }
+
+    @for $i from 1 through 6 {
+        $start: 14% + $i * 6%;
+
+        .pod-#{$i} {
+            animation: pod-#{$i} var(--cycle) linear infinite;
+        }
+
+        @keyframes pod-#{$i} {
+            0%,
+            #{$start} {
+                --live: 0;
+                --busy: 0;
+            }
+
+            #{$start + 1%} {
+                --live: 0;
+                --busy: 1;
+            }
+
+            #{$start + 8%} {
+                --live: 1;
+                --busy: 1;
+            }
+
+            #{$start + 10%},
+            96% {
+                --live: 1;
+                --busy: 0;
+            }
+
+            100% {
+                --live: 0;
+                --busy: 0;
+            }
+        }
+    }
+
+    @keyframes drop-first {
+        0% {
+            top: 0;
+            opacity: 0;
+        }
+
+        1% {
+            opacity: 1;
+        }
+
+        7% {
+            top: calc(100% - 7px);
+            opacity: 1;
+        }
+
+        8%,
+        100% {
+            top: calc(100% - 7px);
+            opacity: 0;
+        }
+    }
+
+    @keyframes drop-second {
+        0%,
+        10% {
+            top: 0;
+            opacity: 0;
+        }
+
+        11% {
+            opacity: 1;
+        }
+
+        17% {
+            top: calc(100% - 7px);
+            opacity: 1;
+        }
+
+        18%,
+        100% {
+            top: calc(100% - 7px);
+            opacity: 0;
+        }
+    }
+
+    @keyframes got {
+        0%,
+        6%,
+        16%,
+        100% {
+            border-color: var(--line);
+        }
+
+        9% {
+            border-color: var(--run);
+        }
+    }
+
+    @keyframes rolling {
+        0%,
+        18% {
+            opacity: 0;
+        }
+
+        20%,
+        58% {
+            opacity: 1;
+        }
+
+        60%,
+        100% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes ready {
+        0%,
+        18% {
+            opacity: 1;
+        }
+
+        20%,
+        58% {
+            opacity: 0;
+        }
+
+        60%,
+        100% {
+            opacity: 1;
+        }
+    }
+
+    @keyframes beat {
+        to {
+            transform: translateX(-100px);
+        }
+    }
+
+    @container (max-width: 26rem) {
+        .cluster .chip {
+            display: none;
+        }
+
+        ul {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .rollout *,
+        .wire::after {
+            animation: none !important;
+        }
+    }
+</style>

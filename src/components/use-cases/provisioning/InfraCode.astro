@@ -1,0 +1,121 @@
+---
+import FlowTyper from "~/components/platform/FlowTyper.astro"
+
+const FLOW = `id: provision_infra
+namespace: company.platform
+tasks:
+  - id: provision
+    type: io.kestra.plugin.terraform.cli.TerraformCLI
+    namespaceFiles: { enabled: true }
+    beforeCommands: [terraform init]
+    commands: [terraform apply -auto-approve]
+  - id: configure
+    type: io.kestra.plugin.ansible.cli.AnsibleCLI
+    namespaceFiles: { enabled: true }
+    commands: [ansible-playbook site.yml]
+triggers:
+  - id: on_commit
+    type: io.kestra.plugin.core.trigger.Webhook
+    key: "{{ secret('WEBHOOK_KEY') }}"`
+
+const TYPO = { line: 5, after: "io.kestra.pl", wrong: "gu" }
+
+const SUGGEST = [
+    {
+        line: 5,
+        after: "io.kestra.plugin.",
+        pick: 2,
+        options: [
+            ["AnsibleCLI", "ansible.cli"],
+            ["OpenTofuCLI", "opentofu.cli"],
+            ["TerraformCLI", "terraform.cli"],
+            ["Apply", "kubernetes.kubectl"],
+        ],
+    },
+    {
+        line: 10,
+        after: "plugin.ansible.",
+        pick: 0,
+        options: [["AnsibleCLI", "ansible.cli"]],
+    },
+    {
+        line: 15,
+        after: "core.trigger.",
+        pick: 2,
+        options: [
+            ["Flow", "core.trigger"],
+            ["Schedule", "core.trigger"],
+            ["Webhook", "core.trigger"],
+        ],
+    },
+]
+---
+
+<div data-infra-code>
+    <FlowTyper
+        flow={FLOW}
+        file="company.platform / provision_infra.yml"
+        typo={TYPO}
+        suggest={SUGGEST}
+    />
+</div>
+
+<script>
+    import { makeTyper } from "~/components/platform/flowTyper"
+
+    const PAUSE_MS = 4000
+
+    function wireInfraCode() {
+        const area = document.querySelector<HTMLElement>(
+            "[data-infra-code]:not([data-wired])",
+        )
+        const box = area?.querySelector<HTMLElement>("[data-typer]")
+        if (!area || !box) return
+        area.dataset.wired = ""
+        if (
+            matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            matchMedia("(max-width: 767.98px)").matches
+        )
+            return
+        const typer = makeTyper(box, area)
+        let loop = 0
+        let timer: number | undefined
+
+        const play = async (id: number) => {
+            await typer.run()
+            if (id !== loop) return
+            timer = window.setTimeout(() => play(id), PAUSE_MS)
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            clearTimeout(timer)
+            if (entry.isIntersecting && !document.hidden) void play(++loop)
+            else {
+                loop++
+                typer.stop()
+            }
+        })
+        observer.observe(area)
+
+        document.addEventListener(
+            "astro:before-swap",
+            () => {
+                observer.disconnect()
+                clearTimeout(timer)
+                loop++
+                typer.stop()
+            },
+            { once: true },
+        )
+    }
+
+    document.addEventListener("astro:page-load", wireInfraCode)
+    wireInfraCode()
+</script>
+
+<style lang="scss">
+    [data-infra-code] :global(.suggest ul) {
+        margin: 0;
+        padding: 0;
+    }
+</style>
