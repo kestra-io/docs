@@ -241,7 +241,7 @@ UPDATE
 
 Notes
 - Webhook execution endpoints are authorized by webhook key only; RBAC is not checked.
-- Execution creation (`POST /executions/{namespace}/{id}`) checks `FLOW: EXECUTE`, not an `EXECUTION` action.
+- Execution creation (`POST /executions/{namespace}/{id}`) checks `FLOW: EXECUTE`, not an `EXECUTION` action. The exception, from 2.2, is `wait=true`, which also checks `EXECUTION: ACCESS_OUTPUTS`.
 - The **Approvals** page lists approval cases, so it also requires `CASE: LIST`, and opening an approval requires `CASE: VIEW` on its namespace.
 - The `ApprovalReview` block of [Apps](../../../04.scalability/apps/index.md) checks `REVIEW` and the `Approval` task's assignees, like the review endpoints.
 :::

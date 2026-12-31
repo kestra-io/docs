@@ -168,6 +168,8 @@ The API response includes the flow-level `outputs` (the values explicitly declar
 
 You can use the same authentication mechanism for this API call as applicable to the other Kestra's APIs.
 
+In the Enterprise Edition, starting an execution requires the `FLOW: EXECUTE` permission on the flow's namespace. From 2.2, `wait=true` also requires `EXECUTION: ACCESS_OUTPUTS`, because the response contains the flow outputs. Without it, the API returns `403 Forbidden` and does not start the execution.
+
 ### Basic Authentication
 
 First, base64-encode your username and password. You can do this using the following command:
