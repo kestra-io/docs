@@ -34,7 +34,7 @@ Before you start writing code, comment on the issue you would like to work on an
 
 #### Requirements
 The following dependencies are required to build Kestra docs locally:
-- Node 14+ and npm
+- Node.js 26+ and npm 10+ (see [`package.json`](../package.json))
 - an IDE (Webstorm or VS Code)
 
 To start contributing:
@@ -49,18 +49,14 @@ cd docs
 
 #### Develop
 
-The frontend is made with [Nuxt JS](https://nuxt.com/).
+The frontend is built with [Astro](https://astro.build/).
 
 ```bash
 # install dependencies
 npm install
 
-# serve with hot reload at localhost:3001
-# NOTE: the application start process presents itself with just the Nuxt logo
+# serve with hot reload at http://localhost:4321
 npm run dev
-
-# to generate static pages
-npm run generate
 
 # making a production build
 npm run build
