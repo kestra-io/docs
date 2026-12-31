@@ -93,6 +93,8 @@ The history view allows comparing and restoring prior versions.
 
 ![Restore a namespace file to a prior revision](./namespace-file-restore-2-0.png)
 
+If a file is saved from another browser tab or by another user while you have it open, the Editor asks for confirmation before your save replaces that newer revision. Cancel to keep the other change and carry your edits over by hand, or confirm to overwrite it. The replaced content stays available in the revision history either way.
+
 The **Revisions** list supports deleting a given revision or all revisions older than a selected one. Deleted revisions cannot be restored.
 
 Revisions can also be purged by count or by date. See the [Purge documentation](../../10.administrator-guide/purge/index.md#purge-namespace-files).
