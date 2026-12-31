@@ -1,0 +1,153 @@
+---
+import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
+import {
+    CORE,
+    DOMAIN_LEVELS,
+    DOMAINS,
+    MATRIX_CAPTION,
+    domainUseLabel,
+} from "~/components/state-of-workflow-orchestration/marketData"
+---
+
+<figure class="domain-matrix">
+    <figcaption>{MATRIX_CAPTION}</figcaption>
+    <div class="scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Platform</th>
+                    {DOMAINS.map((domain) => (
+                        <th scope="col">{domain}</th>
+                    ))}
+                </tr>
+            </thead>
+            <tbody>
+                {CORE.map(({ name, use }) => (
+                    <tr>
+                        <th scope="row">
+                            <span class="platform">
+                                <VendorLogo name={name} />
+                                {name}
+                            </span>
+                        </th>
+                        {use.map((level) => (
+                            <td>
+                                {level && (
+                                    <span
+                                        class:list={["use-dot", level]}
+                                        role="img"
+                                        aria-label={domainUseLabel(level)}
+                                    />
+                                )}
+                            </td>
+                        ))}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+    <ul class="legend">
+        {DOMAIN_LEVELS.map(({ level, label }) => (
+            <li>
+                <span class:list={["use-dot", level]} aria-hidden="true" />
+                {label}
+            </li>
+        ))}
+    </ul>
+</figure>
+
+<style lang="scss">
+    .domain-matrix {
+        margin: 2rem 0;
+
+        figcaption {
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    .scroll {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        font-size: $font-size-sm;
+    }
+
+    th,
+    td {
+        padding: 0.5rem 0.75rem;
+        border-bottom: 1px solid var(--ks-border-primary);
+    }
+
+    thead th {
+        font-weight: 600;
+        text-align: center;
+        vertical-align: bottom;
+        color: var(--ks-content-secondary);
+
+        &:first-child {
+            text-align: left;
+        }
+    }
+
+    tbody th {
+        font-weight: 500;
+        background: none;
+        text-align: left;
+        white-space: nowrap;
+        color: var(--ks-content-primary);
+    }
+
+    td {
+        text-align: center;
+    }
+
+    .platform {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .use-dot {
+        display: inline-block;
+        width: 0.875rem;
+        height: 0.875rem;
+        vertical-align: middle;
+        border: 1.5px solid var(--ks-content-primary);
+        border-radius: 50%;
+
+        &.primary {
+            background: var(--ks-content-primary);
+        }
+
+        &.regular {
+            background: linear-gradient(
+                90deg,
+                var(--ks-content-primary) 50%,
+                transparent 50%
+            );
+        }
+    }
+
+    .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: $font-size-sm;
+        color: var(--ks-content-secondary);
+
+        li {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+    }
+</style>

@@ -1,0 +1,160 @@
+---
+import type { MarkdownHeading } from "astro"
+import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
+import type { ReportNavItem } from "~/utils/stateOfOrchestration"
+
+interface Props {
+    items: ReportNavItem[]
+    currentPath: string
+    sections?: MarkdownHeading[]
+}
+
+const { items, currentPath, sections = [] } = Astro.props
+---
+
+<nav class="report-nav" aria-labelledby="report-nav-title">
+    <p class="nav-title" id="report-nav-title">
+        Table of contents
+    </p>
+    <ol class="nav-list">
+        {items.map(({ label, path }) => (
+            <li>
+                <a
+                    href={path}
+                    aria-current={path === currentPath ? "page" : undefined}
+                >
+                    {label}
+                    <ArrowRight class="hover-arrow" />
+                </a>
+                {path === currentPath && sections.length > 0 && (
+                    <ol class="sections">
+                        {sections.map(({ slug, text }) => (
+                            <li>
+                                <a href={`#${slug}`}>{text}</a>
+                            </li>
+                        ))}
+                    </ol>
+                )}
+            </li>
+        ))}
+    </ol>
+</nav>
+
+<style lang="scss">
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .report-nav {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--ks-border-primary) transparent;
+    }
+
+    .nav-title {
+        margin-bottom: 1rem;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ks-content-primary);
+    }
+
+    .nav-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+
+        > li > a {
+            position: relative;
+            display: block;
+            padding: 0.5rem 1.75rem 0.5rem 1.5rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            line-height: 1.35;
+            color: var(--ks-content-secondary);
+            text-decoration: none;
+            border-radius: $border-radius-lg;
+            transition:
+                background-color 0.15s ease,
+                color 0.15s ease;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 9px;
+                width: 6px;
+                height: 6px;
+                background: #f62e76;
+                opacity: 0;
+                transform: translate(-4px, -50%) scale(0.4);
+                transition:
+                    opacity 0.15s ease,
+                    transform 0.2s ease;
+            }
+
+            :global(.hover-arrow) {
+                position: absolute;
+                top: 50%;
+                right: 8px;
+                margin-top: -0.5em;
+                display: inline-flex;
+                line-height: 1;
+                color: var(--ks-content-primary);
+                opacity: 0;
+                transform: translateX(-4px);
+                transition:
+                    opacity 0.15s ease,
+                    transform 0.2s ease;
+            }
+
+            &:hover,
+            &:focus-visible,
+            &[aria-current="page"] {
+                color: var(--ks-content-primary);
+                background: color-mix(
+                    in srgb,
+                    var(--ks-content-primary) 4%,
+                    transparent
+                );
+
+                &::before {
+                    opacity: 1;
+                    transform: translateY(-50%);
+                }
+            }
+
+            &:hover :global(.hover-arrow),
+            &:focus-visible :global(.hover-arrow) {
+                opacity: 1;
+                transform: none;
+            }
+
+            &[aria-current="page"] {
+                font-weight: 600;
+            }
+        }
+    }
+
+    .sections {
+        margin: 0.375rem 0 0.75rem 1.5rem;
+        border-left: 1px solid var(--ks-border-primary);
+
+        a {
+            display: block;
+            padding: 0.3125rem 0.5rem 0.3125rem 1rem;
+            font-size: 0.8125rem;
+            line-height: 1.35;
+            color: var(--ks-content-secondary);
+            text-decoration: none;
+            transition: color 0.15s ease;
+
+            &:hover,
+            &:focus-visible {
+                color: var(--ks-content-primary);
+            }
+        }
+    }
+</style>

@@ -1,0 +1,124 @@
+---
+interface Props {
+    seed: number
+    width: number
+    height: number
+    light: { x: number; y: number }
+    radius?: number
+}
+
+const { seed, width, height, light, radius = 230 } = Astro.props
+
+const PIXEL_PITCH = 14
+const PIXEL_SIZE = 11
+const PIXEL_LEVELS = [
+    { from: 0, to: 0.7, opacity: 0.04 },
+    { from: 0.7, to: 1.4, opacity: 0.08 },
+    { from: 1.4, to: 4, opacity: 0.14 },
+]
+const DUST_AREA = 3250
+
+const lightId = `pixel-light-${seed}`
+const columns = Math.ceil(width / PIXEL_PITCH) + 1
+const rows = Math.ceil(height / PIXEL_PITCH) + 1
+const phase = seed * 1.9
+
+const noise = (index: number) => {
+    const value = Math.sin(index * 127.1 + seed * 311.7) * 43758.5453
+    return value - Math.floor(value)
+}
+const dust = Array.from(
+    { length: Math.round((width * height) / DUST_AREA) },
+    (_, index) => {
+        const depth = noise(index + 0.5)
+        return {
+            x: (noise(index + 1.3) * width).toFixed(1),
+            y: (noise(index + 2.7) * height).toFixed(1),
+            size: (1.2 + depth ** 4 * 6).toFixed(1),
+            opacity: (0.55 - depth * 0.35).toFixed(2),
+        }
+    },
+)
+
+const pixels = Array.from({ length: columns * rows }, (_, index) => {
+    const column = index % columns
+    const row = Math.floor(index / columns)
+    const x = column * PIXEL_PITCH - 2
+    const y = row * PIXEL_PITCH - 1
+    const distance = Math.hypot(x - light.x, y - light.y)
+    return {
+        x,
+        y,
+        density:
+            1.6 * (1 - distance / radius) +
+            0.6 * Math.sin(column * 0.21 + phase) +
+            0.6 * Math.cos(row * 0.38 + phase * 1.7) +
+            0.4 * Math.sin((column + row) * 0.17 + phase * 2.3),
+    }
+})
+const layers = PIXEL_LEVELS.map(({ from, to, opacity }) => ({
+    opacity,
+    path: pixels
+        .filter(({ density }) => density > from && density <= to)
+        .map(
+            ({ x, y }) =>
+                `M${x} ${y}h${PIXEL_SIZE}v${PIXEL_SIZE}h-${PIXEL_SIZE}z`,
+        )
+        .join(""),
+}))
+---
+
+<svg
+    class="pixel-backdrop"
+    viewBox={`0 0 ${width} ${height}`}
+    preserveAspectRatio="xMidYMid slice"
+    width="100%"
+    height="100%"
+    aria-hidden="true"
+>
+    <radialGradient
+        id={lightId}
+        gradientUnits="userSpaceOnUse"
+        cx={light.x}
+        cy={light.y}
+        r={radius}
+    >
+        <stop offset="0" stop-opacity="0.6" />
+        <stop offset="0.45" stop-opacity="0.2" />
+        <stop offset="1" stop-opacity="0" />
+    </radialGradient>
+    <rect width={width} height={height} fill={`url(#${lightId})`} />
+    {layers.map(({ opacity, path }) => (
+        <path opacity={opacity} d={path} />
+    ))}
+    {dust.map(({ x, y, size, opacity }) => (
+        <rect
+            class="dust"
+            x={x}
+            y={y}
+            width={size}
+            height={size}
+            opacity={opacity}
+        />
+    ))}
+</svg>
+
+<style lang="scss">
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .pixel-backdrop {
+        @include night;
+    }
+
+    stop {
+        stop-color: var(--glow);
+    }
+
+    path {
+        fill: var(--ink);
+    }
+
+    .dust {
+        fill: var(--edge);
+    }
+</style>

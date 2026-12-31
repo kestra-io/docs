@@ -1,0 +1,380 @@
+---
+import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
+import CheckDecagramOutline from "vue-material-design-icons/CheckDecagramOutline.vue"
+import ArrowLink from "~/components/core/ArrowLink.astro"
+import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
+import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
+import ReportQuote from "~/components/state-of-workflow-orchestration/ReportQuote.astro"
+import ChapterVisual from "~/components/state-of-workflow-orchestration/ChapterVisual.astro"
+import HeadlineNumbers from "~/components/state-of-workflow-orchestration/HeadlineNumbers.astro"
+import HeroVisual from "~/components/state-of-workflow-orchestration/HeroVisual.astro"
+import {
+    ABOUT_PATH,
+    EDITION_LABEL,
+    REPORT_PATH,
+    FINDINGS,
+    REPORT_DESCRIPTION,
+    REPORT_TITLE,
+    SCOPE_PATH,
+    PDF_PATH,
+    getReportPages,
+    pagePath,
+} from "~/utils/stateOfOrchestration"
+
+const pages = await getReportPages()
+const chapters = pages.filter((page) => page.data.chapter)
+const url = new URL(REPORT_PATH, Astro.site).href
+const landscapePath = `${REPORT_PATH}/landscape`
+
+const schema = {
+    "@type": "Report",
+    "@id": url,
+    url: url,
+    name: REPORT_TITLE,
+    headline: REPORT_TITLE,
+    description: REPORT_DESCRIPTION,
+    hasPart: pages.map((page) => ({
+        "@type": "Article",
+        "@id": new URL(pagePath(page), Astro.site).href,
+        headline: page.data.h1,
+    })),
+}
+---
+
+<ReportLayout
+    title={REPORT_TITLE}
+    description={REPORT_DESCRIPTION}
+    h1={REPORT_TITLE}
+    currentPath={REPORT_PATH}
+    schema={schema}
+>
+    <Fragment slot="hero">
+        <p class="eyebrow" id="overview">
+            {EDITION_LABEL}
+        </p>
+        <h1 class="title">{REPORT_TITLE}</h1>
+        <p class="intro">{REPORT_DESCRIPTION}</p>
+        <div class="hero-footer">
+            <a class="btn-solid" href={PDF_PATH} download>
+                Download the PDF
+            </a>
+            <ReportAuthor />
+        </div>
+    </Fragment>
+    <HeroVisual slot="visual" />
+    <HeadlineNumbers slot="band" />
+
+    <ReportQuote />
+
+    <section class="block definition" aria-label="What this report covers">
+        <p class="statement">
+            Workflow orchestration is the software that runs the steps of a
+            workflow in the right order across many systems.
+        </p>
+        <p>
+            This report covers platforms used across industries, in four
+            domains: data pipelines, infrastructure, applications and business
+            processes. Tools built for a single industry are{" "}
+            <a href={SCOPE_PATH}>not covered</a>. See{" "}
+            <a href={landscapePath}>the full map</a>.
+        </p>
+    </section>
+
+    <section class="block">
+        <h2 id="main-findings">The main findings</h2>
+        <ol class="findings">
+            {FINDINGS.map(({ title, text, href, source }) => (
+                <li>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                    <ArrowLink href={href}>{source}</ArrowLink>
+                </li>
+            ))}
+        </ol>
+    </section>
+
+    <section class="block">
+        <h2 id="chapters">Chapters</h2>
+        <ol class="chapters">
+            {chapters.map((page) => (
+                <li>
+                    <ChapterVisual page={page} />
+                    <a href={pagePath(page)}>
+                        <span class="chapter-number">
+                            Chapter {String(page.data.chapter).padStart(2, "0")}
+                        </span>
+                        <span class="chapter-title">{page.data.h1}</span>
+                        <span class="chapter-summary">{page.data.summary}</span>
+                        <span class="arrow" aria-hidden="true">
+                            <ArrowRight />
+                        </span>
+                    </a>
+                </li>
+            ))}
+        </ol>
+        <div class="neutrality">
+            <CheckDecagramOutline class="neutrality-icon" />
+            <p>
+                Kestra publishes this report. It uses public sources and applies
+                the same rules to every vendor, including Kestra. No vendor paid
+                to be included. Read{" "}
+                <a href={ABOUT_PATH}>how the report was made</a>, including
+                sources, vendor selection and corrections.
+            </p>
+        </div>
+    </section>
+</ReportLayout>
+
+<style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
+    .eyebrow {
+        margin: 0.75rem 0 0;
+        font-size: $font-size-sm;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ks-content-color-highlight);
+        scroll-margin-top: 10rem;
+    }
+
+    .title {
+        @include title;
+        font-size: clamp(2.25rem, 3.2vw, 3rem);
+        letter-spacing: -0.03em;
+        line-height: 1.04;
+        color: var(--ks-content-primary);
+    }
+
+    .intro {
+        @include lead;
+        max-width: 36rem;
+        margin-top: 0.5rem;
+        color: var(--ks-content-secondary);
+    }
+
+    .hero-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 1.5rem;
+        margin-top: 1.25rem;
+    }
+
+    .block {
+        position: relative;
+        padding: 4rem var(--content-inset);
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: calc(-1 * var(--gutter));
+            left: calc(-1 * var(--bleed-start));
+            border-top: 1px solid var(--ks-border-primary);
+        }
+
+        &:last-of-type {
+            padding-bottom: 0;
+        }
+
+        h2 {
+            margin: 0 0 1.5rem;
+            text-wrap: balance;
+        }
+
+        @include media-breakpoint-down(md) {
+            padding-block: 3rem;
+        }
+    }
+
+    .definition {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 1rem 3rem;
+        padding-block: 2.5rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        p {
+            margin: 0;
+            font-size: 1.125rem;
+            line-height: 1.6;
+            text-wrap: pretty;
+            color: var(--ks-content-secondary);
+        }
+
+        .statement {
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--ks-content-primary);
+        }
+    }
+
+    .neutrality {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--ks-border-primary);
+
+        p {
+            margin: 0;
+            font-size: $font-size-base;
+            line-height: 1.6;
+            color: var(--ks-content-secondary);
+        }
+
+        :global(.neutrality-icon) {
+            display: inline-flex;
+            flex: none;
+            width: 1.75rem;
+            height: 1.75rem;
+            color: var(--ks-content-secondary);
+
+            :global(svg) {
+                width: 1.75rem;
+                height: 1.75rem;
+            }
+        }
+    }
+
+    .findings {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            gap: 0.625rem 3rem;
+            padding-block: 1.5rem;
+            border-top: 1px solid var(--ks-border-primary);
+
+            @include media-breakpoint-down(lg) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        li:last-child {
+            padding-bottom: 0;
+        }
+
+        h3 {
+            grid-row: span 2;
+            margin: 0;
+            font-size: 1.25rem;
+            line-height: 1.3;
+            text-box: none;
+            text-wrap: balance;
+
+            @include media-breakpoint-down(lg) {
+                grid-row: auto;
+            }
+        }
+
+        p {
+            margin: 0;
+            font-size: $font-size-base;
+            line-height: 1.55;
+            text-wrap: pretty;
+            color: var(--ks-content-secondary);
+        }
+
+        :global(.arrow-link) {
+            justify-self: start;
+            font-size: $font-size-sm;
+        }
+    }
+
+    .chapters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        > li {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            overflow: hidden;
+            border: 1px solid var(--ks-border-primary);
+            border-radius: 1rem;
+            transition: border-color 0.15s ease;
+
+            &:hover,
+            &:focus-within {
+                border-color: var(--ks-border-active);
+            }
+        }
+
+        a {
+            @include arrow-nudge;
+            display: grid;
+            flex: 1;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-content: start;
+            column-gap: 1.5rem;
+            padding: 1.25rem 1.375rem 1.5rem;
+            color: var(--ks-content-primary);
+            text-decoration: none;
+
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+
+            &:hover .chapter-title {
+                text-decoration: underline;
+                text-underline-offset: 0.2em;
+            }
+        }
+
+        .chapter-number,
+        .chapter-title,
+        .chapter-summary {
+            grid-column: 1;
+        }
+
+        .chapter-number {
+            margin-bottom: 0.5rem;
+            font-size: $font-size-sm;
+            font-weight: 500;
+            line-height: 1.35;
+            color: var(--ks-content-tertiary);
+        }
+
+        .chapter-title {
+            margin-bottom: 0.375rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .chapter-summary {
+            font-size: $font-size-base;
+            line-height: 1.55;
+            color: var(--ks-content-secondary);
+        }
+
+        .arrow {
+            grid-column: 2;
+            grid-row: 1 / span 3;
+            display: inline-flex;
+            align-self: center;
+            color: var(--ks-content-primary);
+        }
+    }
+</style>

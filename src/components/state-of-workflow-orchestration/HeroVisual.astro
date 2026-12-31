@@ -1,0 +1,186 @@
+---
+import ArrowLink from "~/components/core/ArrowLink.astro"
+import VendorLogo from "~/components/state-of-workflow-orchestration/VendorLogo.astro"
+import {
+    BOTTOM_BANDS,
+    CORE,
+    CORE_TITLE,
+    TOP_BANDS,
+    WORKLOAD_BAND,
+} from "~/components/state-of-workflow-orchestration/marketData"
+import { REPORT_PATH } from "~/utils/stateOfOrchestration"
+
+const groups = [
+    {
+        title: "Open source core",
+        platforms: CORE.filter(({ openSource }) => openSource),
+    },
+    {
+        title: "Other licenses",
+        platforms: CORE.filter(({ openSource }) => !openSource),
+    },
+]
+---
+
+<div class="hero-map">
+    <div class="pair">
+        {TOP_BANDS.map(({ title }) => (
+            <p class="band">{title}</p>
+        ))}
+    </div>
+    <div class="core">
+        <p class="core-title">{CORE_TITLE}</p>
+        <div class="groups">
+            {groups.map(({ title, platforms }) => (
+                <div class="group">
+                    <p>{title}</p>
+                    <ul>
+                        {platforms.map(({ name }) => (
+                            <li>
+                                <VendorLogo name={name} />
+                                <span class="visually-hidden">{name}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
+        </div>
+    </div>
+    <div class="pair">
+        {BOTTOM_BANDS.map(({ title }) => (
+            <p class="band">{title}</p>
+        ))}
+    </div>
+    <p class="band">{WORKLOAD_BAND.title}</p>
+    <ArrowLink href={`${REPORT_PATH}/landscape`}>
+        See the {CORE.length} core platforms
+    </ArrowLink>
+</div>
+
+<style lang="scss">
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .hero-map {
+        --panel: rgb(10 10 12 / 60%);
+
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        width: 100%;
+
+        p {
+            margin: 0;
+        }
+
+        > :global(.arrow-link) {
+            --ks-border-secondary: rgb(255 255 255 / 28%);
+
+            align-self: center;
+            margin-top: 0.375rem;
+            font-size: $font-size-sm;
+        }
+
+        > :global(.arrow-link::after) {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+        }
+    }
+
+    .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.625rem;
+    }
+
+    .band {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.625rem 0.375rem;
+        font-size: $font-size-sm;
+        font-weight: 500;
+        line-height: 1.3;
+        text-align: center;
+        color: var(--ks-content-secondary);
+        background: var(--panel);
+        border: 1px solid var(--ks-border-primary);
+        border-radius: 0.75rem;
+    }
+
+    .core {
+        padding: 1rem;
+        text-align: center;
+        border: 1.5px solid var(--ks-border-active);
+        border-radius: 1rem;
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+        box-shadow: 0 0 2.5rem color-mix(in srgb, var(--glow) 45%, transparent);
+    }
+
+    .core-title {
+        font-size: $font-size-base;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--ks-content-primary);
+    }
+
+    .groups {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+
+        @include media-breakpoint-down(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .group {
+        --logo-size: 2.25rem;
+
+        padding: 0.875rem 0.75rem 1rem;
+        border-radius: 0.75rem;
+        background: var(--panel);
+
+        @include media-breakpoint-up(xxl) {
+            --logo-size: 1.875rem;
+        }
+
+        p {
+            font-size: $font-size-sm;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--ks-content-primary);
+        }
+
+        ul {
+            display: grid;
+            grid-template-columns: repeat(5, var(--logo-size));
+            justify-content: center;
+            gap: calc(var(--logo-size) * 0.2);
+            margin: 0.75rem 0 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+        }
+
+        :global(.vendor-logo) {
+            width: var(--logo-size);
+            height: var(--logo-size);
+        }
+
+        :global(.vendor-logo:not(.filled)) {
+            background: #ffffff;
+        }
+
+        :global(.vendor-logo:not(.filled) img) {
+            width: 62%;
+            height: 62%;
+        }
+    }
+</style>

@@ -1,0 +1,108 @@
+---
+import {
+    DOMAINS,
+    OUT_OF_SCOPE,
+    SCOPE_TITLE,
+    SINGLE_INDUSTRY,
+} from "~/components/state-of-workflow-orchestration/marketData"
+---
+
+<figure class="scope" aria-label={SCOPE_TITLE}>
+    <figcaption>{SCOPE_TITLE}</figcaption>
+    <div class="canvas">
+        <p class="group">Covered in this report</p>
+        <section class="covered">
+            <h3>Workflow orchestration</h3>
+            <p>Runs the steps of a workflow across systems, in four domains</p>
+            <ul>
+                {DOMAINS.map((domain) => (
+                    <li>{domain}</li>
+                ))}
+            </ul>
+        </section>
+        <p class="group">Not covered</p>
+        <div class="pair">
+            {OUT_OF_SCOPE.map(({ title, note, names }) => (
+                <section class="outside">
+                    <h3>{title}</h3>
+                    <p>{note}</p>
+                    <ul>
+                        {names.map((name) => (
+                            <li>{name}</li>
+                        ))}
+                    </ul>
+                </section>
+            ))}
+        </div>
+        <section class="outside">
+            <h3>{SINGLE_INDUSTRY.title}</h3>
+            <p>{SINGLE_INDUSTRY.note}</p>
+        </section>
+    </div>
+</figure>
+
+<style lang="scss">
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .scope {
+        @include figure;
+    }
+
+    .canvas {
+        @include canvas;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .group {
+        margin: 0 0 -0.375rem;
+        font-size: $font-size-xs;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--ks-content-secondary);
+    }
+
+    .pair {
+        @include pair;
+    }
+
+    .covered,
+    .outside {
+        @include card;
+
+        h3 {
+            @include card-title;
+        }
+
+        p {
+            @include card-note;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+        }
+
+        ul {
+            @include chips;
+        }
+
+        li {
+            @include chip;
+        }
+    }
+
+    .covered {
+        @include highlight;
+        border-style: solid;
+
+        h3 {
+            font-size: $font-size-lg;
+        }
+    }
+
+    .outside {
+        background: transparent;
+        border-style: dashed;
+    }
+</style>

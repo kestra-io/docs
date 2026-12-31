@@ -1,0 +1,97 @@
+---
+import type { MarkdownHeading } from "astro"
+
+interface Props {
+    lines: string[]
+    headings: MarkdownHeading[]
+}
+
+const { lines, headings } = Astro.props
+// A line that starts with "Trend 1:" links its label to that section
+const items = lines.map((line) => {
+    const label = /^Trend \d+(?=: )/.exec(line)?.[0]
+    const heading =
+        label && headings.find(({ text }) => text.startsWith(`${label}:`))
+    return heading
+        ? { label, slug: heading.slug, text: line.slice(label.length + 2) }
+        : { text: line }
+})
+---
+
+<section class="tldr" aria-labelledby="tldr-title">
+    <p class="tldr-title" id="tldr-title">
+        TL;DR
+    </p>
+    <ul>
+        {items.map(({ label, slug, text }) => (
+            <li>
+                {label && (
+                    <>
+                        <a href={`#${slug}`}>{label}</a>:{" "}
+                    </>
+                )}
+                {text}
+            </li>
+        ))}
+    </ul>
+</section>
+
+<style lang="scss">
+    @use "/src/assets/styles/variable" as *;
+
+    .tldr {
+        display: grid;
+        grid-template-columns: 5rem minmax(0, 1fr);
+        margin: 1.5rem 0 0;
+        border-block: 1px solid var(--ks-border-primary);
+
+        @include media-breakpoint-down(lg) {
+            margin-bottom: 1rem;
+        }
+
+        @include media-breakpoint-down(md) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .tldr-title {
+        margin: 0;
+        padding-top: 0.875rem;
+        font-size: $font-size-sm;
+        font-weight: 500;
+        line-height: 1.6rem;
+        color: var(--ks-content-tertiary);
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        padding-block: 0.875rem;
+        font-size: $font-size-base;
+        line-height: 1.6rem;
+        text-wrap: pretty;
+        color: var(--ks-content-primary);
+
+        & + li {
+            border-top: 1px solid var(--ks-border-primary);
+        }
+    }
+
+    a {
+        font-weight: 600;
+        color: var(--ks-content-primary);
+        text-decoration: underline;
+        text-decoration-color: var(--ks-border-secondary);
+        text-underline-offset: 0.25em;
+        transition: text-decoration-color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration-color: var(--ks-content-link);
+        }
+    }
+</style>

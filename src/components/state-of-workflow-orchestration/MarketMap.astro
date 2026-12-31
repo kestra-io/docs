@@ -1,0 +1,215 @@
+---
+import {
+    BOTTOM_BANDS,
+    CORE,
+    CORE_TITLE,
+    CRITERIA,
+    ENGINES,
+    ENGINES_LABEL,
+    MAP_CAPTION,
+    MAP_TITLE,
+    TOP_BANDS,
+    WORKLOAD_BAND,
+} from "~/components/state-of-workflow-orchestration/marketData"
+
+interface Props {
+    caption?: boolean
+    vendors?: boolean
+}
+
+const { caption = true, vendors = true } = Astro.props
+---
+
+<figure
+    class:list={["market-map", { compact: !vendors }]}
+    aria-label={MAP_TITLE}
+>
+    <figcaption class="title">{MAP_TITLE}</figcaption>
+    <div class="canvas">
+        <div class="pair">
+            {TOP_BANDS.map((band) => (
+                <section class="band">
+                    <h3>{band.title}</h3>
+                    <p>{band.note}</p>
+                    {vendors && (
+                        <ul>
+                            {band.names.map((name) => (
+                                <li>{name}</li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            ))}
+        </div>
+        <section class="core">
+            <h3>{CORE_TITLE}</h3>
+            {vendors ? (
+                <>
+                    <p>{CRITERIA.join(" · ")}</p>
+                    <ul>
+                        {CORE.map(({ name, openSource }) => (
+                            <li class:list={{ oss: openSource }}>
+                                {name}
+                                {openSource && (
+                                    <span class="visually-hidden">
+                                        {" "}
+                                        (open source core)
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            ) : (
+                <ul class="criteria">
+                    {CRITERIA.map((criterion) => (
+                        <li>{criterion}</li>
+                    ))}
+                </ul>
+            )}
+            <p class="engines">
+                <b>{ENGINES_LABEL}</b> {ENGINES}
+            </p>
+        </section>
+        <div class="pair">
+            {BOTTOM_BANDS.map((band) => (
+                <section class="band">
+                    <h3>{band.title}</h3>
+                    <p>{band.note}</p>
+                    {vendors && (
+                        <ul>
+                            {band.names.map((name) => (
+                                <li>{name}</li>
+                            ))}
+                        </ul>
+                    )}
+                </section>
+            ))}
+        </div>
+        <section class="band">
+            <h3>{WORKLOAD_BAND.title}</h3>
+            <p>{WORKLOAD_BAND.note}</p>
+            {vendors && (
+                <ul>
+                    {WORKLOAD_BAND.names.map((name) => (
+                        <li>{name}</li>
+                    ))}
+                </ul>
+            )}
+        </section>
+        {vendors && (
+            <p class="legend">
+                <span aria-hidden="true" />
+                Open source core under Apache 2.0 or MIT
+            </p>
+        )}
+    </div>
+    {caption && vendors && <figcaption>{MAP_CAPTION}</figcaption>}
+</figure>
+
+<style lang="scss">
+    @use "/src/components/state-of-workflow-orchestration/style/diagram" as *;
+
+    .market-map {
+        @include figure;
+        margin-top: 1.5rem;
+
+        > figcaption:not(.title) {
+            margin: 0.75rem 0 0;
+            font-size: $font-size-sm;
+            font-weight: 400;
+            color: var(--ks-content-secondary);
+        }
+    }
+
+    .canvas {
+        @include canvas;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .pair {
+        @include pair;
+    }
+
+    .band,
+    .core {
+        @include card;
+
+        h3 {
+            @include card-title;
+        }
+
+        p {
+            @include card-note;
+        }
+
+        ul {
+            @include chips;
+        }
+
+        li {
+            @include chip;
+        }
+    }
+
+    .legend {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0;
+        font-size: $font-size-xs;
+        line-height: 1.4;
+        color: var(--ks-content-secondary);
+
+        span {
+            flex: none;
+            width: 2rem;
+            height: 1.125rem;
+            border: 1px dashed var(--ks-border-active);
+            border-radius: 999px;
+            background: var(--ks-background-body);
+        }
+    }
+
+    .compact .band p {
+        margin: 0;
+    }
+
+    .core {
+        @include highlight;
+        padding: 1.5rem;
+        border-style: solid;
+
+        h3 {
+            margin-bottom: 0.75rem;
+            font-size: $font-size-lg;
+        }
+
+        li.oss {
+            border-style: dashed;
+            border-color: var(--ks-border-active);
+        }
+
+        .criteria {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+
+            @include media-breakpoint-down(md) {
+                grid-template-columns: 1fr;
+            }
+
+            li {
+                justify-content: center;
+                padding: 0.625rem 0.75rem;
+                white-space: normal;
+                border-radius: 0.625rem;
+            }
+        }
+
+        .engines {
+            margin: 1rem 0 0;
+        }
+    }
+</style>

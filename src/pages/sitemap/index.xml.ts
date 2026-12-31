@@ -30,6 +30,9 @@ export const GET: APIRoute = async () => {
         <loc>https://kestra.io/sitemap/vs.xml</loc>
     </sitemap>
     <sitemap>
+        <loc>https://kestra.io/sitemap/state-of-workflow-orchestration.xml</loc>
+    </sitemap>
+    <sitemap>
         <loc>https://kestra.io/sitemap/videos.xml</loc>
     </sitemap>
     <sitemap>

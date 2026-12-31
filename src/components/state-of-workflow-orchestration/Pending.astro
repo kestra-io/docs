@@ -1,0 +1,23 @@
+<p class="sowo-pending" data-pending>
+    <strong>Placeholder</strong> <slot />
+</p>
+
+<style lang="scss">
+    .sowo-pending {
+        display: block;
+        margin: 1.5rem 0;
+        padding: 0.5rem 0.75rem;
+        font-size: $font-size-sm;
+        color: var(--ks-content-alert-warning);
+        background: var(--ks-background-alert-warning);
+        border: 1px dashed var(--ks-border-alert-warning);
+        border-radius: 0.375rem;
+
+        strong {
+            margin-right: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-size: $font-size-xs;
+        }
+    }
+</style>

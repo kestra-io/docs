@@ -104,6 +104,21 @@ export const collections = {
             icon: z.string().optional(),
         }),
     }),
+    stateOfOrchestration: defineCollection({
+        loader: glob({
+            pattern: "./**/*.mdx",
+            base: "./src/contents/state-of-workflow-orchestration",
+            generateId,
+        }),
+        schema: z.object({
+            title: z.string(),
+            h1: z.string(),
+            description: z.string(),
+            summary: z.string(),
+            tldr: z.array(z.string()).optional(),
+            chapter: z.number().optional(),
+        }),
+    }),
     vs: defineCollection({
         loader: glob({
             pattern: "./*.{yaml,yml}",
