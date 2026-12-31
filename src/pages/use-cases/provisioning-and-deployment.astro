@@ -146,6 +146,7 @@ const CAPABILITIES = [
             facts={[SOURCE, ...TARGETS].map((tool) => tool.label)}
             primary={{ text: "Get Started", href: "/get-started" }}
             secondary={{ text: "Book a Demo", href: "/demo" }}
+            visualFirst
         >
             <ToolchainVisual slot="visual" source={SOURCE} targets={TARGETS} />
         </IndustryHero>

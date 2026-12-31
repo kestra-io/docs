@@ -16,6 +16,7 @@ interface Props {
     facts?: string[]
     primary: Cta
     secondary?: Cta
+    visualFirst?: boolean
 }
 
 const {
@@ -26,6 +27,7 @@ const {
     facts = [],
     primary,
     secondary,
+    visualFirst = false,
 } = Astro.props
 ---
 
@@ -41,7 +43,7 @@ const {
     </div>
     <PixelEdges left="tall" right="wide" />
     <Rails dark top="none" bottom="none" lines={false}>
-        <div class="grid">
+        <div class:list={["grid", { "visual-first": visualFirst }]}>
             <div class="copy">
                 <h1 {id}>
                     <span class="product">
@@ -115,6 +117,18 @@ const {
         @include media-breakpoint-down(lg) {
             grid-template-columns: 1fr;
             gap: 3rem;
+        }
+
+        &.visual-first {
+            @include media-breakpoint-down(md) {
+                gap: 2rem;
+
+                .stage {
+                    order: -1;
+                    width: 85%;
+                    margin-inline: auto;
+                }
+            }
         }
     }
 
