@@ -230,46 +230,49 @@ const schema = {
     }
 
     .findings {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 0 2.5rem;
         margin: 0;
         padding: 0;
         list-style: none;
 
         li {
-            grid-column: span 2;
-            padding: 1rem 0 1.75rem;
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            gap: 0.625rem 3rem;
+            padding-block: 1.5rem;
             border-top: 1px solid var(--ks-border-primary);
-        }
 
-        li:nth-child(-n + 2),
-        li:nth-child(n + 6) {
-            grid-column: span 3;
-        }
-
-        @include media-breakpoint-down(lg) {
-            li:nth-child(n) {
-                grid-column: 1 / -1;
+            @include media-breakpoint-down(lg) {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
+        li:last-child {
+            padding-bottom: 0;
+        }
+
         h3 {
-            margin: 0 0 0.5rem;
+            grid-row: span 2;
+            margin: 0;
             font-size: 1.25rem;
             line-height: 1.3;
             text-box: none;
             text-wrap: balance;
+
+            @include media-breakpoint-down(lg) {
+                grid-row: auto;
+            }
         }
 
         p {
-            margin: 0 0 0.5rem;
+            margin: 0;
             font-size: $font-size-base;
             line-height: 1.55;
+            text-wrap: pretty;
             color: var(--ks-content-secondary);
         }
 
         :global(.arrow-link) {
+            justify-self: start;
             font-size: $font-size-sm;
         }
     }
