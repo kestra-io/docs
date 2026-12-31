@@ -130,7 +130,7 @@ Notes
 - `REVIEW`: approve, deny, or cancel an `Approval` task. When the `Approval` defines assignees, the user must also be one of them.
 - `CHANGE_LABELS`: update labels on a terminated execution.
 - `ACCESS_LOGS`: read or stream execution logs.
-- `ACCESS_OUTPUTS`: read task run outputs.
+- `ACCESS_OUTPUTS`: read execution and task run outputs.
 - `ACCESS_FILES`: download or preview execution output files.
 - `FOLLOW`: stream live execution status events via SSE.
 - `EXPORT`: export execution data as CSV.
@@ -241,7 +241,7 @@ UPDATE
 
 Notes
 - Webhook execution endpoints are authorized by webhook key only; RBAC is not checked.
-- Execution creation (`POST /executions/{namespace}/{id}`) checks `FLOW: EXECUTE`, not an `EXECUTION` action.
+- Execution creation (`POST /executions/{namespace}/{id}`) checks `FLOW: EXECUTE`, not an `EXECUTION` action. The exception, from 2.2, is `wait=true`, which also checks `EXECUTION: ACCESS_OUTPUTS`.
 - The **Approvals** page lists approval cases, so it also requires `CASE: LIST`, and opening an approval requires `CASE: VIEW` on its namespace.
 - The `ApprovalReview` block of [Apps](../../../04.scalability/apps/index.md) checks `REVIEW` and the `Approval` task's assignees, like the review endpoints.
 :::
