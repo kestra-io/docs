@@ -20,7 +20,7 @@
                     class="tab"
                     :class="{ active: modelValue === slug }"
                     @click="select($event, slug)"
-                    :href="`${rootHref}/${slug}`"
+                    :href="hrefs?.get(slug) ?? `${rootHref}/${slug}`"
                     :role="navigate ? undefined : 'presentation'"
                 >
                     {{ category }}
@@ -38,12 +38,13 @@
             modelValue: string
             categories: Map<string, string>
             rootHref: string
+            hrefs?: Map<string, string>
             // Follow the tab's href instead of filtering in place. Needed when the
             // target page ships its own copy (h1, subtitle, title, canonical):
             // a client-side swap would leave those pointing at the current tab.
             navigate?: boolean
         }>(),
-        { navigate: false },
+        { hrefs: undefined, navigate: false },
     )
 
     const emit = defineEmits<{
