@@ -14,17 +14,17 @@ tasks:
   - io.kestra.plugin.core.trigger.Webhook
   - io.kestra.plugin.core.http.Request
 kpi1: |
-  Failure policy in YAML
-  for every integration
-  retries, timeouts and concurrency limits
+  90%
+  lower integration cost
+  and 40% lower BI and ETL cost
 kpi2: |
-  One platform
-  replaced an iPaaS and AWS Lambdas
-  90% lower integration cost, 40% lower BI cost
-kpi3: |
   0 incidents
   on Black Friday 2025
   about 70,000 executions a day
+kpi3: |
+  ~600 workflows
+  with failure policy in YAML
+  retries, timeouts and concurrency limits
 quote: With Kestra, orchestration stopped being a fragile point in the architecture and became a stable foundation for the business.
 quotePerson: Rafael Bartalotti
 quotePersonTitle: Engineering and Architecture Manager

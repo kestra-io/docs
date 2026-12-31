@@ -23,9 +23,9 @@ kpi2: |
   run by the product teams
   the platform team no longer does them
 kpi3: |
-  3 access zones
-  test, production, regulated production
-  each one isolated
+  100%
+  of automation runs auditable
+  across 3 isolated access zones
 quote: We do our entire cloud patching now with Kestra, and it has been a real joy because the error rate went down a lot.
 quotePerson: Platform Engineer
 quotePersonTitle: Cloud platform team

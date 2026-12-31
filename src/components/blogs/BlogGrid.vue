@@ -30,7 +30,8 @@
                         </small>
                         <h2 class="featured-title">{{ featured.title }}</h2>
                         <span class="more">
-                            Read article <span class="arrow">→</span>
+                            <span>Read article</span>
+                            <ArrowRight />
                         </span>
                     </div>
                 </a>
@@ -65,6 +66,7 @@
 
 <script setup lang="ts">
     import { ref, computed, watch } from 'vue'
+    import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
     import Tabs from '~/components/common/Tabs.vue'
     import BlogCard from './BlogCard.vue'
     import { allBlogCategories, ALL_NEWS, categoryMap } from "~/components/blogs/categories"
@@ -126,6 +128,8 @@
 </script>
 
 <style lang="scss" scoped>
+    @use "/src/components/about/style/section" as *;
+
     .tabs-band {
         padding: 1rem var(--cell);
         border-bottom: 1px solid var(--ks-border-primary);
@@ -163,8 +167,8 @@
                 transform: scale(1.05);
             }
 
-            .arrow {
-                transform: translateX(0.25em);
+            .more {
+                @include arrow-link-active(".material-design-icon");
             }
         }
     }
@@ -208,6 +212,7 @@
         }
 
         .more {
+            @include arrow-link(".material-design-icon");
             margin-top: 1.5rem;
             font-size: $font-size-sm;
         }

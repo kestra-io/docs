@@ -1,5 +1,5 @@
 ---
-import Link from "~/components/common/Link.astro"
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import awsSVG from "~/assets/enterprise/aws.svg?raw"
 import azureSVG from "~/assets/enterprise/azure.svg?raw"
 import googleSVG from "~/assets/enterprise/google.svg?raw"
@@ -118,9 +118,9 @@ const ROWS = [
                         {
                             CLOUDS.map((cloud) => (
                                 <td>
-                                    <Link href={cloud.href} class="more">
+                                    <ArrowLink href={cloud.href}>
                                         {cloud.cta}
-                                    </Link>
+                                    </ArrowLink>
                                 </td>
                             ))
                         }
@@ -157,9 +157,7 @@ const ROWS = [
                                 <dd>{cloud.secrets}</dd>
                             </div>
                         </dl>
-                        <Link href={cloud.href} class="more">
-                            {cloud.cta}
-                        </Link>
+                        <ArrowLink href={cloud.href}>{cloud.cta}</ArrowLink>
                     </li>
                 ))
             }
@@ -329,10 +327,8 @@ const ROWS = [
             padding-bottom: 1.25rem;
         }
 
-        :global(.more) {
+        :global(.arrow-link) {
             font-size: $font-size-sm;
-            font-weight: 600;
-            color: var(--ks-content-link);
         }
 
         .logo {

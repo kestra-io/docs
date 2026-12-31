@@ -17,9 +17,9 @@ tasks:
   - io.kestra.plugin.aws.s3.Trigger
   - io.kestra.plugin.core.trigger.Schedule
 kpi1: |
-  One orchestrator
-  for the whole data stack
-  S3, Athena, ClickHouse, PostgreSQL and dbt
+  30%
+  better data quality
+  one orchestrator for S3, Athena, ClickHouse, PostgreSQL and dbt
 kpi2: |
   40%
   less processing time

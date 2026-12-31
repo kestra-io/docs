@@ -16,9 +16,9 @@ tasks:
   - io.kestra.plugin.scripts.python.Commands
   - io.kestra.plugin.core.http.Request
 kpi1: |
-  One pipeline
+  6+ data tools
+  in one pipeline
   from ingestion to reverse ETL
-  each step starts when the last one finishes
 kpi2: |
   0 rewrites
   existing scripts and tools stay in place

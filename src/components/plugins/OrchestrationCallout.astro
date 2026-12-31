@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import type { PluginOrchestrationLink } from "~/utils/orchestrationLink"
 
 interface Props {
@@ -15,7 +16,10 @@ const { links } = Astro.props
                 {links.map((link) => (
                     <li>
                         <a href={`/orchestration/${link.slug}`}>
-                            Orchestrate {link.toolName} with Kestra →
+                            <span>
+                                Orchestrate {link.toolName} with Kestra
+                            </span>
+                            <Icon name="mdi:arrow-right" />
                         </a>
                     </li>
                 ))}
@@ -25,6 +29,8 @@ const { links } = Astro.props
 }
 
 <style lang="scss">
+    @use "/src/components/about/style/section" as *;
+
     .orchestration-callout {
         margin: 1rem 0 1.5rem;
         padding: 0.5rem 1rem;
@@ -43,14 +49,8 @@ const { links } = Astro.props
         }
 
         a {
+            @include arrow-link(":global(svg)");
             font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--ks-content-link);
-            text-decoration: none;
-
-            &:hover {
-                text-decoration: underline;
-            }
         }
     }
 </style>

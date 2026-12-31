@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components"
 import { fetchTotalPluginsCount } from "~/utils/plugins/pluginCount"
 
 const totalPlugins = await fetchTotalPluginsCount()
@@ -41,7 +42,8 @@ const NUMBERS = [
                         <h2>{n.label}</h2>
                         <p>{n.text}</p>
                         <a href={n.href}>
-                            {n.cta} <span class="arrow">→</span>
+                            <span>{n.cta}</span>
+                            <Icon name="mdi:arrow-right" />
                         </a>
                     </div>
                     <p class="figure">
@@ -173,7 +175,7 @@ const NUMBERS = [
     }
 
     a {
-        @include text-link;
+        @include arrow-link(":global(svg)");
     }
 
     .figure {

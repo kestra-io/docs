@@ -102,7 +102,8 @@ const {
             </ul>
             {more && !Array.isArray(more) && (
                 <a href={more.href} class="more">
-                    {more.label} <Icon name="mdi:arrow-right" />
+                    <span>{more.label}</span>
+                    <Icon name="mdi:arrow-right" />
                 </a>
             )}
             {Array.isArray(more) && (
@@ -110,7 +111,8 @@ const {
                     {moreLead}
                     {more.map((link) => (
                         <a href={link.href}>
-                            {link.label} <Icon name="mdi:arrow-right" />
+                            <span>{link.label}</span>
+                            <Icon name="mdi:arrow-right" />
                         </a>
                     ))}
                 </p>
@@ -156,12 +158,8 @@ const {
     }
 
     .more {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
+        @include arrow-link(":global(svg)");
         margin: 2rem var(--inset) 0;
-        font-weight: 600;
-        color: var(--ks-content-link);
     }
 
     .more-links {
@@ -173,11 +171,7 @@ const {
         color: var(--ks-content-secondary);
 
         a {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-            font-weight: 600;
-            color: var(--ks-content-link);
+            @include arrow-link(":global(svg)");
         }
     }
 

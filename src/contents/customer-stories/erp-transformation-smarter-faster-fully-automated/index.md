@@ -18,17 +18,17 @@ tasks:
   - io.kestra.plugin.fs.ssh.Command
   - io.kestra.plugin.scripts.python.Script
 kpi1: |
+  7 million
+  executions a month
+  up from 2.5 million
+kpi2: |
   Auto-generated
   integration flows
   built from the database schema
-kpi2: |
-  A flag on each row
-  works as the queue
-  a row is never marked done before it is written
 kpi3: |
-  4 environments
-  on one platform
-  each ERP environment has its own tenant
+  2,000+ workflows
+  built by 25+ engineers
+  across 4 ERP environments
 quote: If we don't have Kestra running properly, our online shops aren't integrating with our ERP system at all.
 quotePerson: John Kim
 quotePersonTitle: IT Lead, Fila
