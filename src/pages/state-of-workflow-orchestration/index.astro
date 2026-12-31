@@ -1,6 +1,7 @@
 ---
 import ArrowRight from "vue-material-design-icons/ArrowRight.vue"
 import CheckDecagramOutline from "vue-material-design-icons/CheckDecagramOutline.vue"
+import ArrowLink from "~/components/core/ArrowLink.astro"
 import ReportLayout from "~/components/state-of-workflow-orchestration/ReportLayout.astro"
 import ReportAuthor from "~/components/state-of-workflow-orchestration/ReportAuthor.astro"
 import ReportQuote from "~/components/state-of-workflow-orchestration/ReportQuote.astro"
@@ -86,7 +87,7 @@ const schema = {
                 <li>
                     <h3>{title}</h3>
                     <p>{text}</p>
-                    <a href={href}>{source}</a>
+                    <ArrowLink href={href}>{source}</ArrowLink>
                 </li>
             ))}
         </ol>
@@ -268,10 +269,8 @@ const schema = {
             color: var(--ks-content-secondary);
         }
 
-        a {
+        :global(.arrow-link) {
             font-size: $font-size-sm;
-            font-weight: 600;
-            text-decoration: none;
         }
     }
 
