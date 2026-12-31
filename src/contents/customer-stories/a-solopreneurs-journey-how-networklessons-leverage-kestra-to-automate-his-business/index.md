@@ -1,6 +1,7 @@
 ---
 title: NetworkLessons Runs a One-Person Business on Automated Flows, With Kestra Replacing Its AWS Lambda Functions
 rank: 3
+lastUpdated: 2026-12-30
 description: NetworkLessons is a one-person business teaching Cisco networking since 2010. Its founder moved payments, support triage and content preparation from AWS Lambda functions into Kestra flows, with ChatGPT reading every support ticket.
 metaTitle: "NetworkLessons & Kestra: A One-Person Business Run on Flows"
 metaDescription: NetworkLessons is a one-person business teaching Cisco networking since 2010. Its founder moved payments, support triage and content preparation from AWS Lambda functions into Kestra flows, with ChatGPT reading every support ticket.

@@ -1,6 +1,7 @@
 ---
 title: Displayce Moves Its Ad Data Pipelines Off Command-Line Scripts, With Kestra Orchestrating dbt, ClickHouse and S3
 rank: 3
+lastUpdated: 2026-12-30
 description: Displayce's data team moved its pipelines off command-line scripts and two legacy schedulers. Open-source Kestra now orchestrates S3, Athena, ClickHouse, PostgreSQL and dbt in about 250 flows.
 metaTitle: "Displayce & Kestra: Ad Data Pipelines Across dbt, ClickHouse and S3"
 metaDescription: Displayce's data team moved its pipelines off command-line scripts and two legacy schedulers. Open-source Kestra now orchestrates S3, Athena, ClickHouse, PostgreSQL and dbt in about 250 flows.

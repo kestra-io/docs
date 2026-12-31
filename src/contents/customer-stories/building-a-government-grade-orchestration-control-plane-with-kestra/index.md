@@ -1,6 +1,7 @@
 ---
 title: Dataport's Security Team Builds Its Own Replacement for Palo Alto XSOAR, With Kestra Behind Every Analyst Action
 rank: 1
+lastUpdated: 2026-12-30
 description: Dataport's security operations center replaced Palo Alto XSOAR with a platform it built itself, where every analyst action runs as a Kestra flow on its own self-hosted Kestra. The cloud platform team builds private-cloud provisioning on the same orchestrator.
 metaTitle: "Dataport Replaces Palo Alto XSOAR With Self-Hosted Kestra"
 metaDescription: Dataport's security operations center replaced Palo Alto XSOAR with its own platform, where every analyst action runs as a Kestra flow on self-hosted Kestra Enterprise. The cloud platform team builds private-cloud provisioning on the same orchestrator.

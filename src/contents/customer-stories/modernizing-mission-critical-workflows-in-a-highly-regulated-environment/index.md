@@ -1,6 +1,7 @@
 ---
 title: Apotek Hjärtat Rebuilds Supplier Ordering for 400 Pharmacies, With Kestra Running Each Order as a Flow
 rank: 1
+lastUpdated: 2026-12-30
 description: Apotek Hjärtat is moving its supplier ordering off a 30-year-old integration platform without stopping it. Each order runs as its own Kestra flow, on-premises, and support staff rerun a single order themselves.
 metaTitle: "Apotek Hjärtat & Kestra: Supplier Ordering Rebuilt, One Flow per Order"
 metaDescription: Apotek Hjärtat is moving its supplier ordering off a 30-year-old integration platform without stopping it. Each order runs as its own Kestra flow, on-premises.

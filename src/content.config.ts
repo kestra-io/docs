@@ -149,6 +149,11 @@ export const collections = {
                 heroImage: image(),
                 featured: z.boolean().optional().default(false),
                 featuredImage: image(),
+                date: z.coerce.date().optional(),
+                lastUpdated: z.coerce.date().optional(),
+                // The customer is not named: the structured data leaves out
+                // the `about` organization.
+                anonymous: z.boolean().optional(),
                 logo: image().optional(),
                 logoDark: image().optional(),
                 logoIcon: image().optional(),

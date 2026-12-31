@@ -1,6 +1,7 @@
 ---
 title: Airpaz Brings 10 Data Sources Into One Set of Pipelines, With Kestra Orchestrating Its Python and ClickHouse Stack
 rank: 3
+lastUpdated: 2026-12-30
 description: Airpaz, a flight and hotel booking platform, automated the data pipelines that feed ClickHouse from its CRM, product databases and Google Ads. Kestra runs the team's own Python and cut manual data processing by 70%.
 metaTitle: "Airpaz & Kestra: 10 Data Sources, One Set of Pipelines"
 metaDescription: Airpaz automated the data pipelines that feed ClickHouse from its CRM, product databases and Google Ads. Kestra runs the team's own Python and cut manual data processing by 70%.

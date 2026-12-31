@@ -1,6 +1,7 @@
 ---
 title: Clever Cloud Archives Billions of Monitoring Data Points Every Month, With Kestra Orchestrating the Offload
 rank: 2
+lastUpdated: 2026-12-30
 description: Clever Cloud, a European platform-as-a-service provider, collects 20TB of monitoring data a week. One monthly Kestra workflow fans out into archive workflows that offload it, and a failure workflow alerts the team on Slack.
 metaTitle: "Clever Cloud & Kestra: Billions of Data Points Archived Every Month"
 metaDescription: Clever Cloud collects 20TB of monitoring data a week. One monthly Kestra workflow fans out into archive workflows that offload it, and a failure workflow alerts the team on Slack.

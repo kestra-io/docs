@@ -1,6 +1,7 @@
 ---
 title: JPMorgan Chase Analysts Build Their Own Threat Intelligence Pipelines, With Kestra Handling Billions of Rows
 rank: 1
+lastUpdated: 2026-12-30
 description: JPMorgan Chase's cybersecurity division put 100+ users on Kestra in under three months, with thousands of API pulls a week and billions of rows processed through Trino, dbt and AWS.
 metaTitle: "JPMorgan Chase & Kestra: Cybersecurity Workflows for 100+ Users and Billions of Rows"
 metaDescription: JPMorgan Chase's cybersecurity division put 100+ users on Kestra in under three months, with thousands of API pulls a week and billions of rows processed through Trino, dbt and AWS.

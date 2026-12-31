@@ -1,6 +1,7 @@
 ---
 title: Reglo Refreshes Its Data With One Slack Command, With Kestra Running Airbyte and dbt in Order
 rank: 3
+lastUpdated: 2026-12-30
 description: Reglo's team had to visit three tools to refresh its data after a change in a Google Sheet. It built a Slack command that starts a Kestra flow, which runs Airbyte and then dbt.
 metaTitle: "Reglo & Kestra: A Data Refresh From One Slack Command"
 metaDescription: Reglo's team had to visit three tools to refresh its data after a change in a Google Sheet. It built a Slack command that starts a Kestra flow, which runs Airbyte and then dbt.

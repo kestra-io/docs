@@ -1,6 +1,7 @@
 ---
 title: Foundation Data Rewrites Its Dealership Data Extraction in Go, With Kestra Running Every Language in One Pipeline
 rank: 1
+lastUpdated: 2026-12-30
 description: Foundation Data runs marketing analytics for about 2,800 car dealerships. Its engineer moved extraction to Go, declared the whole platform in Terraform and gave analysts an app to run the hardest workflows themselves, all on Kestra Cloud.
 metaTitle: "Foundation Data & Kestra: Go Extraction, Terraform and Apps for Analysts"
 metaDescription: Foundation Data replaced SuperMetrics, Prefect and dbt Cloud with Kestra Cloud. Extraction runs in Go, everything is declared in Terraform, and analysts run tag updates across dealership sites from an app.

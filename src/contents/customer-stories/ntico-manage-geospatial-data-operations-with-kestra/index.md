@@ -1,6 +1,7 @@
 ---
 title: Ntico Turns Satellite Images and Public Data Into 250 Housing Datasets, With Kestra Running the Ingestion
 rank: 3
+lastUpdated: 2026-12-30
 description: Ntico built Locxia, a housing data platform with more than 250 datasets drawn from satellite images and public data. Kestra runs the ingestion into Amazon S3 and rotates the platform's user tokens.
 metaTitle: "Ntico & Kestra: 250 Housing Datasets From Satellite and Public Data"
 metaDescription: Ntico built Locxia, a housing data platform with more than 250 datasets drawn from satellite images and public data. Kestra runs the ingestion and rotates user tokens.

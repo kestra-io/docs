@@ -1,6 +1,8 @@
 ---
 title: A Software Provider Lets Product Teams Upgrade Their Own Databases, With Kestra Apps Scoped to Each Customer Namespace
 rank: 2
+lastUpdated: 2026-12-30
+anonymous: true
 description: A software provider for banks and insurers turned cloud patching, database upgrades and cluster migrations into audited self-service. Its platform team deploys one Kestra App per customer namespace from a single Terraform file.
 metaTitle: "Self-Service Cloud Operations in Regulated Zones With Kestra Apps"
 metaDescription: A software provider for banks and insurers turned cloud patching, database upgrades and cluster migrations into audited self-service with Kestra Apps.

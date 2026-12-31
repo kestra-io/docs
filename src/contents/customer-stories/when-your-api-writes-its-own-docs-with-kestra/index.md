@@ -1,6 +1,7 @@
 ---
 title: Gravitee Turns Live API Traffic Into Documentation, With Kestra Running the AI Pipeline Behind One Click
 rank: 2
+lastUpdated: 2026-12-30
 description: Gravitee built SpecGen, which watches API traffic and writes OpenAPI specifications with machine learning and generative AI. Two engineers built it on Kestra.
 metaTitle: "Gravitee & Kestra: API Documentation Generated From Live Traffic"
 metaDescription: Gravitee built SpecGen, which watches API traffic and writes OpenAPI specifications with machine learning and generative AI. Two engineers built it on Kestra.

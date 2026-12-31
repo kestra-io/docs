@@ -1,6 +1,7 @@
 ---
 title: CleverConnect Builds Each HR Connector as a Flow, With Kestra Running 15 Million Executions a Month
 rank: 2
+lastUpdated: 2026-12-30
 description: CleverConnect's integration team wrote its own building blocks as Kestra plugins, so every HR connector is a flow assembled from the same parts. It runs about 5,000 flows and more than 15 million executions a month.
 metaTitle: "CleverConnect & Kestra: Every HR Connector Built as a Flow"
 metaDescription: CleverConnect's integration team wrote its own building blocks as Kestra plugins, so every HR connector is a flow assembled from the same parts. It runs about 5,000 flows and more than 15 million executions a month.

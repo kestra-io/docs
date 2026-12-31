@@ -1,6 +1,7 @@
 ---
 title: Quadis Puts the Whole Company's Processes Under One Orchestrator, With Kestra Apps for Staff Outside IT
 rank: 3
+lastUpdated: 2026-12-30
 description: Quadis, Spain's largest car retailer, moved the company's orchestration onto Kestra. Flows start when files arrive, and staff outside IT run them from a link.
 metaTitle: "Quadis & Kestra: One Orchestrator for the Company, Open to Staff Outside IT"
 metaDescription: Quadis, Spain's largest car retailer, moved the company's orchestration onto Kestra. Flows start when files arrive, and staff outside IT run them from a link.
