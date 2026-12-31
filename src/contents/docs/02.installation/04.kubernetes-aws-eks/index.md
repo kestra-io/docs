@@ -12,6 +12,7 @@ Deploy Kestra to AWS EKS with a PostgreSQL RDS database and an S3 internal stora
 
 - Basic command-line interface (CLI) skills.
 - Familiarity with AWS EKS, RDS, S3, and Kubernetes.
+- [Helm](https://helm.sh/docs/intro/install/) and the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) with AWS credentials configured.
 
 ## Launch an EKS Cluster
 
@@ -35,16 +36,14 @@ Create a private S3 bucket (i.e., with public access blocked). Keep a record of 
 
 
 ## Install Kestra on AWS EKS
-Add the Kestra Helm chart repository and install Kestra:
+Add the Kestra Helm chart repository:
 
 ```shell
 helm repo add kestra https://helm.kestra.io/
-helm install my-kestra kestra/kestra
+helm repo update
 ```
 
-In the deployment configuration, integrate RDS and S3 as the database and storage backends, respectively. Set the database connection under `datasources` and S3 details under `storage` in your Helm values.
-
-Here is how you can configure RDS in the [Helm chart's values](https://github.com/kestra-io/kestra/blob/develop/charts/kestra/values.yaml):
+Save the following [Helm values](https://github.com/kestra-io/kestra/blob/develop/charts/kestra/values.yaml) in `values.yaml` and replace the placeholders. The example assumes your RDS database is named `kestra` and listens on port `5432`.
 
 ```yaml
 configurations:
@@ -54,20 +53,6 @@ configurations:
         type: postgres
       repository:
         type: postgres
-    datasources:
-      postgres:
-        url: jdbc:postgresql://<your-rds-url-endpoint>:5432/kestra
-        driver-class-name: org.postgresql.Driver
-        username: <your_username>
-        password: <your_password>
-```
-
-Add the S3 configuration in the [Helm chart's values](https://github.com/kestra-io/kestra/blob/develop/charts/kestra/values.yaml) like in the following example:
-
-```yaml
-configurations:
-  application:
-    kestra:
       storage:
         type: s3
         s3:
@@ -75,26 +60,30 @@ configurations:
           secret-key: "<your-aws-secret-access-key>"
           region: "<your-aws-region>"
           bucket: "<your-s3-bucket-name>"
+    datasources:
+      postgres:
+        url: jdbc:postgresql://<your-rds-url-endpoint>:5432/kestra
+        driver-class-name: org.postgresql.Driver
+        username: "<your_username>"
+        password: "<your_password>"
 ```
 
-To apply these configurations, use the following command:
+Everything under `configurations.application` ends up in a ConfigMap. For production, put the credentials in a Kubernetes Secret as a Kestra config file and list its `name` and `key` under `configurations.secrets`.
 
-```bash
-helm upgrade my-kestra kestra/kestra -f values.yaml
+Then install Kestra:
+
+```shell
+helm upgrade --install my-kestra kestra/kestra -f values.yaml
 ```
 
 ## Access Kestra UI
-To access the Kestra UI, implement an ingress controller. You can install the AWS Load Balancer (ALB) Controller via Helm:
+Forward the service port, then open `http://localhost:8080`:
 
 ```shell
-helm install aws-load-balancer-controller eks/aws-load-balancer-controller \
--n kube-system \
---set clusterName=my-kestra-cluster \
---set serviceAccount.create=false \
---set serviceAccount.name=aws-load-balancer-controller
+kubectl port-forward service/my-kestra 8080:8080
 ```
 
-Once the ALB is configured and deployed, access the Kestra UI using the ALB endpoint.
+To use an Application Load Balancer (ALB), follow the [AWS Load Balancer Controller installation guide](https://docs.aws.amazon.com/eks/latest/userguide/lbc-helm.html) to set up IAM permissions and install the controller. Then [create an Ingress](https://docs.aws.amazon.com/eks/latest/userguide/alb-ingress.html) for the `my-kestra` service on port `8080` with the annotation `alb.ingress.kubernetes.io/target-type: ip`.
 
 ## Next steps
 
