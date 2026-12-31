@@ -1,6 +1,7 @@
 ---
 import ContentCopy from "vue-material-design-icons/ContentCopy.vue"
 import Download from "vue-material-design-icons/Download.vue"
+import InformationOutline from "vue-material-design-icons/InformationOutline.vue"
 import kestraMark from "./assets/kestra-mark-on-dark.svg?raw"
 import PixelText from "./PixelText.vue"
 import Linkedin from "vue-material-design-icons/Linkedin.vue"
@@ -353,15 +354,33 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
                                             </span>
                                             <span
                                                 class:list={["gain", item.status]}
-                                                tabindex={
-                                                    item.status === "scored"
-                                                        ? undefined
-                                                        : 0
+                                                data-why={
+                                                    item.status !== "scored" ||
+                                                    undefined
                                                 }
                                             >
-                                                <PixelText text={`+${item.xp}`} />
                                                 {item.status !== "scored" && (
-                                                    <span class="tip" role="tooltip">
+                                                    <button
+                                                        type="button"
+                                                        class="why"
+                                                        aria-label={`Why +${item.xp} XP was not counted`}
+                                                        aria-describedby={`why-${month.start + i}`}
+                                                    >
+                                                        <InformationOutline
+                                                            size={16}
+                                                            title=""
+                                                        />
+                                                    </button>
+                                                )}
+                                                <span class="points">
+                                                    <PixelText text={`+${item.xp}`} />
+                                                </span>
+                                                {item.status !== "scored" && (
+                                                    <span
+                                                        class="tip"
+                                                        role="tooltip"
+                                                        id={`why-${month.start + i}`}
+                                                    >
                                                         <b>
                                                             +{item.xp} XP not
                                                             counted
@@ -657,11 +676,40 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
             })
     }
 
+    function closeWhy(except?: Element | null) {
+        document.querySelectorAll("[data-why].open").forEach((gain) => {
+            if (gain !== except) gain.classList.remove("open")
+        })
+    }
+
+    function dismissWhy() {
+        closeWhy()
+        document
+            .querySelectorAll("[data-why]:hover, [data-why]:focus-within")
+            .forEach((gain) => {
+                gain.classList.add("dismissed")
+                const restore = () => gain.classList.remove("dismissed")
+                gain.addEventListener("mouseleave", restore, { once: true })
+                gain.addEventListener("focusout", restore, { once: true })
+            })
+    }
+
     document.addEventListener("click", (event) => {
-        if (!(event.target as Element).closest(".award")) closeBadgeShares()
+        const target = event.target as Element
+        if (!target.closest(".award")) closeBadgeShares()
+        const gain = target.closest("[data-why]")
+        closeWhy(gain)
+        gain?.classList.remove("dismissed")
+        gain?.classList.toggle("open")
+    })
+    document.addEventListener("focusout", (event) => {
+        const gain = (event.target as Element).closest("[data-why]")
+        gain?.classList.remove("open")
     })
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") closeBadgeShares()
+        if (event.key !== "Escape") return
+        closeBadgeShares()
+        dismissWhy()
     })
 
     function wireAll() {
@@ -675,6 +723,16 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 </script>
 
 <style lang="scss">
+    @mixin why-shown {
+        color: var(--ks-content-primary);
+
+        .tip {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+    }
+
     .profile-body {
         --cell: 2rem;
 
@@ -784,7 +842,7 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
 
         li {
             display: grid;
-            grid-template-columns: 1rem minmax(0, 1fr) 8rem 2.5rem;
+            grid-template-columns: 1rem minmax(0, 1fr) 8rem 3.75rem;
             align-items: start;
             gap: 0.75rem;
             position: relative;
@@ -998,28 +1056,57 @@ const readmeBadge = `[![Kestra League](https://img.shields.io/badge/Kestra_Leagu
         &.capped,
         &.no_score {
             position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
             color: var(--ks-content-tertiary);
             cursor: help;
-            outline: none;
 
-            &::after {
-                content: "";
-                position: absolute;
-                inset: 50% -2px auto;
-                height: 2px;
-                background: currentColor;
-            }
+            .points {
+                position: relative;
 
-            &:hover,
-            &:focus-visible {
-                color: var(--ks-content-primary);
-
-                .tip {
-                    opacity: 1;
-                    transform: translateY(0);
-                    visibility: visible;
+                &::after {
+                    content: "";
+                    position: absolute;
+                    inset: 50% -2px auto;
+                    height: 2px;
+                    background: currentColor;
                 }
             }
+
+            &.open,
+            &:not(.dismissed):has(.why:focus-visible) {
+                @include why-shown;
+            }
+
+            @media (hover: hover) {
+                &:not(.dismissed):hover {
+                    @include why-shown;
+                }
+            }
+        }
+    }
+
+    .why {
+        position: relative;
+        display: inline-flex;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: inherit;
+        line-height: 1;
+        cursor: help;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: -0.375rem;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--ks-content-link);
+            outline-offset: 2px;
         }
     }
 
