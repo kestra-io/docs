@@ -10,6 +10,8 @@ description: Notable changes in Kestra 2.2.0, including new features, behavior c
 
 ## Assets
 
+- **Edit object and list metadata (EE)**: the **Custom metadata** card shows objects and lists as a tree and edits them one value or one row at a time. `PATCH /assets/{id}` takes `replaceLists` to replace stored lists, and `updated` to refuse a change when the asset was modified since you read it. [Docs](../../../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#automate-with-the-api)
+
 - **Search for an asset type by name (EE)**: wherever you pick an asset type, search the types of the installed plugins and those your assets already use, or enter one that isn't listed, such as `AWS::EC2::VPC`. [Docs](../../../07.enterprise/02.governance/01.assets/03.manage-assets/index.md#assets-list)
 
 ## Workflow components
