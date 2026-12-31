@@ -4,9 +4,11 @@
             <div class="rails">
                 <div class="tabs-band">
                     <Tabs
-                        v-model="selected"
+                        :model-value="view"
                         :categories="VIEWS"
-                        root-href="/community/league#"
+                        root-href="/community/league"
+                        :hrefs="viewHrefs"
+                        navigate
                     />
                     <form class="band-actions" method="get" action="/community/league">
                         <input
@@ -56,14 +58,7 @@
                             </a>
                         </div>
                         <div class="table-meta">
-                            <span
-                                >{{ formatNumber(data.total) }}
-                                {{
-                                    data.total === 1
-                                        ? "contributor"
-                                        : "contributors"
-                                }}</span
-                            >
+                            <span>{{ countNote }}</span>
                             <span>{{ periodNote }}</span>
                         </div>
                         <div v-if="data.standings.length" class="table-scroll">
@@ -287,7 +282,7 @@
 </template>
 
 <script setup lang="ts">
-    import { computed, ref, watch } from "vue"
+    import { computed } from "vue"
     import Magnify from "vue-material-design-icons/Magnify.vue"
     import Slack from "vue-material-design-icons/Slack.vue"
     import Tabs from "~/components/common/Tabs.vue"
@@ -296,6 +291,7 @@
     import {
         boardHref,
         boardQueryParams,
+        contributorCount,
         defaultDir,
         formatNumber,
         isRolling,
@@ -336,7 +332,15 @@
         ["12m", ROLLING_PERIODS.get("12m")!],
     ])
 
-    const selected = ref(props.view)
+    const viewHrefs = computed(
+        () =>
+            new Map(
+                [...VIEWS.keys()].map((id) => [
+                    id,
+                    boardHref(id, { league: props.query.league }),
+                ]),
+            ),
+    )
 
     const tiers = computed(() => props.data.leagues.slice().reverse())
 
@@ -369,6 +373,12 @@
     const arrow = (key: SortKey) =>
         sort.value !== key ? "↕" : dir.value === "asc" ? "↑" : "↓"
 
+    const countNote = computed(() => {
+        const { total, kpis } = props.data
+        const filtered = props.query.league || props.query.q
+        return contributorCount(total, filtered ? undefined : kpis.contributors)
+    })
+
     const periodNote = computed(() => {
         const { season } = props.data
         const dates = `${shortDate(season.start)} – ${shortDate(season.end)}`
@@ -385,11 +395,6 @@
 
     const position = (row: Standing) =>
         props.query.league ? row.leagueRank : row.rank
-
-    watch(selected, (id) => {
-        if (id === props.view) return
-        window.location.assign(boardHref(id, { league: props.query.league }))
-    })
 </script>
 
 <style lang="scss" scoped>
