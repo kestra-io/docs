@@ -17,5 +17,6 @@ Review the changes below before upgrading from 2.1. If you upgrade from 2.0, als
 
 | Change | Who is affected | What to do |
 |---|---|---|
+| [Stop every service before upgrading](./identity-keys) | Every self-hosted instance, custom dashboards with IDs outside the flow ID pattern (EE), and plugins that parse `IdUtils.fromParts` keys | Back up, stop every Kestra service, then upgrade. A rolling upgrade isn't possible. Recreate dashboards whose ID doesn't match the flow ID pattern. |
 
 <ChildCard />

@@ -48,6 +48,8 @@ Smaller changes to existing behavior that don't need a migration guide.
 - **Trigger `when` with a missing key no longer logs errors**: in Flow and Webhook triggers, a `when` that reads a key the execution or request doesn't have, such as a missing label, counts as false and logs nothing. Before, each one logged an `ERROR` on the flow that owns the trigger. A variable that doesn't exist still logs one. [Docs](../../../05.workflow-components/07.triggers/02.flow-trigger/index.md#filtering-with-when-expressions)
 
 - **Asset type `CONTAINS` filter ignores case (EE)**: on H2, PostgreSQL, and Elasticsearch, `filters[type][CONTAINS]` now ignores case, as it already did on MySQL, and matches `*`, `?`, `%`, and `_` as typed. `DELETE /assets/by-query` uses the same filter, so the same query can now delete more assets.
+- **Satisfied Flow trigger windows are always deleted**: a `dependsOn` window whose conditions are met is deleted even when it holds results of a dependency edited after the window opened. Before, in `ALL` mode it was kept, and the trigger could fire again before the window ended.
+
 
 ## Breaking changes
 
@@ -55,3 +57,4 @@ Each breaking change has a dedicated migration guide. See the [2.2 migration gui
 
 | Change | Guide |
 |---|---|
+| Stored identity keys use `\|` as a separator: stop every service before upgrading, as a rolling upgrade isn't possible. Dashboard IDs must match the flow ID pattern. | [Identity keys](../../../11.migration-guide/v2.2.0/identity-keys/index.md) |

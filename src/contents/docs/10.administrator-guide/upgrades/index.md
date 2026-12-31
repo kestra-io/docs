@@ -17,7 +17,7 @@ Kestra evolves quickly. This page explains how to upgrade your installation.
 To upgrade Kestra, follow these steps:
 1. Perform a database backup (optional but recommended).
 2. Read the [release notes](https://github.com/kestra-io/kestra/releases) to understand the changes in the new version.
-3. Perform a rolling upgrade of Kestra components. For Kubernetes, upgrade the Kestra Helm chart as described in “Rolling upgrades in Kubernetes,” below.
+3. Perform a rolling upgrade of Kestra components. For Kubernetes, upgrade the Kestra Helm chart as described in “Rolling upgrades in Kubernetes,” below. If the [migration guide](../../11.migration-guide/index.mdx) of the target version says to stop every service first, as for [2.2](../../11.migration-guide/v2.2.0/identity-keys/index.md), stop all components, then upgrade them.
 4. Apply any actions noted in the release notes (for example, update configuration files or adjust deprecated features).
 
 ## How to rollback Kestra to a previous version

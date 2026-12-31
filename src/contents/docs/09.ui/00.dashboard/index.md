@@ -343,7 +343,7 @@ The top-level dashboard properties are:
 
 | Property | Description |
 | --- | --- |
-| `id` | Unique identifier of the dashboard. Required. |
+| `id` | Unique identifier of the dashboard. Required. Starts with a letter or a digit, and contains only letters, digits, `.`, `_`, and `-`. |
 | `title` | Dashboard title |
 | `description` | Optional description |
 | `timeWindow.default` | Default time range, as an ISO 8601 duration (e.g., `P7D`) |
