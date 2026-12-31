@@ -48,7 +48,7 @@ The official Kestra documentation can be found under [kestra.io/docs](https://ke
 
 ## Local development of the Kestra Docs
 
-To run the docs locally, you must have Node.js and NPM installed. Then, run the following commands:
+To run the docs locally, you must have Node.js 26+ and npm 10+ installed. Then, run the following commands:
 
 ```bash
 npm install
@@ -67,7 +67,7 @@ Depending on your Node.js and OS version, you may encounter the following error:
 
 To resolve this issue, you will need to switch to the OpenSSL legacy provider by executing the following command: `export NODE_OPTIONS=--openssl-legacy-provider`.
 
-If you are using an Apple Silicon Mac, please ensure that you are using Node.js version 20 or higher.
+If you are using an Apple Silicon Mac, please ensure that you are using Node.js version 26 or higher.
 
 ## License
 Apache 2.0 © [Kestra Technologies](https://kestra.io)
