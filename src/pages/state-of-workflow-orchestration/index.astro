@@ -67,11 +67,11 @@ const schema = {
     <ReportQuote />
 
     <section class="block definition" aria-label="What this report covers">
+        <p class="statement">
+            Workflow orchestration is the software that runs the steps of a
+            workflow in the right order across many systems.
+        </p>
         <p>
-            <strong>
-                Workflow orchestration is the software that runs the steps of a
-                workflow in the right order across many systems.
-            </strong>
             This report covers platforms used across industries, in four
             domains: data pipelines, infrastructure, applications and business
             processes. Tools built for a single industry are{" "}
@@ -189,13 +189,27 @@ const schema = {
     }
 
     .definition {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 1rem 3rem;
         padding-block: 2.5rem;
 
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
         p {
-            max-width: 56rem;
             margin: 0;
-            font-size: 1.25rem;
+            font-size: 1.125rem;
             line-height: 1.6;
+            text-wrap: pretty;
+            color: var(--ks-content-secondary);
+        }
+
+        .statement {
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.4;
             color: var(--ks-content-primary);
         }
     }
