@@ -1,0 +1,299 @@
+---
+import { Icon } from "astro-icon/components"
+import kestraMark from "~/components/home/assets/ai/kestra-logo-mark-on-dark.svg"
+
+interface Tool {
+    label: string
+    icon: string
+    color: string
+}
+
+interface Props {
+    source: Tool
+    targets: Tool[]
+}
+
+const { source, targets } = Astro.props
+
+const W = 600
+const H = 480
+const CORE = { x: 300, y: 256, size: 100 }
+const TILE = 68
+const RING = { rx: 226, ry: 186 }
+
+const round = (n: number) => Math.round(n * 10) / 10
+
+const all = [source, ...targets]
+const nodes = all.map((tool, i) => {
+    const angle = ((i / all.length) * 360 - 90) * (Math.PI / 180)
+    const x = CORE.x + Math.cos(angle) * RING.rx
+    const y = CORE.y + Math.sin(angle) * RING.ry
+    const length = Math.hypot(CORE.x - x, CORE.y - y)
+    const ux = (CORE.x - x) / length
+    const uy = (CORE.y - y) / length
+    const side = Math.max(Math.abs(ux), Math.abs(uy))
+    const gap = TILE / 2 / side + 6
+    const reach = CORE.size / 2 / side + 6
+    const outer = `${round(x + ux * gap)} ${round(y + uy * gap)}`
+    const inner = `${round(CORE.x - ux * reach)} ${round(CORE.y - uy * reach)}`
+    return {
+        ...tool,
+        x,
+        y,
+        order: i,
+        path: i === 0 ? `M${outer}L${inner}` : `M${inner}L${outer}`,
+    }
+})
+
+const pct = (value: number, total: number) => `${(value / total) * 100}%`
+---
+
+<div class="toolchain-visual" aria-hidden="true">
+    <svg class="wires" viewBox={`0 0 ${W} ${H}`}>
+        {nodes.map((node) => (
+            <>
+                <path class="wire" d={node.path} />
+                <circle
+                    class="pulse"
+                    r="3.5"
+                    style={`offset-path: path('${node.path}'); --order: ${node.order}`}
+                />
+            </>
+        ))}
+    </svg>
+
+    {nodes.map((node) => (
+        <span
+            class:list={["tile", { source: node.order === 0 }]}
+            style={`left: ${pct(node.x, W)}; top: ${pct(node.y, H)}; --order: ${node.order}; color: ${node.color}`}
+            title={node.label}
+        >
+            <Icon name={node.icon} />
+        </span>
+    ))}
+
+    <span
+        class="core"
+        style={`left: ${pct(CORE.x, W)}; top: ${pct(CORE.y, H)}`}
+    >
+        <img src={kestraMark.src} alt="" />
+    </span>
+</div>
+
+<style lang="scss">
+    .toolchain-visual {
+        --cycle: 6s;
+        --step: 0.7s;
+        --wire: var(--uc-soft, #b794f6);
+        --tile: calc(68 / 600 * 100cqw);
+        --core: calc(100 / 600 * 100cqw);
+
+        position: relative;
+        width: 100%;
+        max-width: 36rem;
+        margin-inline: auto;
+        aspect-ratio: 600 / 480;
+        container-type: inline-size;
+    }
+
+    .wires {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        fill: none;
+    }
+
+    .wire {
+        stroke: var(--wire);
+        stroke-opacity: 0.55;
+        stroke-width: 1.5;
+        stroke-dasharray: 4 5;
+        animation: wire-flow 1s linear infinite;
+    }
+
+    .pulse {
+        fill: var(--uc-sheen, #e9dcff);
+        offset-rotate: 0deg;
+        opacity: 0;
+        filter: drop-shadow(0 0 4px var(--wire));
+        animation: travel var(--cycle) ease-in infinite;
+        animation-delay: calc(var(--order) * var(--step));
+    }
+
+    .tile {
+        --edge: color-mix(in srgb, var(--wire) 35%, transparent);
+
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: var(--tile);
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        border: 1px solid var(--edge);
+        border-radius: 0.75rem;
+        background: #18181c;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.2),
+            0 10px 30px rgba(0, 0, 0, 0.5);
+        animation: receive var(--cycle) ease infinite;
+        animation-delay: calc(var(--order) * var(--step));
+
+        &.source {
+            animation-name: send;
+        }
+
+        :global(svg) {
+            width: 58%;
+            height: 58%;
+        }
+    }
+
+    @property --toolchain-edge-turn {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    .core {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        width: var(--core);
+        aspect-ratio: 1;
+        translate: -50% -50%;
+        border: 1.5px solid transparent;
+        border-radius: 1rem;
+        background:
+            radial-gradient(
+                    120% 90% at 30% 0%,
+                    rgba(120, 110, 255, 0.22),
+                    transparent 60%
+                )
+                padding-box,
+            linear-gradient(160deg, #15153a, #0b0b16) padding-box,
+            conic-gradient(
+                    from var(--toolchain-edge-turn),
+                    #6d8bff,
+                    #a950ff 20%,
+                    #ffffff 30%,
+                    #f62e76 40%,
+                    #a950ff 60%,
+                    #2a2a5a 75%,
+                    #6d8bff
+                )
+                border-box;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.2),
+            0 0 18px rgba(200, 190, 255, 0.3),
+            0 0 48px rgba(150, 125, 255, 0.4),
+            0 0 110px rgba(95, 77, 255, 0.35),
+            0 22px 50px rgba(0, 0, 0, 0.6);
+        animation:
+            edge-turn 5s linear infinite,
+            core-beat var(--cycle) ease-out infinite;
+
+        img {
+            width: 62%;
+            height: auto;
+        }
+    }
+
+    @keyframes edge-turn {
+        to {
+            --toolchain-edge-turn: 360deg;
+        }
+    }
+
+    @keyframes wire-flow {
+        to {
+            stroke-dashoffset: -9;
+        }
+    }
+
+    @keyframes travel {
+        0% {
+            offset-distance: 0%;
+            opacity: 0;
+        }
+
+        2% {
+            opacity: 1;
+        }
+
+        11% {
+            offset-distance: 100%;
+            opacity: 1;
+        }
+
+        13%,
+        100% {
+            offset-distance: 100%;
+            opacity: 0;
+        }
+    }
+
+    @keyframes send {
+        0%,
+        14%,
+        100% {
+            border-color: var(--edge);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        3% {
+            border-color: var(--wire);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                0 0 22px color-mix(in srgb, var(--wire) 45%, transparent),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+    }
+
+    @keyframes receive {
+        0%,
+        10%,
+        75%,
+        100% {
+            border-color: var(--edge);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        14%,
+        62% {
+            border-color: var(--wire);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                0 0 22px color-mix(in srgb, var(--wire) 45%, transparent),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+    }
+
+    @keyframes core-beat {
+        0%,
+        10%,
+        20%,
+        100% {
+            scale: 1;
+        }
+
+        13% {
+            scale: 1.04;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .toolchain-visual * {
+            animation: none !important;
+        }
+
+        .pulse {
+            display: none;
+        }
+    }
+</style>

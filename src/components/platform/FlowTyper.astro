@@ -3,6 +3,18 @@ import { Icon } from "astro-icon/components"
 import { fetchPluginIcon } from "~/utils/pluginIcon"
 import CodeCard from "./CodeCard.astro"
 
+interface Props {
+    flow?: string
+    file?: string
+    typo?: { line: number; after: string; wrong: string }
+    suggest?: {
+        line: number
+        after: string
+        pick: number
+        options: string[][]
+    }[]
+}
+
 const FLOW = `id: etl_orders
 namespace: company.team
 tasks:
@@ -57,6 +69,13 @@ const SUGGEST = [
     },
 ]
 
+const {
+    flow = FLOW,
+    file = "company.team / etl_orders.yml",
+    typo = TYPO,
+    suggest = SUGGEST,
+} = Astro.props
+
 const iconSrc = (plugin: string) =>
     fetchPluginIcon(`io.kestra.plugin.${plugin}`)
         .then(
@@ -66,22 +85,22 @@ const iconSrc = (plugin: string) =>
         .catch(() => null)
 
 const suggestIcons = await Promise.all(
-    SUGGEST.map((hint) =>
+    suggest.map((hint) =>
         Promise.all(
             hint.options.map(([name, pkg]) => iconSrc(`${pkg}.${name}`)),
         ),
     ),
 )
-const HINTS = SUGGEST.map(({ line, after, pick }) => ({ line, after, pick }))
+const HINTS = suggest.map(({ line, after, pick }) => ({ line, after, pick }))
 ---
 
 <div
     class="typer"
     data-typer
     data-suggest={JSON.stringify(HINTS)}
-    data-typo={JSON.stringify(TYPO)}
+    data-typo={JSON.stringify(typo)}
 >
-    <CodeCard file="company.team / etl_orders.yml" code={FLOW} editor>
+    <CodeCard {file} code={flow} editor>
         <span slot="status" class="status" data-status="valid">
             <span class="valid">
                 <Icon name="mdi:check-circle-outline" />
@@ -96,7 +115,7 @@ const HINTS = SUGGEST.map(({ line, after, pick }) => ({ line, after, pick }))
     <div class="suggest" aria-hidden="true">
         <ul></ul>
     </div>
-    {SUGGEST.map((hint, h) => (
+    {suggest.map((hint, h) => (
         <template data-hint={hint.line}>
             {hint.options.map(([name, pkg], idx) => (
                 <li>
