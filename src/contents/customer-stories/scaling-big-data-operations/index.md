@@ -124,9 +124,9 @@ An orchestration layer that could serve as the <strong class="problem-close-key"
 
 ## Kestra at Acxiom
 
-Acxiom designed a hub-and-spoke architecture on AWS. A central Kestra instance is the hub, and workflows execute in per-client spoke environments. Each spoke is a dedicated EKS cluster with its own worker group and secrets, isolated from every other client.
+Acxiom designed a hub-and-spoke architecture on AWS. A central Kestra instance is the hub, and workflows execute in per-client spoke environments. Each spoke is a dedicated EKS cluster with its own worker group and secrets, [isolated from every other client](/resources/infrastructure/multi-tenancy-orchestration).
 
-Heavy computing runs outside the Kestra workers, on Databricks, AWS Glue and AWS Batch. Kestra creates and sequences the jobs and handles the logic around them: parameters from metadata, dependencies, error handling and retries. Acxiom also maintains its own plugins, including an AWS Glue connector.
+Heavy computing runs outside the Kestra workers, on [Databricks](/orchestration/databricks), AWS Glue and AWS Batch. Kestra creates and sequences the jobs and handles the logic around them: parameters from metadata, dependencies, error handling and retries. Acxiom also maintains its own plugins, including an AWS Glue connector.
 
 The Terraform provider covers the deployment lifecycle. Flow definitions, namespace configuration and variables are declared in code, versioned in Git and deployed to every environment. Adding a client tenant and updating a shared workflow follow the same path, which is a pull request, a review and a Terraform apply.
 

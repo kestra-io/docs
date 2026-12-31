@@ -46,7 +46,7 @@ cta: "What would change if the failure policy of every order flow was written wh
 
 Víssimo Group is the company behind Evino, Brazil's largest online wine retailer, and Grand Cru, a premium wine retailer with physical stores. The two brands came together with two ERPs and several commerce systems, and one engineering team connects them.
 
-Commerce integrations ran on Digibee, an iPaaS. BI pipelines ran on AWS Lambdas. Retries, timeouts and reprocessing were written by hand into each integration, and logs were spread across Datadog, CloudWatch, the ERP, the BI systems and Slack. A dropped order often showed up first as a gap on the business dashboard.
+Commerce integrations ran on [Digibee](/resources/infrastructure/digibee-alternatives), an iPaaS. BI pipelines ran on AWS Lambdas. Retries, timeouts and reprocessing were written by hand into each integration, and logs were spread across Datadog, CloudWatch, the ERP, the BI systems and Slack. A dropped order often showed up first as a gap on the business dashboard.
 
 > "Many nights were spent analyzing stuck order queues or reprocessing large volumes of data due to failures."
 >
@@ -64,9 +64,9 @@ Víssimo runs open-source Kestra on Kubernetes on AWS, with a PostgreSQL backend
 
 ![How Víssimo uses Kestra: webhooks, Kafka events and schedules start flows that carry their own concurrency limit, retries and business key, then call SAP and the BI platform](./architecture.webp)
 
-**An order, from Magento to SAP.** An order created in Magento fires a webhook. The flow queues behind a limit of 50 concurrent executions, which protects SAP from bursts. It pushes the order to SAP over HTTP with a 30-second timeout and retries up to five times with exponential backoff.
+**An order, from Magento to SAP.** An order created in Magento fires a webhook. The flow queues behind a limit of 50 concurrent executions, which protects SAP from bursts. It pushes the order to SAP over HTTP with a 30-second timeout and retries up to five times with [exponential backoff](/resources/infrastructure/exponential-backoff).
 
-**A business key on every execution.** Each execution carries a label such as `order_id`, `inventory_update_id` or `payment_id`. Replaying a failed batch does not create duplicate orders, so reprocessing is a routine operation.
+**A business key on every execution.** Each execution carries a label such as `order_id`, `inventory_update_id` or `payment_id`. Replaying a failed batch [does not create duplicate orders](/resources/infrastructure/idempotency), so reprocessing is a routine operation.
 
 **Workflows reviewed like code.** Every flow is a YAML file in version control. Anyone on the team can read what happens when a step fails, and a change goes through a pull request.
 

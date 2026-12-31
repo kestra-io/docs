@@ -57,7 +57,7 @@ Dataport designs and operates shared digital platforms for federal states and go
 
 The cloud platform team was building a private cloud service portal that exposes infrastructure through APIs. Scripts and CI pipelines could start a provisioning job, but they could not show who triggered it, what ran, or how far it had got.
 
-The security operations center ran Palo Alto XSOAR, which combines a ticketing system and an automation engine. Most new features arrived in the vendor's cloud service first and reached the on-premises version six to nine months later, and the vendor was pushing its customers toward the cloud. Dataport's security data cannot go there, so the team was stuck on an old version.
+The [security operations center](/resources/infrastructure/soc-automation) ran Palo Alto XSOAR, which combines a ticketing system and an automation engine. Most new features arrived in the vendor's cloud service first and reached the on-premises version six to nine months later, and the vendor was pushing its customers toward the cloud. Dataport's security data cannot go there, so the team was stuck on an old version.
 
 It wanted a solution it could customise to its own needs, and decided to build one. The team reviewed dedicated security suites and general workflow engines paired with a front end of its own. Kestra was on its shortlist when it learned the cloud platform team already ran it.
 

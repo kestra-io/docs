@@ -47,7 +47,7 @@ deployment: Self-hosted on AWS
 
 Amdocs builds software for communications and media companies. Its developers and testers work in integration environments: one or more virtual machines, third-party software, Amdocs applications, databases and the interfaces between them. Assembling one by hand took days, and a failed step meant searching through scattered logs.
 
-The Foundation delivery team set out to offer those environments as an internal service.
+The Foundation delivery team set out to offer those environments as [an internal service](/resources/infrastructure/self-service-infrastructure).
 
 > "The users should get environments that are already created, deployed, updated, and all automation tests already verified, so they can concentrate on tests or small changes."
 >

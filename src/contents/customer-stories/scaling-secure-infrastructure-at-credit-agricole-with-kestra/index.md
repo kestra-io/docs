@@ -48,7 +48,7 @@ deployment: Self-hosted · private cloud
 
 CAGIP is the central IT production provider for Crédit Agricole, one of Europe's largest banking groups. Its data team serves the group's entities with managed services, under the bank's standards for security, availability and compliance.
 
-The team's automation was built on Jenkins and Ansible. It had worked for years, but the team now managed more than 50 MongoDB clusters, next to services for MLOps, streaming and analytics. Infrastructure tasks had become slower to coordinate, harder to monitor and harder to secure.
+The team's automation was built on [Jenkins](/orchestration/jenkins) and [Ansible](/orchestration/ansible). It had worked for years, but the team now managed more than 50 MongoDB clusters, next to services for MLOps, streaming and analytics. Infrastructure tasks had become slower to coordinate, harder to monitor and harder to secure.
 
 > "We had to scale horizontally, but our tools weren't designed for that kind of elasticity. They were showing their limits."
 >
@@ -76,7 +76,7 @@ CAGIP runs Kestra self-hosted on its private cloud.
 
 **Secrets from Vault, alerts on failure.** Vault handles secret rotation. When a flow fails, an alerting flow tells the team.
 
-**Billing moved off Kubernetes cron jobs.** One of the first replacements was the cron jobs that calculated billing. Kestra flows now run the Python scripts, HTTP calls and MongoDB queries behind it, and every run is traceable.
+**Billing moved off Kubernetes cron jobs.** One of the first replacements was the [cron jobs](/resources/infrastructure/kubernetes-job-orchestration) that calculated billing. Kestra flows now run the Python scripts, HTTP calls and MongoDB queries behind it, and every run is traceable.
 
 ## What the data team runs on Kestra
 

@@ -63,9 +63,9 @@ Gorgias runs open-source Kestra, self-hosted on Kubernetes.
 
 **Subflows for the generic tasks.** Each generic task is a subflow in plain YAML with declared inputs and outputs, and other flows call it.
 
-**One pipeline from ingestion to reverse ETL.** A flow starts an Airbyte sync, runs the dbt transformations, then schedules the Hightouch sync so business tools get current data. Retry policies on the dbt jobs became important when the team moved to BigQuery capacity pricing. Python extraction scripts run in the same flows.
+**One pipeline from ingestion to reverse ETL.** A flow starts an Airbyte sync, runs the dbt transformations, then schedules the [Hightouch sync](/orchestration/hightouch) so business tools get current data. Retry policies on the dbt jobs became important when the team moved to BigQuery capacity pricing. Python extraction scripts run in the same flows.
 
-**Kestra as the CI/CD engine.** A change in GitHub starts a Kestra flow, and the flow runs Terraform on the team's Kubernetes cluster. The Kestra Terraform provider applies the change to the local Kestra service, so the instance deploys its own configuration.
+**Kestra as the CI/CD engine.** A change in GitHub starts a Kestra flow, and the flow runs Terraform on the team's Kubernetes cluster. The [Kestra Terraform provider](/docs/terraform) applies the change to the local Kestra service, so the instance deploys its own configuration.
 
 > "Kestra has been a keystone to design complex execution flows while enhancing our Infrastructure as Code best practices. It now empowers our ingestion with Airbyte, transformation with dbt, and our HighTouch reverse-ETL jobs seamlessly!"
 

@@ -59,9 +59,9 @@ The company runs Kestra Enterprise, self-hosted on Kubernetes, in three access z
 
 **Inputs filled in from namespace metadata.** Each customer namespace carries metadata, and the app uses it to pre-fill about 80% of its inputs. The person running a database upgrade never picks a customer from a list, so they cannot start it for the wrong one.
 
-**Database upgrades by the product teams.** PostgreSQL upgrades run as an app. Product teams start them for their own environments, and the platform team no longer runs them. Platform admins see who started each app and which execution is running.
+**Database upgrades by the product teams.** PostgreSQL upgrades run as [an app](/docs/enterprise/scalability/apps). Product teams start them for their own environments, and the platform team no longer runs them. Platform admins see who started each app and which execution is running.
 
-**Cloud patching in flows.** The operations the team used to do by hand during patching now run as Kestra flows.
+**Cloud patching in flows.** The operations the team used to do by hand during [patching](/resources/infrastructure/patch-management-automation) now run as Kestra flows.
 
 **Cluster splits.** To keep its Kubernetes clusters maintainable, the team extracts a whole customer setup from one cluster and migrates it to another, with the tooling driven by Kestra.
 
@@ -80,7 +80,7 @@ The company runs Kestra Enterprise, self-hosted on Kubernetes, in three access z
 
 ## Terraform drift detection and one-button patching
 
-The team is moving its Terraform automation onto Kestra, starting with drift detection, so that people who share infrastructure code stop blocking each other. For patching, the goal is one app that patches a whole platform and reports only when something goes wrong. The company is also looking at Kestra for DevOps and internal IT.
+The team is moving its Terraform automation onto Kestra, starting with [drift detection](/resources/infrastructure/terraform-drift-detection), so that people who share infrastructure code stop blocking each other. For patching, the goal is one app that patches a whole platform and reports only when something goes wrong. The company is also looking at Kestra for DevOps and internal IT.
 
 ## Kestra in the platform team's stack
 

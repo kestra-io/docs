@@ -48,7 +48,7 @@ deployment: Self-hosted · Kestra Enterprise
 
 Quadis is the largest car retailer in Spain, with dealerships and official workshops for more than 30 brands. It ranks among the top 50 European dealership groups in the International Car Distribution Programme.
 
-Its processes ran on an in-house tool combined with Pentaho. The stack had no infrastructure monitoring, its graphical interface made pipelines hard to test and debug, and it gave no lineage across teams. When it went down, departments from sales to customer service felt it.
+Its processes ran on an in-house tool combined with [Pentaho](/resources/data/pentaho-alternatives). The stack had no infrastructure monitoring, its graphical interface made pipelines hard to test and debug, and it gave no lineage across teams. When it went down, departments from sales to customer service felt it.
 
 ## Everything as code, and still usable from the interface
 
@@ -64,7 +64,7 @@ Quadis runs Kestra Enterprise, self-hosted on AWS, in three environments: develo
 
 **Flows start when a file arrives.** Triggers watch file shares, SharePoint and OneDrive, FTP and SFTP. A flow picks up the file, loads it to S3 or a database, then moves or deletes the original. Queries run against SQL Server, MySQL, PostgreSQL and Oracle.
 
-**Apps for staff outside IT.** The data team publishes Kestra Apps for colleagues with no IT background. They receive a link, upload or download a file, or download the result of a database query as an Excel file.
+**Apps for staff outside IT.** The data team publishes [Kestra Apps](/docs/enterprise/scalability/apps) for colleagues with no IT background. They receive a link, upload or download a file, or download the result of a database query as an Excel file.
 
 **Deployed from Git.** Flows and their scripts are synced from Git.
 

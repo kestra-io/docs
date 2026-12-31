@@ -53,7 +53,7 @@ The division had more than 100 active users: product owners, analysts and engine
 
 The data came from two directions. Dozens of vendor feeds delivered millions of records a day on malicious domains, leaked credentials and dark web intelligence, some pulled every hour, some every six hours, some daily. Internal datasets held billions of rows of logs on suspicious transactions and user activity.
 
-The division already ran Trino for queries, dbt for transformations and AWS for infrastructure, with S3 for storage. It needed something to run them together, with role-based access for more than 100 users, credentials kept in AWS Secrets Manager, and an audit record of every execution. The bank also required a design that could move to its private cloud or another public cloud, with one hot environment running at all times and warm environments ready for failover.
+The division already ran Trino for queries, dbt for transformations and AWS for infrastructure, with S3 for storage. It needed something to run them together, with [role-based access](/docs/enterprise/auth/rbac) for more than 100 users, credentials kept in AWS Secrets Manager, and an audit record of every execution. The bank also required a design that could move to its private cloud or another public cloud, with one hot environment running at all times and warm environments ready for failover.
 
 > "If one pipeline breaks, the risk is measured in millions. Reliability wasn't optional, it was the entire point."
 >

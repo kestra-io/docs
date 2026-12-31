@@ -58,9 +58,9 @@ Sopht designed and built the platform with [DataFlooder](https://www.dataflooder
 
 **Two layers of flows.** A global layer holds every available source and transformation. A customer layer activates only the ones that match that customer's environment.
 
-**One namespace for each tenant.** Each tenant's flows live in their own Kestra namespace, so one customer's executions never mix with another's. Sopht runs more than 300 tenants this way, and a single customer contract can cover hundreds of them.
+**One namespace for each tenant.** Each tenant's flows live in [their own Kestra namespace](/resources/infrastructure/multi-tenancy-orchestration), so one customer's executions never mix with another's. Sopht runs more than 300 tenants this way, and a single customer contract can cover hundreds of them.
 
-**Terraform deploys everything.** A custom `kestra_flow` module creates a customer's namespace and flows from a few lines of configuration. Every deployment is reproducible.
+**Terraform deploys everything.** A [custom `kestra_flow` module](/docs/terraform) creates a customer's namespace and flows from a few lines of configuration. Every deployment is reproducible.
 
 **One container image, many parameters.** Each step starts a Kubernetes pod from the same image, which holds all of Sopht's scripts, and passes it different parameters.
 
