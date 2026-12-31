@@ -1,9 +1,9 @@
 ---
 title: Leroy Merlin France Lets Every Squad Ship Its Own Data Products, With Kestra as the Shared Platform
 rank: 1
-description: Leroy Merlin France's data platform team offers Kestra as an internal service. Product squads build their own data products on one shared pattern, across more than 6,900 flows and 500 namespaces.
+description: Leroy Merlin France's data platform team offers Kestra as an internal service. Product squads build their own data products on one shared pattern, across more than 7,400 flows and 500 namespaces.
 metaTitle: "Leroy Merlin France & Kestra: A Data Platform Every Squad Can Build On"
-metaDescription: Leroy Merlin France's data platform team offers Kestra as an internal service. Product squads build their own data products on one shared pattern, across more than 6,900 flows and 500 namespaces.
+metaDescription: Leroy Merlin France's data platform team offers Kestra as an internal service. Product squads build their own data products on one shared pattern, across more than 7,400 flows and 500 namespaces.
 heroImage: ./hero.jpeg
 featured: true
 featuredImage: ./hero.jpeg
@@ -17,17 +17,17 @@ tasks:
   - io.kestra.plugin.gcp.gcs.Upload
   - io.kestra.plugin.powerbi.RefreshGroupDataset
 kpi1: |
-  One namespace
-  for each use case
-  more than 500 in production
+  +900%
+  data production
+  in two years, as squads build their own data products
 kpi2: |
-  One custom task
-  for all ingestion
-  archive, validate, track lineage, load, check quality
+  7,400 flows
+  across 500+ namespaces
+  one namespace for each use case
 kpi3: |
-  One merge
-  ships a pipeline
-  where it took days and four teams
+  250+ engineers
+  build their own data products
+  one merge ships a pipeline
 quote: Kestra is the first tool that allowed us to develop without installation, use your browser and start to build a true business use case within a few hours.
 quotePerson: Julien Henrion
 quotePersonTitle: Head of Data, Leroy Merlin France
@@ -73,9 +73,9 @@ Leroy Merlin France has run Kestra since 2020, self-hosted on its own Kubernetes
 
 **Kestra where other systems are involved.** Pipelines that pull files from a partner's SFTP, read an Oracle database or refresh a Power BI dataset before or after a transformation run in Kestra, which handles the whole chain.
 
-## 6,900 flows, built by the squads
+## 7,400 flows, built by the squads
 
-- **More than 6,900 flows run across more than 500 namespaces.**
+- **More than 7,400 flows run across more than 500 namespaces.**
 - **250+ engineers build their own data products** without waiting on a central team.
 - **About 130 different task types are in use**, from BigQuery and Cloud Storage to Oracle, SFTP and Power BI.
 - **A pipeline ships with a merge**, where it used to take days and four teams.

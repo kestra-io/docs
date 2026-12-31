@@ -21,9 +21,9 @@ kpi2: |
   of geospatial data
   ingested into Amazon S3
 kpi3: |
-  One orchestrator
-  for ingestion and custom code
-  Ntico's own Docker images run as flows
+  50%
+  lower processing cost
+  one orchestrator for ingestion and custom code
 quote: Ntico is one of the first fans of Kestra! We use Kestra in our data projects and are not surprised by the community's interest. It's a must-try!
 quotePerson: Stephane Delos
 quotePersonTitle: ""

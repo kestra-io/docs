@@ -16,9 +16,9 @@ tasks:
   - io.kestra.plugin.git.SyncNamespaceFiles
   - io.kestra.plugin.scripts.python.Commands
 kpi1: |
-  One orchestrator
-  for the whole company
-  750 flows across 88 namespaces
+  750 flows
+  in production, across 88 namespaces
+  one orchestrator for the whole company
 kpi2: |
   Apps for staff outside IT
   a flow behind a link

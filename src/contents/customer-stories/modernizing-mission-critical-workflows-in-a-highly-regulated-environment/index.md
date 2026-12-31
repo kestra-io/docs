@@ -16,15 +16,15 @@ tasks:
   - io.kestra.plugin.core.flow.Subflow
   - io.kestra.plugin.git.SyncFlows
 kpi1: |
-  One flow per order
-  inside each supplier batch
-  so a single order can be rerun
+  400 pharmacies
+  supplied through Kestra
+  one flow per order, so a single order can be rerun
 kpi2: |
-  Converted in-house
-  supplier order files
-  Python turns EDIFACT into XML and JSON, and back
+  30+ years
+  old platform replaced
+  supplier order files are now converted in-house
 kpi3: |
-  1 million+
+  1.3 million
   executions a month
   up from 40,000 in February 2026
 quote: We're driving the car and changing all the parts at the same time. The car never stops.

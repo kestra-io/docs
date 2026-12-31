@@ -20,9 +20,9 @@ kpi1: |
   runs as a Kestra flow
   the analyst tool only displays the data
 kpi2: |
-  Palo Alto XSOAR replaced
-  by a platform the team built
-  its own analyst tool on self-hosted Kestra
+  3 weeks
+  to validate compliance
+  Palo Alto XSOAR replaced by the team's own platform
 kpi3: |
   200 flows
   built by the security team

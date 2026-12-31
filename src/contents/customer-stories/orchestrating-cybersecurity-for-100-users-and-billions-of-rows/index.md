@@ -14,17 +14,17 @@ tasks:
   - io.kestra.plugin.aws.cli.AwsCLI
   - io.kestra.plugin.dbt.cli.Build
 kpi1: |
-  Analyst-built
-  threat intelligence pipelines
-  100+ users define workflows without Python
+  Billions
+  of security records
+  ingested, enriched, analyzed, stored and distributed
 kpi2: |
-  Five stages
-  in one workflow
-  ingest, enrich, analyze, store, distribute
+  100+ users
+  build their own pipelines
+  without Python
 kpi3: |
-  Under 3 months
-  to deliver
-  for the whole cybersecurity data lifecycle
+  4,000+
+  API pulls a week
+  delivered in under 3 months
 quote: For the first time, with Kestra, our analysts weren't waiting for engineering to catch up. They could define the workflows themselves. That changed everything.
 quotePerson: Product Owner
 quotePersonTitle: Cybersecurity, JPMorgan Chase

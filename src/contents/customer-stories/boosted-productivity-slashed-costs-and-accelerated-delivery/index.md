@@ -17,17 +17,17 @@ tasks:
   - io.kestra.plugin.core.flow.Subflow
   - io.kestra.plugin.git.Clone
 kpi1: |
-  Go extraction
-  50 to 60 concurrent requests
-  three were possible in Python
+  10x
+  faster to build
+  one data engineer runs 50+ production workflows
 kpi2: |
   >90%
   lower toolchain cost
   three tools replaced by one
 kpi3: |
-  One app
-  for the measurement team
-  one change synced to hundreds of dealership sites
+  99%
+  of runs succeed
+  with extraction rewritten in Go
 quote: Kestra completely transformed our operational workflows. We now deploy new pipelines rapidly, easily manage our integrations, and have vastly improved our productivity and cost efficiency.
 quotePerson: Jack Perry
 quotePersonTitle: Founding Engineer
