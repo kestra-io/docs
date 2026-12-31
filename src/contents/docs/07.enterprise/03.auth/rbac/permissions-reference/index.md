@@ -130,7 +130,7 @@ Notes
 - `REVIEW`: approve, deny, or cancel an `Approval` task. When the `Approval` defines assignees, the user must also be one of them.
 - `CHANGE_LABELS`: update labels on a terminated execution.
 - `ACCESS_LOGS`: read or stream execution logs.
-- `ACCESS_OUTPUTS`: read execution and task run outputs.
+- `ACCESS_OUTPUTS`: read task run outputs.
 - `ACCESS_FILES`: download or preview execution output files.
 - `FOLLOW`: stream live execution status events via SSE.
 - `EXPORT`: export execution data as CSV.
