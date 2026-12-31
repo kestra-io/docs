@@ -161,7 +161,7 @@ When a task writes an asset that already exists, Kestra merges the new declarati
 | `type` | The declared type replaces the stored one. An omitted type keeps the stored one. An `External` placeholder never replaces a real type. |
 | `namespace` | A declared namespace replaces the stored one. An omitted namespace keeps the stored one. |
 | `displayName`, `description` | A declared value replaces the stored one. An omitted value keeps the stored one. |
-| `metadata` | Merged key by key. Declared keys replace stored keys. Keys you don't declare are kept. A flow can't remove a key; to remove one, edit the asset in the UI or through the API. |
+| `metadata` | Merged key by key. A declared plain value, such as a string or a number, replaces the stored one. A declared object is merged into the stored object, key by key, at any depth. A declared list adds the items the stored list doesn't have yet, so a flow can't remove an item from a list. Keys you don't declare are kept. A flow can't remove a key; to remove one, edit the asset in the UI or through the API. |
 | `partOf` | A declared parent replaces the stored one. An omitted `partOf` keeps the stored parent. |
 | `related` | Declared relations are added. Removing an entry from the list doesn't remove the relation; remove it through the API. |
 | `assetActions` | A declared list replaces the stored list. An omitted list keeps the stored one. |
