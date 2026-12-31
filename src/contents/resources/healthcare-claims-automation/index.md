@@ -127,7 +127,7 @@ Kestra workflows are defined in simple, human-readable YAML files. This declarat
 
 ### Unifying Disparate Systems and Data Sources
 
-Healthcare environments are notoriously complex, with a mix of modern and legacy systems. Kestra's plugins connect it to most systems, from databases and APIs to AI services and messaging queues. Whether it's pulling data from an EHR via an API, running a fraud detection model in Python, or pushing a payment instruction to an ERP, Kestra orchestrates the data flow and task execution. The same approach helps modernize legacy integration: [a leading pharmacy retailer](/customers/pharmacy-retailer) replaced a 30+ year legacy critical integration platform with Kestra in a highly regulated environment.
+Healthcare environments are notoriously complex, with a mix of modern and legacy systems. Kestra's plugins connect it to most systems, from databases and APIs to AI services and messaging queues. Whether it's pulling data from an EHR via an API, running a fraud detection model in Python, or pushing a payment instruction to an ERP, Kestra orchestrates the data flow and task execution. The same approach helps modernize legacy integration: [a leading pharmacy retailer](/stories/apotek-hjartat) replaced a 30+ year legacy critical integration platform with Kestra in a highly regulated environment.
 
 ### Human-in-the-Loop for Critical Approvals
 

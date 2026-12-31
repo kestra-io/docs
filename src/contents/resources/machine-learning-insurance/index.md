@@ -177,7 +177,7 @@ A few things are worth noticing:
 - **A score is not a decision:** high-risk claims stop at an [`Approval` task](/docs/workflow-components/approvals) until an investigator reviews them, which keeps a human accountable for any adverse action.
 - **Each run is evidence:** the input file, the number of claims scored, the flagged list, and the reviewer's action are kept with the execution, which is the kind of record model-risk and AI governance reviews ask for.
 
-With Kestra, you can integrate with various tools and platforms, including data warehouses, cloud services like [Azure Machine Learning](/plugins/plugin-azure/azure-machine-learning), and notification systems. This ensures that your entire [ML orchestration](/resources/ai/ml-orchestration) process is reliable, auditable, and scalable. [Gravitee](/customers/gravitee), an API management leader, combined orchestration and AI with Kestra to generate API documentation and optimize ML workflows.
+With Kestra, you can integrate with various tools and platforms, including data warehouses, cloud services like [Azure Machine Learning](/plugins/plugin-azure/azure-machine-learning), and notification systems. This ensures that your entire [ML orchestration](/resources/ai/ml-orchestration) process is reliable, auditable, and scalable. [Gravitee](/stories/gravitee), an API management leader, combined orchestration and AI with Kestra to generate API documentation and optimize ML workflows.
 
 ## The Future of AI in Insurance: Jobs and Innovation
 

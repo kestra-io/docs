@@ -16,6 +16,8 @@ const blogsRules = loadRules("blogs")
 const indexRules = loadRules("index")
 const resourcesRules = loadRules("resources")
 const featuresRules = loadRules("features")
+const customersRules = loadRules("customers")
+const storiesRules = loadRules("stories")
 
 describe("docs redirects", () => {
     // Every case below was a live 404 or a multi-hop chain ending in one.
@@ -221,5 +223,37 @@ describe("features redirects", () => {
         ["/features/declarative-data-orchestration/foo"],
     ])("%s resolves to null", (from) => {
         expect(resolveRedirect(from, featuresRules)).toBeNull()
+    })
+})
+
+describe("customer story redirects", () => {
+    it.each([
+        ["/customers", "/stories"],
+        ["/customers/jpmorgan", "/stories/jpmorgan-chase"],
+        ["/customers/jpmorgan/", "/stories/jpmorgan-chase"],
+        ["/customers/jpmorgan-chase", "/stories/jpmorgan-chase"],
+        ["/customers/amdocs", "/stories/amdocs"],
+    ])("%s resolves to %s", (from, to) => {
+        expect(resolveRedirect(from, customersRules)).toBe(to)
+    })
+
+    it.each([
+        ["/stories/government-soc-team", "/stories/dataport"],
+        [
+            "/stories/governed-self-service-cloud-automation-in-regulated-environments-with-kestra",
+            "/stories/software-provider",
+        ],
+        [
+            "/stories/securing-hybrid-cloud-automation-across-it-and-ot-with-kestra",
+            "/stories/fortune-500-company",
+        ],
+        ["/stories/jpmorgan", "/stories/jpmorgan-chase"],
+    ])("%s resolves to %s", (from, to) => {
+        expect(resolveRedirect(from, storiesRules)).toBe(to)
+    })
+
+    it("leaves the current story pages alone", () => {
+        expect(resolveRedirect("/stories/jpmorgan-chase", storiesRules)).toBeNull()
+        expect(resolveRedirect("/stories/dataport", storiesRules)).toBeNull()
     })
 })
