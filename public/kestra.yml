@@ -4,7 +4,7 @@ info:
   license:
     name: Apache 2.0
     url: https://raw.githubusercontent.com/kestra-io/kestra/master/LICENSE
-  version: 2.1.2
+  version: 2.1.3
 tags:
 - name: Flows
   description: Flows API
@@ -16496,6 +16496,10 @@ components:
           items:
             $ref: '#/components/schemas/Plugin.PluginElementMetadata'
         assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plugin.PluginElementMetadata'
+        assetExporters:
           type: array
           items:
             $ref: '#/components/schemas/Plugin.PluginElementMetadata'

@@ -4,7 +4,7 @@ info:
   description: |-
     All API operations, except for Instance-owner-only endpoints, require a tenant identifier in the HTTP path.<br/>
     Endpoints designated as Instance-owner-only are not tenant-scoped.
-  version: 2.1.2
+  version: 2.1.3
 tags:
 - name: Flows
   description: Flows api
@@ -44979,6 +44979,10 @@ components:
           items:
             $ref: '#/components/schemas/Plugin.PluginElementMetadata'
         assets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plugin.PluginElementMetadata'
+        assetExporters:
           type: array
           items:
             $ref: '#/components/schemas/Plugin.PluginElementMetadata'
