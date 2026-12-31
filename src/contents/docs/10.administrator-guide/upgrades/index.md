@@ -20,6 +20,8 @@ To upgrade Kestra, follow these steps:
 3. Perform a rolling upgrade of Kestra components. For Kubernetes, upgrade the Kestra Helm chart as described in “Rolling upgrades in Kubernetes,” below. If the [migration guide](../../11.migration-guide/index.mdx) of the target version says to stop every service first, as for [2.2](../../11.migration-guide/v2.2.0/identity-keys/index.md), stop all components, then upgrade them.
 4. Apply any actions noted in the release notes (for example, update configuration files or adjust deprecated features).
 
+<!-- TODO(2.2): kestra#24291 and kestra-ee 7c9a13c24b were reverted on 2026-12-31 (kestra#24316, kestra-ee#13989), pending a decision on the upgrade downtime. Remove or rewrite this if the change does not ship in 2.2 (kestra#19015). The 2.2 link in step 3 points to that change. -->
+
 ## How to rollback Kestra to a previous version
 
 Sometimes you might need to roll back Kestra to a previous version. Follow these steps:

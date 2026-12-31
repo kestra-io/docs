@@ -7,6 +7,7 @@ icon: /src/contents/docs/icons/migration-guide.svg
 release: 2.2.0
 ---
 
+<!-- TODO(2.2): kestra#24291 and kestra-ee 7c9a13c24b were reverted on 2026-12-31 (kestra#24316, kestra-ee#13989), pending a decision on the upgrade downtime. Remove or rewrite this if the change does not ship in 2.2 (kestra#19015). -->
 Kestra 2.2 changes the format of the keys that identify stored objects, so every Kestra service must be stopped before you upgrade. A rolling upgrade isn't possible.
 
 ## What changed

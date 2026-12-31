@@ -15,6 +15,8 @@ Review the changes below before upgrading from 2.1. If you upgrade from 2.0, als
 
 ## What changed in 2.2.0
 
+{/* TODO(2.2): kestra#24291 and kestra-ee 7c9a13c24b were reverted on 2026-12-31 (kestra#24316, kestra-ee#13989), pending a decision on the upgrade downtime. Remove or rewrite this if the change does not ship in 2.2 (kestra#19015). */}
+
 | Change | Who is affected | What to do |
 |---|---|---|
 | [Stop every service before upgrading](./identity-keys) | Every self-hosted instance, custom dashboards with IDs outside the flow ID pattern (EE), and plugins that parse `IdUtils.fromParts` keys | Back up, stop every Kestra service, then upgrade. A rolling upgrade isn't possible. Recreate dashboards whose ID doesn't match the flow ID pattern. |

@@ -339,6 +339,8 @@ charts:
 
 The **+ Create new dashboard** button opens the editor. The YAML view accepts dashboard layout and chart definitions directly as code.
 
+<!-- TODO(2.2): kestra#24291 and kestra-ee 7c9a13c24b were reverted on 2026-12-31 (kestra#24316, kestra-ee#13989), pending a decision on the upgrade downtime. Remove or rewrite this if the change does not ship in 2.2 (kestra#19015). The id pattern in the table below comes from this change. -->
+
 The top-level dashboard properties are:
 
 | Property | Description |
