@@ -61,7 +61,7 @@ Kestra is an open-source, event-driven orchestration control plane designed to u
 **Key Differentiators:**
 *   **Declarative YAML:** Workflows are structured, versionable, and auditable configuration files, not complex application code.
 *   **Language-Agnostic:** Kestra can run tasks in any language, including Python, Shell, SQL, R, and Node.js, often without requiring custom SDKs or containerization.
-*   **Unified Platform:** It seamlessly orchestrates data pipelines, AI/ML workflows, infrastructure operations, and business processes on a single platform. For instance, Crédit Agricole uses Kestra to unify and replace fragmented infrastructure scripts and cron jobs with a single, governed orchestration layer.
+*   **Unified Platform:** It seamlessly orchestrates data pipelines, AI/ML workflows, infrastructure operations, and business processes on a single platform. For instance, [Crédit Agricole](/stories/credit-agricole) uses Kestra to unify and replace fragmented infrastructure scripts and cron jobs with a single, governed orchestration layer.
 
 **Best for:** Teams seeking a unified, polyglot, and declarative orchestrator that integrates with their existing stack and spans multiple domains. Kestra is ideal for organizations adopting [GitOps](/resources/infrastructure/gitops) and platform engineering principles for all their workflows.
 

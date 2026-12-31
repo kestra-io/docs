@@ -53,7 +53,7 @@ The pressure on IT operations and site reliability engineering (SRE) teams has n
 
 Every IT environment has a long list of routine, repetitive tasks: restarting services, clearing disk space, managing user access, applying patches, and performing health checks. These tasks consume valuable engineering time and are prone to human error.
 
-Runbook automation eliminates this toil by converting these procedures into reliable, repeatable workflows. This frees up engineers to focus on higher-value work, such as improving system architecture and performance, rather than fighting fires. At CAGIP, the IT production arm of Crédit Agricole, a unified orchestration layer became the foundation for transforming infrastructure operations and scaling workflows across more than 100 clusters.
+Runbook automation eliminates this toil by converting these procedures into reliable, repeatable workflows. This frees up engineers to focus on higher-value work, such as improving system architecture and performance, rather than fighting fires. At CAGIP, the IT production arm of [Crédit Agricole](/stories/credit-agricole), a unified orchestration layer became the foundation for transforming infrastructure operations and scaling workflows across more than 100 clusters.
 
 ### Accelerating Incident Response and Minimizing Downtime
 
@@ -136,7 +136,7 @@ The applications of runbook automation span the entire IT operations lifecycle. 
 
 ### Automating Infrastructure Provisioning and Configuration
 
-Manually provisioning servers, virtual machines, or cloud resources is slow and error-prone. An automated runbook can orchestrate the entire process, from creating a Jira ticket to provisioning infrastructure with Terraform, configuring it with Ansible, and updating the CMDB in ServiceNow. This is a core principle of Infrastructure as Code, and runbook automation provides the workflow layer to connect the tools. Amdocs' Foundation team applies this pattern to deliver integration environments as a service, orchestrating end-to-end environment provisioning, deployment, and automated validation at scale. For teams looking to modernize their stack, exploring [alternatives to Ansible](/resources/infrastructure/alternatives-to-ansible) or other configuration management tools is a common starting point.
+Manually provisioning servers, virtual machines, or cloud resources is slow and error-prone. An automated runbook can orchestrate the entire process, from creating a Jira ticket to provisioning infrastructure with Terraform, configuring it with Ansible, and updating the CMDB in ServiceNow. This is a core principle of Infrastructure as Code, and runbook automation provides the workflow layer to connect the tools. [Amdocs' Foundation team](/stories/amdocs) applies this pattern to deliver integration environments as a service, orchestrating end-to-end environment provisioning, deployment, and automated validation at scale. For teams looking to modernize their stack, exploring [alternatives to Ansible](/resources/infrastructure/alternatives-to-ansible) or other configuration management tools is a common starting point.
 
 ### Enhancing Security Operations with Automated Procedures
 

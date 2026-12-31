@@ -56,7 +56,7 @@ Open-source tools offer a lower-cost path away from Pentaho. Here are some of th
 
 Unlike Pentaho's visual-first approach, Kestra’s code-centric model is built for modern engineering practices. Workflows are version-controlled in Git, easily reviewed, and integrated into CI/CD pipelines. This makes it an ideal choice for teams looking to bring DevOps principles to their data operations.
 
-Kestra excels at unifying workflows across different domains. You can manage data pipelines, infrastructure automation, and AI/ML processes from a single control plane. For example, [Leroy Merlin France](/customers/leroy-merlin-france) transformed its data architecture into a data mesh with Kestra and increased data production by 900%.
+Kestra excels at unifying workflows across different domains. You can manage data pipelines, infrastructure automation, and AI/ML processes from a single control plane. For example, [Quadis](/stories/quadis), Spain's largest car retailer, ran its processes on an in-house tool combined with Pentaho. It now runs 750 flows in production on Kestra.
 
 **Best for:** Data engineers and platform teams seeking a unified, code-driven orchestration layer that is scalable, resilient, and aligns with modern GitOps practices. Kestra is the stronger choice when the job goes beyond ETL to orchestration across systems.
 

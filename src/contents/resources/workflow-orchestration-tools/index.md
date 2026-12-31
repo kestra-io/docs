@@ -121,7 +121,7 @@ Workflows in Kestra are defined as simple YAML files, which aligns perfectly wit
 
 **Best for:** Platform and data engineering teams seeking a single, versatile control plane to [orchestrate their entire stack](/orchestration), from data pipelines to infrastructure automation, without being locked into a single programming language.
 
-Leroy Merlin, a major retailer, transformed its data architecture using Kestra to implement a DataMesh at scale, increasing its data production by 900%.
+[Leroy Merlin](/stories/leroy-merlin-france), a major retailer, transformed its data architecture using Kestra to implement a DataMesh at scale, increasing its data production by 900%.
 
 ## 2. Apache Airflow: The Python-Native Data Standard
 

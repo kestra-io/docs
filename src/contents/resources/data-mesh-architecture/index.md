@@ -151,7 +151,7 @@ In a data mesh, the orchestrator is the part of the self-serve platform that tur
 
 **Per-domain namespaces.** Kestra namespaces are hierarchical (`acme.sales.orders`, `acme.finance.revenue`), and every flow belongs to exactly one. A namespace groups the domain's flows, its namespace files (dbt projects, SQL, scripts), and its KV store entries. In the Enterprise Edition, namespaces also scope secrets, variables, RBAC role bindings, and audit logs, so the sales team deploys and runs flows in `acme.sales` without any access to finance.
 
-**Flows owned by domain teams.** A flow is a YAML file the domain team writes, reviews, and deploys from its own Git repository. The platform team does not approve each change; it defines what every flow must satisfy and lets the platform check it.
+**Flows owned by domain teams.** A flow is a YAML file the domain team writes, reviews, and deploys from its own Git repository. The platform team does not approve each change; it defines what every flow must satisfy and lets the platform check it. At [Leroy Merlin France](/stories/leroy-merlin-france), product squads own their data products and build the pipelines for them, while the platform team defines how a pipeline is built and keeps the service running.
 
 **Shared subflows and templates.** The platform team publishes reusable steps as subflows (record freshness, register in the catalog, notify consumers) that domains call with the `io.kestra.plugin.core.flow.Subflow` task instead of copying the logic. Custom Blueprints, which let the platform team publish templated flow skeletons that teams instantiate from a form, are an Enterprise Edition feature.
 

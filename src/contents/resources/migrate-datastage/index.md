@@ -34,7 +34,7 @@ Continuing to operate legacy ETL platforms like DataStage in a cloud-first world
 
 The total cost of ownership (TCO) for DataStage extends far beyond licensing. It includes the cost of specialized hardware, dedicated administrative staff, and the opportunity cost of slow, manual deployment processes. Unlike cloud-native services that offer pay-as-you-go pricing and elastic scaling, DataStage requires significant upfront investment and ongoing maintenance, regardless of utilization.
 
-Furthermore, DataStage's proprietary nature creates a skills silo. Development is often confined to a graphical interface, limiting integration with modern DevOps practices like Git-based version control and automated CI/CD. This contrasts sharply with modern data engineering, where a diversity of languages and tools is the norm. For companies like **Acxiom**, a global leader in customer intelligence, the ability to modernize its Big Data orchestration and integrate with existing DevOps/GitOps practices was a key driver for moving to a more flexible platform. Exploring a wide array of [data engineering resources](/resources/data) can provide further context on current best practices.
+Furthermore, DataStage's proprietary nature creates a skills silo. Development is often confined to a graphical interface, limiting integration with modern DevOps practices like Git-based version control and automated CI/CD. This contrasts sharply with modern data engineering, where a diversity of languages and tools is the norm. For companies like **[Acxiom](/stories/acxiom)**, a global leader in customer intelligence, the ability to modernize its Big Data orchestration and integrate with existing DevOps/GitOps practices was a key driver for moving to a more flexible platform. Exploring a wide array of [data engineering resources](/resources/data) can provide further context on current best practices.
 
 ## Crafting a strategic DataStage migration roadmap
 
@@ -116,7 +116,7 @@ Your new cloud environment is polyglot by nature. Kestra embraces this reality. 
 3.  Execute a Databricks notebook.
 4.  Call a cloud function to send a notification to Slack.
 
-This language-agnostic approach ensures you can always use the best tool for the job without creating orchestration silos. This capability is critical for organizations like **JPMorgan Chase**, which orchestrates cybersecurity analytics across thousands of API pulls and multiple data platforms, processing billions of rows securely.
+This language-agnostic approach ensures you can always use the best tool for the job without creating orchestration silos. This capability is critical for organizations like **[JPMorgan Chase](/stories/jpmorgan-chase)**, which orchestrates cybersecurity analytics across thousands of API pulls and multiple data platforms, processing billions of rows securely.
 
 ### Event-driven architecture for real-time data flows
 
@@ -124,4 +124,4 @@ Modern data pipelines are not just about nightly batches. They need to react to 
 
 ### Unified observability for complex data ecosystems
 
-With pipelines running across multiple cloud services, gaining a single view of performance and health is a major challenge. Kestra provides a centralized UI for observability, showing logs, outputs, and execution history for every task in your workflow, regardless of where it ran. This unified view is crucial for debugging failures and managing complex data dependencies at scale. It’s this ability to manage a complex data mesh architecture that enabled **Leroy Merlin France** to increase its data production by 900%. By centralizing orchestration, Kestra turns a collection of migrated ETL jobs into a governed, observable, and future-proof data platform.
+With pipelines running across multiple cloud services, gaining a single view of performance and health is a major challenge. Kestra provides a centralized UI for observability, showing logs, outputs, and execution history for every task in your workflow, regardless of where it ran. This unified view is crucial for debugging failures and managing complex data dependencies at scale. It’s this ability to manage a complex data mesh architecture that enabled **[Leroy Merlin France](/stories/leroy-merlin-france)** to increase its data production by 900%. By centralizing orchestration, Kestra turns a collection of migrated ETL jobs into a governed, observable, and future-proof data platform.

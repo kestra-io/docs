@@ -149,7 +149,7 @@ For a deeper dive, you can explore more [Airbyte integration patterns](/blogs/20
 Implementing a robust orchestration layer around Airbyte delivers value across various use cases:
 
 - **Automated Data Warehouse Loading:** Ensure your Snowflake or BigQuery warehouse is always up-to-date by scheduling and monitoring syncs from all your SaaS tools and databases.
-- **Real-time Data Activation:** Trigger Airbyte syncs from events, and chain them with reverse ETL tools to push fresh data from your warehouse back into operational systems like Salesforce or HubSpot.
+- **Real-time Data Activation:** Trigger Airbyte syncs from events, and chain them with reverse ETL tools to push fresh data from your warehouse back into operational systems like Salesforce or HubSpot. [Bouygues Immobilier](/stories/bouygues-immobilier) runs this chain in one flow, from Airbyte to dbt Core, then Hightouch into HubSpot.
 - **Building Comprehensive Data Lakes:** Reliably ingest data from dozens of sources into a data lake on S3 or GCS, with proper error handling and logging for each source.
 - **Compliance and Auditability:** Maintain a complete, auditable history of every data movement, which is critical for regulations like GDPR.
 

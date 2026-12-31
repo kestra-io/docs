@@ -129,7 +129,7 @@ Done well, orchestration separates a stack that scales from one that quietly acc
 - **Reliability at scale.** Retries, idempotency, and state tracking mean pipelines recover from failures without a human in the loop. The goal isn't "never fail" — it's fail safely, retry appropriately, and alert when it matters.
 - **Observability across the stack.** One control plane for logs, metrics, and lineage beats logging into five tools to debug one failure.
 - **Speed of iteration.** Versioned, declarative workflows ship through the same CI/CD as application code. Changing a pipeline becomes a pull request, not a weekend deploy.
-- **Cross-team scale.** Multi-tenancy, namespace isolation, and RBAC let one platform serve many teams without governance chaos — the approach that let Leroy Merlin France's data mesh scale data production by 900%.
+- **Cross-team scale.** Multi-tenancy, namespace isolation, and RBAC let one platform serve many teams without governance chaos — the approach that let [Leroy Merlin France's data mesh](/stories/leroy-merlin-france) scale data production by 900%.
 - **Cost control.** Concurrency limits and dynamic resource allocation stop a runaway job from breaking the warehouse and the budget alike.
 
 ## Data Orchestration vs. ETL vs. Data Integration vs. Data Pipeline

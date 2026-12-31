@@ -196,6 +196,8 @@ Migrating from cron to Kestra is not just about replacing a scheduler. It's abou
 *   **Event-Driven Workflows:** Go beyond schedules and trigger workflows from webhooks, message queues, or file uploads.
 *   **Scalability and Resilience:** Distribute work across a cluster of workers, eliminating single points of failure.
 
+[Copines de Voyage](/stories/copines-de-voyage), a travel agency, replaced PHP scripts and cron jobs with BigQuery, dbt and Kestra, and the team reports twice the efficiency.
+
 ## Related resources
 
 *   [Cron Replacement: Modern Alternatives for Job Scheduling](/resources/infrastructure/cron-replacement)

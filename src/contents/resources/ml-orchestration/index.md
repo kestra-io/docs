@@ -173,7 +173,7 @@ For a broader comparison, see our guide to the [top data orchestration platforms
 ### How Kestra Compares to ML-Specific Orchestrators
 While tools like Flyte are purpose-built for ML, Kestra's strength lies in its universality. Real-world ML pipelines rarely exist in isolation. They are triggered by data engineering processes, and their outputs feed business applications and infrastructure tasks.
 
-Kestra's ability to orchestrate across these domains from a single control plane simplifies the overall architecture. Teams at companies like **Apple**, **JPMorgan Chase**, **Acxiom**, and **Gravitee** use Kestra to manage large-scale data and ML workflows precisely because it can coordinate everything from data ingestion and ETL to model training and API-driven deployment.
+Kestra's ability to orchestrate across these domains from a single control plane simplifies the overall architecture. Teams at companies like **[Apple](/stories/apple)**, **[JPMorgan Chase](/stories/jpmorgan-chase)**, **[Acxiom](/stories/acxiom)**, and **[Gravitee](/stories/gravitee)** use Kestra to manage large-scale data and ML workflows precisely because it can coordinate everything from data ingestion and ETL to model training and API-driven deployment.
 
 ## Where ML Orchestration Pays Off
 

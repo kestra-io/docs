@@ -105,6 +105,8 @@ This approach has clear advantages over siloed tools:
 *   **One view of activity:** Kestra shows all patching activity in one place, with detailed logs, execution history, and audit trails.
 *   **Asset integration:** workflows pull asset lists from a CMDB like ServiceNow or use Kestra's [assets for infra automation](/blogs/assets-for-infra-automation) to patch the correct inventory.
 
+A software provider for banks and insurers [moved the manual steps of its cloud patching into Kestra flows](/stories/software-provider).
+
 Here is a declarative patching workflow that queries ServiceNow for servers, patches staging with Ansible, waits on an [`Approval` task](/docs/workflow-components/approvals), then patches production with the same playbook. A denial cancels the run before production is touched. Adjust the `environment` filter to the field your CMDB uses. The [CMDB-driven patch wave blueprint](/blueprints/servicenow-cmdb-patch-wave) and the [rolling Ansible patch wave blueprint](/blueprints/ansible-rolling-patch-wave) build this out further:
 
 ```yaml

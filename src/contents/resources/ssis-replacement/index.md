@@ -107,7 +107,7 @@ tasks:
     key: "raw/sales/orders/{{ now() | date('yyyy-MM-dd') }}.csv"
 ```
 
-This declarative workflow is immediately readable, versionable, and reusable, offering a stark contrast to SSIS's XML-based package files. It's this combination of simplicity and power that enables organizations like Acxiom to modernize their Big Data orchestration and integrate it seamlessly with their DevOps practices. For more examples, you can explore our [data engineering resources](/resources/data).
+This declarative workflow is immediately readable, versionable, and reusable, offering a stark contrast to SSIS's XML-based package files. It's this combination of simplicity and power that enables organizations like [Acxiom](/stories/acxiom) to modernize their Big Data orchestration and integrate it seamlessly with their DevOps practices. For more examples, you can explore our [data engineering resources](/resources/data).
 
 ## Choosing your SSIS successor: Migration strategies and considerations
 
@@ -145,6 +145,6 @@ The most forward-looking organizations are breaking down the walls between data,
 
 For organizations seeking to move beyond the constraints of SSIS, [Kestra](/), the open-source declarative orchestration platform, offers a compelling path forward. It directly addresses the core weaknesses of traditional ETL tools by providing a flexible, scalable, and developer-friendly control plane for all your workflows.
 
-Kestra’s YAML-based workflows enable true GitOps for data pipelines, bringing the same rigor and auditability of infrastructure-as-code to ETL. Its language-agnostic design means your existing SQL, Python, or shell scripts can be orchestrated without modification, simplifying migration. This is how leading companies like Leroy Merlin France have managed to transform their data architecture and increase data production by 900%.
+Kestra’s YAML-based workflows enable true GitOps for data pipelines, bringing the same rigor and auditability of infrastructure-as-code to ETL. Its language-agnostic design means your existing SQL, Python, or shell scripts can be orchestrated without modification, simplifying migration. This is how leading companies like [Leroy Merlin France](/stories/leroy-merlin-france) have managed to transform their data architecture and increase data production by 900%.
 
-By unifying data, AI, and infrastructure workflows on a single platform, Kestra helps you build a future-proof data stack. Whether you need to process billions of rows for cybersecurity analytics like JPMorgan Chase, or build a complex workflow to [conduct a GDPR DPIA with RAG](/blueprints/ai-gdpr-dpia-assistant), Kestra provides the enterprise-grade governance and scalability required. By choosing a modern, declarative platform, you're not just replacing SSIS—you're investing in a more agile, resilient, and unified approach to [data orchestration](/data).
+By unifying data, AI, and infrastructure workflows on a single platform, Kestra helps you build a future-proof data stack. Whether you need to process billions of rows for cybersecurity analytics like [JPMorgan Chase](/stories/jpmorgan-chase), or build a complex workflow to [conduct a GDPR DPIA with RAG](/blueprints/ai-gdpr-dpia-assistant), Kestra provides the enterprise-grade governance and scalability required. By choosing a modern, declarative platform, you're not just replacing SSIS—you're investing in a more agile, resilient, and unified approach to [data orchestration](/data).

@@ -71,7 +71,7 @@ Kestra is not a direct, feature-for-feature replacement for Databricks' data pro
 
 Kestra's language-agnostic architecture allows you to run Python, SQL, Shell, Docker containers, and more as first-class citizens within a single workflow. This is crucial for modern data teams that use a variety of tools. Instead of being locked into a single platform's orchestrator, Kestra lets you coordinate Databricks jobs, dbt transformations, cloud services, and infrastructure tasks from one place. Its event-driven capabilities enable complex, reactive workflows that can be triggered by file uploads, API calls, or messages.
 
-For example, Apple's ML team uses Kestra to orchestrate large-scale ETL and data pipelines, and Leroy Merlin France built its DataMesh at scale with Kestra, increasing data production by 900%. Kestra provides an open-source core with powerful enterprise features for governance, security, and scale, ensuring it fits both small teams and large organizations.
+For example, [Apple's ML team](/stories/apple) uses Kestra to orchestrate large-scale ETL and data pipelines, and [Leroy Merlin France](/stories/leroy-merlin-france) built its DataMesh at scale with Kestra, increasing data production by 900%. Kestra provides an open-source core with powerful enterprise features for governance, security, and scale, ensuring it fits both small teams and large organizations.
 
 **Best for:** Teams seeking a unified, language-agnostic orchestration layer that can coordinate Databricks jobs alongside other tools across diverse domains and environments.
 

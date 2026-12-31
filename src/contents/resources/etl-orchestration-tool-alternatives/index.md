@@ -76,7 +76,7 @@ Kestra's key strengths include:
 *   **Built-in UI and Observability:** Kestra provides a comprehensive UI out of the box for visualizing workflows, tracking executions, and debugging issues, without requiring complex setup.
 *   **Scalable Architecture:** A distributed, JVM-based architecture allows Kestra to scale from a single laptop to large, multi-node clusters handling billions of task executions.
 
-Global companies like Acxiom have modernized their Big Data orchestration with Kestra, integrating it seamlessly with their GitOps practices. Similarly, Leroy Merlin France transformed its data architecture with Kestra to power its Data Mesh, increasing data production by 900%.
+Global companies like [Acxiom](/stories/acxiom) have modernized their Big Data orchestration with Kestra, integrating it seamlessly with their GitOps practices. Similarly, [Leroy Merlin France](/stories/leroy-merlin-france) transformed its data architecture with Kestra to power its Data Mesh, increasing data production by 900%.
 
 **Best for:** Teams seeking a flexible, scalable, and developer-friendly platform that handles complex, event-driven ETL pipelines and extends beyond data into infrastructure and AI orchestration.
 

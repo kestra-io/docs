@@ -159,7 +159,7 @@ Generic CI/CD tools are not purpose-built for IaC, though. They often lack featu
 The best choice depends on your team's specific needs, scale, and philosophy.
 
 *   **For small teams or those starting with IaC:** **Atlantis** offers a simple, self-hosted path to PR automation. **Kestra's open-source edition** adds scheduling, event triggers and approvals around your runs.
-*   **For large enterprises with complex governance:** **Spacelift** and **Scalr** provide policy-driven platforms. **Kestra Enterprise Edition** adds features like RBAC, SSO, and audit trails for governing infrastructure workflows at scale. CAGIP, Crédit Agricole's IT production arm, used Kestra to transform its infrastructure operations and scale data workflows across more than 100 clusters.
+*   **For large enterprises with complex governance:** **Spacelift** and **Scalr** provide policy-driven platforms. **Kestra Enterprise Edition** adds features like RBAC, SSO, and audit trails for governing infrastructure workflows at scale. CAGIP, [Crédit Agricole's IT production arm](/stories/credit-agricole), used Kestra to transform its infrastructure operations and scale data workflows across more than 100 clusters.
 *   **For developer-centric teams:** **Pulumi Cloud** is a strong fit if your team prefers writing code in languages like Python or TypeScript.
 *   **For a self-hosted HCP Terraform-like experience:** **Terrakube** or **OTF** are the most direct open-source replacements, offering similar features on your own infrastructure.
 *   **For cost visibility and environment management:** **env0** focuses on cloud cost visibility and the lifecycle of temporary environments.

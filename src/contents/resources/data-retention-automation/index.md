@@ -52,7 +52,7 @@ The primary driver for many organizations is compliance. Automated retention wor
 ### Lowering Operational Costs and Optimizing Storage
 
 Data storage is not free. Costs accumulate from primary storage, backups, and disaster recovery systems. Automated retention policies help control these expenses in several ways:
-- **Tiered Storage:** Workflows can automatically move older, less-frequently accessed data from expensive, high-performance storage (hot tier) to cheaper, long-term storage (cold or archive tier).
+- **Tiered Storage:** Workflows can automatically move older, less-frequently accessed data from expensive, high-performance storage (hot tier) to cheaper, long-term storage (cold or archive tier). [Clever Cloud](/stories/clever-cloud) moves older monitoring data out of its live systems with a monthly Kestra workflow.
 - **Deletion of ROT:** The system can identify and delete Redundant, Obsolete, and Trivial (ROT) data, freeing up valuable capacity.
 - **Reduced Management Overhead:** Automation eliminates the hours engineers would otherwise spend writing custom scripts or manually deleting files.
 

@@ -135,6 +135,8 @@ The pattern is equally valuable in other contexts:
 *   **Microservice Communication:** In a microservices architecture, one service calling another can use this pattern to gracefully handle temporary unavailability of the downstream service, preventing cascading failures.
 *   **Event-Driven Systems:** A consumer processing messages from a queue might fail to process a message due to a dependency being down. Retrying with backoff allows the dependency to recover before the message is moved to a dead-letter queue.
 
+Víssimo Group, a Brazilian wine retailer, protects its ERP this way: each order is pushed to SAP with a 30-second timeout and [up to five retries with exponential backoff](/stories/vissimo-group).
+
 By adopting exponential backoff as a standard practice, you build more resilient, stable, and autonomous systems that can withstand the transient failures inherent in distributed environments.
 
 ## Related concepts

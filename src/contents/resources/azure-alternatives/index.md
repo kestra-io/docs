@@ -99,7 +99,7 @@ Workflows in Kestra are defined as simple YAML files, making them easy to versio
 *   AI/ML model training and deployment pipelines.
 *   Business processes that require human-in-the-loop approvals.
 
-For instance, Crédit Agricole replaced fragmented infrastructure scripts with Kestra to create a unified automation layer. Similarly, Apple's ML teams use Kestra to orchestrate large-scale data pipelines. By separating workflow logic from the underlying execution environment, Kestra allows you to build resilient, portable, and observable systems that are not tied to a single cloud provider. You can securely manage credentials for Azure, AWS, and GCP using an [external secrets manager](https://kestra.io/docs/enterprise/governance/secrets-manager).
+For instance, [Crédit Agricole](/stories/credit-agricole) replaced fragmented infrastructure scripts with Kestra to create a unified automation layer. Similarly, [Apple's ML teams](/stories/apple) use Kestra to orchestrate large-scale data pipelines. By separating workflow logic from the underlying execution environment, Kestra allows you to build resilient, portable, and observable systems that are not tied to a single cloud provider. You can securely manage credentials for Azure, AWS, and GCP using an [external secrets manager](https://kestra.io/docs/enterprise/governance/secrets-manager).
 
 **Best for:** Organizations seeking a vendor-agnostic control plane to unify diverse workloads across their hybrid or multi-cloud environment, reduce operational complexity, and implement GitOps for everything.
 

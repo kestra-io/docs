@@ -86,6 +86,8 @@ Modern iPaaS solutions like Workato and Tray.io offer a more user-friendly, clou
 ### Developer-first declarative orchestration platforms
 A new category of tools treats integration as a developer-centric workflow. Platforms like Kestra allow teams to define complex data flows as declarative YAML code. This "integration-as-code" approach brings the benefits of software engineering—version control, CI/CD, and automated testing—to the world of data integration. It provides the flexibility of custom code with the structure and observability of a managed platform, making it a strong choice for teams that need to build durable, maintainable, and scalable ERP integrations.
 
+[Fila](/stories/fila) runs the integrations between its product lifecycle system, its online shops and its ERP on Kestra, after batch scripts could not keep up with frequent schema changes.
+
 ## Orchestrating an ERP data sync in practice
 
 A declarative orchestration platform allows you to define an entire ERP data synchronization process as a single, version-controlled workflow. This example shows how Kestra can be used to extract new customer and inventory records from an ERP's PostgreSQL database, write the data to cloud storage, and send a notification to Slack upon completion.

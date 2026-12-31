@@ -104,6 +104,8 @@ Idempotency is not an abstract concept; it's a practical requirement for many re
 *   **Data Ingestion**: An [ETL workflow](/resources/data/etl-workflow) should be able to re-run for a specific time period without creating duplicate records in the destination data warehouse.
 *   **Messaging Systems**: Consumers in a message queue should process each message exactly once, even if the message is redelivered due to an acknowledgment failure.
 
+Víssimo Group applies this to e-commerce orders: each execution carries a business key such as `order_id`, so [replaying a failed batch does not create duplicates](/stories/vissimo-group).
+
 A common question is whether modern AI systems are idempotent. For example, is ChatGPT idempotent? The answer is generally no. Submitting the same prompt to a large language model multiple times will likely produce different responses due to the probabilistic nature of the model. This non-determinism is a key design consideration when building AI-driven workflows.
 
 ## Related concepts

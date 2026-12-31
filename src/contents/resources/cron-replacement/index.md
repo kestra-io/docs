@@ -149,7 +149,7 @@ triggers:
     timezone: Europe/Paris
 ```
 
-Same schedule — plus retries, logs, alerting, backfill, and an audit trail. As Crédit Agricole found, consolidating fragmented scripts and cron jobs into Kestra creates a single, auditable orchestration layer for [infrastructure automation](/infra-automation).
+Same schedule — plus retries, logs, alerting, backfill, and an audit trail. As [Crédit Agricole](/stories/credit-agricole) found, consolidating fragmented scripts and cron jobs into Kestra creates a single, auditable orchestration layer for [infrastructure automation](/infra-automation).
 
 ### Replacing cron for AI/ML and agent workflows
 

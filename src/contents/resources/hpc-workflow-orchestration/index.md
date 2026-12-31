@@ -109,7 +109,7 @@ Not all HPC work runs on a cron timer. The arrival of a new dataset in an S3 buc
 
 Kestra is an open-source, declarative orchestration platform that gives modern HPC environments a single control plane. It is built for the heterogeneity and scale of today's high-performance work.
 
-Organizations already run infrastructure operations on Kestra at scale. Crédit Agricole's IT production arm (CAGIP) transformed its infrastructure operations and scaled workflows across more than 100 clusters. A Fortune 500 industrial company replaced VMware Aria Automation to secure hybrid cloud automation across both IT and operational technology. Dataport, Germany's public-sector IT provider, standardized API-driven orchestration on its private cloud.
+Organizations already run infrastructure operations on Kestra at scale. [Crédit Agricole's IT production arm](/stories/credit-agricole) (CAGIP) transformed its infrastructure operations and scaled workflows across more than 100 clusters. A Fortune 500 industrial company replaced VMware Aria Automation to secure hybrid cloud automation across both IT and operational technology. [Dataport](/stories/dataport), Germany's public-sector IT provider, standardized API-driven orchestration on its private cloud.
 
 Kestra's capabilities map directly onto HPC needs:
 
