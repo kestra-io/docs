@@ -56,6 +56,11 @@ export const fullDate = (day: string) =>
 export const formatNumber = (n: number | null | undefined) =>
     n == null ? "–" : n.toLocaleString("en-US")
 
+export const contributorCount = (total: number, merged?: number) => {
+    const count = `${formatNumber(total)} ${total === 1 ? "contributor" : "contributors"}`
+    return merged == null ? count : `${count} · ${formatNumber(merged)} with a merged PR`
+}
+
 export interface FeedItem {
     id: string
     source: "pr" | "bug"
@@ -106,7 +111,7 @@ export const profileHref = (login: string) =>
 
 export const ROLLING_PERIODS = new Map([
     ["30d", "Last 30 days"],
-    ["12m", "12 months"],
+    ["12m", "Last 12 months"],
 ])
 
 export const isRolling = (value: string | null | undefined): value is string =>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
     boardHref,
     boardParams,
+    contributorCount,
     fullDate,
     isRolling,
     profileHref,
@@ -15,6 +16,14 @@ describe("league dates", () => {
         expect(fullDate("2022-04-18")).toBe("18 Apr 2022")
         expect(fullDate("2026-12-21T09:30:00Z")).toBe("21 Dec 2026")
         expect(shortDate("2022-04-18")).toBe("18 Apr")
+    })
+})
+
+describe("contributor count", () => {
+    it("adds the contributors with a merged PR when known", () => {
+        expect(contributorCount(1638, 573)).toBe("1,638 contributors · 573 with a merged PR")
+        expect(contributorCount(6)).toBe("6 contributors")
+        expect(contributorCount(1)).toBe("1 contributor")
     })
 })
 
@@ -33,6 +42,7 @@ describe("league board URLs", () => {
         expect(boardHref()).toBe("/community/league")
         expect(boardHref("season", { league: "Pro" })).toBe("/community/league?league=Pro")
         expect(boardHref("30d")).toBe("/community/league?period=30d")
+        expect(boardHref("12m", { league: "Pro" })).toBe("/community/league?period=12m&league=Pro")
     })
 
     it("drops a past quarter and keeps the other parameters", () => {
