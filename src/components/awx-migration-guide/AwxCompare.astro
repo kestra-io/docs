@@ -32,12 +32,12 @@ const SIZES = "(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 618px"
 <section class="awx-compare" aria-labelledby="awx-survey-title">
     <div class="container-xl">
         <div class="rails">
-            <header class="head">
+            <div class="head">
                 <h2 id="awx-survey-title">
                     <AwxTitle text={SURVEY.title} soft="From Wherever Your Teams Work" />
                 </h2>
                 <p>{SURVEY.lead.map((line) => <span>{line}</span>)}</p>
-            </header>
+            </div>
             <div class="stage">
                 <div class="doors">
                     <TabGroup

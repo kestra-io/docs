@@ -302,7 +302,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
     <PixelEdges left="wide" right="cluster" />
     <div class="container-xl">
         <div class="grid">
-            <header class:list={["head", { stacked }]}>
+            <div class:list={["head", { stacked }]}>
                 <h2 id={headingId}><slot name="title">{title}</slot></h2>
                 <div>
                     {lead && (
@@ -313,7 +313,7 @@ const HOURS = [5, 7, 4, 9, 6, 8, 11, 7, 10, 6, 9, 12]
                         </p>
                     )}
                 </div>
-            </header>
+            </div>
 
             {showSteps && (
             <ol class="steps">

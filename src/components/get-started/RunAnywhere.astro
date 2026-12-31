@@ -81,7 +81,7 @@ const PLATFORMS = [
 >
     <PixelEdges left="cluster" right="tall" />
     <Rails dark top="none" bottom="none">
-        <header>
+        <div class="head">
             <div>
                 <h2 id="run-anywhere-h">
                     <span>Runs Where</span> <em>You Run</em>
@@ -95,7 +95,7 @@ const PLATFORMS = [
             <a href="/docs/installation" class="btn-ghost">
                 View all installation guides <Icon name="mdi:chevron-right" />
             </a>
-        </header>
+        </div>
         <div class="marquee" data-run-dock>
             {[false, true].map((copy) => (
                 <ul aria-hidden={copy ? "true" : undefined}>
@@ -184,7 +184,7 @@ const PLATFORMS = [
         color: #ffffff;
     }
 
-    header {
+    .head {
         display: flex;
         flex-wrap: wrap;
         align-items: flex-end;

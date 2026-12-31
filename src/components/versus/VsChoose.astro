@@ -25,10 +25,10 @@ const cards = [
     <PixelEdges left="tall" right="wide" />
     <div class="container-xl">
         <div class="rails">
-            <header>
+            <div class="head">
                 <h2 {id}>{title}</h2>
                 {lead && <p class="lead">{lead}</p>}
-            </header>
+            </div>
             <div class="cards">
                 {cards.map((card) => (
                     <article class:list={["card", card.tone]}>
@@ -67,7 +67,7 @@ const cards = [
         }
     }
 
-    header {
+    .head {
         max-width: calc(46rem + 2 * var(--inset));
         margin: 0 auto;
         padding: 7rem var(--inset) 3.5rem;
