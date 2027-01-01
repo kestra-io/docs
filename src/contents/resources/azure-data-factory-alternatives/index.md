@@ -152,12 +152,12 @@ Data Factory in Microsoft Fabric is Microsoft's SaaS data integration experience
 ### Strengths compared with ADF
 
 - **No Azure resources to wire up**: Fabric is a SaaS workspace, so there are no resource groups, storage accounts, or diagnostic settings to configure for the integration layer.
-- **Dataflow Gen2**: Power Query lets analysts prepare data visually, next to pipeline activities familiar to ADF users. Mapping Data Flow transforms, generally available since November 2026, add the Spark-based visual designer known from ADF.
+- **Dataflow Gen2**: Power Query lets analysts prepare data visually, next to pipeline activities familiar to ADF users. Mapping Data Flow transforms, generally available since November 2026, add the Spark-based visual designer known from ADF and Azure Synapse Analytics.
 - **OneLake**: data lands in OneLake in Delta format, where Power BI, Fabric lakehouses, and warehouses can read it without another copy.
 
 ### Limitations
 
-It keeps ADF's GUI-first model and stays inside Microsoft's platform. Eligible ADF pipelines can be upgraded from the ADF portal, but Mapping Data Flow transforms have [documented limitations](https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-mapping-data-flows-transforms-upgrade): flowlets, user-defined functions, and on-premises or VNet data gateways are not supported. Adopting it also means buying Fabric capacity, which is a different budgeting model from per-activity Azure billing. For other options in this space, see [Microsoft Fabric alternatives](/resources/data/microsoft-fabric-alternatives).
+It keeps ADF's GUI-first model and stays inside Microsoft's platform. Eligible ADF and Azure Synapse Analytics pipelines can be upgraded from the ADF portal or [Synapse Studio](https://learn.microsoft.com/en-us/azure/data-factory/how-to-upgrade-your-azure-synapse-analytics-pipelines-to-fabric-data-factory), but Mapping Data Flow transforms have [documented limitations](https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-mapping-data-flows-transforms-upgrade): flowlets, user-defined functions, and on-premises or VNet data gateways are not supported. Adopting it also means buying Fabric capacity, which is a different budgeting model from per-activity Azure billing. For other options in this space, see [Microsoft Fabric alternatives](/resources/data/microsoft-fabric-alternatives).
 
 ### Pricing model
 
