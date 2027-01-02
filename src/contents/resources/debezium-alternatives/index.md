@@ -160,7 +160,7 @@ A common pattern is to have Debezium publish changes to Kafka, and then have NiF
 
 ### 9. OLake: Kafka-less CDC into Apache Iceberg
 
-[OLake](https://github.com/datazip-inc/olake-go) is an open-source (Apache 2.0) ingestion engine written in Go that replicates databases straight into Apache Iceberg or Parquet on object storage. It supports full loads and log-based CDC for PostgreSQL, MySQL, MongoDB and SQL Server, plus Oracle, DB2, Kafka and S3 sources, and writes through Glue, Hive, JDBC or REST catalogs such as Polaris, Nessie, Unity and Lakekeeper.
+[OLake Go](https://olake.io/docs/) ([GitHub](https://github.com/datazip-inc/olake-go)) is an open-source (Apache 2.0) ingestion engine written in Go that replicates databases straight into Apache Iceberg or Parquet on object storage. It supports full loads and log-based CDC for PostgreSQL, MySQL, MongoDB and SQL Server, plus Oracle, DB2, Kafka and S3 sources, and writes through Glue, Hive, JDBC or REST catalogs such as Polaris, Nessie, Unity and Lakekeeper.
 
 Unlike a Debezium-based stack, OLake needs no Kafka, Kafka Connect, Spark or Flink: one process captures changes and commits them as Iceberg snapshots with automatic schema evolution and exactly-once delivery. It ships with a web UI and CLI, and runs on Docker Compose, Kubernetes (Helm) or Airflow, so it fits naturally into an orchestrated pipeline.
 
